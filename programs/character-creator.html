@@ -20,7 +20,7 @@
       // figure is a pile of watertight solids that overlap where they join; slicers union overlapping shells.
       // Y up, millimetres, the figure faces +z. Triangles go into plain arrays (9 numbers each).
       // -----------------------------------------------------------------------
-      var TAU = Math.PI * 2;
+      var TAU = Math.PI * 2, POLY_Q = 1;   // POLY_Q multiplies the facet counts of polygon parts (held items get more)
       function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
       function lerp(a, b, t) { return a + (b - a) * t; }
       function vadd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -86,7 +86,8 @@
 
       // Superellipsoid (e = 1 ellipsoid, lower = boxier), semi-axes rx, ry, rz in frame F. Poles on the frame's y axis.
       function blob(out, F, rx, ry, rz, e, nu, nv) {
-        nu = nu || 18; nv = nv || 10; e = e || 1;
+        nu = Math.round((nu || 18) * POLY_Q); nv = Math.round((nv || 10) * POLY_Q); e = e || 1;
+        if (out.sdf) { out.sdf.push(sdfBlob(F, rx, ry, rz, e)); return; }
         var rings = [], j, i;
         for (j = 0; j <= nv; j++) {
           var v = -Math.PI / 2 + Math.PI * j / nv;
@@ -106,7 +107,7 @@
       // Swept tube along a path. rN is the radius along the frame's x (width), rB along its z (thickness); rB may be omitted.
       // cap0 / cap1: 0 flat, otherwise the length of a rounded dome as a fraction of the radius (1 = hemisphere).
       function tube(out, pts, rN, rB, seg, cap0, cap1, side) {
-        seg = seg || 10;
+        seg = Math.round((seg || 10) * POLY_Q);
         var n = pts.length, i, k, tans = [], frames = [], rings = [];
         for (i = 0; i < n; i++) {
           var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
@@ -132,6 +133,12 @@
         function samp(arr, i) { if (!Array.isArray(arr)) return arr; if (arr.length === n) return arr[i]; var t = (n < 2 ? 0 : i / (n - 1)) * (arr.length - 1), k0 = Math.min(arr.length - 2, Math.floor(t)); return arr.length < 2 ? arr[0] : lerp(arr[k0], arr[k0 + 1], t - k0); }
         function rn(i) { return samp(rN, i); }
         function rb(i) { return rB ? samp(rB, i) : rn(i); }
+        if (out.sdf) {
+          var RN = [], RB = [];
+          for (i = 0; i < n; i++) { RN.push(rn(i)); RB.push(rb(i)); }
+          out.sdf.push(sdfTube(pts, frames, RN, RB, cap0 || 0, cap1 || 0));
+          return;
+        }
         var domeSteps = [0.5, 1.0, 1.4];
         if (cap0) {
           rings.push(poleRing(vsub(pts[0], vmul(tans[0], (rn(0) + rb(0)) / 2 * cap0)), seg));
@@ -178,7 +185,8 @@
       }
       // Revolve a profile [[r, y], ...] (bottom to top) about the frame's y axis. r = 0 at an end makes a pole, otherwise a flat cap.
       function lathe(out, F, prof, seg) {
-        seg = seg || 20;
+        seg = Math.round((seg || 20) * POLY_Q);
+        if (out.sdf) { out.sdf.push(sdfLathe(F, prof)); return; }
         var rings = [], i, j, m = prof.length;
         if (prof[0][0] > 1e-6) rings.push(poleRing(at(F, 0, prof[0][1], 0), seg));
         for (i = 0; i < m; i++) {
@@ -194,6 +202,498 @@
       function taper(out, pts, r0, r1, seg, cap1, flat) {
         var n = pts.length, rs = ramp(r0, r1, n), rb = flat ? rs.map(function (r) { return r * flat; }) : null;
         tube(out, pts, rs, rb, seg || 8, 0, cap1 === undefined ? 1 : cap1);
+      }
+
+      // -----------------------------------------------------------------------
+      // Sculpted surfaces. The figure and the companion are not a pile of separate tubes: every organic part (skin, hair,
+      // clothes, armour, fur) is recorded as a signed distance primitive, the primitives of one colour are blended with a
+      // smooth union (so a shoulder flows into the chest and a thumb into the hand), and each colour is meshed with surface
+      // nets into one closed, smooth shell. A role array with an `sdf` list collects primitives instead of triangles.
+      // Distances are lower bounds (scaled by the smallest radius), which is all the narrow-band mesher needs.
+      // -----------------------------------------------------------------------
+      var SNAP = false, SDF_K = 0.3, SDF_SUB = false;     // blend radius for the next primitives (mm), and whether they carve instead of add
+      function sdfRole() { var a = []; a.sdf = []; return a; }
+      function frameInv(F) {
+        var lx = vdot(F.x, F.x), ly = vdot(F.y, F.y), lz = vdot(F.z, F.z);
+        return { o: F.o, x: vmul(F.x, 1 / lx), y: vmul(F.y, 1 / ly), z: vmul(F.z, 1 / lz), sx: Math.sqrt(lx), sy: Math.sqrt(ly), sz: Math.sqrt(lz) };
+      }
+      function boxOf(pts, pad) {
+        var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+        pts.forEach(function (p, i) { var r = Array.isArray(pad) ? pad[i] : pad; for (var d = 0; d < 3; d++) { lo[d] = Math.min(lo[d], p[d] - r); hi[d] = Math.max(hi[d], p[d] + r); } });
+        return { lo: lo, hi: hi };
+      }
+      function prim(box, f) { return { lo: box.lo, hi: box.hi, k: SDF_K, sub: SDF_SUB, f: f }; }
+      function sdfBlob(F, rx, ry, rz, e) {
+        var I = frameInv(F), ax = rx * I.sx, ay = ry * I.sy, az = rz * I.sz, m = Math.min(ax, ay, az), pe = 2 / e, ie = e / 2, round = Math.abs(e - 1) < 1e-6;
+        var ext = [Math.abs(F.x[0]) * rx + Math.abs(F.y[0]) * ry + Math.abs(F.z[0]) * rz, Math.abs(F.x[1]) * rx + Math.abs(F.y[1]) * ry + Math.abs(F.z[1]) * rz, Math.abs(F.x[2]) * rx + Math.abs(F.y[2]) * ry + Math.abs(F.z[2]) * rz];
+        var o = F.o, ox = o[0], oy = o[1], oz = o[2], X = I.x, Y = I.y, Z = I.z;
+        return prim({ lo: [ox - ext[0], oy - ext[1], oz - ext[2]], hi: [ox + ext[0], oy + ext[1], oz + ext[2]] }, function (x, y, z) {
+          var dx = x - ox, dy = y - oy, dz = z - oz;
+          var u = (dx * X[0] + dy * X[1] + dz * X[2]) / rx, v = (dx * Y[0] + dy * Y[1] + dz * Y[2]) / ry, w = (dx * Z[0] + dy * Z[1] + dz * Z[2]) / rz;
+          var G = round ? Math.sqrt(u * u + v * v + w * w) : Math.pow(Math.pow(Math.abs(u), pe) + Math.pow(Math.abs(v), pe) + Math.pow(Math.abs(w), pe), ie);
+          return (G - 1) * m;
+        });
+      }
+      // A swept tube with elliptic sections: each segment blends its end radii and frames; the ends are domes (cap > 0) or flat.
+      // Catmull-Rom on numbers, for smooth radii along a densified tube.
+      function crs(a, i, t) { var p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[Math.min(a.length - 1, i + 1)], p3 = a[Math.min(a.length - 1, i + 2)], t2 = t * t, t3 = t2 * t; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); }
+      function sdfTube(pts, frames, RN, RB, cap0, cap1) {
+        if (pts.length >= 3 && pts.length <= 6) {   // a short polyline with changing radii: resample it smoothly so the joins do not ridge
+          var P2 = [], F2 = [], N2 = [], B2 = [], per = pts.length > 3 ? 4 : 3, i0, j0;
+          for (i0 = 0; i0 + 1 < pts.length; i0++) for (j0 = 0; j0 < per; j0++) {
+            var t0 = j0 / per, q = [];
+            for (var d0 = 0; d0 < 3; d0++) q.push(crs(pts.map(function (p) { return p[d0]; }), i0, t0));
+            P2.push(q); N2.push(Math.max(0.03, crs(RN, i0, t0))); B2.push(Math.max(0.03, crs(RB, i0, t0)));
+            F2.push({ n: vnorm(vmix(frames[i0].n, frames[i0 + 1].n, t0)), b: vnorm(vmix(frames[i0].b, frames[i0 + 1].b, t0)) });
+          }
+          var L0 = pts.length - 1;
+          P2.push(pts[L0]); N2.push(RN[L0]); B2.push(RB[L0]); F2.push(frames[L0]);
+          pts = P2; frames = F2; RN = N2; RB = B2;
+        }
+        var n = pts.length, segs = [], i, pad = [];
+        for (i = 0; i < n; i++) { RN[i] = Math.max(RN[i], 0.03); RB[i] = Math.max(RB[i], 0.03); pad.push(Math.max(RN[i], RB[i]) * (1 + Math.max(cap0, cap1, 1))); }
+        for (i = 0; i + 1 < n; i++) {
+          var a = pts[i], b = pts[i + 1], ab = vsub(b, a), L2 = vdot(ab, ab);
+          if (L2 < 1e-10) continue;
+          var rr = Math.max(RN[i], RB[i], RN[i + 1], RB[i + 1]) * (1 + (i === 0 ? cap0 : 0) + (i + 2 === n ? cap1 : 0)) + 0.01;
+          segs.push({ x0: Math.min(a[0], b[0]) - rr, x1: Math.max(a[0], b[0]) + rr, z0: Math.min(a[2], b[2]) - rr, z1: Math.max(a[2], b[2]) + rr, a: a, ab: ab, L2: L2, L: Math.sqrt(L2), t: vmul(ab, 1 / Math.sqrt(L2)), n0: frames[i].n, n1: frames[i + 1].n, b0: frames[i].b, b1: frames[i + 1].b, rn0: RN[i], rn1: RN[i + 1], rb0: RB[i], rb1: RB[i + 1], first: i === 0, last: i + 2 === n });
+        }
+        if (!segs.length) { var r0 = Math.max(RN[0], RB[0]); return prim(boxOf([pts[0]], r0), function (x, y, z) { return Math.sqrt(Math.pow(x - pts[0][0], 2) + Math.pow(y - pts[0][1], 2) + Math.pow(z - pts[0][2], 2)) - r0; }); }
+        segs[0].first = true; segs[segs.length - 1].last = true;
+        // At a bend each segment runs on past the joint far enough to fill the outside of the bend (a flat cut there would
+        // leave a notch, a round cap would leave a ridge where the tube narrows).
+        segs.forEach(function (S) { S.e0 = 0; S.e1 = 0; });
+        for (i = 0; i + 1 < segs.length; i++) {
+          var A = segs[i], B = segs[i + 1], c = clamp(vdot(A.t, B.t), -0.5, 1), th = Math.acos(c);
+          var e = Math.max(A.rn1, A.rb1) * Math.tan(th / 2) * 1.1;
+          A.e1 = e; B.e0 = e;
+        }
+        segs.forEach(function (S) { S.tmin = -S.e0 / S.L; S.tmax = 1 + S.e1 / S.L; var g = Math.max(S.e0, S.e1); S.x0 -= g; S.x1 += g; S.z0 -= g; S.z1 += g; S.g = g; });
+        function segD(S, x, y, z) {
+          var px = x - S.a[0], py = y - S.a[1], pz = z - S.a[2];
+          var tl = (px * S.ab[0] + py * S.ab[1] + pz * S.ab[2]) / S.L2, t = tl < S.tmin ? S.tmin : tl > S.tmax ? S.tmax : tl, tc = t < 0 ? 0 : t > 1 ? 1 : t;
+          var dx = px - S.ab[0] * t, dy = py - S.ab[1] * t, dz = pz - S.ab[2] * t;
+          var nx = S.n0[0] + (S.n1[0] - S.n0[0]) * tc, ny = S.n0[1] + (S.n1[1] - S.n0[1]) * tc, nz = S.n0[2] + (S.n1[2] - S.n0[2]) * tc;
+          var bx = S.b0[0] + (S.b1[0] - S.b0[0]) * tc, by = S.b0[1] + (S.b1[1] - S.b0[1]) * tc, bz = S.b0[2] + (S.b1[2] - S.b0[2]) * tc;
+          var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1, bl = Math.sqrt(bx * bx + by * by + bz * bz) || 1;
+          var rn = S.rn0 + (S.rn1 - S.rn0) * tc, rb = S.rb0 + (S.rb1 - S.rb0) * tc, m = rn < rb ? rn : rb;
+          var qn = (dx * nx + dy * ny + dz * nz) / (nl * rn), qb = (dx * bx + dy * by + dz * bz) / (bl * rb);
+          var rad = (Math.sqrt(qn * qn + qb * qb) - 1) * m;
+          if (tl >= S.tmin && tl <= S.tmax) return rad;
+          var ad = (tl > S.tmax ? tl - S.tmax : S.tmin - tl) * S.L;     // how far past the (extended) end, along the axis
+          var cap = tl < 0 ? (S.first ? cap0 : 0) : (S.last ? cap1 : 0);
+          if (!cap || (tl < 0 && !S.first) || (tl > 1 && !S.last)) return Math.max(rad, ad);   // flat end, or a joint
+          var cl = (rn + rb) / 2 * cap, q2 = Math.sqrt(qn * qn + qb * qb + (ad / cl) * (ad / cl));
+          return (q2 - 1) * Math.min(m, cl);
+        }
+        segs.forEach(function (S) { var rr = S.x1 - S.g - Math.max(S.a[0], S.a[0] + S.ab[0]) + S.g; S.y0 = Math.min(S.a[1], S.a[1] + S.ab[1]) - rr; S.y1 = Math.max(S.a[1], S.a[1] + S.ab[1]) + rr; });
+        var P = prim(boxOf(pts, pad), function (x, y, z) { return evalSegs(segs, x, y, z); });
+        P.at = function (y, mg) {   // only the segments that reach this height
+          var L = segs.filter(function (S) { return y >= S.y0 - mg && y <= S.y1 + mg; });
+          if (!L.length) return null;
+          L.sort(function (A, B) { return Math.abs(y - (A.y0 + A.y1) / 2) - Math.abs(y - (B.y0 + B.y1) / 2); });   // nearest first, so the box test prunes the rest
+          return function (x, z) { return evalSegs(L, x, y, z); };
+        };
+        return P;
+        function evalSegs(list, x, y, z) {
+          var d = 1e9, k, S, bx, by, bz, bd;
+          for (k = 0; k < list.length; k++) {
+            S = list[k];
+            bx = x < S.x0 ? S.x0 - x : x > S.x1 ? x - S.x1 : 0; bz = z < S.z0 ? S.z0 - z : z > S.z1 ? z - S.z1 : 0;
+            bd = bx > bz ? bx : bz;
+            by = y < S.y0 ? S.y0 - y : y > S.y1 ? y - S.y1 : 0;
+            if (by > bd) bd = by;
+            if (bd > d && d < 1e8) continue;
+            var v = segD(S, x, y, z); if (v < d) d = v;
+          }
+          return d;
+        }
+      }
+      // A lathe profile [[r, y], ...] turned about the frame's y axis: the 2D distance to the closed profile polygon.
+      function sdfLathe(F, prof) {
+        var I = frameInv(F), poly = [], i, rmax = 0, y0 = 1e9, y1 = -1e9, m = Math.min(I.sx, I.sy, I.sz);
+        if (prof[0][0] > 1e-6) poly.push([0, prof[0][1]]);
+        prof.forEach(function (q) { poly.push([q[0], q[1]]); rmax = Math.max(rmax, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+        if (prof[prof.length - 1][0] > 1e-6) poly.push([0, prof[prof.length - 1][1]]);
+        var ext = Math.max(rmax, Math.abs(y0), Math.abs(y1)) * Math.max(I.sx, I.sy, I.sz);
+        var X = I.x, Y = I.y, Z = I.z, o = F.o;
+        return prim({ lo: [o[0] - ext, o[1] - ext, o[2] - ext], hi: [o[0] + ext, o[1] + ext, o[2] + ext] }, function (x, y, z) {
+          var dx = x - o[0], dy = y - o[1], dz = z - o[2];
+          var u = dx * X[0] + dy * X[1] + dz * X[2], v = dx * Y[0] + dy * Y[1] + dz * Y[2], w = dx * Z[0] + dy * Z[1] + dz * Z[2];
+          var r = Math.sqrt(u * u + w * w), d2 = 1e18, inside = false, j, k2;
+          for (j = 0, k2 = poly.length - 1; j < poly.length; k2 = j++) {
+            var A = poly[k2], B = poly[j], ex = B[0] - A[0], ey = B[1] - A[1], wx = r - A[0], wy = v - A[1];
+            var t = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey || 1)));
+            var qx = wx - ex * t, qy = wy - ey * t, dd = qx * qx + qy * qy;
+            if (dd < d2 && (A[0] > 1e-9 || B[0] > 1e-9)) d2 = dd;   // the axis itself is not a surface
+            if ((A[1] > v) !== (B[1] > v) && r < A[0] + (v - A[1]) / (B[1] - A[1]) * ex) inside = !inside;
+          }
+          return (inside ? -1 : 1) * Math.sqrt(d2) * m;
+        });
+      }
+      function smin(a, b, k) { var h = k - Math.abs(a - b); return h <= 0 ? (a < b ? a : b) : (a < b ? a : b) - h * h / (4 * k); }
+      function smax(a, b, k) { return -smin(-a, -b, k); }
+
+      // Mesh one role's primitives at cell size h. The plane y = 0 is the bed: everything under it is cut off flat.
+      function meshSdf(prims, h) {
+        if (!prims.length) return [];
+        var adds = prims.filter(function (q) { return !q.sub; }), subs = prims.filter(function (q) { return q.sub; });
+        if (!adds.length) return [];
+        var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], d;
+        adds.forEach(function (q) { for (d = 0; d < 3; d++) { lo[d] = Math.min(lo[d], q.lo[d]); hi[d] = Math.max(hi[d], q.hi[d]); } });
+        lo = [Math.floor(lo[0] / h - 2) * h, -h, Math.floor(lo[2] / h - 2) * h];
+        hi = [hi[0] + 2 * h, Math.max(hi[1] + 2 * h, 2 * h), hi[2] + 2 * h];
+        var MG = BAND * BLK * h * Math.sqrt(3) * 1.2 + 0.3;
+        function near(q, y) { return y >= q.lo[1] - MG - q.k && y <= q.hi[1] + MG + q.k; }
+        function bind(list, y) {
+          var o = [];
+          list.forEach(function (q) {
+            if (!near(q, y)) return;
+            var g = q.at ? q.at(y, MG + q.k) : function (x, z) { return q.f(x, y, z); };
+            if (g) o.push({ lo: q.lo, hi: q.hi, k: q.k, g: g });
+          });
+          return o;
+        }
+        function slice(y) {
+          var A = bind(adds, y), S = bind(subs, y), na = A.length, ns = S.length;
+          return function (x, z) {
+            var v = MG, i, q, bd, dx, dz;
+            for (i = 0; i < na; i++) {
+              q = A[i];
+              dx = x < q.lo[0] ? q.lo[0] - x : x > q.hi[0] ? x - q.hi[0] : 0;
+              dz = z < q.lo[2] ? q.lo[2] - z : z > q.hi[2] ? z - q.hi[2] : 0;
+              bd = dx > dz ? dx : dz;
+              if (bd > v + q.k) continue;
+              v = smin(v, q.g(x, z), q.k);
+            }
+            for (i = 0; i < ns && v < MG; i++) {
+              q = S[i];
+              if (x < q.lo[0] - q.k || x > q.hi[0] + q.k || z < q.lo[2] - q.k || z > q.hi[2] + q.k) continue;
+              v = smax(v, -q.g(x, z), q.k);
+            }
+            return v;
+          };
+        }
+        var out = polygoniseSafe(slice, lo, hi, h), tries = [0.93, 1.07, 0.88, 1.12, 0.97, 1.03, 0.84], ti;
+        for (ti = 0; ti < tries.length && out.bad; ti++) {   // a knot the repair cannot untangle: mesh again on a slightly different grid
+          var h2 = h * tries[ti];
+          out = polygoniseSafe(slice, [Math.floor(lo[0] / h2) * h2, -h2, Math.floor(lo[2] / h2) * h2], hi, h2);
+        }
+        var arr = Array.prototype.slice.call(out);
+        arr.bad = out.bad;
+        // Snap every vertex onto the true surface (one Newton step along the field gradient). Surface nets leaves small
+        // terraces where the field is not an exact distance; this takes them out. The bed plane stays flat.
+        function field(x, y, z) {
+          var v = MG, i, q;
+          for (i = 0; i < adds.length; i++) {
+            q = adds[i];
+            if (x < q.lo[0] - v - q.k || x > q.hi[0] + v + q.k || y < q.lo[1] - v - q.k || y > q.hi[1] + v + q.k || z < q.lo[2] - v - q.k || z > q.hi[2] + v + q.k) continue;
+            v = smin(v, q.f(x, y, z), q.k);
+          }
+          for (i = 0; i < subs.length; i++) {
+            q = subs[i];
+            if (x < q.lo[0] - q.k || x > q.hi[0] + q.k || y < q.lo[1] - q.k || y > q.hi[1] + q.k || z < q.lo[2] - q.k || z > q.hi[2] + q.k) continue;
+            v = smax(v, -q.f(x, y, z), q.k);
+          }
+          return v;
+        }
+        var memo = new Map(), e = h * 0.2, lim = h * 0.6, k;
+        if (!SNAP) return arr;
+        for (k = 0; k < arr.length; k += 3) {
+          var x = arr[k], y = arr[k + 1], z = arr[k + 2];
+          if (y <= 1e-6) continue;
+          var key = x + ',' + y + ',' + z, got = memo.get(key);
+          if (!got) {
+            var f0 = field(x, y, z), gx = (field(x + e, y, z) - field(x - e, y, z)) / (2 * e), gy = (field(x, y + e, z) - field(x, y - e, z)) / (2 * e), gz = (field(x, y, z + e) - field(x, y, z - e)) / (2 * e);
+            var g2 = gx * gx + gy * gy + gz * gz, st = g2 > 1e-8 ? f0 / g2 : 0, sx = -gx * st, sy = -gy * st, sz = -gz * st, sl = Math.sqrt(sx * sx + sy * sy + sz * sz);
+            if (sl > lim) { sx *= lim / sl; sy *= lim / sl; sz *= lim / sl; }
+            var ny = y + sy;
+            got = [x + sx, ny < 1e-4 ? 1e-4 : ny, z + sz];
+            memo.set(key, got);
+          }
+          arr[k] = got[0]; arr[k + 1] = got[1]; arr[k + 2] = got[2];
+        }
+        return arr;
+      }
+      // Replace the primitive lists in a role map with their meshes (any triangles already there are kept).
+      function meshRoles(M, h) {
+        Object.keys(M).forEach(function (r) {
+          var a = M[r];
+          if (!a || !a.sdf) return;
+          var t0 = Date.now(), tris = meshSdf(a.sdf, h), keep = Array.prototype.slice.call(a), i;
+          var arr = keep.concat(tris);
+          M[r] = arr;
+          if (typeof window !== 'undefined' && window.CC_PROF) window.CC_PROF.push([r, a.sdf.length, Date.now() - t0, tris.length / 9, tris.bad]);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // Surface nets mesher with a narrow band, pinch repair and Taubin smoothing (shared with the Constellation Gauntlet).
+      // -----------------------------------------------------------------------
+      var SMOOTH = 3;
+      // Manifold repair by vertex splitting: around each vertex the triangles that touch edge to edge form fans; a vertex with
+      // more than one fan is a pinch, and every extra fan gets a copy of the vertex (same place), so each edge is used twice.
+      function splitPinched(V, TI) {
+        var nv = V.length / 3, t, u, v, nt = TI.length / 3, cntV = new Int32Array(nv + 1), offV, incT;
+        for (t = 0; t < TI.length; t++) cntV[TI[t] + 1]++;
+        for (v = 0; v < nv; v++) cntV[v + 1] += cntV[v];
+        offV = cntV.slice(); incT = new Int32Array(TI.length);
+        for (t = 0; t < nt; t++) for (u = 0; u < 3; u++) incT[offV[TI[t * 3 + u]]++] = t;
+        var outV = new Int32Array(64), inV = new Int32Array(64);
+        // the usual case: one fan, each neighbour once on the way out and once on the way in
+        function simple(v0, a0, n0) {
+          if (n0 > 64) return false;
+          var q, r, tt, x0, x1, x2;
+          for (q = 0; q < n0; q++) {
+            tt = incT[a0 + q]; x0 = TI[tt * 3]; x1 = TI[tt * 3 + 1]; x2 = TI[tt * 3 + 2];
+            if (x0 === v0) { outV[q] = x1; inV[q] = x2; } else if (x1 === v0) { outV[q] = x2; inV[q] = x0; } else { outV[q] = x0; inV[q] = x1; }
+          }
+          var cur = 0, steps = 0, nxt;
+          do {
+            nxt = -1;
+            for (r = 0; r < n0; r++) if (inV[r] === outV[cur]) { if (nxt >= 0) return false; nxt = r; }
+            if (nxt < 0) return false;
+            cur = nxt; steps++;
+          } while (cur !== 0 && steps <= n0);
+          return steps === n0;
+        }
+        for (v = 0; v < nv; v++) {
+          var a1 = cntV[v], n1 = cntV[v + 1] - a1;
+          if (n1 < 4 || simple(v, a1, n1)) continue;
+          var L = Array.prototype.slice.call(incT, a1, a1 + n1);
+          var outM = {}, inM = {}, par = {}, i, k, w, a, b, c;
+          var find = function (x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+          for (i = 0; i < L.length; i++) {
+            t = L[i]; par[t] = t;
+            a = TI[t * 3]; b = TI[t * 3 + 1]; c = TI[t * 3 + 2];
+            if (a === v) { (outM[b] = outM[b] || []).push(t); (inM[c] = inM[c] || []).push(t); }
+            else if (b === v) { (outM[c] = outM[c] || []).push(t); (inM[a] = inM[a] || []).push(t); }
+            else { (outM[a] = outM[a] || []).push(t); (inM[b] = inM[b] || []).push(t); }
+          }
+          for (w in outM) {
+            var A = outM[w], B = inM[w] || [];
+            A.sort(function (x, y) { return x - y; }); B.sort(function (x, y) { return x - y; });
+            if (A.length > 1 && A.length === B.length) {   // two sheets touch along this edge: pair each triangle with the next one found turning round the edge in the direction of its normal
+              var wi = +w, ex = V[wi * 3] - V[v * 3], ey = V[wi * 3 + 1] - V[v * 3 + 1], ez = V[wi * 3 + 2] - V[v * 3 + 2], el = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
+              ex /= el; ey /= el; ez /= el;
+              var r1 = Math.abs(ex) < 0.9 ? [1, 0, 0] : [0, 1, 0], d1 = r1[0] * ex + r1[1] * ey + r1[2] * ez;
+              r1 = [r1[0] - d1 * ex, r1[1] - d1 * ey, r1[2] - d1 * ez];
+              var r1l = Math.sqrt(r1[0] * r1[0] + r1[1] * r1[1] + r1[2] * r1[2]);
+              r1 = [r1[0] / r1l, r1[1] / r1l, r1[2] / r1l];
+              var r2 = [ey * r1[2] - ez * r1[1], ez * r1[0] - ex * r1[2], ex * r1[1] - ey * r1[0]];
+              var ang = function (tt) {
+                var o = TI[tt * 3] !== v && TI[tt * 3] !== wi ? TI[tt * 3] : (TI[tt * 3 + 1] !== v && TI[tt * 3 + 1] !== wi ? TI[tt * 3 + 1] : TI[tt * 3 + 2]);
+                var cx = V[o * 3] - V[v * 3], cy = V[o * 3 + 1] - V[v * 3 + 1], cz = V[o * 3 + 2] - V[v * 3 + 2];
+                return Math.atan2(cx * r2[0] + cy * r2[1] + cz * r2[2], cx * r1[0] + cy * r1[1] + cz * r1[2]);
+              };
+              var used = {};
+              for (k = 0; k < A.length; k++) {
+                var pa = ang(A[k]), best = -1, bd = 1e9, q;
+                for (q = 0; q < B.length; q++) {
+                  if (used[q]) continue;
+                  var dd = ang(B[q]) - pa;
+                  while (dd <= 0) dd += 2 * Math.PI;
+                  if (dd < bd) { bd = dd; best = q; }
+                }
+                used[best] = 1;
+                var rA = find(A[k]), rB = find(B[best]); if (rA !== rB) par[rA] = rB;
+              }
+              continue;
+            }
+            for (k = 0; k < Math.min(A.length, B.length); k++) { var ra = find(A[k]), rb = find(B[k]); if (ra !== rb) par[ra] = rb; }
+          }
+          var roots = {}, first = null, copy, fan = {};
+          for (i = 0; i < L.length; i++) {
+            var r = find(L[i]);
+            if (first === null) first = r;
+            (fan[r] = fan[r] || []).push(L[i]);
+            if (r === first) continue;
+            if (roots[r] === undefined) { roots[r] = V.length / 3; V.push(V[v * 3], V[v * 3 + 1], V[v * 3 + 2]); }
+            copy = roots[r];
+            for (u = 0; u < 3; u++) if (TI[L[i] * 3 + u] === v) TI[L[i] * 3 + u] = copy;
+          }
+          // move each sheet's copy a few microns into its own fan, so the sheets stay apart when a slicer welds vertices
+          if (Object.keys(fan).length > 1) Object.keys(fan).forEach(function (rk) {
+            var vi = +rk === first ? v : roots[rk], cx = 0, cy = 0, cz = 0, cn = 0;
+            fan[rk].forEach(function (tt) { for (var u3 = 0; u3 < 3; u3++) { var w3 = TI[tt * 3 + u3]; cx += V[w3 * 3]; cy += V[w3 * 3 + 1]; cz += V[w3 * 3 + 2]; cn++; } });
+            cx = cx / cn - V[vi * 3]; cy = cy / cn - V[vi * 3 + 1]; cz = cz / cn - V[vi * 3 + 2];
+            var cl = Math.sqrt(cx * cx + cy * cy + cz * cz);
+            if (cl > 1e-9) { V[vi * 3] += cx / cl * 0.004; V[vi * 3 + 1] += cy / cl * 0.004; V[vi * 3 + 2] += cz / cl * 0.004; }
+          });
+        }
+      }
+
+      // Surface nets on a regular grid. f(y) returns a function of (x, z); negative is solid. One vertex per cell the surface
+      // crosses (the mean of its edge crossings) and one quad per grid edge it crosses, so the mesh is closed and light. The
+      // plane y = 0 is a grid plane and is made exactly flat, so the glove stands on its cuff.
+      var CORN = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+      var CEDGE = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+      // Narrow band: the field is first read on a coarse lattice (every BLK cells). A block of BLK^3 cells is meshed only if the
+      // surface may pass through it (a sign change, or a corner closer than BAND block diagonals); the rest of the grid takes
+      // the sign of its corners. The output is the same as a full grid, at a fraction of the field reads.
+      var BLK = 2, BAND = 1.1;   // the sculpt fields are lower bounds of the true distance, so one block diagonal is a safe band
+      function polygonise(slice, lo, hi, h) {
+        var B = BLK;
+        var nx = Math.ceil(Math.ceil((hi[0] - lo[0]) / h) / B) * B + 1, ny = Math.ceil(Math.ceil((hi[1] - lo[1]) / h) / B) * B + 1, nz = Math.ceil(Math.ceil((hi[2] - lo[2]) / h) / B) * B + 1;
+        var bx = (nx - 1) / B, by = (ny - 1) / B, bz = (nz - 1) / B, i, j, k, g, x, y, v, a0, b0;
+        function nid(a, b, c) { return (b * nx + a) * nz + c; }
+        function bid(a, b, c) { return (b * bx + a) * bz + c; }
+        var Fv = new Float32Array(nx * ny * nz), done = new Uint8Array(nx * ny * nz);
+        // coarse lattice
+        var cnx = bx + 1, cny = by + 1, cnz = bz + 1, Fc = new Float32Array(cnx * cny * cnz), n = 0;
+        for (j = 0; j < cny; j++) {
+          y = lo[1] + j * B * h;
+          if (y < -0.5 * h) { for (i = 0; i < cnx * cnz; i++) Fc[n++] = h; continue; }
+          g = slice(y);
+          for (i = 0; i < cnx; i++) { x = lo[0] + i * B * h; for (k = 0; k < cnz; k++) { v = g(x, lo[2] + k * B * h); Fc[n++] = v === 0 ? 1e-5 : v; } }
+        }
+        function cfc(a, b, c) { return Fc[(b * cnx + a) * cnz + c]; }
+        var TH = BAND * B * h * Math.sqrt(3), act = new Uint8Array(bx * by * bz), sgn = new Int8Array(bx * by * bz), m, mn, ps, ng, f;
+        for (j = 0; j < by; j++) for (i = 0; i < bx; i++) for (k = 0; k < bz; k++) {
+          mn = 1e9; ps = 0; ng = 0;
+          for (m = 0; m < 8; m++) { f = cfc(i + CORN[m][0], j + CORN[m][1], k + CORN[m][2]); if (f < 0) ng++; else ps++; if ((f < 0 ? -f : f) < mn) mn = f < 0 ? -f : f; }
+          var q0 = bid(i, j, k);
+          if (j === 0 || (ps && ng) || mn < TH) act[q0] = 1; else sgn[q0] = ng ? -1 : 1;
+        }
+        // every node takes the sign of an inactive block it belongs to; the active blocks then read the field for real
+        for (j = 0; j < by; j++) for (i = 0; i < bx; i++) for (k = 0; k < bz; k++) {
+          var q1 = bid(i, j, k);
+          if (act[q1]) continue;
+          var fill = sgn[q1] * B * h, jj, ii, kk;
+          for (jj = j * B; jj <= j * B + B; jj++) for (ii = i * B; ii <= i * B + B; ii++) for (kk = k * B; kk <= k * B + B; kk++) Fv[nid(ii, jj, kk)] = fill;
+        }
+        var rowG = {};
+        function rowFn(jj) {
+          if (rowG[jj] === undefined) { var yy = lo[1] + jj * h; rowG[jj] = yy < -0.5 * h ? null : slice(yy); }
+          return rowG[jj];
+        }
+        function evalBlock(i0, j0, k0) {
+          var jj, ii, kk, gg, id, vv;
+          for (jj = j0 * B; jj <= j0 * B + B; jj++) {
+            gg = rowFn(jj);
+            for (ii = i0 * B; ii <= i0 * B + B; ii++) for (kk = k0 * B; kk <= k0 * B + B; kk++) {
+              id = nid(ii, jj, kk);
+              if (done[id]) continue;
+              done[id] = 1;
+              vv = gg ? gg(lo[0] + ii * h, lo[2] + kk * h) : h;
+              Fv[id] = vv === 0 ? 1e-5 : vv;
+            }
+          }
+        }
+        // read block rows in order so each row's slice function is made once, then dropped
+        var queue = [];
+        for (j = 0; j < by; j++) {
+          for (i = 0; i < bx; i++) for (k = 0; k < bz; k++) if (act[bid(i, j, k)]) { evalBlock(i, j, k); queue.push(i, j, k); }
+          var keep = {}; keep[(j + 1) * B] = rowG[(j + 1) * B]; rowG = keep;
+        }
+        rowG = {};
+        // a neighbour whose shared nodes disagree with its sign would hide a crossing: read it too, and its neighbours in turn
+        var qi = 0;
+        while (qi < queue.length) {
+          var ai = queue[qi], aj = queue[qi + 1], ak = queue[qi + 2], di, dj, dk;
+          qi += 3;
+          for (dj = -1; dj <= 1; dj++) for (di = -1; di <= 1; di++) for (dk = -1; dk <= 1; dk++) {
+            var ni = ai + di, nj = aj + dj, nk = ak + dk;
+            if (ni < 0 || nj < 0 || nk < 0 || ni >= bx || nj >= by || nk >= bz) continue;
+            var q2 = bid(ni, nj, nk);
+            if (act[q2]) continue;
+            var s2 = sgn[q2], bad = false, i1, j1, k1;
+            var ilo = Math.max(ni, ai) * B, ihi = Math.min(ni, ai) * B + B, jlo = Math.max(nj, aj) * B, jhi = Math.min(nj, aj) * B + B, klo = Math.max(nk, ak) * B, khi = Math.min(nk, ak) * B + B;
+            for (j1 = jlo; j1 <= jhi && !bad; j1++) for (i1 = ilo; i1 <= ihi && !bad; i1++) for (k1 = klo; k1 <= khi; k1++) if ((Fv[nid(i1, j1, k1)] < 0 ? -1 : 1) !== s2) { bad = true; break; }
+            if (bad) { act[q2] = 1; evalBlock(ni, nj, nk); queue.push(ni, nj, nk); }
+          }
+        }
+        rowG = {};
+        var cx = nx - 1, cy = ny - 1, cz = nz - 1, cell = new Int32Array(cx * cy * cz).fill(-1), V = [], e, c0, c1, f0, f1, tt, cnt, sx, sy, sz, mask;
+        var bi, bj, bk, COFF = CORN.map(function (q) { return (q[1] * nx + q[0]) * nz + q[2]; });
+        for (bj = 0; bj < by; bj++) for (bi = 0; bi < bx; bi++) for (bk = 0; bk < bz; bk++) {
+          if (!act[bid(bi, bj, bk)]) continue;
+          for (j = bj * B; j < bj * B + B; j++) for (i = bi * B; i < bi * B + B; i++) for (k = bk * B; k < bk * B + B; k++) {
+            var base = (j * nx + i) * nz + k;
+            mask = 0;
+            for (m = 0; m < 8; m++) if (Fv[base + COFF[m]] < 0) mask |= 1 << m;
+            if (mask === 0 || mask === 255) continue;
+            sx = 0; sy = 0; sz = 0; cnt = 0;
+            for (e = 0; e < 12; e++) {
+              c0 = CEDGE[e][0]; c1 = CEDGE[e][1];
+              if (j === 0 && !(CORN[c0][1] && CORN[c1][1])) continue;   // the row under the bed plane only uses its top face, so the bottom is flat and the wall is not pulled in
+              if (((mask >> c0) & 1) === ((mask >> c1) & 1)) continue;
+              f0 = Fv[base + COFF[c0]]; f1 = Fv[base + COFF[c1]];
+              tt = f0 / (f0 - f1);
+              sx += CORN[c0][0] + (CORN[c1][0] - CORN[c0][0]) * tt; sy += CORN[c0][1] + (CORN[c1][1] - CORN[c0][1]) * tt; sz += CORN[c0][2] + (CORN[c1][2] - CORN[c0][2]) * tt;
+              cnt++;
+            }
+            cell[(j * cx + i) * cz + k] = V.length / 3;
+            if (cnt === 0) V.push(lo[0] + (i + 0.5) * h, 0, lo[2] + (k + 0.5) * h);
+            else V.push(lo[0] + (i + sx / cnt) * h, j === 0 ? 0 : lo[1] + (j + sy / cnt) * h, lo[2] + (k + sz / cnt) * h);
+          }
+        }
+        var out = [], TI = [];
+        function cid(a, b, c) { return cell[(b * cx + a) * cz + c]; }
+        function quad(q0, q1, q2, q3, flip) {
+          if (flip) { var t = q1; q1 = q3; q3 = t; }
+          var d02 = Math.pow(V[q0 * 3] - V[q2 * 3], 2) + Math.pow(V[q0 * 3 + 1] - V[q2 * 3 + 1], 2) + Math.pow(V[q0 * 3 + 2] - V[q2 * 3 + 2], 2);
+          var d13 = Math.pow(V[q1 * 3] - V[q3 * 3], 2) + Math.pow(V[q1 * 3 + 1] - V[q3 * 3 + 1], 2) + Math.pow(V[q1 * 3 + 2] - V[q3 * 3 + 2], 2);
+          if (d02 <= d13) TI.push(q0, q1, q2, q0, q2, q3); else TI.push(q0, q1, q3, q1, q2, q3);
+        }
+        done.fill(0);
+        for (bj = 0; bj < by; bj++) for (bi = 0; bi < bx; bi++) for (bk = 0; bk < bz; bk++) {
+          if (!act[bid(bi, bj, bk)]) continue;
+          for (j = bj * B; j <= bj * B + B; j++) for (i = bi * B; i <= bi * B + B; i++) for (k = bk * B; k <= bk * B + B; k++) {
+            var id0 = nid(i, j, k);
+            if (done[id0]) continue;
+            done[id0] = 1;
+            a0 = Fv[id0] < 0;
+            if (i < nx - 1 && j > 0 && j < ny - 1 && k > 0 && k < nz - 1) {
+              b0 = Fv[nid(i + 1, j, k)] < 0;
+              if (a0 !== b0) quad(cid(i, j - 1, k - 1), cid(i, j, k - 1), cid(i, j, k), cid(i, j - 1, k), !a0);
+            }
+            if (j < ny - 1 && i > 0 && i < nx - 1 && k > 0 && k < nz - 1) {
+              b0 = Fv[nid(i, j + 1, k)] < 0;
+              if (a0 !== b0) quad(cid(i - 1, j, k - 1), cid(i - 1, j, k), cid(i, j, k), cid(i, j, k - 1), !a0);
+            }
+            if (k < nz - 1 && i > 0 && i < nx - 1 && j > 0 && j < ny - 1) {
+              b0 = Fv[nid(i, j, k + 1)] < 0;
+              if (a0 !== b0) quad(cid(i - 1, j - 1, k), cid(i, j - 1, k), cid(i, j, k), cid(i - 1, j, k), !a0);
+            }
+          }
+        }
+        for (i = 0; i < TI.length; i++) if (TI[i] < 0) throw new Error('surface nets: a crossing outside the narrow band');
+        // Surface nets can pinch where the surface is thinner than a cell (two sheets share a vertex or an edge). Give each sheet its own vertex.
+        splitPinched(V, TI);
+        // Taubin smoothing (shrink, then inflate) takes the grid ripple out of the surface; the bed plane stays flat
+        var nv = V.length / 3, nb = new Array(nv), it, w, u2, acc = new Float64Array(nv * 3), cntN = new Int32Array(nv), lam, flat = new Uint8Array(nv);
+        for (w = 0; w < nv; w++) { nb[w] = []; if (V[w * 3 + 1] <= 1e-9) flat[w] = 1; }
+        for (w = 0; w < TI.length; w += 3) {
+          for (u2 = 0; u2 < 3; u2++) { nb[TI[w + u2]].push(TI[w + (u2 + 1) % 3], TI[w + (u2 + 2) % 3]); }
+        }
+        for (w = 0; w < nv; w++) { var lst = nb[w].sort(function (p0, p1) { return p0 - p1; }), un = [], z0; for (z0 = 0; z0 < lst.length; z0++) if (!z0 || lst[z0] !== lst[z0 - 1]) un.push(lst[z0]); nb[w] = un; }
+        for (it = 0; it < SMOOTH * 2; it++) {
+          lam = it % 2 ? -0.53 : 0.5;
+          for (w = 0; w < nv; w++) {
+            var l2 = nb[w], q4, ax2 = 0, ay2 = 0, az2 = 0;
+            for (q4 = 0; q4 < l2.length; q4++) { ax2 += V[l2[q4] * 3]; ay2 += V[l2[q4] * 3 + 1]; az2 += V[l2[q4] * 3 + 2]; }
+            acc[w * 3] = ax2 / l2.length - V[w * 3]; acc[w * 3 + 1] = ay2 / l2.length - V[w * 3 + 1]; acc[w * 3 + 2] = az2 / l2.length - V[w * 3 + 2];
+          }
+          for (w = 0; w < nv; w++) { V[w * 3] += lam * acc[w * 3]; if (!flat[w]) V[w * 3 + 1] += lam * acc[w * 3 + 1]; V[w * 3 + 2] += lam * acc[w * 3 + 2]; }
+        }
+        for (w = 0; w < TI.length; w++) out.push(V[TI[w] * 3], V[TI[w] * 3 + 1], V[TI[w] * 3 + 2]);
+        // count edges that are still not manifold (each directed edge must appear once, with its reverse once)
+        var em = new Map(), bad = 0, NV = V.length / 3 + 1, ea, eb, kk2;
+        for (w = 0; w < TI.length; w += 3) for (u2 = 0; u2 < 3; u2++) { ea = TI[w + u2]; eb = TI[w + (u2 + 1) % 3]; kk2 = ea * NV + eb; em.set(kk2, (em.get(kk2) || 0) + 1); }
+        em.forEach(function (n2, k3) { var a3 = Math.floor(k3 / NV), b3 = k3 - a3 * NV; if (n2 !== 1 || em.get(b3 * NV + a3) !== 1) bad++; });
+        out.bad = bad;
+        return out;
+      }
+      // In the rare spot where two sheets of the surface meet inside one grid cell in a way the repair cannot untangle, the
+      // grid is moved sideways by a fraction of a cell and the surface meshed again (the bed plane stays on the grid).
+      function polygoniseSafe(slice, lo, hi, h) {
+        var shifts = [0, 0.37, 0.71, 0.19], k, out;
+        for (k = 0; k < shifts.length; k++) {
+          out = polygonise(slice, [lo[0] - shifts[k] * h, lo[1], lo[2] - shifts[k] * h], hi, h);
+          if (!out.bad) return out;
+        }
+        return out;
       }
 
 
@@ -544,8 +1044,9 @@
       // -----------------------------------------------------------------------
       // The figure. Meshes are kept per colour role so the Color tab can paint each one.
       // -----------------------------------------------------------------------
-      var ROLES = ['eyes', 'skin', 'hair', 'outfit', 'trim', 'armor', 'cape', 'metal', 'wood', 'gold', 'magic', 'shield', 'horn'];
-      function newRoles() { var m = {}; ROLES.forEach(function (r) { m[r] = []; }); return m; }
+      var ROLES = ['eyes', 'skin', 'hair', 'outfit', 'legs', 'trim', 'armor', 'cape', 'metal', 'wood', 'gold', 'magic', 'shield', 'horn'];
+      var SDF_ROLES = { skin: 1, hair: 1, outfit: 1, legs: 1, trim: 1, armor: 1, cape: 1, horn: 1 };
+      function newRoles() { var m = {}; ROLES.forEach(function (r) { m[r] = SDF_ROLES[r] ? sdfRole() : []; }); return m; }
       var HAIRS = ['Auto', 'Bald', 'Short', 'Long', 'Topknot', 'Mohawk'];
       var BEARDS = ['Auto', 'None', 'Short', 'Long'];
       var HEAD_COVERS = { helm: 1, winged: 1, horns: 1, wizhat: 1, hood: 1, hornhood: 1, bardhat: 1 };
@@ -575,12 +1076,13 @@
         var hs = race.head * p.headSize / 100;
         var S = 0.55 + 0.45 * s;                   // held items grow a little less than the body does
         var ground = [];
+        SDF_K = 0.45 * s;
         function J(v) { return vmul(v, s); }
         var P = J(pose.P), Cc = J(pose.C), N = J(pose.N), Hd = J(pose.Hd);
         var bare = cls.body === 'bare', robeLong = cls.body === 'robe', robeShort = cls.body === 'robe-short';
         var torsoRole = bare ? 'skin' : 'outfit';
         var armRole = bare ? 'skin' : 'outfit';
-        var legRole = cls.id === 'monk' ? 'outfit' : 'trim';
+        var legRole = cls.id === 'monk' ? 'outfit' : 'legs';
         var footRole = race.foot ? 'skin' : 'trim';
 
         // ---- torso
@@ -590,14 +1092,15 @@
         if (bare) {   // wrapped waist and a belt knot
           blob(M.trim, { o: vadd(P, [0, 1.3 * s, 0.1 * s]), x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, 3.3 * sb * s, 0.7 * s, 2.45 * sb * s, 0.9, 16, 6);
         } else if (cls.body !== 'robe') {
-          blob(M.trim, { o: vadd(P, [0, 1.5 * s, 0.1 * s]), x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, 3.25 * sb * s, 0.6 * s, 2.4 * sb * s, 0.9, 16, 6);
+          blob(M.trim, { o: vadd(P, [0, 1.5 * s, 0.1 * s]), x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, 3.45 * sb * s, 0.7 * s, 2.6 * sb * s, 0.8, 16, 6);
+          blob(M.gold, { o: vadd(P, [0, 1.5 * s, 0.1 * s + 2.6 * sb * s - 0.05 * s]), x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, 0.85 * s, 0.72 * s, 0.32 * s, 0.45, 14, 8);   // buckle
         }
         if (cls.body === 'armor') {
           blob(M.armor, { o: vadd(Cc, [0, -0.5 * s, 0.35 * s]), x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, 3.85 * sb * s, 3.3 * s, 2.65 * sb * s, 0.85, 18, 10);
         }
 
         if (cls.body === 'tunic' || cls.body === 'armor' || bare && cls.id !== 'monk') {
-          lathe(M[bare ? 'trim' : 'outfit'], { o: vadd(P, [0, 0.4 * s, 0]), x: [s, 0, 0], y: [0, s, 0], z: [0, 0, 0.82 * s] }, [[3.3 * sb, 2.4], [3.9 * sb, 0.3], [3.4 * sb, -2.0]], 20);
+          lathe(M[bare ? 'trim' : 'outfit'], { o: vadd(P, [0, 0.4 * s, 0]), x: [s, 0, 0], y: [0, s, 0], z: [0, 0, 0.82 * s] }, [[2.8 * sb, 1.2], [3.9 * sb, 0.0], [3.4 * sb, -2.0]], 20);
         }
 
         // ---- legs
@@ -605,13 +1108,24 @@
         legs.forEach(function (lg) {
           var hip = vadd(P, [lg.sx * 2.0 * sb * s, -0.5 * s, 0]), knee = J(lg.L.k), ank = J(lg.L.a);
           if (!robeLong) {
-            if (lg.sx === 1) ball(M[legRole], vadd(P, [0, -1.5 * s, 0]), 2.5 * sb * s, 12, 7);
+            if (lg.sx === 1) {
+              ball(M[legRole], vadd(P, [0, -1.5 * s, 0]), 2.5 * sb * s, 12, 7);
+              // a fold of cloth that hangs from the crotch between the thighs, so the gap between the legs closes in a
+              // steep pointed arch instead of a flat bridge
+              var kmid = vmix(J(pose.WL.k), J(pose.OL.k), 0.5);
+              tube(M[legRole], [vadd(P, [0, -1.5 * s, 0]), vmix(vadd(P, [0, -1.5 * s, 0]), kmid, 0.55)], [2.2 * sb * s, 0.12 * s], [1.7 * sb * s, 0.12 * s], 10, 0, 1);
+            }
             limb(M[legRole], hip, knee, 2.2 * sb * s, 1.75 * sb * s, 2.2 * sb * s, 9, 1, 1);
             limb(M[legRole], knee, ank, 1.7 * sb * s, 1.35 * sb * s, 1.62 * sb * s, 9, 0, 1);
           }
           var fk = race.foot || 1, fw = [Math.sin(rad(lg.L.yaw)), 0, Math.cos(rad(lg.L.yaw))];
           var ry = 1.35 * s * Math.min(fk, 1.15), fc = [ank[0] + fw[0] * 1.0 * s * fk, ry, ank[2] + fw[2] * 1.0 * s * fk];
           blob(M[footRole], frame(fc, [0, 1, 0], fw), 1.55 * s * Math.sqrt(fk) * Math.sqrt(sb), ry, 2.8 * s * fk, 0.6, 14, 8);
+          if (!race.foot && !robeLong) {   // boot shaft with a turned-down cuff
+            var bt = vmix(ank, knee, 0.42);
+            limb(M.trim, vadd(ank, [0, -0.3 * s, 0]), bt, 1.55 * sb * s, 1.62 * sb * s, 1.58 * sb * s, 12, 0, 0);
+            lathe(M.trim, frame(bt, vnorm(vsub(knee, ank)), [0, 0, 1]), [[1.5 * sb * s, -1.0 * s], [1.95 * sb * s, -0.2 * s], [1.9 * sb * s, 0.35 * s], [1.45 * sb * s, 0.45 * s]], 20);
+          }
           ground.push([fc[0], fc[2], 2.4 * s * fk]);
           if (race.foot) limb(M.skin, vadd(ank, [0, 0.8 * s, 0]), vadd(ank, [0, -0.4 * s, 0]), 1.3 * s, 1.3 * s, 1.3 * s, 8, 1, 1);
         });
@@ -645,9 +1159,25 @@
         function hp(u, v, w) { return at(HF, u, v, w); }
         var hsc = hs * s;
         blob(M.skin, HF, 2.95, 3.25, 3.05, 0.96, 20, 12);
-        [-1, 1].forEach(function (sx) { blob(M.skin, sub(HF, sx * 1.05, 0.85, 2.72), 1.0, 0.3, 0.5, 1, 9, 5); });   // brows
-        [-1, 1].forEach(function (sx) { ball(M.eyes, at(HF, sx * 1.05, 0.15, race.snout ? 2.55 : 2.85), 0.42 * hsc, 8, 5); });
-        if (!race.snout) blob(M.skin, sub(HF, 0, -0.45, 3.05), race.id === 'dwarf' ? 0.95 : 0.6, race.id === 'dwarf' ? 0.9 : 0.55, 0.75, 1, 10, 6);   // nose
+        SDF_K = 0.45 * hsc;
+        if (!race.snout && race.id !== 'orc') blob(M.skin, sub(HF, 0, -2.3, 1.6), 1.0, 0.7, 0.8, 1, 10, 6);                     // chin
+        SDF_K = 0.2 * hsc;
+        [-1, 1].forEach(function (sx) {   // brows that arch over the eyes
+          tube(M.skin, curve([hp(sx * 0.45, 0.82, 2.86), hp(sx * 1.1, 1.02, 2.8), hp(sx * 1.75, 0.82, 2.5)], 3), [0.2 * hsc, 0.24 * hsc, 0.15 * hsc], [0.16 * hsc, 0.2 * hsc, 0.13 * hsc], 8, 1, 1);
+        });
+        [-1, 1].forEach(function (sx) {   // eyes: an almond set into the face, with an upper lid
+          var ez = race.snout ? 2.5 : 2.72;
+          blob(M.eyes, frame(at(HF, sx * 1.05, 0.12, ez), vnorm(vsub(at(HF, sx * 1.05, 1, ez), at(HF, sx * 1.05, 0, ez))), vnorm(vsub(at(HF, sx * 1.05, 0.12, ez + 1), at(HF, sx * 1.05, 0.12, ez)))), 0.4 * hsc, 0.5 * hsc, 0.3 * hsc, 1, 14, 9);
+          tube(M.skin, curve([hp(sx * 0.55, 0.3, ez - 0.05), hp(sx * 1.05, 0.55, ez + 0.08), hp(sx * 1.55, 0.3, ez - 0.12)], 3), 0.16 * hsc, 0.12 * hsc, 8, 1, 1);
+        });
+        if (!race.snout) {   // a small smile carved under the nose
+          SDF_SUB = true; SDF_K = 0.08 * hsc;
+          tube(M.skin, curve([hp(-0.7, -1.45, 2.62), hp(0, -1.72, 2.72), hp(0.7, -1.45, 2.62)], 4), 0.17 * hsc, 0.14 * hsc, 8, 1, 1);
+          SDF_SUB = false;
+        }
+        SDF_K = 0.25 * hsc;
+        if (!race.snout) blob(M.skin, sub(HF, 0, -0.45, 3.0), race.id === 'dwarf' ? 0.95 : 0.6, race.id === 'dwarf' ? 0.9 : 0.6, 0.75, 1, 10, 6);   // nose
+        SDF_K = 0.45 * s;
         if (race.id === 'orc') {
           blob(M.skin, sub(HF, 0, -1.9, 0.5), 2.55, 1.35, 2.1, 0.9, 14, 8);                 // heavy jaw
           [-1, 1].forEach(function (sx) { taper(M.horn, [hp(sx * 1.35, -2.3, 2.6), hp(sx * 1.5, -0.2, 2.9)], 0.62 * hsc, 0.2 * hsc, 7, 0.5); });
@@ -706,7 +1236,7 @@
             tube(M.horn, curve([hp(sx * 2.8, 1.4, -0.2), hp(sx * 4.4, 2.8, -0.2), hp(sx * 5.5, 4.8, -0.3), hp(sx * 5.3, 7.2, 0.3)], 3), [0.95 * hsc, 0.8 * hsc, 0.55 * hsc, 0.25 * hsc], null, 8, 0.8, 0.6);
           });
         } else if (hg === 'wizhat') {
-          lathe(M.cape, sub(HF, 0, 1.8, -0.1), [[3.1, 0], [5.7, 2.5], [5.9, 3.1], [3.0, 1.4]], 22);
+          lathe(M.cape, sub(HF, 0, 1.8, -0.1), [[3.1, 0], [5.6, 2.4], [5.95, 2.85], [5.75, 3.3], [3.0, 1.7]], 22);
           tube(M.cape, curve([hp(0, 2.5, -0.1), hp(0, 5.7, -0.3), hp(0, 8.9, -1.2), hp(0, 11.6, -2.8)], 4), [3.25 * hsc, 2.5 * hsc, 1.5 * hsc, 0.45 * hsc], null, 16, 0, 0.7);
           lathe(M.gold, sub(HF, 0, 3.8, -0.15), [[2.95, 0], [3.15, 0], [3.15, 0.55], [2.95, 0.55]].map(function (q, qi) { return qi === 0 || qi === 3 ? [q[0] - 0.2, q[1]] : q; }), 22);
         } else if (hg === 'hood' || hg === 'hornhood') {
@@ -717,7 +1247,7 @@
           });
         } else if (hg === 'bardhat') {
           cap('cape', 1.5, -0.3, 3.3, 1.95, 3.4);
-          lathe(M.cape, sub(HF, 0, 1.2, -0.2), [[3.0, 0], [4.6, 1.5], [4.7, 2.0], [3.0, 1.2]], 20);
+          lathe(M.cape, sub(HF, 0, 1.2, -0.2), [[3.0, 0], [4.5, 1.4], [4.8, 1.85], [4.55, 2.25], [3.0, 1.5]], 20);
           tube(M.gold, [hp(2.0, 3.0, -0.9), hp(3.0, 5.4, -1.5), hp(3.5, 8.2, -2.3)], [0.7 * hsc, 0.9 * hsc, 0.3 * hsc], [0.5 * hsc, 0.5 * hsc, 0.3 * hsc], 8, 0.8, 0.6, [0, 0, 1]);
         } else if (hg === 'circlet') {
           lathe(M.gold, sub(HF, 0, 1.45, 0), [[2.65, -0.4], [3.12, -0.4], [3.12, 0.4], [2.65, 0.4]], 22);
@@ -740,7 +1270,7 @@
         } else if (cls.cape === 'short') {
           tube(M.cape, curve([[0, N[1] - 0.2 * s, N[2] - 1.5 * sb * s], [0, Cc[1] - 2.0 * s, back(3.0)], [0, P[1] + 1.6 * s, back(2.2)]], 4), [3.2 * sb * s, 4.1 * sb * s, 3.6 * sb * s], [0.8 * s, 0.85 * s, 0.8 * s], 14, 0.6, 0.6);
         } else if (cls.cape === 'poncho') {
-          lathe(M.cape, { o: [N[0], N[1] - 0.2 * s, N[2] - 0.1 * s], x: [s, 0, 0], y: [0, s, 0], z: [0, 0, 0.8 * s] }, [[3.4 * sb, -5.0], [4.9 * sb, -3.4], [4.7 * sb, -1.8], [3.5 * sb, -0.3], [2.1 * sb, 0.7], [0, 0.9]], 22);
+          lathe(M.cape, { o: [N[0], N[1] - 0.2 * s, N[2] - 0.1 * s], x: [s, 0, 0], y: [0, s, 0], z: [0, 0, 0.8 * s] }, [[2.6 * sb, -5.8], [4.5 * sb, -3.4], [4.7 * sb, -1.8], [3.5 * sb, -0.3], [2.1 * sb, 0.7], [0, 0.9]], 22);
         } else if (cls.cape === 'fur') {
           [-1, 1].forEach(function (sx) {
             var S0 = vadd(Cc, [sx * 4.0 * bw * s, 3.4 * s, 0]);
@@ -778,13 +1308,21 @@
         var raisedOff = cls.O === 'dagger' || pose.id === 'casting' || pose.id === 'triumph';
         var Sw = vadd(Cc, [4.1 * bw * s, 3.4 * s, 0]), So = vadd(Cc, [-4.1 * bw * s, 3.4 * s, 0]);
         var armR = 1.55 * sb * s;
+        // A closed hand: a squared-off fist along the forearm with the thumb folded over the front.
+        function fist(H, dir, sx) {
+          var hr = 1.2 * Math.sqrt(sb) * s, F = frame(H, dir, [0, 0, 1]), k0 = SDF_K;
+          SDF_K = 0.15 * s;
+          blob(M.skin, { o: at(F, 0, 0.1 * hr, 0), x: F.x, y: F.y, z: F.z }, 0.98 * hr, 1.12 * hr, 0.92 * hr, 0.8, 14, 9);
+          tube(M.skin, [at(F, -sx * 0.5 * hr, -0.4 * hr, 0.4 * hr), at(F, -sx * 0.25 * hr, 0.2 * hr, 0.8 * hr), at(F, sx * 0.15 * hr, 0.4 * hr, 0.82 * hr)], 0.34 * hr, null, 8, 1, 1);
+          SDF_K = k0;
+        }
         function arm(role, sh, E, H, bracer, sx) {
-          if (H[1] > E[1] + 1) tube(M[role], [vadd(E, [0, -0.7 * s, 0]), [sx * 2.0 * sb * s, E[1] - 4.0 * s, E[2] * 0.7 + P[2] * 0.3]], [armR * 0.7, armR * 0.95], null, 8, 1, 0);   // gusset: props the elbow against the hip
+          if (H[1] > E[1] + 1) { SDF_K = 0.12 * s; tube(M[role], [vadd(E, [0, -0.7 * s, 0]), [sx * 2.0 * sb * s, E[1] - 4.0 * s, E[2] * 0.7 + P[2] * 0.3]], [armR * 0.6, armR * 0.85], null, 8, 1, 0); SDF_K = 0.45 * s; }   // gusset: props the elbow against the hip
           ball(M[role], sh, armR * 1.12, 12, 7);
           limb(M[role], sh, E, armR, armR * 0.9, armR * 1.05, 9, 1, 1);
           limb(M[role], E, H, armR * 0.88, armR * 0.74, armR * 0.86, 9, 0, 0);
           if (bracer) limb(M.trim, vmix(E, H, 0.4), vmix(E, H, 0.92), armR * 1.0, armR * 0.9, armR * 1.0, 9, 0, 0);
-          ball(M.skin, H, 1.2 * Math.sqrt(sb) * s, 12, 7);
+          fist(H, vnorm(vsub(H, E)), sx);
         }
         var Ew = J(wArm.e), Hw = J(wArm.h), dW = vnorm(wArm.d);
         Ew[0] *= Math.max(1, 0.55 + 0.45 * bw); Hw[0] *= Math.max(1, 0.55 + 0.45 * bw);
@@ -825,6 +1363,41 @@
         }
         orientFrom(out, from);
       }
+      // The same flat shape with chamfered faces: the outline runs round the middle and each face is the outline moved in by
+      // b0 (back) or b1 (front), so a blade gets a sharp-looking edge and a shield a bevelled rim.
+      function bevelPrism(out, F, pts, z0, z1, b0, b1) {
+        var uv = cleanLoop(pts.map(function (q) { return [q[0], q[1]]; }));
+        if (area2(uv) < 0) uv.reverse();
+        var n = uv.length, i, half = (z1 - z0) / 2;
+        b0 = Math.min(b0, half * 0.95); b1 = Math.min(b1, half * 0.95);
+        function inset(d) {
+          if (d <= 0) return uv.slice();
+          var o = [];
+          for (i = 0; i < n; i++) {
+            var a = uv[(i + n - 1) % n], b = uv[i], c = uv[(i + 1) % n];
+            var e1 = vnorm([b[0] - a[0], b[1] - a[1], 0]), e2 = vnorm([c[0] - b[0], c[1] - b[1], 0]);
+            var n1 = [-e1[1], e1[0]], n2 = [-e2[1], e2[0]], dd = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+            var k = Math.min(d / Math.max(dd, 0.25), d * 2.2);   // a sharp tip is pulled in by at most 2.2 times the bevel
+            o.push([b[0] + (n1[0] + n2[0]) * k, b[1] + (n1[1] + n2[1]) * k]);
+          }
+          return o;
+        }
+        var rings = [[inset(b0), z0], [uv, z0 + b0], [uv, z1 - b1], [inset(b1), z1]].filter(function (r, ri) { return !(ri === 1 && b0 <= 0) && !(ri === 2 && b1 <= 0); });
+        var from = out.length, k2;
+        function P(q, z) { return at(F, q[0], q[1], z); }
+        for (k2 = 0; k2 + 1 < rings.length; k2++) {
+          var A = rings[k2], B = rings[k2 + 1];
+          for (i = 0; i < n; i++) { var j = (i + 1) % n; pushTri(out, P(A[0][i], A[1]), P(A[0][j], A[1]), P(B[0][j], B[1])); pushTri(out, P(A[0][i], A[1]), P(B[0][j], B[1]), P(B[0][i], B[1])); }
+        }
+        [0, rings.length - 1].forEach(function (ri) {
+          var R = rings[ri], sh = makeShape(R[0].map(function (q) { return [q[0], q[1]]; }), []), T = sh.tris, Q = sh.pts;
+          for (i = 0; i < T.length; i += 3) {
+            if (ri === 0) pushTri(out, P(Q[T[i]], R[1]), P(Q[T[i + 2]], R[1]), P(Q[T[i + 1]], R[1]));   // the back face winds the other way
+            else pushTri(out, P(Q[T[i]], R[1]), P(Q[T[i + 1]], R[1]), P(Q[T[i + 2]], R[1]));
+          }
+        });
+        orientFrom(out, from);
+      }
       function itemFrame(hand, dir, S) { return scaledFrame(frame(hand, dir, [0, 0, 1]), S); }
 
       function swordItem(M, hand, dir, S, o) {
@@ -833,25 +1406,27 @@
         tube(M.wood, [L(0, -2.5, 0), L(0, 0.8, 0)], 0.78 * S, null, 8, 1, 0.8);
         blob(M.gold, sub(F, 0, -3.0, 0), 1.0, 1.0, 1.0, 1, 10, 6);
         blob(M.gold, sub(F, 0, 1.25, 0), 2.7 * wide, 0.6, 0.85, 0.7, 12, 6);
-        prism(M.metal, F, [[-1.25 * wide, 1.7], [1.25 * wide, 1.7], [1.1 * wide, 12.4 * len], [0, 15.8 * len], [-1.1 * wide, 12.4 * len]], -0.7, 0.7);
+        bevelPrism(M.metal, F, [[-1.25 * wide, 1.7], [1.25 * wide, 1.7], [1.1 * wide, 12.4 * len], [0, 15.8 * len], [-1.1 * wide, 12.4 * len]], -0.7, 0.7, 0.5, 0.5);
+        bevelPrism(M.metal, F, [[-0.3, 2.4], [0.3, 2.4], [0.25, 10.5 * len], [-0.25, 10.5 * len]], -0.78, 0.78, 0.12, 0.12);   // the fuller ridge
       }
       function daggerItem(M, hand, dir, S) {
         var F = itemFrame(hand, dir, S), L = function (u, v, w) { return at(F, u, v, w); };
         tube(M.wood, [L(0, -1.8, 0), L(0, 0.5, 0)], 0.7 * S, null, 8, 1, 0.8);
         blob(M.gold, sub(F, 0, 0.8, 0), 1.7, 0.45, 0.75, 0.7, 10, 6);
-        prism(M.metal, F, [[-0.95, 1.2], [0.95, 1.2], [0.85, 6.6], [0, 8.8], [-0.85, 6.6]], -0.6, 0.6);
+        bevelPrism(M.metal, F, [[-0.95, 1.2], [0.95, 1.2], [0.85, 6.6], [0, 8.8], [-0.85, 6.6]], -0.6, 0.6, 0.42, 0.42);
       }
       function rapierItem(M, hand, dir, S) {
         var F = itemFrame(hand, dir, S), L = function (u, v, w) { return at(F, u, v, w); };
         tube(M.wood, [L(0, -2.0, 0), L(0, 0.6, 0)], 0.68 * S, null, 8, 1, 0.8);
         blob(M.gold, sub(F, 0, -2.5, 0), 0.85, 0.85, 0.85, 1, 9, 5);
         lathe(M.gold, F, [[0.8, 0.2], [1.8, 0.9], [2.1, 1.7], [0.8, 1.4]], 14);
-        prism(M.metal, F, [[-0.7, 1.7], [0.7, 1.7], [0.6, 15.2], [0, 17.4], [-0.6, 15.2]], -0.6, 0.6);
+        bevelPrism(M.metal, F, [[-0.7, 1.7], [0.7, 1.7], [0.6, 15.2], [0, 17.4], [-0.6, 15.2]], -0.6, 0.6, 0.4, 0.4);
       }
       function axeItem(M, hand, dir, S) {
         var F = itemFrame(hand, dir, S), L = function (u, v, w) { return at(F, u, v, w); };
         tube(M.wood, [L(0, -4.5, 0), L(0, 11.8, 0)], 0.88 * S, null, 9, 1, 0.8);
-        prism(M.metal, F, [[0.5, 5.2], [3.6, 8.2], [5.9, 11.6], [4.1, 13.0], [0.5, 11.2]], -0.85, 0.85);
+        bevelPrism(M.metal, F, [[0.4, 5.6], [3.2, 6.9], [5.3, 8.6], [6.1, 10.6], [5.5, 12.5], [3.4, 13.7], [0.4, 11.4]], -0.85, 0.85, 0.5, 0.5);
+        bevelPrism(M.metal, F, [[-0.2, 7.6], [-2.6, 9.2], [-0.2, 10.6]], -0.7, 0.7, 0.35, 0.35);   // back spike
         taper(M.metal, [L(0, 11.2, 0), L(0, 15.2, 0)], 0.95 * S, 0.2 * S, 8, 0.4);
       }
       function maceItem(M, hand, dir, S) {
@@ -918,13 +1493,13 @@
           return;
         }
         var kite = [[-0.9, 0], [0.9, 0], [3.2, 5.6], [4.7, 11.0], [4.5, 16.6], [-4.5, 16.6], [-4.7, 11.0], [-3.2, 5.6]];
-        prism(M.shield, F, kite, -0.85, 0.85);
+        bevelPrism(M.shield, F, kite, -0.85, 0.85, 0, 0.45);
         if (pl.type === 'crossshield') {
-          prism(M.gold, F, [[-0.8, 5.0], [0.8, 5.0], [0.8, 15.2], [-0.8, 15.2]], 0.6, 1.5);
-          prism(M.gold, F, [[-3.2, 10.0], [3.2, 10.0], [3.2, 11.8], [-3.2, 11.8]], 0.6, 1.5);
+          bevelPrism(M.gold, F, [[-0.8, 5.0], [0.8, 5.0], [0.8, 15.2], [-0.8, 15.2]], 0.3, 1.4, 0, 0.35);
+          bevelPrism(M.gold, F, [[-3.2, 10.0], [3.2, 10.0], [3.2, 11.8], [-3.2, 11.8]], 0.3, 1.4, 0, 0.35);
         } else {
           blob(M.metal, sub(F, 0, 10.6, 0.95), 1.5, 1.5, 0.9, 1, 12, 7);
-          prism(M.gold, F, [[-4.5, 15.4], [4.5, 15.4], [4.5, 16.6], [-4.5, 16.6]], 0.6, 1.2);
+          bevelPrism(M.gold, F, [[-4.5, 15.4], [4.5, 15.4], [4.5, 16.6], [-4.5, 16.6]], 0.3, 1.2, 0, 0.3);
         }
         ground.push([pl.x, pl.z, 4.6 * S]);
       }
@@ -1237,13 +1812,89 @@
         }
       }
 
+      // Organic parts are sculpted (signed distance fields meshed by surface nets). Cell size in mm: fine for the print and
+      // exports, coarse for a quick draft while a slider moves. Meshes are cached so colour and base changes do not re-sculpt.
+      var CELL_FINE = 0.25, CELL_DRAFT = 0.5;
+      var figCache = null, compCache = null, lastBuild = null, liveApi = null, refineNow = false, refineTimer = 0;
+      function cloneRoles(M) { var o = {}; Object.keys(M).forEach(function (r) { if (Array.isArray(M[r])) o[r] = M[r].slice(); }); return o; }
+      function figKey(p) { return [p.race, p.cls, p.pose, p.hair, p.beard, p.height, p.build, p.headSize].join(','); }
+      function compKey(p) { return [p.comp, p.compPose, p.compSize].join(','); }
+      function makeFigure(p, fine) {
+        var M0 = newRoles();
+        POLY_Q = 2;
+        var f0 = buildFigure(p, M0), g0 = f0.ground.slice();
+        buildItems(f0, M0, g0);
+        POLY_Q = 1;
+        delete M0._planted;
+        meshRoles(M0, (fine ? CELL_FINE : CELL_DRAFT) * Math.max(1, p.height / 32));
+        return { key: figKey(p), fine: fine, M: M0, ground: g0 };
+      }
+      function makeComp(p, fine) {
+        var kk = p.compSize / 100, C0 = { pet: sdfRole(), petDetail: [], horn: sdfRole() };
+        POLY_Q = 2;
+        buildCompanion(p.comp - 1, p.compPose, kk, C0);
+        POLY_Q = 1;
+        meshRoles(C0, (fine ? CELL_FINE : CELL_DRAFT) * Math.max(1, kk));
+        return { key: compKey(p), fine: fine, M: C0 };
+      }
+      // The fine sculpt takes a few seconds, so in the page it is made by a background worker running this same script
+      // (the page stays responsive and shows the draft meanwhile). Without workers it is made after a short pause instead.
+      var PAGE_SRC = (typeof document !== 'undefined' && document.currentScript) ? document.currentScript.textContent : '';
+      var fineWorker = null, fineFailed = false, finePending = 0, fineSeq = 0;
+      function rolesToArrays(M) { var o = {}; Object.keys(M).forEach(function (r) { o[r] = Array.prototype.slice.call(M[r]); }); return o; }
+      function getWorker() {
+        if (fineWorker || fineFailed) return fineWorker;
+        try {
+          if (typeof Worker !== 'function' || typeof Blob !== 'function' || !PAGE_SRC) throw new Error('no workers');
+          var fonts = new URL('shared/fonts-pet.js', document.baseURI).href;
+          var src = 'var window = self; self.CC_WORKER = true; importScripts(' + JSON.stringify(fonts) + ');\n' + PAGE_SRC;
+          fineWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+          fineWorker.onmessage = function (e) {
+            var d = e.data;
+            if (d.seq !== fineSeq) return;
+            finePending = 0;
+            if (d.fig && figCache && figCache.key === d.fig.key) figCache = { key: d.fig.key, fine: true, M: rolesToArrays(d.fig.M), ground: figCache.ground };
+            if (d.comp && compCache && compCache.key === d.comp.key) compCache = { key: d.comp.key, fine: true, M: rolesToArrays(d.comp.M) };
+            if (liveApi) liveApi.rebuild();
+          };
+          fineWorker.onerror = function () { fineFailed = true; fineWorker = null; finePending = 0; if (liveApi) { refineNow = true; liveApi.rebuild(); } };
+        } catch (err) { fineFailed = true; fineWorker = null; }
+        return fineWorker;
+      }
+      function requestFine(p, needFig, needComp) {
+        var w = getWorker();
+        if (!w) {
+          clearTimeout(refineTimer);
+          refineTimer = setTimeout(function () { refineNow = true; liveApi.rebuild(); }, 250);
+          return;
+        }
+        var q = {}, k;
+        for (k in p) q[k] = p[k];
+        finePending = ++fineSeq;
+        w.postMessage({ seq: fineSeq, p: q, fig: needFig, comp: needComp });
+      }
+      if (typeof document === 'undefined' && typeof self !== 'undefined' && self.CC_WORKER) {
+        self.onmessage = function (e) {
+          var d = e.data, out = { seq: d.seq }, bufs = [];
+          function pack(c) {
+            var M = {};
+            Object.keys(c.M).forEach(function (r) { if (c.M[r] && c.M[r].length !== undefined) { M[r] = new Float32Array(c.M[r]); bufs.push(M[r].buffer); } });
+            return { key: c.key, M: M };
+          }
+          if (d.fig) out.fig = pack(makeFigure(d.p, true));
+          if (d.comp) out.comp = pack(makeComp(d.p, true));
+          self.postMessage(out, bufs);
+        };
+      }
       function build(p, api0) {
         var race = RACES[p.race], cls = CLASSES[p.cls], pose = POSES[p.pose];
-        var MF = newRoles(), ground = [];
-        var f = buildFigure(p, MF);
-        ground = f.ground.slice();
-        buildItems(f, MF, ground);
-        delete MF._planted;
+        if (api0 && api0.rebuild && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') liveApi = api0;
+        var fine = !liveApi || refineNow;
+        refineNow = false;
+        var fk = figKey(p), fc = figCache;
+        if (!(fc && fc.key === fk && (fc.fine || !fine))) fc = figCache = makeFigure(p, fine);
+        var drafted = !fc.fine, needFig = drafted, needComp = false;
+        var MF = cloneRoles(fc.M), ground = fc.ground.slice();
         // weapon hand: the poses are authored with the weapon on +x; "Right-handed" mirrors that so it sits on the character's right
         var right = p.hand === 0, turn = p.turn;
         var ct = Math.cos(rad(turn)), st = Math.sin(rad(turn));
@@ -1257,9 +1908,10 @@
         // companion
         var MC = null, Rc = 0, hasComp = p.comp > 0;
         if (hasComp) {
-          MC = { pet: [], petDetail: [], horn: [] };
-          var kk = p.compSize / 100;
-          buildCompanion(p.comp - 1, p.compPose, kk, MC);
+          var kk = p.compSize / 100, ck = compKey(p), cc = compCache;
+          if (!(cc && cc.key === ck && (cc.fine || !fine))) cc = compCache = makeComp(p, fine);
+          if (!cc.fine) { drafted = true; needComp = true; }
+          MC = cloneRoles(cc.M);
           var tc = Math.cos(rad(p.compTurn)), ts = Math.sin(rad(p.compTurn));
           mapRoles(MC, function (x, y, z) { return [x * tc + z * ts, y, -x * ts + z * tc]; }, false);
           Rc = COMPANIONS[p.comp - 1].r * kk;
@@ -1306,7 +1958,7 @@
         function pick(role, def) { return look[role] || def; }
         var col = cls.col;
         var defs = {
-          eyes: C.dark, skin: pick('skin', race.skin), hair: pick('hair', col.hair), outfit: pick('outfit', col.outfit), trim: pick('trim', C.brown), armor: pick('armor', col.armor),
+          eyes: C.dark, skin: pick('skin', race.skin), hair: pick('hair', col.hair), outfit: pick('outfit', col.outfit), legs: pick('legs', col.legs || C.dark), trim: pick('trim', C.brown), armor: pick('armor', col.armor),
           cape: pick('cape', col.cape), metal: pick('metal', C.steel), wood: pick('trim', C.brown), gold: pick('gold', C.gold), magic: pick('magic', C.blue), shield: pick('shield', col.cape),
           horn: pick('horn', C.skin), pet: pick('pet', hasComp ? COMPANIONS[p.comp - 1].color : C.steel), petDetail: C.dark, base: pick('base', C.dark),
           ground: pick('ground', p.baseTop === 3 ? C.moss : C.steel), plaque: pick('base', C.dark), name: pick('name', C.gold)
@@ -1316,7 +1968,19 @@
         ROLES.forEach(function (r) { emit(r, MF[r]); });
         if (MC) { emit('pet', MC.pet); emit('petDetail', MC.petDetail); if (MC.horn.length) res.push({ name: 'horn', positions: new Float32Array(MC.horn), color: defs.horn, smoothGroup: 'horn' }); }
         emit('base', MB.base); emit('ground', MB.ground); emit('plaque', MB.plaque); emit('name', MB.name);
+        lastBuild = { res: res, draft: drafted, p: p };
+        if (drafted && liveApi) requestFine(p, needFig, needComp);   // a quick draft now; the fine sculpt replaces it when ready
         return res;
+      }
+      // The print check waits while the fine sculpt is being made; exports and the print check always use the fine mesh.
+      function printReady() { return !(lastBuild && lastBuild.draft && finePending); }
+      function printMeshes(p) {
+        if (lastBuild && !lastBuild.draft) return lastBuild.res;
+        refineNow = true;
+        var keep = liveApi; liveApi = null;
+        var r = build(lastBuild ? lastBuild.p : p);
+        liveApi = keep;
+        return r;
       }
       function roundedRect(cx, cz, w, d, r) {
         var pts = [], k, corners = [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]];
@@ -1452,6 +2116,9 @@
         testState: nameState,
         onFrame: function () { if (apiRef) syncUi(apiRef); },
         build: build,
+        printMeshes: printMeshes,
+        printReady: printReady,
+        printShowParts: function () { return false; },
         tabs: [
           {
             id: 'hero', label: 'Hero', hint: 'Name your hero, then pick a race and a class',
@@ -1481,6 +2148,7 @@
               colorRow(container, api, 'Skin', ['skin', 'horn']);
               colorRow(container, api, 'Hair and beard', ['hair']);
               colorRow(container, api, 'Clothes', ['outfit']);
+              colorRow(container, api, 'Trousers', ['legs']);
               colorRow(container, api, 'Cloak, hat and plume', ['cape']);
               colorRow(container, api, 'Armor and blades', ['armor', 'metal']);
               colorRow(container, api, 'Boots, belt and wood', ['trim']);

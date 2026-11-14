@@ -1013,7 +1013,10 @@
     if (printWorkerBusy && printWorker) { printWorker.terminate(); printWorker = null; printWorkerBusy = false; } // its answer is out of date
     if (cfg.sculpt && activeTab === 'sculpt') { if (box) box.hidden = true; return; } // checked once, on leaving the tab
     if (box) { box.hidden = false; $('mm-printchip').className = 'mm-printchip is-busy'; $('mm-printchip').textContent = 'Print check...'; }
-    printCheckTimer = setTimeout(function () {
+    printCheckTimer = setTimeout(function waitReady() {
+      // cfg.printReady() (optional) is false while the generator is still making the mesh that is really printed (for
+      // example a fine version made in the background); the check waits for it instead of forcing it.
+      if (typeof cfg.printReady === 'function' && !cfg.printReady()) { printCheckTimer = setTimeout(waitReady, 300); return; }
       withPrintChecker(function (PC) {
         if (seq !== printCheckSeq) return;
         if (runPrintWorker(PC, seq)) return;
