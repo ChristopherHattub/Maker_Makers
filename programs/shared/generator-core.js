@@ -422,7 +422,16 @@
         if (!group) { group = { name: name, items: [] }; groups.push(group); }
         group.items.push(p);
       });
-      groups.forEach(function (g) { t.body.appendChild(accordion(g.name, el('div', {}, g.items.map(sliderFor)), true)); });
+      groups.forEach(function (g) {
+        var nodes = g.items.map(function (p) {
+          var node = sliderFor(p);
+          if (typeof p.showIf === 'function') showIfRefs.push({ node: node, p: p });
+          return node;
+        });
+        var acc = accordion(g.name, el('div', {}, nodes), true);
+        if (g.items.every(function (p) { return typeof p.showIf === 'function'; })) showIfGroups.push({ node: acc, items: g.items });
+        t.body.appendChild(acc);
+      });
     });
   }
 
@@ -1168,9 +1177,18 @@
   // Showcase render (cfg.showcase = { tab, materials: { meshName: 'metal' | 'gem' }, look(params) }): while that tab is
   // open the model is shown as jewellery, with polished metal, faceted stones and a slow turntable on a dark stage.
   // Preview only: exports never change. look() returns { metal: '#hex', roughness, gem: '#hex' }.
+  // Options: tab may be a list of tabs. vertexColors: true tints the metal and the stones with each part's own colour (its
+  // default or a paint from the Color tool) instead of look()'s colours. stage: false keeps the usual plate, background,
+  // lights and camera (no pedestal, no turntable), so the polished materials can be the everyday look of the editor tabs.
   // ---------------------------------------------------------------------------
   var jewel = null, showcaseSpin = true;
-  function showcaseOn() { return !!cfg.showcase && !EMBED && activeTab === cfg.showcase.tab; }
+  function showcaseOn() {
+    if (!cfg.showcase || EMBED) return false;
+    var t = cfg.showcase.tab;
+    if (cfg.showcase.stage === false && lightMode === 'flat') return false;   // the flat look the visitor chose wins in the editor tabs
+    return Array.isArray(t) ? t.indexOf(activeTab) >= 0 : activeTab === t;
+  }
+  function showcaseStage() { return cfg.showcase.stage !== false; }
 
   function makeJewelEnv() {
     var room = new T.Scene();
@@ -1216,9 +1234,9 @@
       gem: new T.ShaderMaterial({
         extensions: { derivatives: true },
         uniforms: { uTint: { value: new T.Color(0xffffff) } },
-        vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        vertexShader: 'varying vec3 vW; varying vec3 vC; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;\n#ifdef USE_COLOR\nvC = color;\n#else\nvC = vec3(1.0);\n#endif\ngl_Position = projectionMatrix * viewMatrix * w; }',
         fragmentShader: [
-          'uniform vec3 uTint; varying vec3 vW;',
+          'uniform vec3 uTint; varying vec3 vW; varying vec3 vC;',
           'float lights(vec3 d) {',   // a studio of strip lights: high contrast is what makes a stone sparkle
           '  float a = atan(d.z, d.x), e = asin(clamp(d.y, -1.0, 1.0));',
           '  float strips = smoothstep(0.45, 0.95, sin(a * 9.0 + e * 5.0)) * smoothstep(-0.5, 0.5, d.y);',
@@ -1243,7 +1261,7 @@
           '  if (dot(n, v) < 0.0) n = -n;',
           '  float f = 0.17 + 0.83 * pow(1.0 - max(dot(n, v), 0.0), 5.0);',
           '  vec3 inside = vec3(trace(v, n, 2.38), trace(v, n, 2.42), trace(v, n, 2.47));',
-          '  vec3 col = uTint * inside + vec3(lights(reflect(-v, n))) * f;',
+          '  vec3 col = uTint * vC * inside + vec3(lights(reflect(-v, n))) * f;',
           '  gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);',
           '}'
         ].join('\n')
@@ -1253,8 +1271,15 @@
   }
 
   function showcaseMaterial(name) {
-    var j = ensureJewel();
-    return (cfg.showcase.materials || {})[name] === 'gem' ? j.gem : j.metal;
+    var j = ensureJewel(), gem = (cfg.showcase.materials || {})[name] === 'gem';
+    if (cfg.showcase.vertexColors) {
+      if (!j.metalVC) {
+        j.metalVC = j.metal.clone(); j.metalVC.vertexColors = true;
+        j.gemVC = j.gem.clone(); j.gemVC.vertexColors = true;
+      }
+      return gem ? j.gemVC : j.metalVC;
+    }
+    return gem ? j.gem : j.metal;
   }
 
   function updateShowcase() {
@@ -1263,10 +1288,14 @@
     if (!on && !jewel) return;
     var j = ensureJewel();
     if (on) {
-      var look = cfg.showcase.look(params) || {};
-      j.metal.color.set(look.metal || '#ffffff');
+      var look = (cfg.showcase.look && cfg.showcase.look(params)) || {};
+      j.metal.color.set(cfg.showcase.vertexColors ? '#ffffff' : (look.metal || '#ffffff'));
       j.metal.roughness = look.roughness === undefined ? 0.16 : look.roughness;
-      j.gem.uniforms.uTint.value.set(look.gem || '#ffffff');
+      j.gem.uniforms.uTint.value.set(cfg.showcase.vertexColors ? '#ffffff' : (look.gem || '#ffffff'));
+      if (j.metalVC) { j.metalVC.roughness = j.metal.roughness; j.gemVC.uniforms.uTint.value.set('#ffffff'); }
+    }
+    if (!showcaseStage()) { j.pedestal.visible = false; controls.autoRotate = false; return; }
+    if (on) {
       var box = new T.Box3().setFromObject(modelGroup), size = box.isEmpty() ? 60 : box.getSize(new T.Vector3()).length();
       j.pedestal.scale.set(size * 1.1, 2, size * 1.1);
       j.pedestal.position.y = -1;
@@ -1801,6 +1830,7 @@
     renderPartList();
     rebuildWire();
     if (printOn() && (tab === 'print' || wasPrint)) centerCamera('iso');
+    if (typeof cfg.onTab === 'function') cfg.onTab(tab, api);   // e.g. a camera swoop to the part this tab edits
   }
 
   var toastTimer = null;

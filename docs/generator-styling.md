@@ -94,6 +94,7 @@ These are read by the engine but only a few generators use them. Reach for them 
 | `customStage` | Makes the renderer transparent (no navy background, no plate or grid) so the generator draws its own backdrop with `onStage`. Used by Gift Box 2.0, Snowman 2.0 (Ornament Stacker) and Pottery Wheel. |
 | `onStage(env)` | Called once after the scene exists. `env` has `THREE`, `scene`, `camera`, `renderer`, `controls`, `hemi`, `key`, `rim`, `plateMesh`, `grid`, `container` and `modelGroup`. |
 | `onFrame()` | Called every animation frame before the render, for turntables and other live effects. |
+| `onTab(tabId, api)` | Called at the end of every tab switch (including the first tab at start-up, before `onStage` has run). The Constellation Gauntlet flies the camera to the part the tab edits. `showIf` also works on parameters that belong to a generator tab (`tab: '<id>'`). |
 | `targetHeight` | Camera framing height in mm for an empty model (default 40). |
 
 ### Parameters
@@ -227,6 +228,8 @@ Generators must not set lights, shadows or materials themselves (`onStage` tweak
 ### Showcase render
 
 `cfg.showcase = { tab, materials, look(params) }` shows the model as jewellery while `tab` is open: polished metal, faceted stones (a shader that reflects off virtual pavilion facets, with colored fire) on a dark stage with a slow turntable. `materials` maps a mesh name to `'metal'` or `'gem'`. `look` returns `{ metal: '#hex', roughness, gem: '#hex' }`. `api.setSpin(on)` starts or stops the turntable. It is a preview only; exports never change, and the page's own panels keep the site style. Set `tabsFirst: true` to open the page on that tab.
+
+Options: `tab` may be an array of tab ids, so the polished look stays on across several editor tabs. `stage: false` keeps the normal background and controls (no dark pedestal, no turntable) and steps aside when the visitor picks the flat look in View > Lighting. `vertexColors: true` keeps the model's own Color-tool colours: the metal and the gem shader are tinted by the vertex colours instead of `look().metal` / `look().gem`, so `look` only needs `roughness`. The Constellation Gauntlet uses all three.
 
 ### Print check (live warning chip)
 
