@@ -229,6 +229,8 @@ Generators must not set lights, shadows or materials themselves (`onStage` tweak
 
 `cfg.showcase = { tab, materials, look(params) }` shows the model as jewellery while `tab` is open: polished metal, faceted stones (a shader that reflects off virtual pavilion facets, with colored fire) on a dark stage with a slow turntable. `materials` maps a mesh name to `'metal'` or `'gem'`. `look` returns `{ metal: '#hex', roughness, gem: '#hex' }`. `api.setSpin(on)` starts or stops the turntable. It is a preview only; exports never change, and the page's own panels keep the site style. Set `tabsFirst: true` to open the page on that tab.
 
+Options: `tab` may be an array of tab ids, so the polished look stays on across several editor tabs. `stage: false` keeps the normal background and controls (no dark pedestal, no turntable) and steps aside when the visitor picks the flat look in View > Lighting. `vertexColors: true` keeps the model's own Color-tool colours: the metal and the gem shader are tinted by the vertex colours instead of `look().metal` / `look().gem`, so `look` only needs `roughness`. The Constellation Gauntlet uses all three.
+
 ### Print check (live warning chip)
 
 Every generator page gets a small chip at the bottom left of the 3D view, run by `programs/shared/print-check.js` (loaded by the engine next to `generator-core.js`, and inlined into the standalone download). About half a second after the sliders stop moving, the finished model is voxelised the way a slicer sees it (union of all shells, nonzero winding, 0.4 mm cells) and three things are looked for:

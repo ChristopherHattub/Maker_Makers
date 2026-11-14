@@ -42,7 +42,7 @@
       var SET_NAMES = ['Plain bezel', 'Stepped', 'Sunburst', 'Petals', 'Cogs'];
       var FORM_NAMES = ['Smooth', 'Faceted', 'Fluted', 'Scalloped', 'Cogged'];
       var PLATE_NAMES = ['Round', 'Hexagon', 'Shield', 'Crown star', 'Scallop'];
-      var TIP_NAMES = ['Dome', 'Spike', 'Flat bevel'];
+      var TIP_NAMES = ['Rounded point', 'Spike', 'Flat bevel'];
       var STUD_NAMES = ['None', 'Cone', 'Spike'];
       var FORM_AMP = [0, 0.076, 0.04, 0.06, 0.05];
       var LAYOUT_NAMES = ['Orbit', 'Cross', 'Row', 'Crescent', 'Pentagon', 'Zigzag'];
@@ -480,10 +480,11 @@
         if (wear) {
           var wl = 3.6, ez = p.ease;
           Lt.G = { wall: wl, wx: p.wristW / 2 + ez + wl, wz: 0.66 * p.wristW / 2 + ez + wl, px: p.handW / 2 + ez + wl, pz: p.handT / 2 + ez + wl };
-          Lt.Hp = p.palmH; Lt.yP = Lt.Hc + Lt.Hp / 2 - 1; Lt.zf = Lt.G.pz;
+          Lt.Hp = p.palmH; Lt.yP = Lt.Hc + Lt.Hp / 2 - 1; Lt.zf = Lt.G.pz + SHIELD.t;   // the hand plate sits on the shield
           Lt.F = wearFingers(Lt);
           Lt.G.px = Math.max(Lt.G.px, Lt.F.span / 2 + 0.6);   // the shield is as wide as the four finger tubes
           RMAX = Math.min(37.3, (Lt.Hp - 7) / 2 - 4.5, Lt.G.px - 6);
+          Lt.RMAX = RMAX; Lt.T0 = 6;   // the biggest plate (radius, thickest setting) the shield must sit under
           Lt.Hv = Lt.Hc + Lt.Hp;   // the knuckle line: the cavity has its full size up to here, then each finger bore closes in on a 40 degree cone
           var Rmin = Math.min.apply(null, Lt.F.Rin), pitch = 0, iz = Lt.G.pz - Lt.G.wall - 0.3, i2;
           for (i2 = 1; i2 < 4; i2++) pitch = Math.max(pitch, Lt.F.cx[i2] - Lt.F.cx[i2 - 1]);
@@ -584,10 +585,10 @@
       // The hand plate, orbit arcs and settings, all with 42 degree bevels, then the whole model
       // ---------------------------------------------------------------------------------------------
       function plateShell(Lt) {
-        var R = Lt.R, T = Lt.T, fn = Lt.plateFn, bev = T - 0.4, zf = Lt.zf, k = KSLOPE;
+        var R = Lt.R, T = Lt.T, fn = Lt.plateFn, bev = Lt.wear ? T + 0.6 : T - 0.4, zf = Lt.zf, k = KSLOPE;   // on the glove the bevel starts under the shield's face, so no straight wall shows
         var wall = R + k * bev;
         function lay(w, rf) { return ring([0, w, 0], null, polarW(NB, 0, rf), 0); }
-        var E = Lt.wear ? 1.2 : 5, zb = zf - E, L = [];
+        var E = Lt.wear ? 1.2 + SHIELD.t : 5, zb = zf - E, L = [];   // sunk into the glove, also where the shield narrows
         var pq = PLATE_Q[Math.round(Lt.p.plateShape)];
         function r0(th) { return fn(th) * R + k * bev * pq(th); }
         L.push(lay(0, r0));
@@ -657,19 +658,21 @@
       var TENT = 0.5;      // the cavity ceiling closes in 0.5 mm per mm of height (27 degrees from vertical)
       var ROOF = 0.55;     // the thumb bore closes under a roof that rises 0.55 mm per mm (29 degrees from vertical)
       var ARCH = 0.8;      // the palm window closes in 0.8 mm per mm of height (39 degrees)
-      var CELL = 1.8;
+      var TOP_R = 10;      // the rounding where the back of the hand turns over into the fingers
+      // Knuckle lame: a band wy mm each way of the knuckle line plus dy, bar mm high, swelling by boss mm over each knuckle, with 45 degree bevels.
+      var KG = { dy: 8, wy: 5.5, boss: 1.0, bar: 1.8 };
+      var SHIELD = { t: 1.6, bw: 2.6, m: 6, gap: 1.2 };   // the shield plate: thickness, bevel width (32 degrees), margin from the sides, gap under the knuckle lame
+      // Grid steps: the fine mesh, and a quick draft shown while a slider moves (the fine mesh follows once it settles).
+      var Q_FINE = { cell: 1.1, hcell: 0.65, scell: 0.7 }, Q_DRAFT = { cell: 1.9, hcell: 1.0, scell: 1.1 }, Q = Q_FINE;
       var SMOOTH = 5;      // smoothing passes
       var HOLE = 1.1;      // radius of the cord groove cut into the palm side of the finger bore (2.2 mm wide, for 1 mm elastic cord)
       var HOLE_IN = 0.55;  // its centre sits this far into the wall from the bore surface
-      var SEG_CELL = 0.8; 
       // Print-in-place finger hinges (fArt 2): sizes in millimetres. The cap is the first section, fixed on the glove stub.
       var GAP = 0.5;       // clearance between the parts of a hinge, and between sections
       var CAP = 9;         // length of the fixed cap that carries the first hinge
-      var HCELL = 0.65;    // grid step for the hinge sections
       var TACKS_ON = true; // snap-off tacks that hold a section to the one below until the first bend
       var HG = { xt: 2.6, xl0: 3.1, xl1: 5.9, xn: 6.4, rb: 3.4, rl: 4.2, rs: 5.8, rn: 4.7, pin: 1.45, pocket: 2.2, px0: 1.4, pk0: 1.0, tack: 0.6 };
       var TACK_DEG = [0, 40, 90, 140, 180, -45, -135];
-       // grid step for the loose finger segments, millimetres
 
       function wearProfile(Lt) {
         var p = Lt.p, G = Lt.G, Hc = Lt.Hc, Hw = 0.86 * Hc, flare = p.flare, form = Math.round(p.cuffForm), bands = Math.round(p.bands), P = {};
@@ -698,12 +701,15 @@
         return P;
       }
 
-      // The fingers and the thumb as tapered cones with a shaped tip. c = { B, u, L, Ro, tip, nSeg, bead, emb, bore }
-      function makeCone(B, u, L, Ro, tip, nSeg, bead, emb, bore) {
+      // The fingers and the thumb as tapered cones with a shaped tip. c = { B, u, L, Ro, tip, ridges, bead, emb, bore }. ridges: the
+      // distances along the axis of the raised rims (the knuckles of a jointed finger).
+      var TAPER = 0.24;    // the finger narrows by this fraction of its base radius from root to tip
+      var CREST = 1.5;     // height of the crest along the back of each finger plate
+      function makeCone(B, u, L, Ro, tip, ridges, bead, emb, bore) {
         var lean = Math.acos(Math.max(-1, Math.min(1, u[1]))), flank = Math.min(0.32, Math.tan(Math.max(6 * DEG, 46 * DEG - lean)));   // the lower flank of a ridge adds to the lean of the axis, so it is made gentler on a thumb
         var Ld = tip === 0 ? Ro * 0.85 : (tip === 1 ? 1.9 * Ro * 0.85 : 3.0);
-        var c = { B: B, u: u, L: L, Ro: Ro, tip: tip, nSeg: nSeg, bead: bead, emb: emb, bore: bore, Ld: Ld, flank: flank };
-        c.re = Ro * (1 - 0.2 * (L - Ld) / L);
+        var c = { B: B, u: u, L: L, Ro: Ro, tip: tip, ridges: ridges, bead: bead, emb: emb, bore: bore, Ld: Ld, flank: flank, crest: 0 };
+        c.re = Ro * (1 - TAPER * (L - Ld) / L);
         c.apex = tip === 1 ? L - 0.55 * Ld : L - WF - 0.3;
         var pad = Ro + 3, e0 = -Math.max(emb, bore), q;
         c.lo = [1e9, 1e9, 1e9]; c.hi = [-1e9, -1e9, -1e9];
@@ -711,9 +717,9 @@
         return c;
       }
       function coneBead(c, s) {
-        var b = 0, j, sj, A = c.bead, Lf = A / c.flank, Lu = 0.9, span = c.L - c.Ld;
-        for (j = 1; j < c.nSeg; j++) {
-          sj = span * j / c.nSeg;
+        var b = 0, j, sj, A = c.bead, Lf = A / c.flank, Lu = 0.9;
+        for (j = 0; j < c.ridges.length; j++) {
+          sj = c.ridges[j];
           if (s >= sj - Lf && s <= sj) b = Math.max(b, A * (s - (sj - Lf)) / Lf);
           else if (s > sj && s < sj + Lu) b = Math.max(b, A * (1 - (s - sj) / Lu));
         }
@@ -722,14 +728,21 @@
       function coneROut(c, s) {
         if (s <= 0) return c.Ro;
         var span = c.L - c.Ld;
-        if (s <= span) return c.Ro * (1 - 0.2 * s / c.L) + coneBead(c, s);
+        if (s <= span) return c.Ro * (1 - TAPER * s / c.L) + coneBead(c, s);
         var u = Math.min(1, (s - span) / c.Ld);
-        if (c.tip === 0) return c.re * Math.sqrt(1 - u * u);
+        if (c.tip === 0) return c.re * Math.pow(1 - Math.pow(u, 1.6), 0.62);   // an ogive: a dome drawn to a soft point
         if (c.tip === 1) return c.re * (1 - u);
         return c.re * (1 - 0.4 * u);
       }
+      // The crest: a low ridge along the back of the finger (cs = cosine of the angle from the back), fading out over the tip.
+      function coneCrest(c, s, cs) {
+        if (!c.crest || cs <= 0) return 0;
+        var c2 = cs * cs, c4 = c2 * c2, f = c4 * c4 * c4, span = c.L - c.Ld;
+        if (s > span) { var u = (s - span) / c.Ld; f *= u >= 1 ? 0 : (1 - u) * (1 - u); }
+        return c.crest * f;
+      }
       function coneRIn(c, s) {
-        var sh = c.Ro * (1 - 0.2 * (s < 0 ? 0 : (s > c.L ? c.L : s)) / c.L) - WF;
+        var sh = c.Ro * (1 - TAPER * (s < 0 ? 0 : (s > c.L ? c.L : s)) / c.L) - WF;
         var cone = (c.roof || c.cut !== undefined) ? 1e3 : 0.8 * (c.apex - s);   // a leaning bore closes under its roof (see coneBore) instead
         return sh < cone ? sh : cone;
       }
@@ -737,8 +750,8 @@
         var qx = x - c.B[0], qy = y - c.B[1], qz = z - c.B[2], u = c.u;
         var s = qx * u[0] + qy * u[1] + qz * u[2];
         var px = qx - s * u[0], py = qy - s * u[1], pz = qz - s * u[2];
-        var rho = Math.sqrt(px * px + py * py + pz * pz);
-        var d = rho - coneROut(c, s < 0 ? 0 : (s > c.L ? c.L : s));
+        var rho = Math.sqrt(px * px + py * py + pz * pz), sc = s < 0 ? 0 : (s > c.L ? c.L : s);
+        var d = rho - coneROut(c, sc) - (c.crest && rho > 1e-6 ? coneCrest(c, sc, (px * c.dv[0] + py * c.dv[1] + pz * c.dv[2]) / rho) : 0);
         if (s > c.L) d = Math.max(d, s - c.L);
         if (c.cut !== undefined && s > c.cut) d = Math.max(d, s - c.cut);   // an articulated finger keeps only its first segment as a stub in the glove
         if (s < -c.emb) d = Math.max(d, -s - c.emb);
@@ -753,7 +766,7 @@
         if (s < -c.bore) d = Math.max(d, -s - c.bore);
         if (c.cord) {   // the cord groove runs up the palm side of the bore wall, parallel to the cone, and opens into the glove cavity below
           var sx = qx * c.ex[0] + qy * c.ex[1] + qz * c.ex[2], sd = qx * c.dv[0] + qy * c.dv[1] + qz * c.dv[2], sc = s < 0 ? 0 : s;
-          var hz = sd + c.Ro * (1 - 0.2 * sc / c.L) - WF + HOLE_IN, dh = Math.max(Math.sqrt(sx * sx + hz * hz) - HOLE, -s - 9);
+          var hz = sd + c.Ro * (1 - TAPER * sc / c.L) - WF + HOLE_IN, dh = Math.max(Math.sqrt(sx * sx + hz * hz) - HOLE, -s - 9);
           if (dh < d) d = dh;
         }
         if (c.roof) d = Math.max(d, Math.sqrt((x - c.roof[0]) * (x - c.roof[0]) + (z - c.roof[1]) * (z - c.roof[1])) - ROOF * (c.roof[2] - y));   // a leaning bore closes under a gentle roof, not along its own axis
@@ -762,18 +775,19 @@
 
       // The field, one horizontal slice at a time: gloveField(Lt)(y) returns a function of (x, z).
       function gloveField(Lt) {
-        var p = Lt.p, G = Lt.G, Hc = Lt.Hc, yT = Lt.yT, yb = Lt.yb, Hv = Lt.Hv, P = Lt.P, F = Lt.F, form = P.form, Rt = 4;
+        var p = Lt.p, G = Lt.G, Hc = Lt.Hc, yT = Lt.yT, yb = Lt.yb, Hv = Lt.Hv, P = Lt.P, F = Lt.F, form = P.form, Rt = TOP_R;
+        var yk = Hv + KG.dy, half = 0.5 * (F.cx[1] - F.cx[0]), xs = F.span / 2, shR = Lt.RMAX * 1.1 + KSLOPE * (Lt.T0 + 0.6) + SHIELD.bw;   // shR: round the largest plate the hand allows
         var cones = F.cones, thumb = F.thumb, sinH = Math.sin(Math.max(p.handOpen, p.cuffOpen) * DEG);
         var yA = Hv + 36, wallIn = P.wallIn;
         var phH = Math.max(p.handOpen, p.cuffOpen) * DEG, nA = P.expo(yA - 10), axA = P.halfX(yA - 10), azA = P.halfZ(yA - 10);
         var rA = 1 / Math.pow(Math.pow(Math.sin(phH) / axA, nA) + Math.pow(Math.cos(phH) / azA, nA), 1 / nA);
         var xe1 = rA * Math.sin(phH), y1 = yA - xe1 / ARCH;   // where the wide palm window starts to close in an arch
-        var far = 2 * CELL + 1;
+        var far = 4.6;
         function prismD(x, z, ax, az, n, scaleF) {
           if (ax <= 0.2 || az <= 0.2) return 1e3;
           var axa = x < 0 ? -x : x, aza = z < 0 ? -z : z;
-          if (axa > ax * 1.12 + far || aza > az * 1.12 + far) return 3 * CELL;   // well outside
-          if (axa < ax * 0.55 && aza < az * 0.55) return -3 * CELL;   // well inside
+          if (axa > ax * 1.12 + far || aza > az * 1.12 + far) return Math.max(axa - ax * 1.12, aza - az * 1.12, far);   // well outside (a lower bound on the distance)
+          if (axa < ax * 0.55 && aza < az * 0.55) return -5.4;   // well inside
           var rho = Math.sqrt(x * x + z * z);
           if (rho < 1e-6) return -Math.min(ax, az);
           var g = Math.pow(Math.abs(x) / ax, n) + Math.pow(Math.abs(z) / az, n);
@@ -789,6 +803,7 @@
           var scaleF = fw > 0 ? function (x, z) { return 1 + fw * (formFactor(form, Math.atan2(z, x)) - 1); } : null;
           // the palm window: a wedge cut square to the wall (the clip opening angle), closing in an arch above y1
           var tw = Math.tan(Math.min(P.phi(y), 89.9 * DEG)), tn = Math.sqrt(1 + tw * tw), xarch = y <= y1 ? 1e3 : xe1 - ARCH * (y - y1);
+          var kgOn = y > yk - KG.wy - 0.1 && y < yk + KG.wy + 0.1, shTop = yk - KG.wy - SHIELD.gap, shBot = Hc - 10, shW = P.halfX(y) - SHIELD.m, shK = (shTop - shBot) * 0.42 / Math.max(1, P.halfX(shTop) - SHIELD.m), shOn = y > shBot && y < shTop, plOn = kgOn || shOn;
           var fingerOn = y > yT - 16, boreOn = y >= yb - 11, thumbOn = y > thumb.y0 - 30 && y < thumb.y1 + 30;
           return function (x, z) {
             var d, ob = 1e3, dc;
@@ -796,6 +811,25 @@
               d = prismD(x, z, oWx, oWz, n, scaleF);
               var a = d + Rt, bb = (y - yT) + Rt;
               ob = (a > 0 && bb > 0) ? Math.sqrt(a * a + bb * bb) - Rt : Math.max(a, bb) - Rt;
+              if (plOn && z > 0 && ob < 6) {   // raised armour plates on the back of the hand: the shield and the knuckle lame
+                var ax0 = x < 0 ? -x : x, hb = 0, dS, dK;
+                if (shOn) {   // the shield: a panel from the wrist to just under the knuckles, round under the biggest hand plate, with a point below
+                  var ry = y - Lt.yP;
+                  dS = Math.max(ax0 - shW, y - shTop, Math.min((shBot - y) + ax0 * shK, Math.sqrt(x * x + ry * ry) - shR));
+                  if (dS < 0) hb = SHIELD.t * (-dS >= SHIELD.bw ? 1 : -dS / SHIELD.bw);
+                }
+                if (kgOn) {   // the knuckle lame: a band with a gentle swell over each knuckle
+                  dK = Math.max(ax0 - xs, (y < yk ? yk - y : y - yk) - KG.wy);
+                  if (dK < 0) {
+                    var sw = 0, i0, dx;
+                    for (i0 = 0; i0 < 4; i0++) { dx = (x - F.cx[i0]) / half; if (dx > -1 && dx < 1) { var cb = Math.cos(1.5707963 * dx); if (cb * cb > sw) sw = cb * cb; } }
+                    var hk = KG.bar + KG.boss * sw, bev = -dK >= hk ? 1 : -dK / hk;
+                    if (hk * bev > hb) hb = hk * bev;
+                  }
+                }
+                var wz2 = z / (0.55 * wz);
+                ob -= hb * (wz2 >= 1 ? 1 : wz2);
+              }
             }
             var i, cn;
             if (fingerOn) for (i = 0; i < cones.length; i++) { cn = cones[i]; if (x > cn.lo[0] && x < cn.hi[0] && z > cn.lo[2] && z < cn.hi[2]) { d = coneOut(cn, x, y, z); if (d < ob) ob = d; } }
@@ -818,12 +852,33 @@
       // Manifold repair by vertex splitting: around each vertex the triangles that touch edge to edge form fans; a vertex with
       // more than one fan is a pinch, and every extra fan gets a copy of the vertex (same place), so each edge is used twice.
       function splitPinched(V, TI) {
-        var nv = V.length / 3, inc = new Array(nv), t, u, v, nt = TI.length / 3;
-        for (v = 0; v < nv; v++) inc[v] = [];
-        for (t = 0; t < nt; t++) for (u = 0; u < 3; u++) inc[TI[t * 3 + u]].push(t);
+        var nv = V.length / 3, t, u, v, nt = TI.length / 3, cntV = new Int32Array(nv + 1), offV, incT;
+        for (t = 0; t < TI.length; t++) cntV[TI[t] + 1]++;
+        for (v = 0; v < nv; v++) cntV[v + 1] += cntV[v];
+        offV = cntV.slice(); incT = new Int32Array(TI.length);
+        for (t = 0; t < nt; t++) for (u = 0; u < 3; u++) incT[offV[TI[t * 3 + u]]++] = t;
+        var outV = new Int32Array(64), inV = new Int32Array(64);
+        // the usual case: one fan, each neighbour once on the way out and once on the way in
+        function simple(v0, a0, n0) {
+          if (n0 > 64) return false;
+          var q, r, tt, x0, x1, x2;
+          for (q = 0; q < n0; q++) {
+            tt = incT[a0 + q]; x0 = TI[tt * 3]; x1 = TI[tt * 3 + 1]; x2 = TI[tt * 3 + 2];
+            if (x0 === v0) { outV[q] = x1; inV[q] = x2; } else if (x1 === v0) { outV[q] = x2; inV[q] = x0; } else { outV[q] = x0; inV[q] = x1; }
+          }
+          var cur = 0, steps = 0, nxt;
+          do {
+            nxt = -1;
+            for (r = 0; r < n0; r++) if (inV[r] === outV[cur]) { if (nxt >= 0) return false; nxt = r; }
+            if (nxt < 0) return false;
+            cur = nxt; steps++;
+          } while (cur !== 0 && steps <= n0);
+          return steps === n0;
+        }
         for (v = 0; v < nv; v++) {
-          var L = inc[v];
-          if (L.length < 4) continue;
+          var a1 = cntV[v], n1 = cntV[v + 1] - a1;
+          if (n1 < 4 || simple(v, a1, n1)) continue;
+          var L = Array.prototype.slice.call(incT, a1, a1 + n1);
           var outM = {}, inM = {}, par = {}, i, k, w, a, b, c;
           var find = function (x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
           for (i = 0; i < L.length; i++) {
@@ -882,37 +937,105 @@
       // plane y = 0 is a grid plane and is made exactly flat, so the glove stands on its cuff.
       var CORN = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
       var CEDGE = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+      // Narrow band: the field is first read on a coarse lattice (every BLK cells). A block of BLK^3 cells is meshed only if the
+      // surface may pass through it (a sign change, or a corner closer than BAND block diagonals); the rest of the grid takes
+      // the sign of its corners. The output is the same as a full grid, at a fraction of the field reads.
+      var BLK = 4, BAND = 1.6;
       function polygonise(slice, lo, hi, h) {
-        var nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1;
-        var Fv = new Float32Array(nx * ny * nz), n = 0, i, j, k, g, x, y, v;
-        for (j = 0; j < ny; j++) {
-          y = lo[1] + j * h;
-          if (y < -0.5 * h) { for (i = 0; i < nx * nz; i++) Fv[n++] = h; continue; }
+        var B = BLK;
+        var nx = Math.ceil(Math.ceil((hi[0] - lo[0]) / h) / B) * B + 1, ny = Math.ceil(Math.ceil((hi[1] - lo[1]) / h) / B) * B + 1, nz = Math.ceil(Math.ceil((hi[2] - lo[2]) / h) / B) * B + 1;
+        var bx = (nx - 1) / B, by = (ny - 1) / B, bz = (nz - 1) / B, i, j, k, g, x, y, v, a0, b0;
+        function nid(a, b, c) { return (b * nx + a) * nz + c; }
+        function bid(a, b, c) { return (b * bx + a) * bz + c; }
+        var Fv = new Float32Array(nx * ny * nz), done = new Uint8Array(nx * ny * nz);
+        // coarse lattice
+        var cnx = bx + 1, cny = by + 1, cnz = bz + 1, Fc = new Float32Array(cnx * cny * cnz), n = 0;
+        for (j = 0; j < cny; j++) {
+          y = lo[1] + j * B * h;
+          if (y < -0.5 * h) { for (i = 0; i < cnx * cnz; i++) Fc[n++] = h; continue; }
           g = slice(y);
-          for (i = 0; i < nx; i++) {
-            x = lo[0] + i * h;
-            for (k = 0; k < nz; k++) { v = g(x, lo[2] + k * h); Fv[n++] = v === 0 ? 1e-5 : v; }
+          for (i = 0; i < cnx; i++) { x = lo[0] + i * B * h; for (k = 0; k < cnz; k++) { v = g(x, lo[2] + k * B * h); Fc[n++] = v === 0 ? 1e-5 : v; } }
+        }
+        function cfc(a, b, c) { return Fc[(b * cnx + a) * cnz + c]; }
+        var TH = BAND * B * h * Math.sqrt(3), act = new Uint8Array(bx * by * bz), sgn = new Int8Array(bx * by * bz), m, mn, ps, ng, f;
+        for (j = 0; j < by; j++) for (i = 0; i < bx; i++) for (k = 0; k < bz; k++) {
+          mn = 1e9; ps = 0; ng = 0;
+          for (m = 0; m < 8; m++) { f = cfc(i + CORN[m][0], j + CORN[m][1], k + CORN[m][2]); if (f < 0) ng++; else ps++; if ((f < 0 ? -f : f) < mn) mn = f < 0 ? -f : f; }
+          var q0 = bid(i, j, k);
+          if (j === 0 || (ps && ng) || mn < TH) act[q0] = 1; else sgn[q0] = ng ? -1 : 1;
+        }
+        // every node takes the sign of an inactive block it belongs to; the active blocks then read the field for real
+        for (j = 0; j < by; j++) for (i = 0; i < bx; i++) for (k = 0; k < bz; k++) {
+          var q1 = bid(i, j, k);
+          if (act[q1]) continue;
+          var fill = sgn[q1] * B * h, jj, ii, kk;
+          for (jj = j * B; jj <= j * B + B; jj++) for (ii = i * B; ii <= i * B + B; ii++) for (kk = k * B; kk <= k * B + B; kk++) Fv[nid(ii, jj, kk)] = fill;
+        }
+        var rowG = {};
+        function rowFn(jj) {
+          if (rowG[jj] === undefined) { var yy = lo[1] + jj * h; rowG[jj] = yy < -0.5 * h ? null : slice(yy); }
+          return rowG[jj];
+        }
+        function evalBlock(i0, j0, k0) {
+          var jj, ii, kk, gg, id, vv;
+          for (jj = j0 * B; jj <= j0 * B + B; jj++) {
+            gg = rowFn(jj);
+            for (ii = i0 * B; ii <= i0 * B + B; ii++) for (kk = k0 * B; kk <= k0 * B + B; kk++) {
+              id = nid(ii, jj, kk);
+              if (done[id]) continue;
+              done[id] = 1;
+              vv = gg ? gg(lo[0] + ii * h, lo[2] + kk * h) : h;
+              Fv[id] = vv === 0 ? 1e-5 : vv;
+            }
           }
         }
-        var cx = nx - 1, cy = ny - 1, cz = nz - 1, cell = new Int32Array(cx * cy * cz).fill(-1), V = [], m, e, c0, c1, f0, f1, tt, cnt, sx, sy, sz, mask;
-        function nid(a, b, c) { return (b * nx + a) * nz + c; }
-        for (j = 0; j < cy; j++) for (i = 0; i < cx; i++) for (k = 0; k < cz; k++) {
-          mask = 0;
-          for (m = 0; m < 8; m++) if (Fv[nid(i + CORN[m][0], j + CORN[m][1], k + CORN[m][2])] < 0) mask |= 1 << m;
-          if (mask === 0 || mask === 255) continue;
-          sx = 0; sy = 0; sz = 0; cnt = 0;
-          for (e = 0; e < 12; e++) {
-            c0 = CEDGE[e][0]; c1 = CEDGE[e][1];
-            if (j === 0 && !(CORN[c0][1] && CORN[c1][1])) continue;   // the row under the bed plane only uses its top face, so the bottom is flat and the wall is not pulled in
-            if (((mask >> c0) & 1) === ((mask >> c1) & 1)) continue;
-            f0 = Fv[nid(i + CORN[c0][0], j + CORN[c0][1], k + CORN[c0][2])]; f1 = Fv[nid(i + CORN[c1][0], j + CORN[c1][1], k + CORN[c1][2])];
-            tt = f0 / (f0 - f1);
-            sx += CORN[c0][0] + (CORN[c1][0] - CORN[c0][0]) * tt; sy += CORN[c0][1] + (CORN[c1][1] - CORN[c0][1]) * tt; sz += CORN[c0][2] + (CORN[c1][2] - CORN[c0][2]) * tt;
-            cnt++;
+        // read block rows in order so each row's slice function is made once, then dropped
+        var queue = [];
+        for (j = 0; j < by; j++) {
+          for (i = 0; i < bx; i++) for (k = 0; k < bz; k++) if (act[bid(i, j, k)]) { evalBlock(i, j, k); queue.push(i, j, k); }
+          var keep = {}; keep[(j + 1) * B] = rowG[(j + 1) * B]; rowG = keep;
+        }
+        rowG = {};
+        // a neighbour whose shared nodes disagree with its sign would hide a crossing: read it too, and its neighbours in turn
+        var qi = 0;
+        while (qi < queue.length) {
+          var ai = queue[qi], aj = queue[qi + 1], ak = queue[qi + 2], di, dj, dk;
+          qi += 3;
+          for (dj = -1; dj <= 1; dj++) for (di = -1; di <= 1; di++) for (dk = -1; dk <= 1; dk++) {
+            var ni = ai + di, nj = aj + dj, nk = ak + dk;
+            if (ni < 0 || nj < 0 || nk < 0 || ni >= bx || nj >= by || nk >= bz) continue;
+            var q2 = bid(ni, nj, nk);
+            if (act[q2]) continue;
+            var s2 = sgn[q2], bad = false, i1, j1, k1;
+            var ilo = Math.max(ni, ai) * B, ihi = Math.min(ni, ai) * B + B, jlo = Math.max(nj, aj) * B, jhi = Math.min(nj, aj) * B + B, klo = Math.max(nk, ak) * B, khi = Math.min(nk, ak) * B + B;
+            for (j1 = jlo; j1 <= jhi && !bad; j1++) for (i1 = ilo; i1 <= ihi && !bad; i1++) for (k1 = klo; k1 <= khi; k1++) if ((Fv[nid(i1, j1, k1)] < 0 ? -1 : 1) !== s2) { bad = true; break; }
+            if (bad) { act[q2] = 1; evalBlock(ni, nj, nk); queue.push(ni, nj, nk); }
           }
-          cell[(j * cx + i) * cz + k] = V.length / 3;
-          if (cnt === 0) V.push(lo[0] + (i + 0.5) * h, 0, lo[2] + (k + 0.5) * h);
-          else V.push(lo[0] + (i + sx / cnt) * h, j === 0 ? 0 : lo[1] + (j + sy / cnt) * h, lo[2] + (k + sz / cnt) * h);
+        }
+        rowG = {};
+        var cx = nx - 1, cy = ny - 1, cz = nz - 1, cell = new Int32Array(cx * cy * cz).fill(-1), V = [], e, c0, c1, f0, f1, tt, cnt, sx, sy, sz, mask;
+        var bi, bj, bk, COFF = CORN.map(function (q) { return (q[1] * nx + q[0]) * nz + q[2]; });
+        for (bj = 0; bj < by; bj++) for (bi = 0; bi < bx; bi++) for (bk = 0; bk < bz; bk++) {
+          if (!act[bid(bi, bj, bk)]) continue;
+          for (j = bj * B; j < bj * B + B; j++) for (i = bi * B; i < bi * B + B; i++) for (k = bk * B; k < bk * B + B; k++) {
+            var base = (j * nx + i) * nz + k;
+            mask = 0;
+            for (m = 0; m < 8; m++) if (Fv[base + COFF[m]] < 0) mask |= 1 << m;
+            if (mask === 0 || mask === 255) continue;
+            sx = 0; sy = 0; sz = 0; cnt = 0;
+            for (e = 0; e < 12; e++) {
+              c0 = CEDGE[e][0]; c1 = CEDGE[e][1];
+              if (j === 0 && !(CORN[c0][1] && CORN[c1][1])) continue;   // the row under the bed plane only uses its top face, so the bottom is flat and the wall is not pulled in
+              if (((mask >> c0) & 1) === ((mask >> c1) & 1)) continue;
+              f0 = Fv[base + COFF[c0]]; f1 = Fv[base + COFF[c1]];
+              tt = f0 / (f0 - f1);
+              sx += CORN[c0][0] + (CORN[c1][0] - CORN[c0][0]) * tt; sy += CORN[c0][1] + (CORN[c1][1] - CORN[c0][1]) * tt; sz += CORN[c0][2] + (CORN[c1][2] - CORN[c0][2]) * tt;
+              cnt++;
+            }
+            cell[(j * cx + i) * cz + k] = V.length / 3;
+            if (cnt === 0) V.push(lo[0] + (i + 0.5) * h, 0, lo[2] + (k + 0.5) * h);
+            else V.push(lo[0] + (i + sx / cnt) * h, j === 0 ? 0 : lo[1] + (j + sy / cnt) * h, lo[2] + (k + sz / cnt) * h);
+          }
         }
         var out = [], TI = [];
         function cid(a, b, c) { return cell[(b * cx + a) * cz + c]; }
@@ -922,22 +1045,29 @@
           var d13 = Math.pow(V[q1 * 3] - V[q3 * 3], 2) + Math.pow(V[q1 * 3 + 1] - V[q3 * 3 + 1], 2) + Math.pow(V[q1 * 3 + 2] - V[q3 * 3 + 2], 2);
           if (d02 <= d13) TI.push(q0, q1, q2, q0, q2, q3); else TI.push(q0, q1, q3, q1, q2, q3);
         }
-        var a0, b0;
-        for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) for (k = 0; k < nz; k++) {
-          a0 = Fv[nid(i, j, k)] < 0;
-          if (i < nx - 1 && j > 0 && j < ny - 1 && k > 0 && k < nz - 1) {
-            b0 = Fv[nid(i + 1, j, k)] < 0;
-            if (a0 !== b0) quad(cid(i, j - 1, k - 1), cid(i, j, k - 1), cid(i, j, k), cid(i, j - 1, k), !a0);
-          }
-          if (j < ny - 1 && i > 0 && i < nx - 1 && k > 0 && k < nz - 1) {
-            b0 = Fv[nid(i, j + 1, k)] < 0;
-            if (a0 !== b0) quad(cid(i - 1, j, k - 1), cid(i - 1, j, k), cid(i, j, k), cid(i, j, k - 1), !a0);
-          }
-          if (k < nz - 1 && i > 0 && i < nx - 1 && j > 0 && j < ny - 1) {
-            b0 = Fv[nid(i, j, k + 1)] < 0;
-            if (a0 !== b0) quad(cid(i - 1, j - 1, k), cid(i, j - 1, k), cid(i, j, k), cid(i - 1, j, k), !a0);
+        done.fill(0);
+        for (bj = 0; bj < by; bj++) for (bi = 0; bi < bx; bi++) for (bk = 0; bk < bz; bk++) {
+          if (!act[bid(bi, bj, bk)]) continue;
+          for (j = bj * B; j <= bj * B + B; j++) for (i = bi * B; i <= bi * B + B; i++) for (k = bk * B; k <= bk * B + B; k++) {
+            var id0 = nid(i, j, k);
+            if (done[id0]) continue;
+            done[id0] = 1;
+            a0 = Fv[id0] < 0;
+            if (i < nx - 1 && j > 0 && j < ny - 1 && k > 0 && k < nz - 1) {
+              b0 = Fv[nid(i + 1, j, k)] < 0;
+              if (a0 !== b0) quad(cid(i, j - 1, k - 1), cid(i, j, k - 1), cid(i, j, k), cid(i, j - 1, k), !a0);
+            }
+            if (j < ny - 1 && i > 0 && i < nx - 1 && k > 0 && k < nz - 1) {
+              b0 = Fv[nid(i, j + 1, k)] < 0;
+              if (a0 !== b0) quad(cid(i - 1, j, k - 1), cid(i - 1, j, k), cid(i, j, k), cid(i, j, k - 1), !a0);
+            }
+            if (k < nz - 1 && i > 0 && i < nx - 1 && j > 0 && j < ny - 1) {
+              b0 = Fv[nid(i, j, k + 1)] < 0;
+              if (a0 !== b0) quad(cid(i - 1, j - 1, k), cid(i, j - 1, k), cid(i, j, k), cid(i - 1, j, k), !a0);
+            }
           }
         }
+        for (i = 0; i < TI.length; i++) if (TI[i] < 0) throw new Error('surface nets: a crossing outside the narrow band');
         // Surface nets can pinch where the surface is thinner than a cell (two sheets share a vertex or an edge). Give each sheet its own vertex.
         splitPinched(V, TI);
         // Taubin smoothing (shrink, then inflate) takes the grid ripple out of the surface; the bed plane stays flat
@@ -957,6 +1087,21 @@
           for (w = 0; w < nv; w++) { V[w * 3] += lam * acc[w * 3]; if (!flat[w]) V[w * 3 + 1] += lam * acc[w * 3 + 1]; V[w * 3 + 2] += lam * acc[w * 3 + 2]; }
         }
         for (w = 0; w < TI.length; w++) out.push(V[TI[w] * 3], V[TI[w] * 3 + 1], V[TI[w] * 3 + 2]);
+        // count edges that are still not manifold (each directed edge must appear once, with its reverse once)
+        var em = new Map(), bad = 0, NV = V.length / 3 + 1, ea, eb, kk2;
+        for (w = 0; w < TI.length; w += 3) for (u2 = 0; u2 < 3; u2++) { ea = TI[w + u2]; eb = TI[w + (u2 + 1) % 3]; kk2 = ea * NV + eb; em.set(kk2, (em.get(kk2) || 0) + 1); }
+        em.forEach(function (n2, k3) { var a3 = Math.floor(k3 / NV), b3 = k3 - a3 * NV; if (n2 !== 1 || em.get(b3 * NV + a3) !== 1) bad++; });
+        out.bad = bad;
+        return out;
+      }
+      // In the rare spot where two sheets of the surface meet inside one grid cell in a way the repair cannot untangle, the
+      // grid is moved sideways by a fraction of a cell and the surface meshed again (the bed plane stays on the grid).
+      function polygoniseSafe(slice, lo, hi, h) {
+        var shifts = [0, 0.37, 0.71, 0.19], k, out;
+        for (k = 0; k < shifts.length; k++) {
+          out = polygonise(slice, [lo[0] - shifts[k] * h, lo[1], lo[2] - shifts[k] * h], hi, h);
+          if (!out.bad) return out;
+        }
         return out;
       }
 
@@ -971,6 +1116,24 @@
         var mid = span / 2;
         return { Rin: Rin, cx: cx.map(function (v) { return v - mid; }), span: span, lens: lens, wf: wf };
       }
+      // Where a finger bends, as distances along its axis from the glove (the root of the finger cone). A real finger has its
+      // middle knuckle about 47% and its last knuckle about 75% of the way from the big knuckle to the tip; the glove's cone
+      // starts some way above the big knuckle (k0). Rigid fingers with 3 plates and both jointed builds use these two joints.
+      // A hinged finger keeps a stub and a fixed cap below its first joint, and each moving section needs about 15 mm; a finger
+      // too short for that gets one joint, or none.
+      function fingerJoints(Lt, u, L, Ld, nSeg) {
+        var k0 = (Lt.yb - Lt.Hv) / Math.max(0.5, u[1]), T = k0 + L, span = L - Ld, j, out = [];
+        if (!Lt.art) {
+          if (nSeg === 3) return [0.47 * T - k0, 0.75 * T - k0].filter(function (v) { return v > 4 && v < span - 2; });
+          for (j = 1; j < nSeg; j++) out.push(span * j / nSeg);
+          return out;
+        }
+        var lo = Lt.hinge ? CAP + 6 : 6, sec = Lt.hinge ? 15 : 10, last = Ld + (Lt.hinge ? 6 : 4);
+        var sP = Math.max(0.47 * T - k0, lo), sD = Math.max(0.75 * T - k0, sP + sec);
+        if (L - sD >= last) return [sP, sD];
+        if (L - sP >= last) return [sP];
+        return [];
+      }
       function wearCones(Lt) {
         var p = Lt.p, F = Lt.F, tipS = Math.round(p.fTip), nSeg = Math.round(p.fSeg), cones = [], full = [], i;
         var al = -p.fDrop * DEG;
@@ -978,28 +1141,28 @@
           var sg = (i - 1.5) / 1.5 * p.fSplay * DEG, u = [Math.sin(sg) * Math.cos(al), Math.cos(sg) * Math.cos(al), Math.sin(al)];
           var B = [F.cx[i], Lt.yb, 0], bore = 4;
           var Rc = F.Rin[i] + WF, Lc = p.fLen * F.lens[i], Ldc = tipS === 0 ? Rc * 0.85 : (tipS === 1 ? 1.9 * Rc * 0.85 : 3.0);
-          var nS = Lt.hinge ? Math.max(2, Math.min(nSeg, Math.floor((Lc - Ldc) / 15))) : nSeg;   // a hinged section needs about 15 mm for its two hinge halves
-          var c = makeCone(B, u, Lc, Rc, tipS, nS, 1.1 + Rc * 0.03, 8, bore);
+          var jn = fingerJoints(Lt, u, Lc, Ldc, nSeg);
+          var c = makeCone(B, u, Lc, Rc, tipS, jn, 1.1 + Rc * 0.03, 8, bore);
+          c.crest = CREST;
           var dv = [-u[2] * u[0], -u[2] * u[1], 1 - u[2] * u[2]], dl = Math.hypot(dv[0], dv[1], dv[2]);   // the back-of-finger direction, square to the axis
           c.dv = [dv[0] / dl, dv[1] / dl, dv[2] / dl];
           c.ex = [u[1] * c.dv[2] - u[2] * c.dv[1], u[2] * c.dv[0] - u[0] * c.dv[2], u[0] * c.dv[1] - u[1] * c.dv[0]];   // across the finger: the hinge direction
           full.push(c);
-          if (Lt.art) {
-            var span = c.L - c.Ld, jn = [], j;
-            for (j = 1; j < nS; j++) jn.push(span * j / nS);
+          if (Lt.art && jn.length) {
             c.joints = jn;
             var stub = Object.assign({}, c);
             stub.cut = Lt.hinge ? jn[0] - CAP : jn[0];
             stub.cord = !Lt.hinge;
             cones.push(stub);
-          } else cones.push(c);
+          } else { c.joints = []; cones.push(c); }
         }
         // the thumb leaves the thumb-side wall and leans out and a little toward the palm
         var ang = p.tAngle * DEG, tu = [-Math.sin(ang), Math.cos(ang) * 0.99, -0.12], tl = Math.hypot(tu[0], tu[1], tu[2]);
         tu = [tu[0] / tl, tu[1] / tl, tu[2] / tl];
         var Rt = p.handW / 8 * 1.0 * 0.95 + p.ease / 2 + WF, y0 = Lt.Hc + 0.3 * Lt.Hp + 6;
         var B2 = [-(Lt.G.px - 10), y0, 1];
-        var th = makeCone(B2, tu, p.tLen, Rt, tipS === 1 ? 0 : tipS, 2, 1.4, 24, 24);   // a leaning spike would need a bore that cannot close under the roof, so the thumb takes a dome
+        var th = makeCone(B2, tu, p.tLen, Rt, tipS === 1 ? 0 : tipS, [], 1.4, 24, 24);   // a leaning spike would need a bore that cannot close under the roof, so the thumb takes a dome
+        th.ridges = [0.5 * (th.L - th.Ld)];   // the thumb's one knuckle
         th.y0 = y0; th.y1 = y0 + p.tLen * tu[1] + Rt;
         var s0 = th.L * 0.72, sTop = th.L * 0.86, dy = (sTop - s0) * tu[1], hs = Math.hypot(tu[0], tu[2]) / tu[1];
         th.roof = [B2[0] + tu[0] * s0, B2[2] + tu[2] * s0, B2[1] + tu[1] * s0 + dy * (1 + hs / ROOF)];
@@ -1011,12 +1174,12 @@
       // proximal end (y = 0 is the bed, y runs along the finger axis, z is the back of the finger, x runs across), so the same
       // mesh is the print piece and, moved by placeSegs, the segment on the finger.
       function segMesh(c, s0, s1, clipL, clipR) {
-        var len = s1 - s0, R0 = c.Ro + c.bead + 1.5, xc = c.Ro - WF / 2 - 0.3, h = SEG_CELL;   // xc: the flat face against the next finger, 0.6 mm off the shared wall
+        var len = s1 - s0, R0 = c.Ro + c.bead + 1.5, xc = c.Ro - WF / 2 - 0.3, h = Q.scell;   // xc: the flat face against the next finger, 0.6 mm off the shared wall
         function slice(y) {
           var s = s0 + y, sc = s < 0 ? 0 : (s > c.L ? c.L : s);
-          var ro = coneROut(c, sc), ri = coneRIn(c, sc), rh = c.Ro * (1 - 0.2 * sc / c.L) - WF + HOLE_IN, yb = -y - 2 * h, yt = y - len;
+          var ro = coneROut(c, sc), ri = coneRIn(c, sc), rh = c.Ro * (1 - TAPER * sc / c.L) - WF + HOLE_IN, yb = -y - 2 * h, yt = y - len;
           return function (x, z) {
-            var rho = Math.sqrt(x * x + z * z), d = rho - ro, hz = z + rh, cav = rho - ri, dh = Math.sqrt(x * x + hz * hz) - HOLE;
+            var rho = Math.sqrt(x * x + z * z), d = rho - ro - (rho > 1e-6 ? coneCrest(c, sc, z / rho) : 0), hz = z + rh, cav = rho - ri, dh = Math.sqrt(x * x + hz * hz) - HOLE;
             if (yb > d) d = yb;
             if (yt > d) d = yt;
             if (clipL && -x - xc > d) d = -x - xc;
@@ -1025,7 +1188,7 @@
             return d > -cav ? d : -cav;
           };
         }
-        return polygonise(slice, [-R0, -h, -R0], [R0, len + h, R0], h);
+        return polygoniseSafe(slice, [-R0, -h, -R0], [R0, len + h, R0], h);
       }
       // Print-in-place hinge sections (fArt 2). Between two sections a pin hinge sits on the palm side, with its axis (x) on the
       // palm-side edge of the finger, so the back of the joint opens as it bends. The lower section A carries two lugs (a disc
@@ -1037,7 +1200,7 @@
       // finger (the palm is -z), x across.
       function hingeField(c, r, clipL, clipR) {
         var len = r.len, YB = r.YB, yTop = YB + len, ypt = yTop + GAP / 2, ypb = YB - GAP / 2, Rt = r.Rt, Rb = r.Rb, hasT = r.hasTop, hasB = r.hasBot;
-        var xc = c.Ro - WF / 2 - 0.3, h = HCELL, k, T = HG, tk = [], rTop = coneROut(c, r.s0 + len) - 1.8, KS = 0.84;   // KS: the roofs and gussets are 50 degrees from horizontal, a margin on the 45 degrees the surface smoothing can wobble
+        var xc = c.Ro - WF / 2 - 0.3, k, T = HG, tk = [], rTop = coneROut(c, r.s0 + len) - 1.8, KS = 0.84;   // KS: the roofs and gussets are 50 degrees from horizontal, a margin on the 45 degrees the surface smoothing can wobble
         for (k = 0; k < TACK_DEG.length; k++) tk.push([rTop * Math.cos(TACK_DEG[k] * DEG), rTop * Math.sin(TACK_DEG[k] * DEG)]);
         var tk0 = yTop - 0.3, tk1 = yTop + GAP + 0.2, bk0 = ypb - T.rs - 0.2, bk1 = ypb - 1.55 * T.rb + 0.3;
         function slice(y) {
@@ -1045,7 +1208,7 @@
           var dyt = y - ypt, dyb = y - ypb, tkOn = TACKS_ON && hasT && y >= tk0 - 0.1 && y <= tk1 + 0.1, bkOn = TACKS_ON && hasB && y >= bk0 - 0.1 && y <= bk1 + 0.1;
           var gus = hasT && dyt <= -0.646 * T.rl;
           return function (x, z) {
-            var ax = x < 0 ? -x : x, rho = Math.sqrt(x * x + z * z), d = rho - ro, zt = z + Rt, zb = z + Rb, q;
+            var ax = x < 0 ? -x : x, rho = Math.sqrt(x * x + z * z), d = rho - ro - (rho > 1e-6 ? coneCrest(c, sc, z / rho) : 0), zt = z + Rt, zb = z + Rb, q;
             if (YB - y > d) d = YB - y;
             if (y - yTop > d) d = y - yTop;
             if (clipL && -x - xc > d) d = -x - xc;
@@ -1098,7 +1261,7 @@
       }
       function hingeMesh(c, r, clipL, clipR) {
         var rx = c.Ro + c.bead + 1.5, rzTop = Math.max(r.Rt, r.Rb) + HG.rl + 1.5;
-        return polygonise(hingeField(c, r, clipL, clipR), [-rx, -HCELL, -rzTop], [rx, r.YB + r.len + GAP / 2 + HG.rl + 1.5, rx], HCELL);
+        return polygoniseSafe(hingeField(c, r, clipL, clipR), [-rx, -Q.hcell, -rzTop], [rx, r.YB + r.len + GAP / 2 + HG.rl + 1.5, rx], Q.hcell);
       }
       // Each finger's loose segments, in order from the knuckle. Strung: { fi, m, j, s0, len, YB: 0, a }. Hinged: the same, plus
       // the fixed cap first (m 0, cap), and the pivot radii Rt and Rb of the joint above and below.
@@ -1106,6 +1269,7 @@
         var out = [];
         Lt.F.full.forEach(function (c, fi) {
           var jn = c.joints;
+          if (!jn.length) return;
           if (!Lt.hinge) {
             jn.forEach(function (s0, m) {
               var s1 = m + 1 < jn.length ? jn[m + 1] : c.L;
@@ -1159,28 +1323,38 @@
 
       // The glove takes about a second to mesh and only the Fit, Cuff and Fingers tabs change it, so the last result is kept
       // and reused while a gem, plate or colour slider moves.
-      var gloveCache = { key: '', val: null };
+      var gloveCache = { key: '', val: null, fine: false }, liveApi = null, refineTimer = 0, refineNow = false;
       function gloveKey(Lt) {
         var p = Lt.p, parts = [], k;
         for (k in p) if (!/^(g\d_|gemSel$|gemLayout$|orbit|plate|core$|studs$|metal$|accent$|scale$|hand$|build$|fPose$)/.test(k)) parts.push(k + '=' + p[k]);
         return parts.sort().join('|') + '|' + [Lt.G.px, Lt.G.pz, Lt.G.wz, Lt.Hc, Lt.Hv, Lt.yb, Lt.yT, Lt.F.span].join(',');
       }
+      // In the page, a changed glove is first meshed as a quick draft; the fine mesh is made once the sliders have been still
+      // for a moment (before the print check runs), and exports always use the fine mesh. Without a page (checks, scripts) it
+      // is always fine.
       function gloveMeshes(Lt) {
-        var ck = gloveKey(Lt);
-        if (gloveCache.key === ck) return gloveCache.val;
+        var ck = gloveKey(Lt), fine = !liveApi || refineNow;
+        if (gloveCache.key === ck && (gloveCache.fine || !fine)) { Lt.draft = !gloveCache.fine; return gloveCache.val; }
+        Q = fine ? Q_FINE : Q_DRAFT;
         var val = gloveMeshesBuild(Lt);
-        gloveCache = { key: ck, val: val };
+        Q = Q_FINE;
+        gloveCache = { key: ck, val: val, fine: fine };
+        Lt.draft = !fine;
+        if (!fine) {
+          clearTimeout(refineTimer);
+          refineTimer = setTimeout(function () { refineNow = true; liveApi.rebuild(); }, 300);
+        }
         return val;
       }
       function gloveMeshesBuild(Lt) {
-        var F = Lt.F, hi, lo, th = F.thumb, G = Lt.G, p = Lt.p, h = CELL, i;
+        var F = Lt.F, hi, lo, th = F.thumb, G = Lt.G, p = Lt.p, h = Q.cell, i;
         var px = Math.max(G.px, G.wx + 4 + p.flare) + 2, span = Math.max(Lt.yT + 2 + p.fLen * 1.1 + 4, th.y1 + 6);
         var reach = Math.sin(Math.max(p.fSplay, 0) * DEG) * p.fLen;
         var xl = Math.min(-px - 2 - reach, th.B[0] + th.u[0] * th.L - th.Ro - 2), xh = px + 2 + reach;
         var zr = Math.max(G.pz, G.wz + 3 + 0.8 * p.flare) + 6, zlean = Math.sin(p.fDrop * DEG) * p.fLen + 12;
         lo = [Math.floor(xl / h) * h, -h, Math.floor(-(zr + zlean) / h) * h];
         hi = [xh + h, span, zr + 2 * h];
-        var tris = polygonise(gloveField(Lt), lo, hi, h);
+        var tris = polygoniseSafe(gloveField(Lt), lo, hi, h);
         // split into the parts the Color tool shows
         var arm = [], fin = [], thm = [], n = tris.length, t, cx, cy, cz, s, rho, tc = Lt.F.thumb, j, isF;
         for (t = 0; t < n; t += 9) {
@@ -1280,7 +1454,7 @@
         Lt.anchor = {
           H: (hi[1] + sy) * S, W: (hi[0] - lo[0]) * S,
           cuff: T(0, Lt.Hc * 0.45, 0), plate: T(0, yP, Lt.zf + Lt.T), plateR: Lt.R * S,
-          fingers: T(0, Lt.yT + p.fLen * 0.45, 6), fLen: p.fLen * S, cuffH: Lt.Hc * S,
+          fingers: T(0, Lt.yT + p.fLen * 0.35, 6), fLen: p.fLen * S, cuffH: Lt.Hc * S,
           gem: Lt.gems.map(function (g, i) { return g.pos ? T(g.pos[0], g.pos[1], g.pos[2]) : null; }),
           ext: Lt.ext.map(function (e) { return e * S; })
         };
@@ -1350,7 +1524,7 @@
         build: 0, wristW: 62, handW: 84, handT: 30, ease: 1.5, cuffOpen: 55, handOpen: 72, palmH: 90,
         cuffH: 50, flare: 6, cuffForm: 0, bands: 2,
         plateShape: 0, plateR: 33, plateT: 3.5, core: 0, gemLayout: 0, orbit: 1, orbitR: 24, orbitTurn: 0,
-        fLen: 52, fSeg: 3, fTip: 0, fSplay: 3, fDrop: 8, fArt: 2, fPose: 0, fCurl: 8, tLen: 40, tAngle: 38, studs: 0, gemSel: 0
+        fLen: 64, fSeg: 3, fTip: 0, fSplay: 3, fDrop: 8, fArt: 2, fPose: 0, fCurl: 8, tLen: 40, tAngle: 38, studs: 0, gemSel: 0
       };
       function gemKeys(i, v) { var o = {}; Object.keys(v).forEach(function (k) { o['g' + i + '_' + k] = v[k]; }); return o; }
       [0, 1, 2, 3, 4].forEach(function (i) { Object.assign(DEFAULTS, gemKeys(i, gemDefault(i))); });
@@ -1406,7 +1580,7 @@
         if (tab === 'fit') v = { t: [0, A.H * 0.46, 0], dir: [0.5, 0.28, -0.85], visH: A.H * 1.3, visW: A.W * 1.9 };   // looks at the open palm side
         else if (tab === 'cuff') v = { t: A.cuff, dir: [0.9, 0.12, 0.55], visH: A.cuffH * 1.7, visW: A.W * 1.1 };
         else if (tab === 'plate') v = { t: A.plate, dir: [0.2, 0.05, 1], visH: A.plateR * 2.5, visW: A.plateR * 2.5 };
-        else if (tab === 'fingers') v = { t: A.fingers, dir: [-0.4, 0.42, 0.85], visH: A.fLen * 2.0, visW: A.W * 1.3 };
+        else if (tab === 'fingers') v = { t: A.fingers, dir: [-0.5, 0.2, 0.85], visH: A.fLen * 2.5, visW: A.W * 1.4 };
         else if (tab === 'gems') {
           var i = Math.round(p.gemSel), g = A.gem[i] || A.gem[0];
           if (!g) return null;
@@ -1493,10 +1667,10 @@
         { tab: 'plate', group: 'Plate', key: 'plateT', label: 'Thickness', unit: ' mm', min: 3, max: 6, step: 0.5, value: DEFAULTS.plateT },
         { tab: 'plate', group: 'Plate', key: 'core', label: 'Core (Orbit, Cross, Row and Zigzag layouts)', min: 0, max: 1, step: 1, value: 0, options: ['Flat', 'Raised'], showIf: function (p) { return CORE_CENTRED[Math.round(p.gemLayout)]; } },
 
-        { tab: 'fingers', group: 'Fingers', key: 'fLen', label: 'Finger length (above the knuckle plate)', unit: ' mm', min: 40, max: 80, step: 1, value: DEFAULTS.fLen },
+        { tab: 'fingers', group: 'Fingers', key: 'fLen', label: 'Finger length (above the knuckle plate)', unit: ' mm', min: 44, max: 84, step: 1, value: DEFAULTS.fLen },
         { tab: 'fingers', group: 'Fingers', key: 'fArt', label: 'Finger joints', min: 0, max: 2, step: 1, value: DEFAULTS.fArt, options: ['Rigid', 'Strung (cord)', 'Hinged (print in place)'], showIf: wearOnly },
         { tab: 'fingers', group: 'Fingers', key: 'fPose', label: 'Bend the fingers (preview only, the print stays straight)', unit: '°', min: 0, max: 70, step: 5, value: 0, showIf: artOn },
-        { tab: 'fingers', group: 'Fingers', key: 'fSeg', label: 'Armour ridges per finger (jointed fingers: the sections; hinged needs about 15 mm each)', min: 2, max: 4, step: 1, value: DEFAULTS.fSeg },
+        { tab: 'fingers', group: 'Fingers', key: 'fSeg', label: 'Plates per finger (3 follows the knuckles of a real finger)', min: 2, max: 4, step: 1, value: DEFAULTS.fSeg, showIf: function (p) { return !artOn(p); } },
         { tab: 'fingers', group: 'Fingers', key: 'fTip', label: 'Fingertip', min: 0, max: 2, step: 1, value: 0, format: function (v) { return TIP_NAMES[v]; } },
         { tab: 'fingers', group: 'Fingers', key: 'fSplay', label: 'Spread', unit: '°', min: 0, max: 8, step: 1, value: DEFAULTS.fSplay },
         { tab: 'fingers', group: 'Fingers', key: 'fDrop', label: 'Lean toward the palm (over 20 needs supports)', unit: '°', min: 0, max: 22, step: 1, value: DEFAULTS.fDrop, showIf: wearOnly },
@@ -1522,9 +1696,13 @@
         title: 'Constellation Gauntlet',
         fileName: 'Constellation_Gauntlet',
         minFrame: 160,
+        printCheckOptions: { cell: 0.8 },   // a fixed 0.8 mm voxel: the default grows with the model (1.4 mm at 230 mm tall) and then misreads small details
         sculpt: false,
         hideModelTab: true,
         coloredTabs: ['style', 'fit', 'cuff', 'plate', 'fingers', 'gems'],
+        // Polished metal and faceted stones in the editor tabs (the engine's showcase materials, tinted by each part's colour);
+        // the Color tab keeps the plain paint view and the Print tab its plastic preview.
+        showcase: { tab: ['style', 'fit', 'cuff', 'plate', 'fingers', 'gems'], stage: false, vertexColors: true, materials: { gem0: 'gem', gem1: 'gem', gem2: 'gem', gem3: 'gem', gem4: 'gem' }, look: function () { return { roughness: 0.22 }; } },
         openGroups: ['Look', 'Build', 'Your hand (millimetres, measured flat)', 'Comfort', 'Cuff', 'Plate', 'Fingers', 'Positions', 'Gem', 'Stone'],
         palette: [
           { name: 'Brass Gold', color: '#d4a437' }, { name: 'Silver Steel', color: '#c4ccd8' },
@@ -1597,8 +1775,10 @@
         })),
 
         fitInfo: function () { return last ? last.fit : 1; },
-        build: function (p) {
+        build: function (p, api) {
+          if (api && api.rebuild && typeof window.requestAnimationFrame === 'function') liveApi = api;   // a live page: drafts while sliding
           var Lt = fullBuild(p);
+          refineNow = false;
           curParams = p;
           if (fitNote) fitNote.textContent = Lt.fit < 0.999 ? 'The gems are drawn at ' + Math.round(Lt.fit * 100) + '% of their set size so they fit on the plate. Make the plate bigger or the gems smaller to stop this.' : '';
           if (Math.round(p.gemSel) !== lastSel) { if (lastSel >= 0 && curTab === 'gems') wantGemFly = true; lastSel = Math.round(p.gemSel); }
@@ -1607,6 +1787,7 @@
 
         // The print plate: the gauntlet as built, and the gems lying on their flat bottoms in a row in front of it.
         printMeshes: function () {
+          if (last.draft) { refineNow = true; fullBuild(curParams); refineNow = false; }   // exports and the print check always get the fine mesh
           var Lt = last, out = Lt.meshes.slice(), gems = Lt.gemMeshes, S = Lt.S, i, x, zMax = -1e9, xs = [], total = 0;
           Lt.meshes.forEach(function (m) { for (var k = 2; k < m.positions.length; k += 3) if (m.positions[k] > zMax) zMax = m.positions[k]; });
           gems.forEach(function (g) { var w = g.size * 2 + 4; xs.push(w); total += w; });
