@@ -1122,6 +1122,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/accordion-lampshade.svg',
     programUrl: 'programs/accordion-lampshade.html',
     description: 'A diamond-pleated drum lampshade printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
+  },
+  {
+    slot: 138,
+    title: 'Character Creator',
+    bundle: 'tabletop',
+    category: 'TABLETOP // MINIATURES',
+    thumbnailUrl: 'assets/thumbnails/character-creator.svg',
+    programUrl: 'programs/character-creator.html',
+    description: 'Build a tabletop mini like a video-game character: name it (the name is raised on a plate on the base), pick a race (Human, Elf, Dwarf, Halfling, Orc, Drakeling) and a class (Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard), then a pose (six, all support-free), hair, beard, build, height, weapon hand and colours. Add a companion (wolf, cat, raven, baby dragon or slime, three poses each) on a round, square, hexagon or octagon base with optional cobblestone, rubble or grass ground. About 28 to 32 mm tall by default and scalable. Unprinted. Paint parts in the Color tool and export .STL or .OBJ.'
   }
 ];
 

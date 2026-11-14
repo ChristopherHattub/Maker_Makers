@@ -64,6 +64,7 @@ The standalone download depends on those exact tags (see [Standalone download](#
 | `palette` | yes | `[{ name, color }]`. Shown as swatches in the Color tool. Eight entries lay out as two rows. |
 | `partNames` | no | Maps a mesh name to a label, for example `{ body: 'Ghost body', detail: 'Stamp' }`. |
 | `printMeshes(params, api, built)` | no | Returns the meshes that are really printed, when they differ from the display pose (see [Display pose and print plate](#display-pose-and-print-plate)). |
+| `printReady()` | no | Returns false while the generator is still making the mesh that is really printed (for example a fine mesh made in a background worker). The live print check waits and retries every 300 ms instead of calling `printMeshes` early. |
 | `coloredTabs` | no | Array of generator tab ids that show the part colors (mesh `color` fields and Color-tab paint) instead of the neutral Parametric grey. Holiday Tree's Decorate tab uses it. |
 | `hideModelTab` | no | Hides the Parametric tab. Move its controls into a generator tab with `api.takeParams()` (Holiday Tree does). |
 | `showcase` | no | Jewellery render for one tab (see [Showcase render](#showcase-render)). |
