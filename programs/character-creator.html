@@ -1309,20 +1309,20 @@
         var Sw = vadd(Cc, [4.1 * bw * s, 3.4 * s, 0]), So = vadd(Cc, [-4.1 * bw * s, 3.4 * s, 0]);
         var armR = 1.55 * sb * s;
         // A closed hand: a squared-off fist along the forearm with the thumb folded over the front.
-        function fist(H, dir, sx) {
+        function fist(H, dir, sx, noThumb) {
           var hr = 1.2 * Math.sqrt(sb) * s, F = frame(H, dir, [0, 0, 1]), k0 = SDF_K;
           SDF_K = 0.15 * s;
           blob(M.skin, { o: at(F, 0, 0.1 * hr, 0), x: F.x, y: F.y, z: F.z }, 0.98 * hr, 1.12 * hr, 0.92 * hr, 0.8, 14, 9);
-          tube(M.skin, [at(F, -sx * 0.5 * hr, -0.4 * hr, 0.4 * hr), at(F, -sx * 0.25 * hr, 0.2 * hr, 0.8 * hr), at(F, sx * 0.15 * hr, 0.4 * hr, 0.82 * hr)], 0.34 * hr, null, 8, 1, 1);
+          if (!noThumb) tube(M.skin, [at(F, -sx * 0.5 * hr, -0.4 * hr, 0.4 * hr), at(F, -sx * 0.25 * hr, 0.2 * hr, 0.8 * hr), at(F, sx * 0.15 * hr, 0.4 * hr, 0.82 * hr)], 0.34 * hr, null, 8, 1, 1);
           SDF_K = k0;
         }
-        function arm(role, sh, E, H, bracer, sx) {
+        function arm(role, sh, E, H, bracer, sx, hidden) {
           if (H[1] > E[1] + 1) { SDF_K = 0.12 * s; tube(M[role], [vadd(E, [0, -0.7 * s, 0]), [sx * 2.0 * sb * s, E[1] - 4.0 * s, E[2] * 0.7 + P[2] * 0.3]], [armR * 0.6, armR * 0.85], null, 8, 1, 0); SDF_K = 0.45 * s; }   // gusset: props the elbow against the hip
           ball(M[role], sh, armR * 1.12, 12, 7);
           limb(M[role], sh, E, armR, armR * 0.9, armR * 1.05, 9, 1, 1);
           limb(M[role], E, H, armR * 0.88, armR * 0.74, armR * 0.86, 9, 0, 0);
           if (bracer) limb(M.trim, vmix(E, H, 0.4), vmix(E, H, 0.92), armR * 1.0, armR * 0.9, armR * 1.0, 9, 0, 0);
-          fist(H, vnorm(vsub(H, E)), sx);
+          fist(H, vnorm(vsub(H, E)), sx, hidden);   // a hand behind a shield keeps its thumb inside
         }
         var Ew = J(wArm.e), Hw = J(wArm.h), dW = vnorm(wArm.d);
         Ew[0] *= Math.max(1, 0.55 + 0.45 * bw); Hw[0] *= Math.max(1, 0.55 + 0.45 * bw);
@@ -1342,7 +1342,7 @@
         } else {
           Ho = [-3.3 * sb * s, P[1] + 0.6 * s, P[2] + 1.3 * sb * s]; Eo = [-5.3 * bw * s, P[1] + 4.4 * s, P[2] - 0.2 * s];
         }
-        arm(armRole, So, Eo, Ho, bare, -1);
+        arm(armRole, So, Eo, Ho, bare, -1, !!shieldItem);
         return { ground: ground, s: s, S: S, sb: sb, bw: bw, hs: hs, Hw: Hw, dW: dW, Ho: Ho, dO: dO, Ew: Ew, Eo: Eo, wPlanted: wPlanted, shieldItem: shieldItem, plantedOff: plantedOff, P: P, Cc: Cc, N: N, Hd: Hd, HF: HF, cls: cls, pose: pose, race: race };
       }
 
@@ -1796,7 +1796,8 @@
             if (!inPoly([px, pz], ins)) continue;
             if (style === 1) {
               var sx = 1.45 + r() * 0.5, sz = 1.35 + r() * 0.5;
-              blob(M.ground, { o: [px, hb - 0.2, pz], x: [Math.cos(r() * 3), 0, Math.sin(r() * 3)], y: [0, 1, 0], z: [-Math.sin(r() * 3), 0, Math.cos(r() * 3)] }, sx, 0.85, sz, 0.8, 10, 6);
+              var ca = r() * 3;   // one turn angle, so the stone's axes stay square to each other
+              blob(M.ground, { o: [px, hb - 0.2, pz], x: [Math.cos(ca), 0, Math.sin(ca)], y: [0, 1, 0], z: [-Math.sin(ca), 0, Math.cos(ca)] }, sx, 0.85, sz, 0.8, 12, 6);
             } else if (style === 2) {
               var sz2 = 0.9 + r() * 1.5, ang = r() * TAU;
               blob(M.ground, { o: [px, hb - 0.3, pz], x: [Math.cos(ang), 0, Math.sin(ang)], y: [0, 1, 0], z: [-Math.sin(ang), 0, Math.cos(ang)] }, sz2 * 1.15, sz2 * 0.7 + 0.2, sz2, 0.7, 8, 5);
