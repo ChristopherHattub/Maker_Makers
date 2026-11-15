@@ -27,10 +27,10 @@ Y up, mm, the frog faces +x. Forms are `Sculpt` ellipsoids and tubes that melt t
 
 ## Print check
 
-Defaults and all nine presets have no errors. A few 3 to 6 mm² overhang warnings remain around the fly (its underside and the wing roots) and, with no base, at the toe tips. Limits found by sweeping every slider at its ends are baked into the slider ranges: Mouth opening at least 11 mm, Tongue lift at least 60 degrees, Tongue length at least 24 mm, Back legs at most 1.1x. Outside them the arch roof, the tongue or the thigh tops fail the check.
+Defaults and all nine presets have no errors. Defaults and presets are clean, including the fly (a pink cradle under it, leaf-shaped wings raised at 66 degrees so their lower edges climb at 40 degrees or more). A few 1 to 8 mm² overhang warnings remain at some slider ends and, with no base, at the toe tips. Limits found by sweeping every slider at its ends are baked into the slider ranges: Mouth opening at least 11 mm, Tongue lift at least 60 degrees, Tongue length at least 24 mm, Back legs at most 1.1x, Body at most 1.2x (the toad's flanks overhang beyond). Outside them the arch roof, the tongue or the thigh tops fail the check.
 
 ## Known limits
 
-- Unprinted. The 3 mm tongue pole and 2 mm toes are thin; the fly wings are 1.4 mm slabs.
+- Unprinted. The 3 mm tongue pole and 2 mm toes are thin; the fly wings are 0.9 mm slabs.
 - 70,000 to 90,000 triangles; a rebuild takes 0.2 to 0.5 s in the browser, and sliders use a coarse mesh while moving (kit behaviour).
 - The Sculpt tab works on every piece (head, eyes, arms, legs, tongue, fly, pad). Pulling the fly or tongue off its support will show the "Sculpted models may have print errors" flag.
