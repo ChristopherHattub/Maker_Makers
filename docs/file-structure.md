@@ -29,6 +29,7 @@
 │   ├── panel-thumbs.html    Renders the full-colour side-panel previews (assets/thumbnails/panel/)
 │   ├── animals/             Sources, shared kit, builder, thumbnails and print check for the animals (slots 76-90)
 │   ├── flexi/               Sources, builder and clearance check for the flexi creatures (slots 91-100)
+│   ├── gauntlet2/           sweep.mjs: print check over every option of the Cosmic Gem Gauntlet 2.0 (slot 140)
 │   ├── gravity-walker/      walk-sim.mjs: the ramp-walking simulation for the Gravity Walker (slot 122)
 │   ├── text-fonts/          Builds the packed OFL font data for the Text Generator (slot 101)
 │   └── ring-fonts/          Trims the Text Generator's font outlines into the Spinner Ring page (build.mjs)

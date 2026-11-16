@@ -88,6 +88,8 @@ These are read by the engine but only a few generators use them. Reach for them 
 | `hideModelTab` | Hides the Parametric tab entirely; the first entry of `tabs` opens first. The generator can pull the Parametric controls into its own tab with `api.takeParams()`. |
 | `openGroups` | Accordion groups that start open (default: the first). |
 | `extrasTitle` | Heading of the accordion section that holds the `mount()` extras (default "Stamps & tools"). |
+| `optionButtons` | `true` renders every categorical parameter as a row of buttons instead of a dropdown ([Choice controls](#choice-controls-engine-owned)). For generators that are all choices and no sliders (Cosmic Gem Gauntlet 2.0). |
+| `onTab(tab, api)` | Called after the visitor switches tab, with the tab id (`'model'`, `'color'`, `'print'`, `'sculpt'` or a custom id). |
 | `embedState` | `{ get(), set(state) }` for state that lives outside `parameters`; sent to and restored from the Workshop ([Workshop embed](#workshop-embed)). |
 | `sculpt` | `false` opts out of the Sculpt tab; an object customises its pieces ([Sculpt tab](#sculpt-tab-experimental-cfgsculpt)). Ignored when `printMeshes` is set or in the Workshop embed. |
 | `printCheck`, `printCheckOptions` | `printCheck: false` hides the print-check chip; `printCheckOptions` is `{ minWall, cell, bridgeGap }` (`bridgeGap` in mm: a solid that far straight below still counts as support, for deliberate print-in-place gaps; default 0). |
@@ -159,7 +161,7 @@ Use `api.THREE` for three.js helpers (geometry, matrices). A common pattern for 
 Parameters are sliders only when they are real quantities. Categorical parameters are rendered by the engine as:
 
 - **Two options**: two buttons side by side, both always visible, the selected one highlighted (`.mm-toggle`). This covers every on/off switch.
-- **Three or more options**: a dropdown (`<select>`).
+- **Three or more options**: a dropdown (`<select>`), or a wrapping row of buttons (`.mm-toggle--many`, two per row, three per row for three, six or more than four options) when the parameter sets `buttons: true` or the generator sets `cfg.optionButtons: true`. `buttons: false` on a parameter keeps its dropdown.
 - **Picture pickers** (`choices: [{ label, svg }]`, see Key Clicker's body shape) stay as icon buttons, with any number of options.
 
 A generator does not build these. Declare a plain integer parameter (`step: 1`, 2 to 8 values) and either give it `options: ['Off', 'On']` (value = `min` + index), or give it a `format` that returns names with no digits (`['None', 'Ball', 'Sparkle'][v]`, `v >= 1 ? 'On' : 'Off'`), which the engine detects automatically. Set `slider: true` on the parameter to opt out. A format that contains digits (`v + ' mm'`) keeps the slider.
@@ -227,6 +229,8 @@ Generators must not set lights, shadows or materials themselves (`onStage` tweak
 ### Showcase render
 
 `cfg.showcase = { tab, materials, look(params) }` shows the model as jewellery while `tab` is open: polished metal, faceted stones (a shader that reflects off virtual pavilion facets, with colored fire) on a dark stage with a slow turntable. `materials` maps a mesh name to `'metal'` or `'gem'`. `look` returns `{ metal: '#hex', roughness, gem: '#hex' }`. `api.setSpin(on)` starts or stops the turntable. It is a preview only; exports never change, and the page's own panels keep the site style. Set `tabsFirst: true` to open the page on that tab.
+
+Three options turn it into an everyday look for the editor tabs (Cosmic Gem Gauntlet 2.0 uses all three): `tab` may be a list (`['model', 'color']`); `stage: false` keeps the usual plate, background, lights and camera (no pedestal, no turntable), and steps aside when the visitor picks the Flat + outlines lighting; `vertexColors: true` tints the metal and the stones with each part's own colour (its default or a Color-tool paint) instead of `look()`'s colours, so `look` only needs to return `{ roughness }`.
 
 ### Print check (live warning chip)
 

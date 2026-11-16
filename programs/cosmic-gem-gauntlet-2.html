@@ -90,7 +90,6 @@
       // mats: material name per triangle tag (index m). body: the rigid body the shell moves with.
       Shell.prototype.emit = function (C, body, mats) {
         var v = this.v, t = this.t, flip = this.volume() < 0, outs = [];
-        if (typeof GAUNTLET_DEBUG !== 'undefined') GAUNTLET_DEBUG(this, body, mats);
         if (typeof mats === 'string') mats = [mats];
         for (var k = 0; k < mats.length; k++) outs.push(C.bucket(mats[k], body));
         for (var i = 0, q = 0; i < t.length; i += 3, q++) {
@@ -891,13 +890,13 @@
 
       // A turned shape about frame f's x axis. prof is [[height, radius], ...]; outline(a) stretches the radius by angle
       // (a = 0 points up the part), measured against the base radius rg, so a ring keeps its wall width all the way round.
-      function lathe2(f, prof, seg, phase, rg, outline, mats) {
+      function lathe2(f, prof, seg, phase, rg, outline, mats, first) {
         var rings = [];
-        prof.forEach(function (pr) {
+        prof.forEach(function (pr, pi) {
           var ring = [];
           for (var n = 0; n < seg; n++) {
             var a = (n + (pr[2] || 0) + (phase || 0)) / seg * TAU, m = outline ? outline(a) : 1, r = pr[1] <= rg || !outline ? pr[1] * m : rg * m + pr[1] - rg;
-            ring.push(fpt(f, pr[0], Math.cos(a) * r, Math.sin(a) * r));
+            ring.push(first && pi === 0 ? first(a, r) : fpt(f, pr[0], Math.cos(a) * r, Math.sin(a) * r));      // first: lays the bottom ring on the host
           }
           rings.push(ring);
         });
@@ -905,7 +904,7 @@
       }
       function boss(host, u, v, prof, seg, phase) { return lathe2(hostFrame(host, u, v), prof, seg, phase); }
       // A stud with 45 degree sides: radius r at the top, height h.
-      function stud(host, u, v, r, h, seg) { return boss(host, u, v, [[-0.6, r + (h + 0.6) * 0.85], [h, r], [h + Math.min(0.5, r * 0.3), r * 0.45]], seg || 12, seg === 4 ? 0 : 0.5); }
+      function stud(host, u, v, r, h, seg, fl) { return boss(host, u, v, [[-0.6, r + (h + 0.6) * (fl || 0.85)], [h, r], [h + Math.min(0.5, r * 0.3), r * 0.45]], seg || 12, seg === 4 ? 0 : 0.5); }
 
       // A spike or blade standing on a host. lean [up, round] moves the point (mm) so it sweeps along the part; sz < 1
       // flattens it into a blade; bend > 0 curves it like a claw.
@@ -934,22 +933,26 @@
       // The stone. Its back is a flat-bottomed 45 degree cone that seats in the setting; grow adds to every radius
       // (negative for a loose stone that drops in, positive for one printed as part of the armour).
       function gemShell(f, cut, rg, hb, grow) {
-        var G = GEM_CUTS[cut], dp = gemDepth(rg), r = rg + grow, prof;
-        if (cut === 5) {
-          prof = [[hb - dp, r - dp], [hb, r], [hb + 0.5, r]];      // a low dome that leaves the girdle at 45 degrees
-          for (var k = 1; k <= 5; k++) { var ps = PI / 4 * (1 - k / 5); prof.push([hb + 0.5 + r * 1.414 * (Math.cos(ps) - 0.7071), r * 1.414 * Math.sin(ps)]); }
+        var G = GEM_CUTS[cut], dp = gemDepth(rg), r = rg + grow, fused = grow > 0, g = fused ? 0 : 0.5, prof = [[hb - dp, r - dp], [hb, r]], ch = rg * (G.span || 1);      // long cuts get a taller crown, to keep their ends at 45 degrees
+        // A loose stone prints table down, so its crown may be tall. A fused one prints on an upright wall, where
+        // the same crown would overhang: it gets no girdle and a lower crown.
+        if (!fused) prof.push([hb + g, r]);
+        if (cut === 5) {      // a low dome that leaves the girdle at 45 degrees
+          for (var k = 1; k <= 5; k++) { var ps = PI / 4 * (1 - k / 5); prof.push([hb + g + r * 1.414 * (Math.cos(ps) - 0.7071), r * 1.414 * Math.sin(ps)]); }
         } else if (cut === 1 || cut === 4) {      // step cut
-          prof = [[hb - dp, r - dp], [hb, r], [hb + 0.5, r], [hb + 0.5 + rg * 0.22, r * 0.8], [hb + 0.5 + rg * 0.5, r * 0.54]];
+          if (fused) prof.push([hb + rg * 0.17, r * 0.75], [hb + rg * 0.34, r * 0.5]);
+          else prof.push([hb + g + ch * 0.22, r * 0.8], [hb + g + ch * 0.5, r * 0.54]);
         } else {      // brilliant: the middle ring is turned half a facet, which makes the kite facets
-          prof = [[hb - dp, r - dp], [hb, r], [hb + 0.5, r], [hb + 0.5 + rg * 0.24, r * 0.8, 0.5], [hb + 0.5 + rg * 0.5, r * 0.54]];
+          if (fused) prof.push([hb + rg * 0.17, r * 0.7, 0.5], [hb + rg * 0.32, r * 0.45]);
+          else prof.push([hb + g + ch * 0.24, r * 0.8, 0.5], [hb + g + ch * 0.5, r * 0.54]);
         }
         return lathe2(f, prof, G.seg, cut === 1 || cut === 4 ? 0 : 0.5, r, G.out);
       }
       // The setting: a ring with 45 degree sides and a dished seat. Returns the height of its rim.
-      function bezelShell(f, cut, rg, wall, sink) {
+      function bezelShell(f, cut, rg, wall, sink, first) {
         var G = GEM_CUTS[cut], dp = gemDepth(rg), hb = dp + 0.7, seg = cut === 1 || cut === 4 ? 6 : 28, w = wall || Math.max(1, rg * 0.2);
         sink = sink || 0.8;      // how far the 45 degree skirt runs down into the host (deeper on stepped plates)
-        var S = lathe2(f, [[-sink, rg + w + hb + sink], [hb, rg + w], [hb, rg + 0.05], [hb - dp, rg + 0.05 - dp]], seg, cut === 1 || cut === 4 ? 0 : 0.5, rg, G.out);
+        var S = lathe2(f, [[-sink, rg + w + hb + sink], [hb, rg + w], [hb, rg + 0.05], [hb - dp, rg + 0.05 - dp]], seg, cut === 1 || cut === 4 ? 0 : 0.5, rg, G.out, null, first);
         S.hb = hb;
         return S;
       }
@@ -1141,14 +1144,24 @@
         };
 
         // ---------------------------------------------------------------- gems (shared by both styles)
-        function setGem(host, body, u, v, rg, discs, ch, cx, cy) {
-          var idx = St.gems.length, f = hostFrame(host, u, v), bz = bezelShell(f, p.gemCut, rg, 0, sov ? 0.9 : 2.2), fused = p.gemBuild === 1, name = GEM_NAMES[idx % GEM_NAMES.length];
+        function setGem(host, body, u, v, rg, discs, ch, cx, cy, plain) {
+          // the skirt of the setting follows the armour under it (plates step and curve away), so no part of it hangs
+          var idx = St.gems.length, f = hostFrame(host, u, v), q3 = [0, 0, 0], fused = p.gemBuild === 1, name = GEM_NAMES[idx % GEM_NAMES.length];
+          var uvT = ch(cx + 2, cy), side = dot(sub(host.P(uvT[0], uvT[1], 0, q3), f.o), f.z) > 0 ? 1 : -1;      // which way the chart's x runs in the frame
+          var bz = bezelShell(f, p.gemCut, rg, 0, 0.9, function (a, r) {
+            var r1 = r, uv, it;
+            for (it = 0; it < 3; it++) {      // where the armour is lower the skirt reaches further out, to keep its 45 degrees
+              uv = ch(cx + side * r1 * Math.sin(a), cy + r1 * Math.cos(a)); host.P(uv[0], uv[1], -0.9, q3);
+              r1 = r + Math.min(2.4, Math.max(0, -dot(sub(q3, f.o), f.x) - 0.9) * 1.1);
+            }
+            return [q3[0], q3[1], q3[2]];
+          });
           put(bz, body, 'trim');
           put(gemShell(f, p.gemCut, rg, bz.hb, fused ? 0.1 : -0.12), body + ':gem', name);
           St.gems.push({ rg: rg, name: name, color: GEM_SCHEMES[p.gemColors][idx % 8] });
           var Rb = rg + Math.max(1, rg * 0.2) + bz.hb + 0.8;
           if (discs) discs.push([cx, cy, Rb + rg * ((GEM_CUTS[p.gemCut].span || 1) - 1) + 1.2]);
-          if (!ch || rg < 4 * k) return;
+          if (plain || rg < 4 * k) return;
           var out = GEM_CUTS[p.gemCut].out || function () { return 1; }, n, a, r0;
           function ring(a, d) { var r = rg * out(a) + Rb - rg + d; return [cx + r * Math.sin(a), cy + r * Math.cos(a)]; }      // a = 0 points up the hand, like the cut
           if (p.gemSetting === 1) {      // beaded
@@ -1179,8 +1192,8 @@
                 var rho = Math.pow(Math.pow(Math.abs(xs) / c.ww, 2.6) + Math.pow(Math.abs(t - tc) / c.hh, 2.6), 1 / 2.6);
                 return 1.1 * clamp((1 - rho) * Math.min(c.ww, c.hh) / 1.35, 0, 1) * m;
               }
-              var ax = Math.abs(xs), ramp = clamp((t - c.t0) / 2.6, 0, 1);
-              return (1.15 * Math.max(0, 1 - ax / (5.5 * k)) + 0.9 * clamp((e1 - 0.55 * ax - t) / 1.1, 0, 1) + 0.9 * clamp((e2 - 0.55 * ax - t) / 1.1, 0, 1)) * ramp * m;
+              var ax = Math.abs(xs), ramp = clamp((t - bandTop + 0.6) / 2.6, 0, 1);
+              return (1.15 * Math.max(0, 1 - ax / (5.5 * k)) + 0.9 * sstep(0, 2.4, e1 - 0.55 * ax - t) + 0.9 * sstep(0, 2.4, e2 - 0.55 * ax - t)) * ramp * m;
             }
           };
         };
@@ -1189,11 +1202,11 @@
           function line(pts, w, h, mat, o) { clipPath(pts, discs).forEach(function (seg) { put(ribbonC(host, ch, seg, w, h, o || { embed: 0.5 }), 'hand', mat); }); }
           GEM_LAYOUTS[p.gemLayout].forEach(function (g) { var uv = ch(g[0] * k, g[1] * k); setGem(host, 'hand', uv[0], uv[1], g[2] * k, discs, ch, g[0] * k, g[1] * k); });
           // wrist band: a row of studs
-          var nS = sov ? 52 : 26, tS = c.collarTop + c.flangeR + (sov ? 2.75 : 3.1) * k;
-          for (i = 0; i < nS; i++) put(stud(host, -PI / 2 + (i + 0.5) / nS * TAU, tS, sov ? 1.05 : 1.2, sov ? 0.9 : 1.05, sov ? 10 : 4), 'hand', 'trim');
+          var nS = sov ? 52 : 26, tS = c.collarTop + c.flangeR + 2.75 * k;
+          for (i = 0; i < nS; i++) put(stud(host, -PI / 2 + (i + 0.5) / nS * TAU, tS, sov ? 1.05 : 1, sov ? 0.9 : 1, sov ? 10 : 4, sov ? 0 : 1.15), 'hand', 'trim');
           if (sov) {
             // outline of the raised plate
-            put(ribbonC(host, ch, curve(function (t) { var an = t * TAU, cs = Math.cos(an), sn = Math.sin(an); return [(c.ww - 2.2) * (cs < 0 ? -1 : 1) * Math.pow(Math.abs(cs), 2 / 2.6), (c.hh - 2.2) * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 2 / 2.6)]; }, 72).slice(0, 72), 1.3, 0.65, { closed: true, embed: 0.5, flank: 1.35 }), 'hand', 'trim');
+            put(ribbonC(host, ch, curve(function (t) { var an = t * TAU, cs = Math.cos(an), sn = Math.sin(an); return [(c.ww - 3.3) * (cs < 0 ? -1 : 1) * Math.pow(Math.abs(cs), 2 / 2.6), (c.hh - 3.3) * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 2 / 2.6)]; }, 72).slice(0, 72), 1.3, 0.65, { closed: true, embed: 0.5 }), 'hand', 'trim');
             if (engrave === 0) {      // filigree: a scroll in each corner
               [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (sg) {
                 var cx = sg[0] * c.ww * 0.56, cy = sg[1] * c.hh * 0.58;
@@ -1246,17 +1259,18 @@
         // ---------------------------------------------------------------- forearm cuff
         St.cuff = function (c) {
           var span = c.span, amp = Math.min(1, span / (70 * k)), drop = Math.min((sov ? 18 : 22) * k, span * (sov ? 0.35 : 0.45)), cut = Math.min((sov ? 12 : 14) * k, span * 0.32);
-          var kind = sov ? p.sCuff : p.vCuff, wb = c.tTop - 8 * k, roll = c.tEnd + 5.5 * k, mLo = c.tEnd + 12.5 * k, mHi = c.tTop - 10.5 * k, mid = mHi - mLo > 9 * k, mMid = (mLo + mHi) / 2;
+          var kind = sov ? p.sCuff : p.vCuff, wb = c.tTop - 8 * k, roll = c.tEnd + 7.5 * k, f0 = c.tEnd + 9.5 * k, f1 = c.tEnd + 12 * k, mLo = c.tEnd + 14 * k, mHi = c.tTop - 10.5 * k, mid = mHi - mLo > 9 * k, mMid = (mLo + mHi) / 2;
           var zTop = c.tTop - 10 * k, zone = zTop - c.tEnd, nL = Math.max(1, Math.round(zone / (27 * k))), pL = zone / nL, must = [wb, roll, roll - 2.9], i;
           var straps = [];
-          var sw = 6 * k;      // half width of a strap
+          var sw = 4 * k, sH = 2, sR = 3.2;      // a strap: flat half width, height, ramp on the side that faces the bed
+          function strapH(row, s) { var d = row - s; return sH * clamp(d > 0 ? (sw + sR - d) / sR : (sw + 1 + d) / 1, 0, 1); }
           if (!sov && kind === 1) { straps.push(zTop - 10 * k); if (zone > 50 * k) straps.push(c.tEnd + 14 * k); }
           c.kind = kind; c.mLo = mLo; c.mHi = mHi; c.mid = mid; c.zTop = zTop; c.nL = nL; c.pL = pL; c.straps = straps; c.roll = roll;
           function point(th) { return Math.pow(Math.max(0, 1 - Math.abs(th - PI / 2) / (sov ? 1.2 : 0.95)), sov ? 1.5 : 1.15); }
           function panelW(row) { return mix(9 * k, 15 * k, clamp((mHi - row) / (mHi - mLo), 0, 1)); }
           c.panelW = panelW;
-          if (sov) { must.push(c.tEnd + 8 * k, c.tEnd + 10.5 * k); if (mid) must.push(mLo, mLo + 0.06, mHi, mMid, mMid + 0.06); }
-          else { for (i = 1; i < nL; i++) must.push(zTop - pL * i, zTop - pL * i + 0.06); straps.forEach(function (s) { must.push(s - sw, s - sw + 2.6, s + sw - 2.6, s + sw); }); }
+          if (sov) { must.push(f0, f1 - 1.4, f1); if (mid) must.push(mLo, mLo + 0.06, mHi, mMid, mMid + 0.06); }
+          else { for (i = 1; i < nL; i++) must.push(zTop - pL * i, zTop - pL * i + 0.06); straps.forEach(function (s) { must.push(s - sw - 1, s - sw, s + sw, s + sw + sR); }); }
           return {
             mats: MATS, must: must,
             grow: function (s) { var u = clamp(s / span, 0, 1); return sov ? [amp * 10 * k * Math.pow(u, 1.6), amp * 13 * k * Math.pow(u, 1.25), amp * 6 * k * Math.pow(u, 1.6)] : [amp * 6 * k * u, amp * 9 * k * u, amp * 4 * k * u]; },
@@ -1264,16 +1278,16 @@
             mat: function (th, row) {
               if (row > wb) return 1;
               if (sov) {
-                if (row < roll || (row > c.tEnd + 8 * k && row < c.tEnd + 10.5 * k)) return 1;
+                if (row < roll || (row > f0 && row < f1)) return 1;
                 return 0;
               }
-              for (var s = 0; s < straps.length; s++) if (Math.abs(row - straps[s]) < sw - 1.3) return 4;
+              for (var s = 0; s < straps.length; s++) if (row > straps[s] - sw - 1 && row < straps[s] + sw + 0.8) return 4;
               return 0;
             },
             relief: function (th, t, z, x, row) {
               var h = bandDn(row, wb, c.tTop, 1.2), ax = Math.abs(x), top = z > 0 ? 1 : 0;
               if (sov) {
-                h += bandDn(row, c.tEnd - 1, roll, 1.6, 2.9) + bandDn(row, c.tEnd + 8 * k, c.tEnd + 10.5 * k, 0.8, 1.4);      // long ramps: the cuff flares, so 45 degrees on the wall is too steep
+                h += bandDn(row, c.tEnd - 1, roll, 1.6, 2.9) + bandDn(row, f0, f1, 0.8, 1.4);      // long ramps: the cuff flares, so 45 degrees on the wall is too steep
                 if (!mid || row < mLo || row > mHi) return h;
                 var up = clamp((mHi - row) / 1.3, 0, 1);
                 if (kind === 0) {
@@ -1291,7 +1305,7 @@
                 var q = Math.min((zTop - row) / pL, nL - 1e-6), fr = q - Math.floor(q);
                 h += 1.7 * Math.pow(fr, 0.85) + 1.2 * Math.max(0, 1 - ax / (6 * k)) * top * clamp((zTop - row) / 1.6, 0, 1);
               }
-              for (var s = 0; s < straps.length; s++) h = Math.max(h, 2.6 * clamp((sw - Math.abs(row - straps[s])) / 2.6, 0, 1));
+              for (var s = 0; s < straps.length; s++) h = Math.max(h, strapH(row, straps[s]));
               return h;
             }
           };
@@ -1300,10 +1314,10 @@
           var ch = chartOf(c.thAt, 0), i, j, a, discs = [];
           function line(pts, w, h, mat, o) { clipPath(pts, discs).forEach(function (seg) { put(ribbonC(host, ch, seg, w, h, o || { embed: 0.5 }), 'cuff', mat); }); }
           if (sov) {
-            for (i = 0; i < 44; i++) put(stud(host, -PI / 2 + (i + 0.5) / 44 * TAU, c.tEnd + 2.5 * k, 1.25, 1, 10), 'cuff', 'trim');      // beads on the rolled edge
+            for (i = 0; i < 44; i++) put(stud(host, -PI / 2 + (i + 0.5) / 44 * TAU, c.tEnd + 2.3 * k, 1.1, 0.9, 10, 0.6), 'cuff', 'trim');      // beads on the rolled edge
             if (!c.mid) return;
             if (c.kind === 0) {
-              if (p.gemLayout === 3 && c.mHi - c.mLo > 26 * k) { var gy = c.mHi - 11 * k, uv = ch(0, gy); setGem(host, 'cuff', uv[0], uv[1], 4.3 * k, discs, null, 0, gy); }
+              if (p.gemLayout === 3 && c.mHi - c.mLo > 26 * k) { var gy = c.mHi - 11 * k, uv = ch(0, gy); setGem(host, 'cuff', uv[0], uv[1], 4.3 * k, discs, ch, 0, gy, true); }
               var nV = Math.floor((c.mHi - c.mLo - 8 * k) / (7.5 * k));      // stacked chevrons down the middle panel
               for (j = 0; j < nV; j++) {
                 (function (row) {
@@ -1335,8 +1349,9 @@
           }
           c.straps.forEach(function (s) {      // buckle: a frame, a prong and three holes
             var bx = 19 * k;
-            put(ribbonC(host, ch, [[bx - 7 * k, s - 7.6 * k], [bx + 7 * k, s - 7.6 * k], [bx + 7 * k, s + 7.6 * k], [bx - 7 * k, s + 7.6 * k]], 1.9, 1.5, { closed: true, embed: 0.6 }), 'cuff', 'trim');
-            put(ribbonC(host, ch, [[bx - 7 * k, s], [bx - 2 * k, s], [bx + 6.5 * k, s]], 1.6, 1.7, { embed: 0.6 }), 'cuff', 'trim');
+            // a lozenge frame: its sides run steeper than 45 degrees, so none of them is a flat ledge in the print
+            put(ribbonC(host, ch, [[bx - 7.5 * k, s], [bx - 3.75 * k, s - 4.6 * k], [bx, s - 9.2 * k], [bx + 3.75 * k, s - 4.6 * k], [bx + 7.5 * k, s], [bx + 3.75 * k, s + 4.6 * k], [bx, s + 9.2 * k], [bx - 3.75 * k, s + 4.6 * k]], 1.8, 1.4, { closed: true, embed: 0.6 }), 'cuff', 'trim');
+            put(ribbonC(host, ch, [[bx - 7 * k, s], [bx - 2 * k, s], [bx + 6.5 * k, s]], 1.5, 1, { embed: 0.5, flank: 1.3 }), 'cuff', 'trim');
             for (i = 0; i < 3; i++) { var uv = ch(bx - (14 + i * 6) * k, s); put(stud(host, uv[0], uv[1], 1, 0.7, 8), 'cuff', 'trim'); }
           });
         };
@@ -1396,8 +1411,11 @@
               f[t] = -f[t]; f[t + 3] = -f[t + 6]; f[t + 4] = f[t + 7]; f[t + 5] = f[t + 8]; f[t + 6] = -x1; f[t + 7] = y1; f[t + 8] = z1;
             }
           }
-          return { name: nm, positions: f, color: colors[nm] || COLORS[M.q.style][nm] };
-        });
+          // one armour shell can carry several colours, so the armour meshes are one surface split for painting
+          var e = { name: nm, positions: f, color: colors[nm] || COLORS[M.q.style][nm] };
+          if (nm.slice(0, 3) !== 'gem') e.smoothGroup = 'gauntlet';
+          return e;
+        }).filter(function (e) { return e.positions.length > 0; });
       }
 
       // The preview pose: every hinge turned about its own pin. Angles: knuckles, middle joints, end joints, thumb, thumb tip.
@@ -1472,7 +1490,7 @@
       }
       function isSov(p) { return Math.round(p.style) === 0; }
       function isVoid(p) { return Math.round(p.style) === 1; }
-      var DEFAULTS = { style: 0, hand: 0, size: 1, cuff: 2, sTips: 0, sKnuckle: 0, sPlates: 0, sEngrave: 0, sCuff: 0, vTips: 0, vKnuckle: 0, vPlates: 0, vRunes: 0, vCuff: 0,
+      var DEFAULTS = { style: 0, hand: 0, size: 1, cuff: 2, sTips: 0, sKnuckle: 1, sPlates: 0, sEngrave: 0, sCuff: 0, vTips: 0, vKnuckle: 0, vPlates: 0, vRunes: 0, vCuff: 0,
         gemLayout: 2, gemCut: 0, gemSetting: 0, gemColors: 0, gemBuild: 0, fit: 1, tol: 1, pose: 1, plate: 0 };
       function preset(label, values) { var v = {}, n; for (n in DEFAULTS) v[n] = DEFAULTS[n]; for (n in values) v[n] = values[n]; return { label: label, values: v }; }
 
@@ -1501,7 +1519,7 @@
           opt('Gauntlet', 'size', 'Hand size', ['Small', 'Medium', 'Large', 'X-Large'], 1),
           opt('Gauntlet', 'cuff', 'Forearm cuff (separate part)', ['None', 'Short', 'Medium', 'Long'], 2),
           opt('Sovereign armour', 'sTips', 'Finger tips', ['Rounded', 'Pointed', 'Clawed'], 0, isSov),
-          opt('Sovereign armour', 'sKnuckle', 'Knuckles', ['Domed', 'Ridged', 'Studded', 'Plain'], 0, isSov),
+          opt('Sovereign armour', 'sKnuckle', 'Knuckles', ['Domed', 'Ridged', 'Studded', 'Plain'], 1, isSov),
           opt('Sovereign armour', 'sPlates', 'Finger plates', ['Layered', 'Banded', 'Smooth'], 0, isSov),
           opt('Sovereign armour', 'sEngrave', 'Engraving', ['Filigree', 'Sunburst', 'Laurel', 'Plain'], 0, isSov),
           opt('Sovereign armour', 'sCuff', 'Cuff', ['Blazon', 'Fluted', 'Panelled'], 0, function (p) { return isSov(p) && Math.round(p.cuff) > 0; }),
@@ -1522,7 +1540,7 @@
         ],
         presets: [
           preset('Default Sovereign', {}),
-          preset('Sunlit Regent', { sEngrave: 1, sKnuckle: 1, sPlates: 1, sTips: 1, sCuff: 1, gemLayout: 0, gemCut: 2, gemSetting: 2, gemColors: 3, cuff: 3 }),
+          preset('Sunlit Regent', { sEngrave: 1, sKnuckle: 0, sPlates: 1, sTips: 1, sCuff: 1, gemLayout: 0, gemCut: 2, gemSetting: 2, gemColors: 3, cuff: 3 }),
           preset('Laurel Warden', { sEngrave: 2, sKnuckle: 2, sCuff: 2, gemLayout: 1, gemCut: 5, gemSetting: 1, gemColors: 2, cuff: 1 }),
           preset('Voidclaw Reaver', { style: 1, gemLayout: 1, gemCut: 3, gemSetting: 2, gemColors: 1 }),
           preset('Rune Warden', { style: 1, vTips: 1, vKnuckle: 2, vPlates: 1, vRunes: 1, vCuff: 1, gemLayout: 0, gemCut: 1, gemColors: 4, cuff: 3 }),
@@ -1533,7 +1551,8 @@
           box.className = 'mm-group';
           ['The hand prints in one piece, standing on its wrist: knuckles, fingers and thumb come off the plate already hinged. Flex each joint gently to free it.',
             'The cuff prints upside down beside it and pushes up over the wrist collar until it meets the wrist band. A drop of glue keeps it there.',
-            'Loose gems print flat and press into their settings, so they can be a different filament. No supports are needed for any part.'
+            'Loose gems print flat and press into their settings, so they can be a different filament. No supports are needed for any part.',
+            'The hand stands tall on the plate: about 200 mm (Small) to 257 mm (X-Large), and claws add up to 26 mm more. Check the size readout on the Print tab against the height your printer can reach.'
           ].forEach(function (t) { var n = document.createElement('p'); n.className = 'mm-note'; n.textContent = t; box.appendChild(n); });
           container.appendChild(box);
         },
@@ -1544,9 +1563,6 @@
         printMeshes: function (p) { return printLayout(model(p), p); }
       };
       window.MM_GENERATOR = CFG;
-      // ---- development hooks (left out of the shipped page) ----
-      CFG.onStage = function (env) { window.__G_ENV = env; };
-      (function () { var b0 = CFG.build; CFG.build = function (p, api) { if (typeof window !== 'undefined') window.__G_API = api; return b0(p, api); }; })();
     })();
   </script>
   <script src="shared/export-utils.js"></script>
