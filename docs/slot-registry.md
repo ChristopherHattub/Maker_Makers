@@ -9,13 +9,36 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 1-75 | Built, except **slots 14 and 39, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 39 was the Balloon Twister, removed). 73 generators. |
 | 76-90 | Built: the fifteen animal generators ([animals.md](animals.md)). |
 | 91-100 | Built: the ten Flexi Creatures. |
+| 101 | Built: Text Generator. |
 | 102 | Built: Fancy Ring. |
 | 103 | Built: Pin Maker. |
 | 104 | Built: Paper Towel Holder. |
 | 105 | Built: Sedan Maker. |
-| 106+ | Free. Any number works. |
+| 106 | Built: Console Faceplate. |
+| 107 | Built: Holiday Tree Topper. |
+| 108 | Built: Nutcracker (print-in-place jaw). |
+| 109 | Built: Marble Run. |
+| 110 | Built: Energy Saber. |
+| 111 | Built: Battery Dispenser. |
+| 112 | Built: Pet Bowl Housing. |
+| 113 | Built: Gingerbread House. |
+| 114 | Built: Fidget Spinner. |
+| 115 | Built: Stamp Maker. |
+| 116 | Built: Wall Panel Maker. |
+| 117 | Built: Cable Organizer. |
+| 118 | Built: Self-Watering Planter. |
+| 119 | Built: Headphone & Controller Stand. |
+| 120 | Built: Kalimba Maker. |
+| 121 | Built: Zoetrope. |
+| 122 | Built: Gravity Walker (print-in-place rear legs, with a ramp). |
+| 123 | Built: Bird Feeder (three-part kit, no supports). |
+| 124 | Built: Bear Builder. |
+| 129 | Built: Bee & Beetle Bugs (bee, ladybug, stag beetle, dragonfly; no supports). |
+| 132 | Built: Crab & Lobster (print-in-place pincers, no supports). |
+| 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
+| 125+ | Free (check open PRs first). Any number works. |
 
-Total built: 101 generators in 21 groups (1 group is `planned` and empty: garden). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -124,13 +147,35 @@ Total built: 101 generators in 21 groups (1 group is `planned` and empty: garden
 | 103 | Pin Maker | jewelry | `pin-maker.html` |
 | 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (countertop, wall and under-cabinet mounts; stamps; split rod; magnets) |
 | 105 | Sedan Maker | toys | `sedan-maker.html` (print-in-place wheels; Car parts stamps) |
+| 106 | Console Faceplate | toys | `console-faceplate.html` (Switch / Switch 2 dock, PS5 panel, Xbox Series X front; eight designs; sizes are estimates) |
+| 107 | Holiday Tree Topper | christmas | `holiday-tree-topper.html` (faceted star, heart or gem on a print-in-place spinning fluted bell and socket) |
+| 108 | Nutcracker | christmas | `nutcracker.html` (print-in-place jaw on diamond pins, about 40 mix-and-match options) |
+| 109 | Marble Run | toys | `marble-run.html` (zigzag marble tower; Simulate tab drops balls) |
+| 110 | Energy Saber | toys | `energy-saber.html` (telescoping print-in-place blade tubes; hilt styles) |
+| 111 | Battery Dispenser | organization | `battery-dispenser.html` (AA and AAA gravity stacks, pull one and the next drops; one part, no supports) |
+| 112 | Pet Bowl Housing | organization | `pet-bowl-housing.html` (holder with a pocket for your own bowl; single or double; outlines, patterns, tray / link bar / platform) |
+| 113 | Gingerbread House | christmas | `gingerbread-house.html` (one piece, hollow, open underneath) |
+| 114 | Fidget Spinner | fidgets | `fidget-spinner.html` (six styles; print-in-place hub or 608 bearing; arm pockets; raised name) |
+| 115 | Stamp Maker | personal | `stamp-maker.html` (mirrored relief text + 18 icons, 5 layouts, one-piece tapered grip) |
+| 116 | Wall Panel Maker | decor | `wall-panel.html` (text panel; Elements tab with drag-and-drop print-in-place checkboxes, sliders, progress bars, dials) |
+| 117 | Cable Organizer | organization | `cable-organizer.html` (desk edge clip, under-desk tray, clip strip; slot count and cable thickness) |
+| 118 | Self-Watering Planter | garden | `self-watering-planter.html` (pot, wicking insert and saucer printed in place) |
+| 119 | Headphone & Controller Stand | organization | `headphone-controller-stand.html` (desk and wall headphone stands, controller rack and shelf; Console Faceplate designs) |
+| 120 | Kalimba Maker | toys | `kalimba-maker.html` (tines cut into the board, tuned from beam theory; roof closes with no supports; click-to-hear) |
+| 121 | Zoetrope | toys | `zoetrope.html` (spinning slotted drum, print-in-place pin, printable picture strip) |
+| 122 | Gravity Walker | toys | `gravity-walker.html` (walks down a ramp: body foot plus two print-in-place rear legs, printable ramp; unprinted) |
+| 123 | Bird Feeder | garden | `bird-feeder.html` (hanging gazebo kit: tray with posts, seed hopper with arched ports, cone roof; prints as three flat parts) |
+| 124 | Bear Builder | animals | `bear-builder.html` (brown, polar, panda and koala bears; sitting, standing, waving or on all fours; ears, belly patch, scarf, beanie or party hat; built from `tools/animals/bear-builder.js`; unprinted) |
+| 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` (bug picker: honey bee, ladybug, stag beetle, dragonfly; flat, raised or folded wings, patterns, antennae, legs; unprinted) |
+| 132 | Crab & Lobster | animals | `crab-lobster.html` (crab or lobster with print-in-place pincers on a post hinge, 2-5 legs per side, eye stalks, five shell textures) |
+| 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
 
 ## Groups (BUNDLES)
 
 | id | Name | Members |
 | --- | --- | --- |
 | halloween | Halloween | 5 |
-| christmas | Christmas | 6 |
+| christmas | Christmas | 8 |
 | easter | Easter & Spring | 6 |
 | valentines | Valentine's | 2 |
 | thanksgiving | Thanksgiving & Fall | 7 |
@@ -138,15 +183,19 @@ Total built: 101 generators in 21 groups (1 group is `planned` and empty: garden
 | birthday | Birthdays | 7 |
 | stpatricks | St. Patrick's Day | 4 |
 | july4 | Fourth of July | 2 |
-| fidgets | Fidgets & Clickers | 9 |
+| fidgets | Fidgets & Clickers | 10 |
 | personal | Personalised | 2 |
 | pottery | Pottery | 1 |
-| decor | Home & Decor | 6 |
+| decor | Home & Decor | 8 |
+| organization | Organisation | 4 |
 | organization | Organisation | 3 |
 | toys | Toys & Games | 1 |
+| garden | Garden | 1 |
+| toys | Toys & Games | 3 |
+| toys | Toys & Games | 2 |
 | garden | Garden | planned (empty) |
 | flexi | Flexi Creatures | 10 |
-| animals | Animals & Creatures | 15 |
+| animals | Animals & Creatures | 16 |
 | jewelry | Jewellery & Wearables | 1 |
 | tabletop | Tabletop & Gaming | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.

@@ -19,7 +19,7 @@ const ALL = flags.includes('--all'), JSON_OUT = flags.includes('--json'), STRICT
 if (!file) { console.error('usage: check-mesh.mjs programs/<name>.html [preset label] [--all] [--json] [--strict]'); process.exit(2); }
 
 const html = readFileSync(file, 'utf8');
-const m = html.match(/<script>\s*([\s\S]*?)<\/script>\s*(?:<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*)?<script src="shared\/generator-core\.js">/);
+const m = html.match(/<script>\s*([\s\S]*?)<\/script>\s*(?:<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*(?:<script src="shared\/sculpt\.js"><\/script>\s*)?)?<script src="shared\/generator-core\.js">/);
 if (!m) { console.error('Could not find the config <script> before the engine tag.'); process.exit(2); }
 
 // three.js r128 (global build), only for generators that use api.THREE.
@@ -37,7 +37,9 @@ const seededMath = Object.assign(Object.create(Math), {
   random() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 });
 const win = {};
-vm.runInNewContext(m[1], { window: win, document: {}, console, Math: seededMath, THREE });
+// Pages may load shared font outlines (shared/fonts-*.js) in a plain <script src> before the config script.
+const pre = [...html.matchAll(/<script src="(shared\/fonts-[\w-]+\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
+vm.runInNewContext(pre + '\n' + m[1], { window: win, document: {}, console, Math: seededMath, THREE });
 const cfg = win.MM_GENERATOR;
 if (!cfg) { console.error('window.MM_GENERATOR not set'); process.exit(2); }
 
@@ -141,7 +143,7 @@ function runVariant(presetLabel, out) {
       if (typeof cfg.printActive === 'function') variants.push([' (print variant)', printed]); else variants[0] = ['', printed];
     }
     variants.forEach(([tag, list]) => {
-      const pc = pcCheck(list);
+      const pc = pcCheck(list, cfg.printCheckOptions || {});
       if (!pc.issues.length) out('PRINT CHECK' + tag + ': no supports needed (no floating parts, no overhang over ~50 degrees, no thin walls).');
       pc.issues.forEach((i) => { out('PRINT CHECK' + tag + ' ' + i.severity.toUpperCase() + ' (' + i.kind + '): ' + i.message); res.print.push({ kind: i.kind, severity: i.severity, message: i.message }); });
       (pc.spots || []).slice(0, 6).forEach((s) => out('  at x ' + s.x.toFixed(1) + ' y ' + s.y.toFixed(1) + ' z ' + s.z.toFixed(1) + ' (Y-up), ' + Math.round(s.area) + ' mm2'));

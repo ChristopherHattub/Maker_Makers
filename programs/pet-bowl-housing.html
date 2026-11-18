@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-112 Pet Bowl Housing // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script src="shared/fonts-pet.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      // Pet Bowl Housing: a holder with a pocket for your own pet bowl (or two). Seven outlines, four profiles, five wall patterns, base, tray and platform styles.
+      // Every housing is ONE lathe-style surface (outside, rim, pocket, floor) so it is watertight by construction.
+      // Walls never lean out more than ~35 degrees from vertical, so the defaults and presets print with no supports.
+      var TAU = Math.PI * 2;
+      var SEG = 144;              // segments around every bowl
+      var TAN_WALL = 0.6;         // steepest outward lean of a wall (about 31 degrees)
+      var CHAMFER = 1;                       // small bevel on the bed edge (stops elephant foot)
+
+      function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+      function smoothstep(e0, e1, x) { if (e1 <= e0) return x >= e1 ? 1 : 0; var t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+
+      // ---------------------------------------------------------------------
+      // Outlines: a table of SEG radius factors (mean 1) around the bowl.
+      // ---------------------------------------------------------------------
+      var OUTLINES = ['Round', 'Rounded square', 'Hexagon', 'Octagon', 'Oval', 'Flower', 'Heart'];
+      var PROFILES = ['Classic curve', 'Straight taper', 'Trumpet flare', 'S-curve'];
+      var PATTERNS = ['Smooth', 'Fluted', 'Twisted', 'Rings', 'Quilted'];
+      var BASES = ['Flat', 'Anti-tip flange', 'Pedestal'];
+      var JOINS = ['None', 'Link bar', 'Spill tray', 'Raised platform'];
+
+      function polygonRaw(n, th) {
+        var seg = TAU / n, phi = ((((th + Math.PI / n) % seg) + seg) % seg) - Math.PI / n;
+        return Math.cos(Math.PI / n) / Math.cos(phi);
+      }
+      function heartTable() {
+        // Classic heart curve, seen from a centre point; pointed end towards +z (the front).
+        var pts = [], k, t, x, y, a;
+        for (k = 0; k < 1440; k++) {
+          t = (k / 1440) * TAU;
+          x = 16 * Math.pow(Math.sin(t), 3);
+          y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) - 1.5;
+          a = Math.atan2(-y, x); if (a < 0) a += TAU;
+          pts.push([a, Math.sqrt(x * x + y * y)]);
+        }
+        pts.sort(function (p, q) { return p[0] - q[0]; });
+        var tab = new Float64Array(SEG), j, th, lo, hi, m, f;
+        for (j = 0; j < SEG; j++) {
+          th = (j / SEG) * TAU; lo = 0; hi = pts.length - 1;
+          while (hi - lo > 1) { m = (lo + hi) >> 1; if (pts[m][0] <= th) lo = m; else hi = m; }
+          f = (th - pts[lo][0]) / Math.max(1e-9, pts[hi][0] - pts[lo][0]);
+          tab[j] = pts[lo][1] + (pts[hi][1] - pts[lo][1]) * clamp(f, 0, 1);
+        }
+        // soften the top notch and the point so walls stay printable
+        var soft = new Float64Array(SEG), kk, acc;
+        for (j = 0; j < SEG; j++) {
+          acc = 0;
+          for (kk = -8; kk <= 8; kk++) acc += tab[(j + kk + SEG) % SEG];
+          soft[j] = 0.1 * tab[j] + 0.9 * (acc / 17);
+        }
+        return soft;
+      }
+      var HEART = heartTable();
+      var HEART_MEAN = 0;
+      (function () { for (var i = 0; i < SEG; i++) HEART_MEAN += HEART[i]; HEART_MEAN /= SEG; })();
+
+      function outlineTable(p) {
+        var o = Math.round(p.outline), tab = new Float64Array(SEG), j, th, k, w, sum = 0, v;
+        var corner = clamp(p.corner, 0, 100) / 100;
+        for (j = 0; j < SEG; j++) {
+          th = (j / SEG) * TAU;
+          if (o === 0) v = 1;
+          else if (o === 1) {
+            var n = 3 + (1 - corner) * 9;
+            v = Math.pow(Math.pow(Math.abs(Math.cos(th)), n) + Math.pow(Math.abs(Math.sin(th)), n), -1 / n);
+          } else if (o === 2 || o === 3) {
+            var sides = o === 2 ? 6 : 8, sw = corner * (Math.PI / sides) * 0.95; v = 0;
+            for (k = -4; k <= 4; k++) v += polygonRaw(sides, th + (k / 4) * sw);
+            v /= 9;
+          } else if (o === 4) {
+            var st = clamp(p.oval, 105, 200) / 100;
+            v = 1 / Math.sqrt(Math.pow(Math.cos(th), 2) / (st * st) + Math.pow(Math.sin(th), 2));
+          } else if (o === 5) {
+            v = 1 + 0.1 * Math.cos(Math.round(p.petals) * th);
+          } else v = 0.55 * HEART[j] / HEART_MEAN + 0.45;
+          tab[j] = v; sum += v;
+        }
+        var mean = sum / SEG;
+        for (j = 0; j < SEG; j++) tab[j] /= mean;
+        return tab;
+      }
+      // How far the outline reaches towards +x / -x for a bowl of radius R (largest x component).
+      function xExtents(tab, R) {
+        var plus = 0, minus = 0, j, c;
+        for (j = 0; j < SEG; j++) {
+          c = tab[j] * Math.cos((j / SEG) * TAU) * R;
+          if (c > plus) plus = c;
+          if (-c > minus) minus = -c;
+        }
+        return [plus, minus];
+      }
+
+      // ---------------------------------------------------------------------
+      // One bowl: a stack of rings (bottom pole, outside up, rim, inside down, floor pole).
+      // ---------------------------------------------------------------------
+      function profileF(style, t) {
+        if (style === 1) return t;
+        if (style === 2) return Math.pow(t, 2.2);
+        if (style === 3) return t * t * (3 - 2 * t);
+        return Math.sin(t * Math.PI / 2);
+      }
+
+      // -----------------------------------------------------------------------
+      // Lettering support, copied from the Text Generator (slot 101): outline fonts (SIL OFL 1.1, see docs/text-generator.md),
+      // a subset of five fonts and the characters a pet name needs, plus the triangulator and extruder.
+      // -----------------------------------------------------------------------
+      // FONTDATA lives in shared/fonts-pet.js (loaded above this script).
+      function v3(p, y) { return [p[0], y, -p[1]]; }
+      function tri(out, a, b, c) { out.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
+      function quad(out, a0, b0, b1, a1) { tri(out, a0, b0, b1); tri(out, a0, b1, a1); }
+
+      function area2(poly) {
+        var s = 0, i, a, b;
+        for (i = 0; i < poly.length; i++) { a = poly[i]; b = poly[(i + 1) % poly.length]; s += a[0] * b[1] - b[0] * a[1]; }
+        return s / 2;
+      }
+      function bbox(poly) {
+        var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, i;
+        for (i = 0; i < poly.length; i++) {
+          x0 = Math.min(x0, poly[i][0]); x1 = Math.max(x1, poly[i][0]);
+          y0 = Math.min(y0, poly[i][1]); y1 = Math.max(y1, poly[i][1]);
+        }
+        return [x0, y0, x1, y1];
+      }
+      function inPoly(pt, poly) {
+        var inside = false, i, j, a, b;
+        for (i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          a = poly[i]; b = poly[j];
+          if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+        }
+        return inside;
+      }
+
+      // A loop counts as inside when most of its vertices and edge midpoints are (corners may touch the outline).
+      function mostlyInside(loop, poly) {
+        var inside = 0, total = 0, i, a, b;
+        for (i = 0; i < loop.length; i++) {
+          a = loop[i]; b = loop[(i + 1) % loop.length];
+          total += 2;
+          if (inPoly(a, poly)) inside++;
+          if (inPoly([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], poly)) inside++;
+        }
+        return inside * 2 > total;
+      }
+
+      // Remove repeated and collinear points so triangulation never meets zero-area slivers.
+      function cleanLoop(pts) {
+        var out = [], i, prev, cur, next, n, changed = true, guard = 0;
+        for (i = 0; i < pts.length; i++) {
+          if (!out.length || Math.abs(pts[i][0] - out[out.length - 1][0]) + Math.abs(pts[i][1] - out[out.length - 1][1]) > 1e-4) out.push(pts[i]);
+        }
+        if (out.length > 1 && Math.abs(out[0][0] - out[out.length - 1][0]) + Math.abs(out[0][1] - out[out.length - 1][1]) <= 1e-4) out.pop();
+        while (changed && guard++ < 4) {
+          changed = false;
+          for (i = 0; i < out.length && out.length > 3; i++) {
+            n = out.length; prev = out[(i + n - 1) % n]; cur = out[i]; next = out[(i + 1) % n];
+            var cr = (cur[0] - prev[0]) * (next[1] - cur[1]) - (cur[1] - prev[1]) * (next[0] - cur[0]);
+            var dt = (cur[0] - prev[0]) * (next[0] - cur[0]) + (cur[1] - prev[1]) * (next[1] - cur[1]);
+            if (Math.abs(cr) < 1e-5 && dt > 0) { out.splice(i, 1); i--; changed = true; }
+          }
+        }
+        return out;
+      }
+
+      // -----------------------------------------------------------------------
+      // Triangulation: holes are bridged into the outline, then ears are clipped.
+      // outer is CCW, holes are CW. Returns { pts, tris } with indices into pts.
+      // -----------------------------------------------------------------------
+      function triangulate(outer, holes) {
+        var pts = outer.slice(), poly, i, k;
+        var holeStart = [];
+        holes.forEach(function (h) { holeStart.push(pts.length); for (i = 0; i < h.length; i++) pts.push(h[i]); });
+        poly = []; for (i = 0; i < outer.length; i++) poly.push(i);
+
+        var order = holes.map(function (h, hi) {
+          var mx = -Infinity, mi = 0;
+          for (var j = 0; j < h.length; j++) if (h[j][0] > mx) { mx = h[j][0]; mi = j; }
+          return { hi: hi, mi: mi, mx: mx };
+        }).sort(function (a, b) { return b.mx - a.mx; });
+
+        order.forEach(function (o) {
+          var h = holes[o.hi], base = holeStart[o.hi], M = h[o.mi], mi = base + o.mi;
+          var best = Infinity, bi = -1, ix = 0, a, b, ia, ib, t, x, pi;
+          for (i = 0; i < poly.length; i++) {
+            ia = poly[i]; ib = poly[(i + 1) % poly.length]; a = pts[ia]; b = pts[ib];
+            if ((a[1] <= M[1] && b[1] >= M[1] && a[1] !== b[1]) || (b[1] <= M[1] && a[1] >= M[1] && a[1] !== b[1])) {
+              t = (M[1] - a[1]) / (b[1] - a[1]); x = a[0] + t * (b[0] - a[0]);
+              if (x >= M[0] - 1e-9 && x - M[0] < best) { best = x - M[0]; ix = x; bi = a[0] > b[0] ? i : (i + 1) % poly.length; }
+            }
+          }
+          if (bi < 0) { bi = 0; ix = pts[poly[0]][0]; }
+          var P = pts[poly[bi]], bestAng = Infinity;
+          // reflex vertices inside triangle (M, I, P) block the view: take the one with the flattest angle
+          for (i = 0; i < poly.length; i++) {
+            var q = pts[poly[i]];
+            if (q === P) continue;
+            if (q[0] >= Math.min(M[0], P[0]) && q[0] <= Math.max(ix, P[0]) && pointInTri(M[0], M[1], ix, M[1], P[0], P[1], q[0], q[1])) {
+              var ang = Math.abs(q[1] - M[1]) / Math.max(1e-9, q[0] - M[0]);
+              if (ang < bestAng || (ang === bestAng && q[0] < pts[poly[bi]][0])) { bestAng = ang; bi = i; }
+            }
+          }
+          // the bridge vertex may already appear twice (earlier bridges): use the occurrence whose corner faces the hole
+          var occ = [], np2 = poly.length;
+          for (i = 0; i < np2; i++) if (poly[i] === poly[bi]) occ.push(i);
+          if (occ.length > 1) {
+            for (k = 0; k < occ.length; k++) {
+              if (inCone(pts[poly[(occ[k] + np2 - 1) % np2]], pts[poly[occ[k]]], pts[poly[(occ[k] + 1) % np2]], M)) { bi = occ[k]; break; }
+            }
+          }
+          pi = poly[bi];
+          var ring = [];
+          for (k = 0; k <= h.length; k++) ring.push(base + (o.mi + k) % h.length);
+          ring.push(pi);
+          poly = poly.slice(0, bi + 1).concat(ring, poly.slice(bi + 1));
+        });
+
+        var tris = [], list = poly.slice(), guard = 0, n, found, ia2, ib2, ic2, A, B, C, j2;
+        while (list.length > 3 && guard++ < 100000) {
+          n = list.length; found = -1;
+          for (i = 0; i < n && found < 0; i++) {
+            ia2 = list[(i + n - 1) % n]; ib2 = list[i]; ic2 = list[(i + 1) % n];
+            A = pts[ia2]; B = pts[ib2]; C = pts[ic2];
+            if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) <= 1e-9) continue;
+            var ok = true;
+            for (j2 = 0; j2 < n; j2++) {
+              var id = list[j2];
+              if (id === ia2 || id === ib2 || id === ic2) continue;
+              var Q = pts[id];
+              if ((Q[0] === A[0] && Q[1] === A[1]) || (Q[0] === B[0] && Q[1] === B[1]) || (Q[0] === C[0] && Q[1] === C[1])) continue;
+              if (pointInTri(A[0], A[1], B[0], B[1], C[0], C[1], Q[0], Q[1])) { ok = false; break; }
+            }
+            if (ok) found = i;
+          }
+          if (found < 0) found = 0; // degenerate input: clip anyway so the loop ends
+          n = list.length;
+          ia2 = list[(found + n - 1) % n]; ib2 = list[found]; ic2 = list[(found + 1) % n];
+          A = pts[ia2]; B = pts[ib2]; C = pts[ic2];
+          if (Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])) > 1e-9) tris.push(ia2, ib2, ic2);
+          list.splice(found, 1);
+        }
+        if (list.length === 3) {
+          A = pts[list[0]]; B = pts[list[1]]; C = pts[list[2]];
+          if (Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])) > 1e-9) tris.push(list[0], list[1], list[2]);
+        }
+        return { pts: pts, tris: tris };
+      }
+      function cross3(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+      // Is target t inside the interior wedge at corner c of a CCW polygon (prev p, next n)?
+      function inCone(p, c, n, t) {
+        if (cross3(p, c, n) >= 0) return cross3(c, n, t) >= 0 && cross3(c, t, p) >= 0;
+        return cross3(c, n, t) >= 0 || cross3(c, t, p) >= 0;
+      }
+      function pointInTri(ax, ay, bx, by, cx, cy, px, py) {
+        var d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+        var d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+        var d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+        var neg = d1 < -1e-9 || d2 < -1e-9 || d3 < -1e-9, pos = d1 > 1e-9 || d2 > 1e-9 || d3 > 1e-9;
+        return !(neg && pos);
+      }
+
+      // A shape = { outer (CCW), holes (CW), pts, tris } with triangles cached.
+      function makeShape(outer, holes) {
+        var s = { outer: outer, holes: holes };
+        var t = triangulate(outer, holes);
+        s.pts = t.pts; s.tris = t.tris;
+        s.box = bbox(outer);
+        return s;
+      }
+
+      // Closed prism of a shape between y0 and y1, moved by (dx, dy) in the plan.
+      function extrude(out, s, dx, dy, y0, y1) {
+        var loops = [s.outer].concat(s.holes), li, i, a, b, n, L;
+        for (li = 0; li < loops.length; li++) {
+          L = loops[li]; n = L.length;
+          for (i = 0; i < n; i++) {
+            a = L[i]; b = L[(i + 1) % n];
+            quad(out, v3([a[0] + dx, a[1] + dy], y0), v3([b[0] + dx, b[1] + dy], y0), v3([b[0] + dx, b[1] + dy], y1), v3([a[0] + dx, a[1] + dy], y1));
+          }
+        }
+        var P = s.pts, T = s.tris, p0, p1, p2;
+        for (i = 0; i < T.length; i += 3) {
+          p0 = P[T[i]]; p1 = P[T[i + 1]]; p2 = P[T[i + 2]];
+          var q0 = [p0[0] + dx, p0[1] + dy], q1 = [p1[0] + dx, p1[1] + dy], q2 = [p2[0] + dx, p2[1] + dy];
+          tri(out, v3(q0, y1), v3(q1, y1), v3(q2, y1));
+          tri(out, v3(q0, y0), v3(q2, y0), v3(q1, y0));
+        }
+      }
+
+
+      var parsedGlyphs = {};
+      function glyphContours(fontId, ch) {
+        var key = fontId + '|' + ch;
+        if (parsedGlyphs[key] !== undefined) return parsedGlyphs[key];
+        var g = FONTDATA[fontId].g[ch], res = null;
+        if (g) {
+          res = { adv: g[0], loops: [] };
+          var cur = null, x = 0, y = 0, m, re = /([mlqz])|(-?\d+)/g, tok = [], op = null, nums = [];
+          function flush() {
+            if (op === 'm') { cur = [{ t: 'm', x: nums[0], y: nums[1] }]; x = nums[0]; y = nums[1]; res.loops.push(cur); }
+            else if (op === 'l') { x += nums[0]; y += nums[1]; cur.push({ t: 'l', x: x, y: y }); }
+            else if (op === 'q') { cur.push({ t: 'q', cx: x + nums[0], cy: y + nums[1], x: x + nums[2], y: y + nums[3] }); x += nums[2]; y += nums[3]; }
+            nums = [];
+          }
+          while ((m = re.exec(g[1])) !== null) {
+            if (m[1]) { flush(); op = m[1]; if (op === 'z') op = null; } else nums.push(parseInt(m[2], 10));
+          }
+          flush();
+        }
+        parsedGlyphs[key] = res;
+        return res;
+      }
+
+      var shapeCache = {};
+      function glyphShapes(fontId, ch, scale, bold) {
+        var key = fontId + '|' + ch + '|' + scale.toFixed(4) + '|' + bold.toFixed(3);
+        if (shapeCache[key]) return shapeCache[key];
+        var gd = glyphContours(fontId, ch), res = { adv: gd ? gd.adv * scale : 0, shapes: [], key: key };
+        if (gd) {
+          var loops = gd.loops.map(function (segs) {
+            var pts = [], i, s, prev, q, n, t, len;
+            for (i = 0; i < segs.length; i++) {
+              s = segs[i];
+              if (s.t === 'q') {
+                prev = segs[i - 1];
+                len = (Math.abs(s.cx - prev.x) + Math.abs(s.cy - prev.y) + Math.abs(s.x - s.cx) + Math.abs(s.y - s.cy)) * scale;
+                n = clamp(Math.ceil(len / 1.1), 2, 9);
+                for (q = 1; q <= n; q++) {
+                  t = q / n;
+                  pts.push([((1 - t) * (1 - t) * prev.x + 2 * (1 - t) * t * s.cx + t * t * s.x) * scale,
+                            ((1 - t) * (1 - t) * prev.y + 2 * (1 - t) * t * s.cy + t * t * s.y) * scale]);
+                }
+              } else pts.push([s.x * scale, s.y * scale]);
+            }
+            return cleanLoop(pts);
+          }).filter(function (L) { return L.length >= 3 && Math.abs(area2(L)) > 1e-4; });
+          if (loops.length) {
+            var big = loops.reduce(function (a, b) { return Math.abs(area2(b)) > Math.abs(area2(a)) ? b : a; });
+            var sgn = area2(big) > 0 ? 1 : -1;
+            var outers = [], holes = [];
+            loops.forEach(function (L) {
+              var a = area2(L);
+              if (a * sgn > 0) outers.push(a > 0 ? L : L.slice().reverse());
+              else holes.push(a < 0 ? L : L.slice().reverse());
+            });
+            var groups = outers.map(function (o) { return { outer: o, holes: [], area: Math.abs(area2(o)) }; });
+            holes.forEach(function (h) {
+              var host = null;
+              groups.forEach(function (g) { if (mostlyInside(h, g.outer) && (!host || g.area < host.area)) host = g; });
+              if (host) host.holes.push(h); else groups.push({ outer: h.slice().reverse(), holes: [], area: 0 });
+            });
+            groups.forEach(function (g) {
+              // holes come out CCW from the sort above; the shape wants them CW
+              var hs = g.holes.map(function (h) { return area2(h) > 0 ? h.slice().reverse() : h; });
+              // pixel-style fonts let a counter touch the outline at a corner: pull those corners in a hair
+              hs = hs.map(function (h) {
+                var cx = 0, cy = 0;
+                h.forEach(function (q) { cx += q[0]; cy += q[1]; });
+                cx /= h.length; cy /= h.length;
+                return h.map(function (q) {
+                  for (var o = 0; o < g.outer.length; o++) {
+                    if (Math.abs(g.outer[o][0] - q[0]) < 1e-3 && Math.abs(g.outer[o][1] - q[1]) < 1e-3) {
+                      var dx = cx - q[0], dy = cy - q[1], dl = Math.sqrt(dx * dx + dy * dy) || 1;
+                      return [q[0] + dx / dl * 0.02, q[1] + dy / dl * 0.02];
+                    }
+                  }
+                  return q;
+                });
+              });
+              var sh = makeShape(g.outer, hs);
+              res.shapes.push(sh);
+            });
+          }
+        }
+        shapeCache[key] = res;
+        return res;
+      }
+
+      // -----------------------------------------------------------------------
+      // Name plate: letters from open-licence (SIL OFL 1.1) outlines on a sloped plate (ramp in front, or a board behind).
+      // The plate leans at most 45 degrees from flat, so the letters (which stand along the plate normal) never overhang.
+      // -----------------------------------------------------------------------
+      var NAME_FONTS = Object.keys(FONTDATA);
+      var nameState = { text: 'Buddy', font: 'bubble', caps: 'typed' };
+      var NAME_CASES = [['typed', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']];
+      var PLATE_SHAPES = ['Rounded rectangle', 'Oval', 'Pill', 'Arch', 'Hexagon', 'Heart'];
+      var NAME_POS = ['None', 'Front ramp', 'Back board', 'Ramp and board'];
+      var FIT_BOX = [1, 0.74, 0.9, 0.82, 0.84, 0.58];
+
+      function nameLines() {
+        var t = String(nameState.text || '').replace(/\r/g, '');
+        if (nameState.caps === 'upper') t = t.toUpperCase();
+        if (nameState.caps === 'lower') t = t.toLowerCase();
+        var lines = t.split('\n').slice(0, 2);
+        while (lines.length > 1 && !lines[lines.length - 1].trim()) lines.pop();
+        if (!lines.length || !lines.join('').trim()) lines = ['Name'];
+        return lines;
+      }
+      function nameLayout(capH, spacing) {
+        var font = FONTDATA[nameState.font] || FONTDATA[NAME_FONTS[0]];
+        var scale = capH / font.cap, lines = nameLines(), placed = [], widths = [], ci, x, ch, gs, items;
+        var pitch = capH * 1.3;
+        lines.forEach(function (text, li) {
+          x = 0; items = [];
+          var chars = Array.from(text);
+          for (ci = 0; ci < chars.length; ci++) {
+            ch = chars[ci];
+            gs = glyphShapes(nameState.font, ch, scale, 0);
+            if (!gs.shapes.length && ch !== ' ' && !font.g[ch]) gs = glyphShapes(nameState.font, '?', scale, 0);
+            var it = { gs: gs, x: x, y: -li * pitch };
+            x = it.x + gs.adv + spacing;
+            items.push(it);
+          }
+          widths.push(x - spacing);
+          placed.push(items);
+        });
+        var maxW = Math.max.apply(null, widths), inst = [], x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        placed.forEach(function (items, i) {
+          var off = (maxW - widths[i]) / 2;
+          items.forEach(function (it) {
+            it.x += off;
+            it.gs.shapes.forEach(function (s) {
+              x0 = Math.min(x0, s.box[0] + it.x); x1 = Math.max(x1, s.box[2] + it.x);
+              y0 = Math.min(y0, s.box[1] + it.y); y1 = Math.max(y1, s.box[3] + it.y);
+            });
+            inst.push(it);
+          });
+        });
+        if (!isFinite(x0)) { x0 = 0; x1 = 10; y0 = 0; y1 = 10; }
+        var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        inst.forEach(function (it) { it.x -= cx; it.y -= cy; });
+        return { inst: inst, W: x1 - x0, H: y1 - y0 };
+      }
+
+      // Plate outline (u, v) around (0, D/2), counter-clockwise, star-shaped about its centre.
+      function roundRectPts(a, b, r, n) {
+        var pts = [], k, th, corners = [[a - r, b - r, 0], [-(a - r), b - r, Math.PI / 2], [-(a - r), -(b - r), Math.PI], [a - r, -(b - r), 1.5 * Math.PI]];
+        corners.forEach(function (c) {
+          for (k = 0; k <= n; k++) { th = c[2] + (k / n) * Math.PI / 2; pts.push([c[0] + r * Math.cos(th), c[1] + r * Math.sin(th)]); }
+        });
+        return pts;
+      }
+      function plateOutline(shape, W, D) {
+        var a = W / 2, b = D / 2, pts = [], k, th, n = 64;
+        if (shape === 0) pts = roundRectPts(a, b, Math.min(a, b) * 0.28, 12);
+        else if (shape === 2) pts = roundRectPts(a, b, Math.min(a, b) - 0.01, 24);
+        else if (shape === 1) { for (k = 0; k < n * 2; k++) { th = (k / (n * 2)) * TAU; pts.push([a * Math.cos(th), b * Math.sin(th)]); } }
+        else if (shape === 3) {
+          var ht = Math.min(b * 1.2, a), yc = b - ht, rc = Math.min(a, b) * 0.12;
+          pts = [];
+          pts.push([a, -b + rc]);
+          for (k = 0; k <= 48; k++) { th = (k / 48) * Math.PI; pts.push([a * Math.cos(th), yc + ht * Math.sin(th)]); }
+          pts.push([-a, -b + rc]);
+          for (k = 0; k <= 6; k++) { th = Math.PI + (k / 6) * Math.PI / 2; pts.push([-a + rc + rc * Math.cos(th), -b + rc + rc * Math.sin(th)]); }
+          for (k = 0; k <= 6; k++) { th = 1.5 * Math.PI + (k / 6) * Math.PI / 2; pts.push([a - rc + rc * Math.cos(th), -b + rc + rc * Math.sin(th)]); }
+          pts.splice(0, 1);
+        } else if (shape === 4) pts = [[a, 0], [a / 2, b], [-a / 2, b], [-a, 0], [-a / 2, -b], [a / 2, -b]];
+        else {
+          var raw = [], mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
+          for (k = 0; k < 96; k++) {
+            th = (k / 96) * TAU;
+            var rr = 0.55 * HEART[Math.round((k / 96) * SEG) % SEG] / HEART_MEAN + 0.45;
+            var rx = rr * Math.cos(th), ry = -rr * Math.sin(th);
+            raw.push([rx, ry]); mnx = Math.min(mnx, rx); mxx = Math.max(mxx, rx); mny = Math.min(mny, ry); mxy = Math.max(mxy, ry);
+          }
+          pts = raw.map(function (q) { return [((q[0] - (mnx + mxx) / 2) / (mxx - mnx)) * W, ((q[1] - (mny + mxy) / 2) / (mxy - mny)) * D]; });
+        }
+        var out = [];
+        pts.forEach(function (q) {
+          var last = out[out.length - 1], nq = [q[0], q[1] + b];
+          if (!last || Math.abs(last[0] - nq[0]) + Math.abs(last[1] - nq[1]) > 0.4) out.push(nq);
+        });
+        while (out.length > 3 && Math.abs(out[0][0] - out[out.length - 1][0]) + Math.abs(out[0][1] - out[out.length - 1][1]) <= 0.4) out.pop();
+        if (area2(out) < 0) out.reverse();
+        return out;
+      }
+
+      var PL = { s: 0, c: 1, zLow: 0, lowH: 6 };   // plate frame: v runs up the slope
+      function plateWorld(X, Yh, Z) {                // local (u, height, -v) to world
+        return [X, PL.lowH + (-Z) * PL.s + Yh * PL.c, PL.zLow + Z * PL.c + Yh * PL.s];
+      }
+      function mapPositions(pos) {
+        var out = new Float32Array(pos.length), i, w;
+        for (i = 0; i < pos.length; i += 3) {
+          w = plateWorld(pos[i], pos[i + 1], pos[i + 2]);
+          out[i] = w[0]; out[i + 1] = w[1]; out[i + 2] = w[2];
+        }
+        return out;
+      }
+      function orientPos(pos) {
+        var v = 0, i, t;
+        for (i = 0; i < pos.length; i += 9) {
+          v += pos[i] * (pos[i + 4] * pos[i + 8] - pos[i + 5] * pos[i + 7])
+             - pos[i + 1] * (pos[i + 3] * pos[i + 8] - pos[i + 5] * pos[i + 6])
+             + pos[i + 2] * (pos[i + 3] * pos[i + 7] - pos[i + 4] * pos[i + 6]);
+        }
+        if (v < 0) {
+          for (i = 0; i < pos.length; i += 9) {
+            for (t = 0; t < 3; t++) { var s2 = pos[i + 3 + t]; pos[i + 3 + t] = pos[i + 6 + t]; pos[i + 6 + t] = s2; }
+          }
+        }
+        return pos;
+      }
+      function concatF(list) {
+        var n = 0, i, at = 0, out;
+        for (i = 0; i < list.length; i++) n += list[i].length;
+        out = new Float32Array(n);
+        for (i = 0; i < list.length; i++) { out.set(list[i], at); at += list[i].length; }
+        return out;
+      }
+
+      // Solid wedge under the sloped plate: vertical walls down to the bed.
+      function wedgeSolid(outline, D) {
+        var o = [], n = outline.length, i, a, b, c0 = [0, D / 2];
+        function top(q) { return [q[0], PL.lowH + q[1] * PL.s, PL.zLow - q[1] * PL.c]; }
+        function bot(q) { return [q[0], 0, PL.zLow - q[1] * PL.c]; }
+        for (i = 0; i < n; i++) {
+          a = outline[i]; b = outline[(i + 1) % n];
+          tri(o, top(c0), top(a), top(b));
+          tri(o, bot(c0), bot(b), bot(a));
+          tri(o, bot(a), bot(b), top(b)); tri(o, bot(a), top(b), top(a));
+        }
+        return orientPos(new Float32Array(o));
+      }
+      // Raised border ring along the plate edge (local frame, then mapped).
+      function borderRing(outline, D, width, h) {
+        var o = [], n = outline.length, i, c0 = [0, D / 2], inner = [], a, b, d, r;
+        outline.forEach(function (q, qi) {
+          var pv = outline[(qi + n - 1) % n], nx = outline[(qi + 1) % n];
+          var tx = nx[0] - pv[0], ty = nx[1] - pv[1], tl = Math.sqrt(tx * tx + ty * ty) || 1;
+          inner.push([q[0] - (ty / tl) * width, q[1] + (tx / tl) * width]);
+        });
+        function P(q, y) { return v3(q, y); }
+        // a quad (a, b, c, d) wound so its normal points along `out`
+        function face(a, b, c, d, out) {
+          var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+          var nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0];
+          if (nx * out[0] + ny * out[1] + nz * out[2] < 0) { tri(o, a, c, b); tri(o, a, d, c); }
+          else { tri(o, a, b, c); tri(o, a, c, d); }
+        }
+        for (i = 0; i < n; i++) {
+          a = outline[i]; b = outline[(i + 1) % n]; var ia = inner[i], ib = inner[(i + 1) % n];
+          var mo = [(a[0] + b[0]) / 2 - c0[0], 0, -((a[1] + b[1]) / 2 - c0[1])];
+          face(P(a, h), P(b, h), P(ib, h), P(ia, h), [0, 1, 0]);
+          face(P(a, -0.4), P(b, -0.4), P(ib, -0.4), P(ia, -0.4), [0, -1, 0]);
+          face(P(a, -0.4), P(b, -0.4), P(b, h), P(a, h), mo);
+          face(P(ia, -0.4), P(ib, -0.4), P(ib, h), P(ia, h), [-mo[0], 0, -mo[2]]);
+        }
+        return mapPositions(new Float32Array(o));
+      }
+
+      // Builds one plate (ramp or board). zLow = z of the low edge. Returns { plate, border, letters }.
+      function buildPlate(p, zLow, fitFn) {
+        var s = Math.sin(p.slope * Math.PI / 180), c = Math.cos(p.slope * Math.PI / 180);
+        PL.s = s; PL.c = c; PL.zLow = zLow; PL.lowH = p.lowH;
+        var W = fitFn.W, D = p.plateD, shape = Math.round(p.plateShape);
+        var outline = plateOutline(shape, W, D);
+        var res = { plate: wedgeSolid(outline, D), border: null, letters: null, outline: outline };
+        if (p.plateBorder > 0.2) res.border = borderRing(outline, D, p.plateBorder, p.letterRaise * 0.6 + 0.4);
+        // lettering: shrink to fit the plate
+        var fit = FIT_BOX[shape], boxW = (W - 2 * p.plateMargin) * fit, boxH = (D - 2 * p.plateMargin) * fit;
+        var capH = p.letterH, lay = nameLayout(capH, p.letterSpace);
+        var f = Math.min(1, boxW / Math.max(1e-6, lay.W), boxH / Math.max(1e-6, lay.H));
+        if (f < 0.999) lay = nameLayout(Math.max(3, capH * f), p.letterSpace * f);
+        var list = [], out;
+        lay.inst.forEach(function (it) {
+          it.gs.shapes.forEach(function (sh) {
+            out = [];
+            extrude(out, sh, it.x, it.y + D / 2, -0.4, p.letterRaise);
+            list.push(new Float32Array(out));
+          });
+        });
+        if (list.length) res.letters = mapPositions(concatF(list));
+        return res;
+      }
+
+      // The housing: a thick sleeve with a pocket for the visitor's own bowl (rim seat + tapered pocket + floor).
+      function makeHousing(q, tab, lift) {
+        var c = q.clear, wall = q.wall, floorT = q.floorT, N = 40, k, i, smax = 1, smin = 10;
+        for (k = 0; k < SEG; k++) { smax = Math.max(smax, tab[k]); smin = Math.min(smin, tab[k]); }
+        var rimR = q.bowlRim / 2, bodyR = Math.min(q.bowlBody, q.bowlRim) / 2, botR = Math.min(q.bowlBottom / 2, bodyR);
+        var seat = (rimR - bodyR > 2) ? q.seat : 0;
+        var rLedge = (seat > 0 ? rimR : bodyR) + c, aTop = bodyR + c, bBot = botR + c;
+        var pd = q.bowlDepth - seat + 1;
+        var H = floorT + pd + seat;
+        var baseStyle = lift > 0 ? 0 : Math.round(q.baseStyle);
+        var lip = Math.min(clamp(q.lip, 0, 0.4 * H), 0.4 * H / smax / 1.2);
+        var tanW = TAN_WALL / smax;
+        var R = rLedge + wall;
+        var rbTop = R * clamp(q.baseW, 40, 100) / 100;
+        var dy = H / N;
+        // pedestal / platform lift decides where the housing starts
+        var y0 = lift, pedPts = null, rs0 = 0;
+        // pocket radius (0 below the floor)
+        function pocketR(yb, yfloorAbs, ySeatAbs, y) {
+          if (y < yfloorAbs) return 0;
+          if (seat > 0 && y >= ySeatAbs - 1e-9) return rLedge;
+          return bBot + (aTop - bBot) * clamp((y - yfloorAbs) / Math.max(1e-9, ySeatAbs - yfloorAbs), 0, 1);
+        }
+        // outer radius table (before the lip): shape, then room for the pocket, then steepness-limited from the top
+        var rs = [];
+        for (k = 0; k <= N; k++) rs.push(rbTop + (R - rbTop) * profileF(Math.round(q.profile), k / N));
+        var yfRel = floorT, ySeatRel = H - seat;
+        for (k = 0; k <= N; k++) {
+          var yr = H * k / N, need = (pocketR(0, yfRel, ySeatRel, yr) + wall) / smin;
+          rs[k] = Math.max(rs[k], need);
+        }
+        for (k = N; k > 0; k--) rs[k - 1] = Math.max(rs[k - 1], rs[k] - dy * tanW);
+        var rb0 = rs[0];
+        function bodyR_(yb) {
+          var f = clamp(yb / dy, 0, N), a = Math.floor(f), b = Math.min(N, a + 1);
+          return rs[a] + (rs[b] - rs[a]) * (f - a);
+        }
+        if (baseStyle === 2) {
+          rs0 = clamp(q.stemD / 2, 6, rb0 - 4);
+          var tanF = 0.9 / smax;
+          y0 = Math.max(q.standH, 15 + (rb0 - rs0) / tanF);
+          var rf = Math.max(rb0, rs0 + 10), yA = y0 - (rb0 - rs0) / tanF;
+          pedPts = [[0, rf], [3, rf], [7, rs0 + (rf - rs0) * 0.38], [11, rs0 + (rf - rs0) * 0.12], [14, rs0], [yA, rs0], [y0, rb0]];
+        }
+        function pedR(y) {
+          var a, b;
+          for (i = 1; i < pedPts.length; i++) {
+            if (y <= pedPts[i][0] + 1e-9) {
+              a = pedPts[i - 1]; b = pedPts[i];
+              return a[1] + (b[1] - a[1]) * clamp((y - a[0]) / Math.max(1e-9, b[0] - a[0]), 0, 1);
+            }
+          }
+          return pedPts[pedPts.length - 1][1];
+        }
+        var fl = baseStyle === 1 ? q.flange : 0, fh = Math.max(2.5, Math.min(floorT, 8) - 0.5);
+        function flangeR(y) {
+          if (fl <= 0 || y >= fh) return 0;
+          return rb0 + fl * (y <= 1.2 ? 1 : 1 - (y - 1.2) / (fh - 1.2));
+        }
+        var yTop = y0 + H, yf = y0 + floorT, ySeat = yTop - seat;
+        function lipX(yb) { return lip > 0 ? lip * clamp(1 - (H - yb) / (3 * lip * smax), 0, 1) : 0; }
+        function rOutFn(y) {
+          if (pedPts && y < y0) return pedR(y);
+          var yb = Math.max(0, y - y0);
+          return Math.max(bodyR_(yb) + lipX(yb), flangeR(y));
+        }
+        var rMax = Math.max(R + lip, rb0 + fl, rb0, pedPts ? pedPts[0][1] : 0);
+
+        // surface pattern (grooves cut into the outside only)
+        var pat = Math.round(q.pattern), depth = 0, period = clamp(q.ringSpace, 4, 20);
+        if (pat > 0) {
+          depth = Math.min(q.patDepth, wall - 3);
+          if (pat >= 3) depth = Math.min(depth, period * 0.11);
+          depth = Math.max(0, depth);
+        }
+        var patN = Math.round(q.patCount), twist = q.twist * TAU / H;
+        var texTopEnd = yTop - Math.max(0.08 * H, 3 * lip * smax + 2), texTopStart = texTopEnd - 0.18 * H;
+        var texBotStart = y0 + 0.08 * H, texBotEnd = y0 + 0.22 * H;
+        function texW(y) { return smoothstep(texBotStart, texBotEnd, y) * (1 - smoothstep(texTopStart, texTopEnd, y)); }
+        function texG(th, y) {
+          var a = 0.5 - 0.5 * Math.cos(patN * th + (pat === 2 ? twist * (y - y0) : 0));
+          if (pat === 1 || pat === 2) return a;
+          var b = 0.5 - 0.5 * Math.cos(TAU * (y - y0) / period);
+          return pat === 3 ? b : a * b;
+        }
+
+        // ring list: bottom pole, outside up, top rim, ledge, pocket, floor pole
+        var rings = [], ys = [], yy, bot = lift > 0 ? lift - 0.8 : 0;
+        function addY(y) { if (y > bot + CHAMFER + 0.05 && y < yTop - 0.01) ys.push(y); }
+        for (k = 1; k < N; k++) addY(y0 + H * k / N);
+        if (fl > 0) { addY(1.2); addY(fh); }
+        if (pedPts) for (i = 0; i < pedPts.length; i++) addY(pedPts[i][0]);
+        ys.sort(function (a, b) { return a - b; });
+        var uy = [];
+        for (i = 0; i < ys.length; i++) if (!uy.length || ys[i] - uy[uy.length - 1] > 0.08) uy.push(ys[i]);
+        rings.push({ k: 'ax', y: bot, g: 'out' });
+        if (lift > 0) rings.push({ k: 'o', y: bot, dr: 0, g: 'out' });
+        else { rings.push({ k: 'o', y: 0, dr: -0.6, g: 'out' }); rings.push({ k: 'o', y: CHAMFER, dr: 0, g: 'out' }); }
+        for (i = 0; i < uy.length; i++) rings.push({ k: 'o', y: uy[i], dr: 0, g: 'out' });
+        rings.push({ k: 'o', y: yTop, dr: 0, g: 'rim' });
+        rings.push({ k: 'x', y: yTop, r: rLedge, g: 'in' });
+        if (seat > 0) {
+          rings.push({ k: 'x', y: ySeat, r: rLedge, g: 'in' });
+          rings.push({ k: 'x', y: ySeat, r: aTop, g: 'in' });
+        }
+        rings.push({ k: 'x', y: yf, r: bBot, g: 'in' });
+        rings.push({ k: 'ax', y: yf, g: 'in' });
+        rings.forEach(function (r) { r.pole = r.k === 'ax'; });
+
+        function pointOf(ring, j) {
+          var th = (j / SEG) * TAU, s = tab[j], r;
+          if (ring.k === 'ax') return [0, ring.y, 0];
+          if (ring.k === 'x') return [ring.r * Math.cos(th), ring.y, ring.r * Math.sin(th)];
+          r = rOutFn(ring.y) + ring.dr;
+          if (depth > 0) r -= depth * texG(th, ring.y) * texW(ring.y);
+          return [r * s * Math.cos(th), ring.y, r * s * Math.sin(th)];
+        }
+        function pocketAt(y) {
+          if (y < yf) return 0;
+          if (seat > 0 && y >= ySeat - 1e-9) return rLedge;
+          return bBot + (aTop - bBot) * clamp((y - yf) / Math.max(1e-9, ySeat - yf), 0, 1);
+        }
+        return { rings: rings, pointOf: pointOf, rMax: rMax, y0: y0, yTop: yTop, rb0: rb0, pocketAt: pocketAt, yTopAbs: yTop, rBase: rb0 * smin, floorT: floorT,
+          outerAt: function (y, j) { return rOutFn(y) * tab[j]; } };
+      }
+
+      // Build triangles (per group) from a ring list; flips every group together when the volume is negative.
+      function ringTris(rings, pointOf, dx, dz) {
+        var P = [], i, j, k, row, out = {}, vol = 0, g, arr, a, b, c, d, d0, d1, t;
+        for (i = 0; i < rings.length; i++) {
+          row = [];
+          if (rings[i].pole) { var pp = pointOf(rings[i], 0); for (j = 0; j < SEG; j++) row.push(pp); }
+          else for (j = 0; j < SEG; j++) row.push(pointOf(rings[i], j));
+          P.push(row);
+        }
+        for (i = 0; i < rings.length - 1; i++) {
+          d0 = rings[i].pole; d1 = rings[i + 1].pole;
+          if (d0 && d1) continue;
+          g = rings[i].g; arr = out[g] || (out[g] = []);
+          for (j = 0; j < SEG; j++) {
+            k = (j + 1) % SEG; a = P[i][j]; b = P[i][k]; c = P[i + 1][k]; d = P[i + 1][j];
+            if (d0) tri(arr, a, d, c);
+            else if (d1) tri(arr, a, c, b);
+            else { tri(arr, a, d, c); tri(arr, a, c, b); }
+          }
+        }
+        var names = Object.keys(out), n, p;
+        names.forEach(function (nm) {
+          p = out[nm];
+          for (n = 0; n < p.length; n += 9) {
+            vol += p[n] * (p[n + 4] * p[n + 8] - p[n + 5] * p[n + 7])
+                 - p[n + 1] * (p[n + 3] * p[n + 8] - p[n + 5] * p[n + 6])
+                 + p[n + 2] * (p[n + 3] * p[n + 7] - p[n + 4] * p[n + 6]);
+          }
+        });
+        var flip = vol < 0, res = {};
+        names.forEach(function (nm) {
+          p = out[nm];
+          var f = new Float32Array(p.length);
+          for (n = 0; n < p.length; n += 9) {
+            for (t = 0; t < 3; t++) {
+              f[n + t] = p[n + t];
+              f[n + 3 + t] = p[n + (flip ? 6 : 3) + t];
+              f[n + 6 + t] = p[n + (flip ? 3 : 6) + t];
+            }
+            f[n] += dx; f[n + 3] += dx; f[n + 6] += dx;
+            f[n + 2] += dz; f[n + 5] += dz; f[n + 8] += dz;
+          }
+          res[nm] = f;
+        });
+        return res;
+      }
+
+      // ---------------------------------------------------------------------
+      // Stadium (rounded slot) outline in polar form, for the tray and link bar.
+      // ---------------------------------------------------------------------
+      function stadium(L, rho, th) {
+        var c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
+        if (s < 1e-9) return L + rho;
+        var t = rho / s;
+        if (t * c <= L) return t;
+        return L * c + Math.sqrt(Math.max(0, rho * rho - L * L * s * s));
+      }
+      function stadiumSolid(rings, L, rho, rw, dx) {
+        function pointOf(ring, j) {
+          var th = (j / SEG) * TAU, r;
+          if (ring.k === 'ax') return [0, ring.y, 0];
+          r = stadium(L, ring.k === 'ti' ? rho - rw : rho + (ring.off || 0), th);
+          return [r * Math.cos(th), ring.y, r * Math.sin(th)];
+        }
+        rings.forEach(function (r) { r.pole = r.k === 'ax'; });
+        var res = ringTris(rings, pointOf, dx, 0);
+        var all = [];
+        Object.keys(res).forEach(function (k) { all.push(res[k]); });
+        var n = 0, at = 0, out;
+        all.forEach(function (a) { n += a.length; });
+        out = new Float32Array(n);
+        all.forEach(function (a) { out.set(a, at); at += a.length; });
+        return out;
+      }
+
+      // ---------------------------------------------------------------------
+      // build()
+      // ---------------------------------------------------------------------
+      function build(p) {
+        var double = Math.round(p.layout) === 1;
+        var join = Math.round(p.join);
+        var lift = join === 3 ? p.platH : 0;
+        var q2 = null;
+        if (double) {
+          q2 = {};
+          Object.keys(p).forEach(function (k) { q2[k] = p[k]; });
+          q2.bowlRim = p.bowlRim * p.d2 / 100; q2.bowlBody = p.bowlBody * p.d2 / 100; q2.bowlBottom = p.bowlBottom * p.d2 / 100;
+          q2.bowlDepth = p.bowlDepth * p.h2 / 100;
+        }
+        var tab = outlineTable(p);
+        var b1 = makeHousing(p, tab, lift), b2 = double ? makeHousing(q2, tab, lift) : null;
+        var e1 = xExtents(tab, b1.rMax), e2 = b2 ? xExtents(tab, b2.rMax) : null;
+        var cx1 = 0, cx2 = 0, xMin, xMax;
+        if (double) { cx2 = e1[0] + p.gap + e2[1]; xMin = cx1 - e1[1]; xMax = cx2 + e2[0]; }
+        else { xMin = -e1[1]; xMax = e1[0]; }
+        var shiftX = -(xMin + xMax) / 2;
+        cx1 += shiftX; cx2 += shiftX; xMin += shiftX; xMax += shiftX;
+
+        var meshes = [];
+        function addPart(b, cx, suffix, grp) {
+          var t = ringTris(b.rings, b.pointOf, cx, 0);
+          ['out', 'rim', 'in'].forEach(function (g) {
+            if (t[g] && t[g].length) meshes.push({ name: g + suffix, positions: t[g], smoothGroup: grp });
+          });
+        }
+        addPart(b1, cx1, '', 'house1');
+        if (double) addPart(b2, cx2, '2', 'house2');
+
+        if (join >= 2) {
+          var margin = p.trayMargin, pts = [], j, th, bb, cc, rr;
+          [[b1, cx1], [b2, cx2]].forEach(function (pair) {
+            bb = pair[0]; cc = pair[1];
+            if (!bb) return;
+            for (j = 0; j < SEG; j++) {
+              th = (j / SEG) * TAU; rr = bb.rMax * tab[j];
+              pts.push([cc + rr * Math.cos(th), rr * Math.sin(th)]);
+            }
+          });
+          var mid = (xMin + xMax) / 2, halfX = (xMax - xMin) / 2, zH = 0, it, L = 0, rho, need, dd, ax;
+          pts.forEach(function (pt) { zH = Math.max(zH, Math.abs(pt[1])); });
+          rho = zH + margin;
+          for (it = 0; it < 8; it++) {
+            L = Math.max(0, halfX + margin - rho); need = 0;
+            pts.forEach(function (pt) {
+              ax = Math.abs(pt[0] - mid);
+              dd = ax > L ? Math.sqrt((ax - L) * (ax - L) + pt[1] * pt[1]) : Math.abs(pt[1]);
+              if (dd > need) need = dd;
+            });
+            if (need + margin <= rho + 0.01) break;
+            rho = need + margin;
+          }
+          if (join === 2) {
+            var rimH = Math.max(3.5, p.trayRim), tF = 2.4, rw = 2.4;
+            meshes.push({ name: 'tray', smoothGroup: 'tray', positions: stadiumSolid([
+              { k: 'ax', y: 0, g: 'a' }, { k: 'to', y: 0, off: -0.6, g: 'a' }, { k: 'to', y: CHAMFER, off: 0, g: 'a' },
+              { k: 'to', y: rimH, off: 0, g: 'a' }, { k: 'ti', y: rimH, g: 'a' }, { k: 'ti', y: tF, g: 'a' }, { k: 'ax', y: tF, g: 'a' }
+            ], L, rho, rw, mid) });
+          } else {
+            var ph = lift, ch = Math.min(4, ph * 0.4);
+            meshes.push({ name: 'tray', smoothGroup: 'tray', positions: stadiumSolid([
+              { k: 'ax', y: 0, g: 'a' }, { k: 'to', y: 0, off: -0.6, g: 'a' }, { k: 'to', y: CHAMFER, off: 0, g: 'a' },
+              { k: 'to', y: ph - ch, off: 0, g: 'a' }, { k: 'to', y: ph, off: -ch, g: 'a' }, { k: 'ax', y: ph, g: 'a' }
+            ], L, rho, 0, mid) });
+          }
+        } else if (join === 1 && double) {
+          var barH = Math.min(p.floorT - 0.6, 3.5), half = (cx2 - cx1) / 2;
+          meshes.push({ name: 'tray', smoothGroup: 'tray', positions: stadiumSolid([
+            { k: 'ax', y: 0, g: 'a' }, { k: 'to', y: 0, off: 0, g: 'a' }, { k: 'to', y: barH, off: 0, g: 'a' }, { k: 'ax', y: barH, g: 'a' }
+          ], half, p.barW / 2, 0, (cx1 + cx2) / 2) });
+        }
+        addNamePlates(p, meshes, [b1, b2], [cx1, cx2], double, xMax - xMin);
+        return meshes;
+      }
+
+      // Finds how far the plate must sit so no part of it enters a bowl pocket.
+      function plateClear(p, zLow, outline, houses, cxs) {
+        var s = Math.sin(p.slope * Math.PI / 180), c = Math.cos(p.slope * Math.PI / 180), i, j, k, q, x, z, t, r, pr, f, cy = p.plateD / 2;
+        var scales = [1, 0.8, 0.5];
+        for (k = 0; k < scales.length; k++) {
+          for (j = 0; j < outline.length; j++) {
+            q = outline[j]; f = scales[k];
+            var u = q[0] * f, v = cy + (q[1] - cy) * f;
+            x = u; z = zLow - v * c; t = p.lowH + v * s;
+            for (i = 0; i < houses.length; i++) {
+              if (!houses[i]) continue;
+              r = Math.sqrt((x - cxs[i]) * (x - cxs[i]) + z * z);
+              pr = houses[i].pocketAt(Math.min(t, houses[i].yTopAbs));
+              if (pr > 0 && r < pr + 2) return false;
+              // keep the plate outside the housing wall too (it touches it by 2 mm), so the name is not hidden under the flare
+              var ty = Math.min(t, houses[i].yTopAbs), jj = Math.round((((Math.atan2(z, x - cxs[i]) % TAU) + TAU) % TAU) / TAU * SEG) % SEG;
+              var ro = Math.max(houses[i].outerAt(ty, jj), houses[i].outerAt(ty * 0.6, jj), houses[i].outerAt(ty * 0.3, jj));
+              if (r < ro - 2) return false;
+            }
+          }
+        }
+        return true;
+      }
+      function vRangeAt(outline, u) {
+        var lo = Infinity, hi = -Infinity, i, a, b, f, v;
+        for (i = 0; i < outline.length; i++) {
+          a = outline[i]; b = outline[(i + 1) % outline.length];
+          if ((a[0] - u) * (b[0] - u) <= 0 && a[0] !== b[0]) {
+            f = (u - a[0]) / (b[0] - a[0]); v = a[1] + (b[1] - a[1]) * f;
+            lo = Math.min(lo, v); hi = Math.max(hi, v);
+          }
+        }
+        return isFinite(lo) ? [lo, hi] : null;
+      }
+      function boxSolid(x0, y0, z0, x1, y1, z1) {
+        var o = [], P = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+        function q4(a, b, c, d) { tri(o, P[a], P[b], P[c]); tri(o, P[a], P[c], P[d]); }
+        q4(0, 3, 2, 1); q4(4, 5, 6, 7); q4(0, 1, 5, 4); q4(2, 3, 7, 6); q4(1, 2, 6, 5); q4(3, 0, 4, 7);
+        return orientPos(new Float32Array(o));
+      }
+      function addNamePlates(p, meshes, houses, cxs, double, setW) {
+        var pos = Math.round(p.namePos);
+        if (pos <= 0) return;
+        if (Object.keys(parsedGlyphs).length > 400 || Object.keys(shapeCache).length > 600) { parsedGlyphs = {}; shapeCache = {}; }
+        var W = Math.max(60, setW * p.plateW / 100), c = Math.cos(p.slope * Math.PI / 180);
+        var sides = pos === 3 ? [1, -1] : [pos === 1 ? 1 : -1];
+        var outline = plateOutline(Math.round(p.plateShape), W, p.plateD);
+        var th = Math.min(3, houses[0].floorT - 1);
+        sides.forEach(function (sg) {
+          var zLow = null, k, sfx = sg > 0 ? '' : 'B', links = [];
+          for (k = 0; k < 700; k++) {
+            var cand = sg > 0 ? p.plateD * c + k * 0.5 : -k * 0.5;
+            if (plateClear(p, cand, outline, houses, cxs)) { zLow = cand; break; }
+          }
+          if (zLow === null) return;
+          var r = buildPlate(p, zLow, { W: W });
+          // tongues tie the plate to each housing base (kept below the pocket floor)
+          houses.forEach(function (h, hi) {
+            if (!h) return;
+            var rng = vRangeAt(outline, cxs[hi]);
+            if (!rng) return;
+            var rEnd = h.rBase * 0.5, hw = 12;
+            if (sg > 0) {
+              var zA = zLow - rng[1] * c + 3;
+              if (zA > rEnd) links.push(boxSolid(cxs[hi] - hw, 0, rEnd, cxs[hi] + hw, th, zA));
+            } else {
+              var zB = zLow - rng[0] * c - 3;
+              if (zB < -rEnd) links.push(boxSolid(cxs[hi] - hw, 0, zB, cxs[hi] + hw, th, -rEnd));
+            }
+          });
+          meshes.push({ name: 'plate' + sfx, positions: r.plate });
+          if (r.border) meshes.push({ name: 'plborder' + sfx, positions: r.border });
+          if (r.letters) meshes.push({ name: 'name' + sfx, positions: r.letters });
+          if (links.length) meshes.push({ name: 'plink' + sfx, positions: concatF(links) });
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // Config
+      // ---------------------------------------------------------------------
+      function choice(group, key, label, names, value) {
+        return { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
+          format: function (v) { return names[Math.round(v)]; } };
+      }
+      function slider(group, key, label, unit, min, max, step, value) {
+        return { group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value };
+      }
+      function sh(param, fn) { param.showIf = fn; return param; }
+      function is(key, val) { return function (q) { return Math.round(q[key]) === val; }; }
+      function dbl(q) { return Math.round(q.layout) === 1; }
+
+      var DEFAULTS = {
+        layout: 0, bowlRim: 150, bowlBody: 130, bowlBottom: 90, bowlDepth: 50, seat: 4, clear: 1.5, d2: 100, h2: 100, gap: 14,
+        wall: 12, floorT: 8, join: 0, trayMargin: 10, trayRim: 10, barW: 20, platH: 20,
+        outline: 0, corner: 45, petals: 8, oval: 140, profile: 0, baseW: 75,
+        pattern: 0, patDepth: 2, patCount: 16, ringSpace: 8, twist: 0.5,
+        lip: 0, baseStyle: 0, flange: 10, standH: 40, stemD: 50,
+        namePos: 1, plateShape: 0, plateW: 100, plateD: 50, slope: 30, lowH: 6, letterH: 22, letterRaise: 2.4, letterSpace: 0.6, plateMargin: 8, plateBorder: 1.6
+      };
+      function presetOf(label, over) {
+        var values = {};
+        Object.keys(DEFAULTS).forEach(function (k) { values[k] = DEFAULTS[k]; });
+        Object.keys(over).forEach(function (k) { values[k] = over[k]; });
+        return { label: label, values: values };
+      }
+
+      function np(param) { param.tab = 'name'; return param; }
+      function hasName(q) { return Math.round(q.namePos) > 0; }
+      var parameters = [
+        choice('Bowls', 'layout', 'Setup', ['Single', 'Double'], DEFAULTS.layout),
+        slider('Bowls', 'bowlRim', 'Your bowl: width across the rim', ' mm', 70, 260, 1, DEFAULTS.bowlRim),
+        slider('Bowls', 'bowlBody', 'Your bowl: width just under the rim', ' mm', 50, 250, 1, DEFAULTS.bowlBody),
+        slider('Bowls', 'bowlBottom', 'Your bowl: width of the bottom', ' mm', 40, 240, 1, DEFAULTS.bowlBottom),
+        slider('Bowls', 'bowlDepth', 'Your bowl: height', ' mm', 25, 120, 1, DEFAULTS.bowlDepth),
+        slider('Bowls', 'seat', 'Rim seat depth (bowls with a flared rim)', ' mm', 0, 10, 0.5, DEFAULTS.seat),
+        slider('Bowls', 'clear', 'Fit clearance around the bowl', ' mm', 0.5, 4, 0.1, DEFAULTS.clear),
+        sh(slider('Bowls', 'd2', 'Second bowl size (% of the first)', '%', 50, 130, 5, DEFAULTS.d2), dbl),
+        sh(slider('Bowls', 'h2', 'Second bowl height (% of the first)', '%', 50, 140, 5, DEFAULTS.h2), dbl),
+        sh(slider('Bowls', 'gap', 'Gap between the two housings', ' mm', 4, 60, 1, DEFAULTS.gap), dbl),
+        slider('Housing', 'wall', 'Wall around the pocket', ' mm', 6, 30, 1, DEFAULTS.wall),
+        slider('Housing', 'floorT', 'Floor under the bowl', ' mm', 4, 30, 1, DEFAULTS.floorT),
+        choice('Housing', 'join', 'Joined with (link bar needs Double)', JOINS, DEFAULTS.join),
+        sh(slider('Housing', 'platH', 'Platform height (raises the housings)', ' mm', 8, 50, 1, DEFAULTS.platH), is('join', 3)),
+        sh(slider('Housing', 'trayMargin', 'Tray or platform: border', ' mm', 6, 30, 1, DEFAULTS.trayMargin), function (q) { return Math.round(q.join) >= 2; }),
+        sh(slider('Housing', 'trayRim', 'Tray: rim height (catches spills)', ' mm', 4, 24, 1, DEFAULTS.trayRim), is('join', 2)),
+        sh(slider('Housing', 'barW', 'Link bar width', ' mm', 10, 40, 1, DEFAULTS.barW), function (q) { return dbl(q) && Math.round(q.join) === 1; }),
+        choice('Shape', 'outline', 'Outline from above', OUTLINES, DEFAULTS.outline),
+        sh(slider('Shape', 'corner', 'Corner roundness (0 = sharp)', '%', 0, 100, 5, DEFAULTS.corner), function (q) { var o = Math.round(q.outline); return o >= 1 && o <= 3; }),
+        sh(slider('Shape', 'oval', 'Oval length (% of width)', '%', 110, 200, 5, DEFAULTS.oval), is('outline', 4)),
+        sh(slider('Shape', 'petals', 'Number of petals', '', 4, 12, 1, DEFAULTS.petals), is('outline', 5)),
+        choice('Shape', 'profile', 'Side profile', PROFILES, DEFAULTS.profile),
+        slider('Shape', 'baseW', 'Base width (% of the top; small = steep sides)', '%', 40, 100, 1, DEFAULTS.baseW),
+        slider('Shape', 'lip', 'Outer lip for grip (0 = none)', ' mm', 0, 14, 1, DEFAULTS.lip),
+        choice('Surface', 'pattern', 'Wall pattern', PATTERNS, DEFAULTS.pattern),
+        sh(slider('Surface', 'patDepth', 'Pattern depth (grooves cut into the wall)', ' mm', 0.4, 4, 0.1, DEFAULTS.patDepth), function (q) { return Math.round(q.pattern) > 0; }),
+        sh(slider('Surface', 'patCount', 'Flutes or dimples around', '', 6, 32, 1, DEFAULTS.patCount), function (q) { var o = Math.round(q.pattern); return o === 1 || o === 2 || o === 4; }),
+        sh(slider('Surface', 'ringSpace', 'Ring spacing up the wall', ' mm', 5, 16, 0.5, DEFAULTS.ringSpace), function (q) { return Math.round(q.pattern) >= 3; }),
+        sh(slider('Surface', 'twist', 'Twist (turns up the housing)', '', 0.1, 1.5, 0.05, DEFAULTS.twist), is('pattern', 2)),
+        choice('Base', 'baseStyle', 'Base style (flat with a platform)', BASES, DEFAULTS.baseStyle),
+        sh(slider('Base', 'flange', 'Flange width (stops tipping)', ' mm', 4, 30, 1, DEFAULTS.flange), function (q) { return Math.round(q.baseStyle) === 1 && Math.round(q.join) !== 3; }),
+        sh(slider('Base', 'standH', 'Stand height (raised feeder)', ' mm', 20, 90, 1, DEFAULTS.standH), function (q) { return Math.round(q.baseStyle) === 2 && Math.round(q.join) !== 3; }),
+        np(choice('Name plate', 'namePos', 'Name plate position', NAME_POS, DEFAULTS.namePos)),
+        np(sh(choice('Name plate', 'plateShape', 'Plate shape', PLATE_SHAPES, DEFAULTS.plateShape), hasName)),
+        np(sh(slider('Name plate', 'plateW', 'Plate width (% of the housing set)', '%', 50, 140, 5, DEFAULTS.plateW), hasName)),
+        np(sh(slider('Name plate', 'plateD', 'Plate depth up the slope', ' mm', 30, 130, 1, DEFAULTS.plateD), hasName)),
+        np(sh(slider('Name plate', 'slope', 'Slope (flatter = easier to read from above)', '°', 15, 45, 1, DEFAULTS.slope), hasName)),
+        np(sh(slider('Name plate', 'lowH', 'Plate edge height', ' mm', 4, 24, 1, DEFAULTS.lowH), hasName)),
+        np(sh(slider('Name plate', 'plateBorder', 'Border around the plate (0 = none)', ' mm', 0, 5, 0.2, DEFAULTS.plateBorder), hasName)),
+        np(sh(slider('Lettering', 'letterH', 'Letter height (shrinks to fit the plate)', ' mm', 8, 60, 0.5, DEFAULTS.letterH), hasName)),
+        np(sh(slider('Lettering', 'letterRaise', 'Letters stand up', ' mm', 1.2, 6, 0.2, DEFAULTS.letterRaise), hasName)),
+        np(sh(slider('Lettering', 'letterSpace', 'Letter spacing', ' mm', -1, 6, 0.1, DEFAULTS.letterSpace), hasName)),
+        np(sh(slider('Lettering', 'plateMargin', 'Space around the name', ' mm', 4, 25, 0.5, DEFAULTS.plateMargin), hasName)),
+        sh(slider('Base', 'stemD', 'Stem width', ' mm', 30, 120, 1, DEFAULTS.stemD), function (q) { return Math.round(q.baseStyle) === 2 && Math.round(q.join) !== 3; })
+      ];
+
+      window.MM_GENERATOR = {
+        code: 'MM-112',
+        category: 'HOME // PET CARE',
+        title: 'Pet Bowl Housing',
+        fileName: 'Pet_Bowl_Housing',
+        palette: [
+          { name: 'Bone White', color: '#f1f5f9' }, { name: 'Mint Biscuit', color: '#a7e3c8' },
+          { name: 'Peach Treat', color: '#fdba9a' }, { name: 'Lilac Paw', color: '#d8b4fe' },
+          { name: 'Sky Water', color: '#93c5fd' }, { name: 'Berry Chew', color: '#fda4af' },
+          { name: 'Charcoal', color: '#3b3f4a' }, { name: 'Butter Yellow', color: '#fde68a' }
+        ],
+        defaultColor: '#f1f5f9',
+        partNames: {
+          out: 'Housing outside', rim: 'Housing rim', 'in': 'Bowl pocket',
+          out2: 'Housing 2 outside', rim2: 'Housing 2 rim', in2: 'Bowl 2 pocket', tray: 'Tray, platform or link bar',
+          plate: 'Name ramp', plborder: 'Ramp border', name: 'Pet name (ramp)', plink: 'Ramp link',
+          plateB: 'Name board', plborderB: 'Board border', nameB: 'Pet name (board)', plinkB: 'Board link'
+        },
+        openGroups: ['Bowls'],
+        testState: nameState,
+        parameters: parameters,
+        presets: [
+          presetOf('Default single housing', {}),
+          presetOf('No name plate', { namePos: 0 }),
+          presetOf('Small dog bowl holder', { namePos: 1, plateShape: 2, plateD: 45, bowlRim: 125, bowlBody: 112, bowlBottom: 75, bowlDepth: 42, wall: 10, pattern: 1, patCount: 14, lip: 4 }),
+          presetOf('Food + water platform', { layout: 1, bowlRim: 100, bowlBody: 90, bowlBottom: 64, bowlDepth: 40, d2: 100, h2: 110, gap: 6, join: 3, platH: 22, trayMargin: 6, wall: 7 }),
+          presetOf('Cat feeder, raised', { namePos: 2, plateShape: 5, plateD: 60, slope: 40, bowlRim: 110, bowlBody: 100, bowlBottom: 70, bowlDepth: 30, wall: 8, profile: 3, baseStyle: 2, standH: 50, stemD: 56 }),
+          presetOf('Flower pair on a link bar', { namePos: 1, plateShape: 1, plateD: 55, layout: 1, outline: 5, petals: 8, bowlRim: 110, bowlBody: 98, bowlBottom: 70, bowlDepth: 40, d2: 90, gap: 10, join: 1, barW: 24, profile: 1, baseW: 80, wall: 10 }),
+          presetOf('Hexagon twist, anti-tip', { namePos: 2, plateShape: 4, plateD: 70, slope: 38, outline: 2, corner: 30, pattern: 2, patCount: 12, twist: 0.4, baseStyle: 1, flange: 12, profile: 1, baseW: 80 }),
+          presetOf('Heart holder', { namePos: 1, plateShape: 5, plateD: 60, plateW: 70, outline: 6, bowlRim: 120, bowlBody: 106, bowlBottom: 76, bowlDepth: 38, wall: 8, profile: 3, baseW: 80, pattern: 3, ringSpace: 9, patDepth: 1.2 }),
+          presetOf('Big dog double on a tray', { namePos: 3, plateShape: 2, plateD: 70, slope: 35, letterH: 30, layout: 1, bowlRim: 200, bowlBody: 180, bowlBottom: 130, bowlDepth: 75, gap: 14, join: 2, trayMargin: 12, trayRim: 12, wall: 14, floorT: 10, baseStyle: 1, flange: 14, profile: 2, baseW: 72 }),
+          presetOf('Quilted oval holder', { namePos: 1, plateShape: 3, plateD: 60, outline: 4, oval: 125, bowlRim: 140, bowlBody: 126, bowlBottom: 90, bowlDepth: 42, pattern: 4, patCount: 16, ringSpace: 9, patDepth: 1.5, lip: 6, profile: 1, baseW: 78 })
+        ],
+        build: build,
+        tabs: [{
+          id: 'name',
+          label: 'Name',
+          hint: 'Type the pet name, pick a font, then choose the plate position and shape',
+          mount: function (container, api) {
+            var h = function (tag, attrs, text) {
+              var node = document.createElement(tag);
+              Object.keys(attrs || {}).forEach(function (k) {
+                if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+                else node.setAttribute(k, attrs[k]);
+              });
+              if (text) node.textContent = text;
+              return node;
+            };
+            var field = function (label, control) {
+              var wrap = h('div', { class: 'mm-slider' });
+              var head = h('div', { class: 'mm-slider-head' });
+              head.appendChild(h('label', {}, label));
+              wrap.appendChild(head);
+              wrap.appendChild(control);
+              return wrap;
+            };
+            var select = function (key, options) {
+              var sel = h('select', {});
+              options.forEach(function (o) { sel.appendChild(h('option', { value: o[0] }, o[1])); });
+              sel.value = nameState[key];
+              sel.addEventListener('change', function () { nameState[key] = sel.value; api.rebuild(); });
+              return sel;
+            };
+            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Pet name'));
+            var ta = h('textarea', { rows: '2', maxlength: '40', placeholder: 'Type the name (two lines at most)', spellcheck: 'false', autocomplete: 'off' });
+            ta.value = nameState.text;
+            ta.addEventListener('input', function () { nameState.text = ta.value; api.rebuild(); });
+            container.appendChild(field('Name (up to 2 lines)', ta));
+            container.appendChild(h('p', { class: 'mm-note' }, 'Letters, numbers and ! ? . , - & \' work. The letters shrink to fit the plate; make the plate wider or deeper for a longer name.'));
+            container.appendChild(field('Font', select('font', NAME_FONTS.map(function (k) { return [k, FONTDATA[k].label]; }))));
+            container.appendChild(field('Capitals', select('caps', NAME_CASES)));
+            container.appendChild(h('p', { class: 'mm-note' }, 'Fonts are open-licence (SIL OFL). Script fonts print best large. The plate leans back so the raised letters print with no supports.'));
+            setTimeout(function () { api.centerCamera('iso'); }, 60);
+          }
+        }]
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

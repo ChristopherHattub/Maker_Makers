@@ -22,7 +22,7 @@ python3 scripts/build-holo.py /tmp/holo
 
 `build-holo.py` writes `assets/thumbnails/sprites/holo-<id>.webp` plus a 192 px still of frame 0, `poster-<id>.webp`
 (~10 KB), and updates `manifest-v2.json`. Commit all three. `python3 scripts/build-holo.py --posters` backfills posters
-for atlases already in the manifest.
+for atlases already in the manifest. Atlases and posters are saved at WebP quality 70 / alpha 60 (about half the bytes of the old 80 / 80, no visible change at tile size); keep those settings for new renders. The Workshop's Generators cards use the poster only and never fetch an atlas.
 
 ## Loading
 
@@ -51,7 +51,7 @@ Playback keeps the cost flat however many tiles exist (`js/worldmap.js`, `hoverL
 
 - `scripts/hologram-config.json`, keyed by thumbnail id: `hue` (degrees, 185 = cyan, 28 = orange), `stand` (force a flat
   model upright, default auto), `yaw0` (start angle), `fill` (how much of the cell the model fills, default 0.8),
-  `skipRender` (leave a tile alone), `sat`/`light` (colour saturation/lightness; `sat: 0` = white),
+  `skipRender` (leave a tile alone), `hide` (part names left out of the render, e.g. loose strips lying beside the model), `sat`/`light` (colour saturation/lightness; `sat: 0` = white),
   `dark: true` (black model: part-transparent near-black body with scanlines, light rim and edge glow; `darka` URL param sets body opacity, default 0.62). Every tile has a thematic `hue`/`sat`/`light`.
 - Look parameters on the render URL: `wire`, `edge`, `body`, `glow`, `angle`, `frames`, `ss` (see `tools/hologram.html`).
 - Every tile currently uses the one shared `base-tile.webp` (`rims` in the manifest is empty). Per-section rim colours

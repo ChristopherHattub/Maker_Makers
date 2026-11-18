@@ -11,6 +11,7 @@ This page covers the file layout, the generator contract, the Color tool, export
 | `programs/shared/generator.css` | Layout and styling for every generator. Uses the same colors and fonts as the site. |
 | `programs/shared/generator-core.js` | The engine: page shell, 3D viewport, Parametric and Color tabs, picking, parts, exports, standalone download. |
 | `programs/shared/export-utils.js` | Pure helpers split out of the engine: `escapeXml`, `utf8`, `saveBlob`, `makeZip` (global `MMExport`). Loaded before the engine. |
+| `programs/shared/sculpt.js` | The Sculpt tab (pieces, brushes, undo, part-edit mini window; global `MMSculpt`). The engine calls `MMSculpt.create(ctx)` with a context object (config, scene objects as getters, a few callbacks, documented at the top of the file). Loaded after `mesh-utils.js`, before the engine; a page without it has no Sculpt tab. |
 | `programs/shared/mesh-utils.js` | Pure mesh helpers: `faceNormalAt`, `weldIds`, `weldCount` (global `MMMesh`). Loaded before the engine. |
 | `programs/shared/print-check.js` | The printability check behind the live chip (floating parts, overhangs, thin walls). Also used by `check-mesh.mjs`. |
 | `programs/<name>.html` | One generator. It holds `window.MM_GENERATOR` (the config) and loads the two shared files. |
@@ -34,6 +35,7 @@ A generator page looks like this:
   </script>
   <script src="shared/export-utils.js"></script>
   <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
   <script src="shared/generator-core.js"></script>
 </body>
 </html>
@@ -43,7 +45,7 @@ Rules for these lines:
 
 - The `<body>` must have `class="mm-gen"`. The engine builds everything inside it.
 - The stylesheet link must be exactly `<link rel="stylesheet" href="shared/generator.css">`.
-- The three engine script tags (`export-utils.js`, `mesh-utils.js`, `generator-core.js`) must be exactly as in the template, in that order, directly after the config script: the checkers and the standalone download match them. The engine itself is still one large closure; the Sculpt tab (about 750 lines) shares too much state to split without a rewrite.
+- The four engine script tags (`export-utils.js`, `mesh-utils.js`, `sculpt.js`, `generator-core.js`) must be exactly as in the template, in that order, directly after the config script: the checkers and the standalone download match them. The Sculpt tab lives in `sculpt.js` and reaches the engine only through its context object.
 - The config script comes **before** the engine script.
 - Use three.js r128 with OrbitControls (the versions the site already uses). Do not add other libraries.
 
@@ -88,7 +90,7 @@ These are read by the engine but only a few generators use them. Reach for them 
 | `extrasTitle` | Heading of the accordion section that holds the `mount()` extras (default "Stamps & tools"). |
 | `embedState` | `{ get(), set(state) }` for state that lives outside `parameters`; sent to and restored from the Workshop ([Workshop embed](#workshop-embed)). |
 | `sculpt` | `false` opts out of the Sculpt tab; an object customises its pieces ([Sculpt tab](#sculpt-tab-experimental-cfgsculpt)). Ignored when `printMeshes` is set or in the Workshop embed. |
-| `printCheck`, `printCheckOptions` | `printCheck: false` hides the print-check chip; `printCheckOptions` is `{ minWall, cell }`. |
+| `printCheck`, `printCheckOptions` | `printCheck: false` hides the print-check chip; `printCheckOptions` is `{ minWall, cell, bridgeGap }` (`bridgeGap` in mm: a solid that far straight below still counts as support, for deliberate print-in-place gaps; default 0). |
 | `customStage` | Makes the renderer transparent (no navy background, no plate or grid) so the generator draws its own backdrop with `onStage`. Used by Gift Box 2.0, Snowman 2.0 (Ornament Stacker) and Pottery Wheel. |
 | `onStage(env)` | Called once after the scene exists. `env` has `THREE`, `scene`, `camera`, `renderer`, `controls`, `hemi`, `key`, `rim`, `plateMesh`, `grid`, `container` and `modelGroup`. |
 | `onFrame()` | Called every animation frame before the render, for turntables and other live effects. |
@@ -212,6 +214,16 @@ Some models look right in one pose and print in another. Fancy Ring shows the ri
 
 **Optional print variant.** A generator can offer the print layout only on request (Paper Towel Holder: a tall rod split in two). Keep `printMeshes` and add `printActive(params)`; while it returns false the model prints as shown and the Sculpt tab stays. While it returns true the print layout is used, and `printShowParts(params)` (optional) picks whether the Print tab shows the layout (true) or the assembled model (false); the print check marks only show on the layout. `printPanel(container, api)` (optional) adds the generator's own controls to the Print tab, between Material and the Export block. `check-mesh.mjs` checks both the shown model and the print variant.
 
+### Lighting modes (engine-owned)
+
+The View accordion has a **Lighting** select, remembered in `localStorage` (`mm-lighting`, wrapped in `try/catch`). It only changes the preview; exports are unchanged. Every generator gets it from `generator-core.js`.
+
+- **Soft light** (default): shadows off, hemisphere 0.65 plus ambient 0.25 (about 0.9), key and rim off, and a weak (0.3) directional fill attached to the camera, so brightness does not depend on the orbit angle.
+- **Flat + outlines**: unlit `MeshBasicMaterial` with the vertex colours (so the Color tab and part shading still show), plus `EdgesGeometry` outlines at a 30 degree crease angle. Outlines are skipped above 400,000 triangles.
+- The Print tab keeps its realistic studio render and shadows in both modes.
+
+Generators must not set lights, shadows or materials themselves (`onStage` tweaks to `hemi`, `key` and `rim` colours are tolerated, but the engine sets the intensities after `onStage`). Keep colours in vertex colours / the palette so both modes look right.
+
 ### Showcase render
 
 `cfg.showcase = { tab, materials, look(params) }` shows the model as jewellery while `tab` is open: polished metal, faceted stones (a shader that reflects off virtual pavilion facets, with colored fire) on a dark stage with a slow turntable. `materials` maps a mesh name to `'metal'` or `'gem'`. `look` returns `{ metal: '#hex', roughness, gem: '#hex' }`. `api.setSpin(on)` starts or stops the turntable. It is a preview only; exports never change, and the page's own panels keep the site style. Set `tabsFirst: true` to open the page on that tab.
@@ -226,7 +238,9 @@ Every generator page gets a small chip at the bottom left of the 3D view, run by
 | Overhang | Solid with nothing under it within about 50° from vertical (a 45° slope passes, 60° fails). Sags or strands without supports. |
 | Thin wall | Features thinner than 0.8 mm, which a 0.4 mm nozzle may skip. |
 
-The chip is green ("No supports needed"), amber (warnings only) or red ("Needs supports"). Clicking it lists the problems, and red dots in the 3D view mark where. It is an estimate from the mesh, not a guarantee, and it never blocks an export. A generator can opt out with `printCheck: false` or tune it with `printCheckOptions` (`{ minWall, cell }`). `node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html` runs the same check after the watertight test (`--strict` fails on errors), so use it on defaults, presets and slider extremes. The check ignores the Workshop embed. On the page it runs in a background worker, so a big model does not freeze the editor; if a worker cannot start, it runs on the page.
+A one-layer air gap (a print-in-place clearance, a thin slit) counts as bridged: a voxel with solid two layers straight below it is supported, because on the check's grid a gap of 0.3-0.4 mm reads as empty or full depending on where the layers fall. Gaps two or more layers tall still fail.
+
+The chip is green ("No supports needed"), amber (warnings only) or red ("Needs supports"). Clicking it lists the problems, and red dots in the 3D view mark where. It is an estimate from the mesh, not a guarantee, and it never blocks an export. A generator can opt out with `printCheck: false` or tune it with `printCheckOptions` (`{ minWall, cell, bridgeGap }`). `node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html` runs the same check after the watertight test (`--strict` fails on errors), so use it on defaults, presets and slider extremes. The check ignores the Workshop embed. On the page it runs in a background worker, so a big model does not freeze the editor; if a worker cannot start, it runs on the page.
 
 ### Sculpt tab (experimental, `cfg.sculpt`)
 
@@ -237,7 +251,13 @@ A generator that sets `cfg.sculpt` gets a **Sculpt** tab, right after Parametric
 
 Undo, Redo (Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z; Cmd on a Mac) and Reset all cover both tools. Pieces are listed in collapsible sections (`section`), and a piece with a `parent` nests under that piece. The print check does not run while this tab is open; it runs once on leaving it. After any edit the viewport shows the flag "Sculpted Models may have print errors", on every tab. Edits reach exports and the print check. They are not saved on reload, and the Workshop embed does not offer the tab.
 
-Without any setup, each separate closed shell of the model becomes a piece, named from `partNames` (`sculptGeneric` in the engine). A shell moves, stretches or deletes as a whole, so a model built as one connected shell has only one piece, though the brushes still work on it. `cfg.sculptLink(meshName, lo, hi)` (optional) can return `{ key, label }` to join shells into one piece: the Sedan Maker joins each tire, hub cap and hidden axle pin into one wheel. Delete or Backspace removes the selected piece. On the animals, if an edit breaks a sculpted surface into separate solids (deleting a body leaves its stripes, for example), each extra solid is listed as its own piece under the original. The animals give finer pieces through the kit, by setting `cfg.sculpt` to `{ pieces: [{ id, label, section, parent }], available(), pieceAt(point), bounds(id), isUnder(id, parent) }`. The build reads `api.sculpt.edits` (`{ id: { m: [x, y, z], s: [x, y, z], del } }`) and `api.sculpt.draft` (true while dragging, for a coarser fast mesh). For generators built with the animal kit, `sculptModule(pieces)` in `tools/animals/animal-kit.js` supplies all of this: name the pieces with `S.piece(id, parent)`, call `S.useEdits(api, scale)`, and pass `S` to `finishSculpt`. A moved piece skips the kit's support trimming, so it can overhang or float, which is why the flag exists. See [animals.md](animals.md).
+Without any setup, each separate closed shell of the model becomes a piece, named from `partNames` (`sculptGeneric` in the engine). A shell moves, stretches or deletes as a whole, so a model built as one connected shell has only one piece, though the brushes still work on it. `cfg.sculptLink(meshName, lo, hi, ctx)` (optional; `ctx` is `{ lo, hi }`, the bounds of the whole model) can return `{ key, label }` to join shells into one piece: the Sedan Maker joins each tire, hub cap and hidden axle pin into one wheel. Delete or Backspace removes the selected piece. On the animals, if an edit breaks a sculpted surface into separate solids (deleting a body leaves its stripes, for example), each extra solid is listed as its own piece under the original. The animals give finer pieces through the kit, by setting `cfg.sculpt` to `{ pieces: [{ id, label, section, parent }], available(), pieceAt(point), bounds(id), isUnder(id, parent) }`. The build reads `api.sculpt.edits` (`{ id: { m: [x, y, z], s: [x, y, z], del } }`) and `api.sculpt.draft` (true while dragging, for a coarser fast mesh). For generators built with the animal kit, `sculptModule(pieces)` in `tools/animals/animal-kit.js` supplies all of this: name the pieces with `S.piece(id, parent)`, call `S.useEdits(api, scale)`, and pass `S` to `finishSculpt`. A moved piece skips the kit's support trimming, so it can overhang or float, which is why the flag exists. See [animals.md](animals.md).
+
+### Part edit: Parametric plus move in one tab (experimental, `cfg.partEdit`)
+
+Set `partEdit: true` (and leave `sculpt` unset) to fold the Sculpt tab's select-and-move into the Parametric tab. The Sculpt tab stays but has only the brushes (no Select/Move tool); the engine switches `sc8.tool` with the tab. On the Parametric tab a tap picks a piece (highlighted as in Sculpt), dragging a picked piece moves it, and empty space orbits. A mini window (`#mm-pe`, `.mm-pe` in `generator.css`) opens over the 3D view with only that piece's sliders; they are the same controls as the left panel and stay in sync with it. The window also has Undo and Reset position. Delete and Backspace are off in this mode, and moving a piece shows the usual "Sculpted models may have print errors" flag.
+
+A parameter belongs to a piece through `part`: a piece label or a list of labels, matched against the piece's `sculptLink` label (or `partNames`). Parameters without `part` show only in the left panel. Pieces come from `sculptGeneric`, so use `sculptLink` to join the overlapping shells of one part. Only the Battery Dispenser uses it so far ([battery-dispenser.md](battery-dispenser.md)).
 
 ## Standalone download
 
@@ -260,7 +280,7 @@ The engine applies these. A generator should not restyle the page.
 - **Panel.** Left column, 380 px wide on desktop. Tabs at the top (Parametric, Color tool, Print). There is no footer: the Export block (triangle count, file name, Export .STL, standalone download, disclaimer) sits at the bottom of the Print tab so the other tabs show more settings. Button text wraps, so long labels never overflow.
 - **Viewport.** Right column. Orbit by dragging. The top-left hint and the top-right size readout (`X x Y x Z MM`) are fixed. *Front* and *Iso* sit at the bottom right.
 - **Colors and fonts.** Blueprint palette from `css/styles.css`: deep navy background, cyan for lines and active states, green and amber for the two secondary actions. Monospace font throughout.
-- **Build plate.** A square plate sized to the smallest common bed the model fits on: 184 mm (A1 mini), then 256 mm (X1 / P1 / A1), then 350 mm, then the next 50 mm step. The plate is centred on the origin, so build models centred in x and z. The size readout names the bed (`… MM // 184 MM BED`). `PLATE_SIZES` in `generator-core.js` holds the steps.
+- **Build plate.** A square plate sized to the smallest common bed the model fits on: 184 mm (A1 mini), then 256 mm (X1 / P1 / A1), then 350 mm, then the next 50 mm step. The plate is centred on the origin, so build models centred in x and z. The engine also enforces this: after every `build()` (and `printMeshes()`) it moves the model so its bounding box is centred in x and z and rests on y = 0, so an off-centre generator still sits on the plate and gets the right bed size. Picks and hovers passed to `onPick` / `onHover` and `api.setPreview` geometry stay in the generator's own `build()` coordinates (the engine converts). Still build centred where you can; once a model is sculpted its placement is frozen until the next unedited rebuild. The size readout names the bed (`… MM // 184 MM BED`). `PLATE_SIZES` in `generator-core.js` holds the steps.
 - **Accordion sections.** Every slider group (by its `group` name), the Presets, the generator's `mount()` extras (titled `cfg.extrasTitle`, default "Stamps & tools") and the View switch are collapsible `<details class="mm-acc">` sections. The first parameter group is open by default; set `openGroups: ['Shape', 'Ribs']` in the config to open others. Order slider groups so the most-used one comes first.
 - **Second export warning.** A generator with a specific hazard can set `exportWarning: { title, paragraphs: [...], agree }`. After the standard consent is accepted, the engine shows this second modal (its own checkbox) and the download only starts once it is accepted too (Tea Light Lantern's fire-safety warning). Keep warnings out of the Parametric tab.
 - **Print tab = realistic render.** Selecting the Print tab switches the viewport to a realistic look for every generator, automatically: the painted colors from the Color tool, a material finish (PLA satin, PETG glossy with clearcoat, ABS/ASA matte, TPU soft), faint horizontal layer lines, a studio reflection environment and a lighter bed. It updates live when the material changes. It is a preview only; nothing changes in the export. Generators need to do nothing.

@@ -44,6 +44,7 @@ Opening the Print tab automatically switches the viewport to a realistic render 
 - `<body class="mm-gen">`.
 - Exactly `<link rel="stylesheet" href="shared/generator.css">` and exactly `<script src="shared/export-utils.js"></script>
 <script src="shared/mesh-utils.js"></script>
+<script src="shared/sculpt.js"></script>
 <script src="shared/generator-core.js"></script>`; the config `<script>` comes **before** the engine tag.
 - three.js r128 and OrbitControls from the CDN tags in the Ghost Builder, nothing else. No other `src`/stylesheet tags, no fonts, no libraries.
 - Never write a literal `</script>` inside the config (write `<\/script>`).
@@ -101,6 +102,7 @@ The Color tool paints **parts** the engine detects per mesh: triangles that shar
 So, to make a feature independently paintable:
 - Put it in **its own mesh entry** (own `name`), even if it touches or overlaps another. Ghost Builder: `body`, `face` (eyes/mouth, smooth walls, still split out by triangle membership), `detail` (one entry per stamp).
 - Give split-surface entries the same `smoothGroup` so lighting has no seam.
+- Lighting is engine-owned: a View > Lighting select switches between Soft light (default, shadowless) and Flat + outlines. Never add lights, shadows or your own materials; rely on the palette / vertex colours, and check both modes in the live preview (see docs/generator-styling.md, "Lighting modes").
 - A feature on the same mesh only becomes its own part if there is a sharp (>50°) edge and at least 200 triangles. Use a finer mesh or a separate entry otherwise.
 - Largest part of a mesh takes the `partNames` label, the rest are `Part 2`, `Part 3`... Verify the list in the Color tab reads sensibly and that no tiny parts appear.
 - Paint is stored by part centre and re-matched within 40 mm when sliders change; it resets on reload (by design). The Parametric tab also shows the part colors and Color-tab paint; its **Colors** button (bottom right of the viewport) hides them for a neutral grey view.
@@ -138,7 +140,7 @@ Every generator's **defaults and presets must print with no supports, or as few 
 }
 ```
 
-- Use the next free slot; the `code` in the config (`MM-0NN`) matches the slot number. Add `bundle: '<bundle id>'` to put it in a map region (see Bundles below); without one it lands in the automatic "More" region. Record the slot in `docs/slot-registry.md`. the next free slot is 106.
+- Use the next free slot; the `code` in the config (`MM-0NN`) matches the slot number. Add `bundle: '<bundle id>'` to put it in a map region (see Bundles below); without one it lands in the automatic "More" region. Record the slot in `docs/slot-registry.md`. the next free slot is 107.
 - Titles, categories and descriptions are plain text (the homepage escapes them; keep them free of markup).
 - A slot with `programUrl` gets a homepage tile and loads in the viewer; without `thumbnailUrl` the tile shows a plus sign.
 - **Thumbnail**: see the next section. File `assets/thumbnails/<kebab-name>.svg`, same name as the page. It is shown in the homepage details panel and the Workshop's Generators set, and its basename is the hologram tile id.

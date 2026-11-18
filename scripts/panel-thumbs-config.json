@@ -5,6 +5,19 @@
    "face": "#1b2236"
   }
  },
+ "gravity-walker": {
+  "colors": {
+   "body": "#f1f5f9",
+   "head": "#fdba74",
+   "eyes": "#334155",
+   "legs": "#7fd6b4",
+   "pins": "#c084fc",
+   "ramp": "#93c5fd",
+   "rails": "#fda4af"
+  },
+  "yaw": 38,
+  "elev": 24
+ },
  "pumpkin-plotter": {
   "colors": {
    "body": "#f28c28",
@@ -525,6 +538,12 @@
    "foot": "#1d4ed8"
   }
  },
+ "cable-organizer": {
+  "colors": {
+   "body": "#2f3a52",
+   "slots": "#3b82f6"
+  }
+ },
  "remote-caddy": {
   "colors": {
    "caddy": "#2f3a52",
@@ -643,6 +662,10 @@
   "yaw": 58,
   "elev": 16
  },
+ "bear-builder": {
+  "yaw": 52,
+  "elev": 14
+ },
  "flexi-snake": {
   "yaw": 58,
   "elev": 16
@@ -716,6 +739,234 @@
    "stamp": "#3b3f4a"
   },
   "yaw": 35,
+  "elev": 22
+ },
+ "battery-dispenser": {
+  "colors": {
+   "body": "#7bd88f",
+   "sleeve": "#f1f5f9",
+   "terminal": "#fdba74",
+   "label": "#334155"
+  },
+  "yaw": 35,
+  "elev": 22
+ },
+ "gingerbread-house": {
+  "colors": {
+   "walls": "#c98a55",
+   "roof": "#f6f1e7",
+   "door": "#6b4430",
+   "knob": "#f2c94c",
+   "chimney": "#e0525a",
+   "candy": "#e0525a",
+   "candy2": "#9fd8b4",
+   "base": "#f6f1e7",
+   "trim": "#fffdf7",
+   "drips": "#fffdf7"
+  },
+  "yaw": 30,
+  "elev": 24
+ },
+ "marble-run": {
+  "colors": {
+   "frame": "#f1e7d0",
+   "base": "#3b3f4a",
+   "collector": "#2f9e8f",
+   "level": [
+    "#ef5b5b",
+    "#f6b73c",
+    "#4aa3e8",
+    "#4cc07a",
+    "#a874e8",
+    "#f08a3c"
+   ]
+  }
+ },
+ "stamp-maker": {
+  "colors": {
+   "body": "#e8d9c0",
+   "border": "#c0392b",
+   "icon": "#c0392b",
+   "lettering": "#c0392b"
+  },
+  "yaw": 35,
+  "elev": 30
+ },
+ "wall-panel": {
+  "colors": {
+   "plate": "#2f4a73",
+   "rim": "#7ab3ff",
+   "text": "#f1ece1",
+   "deco": "#ff9a4d",
+   "rails": "#7ab3ff",
+   "chips": "#7be0b0",
+   "pins": "#7ab3ff",
+   "knobs": "#ff8fb1",
+   "marks": "#f1ece1"
+  },
+  "yaw": 0,
+  "elev": 55
+ },
+ "fidget-spinner": {
+  "colors": {
+   "body": "#a78bfa",
+   "core": "#60a5fa",
+   "hub": "#ffd23f",
+   "text": "#ffffff",
+   "pads": "#ffd23f"
+  }
+ },
+ "zoetrope": {
+  "colors": {
+   "base": "#d8b4fe",
+   "pin": "#f1f5f9",
+   "drum": "#fdba74",
+   "strip": "#f1f5f9",
+   "pictures": "#334155"
+  },
+  "yaw": 28,
+  "elev": 30,
+  "fill": 0.78
+ },
+ "bird-feeder": {
+  "colors": {
+   "tray": "#d9b38c",
+   "posts": "#d9b38c",
+   "hopper": "#8ecae6",
+   "roof": "#e8756f"
+  },
+  "yaw": 30,
+  "elev": 18
+ },
+ "kalimba-maker": {
+  "colors": {
+   "board": "#e3b978",
+   "body": "#8a5a3b",
+   "bridge": "#6b4329"
+  },
+  "yaw": 25,
+  "elev": 38
+ },
+ "console-faceplate": {
+  "colors": {
+   "plate": "#2b2f3a",
+   "rim": "#e8e8ee",
+   "pattern": "#4fc3f7"
+  },
+  "yaw": 20,
+  "elev": 30
+ },
+ "energy-saber": {
+  "colors": {
+   "hilt": "#3a3f4b",
+   "seg1": "#9aa4b5",
+   "seg2": "#6b7385",
+   "tip": "#43e0ff"
+  }
+ },
+ "headphone-controller-stand": {
+  "colors": {
+   "base": "#2b2f3a",
+   "post": "#3b4150",
+   "rim": "#e8e8ee",
+   "pattern": "#4fc3f7"
+  },
+  "yaw": 25,
+  "elev": 22
+ },
+ "holiday-tree-topper": {
+  "colors": {
+   "base": "#c8372d",
+   "cap": "#f2c14e",
+   "star": "#ffd84d"
+  },
+  "yaw": 20,
+  "elev": 18
+ },
+ "pet-bowl-housing": {
+  "colors": {
+   "out": "#e8a07a",
+   "rim": "#f6d8c0",
+   "in": "#6d4c3a",
+   "plate": "#f6d8c0",
+   "plborder": "#c8372d",
+   "name": "#3b3f4a",
+   "plink": "#3b3f4a"
+  },
+  "yaw": 30,
+  "elev": 28
+ },
+ "nutcracker": {
+  "colors": {
+   "base": "#6b4329",
+   "coat": "#c8372d",
+   "trim": "#f2c14e",
+   "jewel": "#4aa3e8",
+   "boots": "#2b2f3a",
+   "arms": "#c8372d",
+   "hands": "#f6e8d0",
+   "head": "#f0c9a0",
+   "cheeks": "#e8756f",
+   "eyes": "#2b2f3a",
+   "brows": "#ffffff",
+   "nose": "#e8a07a",
+   "mustache": "#ffffff",
+   "hat": "#c8372d",
+   "hatTrim": "#f2c14e",
+   "topper": "#f2c14e",
+   "jaw": "#f0c9a0"
+  },
+  "yaw": 20,
+  "elev": 10
+ },
+ "self-watering-planter": {
+  "colors": {
+   "saucer": "#a7c4a0",
+   "pot": "#e8a07a",
+   "insert": "#f6e8d0",
+   "tacks": "#8a5a3b"
+  },
+  "yaw": 30,
+  "elev": 25
+ },
+ "bee-beetle-bugs": {
+  "colors": {
+   "body": "#fcd34d",
+   "thorax": "#f4b73f",
+   "stripes": "#334155",
+   "head": "#fcd34d",
+   "eyes": "#334155",
+   "antennae": "#334155",
+   "legs": "#334155",
+   "wings": "#f1f5f9",
+   "veins": "#94a3b8"
+  },
+  "yaw": 32,
+  "elev": 30
+ },
+ "crab-lobster": {
+  "colors": {
+   "shell": "#e8604f",
+   "tail": "#ef7a68",
+   "legs": "#f09283",
+   "arms": "#f09283",
+   "claws": "#e8604f",
+   "pincers": "#fdba74",
+   "spines": "#fdba74",
+   "eyes": "#f8fafc",
+   "pupils": "#1e293b"
+  },
+  "yaw": 24,
+  "elev": 34,
+  "fill": 0.82
+ },
+ "accordion-lampshade": {
+  "colors": {
+   "shade": "#f4f1ea",
+   "spider": "#c9a55a",
+   "finial": "#c9a55a"
+  },
+  "yaw": 20,
   "elev": 22
  }
 }
