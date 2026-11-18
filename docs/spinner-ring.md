@@ -1,26 +1,30 @@
 # Spinner Ring (slot 46)
 
-`programs/spinner-ring.html`, bundle `fidgets`. A finger ring whose outer band spins around a fixed inner band. The two bands **print as separate pieces** side by side and snap together by hand.
+`programs/spinner-ring.html`, bundle `fidgets`. A finger ring whose outer band spins around a fixed inner band. It **prints in place as one piece**, already assembled, standing on the bed with no supports.
 
-## Why two pieces
+## History
 
-The first version printed both bands in place, locked by a 45-degree V rib in a V groove with 0.4 mm between them. A test print spun, but not much, and stopped working after a couple of hundred spins: layer lines, elephant foot and fused strands inside a 0.4 mm gap grind against each other and jam. Printing the bands apart removes the gap problem (no fusing, no stringing between them) and lets the contact be a small rounded bead instead of two matching faces.
+1. **Print-in-place V rib** (Oct 28): a 45-degree V rib on the spinning band ran in a V groove in the inner band, 0.4 mm apart. Chris's print spun, but not for long, and stopped working after 200+ spins: two large sliding faces, with layer steps and a drooping 45-degree overhang (the rib's underside) rubbing on each other.
+2. **Two-piece snap fit** (Oct 30 to 31): the bands printed apart and snapped together. Two prints of a rigid inner band would not turn flat into the groove, and a slit inner band followed. Chris found the print-in-place version worked much better, so on Nov 18 the ring went back to print-in-place, with the changes below.
 
-## The snap fit
+## Mechanism (Ring > Spin mechanism)
 
-Profile in (radius, height), both bands revolved around the ring axis (the axis stands up on the bed):
+**Rollers** (default). A ring of small rollers stands between the bands, so the spinning band rolls instead of sliding, which spins longer and wears far less.
 
-- **Inner band**: smooth bore (finger diameter slider), 2.2 mm wall, a bead on the outside: 1 mm flat tip, flanks that rise 1.25 mm of height per mm of bead height (about 38 degrees from the vertical, so the underside prints without supports). A radial **slit** runs through the band, about 3 mm at the bore on the default size. Its width is set so that closing it shrinks the bead tip 0.15 mm past the lips.
-- **Spinning band**: a matching groove inside with 0.4 mm radial clearance and 0.4 mm of extra room each side of the bead tip, two lips at the faces and a 0.4 mm 45-degree lead-in on each lip (it also clears elephant foot). The bead is 0.9 mm tall, so it sits 0.5 mm behind each lip.
-- Only the bead tip's flat band touches the groove, so friction is low. On a finger the slit cannot close, so the bands cannot separate; off the finger, squeeze the slit shut to take them apart.
-- **Fixed on purpose.** The snap-fit numbers (`SNAP_GAP`, `SNAP_GRIP`, `SNAP_AXIAL`, `SNAP_PASS` in the page) are constants, not sliders, so every ring is a working one.
-- **Assembly**: squeeze the inner band until the slit closes, push it straight into the spinning band and let go. It springs open into the groove with a click. Closing the slit bends a 2.2 mm wall by about 0.6% strain, well inside PLA's elastic range.
-- **Why the slit.** Two earlier prints used a rigid inner band tilted in and turned flat (0.3 mm then 0.5 mm clearance). Both jammed while turning. A rigid sweep of the 0.5 mm profile shows why: the bead and band corners hit the lips by up to 0.19 mm around 10 degrees and 0.04 mm around 40 degrees, before any elephant foot. Looser clearance would only make a wobbly ring, so the geometry changed instead.
-- For a longer spin, put a drop of silicone grease or a rub of candle wax on the bead. Do not use oil on PLA for long.
+- Each roller is 2.2 mm across with a ridge round its middle: 0.6 mm tall, 45-degree flanks and a 0.6 mm flat tip. The ridge runs in a V race in both bands. The races are the roller outline offset by the 0.4 mm clearance (`offsetChain`), so the gap is 0.4 mm everywhere in the radial plane. The ridges also lock the three parts together axially.
+- The roller count fills the circle with about 1.2 mm between rollers (17 on the default ring), and their axes sit on a circle midway between the bands.
+- The inner band has a 1.45 mm wall under its race, and the spinning band has its thickness slider less the 0.6 mm race. The ring is about 3 mm wider across than the classic one (34.6 mm against 31.3 mm on the default).
+- In the demo the rollers turn at 0.45 of the band's speed, about what real rollers do.
 
-The check is geometric only: the profile gap between the bands is never under 0.4 mm and the bead sits 0.5 mm behind the lips (verified in the profile, not on a printer). **Nothing here has been physically printed.** Treat the click force, the spin time and the 200-spin life as unproven until printed.
+**Classic rib** (the original V rib in a V groove, 1.6 mm deep, 0.4 mm clearance). Kept for anyone who wants the thinner ring.
 
-The model in the Parametric and Print tabs is the **print layout**: inner band on the left, spinning band on the right, both flat on the bed.
+Both mechanisms:
+
+- **Fixed on purpose.** `GAP` (0.4 mm) and the roller sizes (`RA`, `RE`, `RT`) are constants, not sliders, so every ring comes off the bed working.
+- Every edge on the bed where two parts face each other has a 0.3 mm 45-degree chamfer (`CH`), so elephant foot cannot weld the first layers together.
+- **First use:** hold the inner band and twist the spinning band hard both ways until it turns freely, to break any strands. A drop of silicone grease or a rub of candle wax helps, but do not use oil on PLA for long.
+
+The geometric check is about 0.41 mm or more, measured between vertices on the model, from the rollers to both bands at 14 to 24 mm finger sizes, and 0.4 mm between the classic bands. **Neither has been printed in this form**, so the spin time and wear life are unproven.
 
 ## Decoration (Show on the band)
 
@@ -54,10 +58,10 @@ Unlike a pattern, this changes the band's own silhouette (`makeShape01`): the ou
 
 ## Print tab demo
 
-When the Print tab is open, `onFrame` plays a 12 second loop on the model meshes: the pieces on the bed, the inner band is squeezed shut, lifts and drops into the spinning band, a small click, the ring tilts toward the viewer and the spinning band is flicked and slows down. A caption (`.mm-anim-caption`, styled in `generator.css`) names the three steps. It only changes mesh transforms: exports, the print check and the Color tool use the unmoved geometry, and the transforms are reset when another tab opens.
+When the Print tab is open, `onFrame` plays a 10 second loop on the model meshes. The ring stands on the bed, tilts toward the viewer, and the spinning band is flicked and slows down, with the rollers following. A caption (`.mm-anim-caption`) names the three steps: it prints as one piece, break it free the first time, then flick it. It only changes mesh transforms. Exports, the print check and the Color tool use the unmoved geometry, and the transforms are reset when another tab opens.
 
 ## Checks
 
-`node .claude/skills/makermakers-generator/check-mesh.mjs programs/spinner-ring.html --all` (defaults and all 10 presets): every shell watertight, print check "no supports needed". A wider sweep (all 11 fonts x 94 characters x 2 text depths, strings of 16 characters, and every pattern across size, line weight, relief, depth, width and the pattern-specific extremes) found no open or non-manifold meshes. The CI job `spinner-ring` runs the same check, with no baseline entry.
+`node .claude/skills/makermakers-generator/check-mesh.mjs programs/spinner-ring.html --all` (defaults and all presets): every shell watertight, print check "no supports needed". A wider sweep (all 11 fonts x 94 characters x 2 text depths, strings of 16 characters, and every pattern across size, line weight, relief, depth, width and the pattern-specific extremes) found no open or non-manifold meshes. The CI job `spinner-ring` runs the same check, with no baseline entry.
 
 Known limits: no kerning; script letters overlap (a hair of offset per letter keeps their corner points from coinciding); the Color tool splits each band into a few parts (bead and bore surfaces are separate parts) and each letter is its own part; the hologram tile still shows the older assembled ring.

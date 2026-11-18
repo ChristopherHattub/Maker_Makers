@@ -10,13 +10,13 @@
 </head>
 <body class="mm-gen">
   <script>
-    // Spinner Ring: a finger ring with a spinning outer band. The two bands print SEPARATELY and snap together:
-    // the inner band has a rounded bead (45-degree-ish flanks, so it prints with no supports) and a slit across it,
-    // and the spinning band has a matching groove. Squeeze the slit closed, push the inner band in straight, let go:
-    // it springs open into the groove. On a finger it cannot close, so it cannot come out. The rigid "pinch and turn
-    // it flat" version jammed in real prints: a band that wide does not fit through the lips while it turns.
-    // The spinning band can carry raised text (11 fonts) or one of five relief patterns. The Print tab plays a looping
-    // demo of the assembly and the spin. The page layout, the viewport, the Color tool and the exports come from
+    // Spinner Ring: a finger ring with a spinning outer band, printed in place as one piece (no assembly, no supports).
+    // Default mechanism: a ring of little rollers between the bands. Each roller has a 45-degree ridge that runs in a
+    // V race in both bands, so the bands roll instead of rubbing and the ridges keep them locked together. Classic
+    // mechanism: the original V rib in a V groove (sliding contact). Clearance is fixed, and every edge on the bed has
+    // a small chamfer so elephant foot cannot weld the parts together.
+    // The spinning band can carry raised text (11 fonts), one of five relief patterns or a shaped silhouette. The Print
+    // tab plays a looping demo of the spin. The page layout, the viewport, the Color tool and the exports come from
     // shared/generator-core.js.
     (function () {
       'use strict';
@@ -67,24 +67,6 @@
         for (k = 0; k < rows.length; k++) {
           var A = rows[k], B = rows[(k + 1) % rows.length];
           for (i = 0; i < N; i++) quad(m, pt(A[0], A[1], i), pt(A[0], A[1], i + 1), pt(B[0], B[1], i + 1), pt(B[0], B[1], i));
-        }
-        return m;
-      }
-
-      // Part of a revolve: the plain profile rows (star-shaped around their average point) swept from angle a0 to a1,
-      // with flat end caps. Used for the slit inner band.
-      function revolveArc(rows, a0, a1, n) {
-        var m = [], k, i, cr = 0, cy = 0;
-        function pt(q, a) { return [q[0] * Math.sin(a), q[1], q[0] * Math.cos(a)]; }
-        rows.forEach(function (q) { cr += q[0] / rows.length; cy += q[1] / rows.length; });
-        for (k = 0; k < rows.length; k++) {
-          var A = rows[k], B = rows[(k + 1) % rows.length];
-          for (i = 0; i < n; i++) {
-            var f0 = a0 + (a1 - a0) * i / n, f1 = i === n - 1 ? a1 : a0 + (a1 - a0) * (i + 1) / n;
-            quad(m, pt(A, f0), pt(A, f1), pt(B, f1), pt(B, f0));
-          }
-          tri(m, pt([cr, cy], a0), pt(A, a0), pt(B, a0));
-          tri(m, pt([cr, cy], a1), pt(B, a1), pt(A, a1));
         }
         return m;
       }
@@ -659,28 +641,62 @@
       // -----------------------------------------------------------------------
       // The two bands.
       // -----------------------------------------------------------------------
-      // Snap-fit dimensions are fixed on purpose (not sliders) so every ring assembles. Two prints of a rigid inner band
-      // went in but could not turn flat, however loose. So the inner band is slit: closing the slit shrinks the bead past
-      // the lips (SNAP_PASS spare), no turning needed, and the fit can stay snug enough not to wobble.
-      var SNAP_GAP = 0.4, SNAP_GRIP = 0.9, SNAP_AXIAL = 0.4, SNAP_PASS = 0.15;
-      var lastLayout = null;          // read by the Print tab demo
+      // Print-in-place dimensions are fixed on purpose (not sliders) so every ring comes off the bed working.
+      var GAP = 0.4, CH = 0.3;                      // clearance between moving parts; 45-degree chamfer on every edge at the bed
+      var RA = 1.1, RE = 0.6, RT = 0.3;             // roller core radius, ridge height, half the ridge's flat tip
+      var lastLayout = null;                        // read by the Print tab demo
+
+      // Roller outline in (distance from the roller's axis, height), bottom to top.
+      function rollerProfile(H, ym) {
+        return [[RA - CH, 0], [RA, CH], [RA, ym - RT - RE], [RA + RE, ym - RT], [RA + RE, ym + RT], [RA, ym + RT + RE], [RA, H - CH], [RA - CH, H]];
+      }
+      // Offset an open chain of [x, y] points (any order of y) by d to its right-hand side.
+      function offsetChain(P, d) {
+        var L = [], out = [], i;
+        for (i = 0; i < P.length - 1; i++) {
+          var dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], len = Math.sqrt(dx * dx + dy * dy);
+          L.push([P[i][0] + dy / len * d, P[i][1] - dx / len * d, dx, dy]);
+        }
+        out.push([L[0][0], L[0][1]]);
+        for (i = 1; i < L.length; i++) {
+          var A = L[i - 1], B = L[i], den = A[2] * B[3] - A[3] * B[2];
+          var t = Math.abs(den) < 1e-12 ? 0 : ((B[0] - A[0]) * B[3] - (B[1] - A[1]) * B[2]) / den;
+          out.push(Math.abs(den) < 1e-12 ? [B[0], B[1]] : [A[0] + t * A[2], A[1] + t * A[3]]);
+        }
+        var Z = L[L.length - 1];
+        out.push([Z[0] + Z[2], Z[1] + Z[3]]);
+        return out;
+      }
 
       function buildRing(p) {
-        var ri = p.size / 2, Wb = p.width, ym = Wb / 2, c = SNAP_GAP, h = SNAP_GRIP;
-        var FL = 1.25;                                                   // flank run per unit of height: about 38 degrees from the vertical
-        var tw = 0.5, hb = tw + FL * h, cb = 0.5;
-        var r1 = ri + 2.2, roi = r1 + c, rout = roi + p.thick, bev = Math.min(0.9, p.thick / 3);
-        var LEAD = 0.4;                                                  // 45-degree lead-in on the lips, also clears elephant foot
-        var gtip = roi + h, gwt = tw + SNAP_AXIAL, gwl = gwt + FL * h;           // groove: tip radius, half width at the tip, half width at the lip
-
-        // Inner band: smooth bore, rounded bead, a slit just wide enough that closing it lets the bead through the lips.
-        var slit = TAU * (h - c + SNAP_PASS) / (r1 + h);
-        var inner = revolveArc([[ri, 0], [r1 - 0.3, 0], [r1, 0.3], [r1, ym - hb], [r1 + h, ym - tw], [r1 + h, ym + tw], [r1, ym + hb],
-                                [r1, Wb], [ri + cb, Wb], [ri, Wb - cb]], slit / 2, TAU - slit / 2, 120);
+        var ri = p.size / 2, Wb = p.width, ym = Wb / 2, c = GAP, cb = 0.5, rollers = p.mech < 1;
+        var r1, roi, groove, innerRows, raceDown, rollerMesh = null, Rc = 0, nR = 0;
+        if (rollers) {
+          // Rollers ride between the bands; the races are the roller outline offset by the clearance.
+          r1 = ri + 1.45 + RE; Rc = r1 + c + RA; roi = Rc + RA + c; groove = RE;
+          var race = offsetChain(rollerProfile(Wb, ym).slice(1, -1), c);   // from (RA + c, CH) up to (RA + c, Wb - CH)
+          innerRows = [[ri, 0], [r1 - CH, 0]].concat(race.map(function (q) { return [Rc - q[0], q[1]]; }), [[r1, Wb], [ri + cb, Wb], [ri, Wb - cb]]);
+          raceDown = race.slice().reverse().map(function (q) { return [Rc + q[0], q[1]]; });
+          nR = Math.max(6, Math.floor(TAU * Rc / (2 * (RA + RE) + 1.2)));
+          var one = revolve([[0, 0]].concat(rollerProfile(Wb, ym), [[0, Wb]]), 20);
+          rollerMesh = [];
+          for (var k = 0; k < nR; k++) {
+            var th = TAU * (k + 0.5) / nR;
+            append(rollerMesh, mv(one, Rc * Math.sin(th), 0, Rc * Math.cos(th)));
+          }
+        } else {
+          // Classic: a V rib on the spinning band runs in a V groove in the inner band (both flanks 45 degrees).
+          var gd = 1.6, k2 = 0.414 * c;
+          r1 = ri + 3.0; roi = r1 + c; groove = 0;
+          innerRows = [[ri, 0], [r1 - CH, 0], [r1, CH], [r1, ym - gd], [r1 - gd, ym], [r1, ym + gd], [r1, Wb], [ri + cb, Wb], [ri, Wb - cb]];
+          raceDown = [[roi, Wb], [roi, ym + gd - k2], [r1 - gd + 1.414 * c, ym], [roi, ym - gd + k2], [roi, CH]];
+        }
+        var rout = roi + p.thick, bev = Math.min(0.9, p.thick / 3);
+        var inner = revolve(innerRows, 128);
 
         // Spinning band: groove inside, optional pattern relief outside.
         var pattern = p.deco === 2, N = 128, rows = [], plainOuter = rout;
-        var depth = clamp(p.patDepth, 0.2, Math.max(0.2, p.thick - h - 1.3)), engr = p.patRelief >= 1;
+        var depth = clamp(p.patDepth, 0.2, Math.max(0.2, p.thick - groove - 1.3)), engr = p.patRelief >= 1;
         var surface = null, shapeMode = p.deco === 3, amp = 0;
         if (shapeMode) {
           amp = clamp(p.shapeAmp, 0.3, 2.5);
@@ -709,32 +725,33 @@
         } else {
           surface = [[rout, bev], [rout, Wb - bev]];
         }
-        rows.push([roi + LEAD, 0]);
+        rows.push([roi + CH, 0]);
         if (!shapeMode) rows.push([rout, 0]);
         surface.forEach(function (s) { rows.push([s[0], s[1]]); });
         if (!shapeMode) rows.push([rout - bev, Wb]);
-        rows.push([roi + LEAD, Wb], [roi, Wb - LEAD], [roi, ym + gwl], [gtip, ym + gwt], [gtip, ym - gwt], [roi, ym - gwl], [roi, LEAD]);
+        if (rollers) rows.push([roi, Wb]);
+        raceDown.forEach(function (q) { rows.push(q); });
         var outer = revolve(rows, N);
 
-        // Print layout: both bands flat on the bed, side by side.
-        var rin = r1 + h, rtop = rout + amp, dist = rin + rtop + 6, xi = -dist / 2, xo = dist / 2;
-        lastLayout = { xi: xi, xo: xo, ym: ym, Wb: Wb, rout: rtop, rin: rin };
-        var out = [{ name: 'inner', positions: toF32(mv(inner, xi, 0, 0)) }, { name: 'outer', positions: toF32(mv(outer, xo, 0, 0)) }];
+        // Printed assembled, standing on the bed.
+        lastLayout = { ym: ym, Wb: Wb, rout: rout + amp };
+        var out = [{ name: 'inner', positions: toF32(inner) }, { name: 'outer', positions: toF32(outer) }];
+        if (rollerMesh) out.push({ name: 'rollers', positions: toF32(rollerMesh) });
 
         if (p.deco === 1) {
           var text = buildText(p, rout, Wb, bev);
-          if (text) out.push({ name: 'text', positions: toF32(mv(text, xo, 0, 0)) });
+          if (text) out.push({ name: 'text', positions: toF32(text) });
         }
         return out;
       }
 
       // -----------------------------------------------------------------------
-      // Print tab demo: pieces on the bed, the inner band is squeezed shut, lifts and drops into the spinning band, click,
-      // the ring tilts toward the viewer and the spinning band is flicked. Purely visual: it moves the meshes, never
-      // the exported geometry. The engine calls onStage once and onFrame every frame.
+      // Print tab demo: the ring on the bed, it tilts toward the viewer and the spinning band is flicked and slows down
+      // (the rollers follow at a bit under half its speed). Purely visual: it moves the meshes, never the exported
+      // geometry. The engine calls onStage once and onFrame every frame.
       // -----------------------------------------------------------------------
       var demo = { T: null, group: null, caption: null, live: false, start: 0, shown: '' };
-      var LOOP = 12;
+      var LOOP = 10;
       function sm(x) { return x * x * (3 - 2 * x); }
       function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
 
@@ -752,35 +769,22 @@
       function demoApply(t) {
         var L = lastLayout, T = demo.T;
         if (!L) return;
-        var lift = sm(seg(t, 1.6, 2.5)) - sm(seg(t, 4.0, 5.0));          // inner band rises, travels, drops in
-        var travel = sm(seg(t, 2.5, 3.7));
-        var press = (sm(seg(t, 1.6, 2.4)) - sm(seg(t, 4.8, 5.0))) * 0.05;       // inner band squeezed shut, released in the groove
-        var ring = t > 5.0 ? 0.018 * Math.sin((t - 5.0) * 38) * Math.exp(-(t - 5.0) * 7) : 0;   // the click
-        var tilt = sm(seg(t, 5.6, 6.6)) - sm(seg(t, 11.0, 11.8));
-        var a = tilt * 1.0;
-        var us = seg(t, 6.6, 11.0), spin = 3.1 * TAU * (1 - Math.pow(1 - us, 2.2));
+        var a = sm(seg(t, 1.4, 2.4)) - sm(seg(t, 9.0, 9.8));
+        var us = seg(t, 2.4, 9.0), spin = 3.4 * TAU * (1 - Math.pow(1 - us, 2.2));
         var yc = L.ym + L.rout * Math.sin(a) + (L.Wb / 2) * (Math.cos(a) - 1) + 0.3 * sm(clamp(a * 10, 0, 1));
-        var world = new T.Matrix4().makeTranslation(L.xo, yc, 0).multiply(new T.Matrix4().makeRotationX(a));
-        function place(mesh, cx, offx, offy, sx, sz, phi) {
-          var m = world.clone();
-          m.multiply(new T.Matrix4().makeTranslation(offx, offy, 0));
-          m.multiply(new T.Matrix4().makeRotationY(phi));
-          m.multiply(new T.Matrix4().makeScale(sx, 1, sz));
-          m.multiply(new T.Matrix4().makeTranslation(-cx, -L.ym, 0));
+        var world = new T.Matrix4().makeTranslation(0, yc, 0).multiply(new T.Matrix4().makeRotationX(a));
+        var hasRollers = false;
+        demo.group.children.forEach(function (mesh) {
+          var phi = mesh.name === 'inner' ? 0 : mesh.name === 'rollers' ? spin * 0.45 : spin;
+          if (mesh.name === 'rollers') hasRollers = true;
+          var m = world.clone().multiply(new T.Matrix4().makeRotationY(phi)).multiply(new T.Matrix4().makeTranslation(0, -L.ym, 0));
           mesh.matrixAutoUpdate = false;
           mesh.matrix.copy(m);
           mesh.matrixWorldNeedsUpdate = true;
-        }
-        demo.group.children.forEach(function (mesh) {
-          if (mesh.name === 'inner') {
-            place(mesh, L.xi, (L.xi - L.xo) * (1 - travel), lift * (L.Wb + 5), 1 - press + ring, 1 - press + ring, 0);
-          } else {
-            place(mesh, L.xo, 0, 0, 1, 1, spin);
-          }
         });
-        var say = t < 1.6 ? '1  Print both bands flat on the bed. No supports.'
-          : t < 5.6 ? '2  Squeeze the inner band until its slit closes, push it into the spinning band, let go. Click.'
-          : '3  Flick it: the spinning band turns freely around the inner band.';
+        var say = t < 1.4 ? '1  Prints as one piece, already assembled. No supports.'
+          : t < 4.6 ? '2  First time: hold the inner band and twist the spinning band both ways until it turns freely.'
+          : hasRollers ? '3  Flick it: the rollers carry the spinning band round.' : '3  Flick it: the spinning band turns around the inner band.';
         if (say !== demo.shown && demo.caption) { demo.caption.textContent = say; demo.shown = say; }
         if (demo.caption) demo.caption.hidden = false;
       }
@@ -800,6 +804,7 @@
         { group: 'Ring', key: 'size', label: 'Finger diameter', unit: ' mm', min: 14, max: 24, step: 0.5, value: 18.5 },
         { group: 'Ring', key: 'width', label: 'Band width', unit: ' mm', min: 8, max: 16, step: 0.5, value: 10 },
         { group: 'Ring', key: 'thick', label: 'Spinning band thickness', unit: ' mm', min: 2.75, max: 5, step: 0.25, value: 3 },
+        { group: 'Ring', key: 'mech', label: 'Spin mechanism', unit: '', min: 0, max: 1, step: 1, value: 0, options: ['Rollers', 'Classic rib'] },
         { group: 'Spinning band', key: 'deco', label: 'Show on the band', unit: '', min: 0, max: 3, step: 1, value: 1, options: ['Plain', 'Text', 'Pattern', 'Shape'] },
         { group: 'Text', key: 'font', label: 'Font', unit: '', min: 0, max: FONT_LABELS.length - 1, step: 1, value: 1, options: FONT_LABELS, showIf: function (p) { return p.deco === 1; } },
         { group: 'Text', key: 'textSize', label: 'Text height (of band)', unit: '%', min: 60, max: 100, step: 5, value: 100, format: function (v) { return Math.round(v) + '%'; }, showIf: function (p) { return p.deco === 1; } },
@@ -840,7 +845,7 @@
           { name: 'Phantom Ice', color: '#93c5fd' }, { name: 'Berry Sorbet', color: '#fda4af' },
           { name: 'Shadow Black', color: '#334155' }, { name: 'Sunny Yellow', color: '#fde047' }
         ],
-        partNames: { inner: 'Inner band', outer: 'Spinning band', text: 'Text' },
+        partNames: { inner: 'Inner band', outer: 'Spinning band', rollers: 'Rollers', text: 'Text' },
         parameters: PARAMS,
         presets: [
           preset('Default ring with text', {}),
@@ -848,6 +853,7 @@
           preset('Wide statement band', { size: 20, width: 14, thick: 3.5, textDepth: 1 }),
           preset('Small finger', { size: 15, width: 8, deco: 0 }),
           preset('Pixel text', { font: 0 }),
+          preset('Classic rib (original)', { mech: 1 }),
           preset('Honeycomb band', { deco: 2, pattern: 0, hexInner: 55 }),
           preset('Sea waves band', { deco: 2, pattern: 1, patScale: 5, patLine: 1, scaleRings: 3 }),
           preset('Woven band', { deco: 2, pattern: 2, patScale: 5.5, weaveGap: 0.6 }),
