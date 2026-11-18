@@ -10,6 +10,7 @@
 | Engraved into a plate | Plate with letter-shaped pockets (depth slider). Letters are spaced so glyph outlines never overlap | Plate, Plate top |
 | Loose letters | Each letter alone, height = plate thickness + "Letters stand up" | Lettering |
 | Shadowbox | Back plate, tall frame and up to 6 stepped letter layers, each inset by "Step in per layer" | Plate, Frame, Letter layer 1-6 |
+| Stencil | One flat plate with the letters cut right through. Letter centres (o, e, A, B, 8...) are held by a bridge: the letter ring is opened with a strip of plate so the opening becomes one C-shaped cut. Options: thickness, cut-out clearance (widens/narrows openings), min gap between letters, bridge width, bridge direction (auto picks the shortest). With bridges off, centres print as separate "Free letter centres" pieces. If a centre is too small for a bridge it falls back to a separate piece and the note says so | Plate, Free letter centres (only if needed) |
 
 The Text tab holds the text box, build style, font, capitals, alignment, plate shape and hanging hole, plus "Quick looks" chips. Sliders live in the Parametric tab; sliders for styles that are not selected are ignored.
 
