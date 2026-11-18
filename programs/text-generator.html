@@ -29,16 +29,18 @@
         ['engraved', 'Engraved into a plate'],
         ['loose', 'Loose letters (no plate)'],
         ['shadowbox', 'Shadowbox (stepped letters in a frame)'],
-        ['stencil', 'Stencil (flat plate, text cut out)']
+        ['stencil', 'Stencil (flat plate, text cut out)'],
+        ['tracing', 'Tracing plate (letter-formation grooves for kids)']
       ];
       var BRIDGES = [['on', 'On: bridges hold letter centres (o, e, A, B)'], ['off', 'Off: centres print as separate pieces']];
       var BRIDGEDIRS = [['auto', 'Auto (shortest bridge)'], ['vertical', 'Up / down'], ['horizontal', 'Left / right']];
       var SHAPES = [['rounded', 'Rounded rectangle'], ['pill', 'Pill'], ['oval', 'Oval'], ['hex', 'Hexagon'], ['scallop', 'Scallop badge'], ['heart', 'Heart'], ['arch', 'Arch']];
       var HOLES = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['top', 'Top']];
       var CASES = [['typed', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']];
+      var ONOFF = [['on', 'On'], ['off', 'Off']];
       var ALIGNS = [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']];
 
-      var state = { text: 'Hello', font: 'block', mode: 'raised', shape: 'rounded', hole: 'left', caps: 'typed', align: 'center', bridges: 'on', bridgeDir: 'auto' };
+      var state = { text: 'Hello', font: 'block', mode: 'raised', shape: 'rounded', hole: 'left', caps: 'typed', align: 'center', bridges: 'on', bridgeDir: 'auto', traceGuide: 'on', traceNums: 'on', traceArrows: 'on' };
       var refreshUI = null;
 
       // -----------------------------------------------------------------------
@@ -742,6 +744,381 @@
       }
 
       // -----------------------------------------------------------------------
+      // Tracing plate: single-stroke letters (order + direction) cut as wide grooves with a deeper centre
+      // guide line, stroke-order numbers and direction arrows. Strokes are polylines in glyph units
+      // (ascender = 1, x-height 0.6, baseline 0); capitals and digits are stored at cap height 1 and
+      // scaled by CAPK so the ascender stands a little taller than a capital.
+      // Each glyph is rasterised as a distance field and contoured (marching squares), which gives exact
+      // unions of strokes (junctions, loops) without a polygon-clipping library.
+      // -----------------------------------------------------------------------
+      var CAPK = 0.92;
+      function tArc(cx, cy, rx, ry, a0, a1) {
+        var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 6)), out = [], i, a;
+        for (i = 0; i <= n; i++) { a = (a0 + (a1 - a0) * i / n) * DEG; out.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+        return out;
+      }
+      function tJoin() {
+        var out = [], i, k, part;
+        for (i = 0; i < arguments.length; i++) {
+          part = arguments[i];
+          for (k = 0; k < part.length; k++) {
+            if (out.length && Math.abs(out[out.length - 1][0] - part[k][0]) + Math.abs(out[out.length - 1][1] - part[k][1]) < 1e-6) continue;
+            out.push(part[k]);
+          }
+        }
+        return out;
+      }
+      var tA = tArc, tJ = tJoin;
+      var TRACE_LOWER = {
+        a: [tA(0.3, 0.3, 0.3, 0.3, 45, 405), [[0.6, 0.6], [0.6, 0]]],
+        b: [[[0, 1], [0, 0]], tA(0.3, 0.3, 0.3, 0.3, 180, -180)],
+        c: [tA(0.3, 0.3, 0.3, 0.3, 45, 315)],
+        d: [tA(0.3, 0.3, 0.3, 0.3, 45, 405), [[0.6, 1], [0.6, 0]]],
+        e: [tJ([[0, 0.3], [0.6, 0.3]], tA(0.3, 0.3, 0.3, 0.3, 0, 315))],
+        f: [tJ(tA(0.4, 0.78, 0.22, 0.2, 40, 180), [[0.18, 0.78], [0.18, 0]]), [[0, 0.6], [0.44, 0.6]]],
+        g: [tA(0.3, 0.3, 0.3, 0.3, 45, 405), tJ([[0.6, 0.6], [0.6, -0.05]], tA(0.3, -0.05, 0.3, 0.3, 0, -150))],
+        h: [[[0, 1], [0, 0]], tJ(tA(0.3, 0.3, 0.3, 0.3, 180, 0), [[0.6, 0.3], [0.6, 0]])],
+        i: [[[0, 0.6], [0, 0]], [[0, 0.87], [0, 0.89]]],
+        j: [tJ([[0.2, 0.6], [0.2, -0.05]], tA(0, -0.05, 0.2, 0.2, 0, -150)), [[0.2, 0.87], [0.2, 0.89]]],
+        k: [[[0, 1], [0, 0]], [[0.5, 0.6], [0, 0.2]], [[0.17, 0.34], [0.55, 0]]],
+        l: [[[0, 1], [0, 0]]],
+        m: [[[0, 0.6], [0, 0]], tJ(tA(0.25, 0.35, 0.25, 0.25, 180, 0), [[0.5, 0.35], [0.5, 0]]), tJ(tA(0.75, 0.35, 0.25, 0.25, 180, 0), [[1, 0.35], [1, 0]])],
+        n: [[[0, 0.6], [0, 0]], tJ(tA(0.3, 0.3, 0.3, 0.3, 180, 0), [[0.6, 0.3], [0.6, 0]])],
+        o: [tA(0.3, 0.3, 0.3, 0.3, 90, 450)],
+        p: [[[0, 0.6], [0, -0.35]], tA(0.3, 0.3, 0.3, 0.3, 180, -180)],
+        q: [tA(0.3, 0.3, 0.3, 0.3, 45, 405), [[0.6, 0.6], [0.6, -0.35]]],
+        r: [[[0, 0.6], [0, 0]], tA(0.3, 0.3, 0.3, 0.3, 180, 55)],
+        s: [tJ(tA(0.3, 0.45, 0.24, 0.15, 40, 270), tA(0.3, 0.15, 0.27, 0.15, 90, -140))],
+        t: [tJ([[0.22, 0.9], [0.22, 0.2]], tA(0.42, 0.2, 0.2, 0.2, 180, 300)), [[0, 0.6], [0.46, 0.6]]],
+        u: [tJ([[0, 0.6], [0, 0.3]], tA(0.3, 0.3, 0.3, 0.3, 180, 360)), [[0.6, 0.6], [0.6, 0]]],
+        v: [[[0, 0.6], [0.3, 0], [0.6, 0.6]]],
+        w: [[[0, 0.6], [0.2, 0], [0.4, 0.6], [0.6, 0], [0.8, 0.6]]],
+        x: [[[0, 0.6], [0.6, 0]], [[0.6, 0.6], [0, 0]]],
+        y: [[[0, 0.6], [0.3, 0]], [[0.6, 0.6], [0.14, -0.35]]],
+        z: [[[0, 0.6], [0.55, 0.6], [0, 0], [0.55, 0]]]
+      };
+      var TRACE_UPPER = {
+        A: [[[0, 0], [0.3, 1], [0.6, 0]], [[0.1, 0.33], [0.5, 0.33]]],
+        B: [[[0, 1], [0, 0]], tJ([[0, 1], [0.28, 1]], tA(0.28, 0.76, 0.28, 0.24, 90, -90), [[0, 0.52]]), tJ([[0, 0.52], [0.3, 0.52]], tA(0.3, 0.26, 0.3, 0.26, 90, -90), [[0, 0]])],
+        C: [tA(0.4, 0.5, 0.38, 0.5, 40, 320)],
+        D: [[[0, 1], [0, 0]], tJ([[0, 1], [0.28, 1]], tA(0.28, 0.5, 0.36, 0.5, 90, -90), [[0, 0]])],
+        E: [[[0, 1], [0, 0]], [[0, 1], [0.5, 1]], [[0, 0.5], [0.45, 0.5]], [[0, 0], [0.5, 0]]],
+        F: [[[0, 1], [0, 0]], [[0, 1], [0.5, 1]], [[0, 0.52], [0.44, 0.52]]],
+        G: [tJ(tA(0.4, 0.5, 0.4, 0.5, 40, 360), [[0.8, 0.5], [0.45, 0.5]])],
+        H: [[[0, 1], [0, 0]], [[0.6, 1], [0.6, 0]], [[0, 0.5], [0.6, 0.5]]],
+        I: [[[0.15, 1], [0.15, 0]], [[0, 1], [0.3, 1]], [[0, 0], [0.3, 0]]],
+        J: [tJ([[0.4, 1], [0.4, 0.3]], tA(0.2, 0.3, 0.2, 0.2, 0, -180))],
+        K: [[[0, 1], [0, 0]], [[0.6, 1], [0, 0.38]], [[0.2, 0.59], [0.62, 0]]],
+        L: [[[0, 1], [0, 0]], [[0, 0], [0.5, 0]]],
+        M: [[[0, 0], [0, 1]], [[0, 1], [0.4, 0.25], [0.8, 1]], [[0.8, 1], [0.8, 0]]],
+        N: [[[0, 1], [0, 0]], [[0, 1], [0.6, 0]], [[0.6, 0], [0.6, 1]]],
+        O: [tA(0.4, 0.5, 0.38, 0.5, 90, 450)],
+        P: [[[0, 1], [0, 0]], tJ([[0, 1], [0.28, 1]], tA(0.28, 0.74, 0.3, 0.26, 90, -90), [[0, 0.48]])],
+        Q: [tA(0.4, 0.5, 0.38, 0.5, 90, 450), [[0.45, 0.22], [0.78, -0.06]]],
+        R: [[[0, 1], [0, 0]], tJ([[0, 1], [0.28, 1]], tA(0.28, 0.74, 0.3, 0.26, 90, -90), [[0, 0.48]]), [[0.25, 0.48], [0.62, 0]]],
+        S: [tJ(tA(0.3, 0.74, 0.28, 0.26, 40, 270), tA(0.3, 0.26, 0.32, 0.26, 90, -140))],
+        T: [[[0, 1], [0.7, 1]], [[0.35, 1], [0.35, 0]]],
+        U: [tJ([[0, 1], [0, 0.35]], tA(0.32, 0.35, 0.32, 0.35, 180, 360), [[0.64, 1]])],
+        V: [[[0, 1], [0.35, 0], [0.7, 1]]],
+        W: [[[0, 1], [0.22, 0], [0.45, 0.8], [0.68, 0], [0.9, 1]]],
+        X: [[[0, 1], [0.65, 0]], [[0.65, 1], [0, 0]]],
+        Y: [[[0, 1], [0.35, 0.5]], [[0.7, 1], [0.35, 0.5], [0.35, 0]]],
+        Z: [[[0, 1], [0.6, 1], [0, 0], [0.6, 0]]],
+        '0': [tA(0.28, 0.5, 0.28, 0.5, 90, 450)],
+        '1': [[[0.05, 0.8], [0.3, 1], [0.3, 0]]],
+        '2': [tJ(tA(0.3, 0.72, 0.3, 0.28, 170, -40), [[0, 0], [0.6, 0]])],
+        '3': [tJ(tA(0.28, 0.75, 0.28, 0.27, 150, -90), tA(0.28, 0.24, 0.31, 0.24, 90, -150))],
+        '4': [[[0.42, 1], [0, 0.3], [0.62, 0.3]], [[0.45, 0.8], [0.45, 0]]],
+        '5': [tJ([[0.5, 1], [0.1, 1], [0.05, 0.51]], tA(0.28, 0.32, 0.3, 0.3, 140, -140))],
+        '6': [tJ(tA(0.3, 0.7, 0.3, 0.3, 40, 180), [[0, 0.3]], tA(0.3, 0.3, 0.3, 0.3, 180, 540))],
+        '7': [[[0, 1], [0.6, 1], [0.2, 0]]],
+        '8': [tJ(tA(0.3, 0.76, 0.25, 0.24, 90, 270), tA(0.3, 0.26, 0.3, 0.26, 90, -270), tA(0.3, 0.76, 0.25, 0.24, 270, 450))],
+        '9': [tJ(tA(0.3, 0.7, 0.3, 0.3, 0, 360), [[0.6, 0.35]], tA(0.3, 0.3, 0.3, 0.3, 0, -150))],
+        '.': [[[0, 0.02], [0, 0.04]]],
+        ',': [[[0, 0.04], [-0.05, -0.12]]],
+        '-': [[[0, 0.4], [0.35, 0.4]]],
+        '!': [[[0, 1], [0, 0.3]], [[0, 0.02], [0, 0.04]]],
+        '?': [tJ(tA(0.3, 0.72, 0.3, 0.28, 170, -90), [[0.3, 0.44], [0.3, 0.3]]), [[0.3, 0.02], [0.3, 0.04]]]
+      };
+      var TRACE = {};
+      Object.keys(TRACE_LOWER).forEach(function (k) { TRACE[k] = TRACE_LOWER[k]; });
+      Object.keys(TRACE_UPPER).forEach(function (k) {
+        TRACE[k] = TRACE_UPPER[k].map(function (P) { return P.map(function (q) { return [q[0] * CAPK, q[1] * CAPK]; }); });
+      });
+      var TRACE_MISSING = '';
+
+      function pathLen(P) { var L = 0, i; for (i = 1; i < P.length; i++) L += Math.sqrt(Math.pow(P[i][0] - P[i - 1][0], 2) + Math.pow(P[i][1] - P[i - 1][1], 2)); return L; }
+      function pathAt(P, d) { // point and unit tangent at arclength d
+        var i, seg, acc = 0, t, dx, dy;
+        for (i = 1; i < P.length; i++) {
+          dx = P[i][0] - P[i - 1][0]; dy = P[i][1] - P[i - 1][1]; seg = Math.sqrt(dx * dx + dy * dy);
+          if (acc + seg >= d || i === P.length - 1) {
+            t = seg > 1e-9 ? clamp((d - acc) / seg, 0, 1) : 0;
+            return { x: P[i - 1][0] + t * dx, y: P[i - 1][1] + t * dy, tx: seg > 1e-9 ? dx / seg : 1, ty: seg > 1e-9 ? dy / seg : 0 };
+          }
+          acc += seg;
+        }
+        return { x: P[0][0], y: P[0][1], tx: 1, ty: 0 };
+      }
+      function subPath(P, d0, d1) {
+        var out = [], a = pathAt(P, d0), b = pathAt(P, d1), acc = 0, i, seg;
+        out.push([a.x, a.y]);
+        for (i = 1; i < P.length; i++) {
+          seg = Math.sqrt(Math.pow(P[i][0] - P[i - 1][0], 2) + Math.pow(P[i][1] - P[i - 1][1], 2));
+          acc += seg;
+          if (acc > d0 + 1e-6 && acc < d1 - 1e-6) out.push(P[i]);
+        }
+        out.push([b.x, b.y]);
+        return out;
+      }
+      function segDist(px, py, a, b) {
+        var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 > 1e-12 ? clamp(((px - a[0]) * dx + (py - a[1]) * dy) / l2, 0, 1) : 0;
+        var qx = a[0] + t * dx - px, qy = a[1] + t * dy - py;
+        return Math.sqrt(qx * qx + qy * qy);
+      }
+      function polyDist(px, py, P) { var m = Infinity, i; for (i = 1; i < P.length; i++) m = Math.min(m, segDist(px, py, P[i - 1], P[i])); return m; }
+
+      // Distance field: value = distance to the nearest stroke segment minus its half width (negative inside).
+      function splatField(field, nx, ny, x0, y0, cell, segs) {
+        segs.forEach(function (sg) {
+          var R = sg.r + 2.5 * cell, ax = sg.a[0], ay = sg.a[1], bx = sg.b[0], by = sg.b[1];
+          var i0 = Math.max(0, Math.floor((Math.min(ax, bx) - R - x0) / cell)), i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx) + R - x0) / cell));
+          var j0 = Math.max(0, Math.floor((Math.min(ay, by) - R - y0) / cell)), j1 = Math.min(ny - 1, Math.ceil((Math.max(ay, by) + R - y0) / cell));
+          var i, j, v, k;
+          for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) {
+            v = segDist(x0 + i * cell, y0 + j * cell, sg.a, sg.b) - sg.r;
+            k = j * nx + i;
+            if (v < field[k]) field[k] = v;
+          }
+        });
+      }
+
+      // Marching squares on a field (inside = negative). Returns closed loops, outer boundaries CCW, holes CW.
+      function marchLoops(v, nx, ny, x0, y0, cell) {
+        var next = new Map(), ptOf = new Map(), i, j, k;
+        for (k = 0; k < v.length; k++) if (v[k] === 0) v[k] = 1e-6;
+        function eid(e) { return (e[2] * nx + e[1]) * 2 + e[0]; }
+        function pt(e) {
+          var a = v[e[2] * nx + e[1]], b = e[0] === 0 ? v[e[2] * nx + e[1] + 1] : v[(e[2] + 1) * nx + e[1]], t = a / (a - b);
+          return e[0] === 0 ? [x0 + (e[1] + t) * cell, y0 + e[2] * cell] : [x0 + e[1] * cell, y0 + (e[2] + t) * cell];
+        }
+        function add(e1, e2) {
+          var a = eid(e1), b = eid(e2);
+          if (!ptOf.has(a)) ptOf.set(a, pt(e1));
+          if (!ptOf.has(b)) ptOf.set(b, pt(e2));
+          next.set(a, b);
+        }
+        for (j = 0; j < ny - 1; j++) {
+          for (i = 0; i < nx - 1; i++) {
+            var va = v[j * nx + i], vb = v[j * nx + i + 1], vc = v[(j + 1) * nx + i + 1], vd = v[(j + 1) * nx + i];
+            var idx = (va < 0 ? 1 : 0) | (vb < 0 ? 2 : 0) | (vc < 0 ? 4 : 0) | (vd < 0 ? 8 : 0);
+            if (idx === 0 || idx === 15) continue;
+            var B = [0, i, j], T = [0, i, j + 1], Lf = [1, i, j], Rt = [1, i + 1, j];
+            var ctr = (va + vb + vc + vd) / 4 < 0;
+            switch (idx) {
+              case 1: add(B, Lf); break;
+              case 2: add(Rt, B); break;
+              case 3: add(Rt, Lf); break;
+              case 4: add(T, Rt); break;
+              case 5: if (ctr) { add(B, Rt); add(T, Lf); } else { add(B, Lf); add(T, Rt); } break;
+              case 6: add(T, B); break;
+              case 7: add(T, Lf); break;
+              case 8: add(Lf, T); break;
+              case 9: add(B, T); break;
+              case 10: if (ctr) { add(Lf, B); add(Rt, T); } else { add(Rt, B); add(Lf, T); } break;
+              case 11: add(Rt, T); break;
+              case 12: add(Lf, Rt); break;
+              case 13: add(B, Rt); break;
+              case 14: add(Lf, B); break;
+            }
+          }
+        }
+        var loops = [], used = new Set();
+        next.forEach(function (_, start) {
+          if (used.has(start)) return;
+          var loop = [], cur = start, guard = 0;
+          while (!used.has(cur) && next.has(cur) && guard++ < 2000000) { used.add(cur); loop.push(ptOf.get(cur)); cur = next.get(cur); }
+          if (loop.length >= 3 && cur === start) loops.push(loop);
+        });
+        return loops;
+      }
+      function dpLine(P, eps) {
+        if (P.length < 3) return P;
+        var a = P[0], b = P[P.length - 1], best = -1, bi = 0, i, d;
+        for (i = 1; i < P.length - 1; i++) { d = segDist(P[i][0], P[i][1], a, b); if (d > best) { best = d; bi = i; } }
+        if (best <= eps) return [a, b];
+        return dpLine(P.slice(0, bi + 1), eps).slice(0, -1).concat(dpLine(P.slice(bi), eps));
+      }
+      function simplifyLoop(L, eps) {
+        if (L.length < 10) return L;
+        var far = 0, best = -1, i, d;
+        for (i = 1; i < L.length; i++) { d = Math.pow(L[i][0] - L[0][0], 2) + Math.pow(L[i][1] - L[0][1], 2); if (d > best) { best = d; far = i; } }
+        var a = dpLine(L.slice(0, far + 1), eps), b = dpLine(L.slice(far).concat([L[0]]), eps);
+        return cleanLoop(a.slice(0, -1).concat(b.slice(0, -1)));
+      }
+      function groupLoops(loops) { // [{outer, holes}] by nesting (outers CCW, holes CW)
+        var outers = [], holes = [];
+        loops.forEach(function (l) { var a = area2(l); if (a > 0) outers.push({ outer: l, holes: [], a: a }); else if (a < 0) holes.push(l); });
+        holes.forEach(function (h) {
+          var best = null;
+          outers.forEach(function (o) { if (inPoly(h[0], o.outer) && (!best || o.a < best.a)) best = o; });
+          if (best) best.holes.push(h);
+        });
+        return outers;
+      }
+
+      var traceCache = {};
+      // o: { s, w, lw, nums, arrows, guide }. Returns { box, wOuter, islands, floorShapes, hasCut, numbersFit }
+      function traceGlyph(ch, o) {
+        var key = ch + '|' + [o.s, o.w, o.lw, o.numH, o.nums ? 1 : 0, o.arrows ? 1 : 0, o.guide ? 1 : 0].join('|');
+        if (traceCache[key]) return traceCache[key];
+        var raw = TRACE[ch];
+        if (!raw) return null;
+        var hw = o.w / 2, lh = o.lw / 2, numH = o.numH, cell = 0.15;
+        var strokes = raw.map(function (P) { return P.map(function (q) { return [q[0] * o.s, q[1] * o.s]; }); });
+        var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+        strokes.forEach(function (P) { P.forEach(function (q) { bx0 = Math.min(bx0, q[0]); bx1 = Math.max(bx1, q[0]); by0 = Math.min(by0, q[1]); by1 = Math.max(by1, q[1]); }); });
+        var box = [bx0 - hw, by0 - hw, bx1 + hw, by1 + hw];
+        var wSegs = [], cSegs = [], placed = [];
+        strokes.forEach(function (P) { for (var i = 1; i < P.length; i++) wSegs.push({ a: P[i - 1], b: P[i], r: hw }); });
+
+        strokes.forEach(function (P, k) {
+          var L = pathLen(P), short = L < 1.5 * o.w, off = 0, trimS = 0, trimE = 0, c, ok, tries, j, m;
+          var first = P[0], last = P[P.length - 1];
+          var loop = !short && Math.sqrt(Math.pow(first[0] - last[0], 2) + Math.pow(first[1] - last[1], 2)) < 1.2 * o.w;
+          var clear = numH * 0.55 + lh + 0.4;
+          if (o.nums && k < 9) {
+            for (tries = 0; tries < 6; tries++) {
+              c = pathAt(P, off); ok = true;
+              for (m = 0; m < placed.length && ok; m++) if (Math.sqrt(Math.pow(placed[m][0] - c.x, 2) + Math.pow(placed[m][1] - c.y, 2)) < numH * 1.3) ok = false;
+              for (j = 0; j < strokes.length && ok; j++) if (j !== k && polyDist(c.x, c.y, strokes[j]) < numH * 0.7 + lh + 0.5) ok = false;
+              if (ok || short) break;
+              off += numH * 0.6;
+            }
+            if (off > L * 0.4) off = 0;
+            c = pathAt(P, off);
+            placed.push([c.x, c.y]);
+            // the stroke number: the digit's own single-stroke shape, centred on the spot
+            var dg = TRACE[String(k + 1)], dsc = numH / CAPK, dx0 = Infinity, dx1 = -Infinity, dy0 = Infinity, dy1 = -Infinity, nr = Math.max(0.22, o.lw * 0.35);
+            dg.forEach(function (DP) { DP.forEach(function (q) { dx0 = Math.min(dx0, q[0]); dx1 = Math.max(dx1, q[0]); dy0 = Math.min(dy0, q[1]); dy1 = Math.max(dy1, q[1]); }); });
+            dg.forEach(function (DP) {
+              for (var i = 1; i < DP.length; i++) {
+                cSegs.push({
+                  a: [c.x + (DP[i - 1][0] - (dx0 + dx1) / 2) * dsc, c.y + (DP[i - 1][1] - (dy0 + dy1) / 2) * dsc],
+                  b: [c.x + (DP[i][0] - (dx0 + dx1) / 2) * dsc, c.y + (DP[i][1] - (dy0 + dy1) / 2) * dsc], r: nr
+                });
+              }
+            });
+            if (!short) { trimS = off + clear; if (loop) trimE = Math.max(0, clear - off); }
+          }
+          if (short) return;
+          if (o.guide && L - trimS - trimE > 0.4) {
+            var G = subPath(P, trimS, L - trimE);
+            for (var gi = 1; gi < G.length; gi++) cSegs.push({ a: G[gi - 1], b: G[gi], r: lh });
+          }
+          if (o.arrows) {
+            var s = loop ? Math.max(0.3 * L, trimS + 2 * o.w) : L, tip = pathAt(P, s), back = pathAt(P, Math.max(0, s - Math.min(1.2 * o.w, s * 0.5)));
+            var tx = tip.x - back.x, ty = tip.y - back.y, tl = Math.sqrt(tx * tx + ty * ty) || 1, al = 0.55 * o.w, an, ca, sa;
+            tx /= tl; ty /= tl;
+            [-1, 1].forEach(function (sg) {
+              an = sg * 35 * DEG; ca = Math.cos(an); sa = Math.sin(an);
+              cSegs.push({ a: [tip.x, tip.y], b: [tip.x - al * (tx * ca - ty * sa), tip.y - al * (tx * sa + ty * ca)], r: lh });
+            });
+          }
+        });
+
+        // the grid is shifted off the glyph's round numbers so flat groove edges never sit exactly on a grid line
+        var m0 = hw + 3 * cell, x0 = bx0 - m0 - cell * 0.371, y0 = by0 - m0 - cell * 0.413, nx = Math.ceil((bx1 - bx0 + 2 * m0) / cell) + 2, ny = Math.ceil((by1 - by0 + 2 * m0) / cell) + 2;
+        var fw = new Float32Array(nx * ny).fill(1000);
+        splatField(fw, nx, ny, x0, y0, cell, wSegs);
+        var res = { box: box, wOuter: [], islands: [], floorShapes: [], hasCut: cSegs.length > 0 };
+        var wLoops = marchLoops(fw, nx, ny, x0, y0, cell).map(function (l) { return simplifyLoop(l, 0.02); });
+        wLoops.forEach(function (l) {
+          if (area2(l) > 0) res.wOuter.push(l);
+          else res.islands.push(makeShape(l.slice().reverse(), []));
+        });
+        if (cSegs.length) {
+          var fc = new Float32Array(nx * ny).fill(1000), ff = new Float32Array(nx * ny), q;
+          splatField(fc, nx, ny, x0, y0, cell, cSegs);
+          for (q = 0; q < ff.length; q++) ff[q] = Math.max(fw[q], -Math.max(fc[q], fw[q] + 0.2)); // inside the groove, outside the cut (the cut keeps 0.2 mm off the groove wall)
+          var fl = marchLoops(ff, nx, ny, x0, y0, cell).map(function (l) { return simplifyLoop(l, 0.02); });
+          groupLoops(fl).forEach(function (g) { res.floorShapes.push(makeShape(g.outer, g.holes)); });
+        } else {
+          groupLoops(wLoops).forEach(function (g) { res.floorShapes.push(makeShape(g.outer, g.holes)); });
+        }
+        traceCache[key] = res;
+        return res;
+      }
+
+      function traceLayout(p, opts) {
+        var gap = Math.max(1, 1 + p.spacing), spaceW = 0.4 * p.textHeight;
+        var lines = prepLines(), placed = [], lineBox = [], missing = {};
+        var pitch = Math.max(p.textHeight * p.lineSpacing / 100, 1.47 * p.textHeight + opts.w + 1.5);
+        lines.forEach(function (text, li) {
+          var x = 0, items = [], first = true, minX = Infinity, maxX = -Infinity;
+          Array.from(text).forEach(function (ch) {
+            var g = ch === ' ' ? null : traceGlyph(ch, opts);
+            if (!g) { if (ch !== ' ') missing[ch] = 1; x += spaceW; return; }
+            var it = { g: g, x: x - g.box[0], y: -li * pitch };
+            minX = Math.min(minX, it.x + g.box[0]); maxX = Math.max(maxX, it.x + g.box[2]);
+            x = it.x + g.box[2] + gap;
+            items.push(it);
+          });
+          placed.push(items); lineBox.push([isFinite(minX) ? minX : 0, isFinite(maxX) ? maxX : 0]);
+        });
+        var maxW = 0, inst = [], x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        lineBox.forEach(function (b) { maxW = Math.max(maxW, b[1] - b[0]); });
+        placed.forEach(function (items, i) {
+          var lw2 = lineBox[i][1] - lineBox[i][0];
+          var off = (state.align === 'left' ? 0 : state.align === 'right' ? maxW - lw2 : (maxW - lw2) / 2) - lineBox[i][0];
+          items.forEach(function (it) {
+            it.x += off;
+            x0 = Math.min(x0, it.x + it.g.box[0]); x1 = Math.max(x1, it.x + it.g.box[2]);
+            y0 = Math.min(y0, it.y + it.g.box[1]); y1 = Math.max(y1, it.y + it.g.box[3]);
+            inst.push(it);
+          });
+        });
+        if (!isFinite(x0)) { x0 = 0; x1 = 10; y0 = 0; y1 = 10; }
+        var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        inst.forEach(function (it) { it.x -= cx; it.y -= cy; });
+        return { inst: inst, W: x1 - x0, H: y1 - y0, missing: Object.keys(missing).join('') };
+      }
+
+      function buildTracing(p) {
+        var H = p.textHeight, w = Math.min(p.traceW, 0.2 * H), lw = Math.min(p.guideW, w * 0.5), numH = 0.62 * w;
+        var plateT = p.plateThick, d1 = Math.min(p.traceDepth, plateT - 0.8), notes = [];
+        var wantNums = state.traceNums === 'on', wantArrows = state.traceArrows === 'on', wantGuide = state.traceGuide === 'on';
+        if (wantNums && numH < 2) { wantNums = false; notes.push('Stroke numbers are off: the groove is under ' + (2 / 0.62).toFixed(1) + ' mm wide here, too narrow for legible digits. Widen the groove or make the letters taller.'); }
+        var ex = Math.max(0, Math.min(p.guideDepth, plateT - 0.8 - d1));
+        var hasCut = (wantNums || wantArrows || wantGuide) && ex >= 0.15;
+        if (!hasCut) { wantNums = wantArrows = wantGuide = false; }
+        if (w < p.traceW - 1e-6) notes.push('Groove width limited to ' + w.toFixed(1) + ' mm (20% of the letter height).');
+        if (hasCut && lw < 0.45) notes.push('The guide line is under 0.45 mm and may not print cleanly.');
+        var floor1 = plateT - d1, floor2 = hasCut ? floor1 - ex : floor1;
+        var lay = traceLayout(p, { s: H / CAPK, w: w, lw: lw, numH: numH, nums: wantNums, arrows: wantArrows, guide: wantGuide });
+        if (lay.missing) notes.push('No tracing strokes for: ' + lay.missing + ' (shown as a space). Tracing covers letters, digits and . , - ! ?');
+        if (noteEl) { noteEl.textContent = notes.join(' ') || 'Groove ' + w.toFixed(1) + ' mm wide, ' + d1.toFixed(1) + ' mm deep' + (hasCut ? ', guide line and marks a further ' + ex.toFixed(1) + ' mm deeper.' : '.'); noteEl.style.color = notes.length ? '#fdba74' : ''; }
+
+        var outline = plateOutline(state.shape, lay.W, lay.H, p.pad, p.corner);
+        var base = [], floorA = [], surf = [], meshes = [], holes = [];
+        extrude(base, makeShape(outline, []), 0, 0, 0, floor2);
+        lay.inst.forEach(function (it) {
+          it.g.wOuter.forEach(function (l) { holes.push(l.map(function (q) { return [q[0] + it.x, q[1] + it.y]; }).reverse()); });
+          it.g.islands.forEach(function (s) { extrude(surf, s, it.x, it.y, floor2 - 0.2, plateT); });
+          if (hasCut) it.g.floorShapes.forEach(function (s) { extrude(floorA, s, it.x, it.y, floor2 - 0.2, floor1); });
+        });
+        extrude(surf, makeShape(outline, holes), 0, 0, floor2 - 0.2, plateT);
+        if (state.hole !== 'none') {
+          var holeR = p.holeDia / 2, hw2 = p.holeWall, c = holeCenter(outline, state.hole, holeR, hw2);
+          extrude(base, makeShape(circle(c[0], c[1], holeR + hw2, 48), [circle(c[0], c[1], holeR, 48).reverse()]), 0, 0, 0, plateT);
+        }
+        meshes.push({ name: 'base', positions: new Float32Array(base) });
+        if (floorA.length) meshes.push({ name: 'floor', positions: new Float32Array(floorA) });
+        meshes.push({ name: 'surface', positions: new Float32Array(surf) });
+        return meshes;
+      }
+
+      // -----------------------------------------------------------------------
       // Build
       // -----------------------------------------------------------------------
       function pushMesh(list, name, arr) { if (arr.length) list.push({ name: name, positions: new Float32Array(arr) }); }
@@ -759,6 +1136,7 @@
 
       function build(p) {
         var mode = state.mode;
+        if (mode === 'tracing') return buildTracing(p);
         var separate = mode === 'engraved' || mode === 'shadowbox' || mode === 'stencil';
         var lay = layout(p, separate), inst = lay.inst, meshes = [], i;
         updateNote(inst);
@@ -850,6 +1228,7 @@
         { label: 'Wall letters', state: { mode: 'loose', font: 'arcade', hole: 'none', caps: 'upper', align: 'center' }, params: { textHeight: 40, spacing: 2, looseThick: 6 } },
         { label: 'Shadowbox name', state: { mode: 'shadowbox', font: 'block', shape: 'rounded', hole: 'none', caps: 'upper', align: 'center' }, params: { textHeight: 22, spacing: 1, backThick: 2, frameWall: 3, boxDepth: 14, layers: 4, layerThick: 2, layerStep: 0.5, pad: 6 } },
         { label: 'Stencil', state: { mode: 'stencil', font: 'block', shape: 'rounded', hole: 'top', caps: 'upper', align: 'center', bridges: 'on', bridgeDir: 'auto' }, params: { textHeight: 30, spacing: 1.5, stencilThick: 1.2, pad: 8, corner: 6 } },
+        { label: 'Tracing plate', state: { mode: 'tracing', shape: 'rounded', hole: 'none', caps: 'typed', align: 'center', traceGuide: 'on', traceNums: 'on', traceArrows: 'on' }, params: { textHeight: 32, spacing: 0.5, plateThick: 3, pad: 8, corner: 6, traceW: 4.2, traceDepth: 0.8, guideW: 0.8, guideDepth: 0.6 } },
         { label: 'Script keepsake', state: { mode: 'raised', font: 'script', shape: 'oval', hole: 'top', caps: 'typed', align: 'center' }, params: { textHeight: 16, spacing: 0, bold: 0.3, plateThick: 3, pad: 5, raise: 1.4, rimWidth: 1.2 } }
       ];
 
@@ -868,7 +1247,7 @@
           { name: 'Shadow Black', color: '#334155' }, { name: 'Sunny Yellow', color: '#fde047' }
         ],
         partNames: {
-          base: 'Plate', islands: 'Free letter centres', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
+          floor: 'Groove floor', base: 'Plate', islands: 'Free letter centres', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
           layer1: 'Letter layer 1', layer2: 'Letter layer 2', layer3: 'Letter layer 3', layer4: 'Letter layer 4', layer5: 'Letter layer 5', layer6: 'Letter layer 6'
         },
         openGroups: ['Lettering'],
@@ -879,7 +1258,7 @@
           { group: 'Lettering', tab: 'text', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: -1, max: 10, step: 0.1, value: 0.5 },
           { group: 'Lettering', tab: 'text', key: 'lineSpacing', label: 'Line spacing', unit: '%', min: 100, max: 220, step: 5, value: 150 },
           { group: 'Lettering', tab: 'text', key: 'bold', label: 'Boldness (below 0 = thinner)', unit: ' mm', min: -0.6, max: 1.5, step: 0.05, value: 0 },
-          { group: 'Plate', showIf: function () { return state.mode === 'raised' || state.mode === 'engraved'; }, key: 'plateThick', label: 'Plate thickness', unit: ' mm', min: 1.6, max: 8, step: 0.2, value: 3 },
+          { group: 'Plate', showIf: function () { return state.mode === 'raised' || state.mode === 'engraved' || state.mode === 'tracing'; }, key: 'plateThick', label: 'Plate thickness', unit: ' mm', min: 1.6, max: 8, step: 0.2, value: 3 },
           { group: 'Plate', showIf: function () { return state.mode !== 'loose'; }, key: 'pad', label: 'Space around the text', unit: ' mm', min: 2, max: 25, step: 0.5, value: 6 },
           { group: 'Plate', showIf: function () { return state.mode !== 'loose' && state.shape === 'rounded'; }, key: 'corner', label: 'Corner rounding (rounded rectangle)', unit: ' mm', min: 0, max: 25, step: 0.5, value: 6 },
           { group: 'Raised mode', showIf: function () { return state.mode === 'raised'; }, key: 'raise', label: 'Letters stand up', unit: ' mm', min: 0.8, max: 8, step: 0.2, value: 1.6 },
@@ -891,6 +1270,10 @@
           { group: 'Stencil mode', showIf: function () { return state.mode === 'stencil'; }, key: 'cutGrow', label: 'Cut-out clearance (+ widens the openings)', unit: ' mm', min: -0.5, max: 1.5, step: 0.05, value: 0.2 },
           { group: 'Stencil mode', showIf: function () { return state.mode === 'stencil'; }, key: 'cutGap', label: 'Min gap between letters', unit: ' mm', min: 0.8, max: 6, step: 0.2, value: 1.5 },
           { group: 'Stencil mode', showIf: function () { return state.mode === 'stencil' && state.bridges === 'on'; }, key: 'bridgeWidth', label: 'Bridge width', unit: ' mm', min: 0.8, max: 4, step: 0.2, value: 1.4 },
+          { group: 'Tracing mode', showIf: function () { return state.mode === 'tracing'; }, key: 'traceW', label: 'Groove width (max 20% of letter height)', unit: ' mm', min: 2.4, max: 9, step: 0.2, value: 4.2 },
+          { group: 'Tracing mode', showIf: function () { return state.mode === 'tracing'; }, key: 'traceDepth', label: 'Groove depth', unit: ' mm', min: 0.4, max: 2.4, step: 0.2, value: 0.8 },
+          { group: 'Tracing mode', showIf: function () { return state.mode === 'tracing'; }, key: 'guideW', label: 'Guide line / number line width', unit: ' mm', min: 0.4, max: 2, step: 0.1, value: 0.8 },
+          { group: 'Tracing mode', showIf: function () { return state.mode === 'tracing'; }, key: 'guideDepth', label: 'Guide line extra depth (below the groove floor)', unit: ' mm', min: 0.2, max: 2, step: 0.2, value: 0.6 },
           { group: 'Hanging hole', showIf: function () { return state.mode !== 'loose' && state.hole !== 'none'; }, key: 'holeDia', label: 'Hole diameter', unit: ' mm', min: 3, max: 12, step: 0.5, value: 5 },
           { group: 'Hanging hole', showIf: function () { return state.mode !== 'loose' && state.hole !== 'none'; }, key: 'holeWall', label: 'Ring wall', unit: ' mm', min: 2, max: 6, step: 0.5, value: 3 },
           { group: 'Shadowbox mode', showIf: function () { return state.mode === 'shadowbox'; }, key: 'boxDepth', label: 'Box depth', unit: ' mm', min: 6, max: 40, step: 1, value: 14 },
@@ -902,7 +1285,7 @@
         ],
 
         presets: [
-          { label: 'Default plaque', values: { textHeight: 16, spacing: 0.5, lineSpacing: 150, bold: 0, plateThick: 3, pad: 6, corner: 6, raise: 1.6, rimWidth: 1.6, rimHeight: 1, engraveDepth: 1.2, holeDia: 5, holeWall: 3, boxDepth: 14, frameWall: 3, backThick: 2, layers: 4, layerThick: 2, layerStep: 0.5, looseThick: 6, stencilThick: 1.2, cutGrow: 0.2, cutGap: 1.5, bridgeWidth: 1.4 } },
+          { label: 'Default plaque', values: { textHeight: 16, spacing: 0.5, lineSpacing: 150, bold: 0, plateThick: 3, pad: 6, corner: 6, raise: 1.6, rimWidth: 1.6, rimHeight: 1, engraveDepth: 1.2, holeDia: 5, holeWall: 3, boxDepth: 14, frameWall: 3, backThick: 2, layers: 4, layerThick: 2, layerStep: 0.5, looseThick: 6, stencilThick: 1.2, cutGrow: 0.2, cutGap: 1.5, bridgeWidth: 1.4, traceW: 4.2, traceDepth: 0.8, guideW: 0.8, guideDepth: 0.6 } },
           { label: 'Big and chunky', values: { textHeight: 30, spacing: 1.5, plateThick: 4, raise: 3 } },
           { label: 'Small and neat', values: { textHeight: 10, spacing: 0.4, plateThick: 2.4, raise: 1.2, rimWidth: 1 } }
         ],
@@ -952,8 +1335,10 @@
             var selShape = select('shape', SHAPES);
             var selHole = select('hole', HOLES);
             var selBridges = select('bridges', BRIDGES), selBridgeDir = select('bridgeDir', BRIDGEDIRS);
+            var selTGuide = select('traceGuide', ONOFF), selTNums = select('traceNums', ONOFF), selTArrows = select('traceArrows', ONOFF);
             container.appendChild(field('Build style', selMode));
-            container.appendChild(field('Font', selFont));
+            var fFont = field('Font', selFont);
+            container.appendChild(fFont);
             container.appendChild(field('Capitals', selCase));
             container.appendChild(field('Alignment', selAlign));
             var fShape = field('Plate / frame shape', selShape), fHole = field('Hanging hole', selHole);
@@ -962,7 +1347,13 @@
             var fBridges = field('Letter-centre bridges', selBridges), fBridgeDir = field('Bridge direction', selBridgeDir);
             container.appendChild(fBridges);
             container.appendChild(fBridgeDir);
+            var fTGuide = field('Centre guide line', selTGuide), fTNums = field('Stroke-order numbers', selTNums), fTArrows = field('Direction arrows', selTArrows);
+            container.appendChild(fTGuide);
+            container.appendChild(fTNums);
+            container.appendChild(fTArrows);
             var syncFields = function () {
+              fFont.hidden = state.mode === 'tracing';
+              fTGuide.hidden = fTNums.hidden = fTArrows.hidden = state.mode !== 'tracing';
               fShape.hidden = fHole.hidden = state.mode === 'loose';
               fBridges.hidden = state.mode !== 'stencil';
               fBridgeDir.hidden = state.mode !== 'stencil' || state.bridges !== 'on';
@@ -991,6 +1382,7 @@
             refreshUI = function () {
               ta.value = state.text; selMode.value = state.mode; selFont.value = state.font; selCase.value = state.caps;
               selAlign.value = state.align; selShape.value = state.shape; selHole.value = state.hole; selBridges.value = state.bridges; selBridgeDir.value = state.bridgeDir;
+              selTGuide.value = state.traceGuide; selTNums.value = state.traceNums; selTArrows.value = state.traceArrows;
               syncFields();
             };
             setTimeout(function () { api.centerCamera('iso'); }, 60);
