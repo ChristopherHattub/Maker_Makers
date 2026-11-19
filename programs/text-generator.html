@@ -789,7 +789,7 @@
         q: [tA(0.3, 0.3, 0.3, 0.3, 45, 405), [[0.6, 0.6], [0.6, -0.35]]],
         r: [[[0, 0.6], [0, 0]], tA(0.3, 0.3, 0.3, 0.3, 180, 55)],
         s: [tJ(tA(0.3, 0.45, 0.24, 0.15, 40, 270), tA(0.3, 0.15, 0.27, 0.15, 90, -140))],
-        t: [tJ([[0.22, 0.9], [0.22, 0.2]], tA(0.42, 0.2, 0.2, 0.2, 180, 300)), [[0, 0.6], [0.46, 0.6]]],
+        t: [[[0.22, 0.9], [0.22, 0]], [[0, 0.6], [0.44, 0.6]]],
         u: [tJ([[0, 0.6], [0, 0.3]], tA(0.3, 0.3, 0.3, 0.3, 180, 360)), [[0.6, 0.6], [0.6, 0]]],
         v: [[[0, 0.6], [0.3, 0], [0.6, 0.6]]],
         w: [[[0, 0.6], [0.2, 0], [0.4, 0.6], [0.6, 0], [0.8, 0.6]]],
@@ -825,17 +825,17 @@
         Y: [[[0, 1], [0.35, 0.5]], [[0.7, 1], [0.35, 0.5], [0.35, 0]]],
         Z: [[[0, 1], [0.6, 1], [0, 0], [0.6, 0]]],
         '0': [tA(0.28, 0.5, 0.28, 0.5, 90, 450)],
-        '1': [[[0.05, 0.8], [0.3, 1], [0.3, 0]]],
+        '1': [[[0.3, 1], [0.3, 0]]],
         '2': [tJ(tA(0.3, 0.72, 0.3, 0.28, 170, -40), [[0, 0], [0.6, 0]])],
         '3': [tJ(tA(0.28, 0.75, 0.28, 0.27, 150, -90), tA(0.28, 0.24, 0.31, 0.24, 90, -150))],
-        '4': [[[0.42, 1], [0, 0.3], [0.62, 0.3]], [[0.45, 0.8], [0.45, 0]]],
+        '4': [[[0.02, 1], [0, 0.45], [0.6, 0.45]], [[0.48, 1], [0.48, 0]]],
         '5': [tJ([[0.5, 1], [0.1, 1], [0.05, 0.51]], tA(0.28, 0.32, 0.3, 0.3, 140, -140))],
         '6': [tJ(tA(0.3, 0.7, 0.3, 0.3, 40, 180), [[0, 0.3]], tA(0.3, 0.3, 0.3, 0.3, 180, 540))],
         '7': [[[0, 1], [0.6, 1], [0.2, 0]]],
         '8': [tJ(tA(0.3, 0.76, 0.25, 0.24, 90, 270), tA(0.3, 0.26, 0.3, 0.26, 90, -270), tA(0.3, 0.76, 0.25, 0.24, 270, 450))],
-        '9': [tJ(tA(0.3, 0.7, 0.3, 0.3, 0, 360), [[0.6, 0.35]], tA(0.3, 0.3, 0.3, 0.3, 0, -150))],
+        '9': [tA(0.3, 0.7, 0.3, 0.3, 0, 360), tJ([[0.6, 0.7], [0.6, 0.35]], tA(0.3, 0.3, 0.3, 0.3, 0, -150))],
         '.': [[[0, 0.02], [0, 0.04]]],
-        ',': [[[0, 0.04], [-0.05, -0.12]]],
+        ',': [[[0.04, 0.1], [-0.06, -0.18]]],
         '-': [[[0, 0.4], [0.35, 0.4]]],
         '!': [[[0, 1], [0, 0.3]], [[0, 0.02], [0, 0.04]]],
         '?': [tJ(tA(0.3, 0.72, 0.3, 0.28, 170, -90), [[0.3, 0.44], [0.3, 0.3]]), [[0.3, 0.02], [0.3, 0.04]]]
@@ -845,7 +845,11 @@
       Object.keys(TRACE_UPPER).forEach(function (k) {
         TRACE[k] = TRACE_UPPER[k].map(function (P) { return P.map(function (q) { return [q[0] * CAPK, q[1] * CAPK]; }); });
       });
-      var TRACE_MISSING = '';
+      // Stroke-order numbers use their own 1 (with a flag) and a closed 4 so they read as digits, not as extra guide lines.
+      var NUMDIG = {};
+      Object.keys(TRACE).forEach(function (k) { NUMDIG[k] = TRACE[k]; });
+      NUMDIG['1'] = [[[0.04 * CAPK, 0.78 * CAPK], [0.3 * CAPK, 1 * CAPK], [0.3 * CAPK, 0]]];
+      NUMDIG['4'] = [[[0.42 * CAPK, 1 * CAPK], [0, 0.3 * CAPK], [0.62 * CAPK, 0.3 * CAPK]], [[0.45 * CAPK, 0.8 * CAPK], [0.45 * CAPK, 0]]];
 
       function pathLen(P) { var L = 0, i; for (i = 1; i < P.length; i++) L += Math.sqrt(Math.pow(P[i][0] - P[i - 1][0], 2) + Math.pow(P[i][1] - P[i - 1][1], 2)); return L; }
       function pathAt(P, d) { // point and unit tangent at arclength d
@@ -999,7 +1003,7 @@
             c = pathAt(P, off);
             placed.push([c.x, c.y]);
             // the stroke number: the digit's own single-stroke shape, centred on the spot
-            var dg = TRACE[String(k + 1)], dsc = numH / CAPK, dx0 = Infinity, dx1 = -Infinity, dy0 = Infinity, dy1 = -Infinity, nr = Math.max(0.22, o.lw * 0.35);
+            var dg = NUMDIG[String(k + 1)], dsc = numH / CAPK, dx0 = Infinity, dx1 = -Infinity, dy0 = Infinity, dy1 = -Infinity, nr = Math.max(0.22, o.lw * 0.35);
             dg.forEach(function (DP) { DP.forEach(function (q) { dx0 = Math.min(dx0, q[0]); dx1 = Math.max(dx1, q[0]); dy0 = Math.min(dy0, q[1]); dy1 = Math.max(dy1, q[1]); }); });
             dg.forEach(function (DP) {
               for (var i = 1; i < DP.length; i++) {
@@ -1347,7 +1351,7 @@
             var fBridges = field('Letter-centre bridges', selBridges), fBridgeDir = field('Bridge direction', selBridgeDir);
             container.appendChild(fBridges);
             container.appendChild(fBridgeDir);
-            var fTGuide = field('Centre guide line', selTGuide), fTNums = field('Stroke-order numbers', selTNums), fTArrows = field('Direction arrows', selTArrows);
+            var fTGuide = field('Centre guide line', selTGuide), fTNums = field('Stroke-order numbers', selTNums), fTArrows = field('Arrow tips on guide lines', selTArrows);
             container.appendChild(fTGuide);
             container.appendChild(fTNums);
             container.appendChild(fTArrows);
