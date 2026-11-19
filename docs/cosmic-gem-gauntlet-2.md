@@ -42,7 +42,7 @@ There is no child size: the hinge hardware does not scale, and below 0.9 the fin
 | | Hand size | Small, Medium, Large, X-Large |
 | | Forearm cuff | None, Short (45 mm), Medium (80 mm), Long (115 mm), times the size scale |
 | Sovereign armour | Finger tips | Rounded, Pointed, Clawed |
-| | Knuckles | Domed, Ridged, Studded, Plain |
+| | Knuckles | Domed, Ridged (three reeds up each finger), Studded, Plain |
 | | Finger plates | Layered, Banded, Smooth |
 | | Engraving | Filigree, Sunburst, Laurel, Plain |
 | | Cuff | Blazon (centre panel with chevrons), Fluted, Panelled |
@@ -72,6 +72,7 @@ The page is one file in nine numbered sections. Coordinates: y runs from the wri
 3. **Print-in-place joint.** One hinge is used everywhere (`hardware`, `jointLower`, `jointUpper`). The lower part ends in a hood between two ears with cone-shaped holes. The upper part is a bell that slips over them and carries two cones pointing inward into the holes. The bell's rim hovers 0.3 mm above a ledge on the lower part: that ledge is what holds the bell up while it prints (`printCheckOptions.bridgeGap`), and afterwards it stops the finger bending backwards. Finger hinges have 5.6 mm ears; the knuckle hinge is a larger copy (8.2 mm ears).
 4. **Finger armour.** `tubePart` lofts a thick tube of squircle sections with rims that may hang. `buildChain` strings a base channel (part of the knuckle plate or the hand), a ring and a tip along one frame. `riseTable` keeps every hanging rim at 45 degrees or steeper against the real bed, so a finger that leans in the fan still prints.
 5. **The hand.** `handLayout` holds the proportions; `buildHand` makes the hand shell with its wrist collar and band, the strap over the thumb opening, the knuckle plate ("yoke") hinged at both sides of the hand, and the five chains.
+   The knuckle plate is a plain bell around the hinge and closes into a skin over the four finger channels higher up (`yokeP`), so the plate follows each finger instead of ending in a flat shelf. Its top edge is scalloped: a rounded tongue over each finger, dipping between them, and wrapping round the outer side of the first and last finger. The skin is lofted along rays that come up from far under the palm (and fan out from the outer fingers' axes), so it never folds. Each finger channel starts inflated inside that skin and shrinks to its own size at 45 degrees, which is what holds its root up while printing (`inYoke` tells `buildChain` which part of the root stands on the plate). The inside of the plate keeps clear of the hand's hinge hood for every angle the plate can turn to (`hoodZ`).
 6. **Detail kit.** Every armour surface is a host: `P(u, v, h)` is the point at angle u, height v, h mm above the surface. Ribbons, studs, spikes, gem settings and runes are small closed shells that stand on a host and sink a little into it. `chartOf` maps millimetres on the back of the hand to host coordinates.
 7. **Forearm cuff.** A sleeve over the wrist collar (`buildCuff`). Its shape, relief and elbow edge come from the style.
 8. **The two styles.** `makeStyle` returns the hooks the builders call: relief per surface, which quads take the trim colour, and what stands on the finished surface. Gems are shared by both styles (`setGem`).
@@ -91,7 +92,7 @@ Mesh names are colours, not parts: `armor`, `trim`, `accent`, `claw`, `strap`, `
 ## Checks
 
 - `node scripts/ci/check-generator.mjs cosmic-gem-gauntlet-2` passes for the defaults and all six presets: watertight, and the print check reads "no supports needed". There is no baseline entry.
-- `node tools/gauntlet2/sweep.mjs all` runs the print check over the presets and every value of every option from each style's defaults (80 combinations), and `sweep.mjs mix` over 30 mixed sets. All are clean except **Small**, which keeps one warning (about 3 mm², under the little finger's first hinge on the outer side). The print check uses 0.7 mm cells here (`printCheckOptions.cell`), because the full plate would exceed its grid limit at the default size.
+- `node tools/gauntlet2/sweep.mjs all` runs the print check over the presets and every value of every option from each style's defaults (80 combinations), and `sweep.mjs mix` over 30 mixed sets. All are clean, Small included. The print check uses 0.7 mm cells here (`printCheckOptions.cell`), because the full plate would exceed its grid limit at the default size.
 - Viewed in the browser at desktop size and at 375 x 667 and 390 x 844: tabs, option buttons, Color tool, Print tab plate, no console errors and no outside requests.
 
 `check-mesh.mjs` was changed with this generator: print meshes that share a `smoothGroup` are now tested together, as display meshes already were.

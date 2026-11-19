@@ -215,12 +215,21 @@
       }
       // Angles that step round a squircle at an even spacing (mm) from th0 to th1.
       function sqAngles(a, bd, bp, n, th0, th1, step, must) {
-        var N = 360, cum = [0], px = 0, pz = 0, i, th, r;
+        return curveAngles([function (th) { return sq(th, a, bd, bp, n); }], th0, th1, step, must, 360);
+      }
+      // The same for any curves given as functions of angle (a polar radius or a point [x, z]): the spacing suits the longest.
+      function curveAngles(rfs, th0, th1, step, must, N) {
+        var cum = [0], prev = [], i, th, q;
         for (i = 0; i <= N; i++) {
-          th = th0 + (th1 - th0) * i / N; r = sq(th, a, bd, bp, n);
-          var x = r * Math.cos(th), z = r * Math.sin(th);
-          if (i) cum.push(cum[i - 1] + Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)));
-          px = x; pz = z;
+          th = th0 + (th1 - th0) * i / N;
+          var ds = 0, c = Math.cos(th), si = Math.sin(th);
+          for (q = 0; q < rfs.length; q++) {
+            var r = rfs[q](th), x, z;
+            if (r.length) { x = r[0]; z = r[1]; } else { x = r * c; z = r * si; }
+            if (i) ds = Math.max(ds, Math.sqrt((x - prev[q][0]) * (x - prev[q][0]) + (z - prev[q][1]) * (z - prev[q][1])));
+            prev[q] = [x, z];
+          }
+          if (i) cum.push(cum[i - 1] + ds);
         }
         var total = cum[N], cnt = Math.max(3, Math.round(total / step)), out = [], k = 0;
         for (i = 0; i <= cnt; i++) {
@@ -366,13 +375,15 @@
 
       // One armour tube (or open channel) in frame F. o:
       //   n section exponent; sec(y, s) fills s.a s.bd s.bp (outer half sizes) and s.cx s.cz (centre shift);
-      //   tw wall; relief(th, y, z) extra outer radius; rimB(th), rimT(th) bottom and top rims;
-      //   th0, th1 angle range (a full turn closes it); yMin, yMax rows; must / mustTh grid lines; cap a closed tip.
+      //   tw wall; pt(th, y, side, h) gives the surface point [x, z] itself (side 1 inner); relief(th, y, z) extra outer radius;
+      //   rimB(th), rimT(th) bottom and top rims;
+      //   th0, th1 angle range (a full turn closes it); angles(step, must) custom column angles; yMin, yMax rows; must / mustTh grid lines; cap a closed tip.
       function tubePart(F, o) {
         var s = { a: 1, bd: 1, bp: 1, cx: 0, cz: 0 }, n = o.n, tw = o.tw, cap = o.cap;
         var closed = Math.abs(o.th1 - o.th0 - TAU) < 1e-6;
         o.sec(o.yRef === undefined ? o.yMin : o.yRef, s);
-        var ua = sqAngles(s.a, s.bd, s.bp, n, o.th0, o.th1, o.res, o.mustTh), ia = sqAngles(s.a, s.bd, s.bp, n, o.th0, o.th1, o.res * 2.3, o.mustThIn);
+        var ua = o.angles ? o.angles(o.res, o.mustTh) : sqAngles(s.a, s.bd, s.bp, n, o.th0, o.th1, o.res, o.mustTh);
+        var ia = o.angles ? o.angles(o.res * 2.3, o.mustThIn) : sqAngles(s.a, s.bd, s.bp, n, o.th0, o.th1, o.res * 2.3, o.mustThIn);
         if (closed) { ua.pop(); ia.pop(); }
         var va = gridLines(o.yMin, o.yMax, o.res, o.must), ja = gridLines(o.yMin, o.yMax, o.res * 2.3, o.mustIn), k;
         if (cap) {
@@ -401,12 +412,14 @@
           }
           s.n = 0;
           o.sec(yy, s);
+          if (o.pt) { var q = o.pt(th, yy, side, 0); return f2w(F, q[0], yy, q[1], out); }
           if (side) r = sq(th, s.a - tw, s.bd - tw, s.bp - tw, s.n || n);
           else { r = sq(th, s.a, s.bd, s.bp, s.n || n); if (o.relief) r += o.relief(th, yy, r * si, r * c, y); }
           return f2w(F, s.cx + r * c, yy, s.cz + r * si, out);
         }
         function hostP(th, y, h, out) {      // the outer surface without its rims, for standing details on (v is the row value)
           var yy = o.warp ? o.warp(th, y) : y, c = Math.cos(th), si = Math.sin(th);
+          if (o.pt) { var q = o.pt(th, yy, 0, h); return f2w(F, q[0], yy, q[1], out); }
           s.n = 0; o.sec(yy, s);
           var r = sq(th, s.a, s.bd, s.bp, s.n || n);
           if (o.relief) r += o.relief(th, yy, r * si, r * c, y);
@@ -459,18 +472,19 @@
         // ---- base channel: back and sides only, hung from whatever it grows out of (the knuckle plate or the hand)
         (function () {
           var th0 = angleAtZ(jA.A, jA.B, jA.Bp, n, -(hwA.earR + 0.9), true), th1 = angleAtZ(jA.A, jA.B, jA.Bp, n, -(hwA.earR + 0.9), false);
-          var yL = D.yA - hwA.d - hwA.gv, rimB, y0 = D.base.y0, n0 = D.base.n0 || n, tw = hwA.twL;
-          function lift(y) { return D.base.lift ? D.base.lift(y, y0) : 0; }
+          var yL = D.yA - hwA.d - hwA.gv, rimB, y0 = D.base.y0, tw = hwA.twL;
+          function grow(y) { return D.base.grow ? D.base.grow(y, y0) : 0; }      // the root starts inflated, inside the plate
           if (D.base.rimB) rimB = D.base.rimB;
           else {
             // the channel hangs from its back, which is buried in the knuckle plate; its sides climb away from there
             var N = 160, pts = [], anch = [], i, th, r, rise, tries;
             for (tries = 0; tries < 3; tries++) {
               pts = []; anch = [];
+              var g0 = grow(y0);
               for (i = 0; i <= N; i++) {
-                th = th0 + (th1 - th0) * i / N; r = sq(th, jA.A, jA.B + lift(y0), jA.Bp, n0);
+                th = th0 + (th1 - th0) * i / N; r = sq(th, jA.A + g0, jA.B + g0, jA.Bp + g0, n);
                 pts.push([r * Math.cos(th), r * Math.sin(th)]);
-                anch.push(sq(th, jA.A - tw, jA.B + lift(y0) - tw, jA.Bp - tw, n0) * Math.sin(th) >= D.base.anchorZ(y0));
+                anch.push(D.base.anchor(th, y0, r - tw / 2));
               }
               rise = riseTable(F, pts, anch, false, S0);
               var over = 0;      // the walls must be whole where the hinge ears stand on them
@@ -488,8 +502,8 @@
           var cB = { fi: D.fi, y0: y0, yj: D.yA, y1: yL - rampA, A: jA.A, B: jA.B, yVis: D.base.yVis === undefined ? y0 : D.base.yVis }, dB = D.deco && D.deco('base', cB);
           var sB = tubePart(F, {
             n: n, tw: tw, res: res, th0: tha, th1: thb, yMin: D.base.yMin === undefined ? y0 : D.base.yMin, yMax: D.yA + 0.5, yRef: D.yA,
-            must: [yL, yL + 0.06, yL - rampA].concat(D.base.lift ? [y0 + tw] : [], dB && dB.must || []), mustTh: [0, PI / 2, PI],
-            sec: function (y, s) { s.a = jA.A; s.bd = jA.B + lift(y); s.bp = jA.Bp; s.cx = 0; s.cz = 0; if (n0 !== n) s.n = mix(n0, n, sstep(y0 + 2, y0 + 9, y)); },
+            must: [yL, yL + 0.06, yL - rampA].concat(D.base.grow ? [y0 + grow(y0)] : [], dB && dB.must || []), mustTh: [0, PI / 2, PI],
+            sec: function (y, s) { var g = grow(y); s.a = jA.A + g; s.bd = jA.B + g; s.bp = jA.Bp + g; s.cx = 0; s.cz = 0; },
             relief: function (th, y, z, x) { return ledgeRelief(hwA, y - D.yA, z, rampA) + (dB ? dB.relief(th, y, z, x) * (1 - sstep(cB.y1 - 0.8, cB.y1 - 0.1, y)) : 0); },
             mat: dB && dB.mat, rimB: rimB, rimT: rimTop
           });
@@ -754,33 +768,153 @@
         })();
         jointLower(C, 'hand', JK, hwK, AbK, BbK, n, res, mats);
 
-        // ---- knuckle plate (yoke): one bell across all four knuckles, hinged at both sides of the hand
-        var ty = hwK.twU, aS = AbK + hwK.g + ty, bdS = BbK + hwK.g + ty, bpS = BpK + 0.5;
-        var chTop = 0;
-        var jF = [];
+        // ---- knuckle plate (yoke): one bell across all four knuckles, hinged at both sides of the hand. Near the hinge it
+        //      is a plain squircle bell; going up it closes onto the four finger roots (a skin over each finger channel),
+        //      and its top edge is scalloped: a rounded tongue over each finger, dipping between them.
+        var ty = hwK.twU, aS = AbK + hwK.g + ty, bdS = BbK + hwK.g + ty, bpS = BpK + 0.5, nF = K.nF;
+        var chTop = 0, jF = [];
         for (i = 0; i < 4; i++) { jF.push(lowerDims(K, hwF, H.wf[i][0], H.hf[i][0])); chTop = Math.max(chTop, jF[i].B); }
-        var bdD = chTop + ty - 0.7 + 0.5, yR = 27 * k, grow = Math.tan(13.5 * DEG) * 0.9;
+        var bdD = chTop + ty - 0.2, grow = Math.tan(13.5 * DEG) * 0.9;
+        var cIn = -0.3, cOut = 1.6, gRoot = hwF.twL + cIn;      // skin inside / outside the finger channels; root inflation
+        var yE = 17 * k, yTop = 26 * k, yDip = 18.5 * k, yR = yTop;
         function yokeBd(y) { return mix(bdS, bdD, sstep(5 * k, 15 * k, y)); }
-        var cY = { H: H, y0: -hwK.d, y1: yR, yBulge: 15 * k, aS: aS, k: k };
-        cY.fx = H.F.map(function (F) { return dot(sub(F.o, JK.o), JK.x); });
+        function plainN(y) { return mix(n, 5, sstep(-2, 6 * k, y)); }
+        var lob = H.F.map(function (F, fi) {
+          var d = sub(F.o, JK.o), fyy = dot(F.y, JK.y);
+          return { fx: dot(d, JK.x), off: dot(d, JK.y), sx: dot(F.y, JK.x) / fyy, cs: fyy, A: jF[fi].A, B: jF[fi].B, Bp: jF[fi].Bp };
+        });
+        function lobeX(L, y) { return L.fx + (y - L.off) * L.sx; }
+        function inLobe(L, c, x, z, y) {      // inside finger channel L (its outer squircle grown by c)?
+          var u = Math.abs(x - lobeX(L, y)) * L.cs / (L.A + c), v = z >= 0 ? z / (L.B + c) : -z / (L.Bp + c);
+          return u < 1 && v < 1 && Math.pow(u, nF) + Math.pow(v, nF) <= 1;
+        }
+        // The plate is lofted along rays: near the hinge they run out from the hinge axis (a plain bell), higher up they
+        // run up from far under the palm (and out from the outer fingers' axes), so the skin over the fingers never folds.
+        var ZC = 110;
+        function unionExit(px, pz, dx, dz, y, c) {      // where the ray (px, pz) + t (dx, dz) leaves the last finger lobe
+          var best = -1e9;
+          for (var q = 0; q < 4; q++) {
+            var L = lob[q], t0 = (lobeX(L, y) - px) * dx + (0 - pz) * dz;      // closest approach to the lobe centre
+            if (!inLobe(L, c, px + t0 * dx, pz + t0 * dz, y)) continue;
+            var lo = t0, hi = t0 + 45;
+            for (var it = 0; it < 17; it++) { var m = (lo + hi) / 2; if (inLobe(L, c, px + m * dx, pz + m * dz, y)) lo = m; else hi = m; }
+            if (lo > best) best = lo;
+          }
+          return best;
+        }
+        function zdK(x) { return BbK * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / AbK, n)), 1 / n); }
+        function hoodZ(x, y) {      // the inside must stay clear of the hand's hinge hood whichever way the plate turns
+          if (Math.abs(x) > AbK - hwK.te) return -1e9;
+          var R = Math.max(zdK(x), hwK.earR * 0.55) + hwK.g + 0.2;
+          return y < R * 0.7071 ? Math.sqrt(Math.max(0, R * R - y * y)) : R * 1.4142 - y;
+        }
+        function wC(th, y) {
+          var zp = sq(th, aS, bdS, bpS, n) * Math.sin(th), s2 = sstep(3, 9, zp);
+          return sstep(mix(hwK.earR + 0.5, 6.5 * k, s2), mix(21 * k, yE, s2), y);
+        }
+        function plainR(th, y, side) {
+          var a = aS + Math.max(0, y) * grow, bd = yokeBd(y), t = side ? ty : 0;
+          return sq(th, a - t, bd - t, bpS - t, plainN(y));
+        }
+        // A point of the plate's inner (side 1) or outer surface: [x, z, dx, dz], with the direction details stand out along.
+        function yokeP(th, y, side) {
+          var r = plainR(th, y, side), ct = Math.cos(th), st = Math.sin(th), px = r * ct, pz = r * st, w = wC(th, y);
+          // over the back the rays come up from far under the palm; round the first and last finger they fan out
+          // from that finger's own axis, so the skin wraps its outer side without folding
+          var vx = px / (pz + ZC), vz = 1, vl, x0c = lobeX(lob[0], y), x3c = lobeX(lob[3], y);
+          vl = Math.sqrt(vx * vx + 1); vx /= vl; vz /= vl;
+          [[x3c, sstep(x3c - 3, x3c + 5, px)], [x0c, sstep(-x0c - 3, -x0c + 5, -px)]].forEach(function (e) {
+            if (e[1] <= 0) return;
+            var ex = px - e[0], ez = pz, el = Math.sqrt(ex * ex + ez * ez) || 1;
+            vx = mix(vx, ex / el, e[1]); vz = mix(vz, ez / el, e[1]); el = Math.sqrt(vx * vx + vz * vz); vx /= el; vz /= el;
+          });
+          var dx = mix(ct, vx, w), dz = mix(st, vz, w), dl = Math.sqrt(dx * dx + dz * dz); dx /= dl; dz /= dl;
+          if (w > 0) {
+            var t = unionExit(px, pz, vx, vz, y, side ? cIn : cOut);
+            if (side && t > -1e8) t = Math.max(t, unionExit(px, pz, vx, vz, y, cOut) - ty);      // never thicker than the bell wall
+            if (t > -1e8) { px += vx * t * w; pz += vz * t * w; }
+          }
+          if (side) {
+            if (dz > 0.05 && pz < hoodZ(px, y)) {
+              var lo = 0, hi = 25;
+              for (var it = 0; it < 20; it++) { var m = (lo + hi) / 2; if (pz + dz * m < hoodZ(px + dx * m, y)) lo = m; else hi = m; }
+              px += dx * hi; pz += dz * hi;
+            }
+          } else {
+            var qi = yokeP(th, y, 1), gap = (px - qi[0]) * dx + (pz - qi[1]) * dz;
+            if (gap < 1.1) { px += dx * (1.1 - gap); pz += dz * (1.1 - gap); }
+          }
+          return [px, pz, dx, dz];
+        }
+        // bottom rim (a bell rim that climbs away from the back) and the scalloped top rim
+        var thY0 = angleAtZ(aS, bdS, bpS, n, -(hwK.earR + 1), true), thY1 = angleAtZ(aS, bdS, bpS, n, -(hwK.earR + 1), false), NY = 900;
+        var ptFns = [function (t2) { var r2 = plainR(t2, 0, 0); return [r2 * Math.cos(t2), r2 * Math.sin(t2)]; }, function (t2) { return yokeP(t2, yE, 0); }, function (t2) { return yokeP(t2, yTop, 0); }];
+        var angCache = {};
+        function yokeAngles(step, must) {
+          var key = step + '|' + (must || []).join(',');
+          if (!angCache[key]) angCache[key] = curveAngles(ptFns, thY0, thY1, step, must, 900);
+          return angCache[key].slice();
+        }
+        var rimBY, rimTY;
+        (function () {
+          var pts = [], anch = [], top = [], j, r, x, z, sc, g;
+          for (j = 0; j <= NY; j++) { th = thY0 + (thY1 - thY0) * j / NY; r = sq(th, aS, bdS, bpS, n); pts.push([r * Math.cos(th), r * Math.sin(th)]); anch.push(pts[j][1] >= -0.05); }
+          var rise = riseTable(JK, pts, anch, false, S0);
+          rimBY = tableFn(thY0, thY1, rise.map(function (v) { return -hwK.d + v; }));
+          for (j = 0; j <= NY; j++) {
+            th = thY0 + (thY1 - thY0) * j / NY; var pp = yokeP(th, yE, 0), sd = 0; x = pp[0]; z = pp[1]; sc = 0;
+            for (var q = 0; q < 4; q++) {
+              var L = lob[q], dx = x - lobeX(L, (yDip + yTop) / 2), hwT = (L.A + cOut) / L.cs * 1.05, u = Math.abs(dx) / hwT;
+              if ((q === 0 && dx < 0) || (q === 3 && dx > 0)) {      // the outer side of the first and last finger: the tongue wraps round
+                var ph = Math.atan2(z, Math.abs(dx) * L.cs);
+                u = clamp((PI / 2 - ph) / (PI / 2 + 0.75), 0, 1); sd = 1;
+              }
+              if (u < 1) sc += 0.5 + 0.5 * Math.cos(PI * u);
+            }
+            g = mix(sd ? hwK.earR + 3 : yDip, yTop, Math.min(1, sc));
+            top.push(Math.max(g, rimBY(th) + 4));
+          }
+          rimTY = tableFn(thY0, thY1, top);
+        })();
+        function thOn(x, z, y, side) {      // the column whose ray passes through (x, z): bisect on the side of the ray it falls
+          var lo = thY0, hi = thY1;
+          for (var q = 0; q < 15; q++) {
+            var m = (lo + hi) / 2, p = yokeP(m, y, side), cr = p[2] * (z - p[1]) - p[3] * (x - p[0]);
+            if (cr > 0) lo = m; else hi = m;
+          }
+          return (lo + hi) / 2;
+        }
+        function inYoke(p) {      // is world point p inside the plate's wall? (used to see where finger roots stand on it)
+          var q = w2f(JK, p), x = q[0], y = q[1], z = q[2];
+          var tO = thOn(x, z, y, 0);
+          if (y < rimBY(tO) || y > rimTY(tO) - 0.3) return false;
+          var po = yokeP(tO, y, 0);
+          if ((x - po[0]) * po[2] + (z - po[1]) * po[3] > 0.05) return false;
+          var pi = yokeP(thOn(x, z, y, 1), y, 1);
+          return (x - pi[0]) * pi[2] + (z - pi[1]) * pi[3] >= -0.05;
+        }
+        var cY = { H: H, y0: -hwK.d, y1: yR, yDip: yDip, yBulge: 15 * k, aS: aS, k: k, rim: function (th2) { return rimTY(th2); } };
+        cY.fx = lob.map(function (L) { return L.fx; });
+        cY.lobeX = function (fi, y) { return lobeX(lob[fi], y); };
         cY.thAt = function (x, y) {
-          var a = aS + Math.max(0, y) * grow, b = yokeBd(y), nn = mix(n, 5, sstep(-2, 6 * k, y)), lo = 0.02, hi = PI - 0.02;
-          for (var q = 0; q < 24; q++) { var m = (lo + hi) / 2; if (sq(m, a, b, bpS, nn) * Math.cos(m) > x) lo = m; else hi = m; }
+          var lo = thY0, hi = thY1;
+          for (var q = 0; q < 26; q++) { var m = (lo + hi) / 2; if (yokeP(m, y, 0)[0] > x) lo = m; else hi = m; }
           return (lo + hi) / 2;
         };
+        cY.thRange = [thY0, thY1]; cY.angles = yokeAngles;
         var dY = St.yoke && St.yoke(cY), hostYoke;
         (function () {
-          var th0 = angleAtZ(aS, bdS, bpS, n, -(hwK.earR + 1), true), th1 = angleAtZ(aS, bdS, bpS, n, -(hwK.earR + 1), false), N = 240, pts = [], anch = [];
-          for (i = 0; i <= N; i++) { th = th0 + (th1 - th0) * i / N; var r = sq(th, aS, bdS, bpS, n); pts.push([r * Math.cos(th), r * Math.sin(th)]); anch.push(pts[i][1] >= -0.05); }
-          var rise = riseTable(JK, pts, anch, false, S0), rimB = tableFn(th0, th1, rise.map(function (v) { return -hwK.d + v; }));
-          var topV = pts.map(function (p) { return mix(hwK.earR + 0.6, yR, sstep(1.5, 6.5, p[1])); }), rimTop = tableFn(th0, th1, topV);
           var sY = tubePart(JK, {
-            n: n, tw: ty, res: res, th0: th0, th1: th1, yMin: -hwK.d, yMax: yR, yRef: 0, must: [0].concat(dY && dY.must || []), mustTh: [0, PI / 2, PI],
-            sec: function (y, s) {
-              s.a = aS + Math.max(0, y) * grow; s.bd = yokeBd(y); s.bp = bpS; s.cx = 0; s.cz = 0; s.n = mix(n, 5, sstep(-2, 6 * k, y));
+            n: n, tw: ty, res: res, th0: thY0, th1: thY1, yMin: -hwK.d, yMax: yTop, yRef: 0, must: [0, yE].concat(dY && dY.must || []), mustTh: [0, PI / 2, PI],
+            sec: function (y, s) { s.a = aS + Math.max(0, y) * grow; s.bd = yokeBd(y); s.bp = bpS; s.cx = 0; s.cz = 0; s.n = plainN(y); },
+            pt: function (th2, y, side, h) {
+              var p = yokeP(th2, y, side);
+              if (side) return p;
+              var rt = rimTY(th2), e = (dY ? dY.relief(th2, y, p[1], p[0]) * clamp((y - cY.y0 - 0.3) / 1.8, 0, 1) : 0) - 0.55 * sstep(rt - 1.3, rt - 0.1, y) + (h || 0);
+              return [p[0] + p[2] * e, p[1] + p[3] * e];      // relief, and a soft bevel along the top edge
             },
-            relief: dY ? function (th, y, z, x) { return dY.relief(th, y, z, x) * clamp((y - cY.y0 - 0.3) / 1.8, 0, 1); } : null,
-            mat: dY && dY.mat, rimB: rimB, rimT: rimTop
+            angles: yokeAngles,
+            mat: dY && dY.mat, rimB: rimBY, rimT: rimTY
           });
           sY.emit(C, 'yoke', dY && dY.mats || mats.plate);
           hostYoke = sY.host;
@@ -788,19 +922,17 @@
           jointUpper(C, 'yoke', JK, hwK, aS, mats);
         })();
 
-        // ---- fingers
+        // ---- fingers: each base channel starts inside the plate's skin and shrinks to its own size at 45 degrees
         var info = { H: H, fingers: [], hwF: hwF, hwK: hwK, AbK: AbK, BbK: BbK, hostHand: hostHand, hostYoke: hostYoke, cH: cH, cY: cY, collarTop: collarTop, flangeH: flangeH, flangeR: flangeR };
         for (i = 0; i < 4; i++) {
           (function (fi) {
-            var F = H.F[fi], L = H.len[fi], off = dot(sub(F.o, JK.o), JK.y);      // how far this knuckle sits beyond the hinge line
-            var yEnd = yR - off;
-            function yokeIn(y) { return yokeBd(y + off) - ty; }
+            var F = H.F[fi], L = H.len[fi], off = lob[fi].off;
             info.fingers.push(buildChain(C, K, F, {
               fi: fi, deco: St.finger, after: St.fingerAfter, yA: L[0], yB: L[0] + L[1], yTip: L[0] + L[1] + L[2], wf: H.wf[fi], hf: H.hf[fi], hwA: hwF, hwB: hwF,
               base: {
-                y0: 16 * k - off, yFloor: 7.5 * k - off, n0: 8, yVis: yEnd,
-                anchorZ: function (y0) { return yokeIn(y0) - 0.15; },
-                lift: function (y, y0) { return Math.max(0, yokeIn(y) + 0.7 - jF[fi].B) * (1 - sstep(yEnd - 3, yEnd + 7 * k, y)) + hwF.twL * clamp(1 - (y - y0) / hwF.twL, 0, 1); }
+                y0: (yE - 0.5 - off) / lob[fi].cs, yFloor: (14 * k - off) / lob[fi].cs, yVis: (yDip - off) / lob[fi].cs,
+                anchor: function (th2, y0, rm) { return inYoke(fpt(F, rm * Math.cos(th2), y0 - 0.35, rm * Math.sin(th2))); },
+                grow: function (y, y0) { return gRoot * clamp(1 - (y - y0) / gRoot, 0, 1); }
               },
               bodies: ['yoke', 'f' + fi + 'm', 'f' + fi + 'd'], tip: St.tip(fi)
             }, mats));
@@ -1102,30 +1234,43 @@
 
         // ---------------------------------------------------------------- knuckle plate
         St.yoke = function (c) {
-          var bLo = c.y0 + 2.1, bHi = c.y0 + 5.4, tLo = c.y1 - 4.2, yk = 5 * k;
+          var bLo = c.y0 + 2.1, bHi = c.y0 + 5.4, yk = 5 * k;
           function top(z) { return sstep(3, 7, z); }
-          function win(y) { return sstep(c.y0 + 6, c.y0 + 10, y) * (1 - sstep(c.y1 - 9, c.y1 - 5, y)); }
+          function win(th, y) { var r = c.rim(th); return sstep(c.y0 + 6, c.y0 + 10, y) * (1 - sstep(r - 9, r - 5.5, y)); }
           return {
-            mats: MATS, must: [bLo, bHi, bHi + 0.06, tLo, tLo + 0.7],
-            mat: function (th, y) { return (y > bLo && y < bHi) || y > tLo ? 1 : 0; },
+            mats: MATS, must: [bLo, bHi, bHi + 0.06],
+            mat: function (th, y) { return y > bLo && y < bHi ? 1 : 0; },
             relief: function (th, y, z, x) {
-              var h = bandUp(y, bLo, bHi, 0.7) + bandUp(y, tLo, c.y1 + 1, 0.7), m = top(z), i, d;
+              var h = bandUp(y, bLo, bHi, 0.7), m = top(z), i, d;
               if (!m) return h;
               if (sov && knuckle === 0) {
                 for (i = 0; i < 4; i++) { d = Math.pow((x - c.fx[i]) / (8.6 * k), 2) + Math.pow((y - yk) / (8 * k), 2); if (d < 1) h += 1.7 * (1 - d) * (1 - d) * m; }
               } else if (sov && knuckle === 1) {
-                h += 1.1 * (0.5 + 0.5 * Math.cos(TAU * x / (6.6 * k))) * sstep(c.y0 + 6, c.y0 + 9, y) * (1 - sstep(c.y1 - 7.5, c.y1 - 4.8, y)) * m;
+                // three reeds running up each finger, the middle one tallest, fading out below the scalloped edge
+                var wr = sstep(c.y0 + 6, c.y0 + 9, y) * (1 - sstep(c.rim(th) - 8.5, c.rim(th) - 5.5, y)), best = 0, dx, u, j;
+                for (i = 0; i < 4; i++) {
+                  dx = x - c.lobeX(i, y);
+                  for (j = -1; j <= 1; j++) { u = Math.abs(dx - j * 5.4 * k) / (2.5 * k); if (u < 1) best = Math.max(best, (j ? 0.8 : 1.1) * (1 - u * u) * (1 - u * u)); }
+                }
+                h += best * wr * m;
               } else if (!sov) {
-                for (i = 0; i < 4; i++) h += 1.5 * Math.max(0, 1 - Math.abs(x - c.fx[i]) / (8 * k)) * win(y) * m;
+                for (i = 0; i < 4; i++) h += 1.5 * Math.max(0, 1 - Math.abs(x - c.lobeX(i, y)) / (8 * k)) * win(th, y) * m;
               }
               return h;
             }
           };
         };
         St.yokeAfter = function (host, c) {
-          var yk = 5 * k, i, ch;
+          var yk = 5 * k, i, ch, pts = [], us = c.angles(0.8), u;
+          // a trim strip that follows the scalloped top edge across the back of the plate
+          for (i = 0; i < us.length; i++) {
+            u = us[i];
+            if (c.rim(u) > c.yDip - 0.5 && host.P(u, c.rim(u) - 2.6, 0, [0, 0, 0])[2] > 6) pts.push([u, c.rim(u) - 2.6, 1]);
+            else if (pts.length) break;
+          }
+          if (pts.length > 3) put(ribbon(host, pts, 1.5, 0.55, { taper: true, embed: 0.5 }), 'yoke', 'trim');
           for (i = 0; i < 4; i++) {
-            var u = c.thAt(c.fx[i], yk);
+            var u = c.thAt(c.lobeX(i, yk), yk);
             if (sov && knuckle === 0) {
               ch = chartOf(c.thAt, yk);
               put(ribbonC(host, ch, curve(function (t) { var a = t * TAU; return [c.fx[i] + 8.3 * k * Math.cos(a), 7.7 * k * Math.sin(a)]; }, 28).slice(0, 28), 1.2, 0.6, { closed: true, embed: 0.5 }), 'yoke', 'trim');
