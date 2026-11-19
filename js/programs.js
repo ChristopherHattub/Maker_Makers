@@ -1122,6 +1122,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/accordion-lampshade.svg',
     programUrl: 'programs/accordion-lampshade.html',
     description: 'A diamond-pleated drum lampshade printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
+  },
+  {
+    slot: 151,
+    title: 'Cryptex Puzzle Box',
+    bundle: 'toys',
+    category: 'PUZZLES // SECRET BOXES',
+    thumbnailUrl: 'assets/thumbnails/cryptex-puzzle-box.svg',
+    programUrl: 'programs/cryptex-puzzle-box.html',
+    description: 'A cryptex with 3 to 7 turning letter rings that you print in one piece, no supports. Type your secret word and turn the rings until it reads along the pointer: only then do the notches line up and the cap slides off, opening a hidden compartment inside. Choose letters, digits or both, ring size and height, letter size, a scrambled or solved start, and the fit gap. Paint the cap, core, rings and letters in the Color tool and export .STL.'
   }
 ];
 

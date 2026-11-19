@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-151 Cryptex Puzzle Box // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script>
+    // Cryptex Puzzle Box: a hollow core with a stack of letter rings, printed in place standing on its cap, no supports.
+    //  - The core (a tube plus a crown that closes it with a 48+ degree cone roof) is joined to nothing but itself.
+    //  - Each ring turns freely on the core (0.4 mm gap). Its letters are raised on the outside. Inside, the ring is open
+    //    wide enough for a lug on the locking bar, with one lip at the bottom that has ONE notch (its underside is a 45 degree slope).
+    //  - The cap holds a flat bar that lies in a slot of the core (below its surface, so nothing rubs). Every ring has a lug
+    //    on that bar. Pull the cap off and every lug must pass the notch of every ring below it: only when all rings show
+    //    the secret word at the pointer do the notches line up and the cap slides out, opening the hidden compartment.
+    //  - Every gap between parts is a flat 0.4 mm gap (two layers), the groove ceiling is a 45 degree ramp, the lug undersides are 45 degrees.
+    // Y up, millimetres. The cap sits on the bed (y = 0). The pointer direction is +z (the front).
+    (function () {
+      'use strict';
+
+      var PI = Math.PI, TAU = Math.PI * 2, DEG = Math.PI / 180;
+      var SEG = 96;                 // segments around a full circle
+      var state = { word: 'MAKER' };
+
+      // -----------------------------------------------------------------------
+      // Mesh toolkit. A mesh is a flat array of triangle corners (9 numbers per triangle). Shells may overlap.
+      // -----------------------------------------------------------------------
+      function tri(m, a, b, c) {
+        if ((a[0] === b[0] && a[1] === b[1] && a[2] === b[2]) || (b[0] === c[0] && b[1] === c[1] && b[2] === c[2]) ||
+            (a[0] === c[0] && a[1] === c[1] && a[2] === c[2])) return;
+        m.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      }
+      function quad(m, a, b, c, d) { tri(m, a, b, c); tri(m, a, c, d); }
+      function append(dst, src) { for (var i = 0; i < src.length; i++) dst.push(src[i]); return dst; }
+      function volume(m) {
+        var v = 0;
+        for (var i = 0; i < m.length; i += 9) {
+          v += m[i] * (m[i + 4] * m[i + 8] - m[i + 5] * m[i + 7]) - m[i + 1] * (m[i + 3] * m[i + 8] - m[i + 5] * m[i + 6]) + m[i + 2] * (m[i + 3] * m[i + 7] - m[i + 4] * m[i + 6]);
+        }
+        return v / 6;
+      }
+      // Turn a closed shell inside out if it came out with negative volume.
+      function fix(m) {
+        if (volume(m) < 0) {
+          for (var i = 0; i < m.length; i += 9) {
+            var x = m[i + 3], y = m[i + 4], z = m[i + 5];
+            m[i + 3] = m[i + 6]; m[i + 4] = m[i + 7]; m[i + 5] = m[i + 8];
+            m[i + 6] = x; m[i + 7] = y; m[i + 8] = z;
+          }
+        }
+        return m;
+      }
+      function shiftY(m, dy) {
+        var o = new Float32Array(m.length);
+        for (var i = 0; i < m.length; i += 3) { o[i] = m[i]; o[i + 1] = m[i + 1] + dy; o[i + 2] = m[i + 2]; }
+        return o;
+      }
+
+      // Sweep a convex or axis-touching profile [[r, y], ...] about the Y axis from angle f0 to f1 (x = r cos f, z = r sin f).
+      // A full turn makes a lathe solid; a part turn gets flat end caps (the profile must be convex for the caps).
+      function sweep(prof, f0, f1, seg) {
+        var m = [], np = prof.length, full = (f1 - f0) >= TAU - 1e-9;
+        var n = full ? seg : Math.max(2, Math.ceil(seg * (f1 - f0) / TAU)), j, k;
+        function P(k, j) {
+          if (full && j === n) j = 0;
+          var f = f0 + (f1 - f0) * j / n, r = prof[k][0];
+          return [r * Math.cos(f), prof[k][1], r * Math.sin(f)];
+        }
+        for (j = 0; j < n; j++) {
+          for (k = 0; k < np; k++) {
+            var k2 = (k + 1) % np;
+            if (prof[k][0] === 0 && prof[k2][0] === 0) continue;
+            quad(m, P(k, j), P(k2, j), P(k2, j + 1), P(k, j + 1));
+          }
+        }
+        if (!full) {
+          for (k = 1; k < np - 1; k++) {
+            tri(m, P(0, 0), P(k + 1, 0), P(k, 0));
+            tri(m, P(0, n), P(k, n), P(k + 1, n));
+          }
+        }
+        return fix(m);
+      }
+
+      // Prism of a convex polygon [[a, b], ...] placed with a point = o + a*A + b*B + c*C, for c from c0 to c1.
+      function prism(poly, o, A, B, C, c0, c1) {
+        var m = [], n = poly.length, i;
+        function pt(i, c) {
+          var q = poly[i];
+          return [o[0] + q[0] * A[0] + q[1] * B[0] + c * C[0], o[1] + q[0] * A[1] + q[1] * B[1] + c * C[1], o[2] + q[0] * A[2] + q[1] * B[2] + c * C[2]];
+        }
+        for (i = 1; i < n - 1; i++) { tri(m, pt(0, c1), pt(i, c1), pt(i + 1, c1)); tri(m, pt(0, c0), pt(i + 1, c0), pt(i, c0)); }
+        for (i = 0; i < n; i++) { var j = (i + 1) % n; quad(m, pt(i, c0), pt(j, c0), pt(j, c1), pt(i, c1)); }
+        return fix(m);
+      }
+      var X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], O = [0, 0, 0];
+
+      // -----------------------------------------------------------------------
+      // Stroke font (cap height 6) for letters and digits.
+      // -----------------------------------------------------------------------
+      function arc(cx, cy, rx, ry, a0, a1) {
+        var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 20)), pts = [];
+        for (var i = 0; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * DEG; pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+        return pts;
+      }
+      function join() { return Array.prototype.concat.apply([], arguments); }
+      function glyph(w) { return { w: w, s: Array.prototype.slice.call(arguments, 1) }; }
+      var GLYPHS = {
+        'A': glyph(4, [[0, 0], [2, 6], [4, 0]], [[0.9, 2.2], [3.1, 2.2]]),
+        'B': glyph(4, [[0, 0], [0, 6]], join([[0, 6], [2.4, 6]], arc(2.4, 4.5, 1.4, 1.5, 90, -90), [[0, 3]]), join([[0, 3], [2.6, 3]], arc(2.6, 1.5, 1.5, 1.5, 90, -90), [[0, 0]])),
+        'C': glyph(4.4, arc(2.2, 3, 2.2, 3, 45, 315)),
+        'D': glyph(4.4, [[0, 0], [0, 6]], join([[0, 6], [1.8, 6]], arc(1.8, 3, 2.6, 3, 90, -90), [[0, 0]])),
+        'E': glyph(4, [[4, 6], [0, 6], [0, 0], [4, 0]], [[0, 3], [3, 3]]),
+        'F': glyph(4, [[4, 6], [0, 6], [0, 0]], [[0, 3], [3, 3]]),
+        'G': glyph(4.4, join(arc(2.2, 3, 2.2, 3, 45, 360), [[2.4, 3]])),
+        'H': glyph(4, [[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]),
+        'I': glyph(0, [[0, 0], [0, 6]]),
+        'J': glyph(3, join([[3, 6]], arc(1.5, 1.5, 1.5, 1.5, 0, -180))),
+        'K': glyph(4, [[0, 0], [0, 6]], [[4, 6], [0, 2.5]], [[1.2, 3.5], [4, 0]]),
+        'L': glyph(3.6, [[0, 6], [0, 0], [3.6, 0]]),
+        'M': glyph(4.4, [[0, 0], [0, 6], [2.2, 2.2], [4.4, 6], [4.4, 0]]),
+        'N': glyph(4, [[0, 0], [0, 6], [4, 0], [4, 6]]),
+        'O': glyph(4.4, arc(2.2, 3, 2.2, 3, 0, 360)),
+        'P': glyph(4, [[0, 0], [0, 6]], join([[0, 6], [2.4, 6]], arc(2.4, 4.5, 1.6, 1.5, 90, -90), [[0, 3]])),
+        'Q': glyph(4.4, arc(2.2, 3, 2.2, 3, 0, 360), [[2.6, 1.6], [4.4, -0.6]]),
+        'R': glyph(4, [[0, 0], [0, 6]], join([[0, 6], [2.4, 6]], arc(2.4, 4.5, 1.6, 1.5, 90, -90), [[0, 3]]), [[1.6, 3], [4, 0]]),
+        'S': glyph(4, join(arc(2, 4.5, 1.9, 1.5, 20, 270), arc(2, 1.5, 2, 1.5, 90, -160))),
+        'T': glyph(4, [[0, 6], [4, 6]], [[2, 6], [2, 0]]),
+        'U': glyph(4, join([[0, 6]], arc(2, 2.2, 2, 2.2, 180, 360), [[4, 6]])),
+        'V': glyph(4, [[0, 6], [2, 0], [4, 6]]),
+        'W': glyph(5, [[0, 6], [1.1, 0], [2.5, 4], [3.9, 0], [5, 6]]),
+        'X': glyph(4, [[0, 6], [4, 0]], [[4, 6], [0, 0]]),
+        'Y': glyph(4, [[0, 6], [2, 3], [4, 6]], [[2, 3], [2, 0]]),
+        'Z': glyph(4, [[0, 6], [4, 6], [0, 0], [4, 0]]),
+        '0': glyph(3.8, arc(1.9, 3, 1.9, 3, 0, 360)),
+        '1': glyph(2, [[0.2, 4.8], [2, 6], [2, 0]]),
+        '2': glyph(4, join(arc(2, 4.3, 1.9, 1.7, 160, -20), [[0, 0], [4, 0]])),
+        '3': glyph(4, join(arc(2, 4.5, 1.8, 1.5, 150, -90), arc(2, 1.6, 2, 1.6, 90, -150))),
+        '4': glyph(4, [[3, 0], [3, 6], [0, 2], [4, 2]]),
+        '5': glyph(4, join([[3.6, 6], [0.4, 6], [0.7, 3.2]], arc(2, 1.8, 2, 1.8, 130, -150))),
+        '6': glyph(4, [[3.2, 6], [0.1, 2.2]], arc(2, 1.9, 1.9, 1.9, 0, 360)),
+        '7': glyph(4, [[0, 6], [4, 6], [1.4, 0]]),
+        '8': glyph(4, arc(2, 4.6, 1.6, 1.4, 0, 360), arc(2, 1.6, 1.9, 1.6, 0, 360)),
+        '9': glyph(4, arc(2, 4.1, 1.9, 1.9, 0, 360), [[0.8, 0], [3.9, 3.8]])
+      };
+      var SETS = ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0123456789', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
+
+      // Cut a polyline [[u, v], ...] into strokes at sharp corners (more than 40 degrees), so each stroke bends gently.
+      function splitStroke(pts) {
+        var P = [pts[0]], i, out = [], cur, d1, d2;
+        for (i = 1; i < pts.length; i++) {
+          if (Math.hypot(pts[i][0] - P[P.length - 1][0], pts[i][1] - P[P.length - 1][1]) > 1e-3) P.push(pts[i]);
+        }
+        if (P.length < 2) return [[pts[0], [pts[0][0], pts[0][1] + 0.05]]];
+        cur = [P[0], P[1]];
+        for (i = 2; i < P.length; i++) {
+          d1 = Math.atan2(P[i - 1][1] - P[i - 2][1], P[i - 1][0] - P[i - 2][0]);
+          d2 = Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]);
+          var turn = Math.abs(d2 - d1); if (turn > PI) turn = TAU - turn;
+          if (turn > 40 * DEG) { out.push(cur); cur = [P[i - 1], P[i]]; } else cur.push(P[i]);
+        }
+        out.push(cur);
+        return out;
+      }
+
+      // A raised stroke along the polyline P (in mm on the glyph plane) as ONE smooth ribbon with round ends. It is half-width hb
+      // at the wall and narrows to ht on top, so its edges slope and it prints without support. A point is o + u*A + v*B + c*C.
+      function ribbon(P, hb, ht, o, A, B, C, cb, cm, ct, ph) {
+        var n = P.length, i, j, k = 3, m = [];
+        var dir = [];
+        for (i = 0; i < n - 1; i++) { var dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], L = Math.hypot(dx, dy) || 1; dir.push([dx / L, dy / L]); }
+        var nrm = [], sc = [], inL = [], inR = [];       // inL / inR: how much of the offset the inner side of a bend may keep
+        for (i = 0; i < n; i++) {
+          inL.push(1); inR.push(1);
+          if (i === 0) { nrm.push([-dir[0][1], dir[0][0]]); sc.push(1); }
+          else if (i === n - 1) { nrm.push([-dir[n - 2][1], dir[n - 2][0]]); sc.push(1); }
+          else {
+            var a = dir[i - 1], b = dir[i], nx = -(a[1] + b[1]), ny = a[0] + b[0], l = Math.hypot(nx, ny) || 1;
+            nx /= l; ny /= l;
+            nrm.push([nx, ny]);
+            sc.push(1 / Math.max(0.6, nx * -a[1] + ny * a[0]));
+            // on the inside of a tight bend the offset would cross the centre of the curve and fold: hold it to 0.8 of the bend radius
+            var turn = Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])) || 1e-3;
+            var seg = 0.5 * (Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) + Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]));
+            var f = Math.min(1, 0.8 * (seg / turn) / (hb * sc[i]));
+            if (a[0] * b[1] - a[1] * b[0] > 0) inL[i] = f; else inR[i] = f;
+          }
+        }
+        var aEnd = Math.atan2(dir[n - 2][1], dir[n - 2][0]), aStart = Math.atan2(dir[0][1], dir[0][0]);
+        function outline(h) {
+          var L2 = [], R2 = [], E = [], S = [], t;
+          for (i = 0; i < n; i++) {
+            L2.push([P[i][0] + nrm[i][0] * h * sc[i] * inL[i], P[i][1] + nrm[i][1] * h * sc[i] * inL[i]]);
+            R2.push([P[i][0] - nrm[i][0] * h * sc[i] * inR[i], P[i][1] - nrm[i][1] * h * sc[i] * inR[i]]);
+          }
+          for (j = 1; j < k; j++) { t = aEnd + PI / 2 - PI * j / k + ph * j; E.push([P[n - 1][0] + h * Math.cos(t), P[n - 1][1] + h * Math.sin(t)]); }
+          for (j = 1; j < k; j++) { t = aStart - PI / 2 - PI * j / k - ph * j; S.push([P[0][0] + h * Math.cos(t), P[0][1] + h * Math.sin(t)]); }
+          var ring = [];
+          for (i = 0; i < n; i++) ring.push(L2[i]);
+          for (j = 0; j < E.length; j++) ring.push(E[j]);
+          for (i = n - 1; i >= 0; i--) ring.push(R2[i]);
+          for (j = 0; j < S.length; j++) ring.push(S[j]);
+          return { ring: ring, L: L2, R: R2, E: E, S: S };
+        }
+        function pt(q, c) { return [o[0] + q[0] * A[0] + q[1] * B[0] + c * C[0], o[1] + q[0] * A[1] + q[1] * B[1] + c * C[1], o[2] + q[0] * A[2] + q[1] * B[2] + c * C[2]]; }
+        var W = outline(hb), N = outline(ht);
+        function face(O, c, flip) {
+          function t3(x, y, z) { if (flip) tri(m, x, z, y); else tri(m, x, y, z); }
+          function q4(x, y, z, w) { t3(x, y, z); t3(x, z, w); }
+          var q;
+          for (i = 0; i < n - 1; i++) {
+            q4(pt(O.L[i], c), pt(O.L[i + 1], c), pt(P[i + 1], c), pt(P[i], c));      // the centre line is a vertex so the end caps fit
+            q4(pt(P[i], c), pt(P[i + 1], c), pt(O.R[i + 1], c), pt(O.R[i], c));
+          }
+          var e = [O.L[n - 1]].concat(O.E, [O.R[n - 1]]);
+          for (q = 0; q < e.length - 1; q++) t3(pt(P[n - 1], c), pt(e[q], c), pt(e[q + 1], c));
+          var s0 = [O.R[0]].concat(O.S, [O.L[0]]);
+          for (q = 0; q < s0.length - 1; q++) t3(pt(P[0], c), pt(s0[q], c), pt(s0[q + 1], c));
+        }
+        face(N, ct, false);
+        face(W, cb, true);
+        var cnt = W.ring.length;
+        for (i = 0; i < cnt; i++) {
+          j = (i + 1) % cnt;
+          quad(m, pt(W.ring[i], cb), pt(W.ring[j], cb), pt(W.ring[j], cm), pt(W.ring[i], cm));
+          quad(m, pt(W.ring[i], cm), pt(W.ring[j], cm), pt(N.ring[j], ct), pt(N.ring[i], ct));
+        }
+        return fix(m);
+      }
+
+      // -----------------------------------------------------------------------
+      // Dimensions in one place.
+      // -----------------------------------------------------------------------
+      function dims(p) {
+        var d = {};
+        d.n = Math.round(p.rings);
+        d.set = SETS[Math.round(p.alpha)];
+        d.R = p.outerR;
+        d.H = p.ringH;
+        d.fit = p.fit;
+        d.gz = p.fit;                         // vertical gap between parts
+        d.emb = p.raise;                      // raised letters
+        d.rc = d.R - p.ringW;                 // core radius
+        d.coreW = 3.8;
+        d.rb = d.rc - d.coreW;                // compartment radius
+        d.gd = 2.2;                           // slot depth in the core
+        d.bw = 3.4;                           // bar and lug width
+        d.lugH = 1.6;                         // how far a lug stands above the core surface
+        d.riS = d.rc + d.fit;                 // ring inner radius at the lips
+        d.riB = d.rc + d.lugH + d.fit;        // ring inner radius in the groove
+        d.lipLo = d.lugH + 1.0;               // each ring has one inner lip at its bottom; its underside is a 45 degree slope
+        d.recess = d.H - d.lipLo;             // above the lip the ring is open: the lugs live here
+        d.lugHt = Math.max(3.0, Math.min(5.0, d.recess - 3.0));
+        d.tc = p.capT;
+        d.Rf = d.R + d.emb + 0.2;             // cap and crown flange
+        d.y0 = d.tc + d.gz;                   // bottom of the first ring and of the core
+        d.pitch = d.H + d.gz;
+        d.yTop = d.y0 + d.n * d.H + (d.n - 1) * d.gz;   // top of the last ring
+        d.yc = d.yTop + d.gz;                 // underside of the crown
+        d.A = p.crownA * DEG;
+        d.yApex = d.yc + d.rb * Math.tan(d.A);
+        d.yCrownTop = d.yApex + 2.0;
+        d.notchW = d.bw + 1.2;
+        return d;
+      }
+      function ringBottom(d, k) { return d.y0 + k * d.pitch; }
+
+      function hash01(seed, k) { var s = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }
+
+      // Which character index each ring shows at the pointer, and which one it must show to open.
+      function codes(p, d) {
+        var word = state.word.toUpperCase(), sec = [], disp = [], k, idx, off, n = d.set.length;
+        for (k = 0; k < d.n; k++) {
+          idx = k < word.length ? d.set.indexOf(word.charAt(k)) : 0;
+          if (idx < 0) idx = 0;
+          sec.push(idx);
+          if (Math.round(p.start) === 1) disp.push(idx);
+          else { off = 1 + Math.floor(hash01(p.seed, k) * (n - 1)); disp.push((idx + off) % n); }
+        }
+        return { sec: sec, disp: disp };
+      }
+
+      // -----------------------------------------------------------------------
+      // Parts
+      // -----------------------------------------------------------------------
+      function pointerRidge(d, y0, y1) {
+        // box x +-0.9, z from Rf-0.5 to Rf+0.5
+        var poly = [[-0.9, d.Rf - 0.5], [0.9, d.Rf - 0.5], [0.9, d.Rf + 0.5], [-0.9, d.Rf + 0.5]];
+        return prism(poly, O, X, Z, Y, y0, y1);
+      }
+
+      function capMesh(d, p) {
+        var m = [];
+        var prof = [[0, 0], [d.Rf - 0.8, 0], [d.Rf, 0.8], [d.Rf, d.tc - 0.6], [d.Rf - 0.6, d.tc], [0, d.tc]];
+        append(m, sweep(prof, 0, TAU, SEG));
+        // plug: a short guide that stands inside the compartment
+        var rp = d.rb - d.fit, hp = p.plugLen;
+        append(m, sweep([[0, d.tc - 0.4], [rp, d.tc - 0.4], [rp, d.tc + hp - 1.0], [rp - 1.0, d.tc + hp], [0, d.tc + hp]], 0, TAU, SEG));
+        // bar and lugs
+        var zin = d.rc - d.gd + d.fit, zout = d.rc - 0.2;
+        var yBarTop = barTop(d);
+        append(m, prism([[zin, d.tc - 0.4], [zout, d.tc - 0.4], [zout, yBarTop], [zin, yBarTop]], O, Z, Y, X, -d.bw / 2, d.bw / 2));
+        for (var k = 0; k < d.n; k++) {
+          var yl0 = lugBottom(d, k), yl1 = yl0 + d.lugHt, zb = zout - 0.4, zt = d.rc + d.lugH;
+          append(m, prism([[zb, yl0], [zt, yl0 + (zt - zb)], [zt, yl1], [zb, yl1]], O, Z, Y, X, -d.bw / 2, d.bw / 2));
+        }
+        append(m, pointerRidge(d, 0.8, d.tc - 0.6));
+        return m;
+      }
+      function lugBottom(d, k) { return ringBottom(d, k) + d.lipLo + 0.8; }
+      function barTop(d) { return lugBottom(d, d.n - 1) + d.lugHt + 1.0; }
+
+      function coreMesh(d) {
+        var m = [], yTube = d.yc + 0.5;
+        var half = (d.notchW / 2) / d.rc, fr = PI / 2;
+        // thin inner wall all round
+        append(m, sweep([[d.rb, d.y0], [d.rc - d.gd + 0.4, d.y0], [d.rc - d.gd + 0.4, yTube], [d.rb, yTube]], 0, TAU, SEG));
+        // outer wall, except the slot
+        append(m, sweep([[d.rc - d.gd, d.y0], [d.rc, d.y0], [d.rc, yTube], [d.rc - d.gd, yTube]], fr + half, fr - half + TAU, SEG));
+        // slot ceiling: a 45 degree ramp (material above the line from the outer surface to the slot floor)
+        var ygt = barTop(d) + 0.4;
+        append(m, sweep([[d.rc - d.gd - 0.4, ygt + d.gd + 0.4], [d.rc, ygt], [d.rc, yTube], [d.rc - d.gd - 0.4, yTube]], fr - half, fr + half, 12));
+        // crown: closed by a cone roof inside, flat on top
+        var cch = d.Rf - d.R + 0.1;          // underside chamfer: the flat ends just inside the ring edge, no flat overhang
+        var crown = [[d.rb, d.yc], [d.Rf - cch, d.yc], [d.Rf, d.yc + cch], [d.Rf, d.yCrownTop - 1.0], [d.Rf - 1.0, d.yCrownTop], [0, d.yCrownTop], [0, d.yApex]];
+        append(m, sweep(crown, 0, TAU, SEG));
+        // collar under the crown: a 45 degree fillet over the gap between the core and the top ring
+        var fh = d.lugH;
+        append(m, sweep([[d.rc - 0.1, d.yc - fh], [d.rc + fh, d.yc], [d.rc + fh, d.yc + 0.5], [d.rc - 0.1, d.yc + 0.5]], 0, TAU, SEG));
+        append(m, pointerRidge(d, d.yc + 0.8, d.yCrownTop - 1.2));
+        return m;
+      }
+
+      function ringMesh(d, k, notchF) {
+        var m = [], yb = ringBottom(d, k), R = d.R;
+        var wall = [[d.riB, yb], [R - 0.4, yb], [R, yb + 0.4], [R, yb + d.H - 0.4], [R - 0.4, yb + d.H], [d.riB, yb + d.H]];
+        append(m, sweep(wall, 0, TAU, SEG));
+        var half = (d.notchW / 2) / d.riS, f0 = notchF + half, f1 = notchF - half + TAU;
+        var lo = [[d.riB, yb], [d.riB + 0.4, yb], [d.riB + 0.4, yb + d.lipLo], [d.riS, yb + d.lipLo], [d.riS, yb + d.riB - d.riS]];
+        append(m, sweep(lo, f0, f1, SEG));
+        return m;
+      }
+
+      function lettersMesh(d, p, c) {
+        var m = [], n = d.set.length, k, i, g, s, cnt = 0;
+        var bev = 0.55 * d.emb;           // letters are wider at the wall, so their undersides slope
+        var lh = Math.min(p.letterH, d.H - 2 * (0.4 + bev + p.weight / 2 + 0.4)), sv = lh / 6;   // keep the strokes clear of the ring's chamfered edges
+        var pitchArc = TAU * d.R / n;
+        var su = Math.min(sv, 0.74 * pitchArc / 5.0);
+        var r = p.weight / 2, hw = r + bev;
+        for (k = 0; k < d.n; k++) {
+          var yMid = ringBottom(d, k) + d.H / 2;
+          for (i = 0; i < n; i++) {
+            var phi = TAU * (i - c.disp[k]) / n, f = PI / 2 - phi;
+            var t = [Math.sin(f), 0, -Math.cos(f)], nrm = [Math.cos(f), 0, Math.sin(f)];
+            g = GLYPHS[d.set.charAt(i)];
+            if (!g) continue;
+            for (s = 0; s < g.s.length; s++) {
+              var mm = g.s[s].map(function (q) { return [(q[0] - g.w / 2) * su, (q[1] - 3) * sv]; });
+              var parts = splitStroke(mm);
+              for (var q = 0; q < parts.length; q++) {
+                var sh = 1 + 0.004 * (1 + (cnt % 11)), ph = 0.02 * (1 + (cnt * 7 % 13));
+                var du = 0.04 * ((cnt * 0.618034) % 1 - 0.5), dv = 0.04 * ((cnt * 0.754878) % 1 - 0.5);
+                cnt++;
+                var part = parts[q].map(function (pp) { return [pp[0] + du, pp[1] + dv]; });   // a hair apart: strokes that meet never share a vertex      // tiny size change keeps overlapping strokes from sharing vertices
+                append(m, ribbon(part, hw * sh, r * sh, [0, yMid, 0], t, Y, nrm, d.R - 0.5, d.R, d.R + d.emb, ph));
+              }
+            }
+          }
+        }
+        return m;
+      }
+
+      // -----------------------------------------------------------------------
+      // build: the viewport shows the assembled box; "Preview: cap pulled out" slides the cap off (preview only).
+      // -----------------------------------------------------------------------
+      function build(p, api, forPrint) {
+        var d = dims(p), c = codes(p, d), out = [], k, n = d.set.length;
+        var pull = forPrint ? 0 : p.pull;
+        out.push({ name: 'cap', positions: new Float32Array(capMesh(d, p)) });
+        out.push({ name: 'core', positions: shiftY(coreMesh(d), pull) });
+        for (k = 0; k < d.n; k++) {
+          var notchPhi = TAU * (c.sec[k] - c.disp[k]) / n, notchF = PI / 2 - notchPhi;
+          out.push({ name: 'ring' + (k + 1), positions: shiftY(ringMesh(d, k, notchF), pull) });
+        }
+        out.push({ name: 'letters', positions: shiftY(lettersMesh(d, p, c), pull) });
+        return out;
+      }
+
+      // -----------------------------------------------------------------------
+      // Parameters
+      // -----------------------------------------------------------------------
+      function choice(group, key, label, names, value, tab) {
+        var c = { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
+          format: function (v) { return names[Math.round(v)]; } };
+        if (tab) c.tab = tab;
+        return c;
+      }
+      var PARAMS = [
+        { group: 'Rings', tab: 'code', key: 'rings', label: 'Number of rings (letters in the code)', unit: '', min: 3, max: 7, step: 1, value: 5 },
+        choice('Rings', 'alpha', 'Characters on each ring', ['Letters A-Z', 'Digits 0-9', 'Letters and digits'], 0, 'code'),
+        choice('Rings', 'start', 'Start position', ['Scrambled', 'Solved (opens at once)'], 0, 'code'),
+        { group: 'Rings', tab: 'code', key: 'seed', label: 'Scramble pattern', unit: '', min: 1, max: 20, step: 1, value: 4 },
+
+        { group: 'Size', key: 'outerR', label: 'Outer radius', unit: ' mm', min: 15, max: 24, step: 0.5, value: 19 },
+        { group: 'Size', key: 'ringH', label: 'Ring height', unit: ' mm', min: 8, max: 14, step: 0.5, value: 10 },
+        { group: 'Size', key: 'ringW', label: 'Ring wall (also sets the compartment size)', unit: ' mm', min: 4.6, max: 7.5, step: 0.1, value: 5.2 },
+        { group: 'Size', key: 'capT', label: 'Cap thickness', unit: ' mm', min: 3, max: 7, step: 0.5, value: 4 },
+
+        { group: 'Letters', key: 'letterH', label: 'Letter height', unit: ' mm', min: 4, max: 7, step: 0.5, value: 5.5 },
+        { group: 'Letters', key: 'weight', label: 'Letter weight', unit: ' mm', min: 0.6, max: 1.6, step: 0.1, value: 0.9 },
+        { group: 'Letters', key: 'raise', label: 'Letters stand up (edges slope, no supports)', unit: ' mm', min: 0.6, max: 0.9, step: 0.1, value: 0.8 },
+
+        { group: 'Box', key: 'plugLen', label: 'Cap plug length', unit: ' mm', min: 4, max: 16, step: 1, value: 10 },
+        { group: 'Box', key: 'crownA', label: 'Roof angle inside the crown (taller = steeper)', unit: '°', min: 48, max: 70, step: 1, value: 50 },
+
+        { group: 'Fit', key: 'fit', label: 'Fit clearance (0.4 = two layers; looser if parts stick)', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 },
+        { group: 'Preview', key: 'pull', label: 'Preview: slide the cap out (not printed)', unit: ' mm', min: 0, max: 80, step: 1, value: 0 }
+      ];
+      var DEFAULTS = {};
+      PARAMS.forEach(function (q) { DEFAULTS[q.key] = q.value; });
+      function presetOf(label, over) {
+        var values = {};
+        Object.keys(DEFAULTS).forEach(function (k) { values[k] = DEFAULTS[k]; });
+        Object.keys(over || {}).forEach(function (k) { values[k] = over[k]; });
+        return { label: label, values: values };
+      }
+
+      window.MM_GENERATOR = {
+        code: 'MM-151',
+        category: 'PUZZLES // SECRET BOXES',
+        title: 'Cryptex Puzzle Box',
+        fileName: 'Cryptex_Puzzle_Box',
+        palette: [
+          { name: 'Bone White', color: '#f1f5f9' }, { name: 'Aged Brass', color: '#d9a441' },
+          { name: 'Walnut', color: '#8b5e3c' }, { name: 'Copper', color: '#c9774a' },
+          { name: 'Emerald', color: '#3fae84' }, { name: 'Burgundy', color: '#a43d52' },
+          { name: 'Slate Blue', color: '#5b7aa6' }, { name: 'Ink Black', color: '#2b3340' }
+        ],
+        partNames: { cap: 'Cap, bar and plug', core: 'Core and crown', letters: 'Letters',
+          ring1: 'Ring 1', ring2: 'Ring 2', ring3: 'Ring 3', ring4: 'Ring 4', ring5: 'Ring 5', ring6: 'Ring 6', ring7: 'Ring 7' },
+        sculpt: false,
+        printCheckOptions: { bridgeGap: 0.8 },
+        openGroups: ['Rings'],
+        parameters: PARAMS,
+        presets: [
+          presetOf('Default five-letter cryptex'),
+          presetOf('Short code (3 digits)', { rings: 3, alpha: 1 }),
+          presetOf('Big vault (7 rings)', { rings: 7, outerR: 22, ringH: 11, ringW: 6, letterH: 6.5, weight: 1.2 }),
+          presetOf('Slim pocket cryptex', { rings: 4, outerR: 15.5, ringH: 9, ringW: 4.6, letterH: 5 }),
+          presetOf('Letters and digits', { alpha: 2, letterH: 5, weight: 0.8 }),
+          presetOf('Solved at print (opens at once)', { start: 1 })
+        ],
+        tabs: [{
+          id: 'code',
+          label: 'Code',
+          hint: 'Type the secret word, then print. Turn each ring until the word reads along the pointer to open the cap',
+          mount: function (container, api) {
+            var h = function (tag, attrs, text) {
+              var node = document.createElement(tag);
+              Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+              if (text) node.textContent = text;
+              return node;
+            };
+            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Secret word'));
+            var wrap = h('div', { class: 'mm-slider' });
+            var head = h('div', { class: 'mm-slider-head' });
+            head.appendChild(h('label', {}, 'Word (3 to 7 characters)'));
+            wrap.appendChild(head);
+            var input = h('input', { type: 'text', maxlength: '7', placeholder: 'MAKER', autocomplete: 'off', spellcheck: 'false' });
+            input.value = state.word;
+            input.addEventListener('input', function () {
+              var v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+              state.word = v.length ? v : 'A';
+              if (v.length >= 3) api.setParams({ rings: v.length });
+              else api.rebuild();
+            });
+            wrap.appendChild(input);
+            container.appendChild(wrap);
+            container.appendChild(h('p', { class: 'mm-note' }, 'The number of rings follows the word. A character that is not on the rings (a digit on letter rings) is replaced by the first character. Turn the rings until the word reads along the pointer ridge on the crown and the cap, then slide the cap off.'));
+            container.appendChild(h('p', { class: 'mm-note' }, 'Hidden compartment: remove the cap and the plug and the space inside the core is open. It is about 2 x (ring radius - ring wall - 3.8) mm wide: 20 mm with the defaults.'));
+          }
+        }],
+        build: function (p, api) { return build(p, api, false); },
+        printMeshes: function (p, api) { return build(p, api, true); }
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

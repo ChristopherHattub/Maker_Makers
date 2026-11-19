@@ -968,5 +968,15 @@
   },
   "yaw": 20,
   "elev": 22
+ },
+ "cryptex-puzzle-box": {
+  "colors": {
+   "cap": "#c9a55a",
+   "core": "#c9a55a",
+   "ring": "#d9d4c7",
+   "letters": "#2b3f66"
+  },
+  "yaw": 25,
+  "elev": 22
  }
 }
