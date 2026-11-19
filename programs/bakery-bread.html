@@ -1659,7 +1659,7 @@
 
       function buildBread(p, api) {
         var sc = new Scene(), kind = Math.round(p.bread), D = p.size, sz = D / 100, i, k;
-        var S = new Sculpt(clamp(D / 85, 0.7, 1.5)).useEdits(api), rnd = foodRng(p.seed);
+        var S = new Sculpt(clamp(D / 85, 0.7, 2.4)).useEdits(api), rnd = foodRng(p.seed);
         var dark = kind === 1, crumb = '#f3dfb4';
         var dough = dark ? breadMix('#d59a58', '#a86a35', p.bake) : breadMix('#f2d49b', '#d39a55', p.bake * 0.8);
         var crust = dark ? breadMix('#9a5420', '#4a230c', p.bake) : breadMix('#e8b468', '#7a3f16', p.bake);

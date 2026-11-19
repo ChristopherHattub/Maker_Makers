@@ -34,6 +34,7 @@
             y += i === np - 1 ? ct * 0.7 : 0;
           }
         }
+        var yFill = y; // top of the last patty or cheese: slices above reach down to it, so nothing bridges over the rings and pickles
         // onion rings
         if (p.onion > 0) {
           S.piece('onion');
@@ -52,7 +53,7 @@
         for (i = 0; i < nt; i++) {
           S.piece('tomato' + i);
           var ta = i * 2.5 + 0.7, tr = nt === 1 ? 0 : R * 0.3;
-          S.puck('tomato', [Math.cos(ta) * tr * 0.5, y - 0.5, Math.sin(ta) * tr * 0.5], R * 0.9, R * 0.9, 3.6 * sz + 0.5, 1.2 * sz, '#e0402f', 0.4);
+          S.puck('tomato', [Math.cos(ta) * tr * 0.5, yFill - 0.5, Math.sin(ta) * tr * 0.5], R * 0.9, R * 0.9, y - yFill + 3.6 * sz + 0.5, 1.2 * sz, '#e0402f', 0.4);
         }
         if (nt) y += 3.4 * sz;
         // lettuce: a thin ruffled layer that waves past the bun
@@ -71,7 +72,7 @@
         S.piece('topBun');
         S.sdf('topbun', [-R - 2, y - 2, -R - 2], [R + 2, y + th + 2, R + 2], function (x, yy, z) {
           var r = Math.hypot(x, z), v = yy - y;
-          var dome = ellDist(r, Math.max(v - 4 * sz, 0), R * 1.01, th - 4 * sz), side = Math.max(r - R * 1.01, -v - 1);
+          var dome = ellDist(r, Math.max(v - 4 * sz, 0), R * 1.01, th - 4 * sz), side = Math.max(r - (R * 1.01 - Math.max(0, R * 0.13 - v)), -v - 1); // 45 degree heel over narrower fillings
           return v < 4 * sz ? Math.max(side, -v - 1) : dome;
         }, bun, 1.5);
         var topY = y + th;

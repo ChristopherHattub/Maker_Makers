@@ -90,7 +90,9 @@
             if (seedsLeft > 0 && rnd() < 0.75) {
               seedsLeft--;
               var f0 = 0.48 + rnd() * 0.14, rr0 = Rs(m) * f0, x = cx + Math.cos(m) * rr0, z = cz + Math.sin(m) * rr0;
-              add('seeds', foodCapsule({ p: [x, top(rr0, m, f0), z], n: [0, 1, 0] }, 3.2 * sz, 1.0 * sz, m, 0.75), F.seed);
+              var sl = 1.6 * sz, sr = 1.0 * sz, sy = top(rr0, m, f0) - sr * 0.75, tx = -Math.sin(m), tz = Math.cos(m); // laid across the segment, along the level crest of its dome
+              if (2 * (rr0 + sh) * Math.sin(half * 0.6) < 2 * (sl + sr)) continue; // segment too narrow there for a seed
+              add('seeds', sweep([[x - tx * sl, sy, z - tz * sl, sr], [x + tx * sl, sy, z + tz * sl, sr]], { seg: 8, per: 2, floor: 0 }), F.seed);
             }
           }
         }

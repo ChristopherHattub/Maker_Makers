@@ -78,7 +78,7 @@ SPOTS=1 node tools/animals/pc.mjs ...                                           
 ```
 
 Every preset of all ten passes watertight and the print check with no supports (2026-11-19). Slider extremes were swept
-per generator; the few warnings left are yellow (small overhang) at the very largest sizes.
+per generator with no print-check errors left; a few yellow warnings (small overhang) remain at the very largest sizes, and with every slider at its maximum the tallest ice creams, tacos and loaves reach 200k-275k triangles.
 
 ## Status
 

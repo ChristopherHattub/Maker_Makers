@@ -107,7 +107,7 @@
           S.relief([-R - 2, sh - ft * 1.5, -R - 2], [R + 2, sh + ft * 0.5, R + 2], function (x, yy, z) { return -0.5 * sz * grainBump(x, yy, z, 1.6 * sz); });
           y = sh;
           S.piece('filling');
-          S.puck('filling', [0, y - 0.5, 0], R * 0.87, R * 0.87, fh + 1, Math.min(fh * 0.45, 2.2 * sz), Math.round(p.flavor) === 4 ? '#7b4a2e' : '#fffaf0', 0.5);
+          S.puck('filling', [0, y - 0.5, 0], R * 0.9, R * 0.9, fh + 1, Math.min(fh * 0.45, 2.2 * sz), Math.round(p.flavor) === 4 ? '#7b4a2e' : '#fffaf0', 0.5);
           y += fh;
           S.piece('top');
           S.torus('feet', [0, y + ft * 0.3, 0], R * 0.93, ft * 0.9, ft * 0.8, col, 0.5, function (a) { return 0.7 * sz * Math.sin(a * 41 + 2) + 0.5 * sz * Math.sin(a * 19); });
