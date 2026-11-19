@@ -1350,6 +1350,7 @@
                 state[key] = sel.value;
                 // Tracing needs big letters (groove and digits are a fixed share of the height): switch to its working size
                 if (key === 'mode' && sel.value === 'tracing' && api.params.textHeight < 28) api.setParams({ textHeight: 32, spacing: 0.5, plateThick: 3, pad: 8, traceW: 4.2, traceDepth: 0.8, guideW: 0.8, guideDepth: 0.6 });
+                if (key === 'mode' && sel.value === 'tracing' && state.text === 'Hello') { state.text = 'Text'; refreshUI(); } // the untouched default text becomes the tracing sample
                 syncFields(); api.rebuild();
               });
               return sel;
@@ -1405,6 +1406,7 @@
                 class: 'mm-chip', type: 'button', 'aria-pressed': 'false',
                 onclick: function () {
                   Object.keys(look.state).forEach(function (k) { state[k] = look.state[k]; });
+                  if (look.state.mode === 'tracing' && state.text === 'Hello') state.text = 'Text';
                   api.setParams(look.params);
                   refreshUI();
                   api.toast(look.label + ' applied');
