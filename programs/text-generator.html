@@ -1035,16 +1035,20 @@
         var m0 = hw + 3 * cell, x0 = bx0 - m0 - cell * 0.371, y0 = by0 - m0 - cell * 0.413, nx = Math.ceil((bx1 - bx0 + 2 * m0) / cell) + 2, ny = Math.ceil((by1 - by0 + 2 * m0) / cell) + 2;
         var fw = new Float32Array(nx * ny).fill(1000);
         splatField(fw, nx, ny, x0, y0, cell, wSegs);
-        var res = { box: box, wOuter: [], islands: [], floorShapes: [], hasCut: cSegs.length > 0 };
+        var res = { box: box, wOuter: [], islands: [], floorShapes: [], cutShapes: [], hasCut: cSegs.length > 0 };
         var wLoops = marchLoops(fw, nx, ny, x0, y0, cell).map(function (l) { return simplifyLoop(l, 0.02); });
         wLoops.forEach(function (l) {
           if (area2(l) > 0) res.wOuter.push(l);
           else res.islands.push(makeShape(l.slice().reverse(), []));
         });
         if (cSegs.length) {
-          var fc = new Float32Array(nx * ny).fill(1000), ff = new Float32Array(nx * ny), q;
+          var fc = new Float32Array(nx * ny).fill(1000), ff = new Float32Array(nx * ny), fcut = new Float32Array(nx * ny), q;
           splatField(fc, nx, ny, x0, y0, cell, cSegs);
-          for (q = 0; q < ff.length; q++) ff[q] = Math.max(fw[q], -Math.max(fc[q], fw[q] + 0.2)); // inside the groove, outside the cut (the cut keeps 0.2 mm off the groove wall)
+          for (q = 0; q < ff.length; q++) {
+            fcut[q] = Math.max(fc[q], fw[q] + 0.2); // the cut (guide line, numbers, arrows) keeps 0.2 mm off the groove wall
+            ff[q] = Math.max(fw[q], -fcut[q]); // inside the groove, outside the cut
+          }
+          groupLoops(marchLoops(fcut, nx, ny, x0, y0, cell).map(function (l) { return simplifyLoop(l, 0.02); })).forEach(function (g) { res.cutShapes.push(makeShape(g.outer, g.holes)); });
           var fl = marchLoops(ff, nx, ny, x0, y0, cell).map(function (l) { return simplifyLoop(l, 0.02); });
           groupLoops(fl).forEach(function (g) { res.floorShapes.push(makeShape(g.outer, g.holes)); });
         } else {
@@ -1104,20 +1108,25 @@
         if (noteEl) { noteEl.textContent = notes.join(' ') || 'Groove ' + w.toFixed(1) + ' mm wide, ' + d1.toFixed(1) + ' mm deep' + (hasCut ? ', guide line and marks a further ' + ex.toFixed(1) + ' mm deeper.' : '.'); noteEl.style.color = notes.length ? '#fdba74' : ''; }
 
         var outline = plateOutline(state.shape, lay.W, lay.H, p.pad, p.corner);
-        var base = [], floorA = [], surf = [], meshes = [], holes = [];
-        extrude(base, makeShape(outline, []), 0, 0, 0, floor2);
+        var base = [], floorA = [], guideA = [], surf = [], meshes = [], holes = [];
+        // Layers bottom to top: plate (0 .. baseTop), a thin guide-colour layer under the cuts, the groove floor, the plate top.
+        // Each upper layer starts 0.2 mm inside the one below so the colour parts overlap like the other modes.
+        var gT = hasCut ? Math.min(0.4, ex * 0.7) : 0.4, baseTop = hasCut ? floor2 - gT : floor1 - 0.4, yb = baseTop - 0.2;
+        extrude(base, makeShape(outline, []), 0, 0, 0, baseTop);
         lay.inst.forEach(function (it) {
           it.g.wOuter.forEach(function (l) { holes.push(l.map(function (q) { return [q[0] + it.x, q[1] + it.y]; }).reverse()); });
-          it.g.islands.forEach(function (s) { extrude(surf, s, it.x, it.y, floor2 - 0.2, plateT); });
-          if (hasCut) it.g.floorShapes.forEach(function (s) { extrude(floorA, s, it.x, it.y, floor2 - 0.2, floor1); });
+          it.g.islands.forEach(function (s) { extrude(surf, s, it.x, it.y, yb, plateT); });
+          it.g.floorShapes.forEach(function (s) { extrude(floorA, s, it.x, it.y, yb, floor1); });
+          if (hasCut) it.g.cutShapes.forEach(function (s) { extrude(guideA, s, it.x, it.y, yb, floor2); });
         });
-        extrude(surf, makeShape(outline, holes), 0, 0, floor2 - 0.2, plateT);
+        extrude(surf, makeShape(outline, holes), 0, 0, yb, plateT);
         if (state.hole !== 'none') {
           var holeR = p.holeDia / 2, hw2 = p.holeWall, c = holeCenter(outline, state.hole, holeR, hw2);
           extrude(base, makeShape(circle(c[0], c[1], holeR + hw2, 48), [circle(c[0], c[1], holeR, 48).reverse()]), 0, 0, 0, plateT);
         }
         meshes.push({ name: 'base', positions: new Float32Array(base) });
         if (floorA.length) meshes.push({ name: 'floor', positions: new Float32Array(floorA) });
+        if (guideA.length) meshes.push({ name: 'guide', positions: new Float32Array(guideA) });
         meshes.push({ name: 'surface', positions: new Float32Array(surf) });
         return meshes;
       }
@@ -1126,6 +1135,21 @@
       // Build
       // -----------------------------------------------------------------------
       function pushMesh(list, name, arr) { if (arr.length) list.push({ name: name, positions: new Float32Array(arr) }); }
+
+      // Default part colours (Color tool can repaint): lettering always reads against the plate.
+      var MODE_COLORS = {
+        raised: { base: '#f1f5f9', rim: '#93c5fd', text: '#334155' },
+        engraved: { base: '#f1f5f9', surface: '#f1f5f9', text: '#334155' },
+        loose: { text: '#fdba74' },
+        shadowbox: { base: '#f1f5f9', frame: '#93c5fd', layer1: '#334155', layer2: '#fdba74', layer3: '#d8b4fe', layer4: '#a7f3d0', layer5: '#fde047', layer6: '#fda4af' },
+        stencil: { base: '#f1f5f9', islands: '#fdba74' },
+        tracing: { base: '#fda4af', surface: '#fda4af', floor: '#f1f5f9', guide: '#334155' }
+      };
+      function paintDefaults(meshes, mode) {
+        var m = MODE_COLORS[mode] || {};
+        meshes.forEach(function (x) { if (m[x.name]) x.color = m[x.name]; });
+        return meshes;
+      }
 
       var noteEl = null;
       function updateNote(inst) {
@@ -1140,7 +1164,7 @@
 
       function build(p) {
         var mode = state.mode;
-        if (mode === 'tracing') return buildTracing(p);
+        if (mode === 'tracing') return paintDefaults(buildTracing(p), mode);
         var separate = mode === 'engraved' || mode === 'shadowbox' || mode === 'stencil';
         var lay = layout(p, separate), inst = lay.inst, meshes = [], i;
         updateNote(inst);
@@ -1149,7 +1173,7 @@
           var loose = [];
           inst.forEach(function (it) { it.gs.shapes.forEach(function (s) { extrude(loose, s, it.x, it.y, 0, p.looseThick); }); });
           pushMesh(meshes, 'text', loose);
-          return meshes;
+          return paintDefaults(meshes, mode);
         }
 
         // plated modes
@@ -1179,16 +1203,17 @@
         } else if (mode === 'engraved') {
           var dep = Math.min(p.engraveDepth, plateT - 0.8);
           var floorY = plateT - dep;
-          extrude(base, makeShape(outline, []), 0, 0, 0, floorY);
+          extrude(base, makeShape(outline, []), 0, 0, 0, floorY - 0.4);
           var holes = [], islands = [];
           inst.forEach(function (it) {
             it.gs.shapes.forEach(function (s) {
+              extrude(text, s, it.x, it.y, floorY - 0.6, floorY); // thin letter-floor layer: its own colour, so the engraved text reads
               holes.push(s.outer.map(function (q) { return [q[0] + it.x, q[1] + it.y]; }).reverse());
               s.holes.forEach(function (h) { islands.push(h.map(function (q) { return [q[0] + it.x, q[1] + it.y]; }).reverse()); });
             });
           });
-          extrude(rim, makeShape(outline, holes), 0, 0, floorY - 0.2, plateT);
-          islands.forEach(function (isl) { extrude(rim, makeShape(isl, []), 0, 0, floorY - 0.2, plateT); });
+          extrude(rim, makeShape(outline, holes), 0, 0, floorY - 0.6, plateT);
+          islands.forEach(function (isl) { extrude(rim, makeShape(isl, []), 0, 0, floorY - 0.6, plateT); });
         } else if (mode === 'shadowbox') {
           extrude(base, makeShape(outline, []), 0, 0, 0, plateT);
           var frame = [], frameShape = ringFor(outline, false, p.frameWall);
@@ -1219,7 +1244,7 @@
         if (text.length) meshes.push({ name: 'text', positions: new Float32Array(text) });
         if (islandArr.length) meshes.push({ name: 'islands', positions: new Float32Array(islandArr) });
         if (mode === 'stencil' && noteEl && stencilFailed) noteEl.textContent += ' ' + stencilFailed + ' letter centre(s) are too small for a bridge and print as separate pieces: make the letters taller or the bridge narrower.';
-        return meshes;
+        return paintDefaults(meshes, mode);
       }
 
       // -----------------------------------------------------------------------
@@ -1240,6 +1265,7 @@
         code: 'MM-101',
         sculpt: false,
         tabsFirst: true,
+        coloredTabs: ['text'], // the Text tab shows the part colours too, so lettering reads against the plate
         creaseShading: 35,
         category: 'PERSONALISED // TEXT',
         title: 'Text Generator',
@@ -1251,7 +1277,7 @@
           { name: 'Shadow Black', color: '#334155' }, { name: 'Sunny Yellow', color: '#fde047' }
         ],
         partNames: {
-          floor: 'Groove floor', base: 'Plate', islands: 'Free letter centres', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
+          floor: 'Groove floor', guide: 'Guide lines, numbers, arrows', base: 'Plate', islands: 'Free letter centres', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
           layer1: 'Letter layer 1', layer2: 'Letter layer 2', layer3: 'Letter layer 3', layer4: 'Letter layer 4', layer5: 'Letter layer 5', layer6: 'Letter layer 6'
         },
         openGroups: ['Lettering'],
@@ -1320,7 +1346,12 @@
               var sel = h('select', {});
               options.forEach(function (o) { sel.appendChild(h('option', { value: o[0] }, o[1])); });
               sel.value = state[key];
-              sel.addEventListener('change', function () { state[key] = sel.value; syncFields(); api.rebuild(); });
+              sel.addEventListener('change', function () {
+                state[key] = sel.value;
+                // Tracing needs big letters (groove and digits are a fixed share of the height): switch to its working size
+                if (key === 'mode' && sel.value === 'tracing' && api.params.textHeight < 28) api.setParams({ textHeight: 32, spacing: 0.5, plateThick: 3, pad: 8, traceW: 4.2, traceDepth: 0.8, guideW: 0.8, guideDepth: 0.6 });
+                syncFields(); api.rebuild();
+              });
               return sel;
             };
 
