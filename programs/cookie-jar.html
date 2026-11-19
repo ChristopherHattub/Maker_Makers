@@ -1502,10 +1502,11 @@
       function foodScatter(S, o) {
         var rnd = foodRng(o.seed || 1), out = [], tries = 0, n = o.n || 0, minUp = o.minUp === undefined ? 0.35 : o.minUp, minGap = o.gap || 0;
         while (out.length < n && tries++ < n * 12 + 40) {
-          var ray = o.from ? o.from(rnd) : [[lerp(o.lo[0], o.hi[0], rnd()), o.top || 200, lerp(o.lo[1], o.hi[1], rnd())], [0, -1, 0]];
+          // rays from above start just over the sculpted field, so the ray march always reaches the surface
+          var ray = o.from ? o.from(rnd) : [[lerp(o.lo[0], o.hi[0], rnd()), Math.min(o.top || 200, S.grid ? S.grid.ny * S.grid.h + 1 : 200), lerp(o.lo[1], o.hi[1], rnd())], [0, -1, 0]];
           if (o.inside && !o.inside(ray[0][0], ray[0][2])) continue;
           var h = S.hit(ray[0], ray[1]);
-          if (!h || !isFinite(h.p[1]) || h.p[1] < 0.3) continue;
+          if (!h || !isFinite(h.p[1]) || h.p[1] < 0.3 || Math.abs(S.field(h.p[0], h.p[1], h.p[2])) > S.h) continue;
           if (vdot(vsub(h.p, ray[0]), ray[1]) <= 0.01 || vlen(vsub(h.p, ray[0])) > 600) continue;
           if (h.n[1] < minUp) continue;
           if (o.keep && !o.keep(h.p, h.n)) continue;
