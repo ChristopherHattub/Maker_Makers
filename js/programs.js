@@ -1131,6 +1131,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/cryptex-puzzle-box.svg',
     programUrl: 'programs/cryptex-puzzle-box.html',
     description: 'A cryptex with 3 to 7 turning letter rings that you print in one piece, no supports. Type your secret word and turn the rings until it reads along the pointer: only then do the notches line up and the cap slides off, opening a hidden compartment inside. Choose letters, digits or both, ring size and height, letter size, a scrambled or solved start, and the fit gap. Paint the cap, core, rings and letters in the Color tool and export .STL.'
+  },
+  {
+    slot: 152,
+    title: 'Lithophane Maker',
+    bundle: 'decor',
+    category: 'PHOTO // LITHOPHANES',
+    thumbnailUrl: 'assets/thumbnails/lithophane-maker.svg',
+    programUrl: 'programs/lithophane-maker.html',
+    description: 'Turn a photo or drawing into a lithophane: a relief that glows when lit from behind, thin where the picture is bright and thick where it is dark. Choose your own picture (it stays in your browser) or a built-in one, then pick a flat panel, a curved panel, a round lamp or a faceted lamp with 3 to 8 faces. Flat panels print standing on a base, leaning back, flat on the bed, or as a hanging ornament with an eyelet. Set the window shape (rounded, oval, heart, arch), frame, thinnest and thickest wall, brightness, contrast and softening; turn, mirror, zoom and move the picture. Standing forms soften steep edges so they print without supports. Paint the panel and base in the Color tool and export .STL.'
   }
 ];
 

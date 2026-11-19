@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#14407f"/><stop offset="0.6" stop-color="#0d2b59"/><stop offset="1" stop-color="#06152d"/></radialGradient>
+    <radialGradient id="plate" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#1b4c92"/><stop offset="1" stop-color="#081c3b"/></radialGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mat" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#e3ecf9"/><stop offset="0.7" stop-color="#a9bcdc"/><stop offset="1" stop-color="#667fa8"/></radialGradient>
+    <radialGradient id="warm" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffe9cc"/><stop offset="0.3" stop-color="#fdba74"/><stop offset="0.7" stop-color="#e08a33"/><stop offset="1" stop-color="#9c5412"/></radialGradient>
+    <radialGradient id="green" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#e6ffef"/><stop offset="0.3" stop-color="#bbf7d0"/><stop offset="0.7" stop-color="#6fd39a"/><stop offset="1" stop-color="#2f8a5c"/></radialGradient>
+    <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#00e5ff" stroke-opacity="0.05"/></pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#00e5ff" stroke-opacity="0.12"/></pattern>
+    <linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d77a1"/><stop offset="0.28" stop-color="#e9f1fb"/><stop offset="0.55" stop-color="#b3c6e2"/><stop offset="1" stop-color="#4d6690"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5c13"/><stop offset="0.28" stop-color="#ffe3a1"/><stop offset="0.55" stop-color="#e0a93c"/><stop offset="1" stop-color="#7a4f0f"/></linearGradient>
+    <linearGradient id="litsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd8a0"/><stop offset="0.55" stop-color="#fff3d6"/><stop offset="1" stop-color="#fffaf0"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset="0.5" stop-color="#cdd8ea"/><stop offset="1" stop-color="#8fa3c4"/></linearGradient>
+    <clipPath id="win"><rect x="112" y="62" width="176" height="130" rx="14"/></clipPath>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#gridMinor)"/>
+  <rect width="400" height="300" fill="url(#gridMajor)"/>
+  <ellipse cx="200" cy="250" rx="140" ry="18" fill="url(#plate)" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <ellipse cx="200" cy="250" rx="112" ry="13" fill="none" stroke="#00e5ff" stroke-opacity="0.18"/>
+  <ellipse cx="200" cy="130" rx="190" ry="130" fill="url(#glow)"/>
+  <rect x="104" y="212" width="192" height="16" rx="3" fill="url(#frame)" stroke="#00e5ff" stroke-width="2"/>
+  <rect x="96" y="54" width="208" height="150" rx="20" fill="url(#frame)" stroke="#00e5ff" stroke-width="2"/>
+  <rect x="112" y="62" width="176" height="130" rx="14" fill="url(#litsky)" stroke="#8fa3c4" stroke-width="2"/>
+  <g clip-path="url(#win)">
+    <circle cx="238" cy="112" r="20" fill="#fffdf4"/>
+    <circle cx="238" cy="112" r="30" fill="#fff" fill-opacity="0.35"/>
+    <path d="M100 150 L140 112 L168 138 L204 100 L246 150 L290 124 L290 200 L100 200 Z" fill="#e0a85e" fill-opacity="0.85"/>
+    <path d="M100 172 L134 146 L170 166 L214 134 L262 172 L290 158 L290 200 L100 200 Z" fill="#a8702f" fill-opacity="0.9"/>
+    <path d="M100 190 L150 170 L200 186 L250 168 L290 186 L290 200 L100 200 Z" fill="#6b4318"/>
+  </g>
+  <path d="M120 70 L120 96" stroke="url(#gloss)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <g fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="square">
+    <path d="M16 36V16H36M364 16H384V36M16 264V284H36M384 264V284H364"/>
+  </g>
+  <rect x="30" y="26" width="52" height="16" rx="3" fill="#06152d" fill-opacity="0.7" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <text x="56" y="38" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#00e5ff" letter-spacing="1.5">MM-152</text>
+  <text x="200" y="285" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#eef7ff" fill-opacity="0.9" letter-spacing="3">LITHOPHANE MAKER</text>
+</svg>

@@ -978,5 +978,14 @@
   },
   "yaw": 25,
   "elev": 22
+ },
+ "lithophane-maker": {
+  "colors": {
+   "panel": "#f4e9d2",
+   "base": "#cfd8e6",
+   "loop": "#cfd8e6"
+  },
+  "yaw": 24,
+  "elev": 12
  }
 }

@@ -37,6 +37,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 132 | Built: Crab & Lobster (print-in-place pincers, no supports). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 151 | Built: Cryptex Puzzle Box (lettered rings, print-in-place lock, no supports). |
+| 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -171,6 +172,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 132 | Crab & Lobster | animals | `crab-lobster.html` (crab or lobster with print-in-place pincers on a post hinge, 2-5 legs per side, eye stalks, five shell textures) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
 | 151 | Cryptex Puzzle Box | toys | `cryptex-puzzle-box.html` (3 to 7 lettered rings around a core; cap slides out only when the secret word is spelled; unprinted) |
+| 152 | Lithophane Maker | decor | `lithophane-maker.html` (picture to relief: flat or curved panel, round or faceted lamp; standing, leaning, flat or hanging; window shapes; own picture or built-in; unprinted) |
 
 ## Groups (BUNDLES)
 
