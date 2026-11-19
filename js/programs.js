@@ -842,7 +842,7 @@ const GENERATORS = [
     category: 'GAMING // CONSOLE COVERS',
     thumbnailUrl: 'assets/thumbnails/console-faceplate.svg',
     programUrl: 'programs/console-faceplate.html',
-    description: 'A decorative faceplate or cover panel at a fixed size for a Switch dock, Switch 2 dock, PS5 side panel or Xbox Series X front, with eight original designs for each: honeycomb, stripes, circuit traces, broken rings, pixel fade, mountains and sun, starburst, or a plain bezel. Set the plate thickness, rim, pattern size and height, and optionally cut vent slots. It prints flat with no supports. The console sizes are estimates, not measured, so test-print one before a long print; the PS5 panel and the Xbox front are larger than a small printer bed. Paint parts in the Color tool and export .STL.'
+    description: 'A decorative faceplate or cover panel at a fixed size: a small dock plate, a wide dock plate, a large side panel or a tall front plate (rough sizes of common game console covers, not affiliated with any console maker), with eight original designs for each: honeycomb, stripes, circuit traces, broken rings, pixel fade, mountains and sun, starburst, or a plain bezel. Set the plate thickness, rim, pattern size and height, and optionally cut vent slots. It prints flat with no supports. The console sizes are estimates, not measured, so test-print one before a long print; the PS5 panel and the Xbox front are larger than a small printer bed. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 121,

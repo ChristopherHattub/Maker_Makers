@@ -11,7 +11,7 @@
 | Desk controller rack | Base, back wall and 1 to 5 slots split by sloped dividers (controllers stand on their edge), optional front stop. Pattern is on the rear of the back wall. | Upright on the base. |
 | Wall controller shelf | Back plate with screw holes, a shelf along the bottom, dividers and a front stop, pattern in a strip above. | On its back. |
 
-Headband width (`bandW`) is the depth of the post (desk) or the peg length (wall). Controller slot width and depth default to 70 and 130 mm, a guess for DualSense and Xbox pads standing on their grips.
+Headband width (`bandW`) is the depth of the post (desk) or the peg length (wall). Controller slot width and depth default to 70 and 130 mm, a guess for common gamepads standing on their grips.
 
 ## Support-free rules
 

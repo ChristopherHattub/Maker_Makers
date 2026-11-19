@@ -100,7 +100,7 @@ These are current behaviors to know about. None are blocking for the static, tru
 
 - **Unescaped HTML on the printer map.** Printer fields are inserted with `innerHTML` without escaping. The printer JSON files are trusted, but live OpenStreetMap results are not. Their name, address and equipment text appear in popups and cards, and their `website` tag becomes an `href`. A `javascript:` URL in that tag would run when clicked. Validate or escape these before the scan results are shown.
 - **Viewer buttons.** The viewer header has Save STL (clicks the generator's own export button, consent modal included) and Send to Workshop. Exporting itself happens inside the generator (STL, and OBJ + MTL zip; there is no 3MF).
-- **Leftover viewer code.** The viewer's placeholder panel still has disabled "Export .STL / .OBJ" and "Download Standalone .HTML" buttons (only visible on empty slots), and `downloadStandaloneHTML()` / `confirmSiteDownload()` in `app.js` are no longer called by anything. Downloads happen inside the generator.
+- **No generator download.** The site no longer offers a standalone .html download of a generator (removed 19 Nov 2026, ahead of a paid tier); only .STL and .OBJ exports remain, inside the generator.
 - **Candidate popups have no link.** Unverified candidates store their site in `website`, but the popup only links `url`, so candidate popups show no website link.
 - **Silent scan failures.** Overpass errors are swallowed, so a failed scan looks like an empty one.
 - **Distance check is in degrees.** Deciding which verified listings to include in a scan uses a degree distance, not kilometers.

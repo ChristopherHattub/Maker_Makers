@@ -3,7 +3,7 @@
  * A generator defines window.MM_GENERATOR (see docs/generator-styling.md) and then loads
  * this file. The engine draws the page layout, the 3D viewport, the Parametric, Sculpt,
  * Color and Print tabs, the live print-check chip (print-check.js), the STL / OBJ-zip
- * exports and the standalone download. The generator supplies only parameters, presets,
+ * exports. The generator supplies only parameters, presets,
  * a palette and a build() function that returns triangles.
  *
  * Model placement: after every build() the engine moves the model so it is centred in x
@@ -252,7 +252,6 @@
       ]),
       el('div', { class: 'mm-gen-actions' }, [
         el('a', { class: 'mm-btn mm-btn--green', href: cfg.printerLink || '../index.html#map-screen', target: '_top', text: 'Find local printer for this STL' }),
-        el('button', { class: 'mm-btn mm-btn--amber', type: 'button', id: 'mm-download-html', text: 'Download program (.html)', onclick: function () { confirmDownload('generator', downloadStandalone); } }),
         el('a', { class: 'mm-btn', href: '../index.html', target: '_top', text: 'Back to grid' })
       ])
     ]);
@@ -275,7 +274,6 @@
         el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-stl', text: 'Export .STL', onclick: function () { confirmDownload('.STL', exportStl); } }),
         el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Export .OBJ (colors)', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: function () { confirmDownload('.OBJ', exportObj); } })
       ]),
-      el('button', { class: 'mm-btn mm-btn--amber mm-btn--block', type: 'button', text: 'Download standalone .html generator', onclick: function () { confirmDownload('generator', downloadStandalone); } }),
       disclaimerBlock()
     ]);
 
@@ -976,7 +974,7 @@
   }
 
   // The check takes seconds on a big model, so it runs in a background worker and the page keeps responding. The worker is
-  // made from the check's own code, so this also works in the standalone download. No worker: it runs on the page as before.
+  // made from the check's own code. No worker: it runs on the page as before.
   var printWorker = null, printWorkerBusy = false, printWorkerFailed = false;
   function runPrintWorker(PC, seq) {
     if (printWorkerFailed || typeof Worker === 'undefined' || typeof Blob === 'undefined') return false;
@@ -1936,39 +1934,6 @@
 
 
 
-
-  // Standalone file: fetch this page, then inline the shared CSS and engine.
-  function downloadStandalone() {
-    var pageUrl = location.href;
-    fetch(pageUrl).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.text();
-    }).then(function (html) {
-      var shared = ['export-utils.js', 'mesh-utils.js', 'generator-core.js'];
-      var vendor = ['three.min.js', 'OrbitControls.js'];
-      function text(url) { return fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); }
-      return Promise.all([
-        text(new URL('shared/generator.css', pageUrl)),
-        text(new URL('shared/print-check.js', pageUrl)),
-        Promise.all(shared.map(function (f) { return text(new URL('shared/' + f, pageUrl)); })),
-        Promise.all(vendor.map(function (f) { return text(new URL('../vendor/three/' + f, pageUrl)); }))
-      ]).then(function (sources) {
-        var inlined = html
-          .replace(/<link rel="stylesheet" href="shared\/generator\.css"\s*\/?>/, function () { return '<style>\n' + sources[0] + '\n</style>'; })
-          .replace(/<link rel="stylesheet" href="\.\.\/vendor\/fonts\/fonts\.css">\s*/, '')
-          .replace(/<script src="\.\.\/vendor\/three\/(three\.min|OrbitControls)\.js"><\/script>/g, function (m, name) {
-            return '<script>\n' + sources[3][name === 'three.min' ? 0 : 1] + '\n<\/script>';
-          })
-          .replace(/<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*<script src="shared\/generator-core\.js"><\/script>/, function () {
-            return '<script>\n' + sources[1] + '\n' + sources[2].join('\n') + '\n<\/script>';
-          });
-        saveBlob(new Blob([inlined], { type: 'text/html' }), slug(cfg.title) + '-generator.html');
-        toast('Saved standalone generator');
-      });
-    }).catch(function () {
-      toast('Open the generator through the site to download it');
-    });
-  }
 
   // ---------------------------------------------------------------------------
   // 7. API for the generator, resize and render loop

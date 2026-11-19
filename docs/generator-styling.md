@@ -9,7 +9,7 @@ This page covers the file layout, the generator contract, the Color tool, export
 | File | Role |
 | --- | --- |
 | `programs/shared/generator.css` | Layout and styling for every generator. Uses the same colors and fonts as the site. |
-| `programs/shared/generator-core.js` | The engine: page shell, 3D viewport, Parametric and Color tabs, picking, parts, exports, standalone download. |
+| `programs/shared/generator-core.js` | The engine: page shell, 3D viewport, Parametric and Color tabs, picking, parts, exports. |
 | `programs/shared/export-utils.js` | Pure helpers split out of the engine: `escapeXml`, `utf8`, `saveBlob`, `makeZip` (global `MMExport`). Loaded before the engine. |
 | `programs/shared/sculpt.js` | The Sculpt tab (pieces, brushes, undo, part-edit mini window; global `MMSculpt`). The engine calls `MMSculpt.create(ctx)` with a context object (config, scene objects as getters, a few callbacks, documented at the top of the file). Loaded after `mesh-utils.js`, before the engine; a page without it has no Sculpt tab. |
 | `programs/shared/mesh-utils.js` | Pure mesh helpers: `faceNormalAt`, `weldIds`, `weldCount` (global `MMMesh`). Loaded before the engine. |
@@ -45,11 +45,11 @@ Rules for these lines:
 
 - The `<body>` must have `class="mm-gen"`. The engine builds everything inside it.
 - The stylesheet link must be exactly `<link rel="stylesheet" href="shared/generator.css">`.
-- The four engine script tags (`export-utils.js`, `mesh-utils.js`, `sculpt.js`, `generator-core.js`) must be exactly as in the template, in that order, directly after the config script: the checkers and the standalone download match them. The Sculpt tab lives in `sculpt.js` and reaches the engine only through its context object.
+- The four engine script tags (`export-utils.js`, `mesh-utils.js`, `sculpt.js`, `generator-core.js`) must be exactly as in the template, in that order, directly after the config script: the checkers match them. The Sculpt tab lives in `sculpt.js` and reaches the engine only through its context object.
 - The config script comes **before** the engine script.
 - Use three.js r128 with OrbitControls (the versions the site already uses). Do not add other libraries.
 
-The standalone download depends on those exact tags (see [Standalone download](#standalone-download)).
+Keep those exact tags; the generator pages and tools rely on them.
 
 ## The config (`window.MM_GENERATOR`)
 
@@ -57,7 +57,7 @@ The standalone download depends on those exact tags (see [Standalone download](#
 | --- | --- | --- |
 | `code` | yes | Id shown in the header, for example `MM-001`. |
 | `category` | yes | Short label after the id, for example `SPOOKY // FIGURES`. |
-| `title` | yes | Name shown big in the header and used for the standalone file name. |
+| `title` | yes | Name shown big in the header. |
 | `fileName` | yes | Default export file name, without extension. Spaces and symbols are removed. |
 | `printerLink` | no | Target of "Find local printer for this STL". Defaults to `../index.html#map-screen`. |
 | `defaultColor` | no | Paint color used for parts with no paint. Defaults to the first palette entry. |
@@ -196,9 +196,8 @@ Paint resets when the page reloads. The engine does not save it.
 | --- | --- |
 | Export .STL | Binary STL, one solid, Z-up, on the bed. No color (STL cannot carry color). |
 | Export .OBJ (colors) | `<name>-obj.zip` with `<name>.obj` and `<name>.mtl`, one material per Color-tab color (see [Print tab](#print-tab)). |
-| Download standalone .html generator | A single HTML file that contains the generator, the shared styles and the engine. |
 
-Every export and the standalone download go through the engine's consent modal (`confirmDownload`); the download button stays disabled until the box is ticked.
+Every export goes through the engine's consent modal (`confirmDownload`); the download button stays disabled until the box is ticked.
 
 The file name is the `File name` field in the Export block at the bottom of the Print tab, which starts from `fileName`.
 
@@ -230,7 +229,7 @@ Generators must not set lights, shadows or materials themselves (`onStage` tweak
 
 ### Print check (live warning chip)
 
-Every generator page gets a small chip at the bottom left of the 3D view, run by `programs/shared/print-check.js` (loaded by the engine next to `generator-core.js`, and inlined into the standalone download). About half a second after the sliders stop moving, the finished model is voxelised the way a slicer sees it (union of all shells, nonzero winding, 0.4 mm cells) and three things are looked for:
+Every generator page gets a small chip at the bottom left of the 3D view, run by `programs/shared/print-check.js` (loaded by the engine next to `generator-core.js`). About half a second after the sliders stop moving, the finished model is voxelised the way a slicer sees it (union of all shells, nonzero winding, 0.4 mm cells) and three things are looked for:
 
 | Kind | Meaning |
 | --- | --- |
@@ -259,25 +258,17 @@ Set `partEdit: true` (and leave `sculpt` unset) to fold the Sculpt tab's select-
 
 A parameter belongs to a piece through `part`: a piece label or a list of labels, matched against the piece's `sculptLink` label (or `partNames`). Parameters without `part` show only in the left panel. Pieces come from `sculptGeneric`, so use `sculptLink` to join the overlapping shells of one part. Only the Battery Dispenser uses it so far ([battery-dispenser.md](battery-dispenser.md)).
 
-## Standalone download
+## No standalone download
 
-The standalone button fetches the generator's own HTML, then inlines `shared/generator.css`, the three engine scripts, `print-check.js` and the vendored three.js and OrbitControls, so the result runs with no server and no network.
-
-The download needs the page served over `http(s)`, so it works on the dev server and on GitHub Pages. Opening the file directly from disk (`file://`) shows "Open the generator through the site to download it".
-
-Keep these rules so the bundling stays correct:
-
-- Never write a literal `</script>` inside the engine or the config. Write `<\/script>`. The inlined text would otherwise close the script early.
-- Keep the two tags exactly as shown above, so the replacement matches.
-- Keep helper code inside the config or the engine. Do not add extra `src` script or stylesheet tags to a generator page.
+Generators cannot be downloaded as a file from the site (removed 19 Nov 2026). Only .STL and .OBJ exports exist. Still keep the engine script tags exactly as in the template and never write a literal `</script>` inside the engine or a config.
 
 ## Visual conventions
 
 The engine applies these. A generator should not restyle the page.
 
-- **Header.** The id and category on top, the title below it. Three buttons on the right: *Find local printer for this STL* (green), *Download program (.html)* (amber), and *Back to grid*.
+- **Header.** The id and category on top, the title below it. Two buttons on the right: *Find local printer for this STL* (green) and *Back to grid*.
 - **Inside the site viewer.** The viewer's own top bar shows the id and title with *Save STL*, *Send to Workshop* and *Back to Generators*, so a generator loaded in the viewer hides its header and fills the frame. The viewer reaches into the frame through `window.MM_STAGE` (set by the engine), so keep the engine's button ids (`mm-export-stl`) as they are. The engine adds `mm-framed` to `<body>` when the page is in an iframe. The viewer hides its empty placeholder panel for any slot that has a `programUrl` (the `has-program` class in `css/styles.css`). Opened on its own, the generator keeps its header.
-- **Panel.** Left column, 380 px wide on desktop. Tabs at the top (Parametric, Color tool, Print). There is no footer: the Export block (triangle count, file name, Export .STL, standalone download, disclaimer) sits at the bottom of the Print tab so the other tabs show more settings. Button text wraps, so long labels never overflow.
+- **Panel.** Left column, 380 px wide on desktop. Tabs at the top (Parametric, Color tool, Print). There is no footer: the Export block (triangle count, file name, Export .STL and .OBJ, disclaimer) sits at the bottom of the Print tab so the other tabs show more settings. Button text wraps, so long labels never overflow.
 - **Viewport.** Right column. Orbit by dragging. The top-left hint and the top-right size readout (`X x Y x Z MM`) are fixed. *Front* and *Iso* sit at the bottom right.
 - **Colors and fonts.** Blueprint palette from `css/styles.css`: deep navy background, cyan for lines and active states, green and amber for the two secondary actions. Monospace font throughout.
 - **Build plate.** A square plate sized to the smallest common bed the model fits on: 184 mm (A1 mini), then 256 mm (X1 / P1 / A1), then 350 mm, then the next 50 mm step. The plate is centred on the origin, so build models centred in x and z. The engine also enforces this: after every `build()` (and `printMeshes()`) it moves the model so its bounding box is centred in x and z and rests on y = 0, so an off-centre generator still sits on the plate and gets the right bed size. Picks and hovers passed to `onPick` / `onHover` and `api.setPreview` geometry stay in the generator's own `build()` coordinates (the engine converts). Still build centred where you can; once a model is sculpted its placement is frozen until the next unedited rebuild. The size readout names the bed (`… MM // 184 MM BED`). `PLATE_SIZES` in `generator-core.js` holds the steps.
@@ -314,7 +305,7 @@ Use these in `mount()` so extra controls look like the rest of the panel:
 6. Add `mount`, `onHover` and `onPick` only if the user needs to place things on the model.
 7. Add a slot entry in `js/programs.js`, pointing `programUrl` at the page (see [generator-registry.md](generator-registry.md)).
 8. Do nothing for the footer disclaimer: the engine adds it.
-9. Open the page in the preview. Check that the Color tool lists sensible parts, that paint survives a slider change, that the STL opens, and that the standalone download runs.
+9. Open the page in the preview. Check that the Color tool lists sensible parts, that paint survives a slider change, that the STL opens.
 10. Render its hologram tile for the homepage (see [hologram-tiles.md](hologram-tiles.md)).
 
 ## Workshop embed
@@ -323,7 +314,7 @@ Loaded with `?embed=workshop`, the engine shows only the Parametric controls and
 
 ## Disclaimer
 
-The engine adds the "Disclaimer" block at the bottom of the Print tab's Export block in every generator (and so in the standalone download, which has no external links). A generator page must not add or remove it. The text lives in `DISCLAIMER_SHORT` / `DISCLAIMER_ITEMS` in `generator-core.js`, and is mirrored in `index.html` (`#site-disclaimer`) and in [`DISCLAIMER.md`](../DISCLAIMER.md). Edit all three together. It is a best-effort draft and not legal advice (the visible text does not say so); a lawyer should review it for the owner's jurisdiction. Styles are `.mm-disclaimer*` in `shared/generator.css`.
+The engine adds the "Disclaimer" block at the bottom of the Print tab's Export block in every generator. A generator page must not add or remove it. The text lives in `DISCLAIMER_SHORT` / `DISCLAIMER_ITEMS` in `generator-core.js`, and is mirrored in `index.html` (`#site-disclaimer`) and in [`DISCLAIMER.md`](../DISCLAIMER.md). Edit all three together. It is a best-effort draft and not legal advice (the visible text does not say so); a lawyer should review it for the owner's jurisdiction. Styles are `.mm-disclaimer*` in `shared/generator.css`.
 
 ## Limits
 
