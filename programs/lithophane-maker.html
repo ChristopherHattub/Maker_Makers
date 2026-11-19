@@ -439,7 +439,7 @@
       // -----------------------------------------------------------------------
       function choice(group, key, label, names, value, extra) {
         var c = { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
-          format: function (v) { return names[Math.round(v)]; } };
+          format: function (v) { return names[Math.round(v)]; }, options: names };
         if (extra) Object.keys(extra).forEach(function (e) { c[e] = extra[e]; });
         return c;
       }

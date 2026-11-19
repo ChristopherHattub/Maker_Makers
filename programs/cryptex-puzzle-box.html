@@ -396,7 +396,7 @@
       // -----------------------------------------------------------------------
       function choice(group, key, label, names, value, tab) {
         var c = { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
-          format: function (v) { return names[Math.round(v)]; } };
+          format: function (v) { return names[Math.round(v)]; }, options: names };
         if (tab) c.tab = tab;
         return c;
       }

@@ -553,5 +553,10 @@
     "hue": 38,
     "sat": 85,
     "light": 72
+  },
+  "cookie-cutter": {
+    "hue": 355,
+    "sat": 80,
+    "light": 72
   }
 }

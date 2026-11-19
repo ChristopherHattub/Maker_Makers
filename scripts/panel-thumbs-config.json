@@ -987,5 +987,15 @@
   },
   "yaw": 24,
   "elev": 12
+ },
+ "cookie-cutter": {
+  "colors": {
+   "cutter": "#e5484d",
+   "handle": "#e5484d",
+   "stamp": "#f1f5f9",
+   "ridge": "#f1f5f9"
+  },
+  "yaw": 25,
+  "elev": 38
  }
 }
