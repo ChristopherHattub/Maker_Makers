@@ -530,15 +530,6 @@ const GENERATORS = [
     description: 'A wall rack with 1 to 8 pegs in four styles (straight, tip bend, ball knob, wide cap), counterbored screw holes, and optional shelf with plain or gusseted support. Set length, height, peg length and width, tilt and shelf depth. Prints on its back with no supports unless the tip bend is strong. Paint parts in the Color tool and export .STL.'
   },
   {
-    slot: 62,
-    title: 'Floating Shelf Bracket',
-    bundle: 'decor',
-    category: 'HOME // SHELF BRACKETS',
-    thumbnailUrl: 'assets/thumbnails/shelf-bracket.svg',
-    programUrl: 'programs/shelf-bracket.html',
-    description: 'A screw-on bracket to carry a shelf board, with a back plate and one or two standing webs in wedge, swoosh, open frame or lattice styles. Set depth, wall height, rest thickness, plate size and screw holes, as a single bracket or a pair. Prints on its back with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
     slot: 63,
     title: 'Bookend Builder',
     bundle: 'decor',

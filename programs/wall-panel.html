@@ -529,7 +529,7 @@
       var PIN = { n: 2.0, hN: 1.4, R: 3.0, tH: 0.6 };    // dial pin, same idea
       var CHIP_TOP = 1.3;              // solid above the cavity roof
 
-      var items = [], nextId = 1, selId = null, lastLayout = -1, selVer = 0, undoStack = [];
+      var items = [], nextId = 1, selId = null, lastLayout = -1, lastSig = null, selVer = 0, undoStack = [];
       var ui = null;                   // set by the Elements tab (refresh functions)
       var stageCtx = null;
 
@@ -851,20 +851,26 @@
         it.x = left + textLayout(it, p).W / 2;
         return it;
       }
-      function makeLayout(idx, p) {
+      function makeLayout(idx, p, kept) {
         var W = p.width, H = p.height, top = H / 2 - 28, out = [], i, left = -W / 2 + 14, bottom = -H / 2 + 16;
         var head = function (txt, size) { out.push(newItem('text', 0, top, { text: txt, size: size || 16, font: 'block' })); };
         if (idx === 0) {
-          head('TO DO');
-          out.push(newItem('divider', 0, top - 15, { len: Math.min(100, W - 40) }));
-          var tasks = ['Task one', 'Task two', 'Task three', 'Task four'];
-          var y1 = top - 33, s1 = Math.min(22, (y1 - bottom) / 3.9);
-          for (i = 0; i < 4; i++) {
+          // The To-do sliders decide the heading, how many tasks there are, their size and the bar at the bottom. Text already
+          // typed on the panel (heading and task names) is kept when they change.
+          var kn = (kept && kept.names) || [], dflt = ['Task one', 'Task two', 'Task three', 'Task four', 'Task five', 'Task six', 'Task seven', 'Task eight', 'Task nine', 'Task ten'];
+          var hd = Math.round(p.headType), bar = Math.round(p.barType); // bar: 0 progress bar, 1 slider, 2 none
+          var y1 = hd === 0 ? top - 33 : hd === 1 ? top - 22 : top + 14;
+          if (hd < 2) head(kept && kept.head ? kept.head : 'TO DO');
+          if (hd === 0) out.push(newItem('divider', 0, top - 15, { len: Math.min(100, W - 40) }));
+          var minGap = Math.max(10.5, p.boxSize + 2), room = y1 - bottom;
+          var n = Math.max(1, Math.min(Math.round(p.tasks), Math.floor(room / minGap + (bar < 2 ? 0.1 : 1))));
+          var s1 = Math.min(22, bar < 2 ? room / (n - 0.1) : n > 1 ? room / (n - 1) : 22);
+          for (i = 0; i < n; i++) {
             var y = y1 - i * s1;
-            out.push(newItem('checkbox', left + 14, y));
-            out.push(leftText(tasks[i], left + 36, y, 7, 'tall', p));
+            out.push(newItem('checkbox', left + 14, y, { size: p.boxSize }));
+            out.push(leftText(kn[i] || dflt[i % dflt.length], left + 36, y, p.taskSize, 'tall', p));
           }
-          out.push(newItem('progress', 0, y1 - 3.9 * s1, { len: Math.min(70, W - 70), ticks: 5 }));
+          if (bar < 2) out.push(newItem(bar === 0 ? 'progress' : 'slider', 0, y1 - (n - 0.1) * s1, { len: Math.min(p.barLen, W - 50), ticks: Math.round(p.barTicks), size: p.barChip }));
         } else if (idx === 1) {
           head('HABITS');
           var habits = ['Read', 'Move', 'Water'], s2 = Math.min(34, (top - 24 - bottom) / 2.4);
@@ -897,11 +903,27 @@
         }
         return out;
       }
+      // The To-do sliders rebuild the to-do layout; this string changes when one of them moves.
+      function todoSig(p) { return p.layout === 0 ? [p.tasks, p.taskSize, p.boxSize, p.headType, p.barType, p.barLen, p.barTicks, p.barChip].join('|') : ''; }
+      // Heading and task names currently on the panel (to-do layout), so a new count keeps what was typed.
+      function keptText() {
+        var texts = items.filter(function (it) { return it.type === 'text'; }).sort(function (a, b) { return b.y - a.y; });
+        var head = texts.filter(function (it) { return it.font === 'block' && it.size === 16; })[0];
+        return { head: head && head.text, names: texts.filter(function (it) { return it !== head && it.font === 'tall'; }).map(function (it) { return it.text; }) };
+      }
       function ensureLayout(p) {
+        var sig = todoSig(p);
         if (p.layout !== lastLayout) {
           items = makeLayout(p.layout, p);
-          lastLayout = p.layout;
+          lastLayout = p.layout; lastSig = sig;
           selId = null; undoStack = []; selVer++;
+          if (ui) ui.refresh();
+        } else if (lastSig === null) {
+          lastSig = sig;
+        } else if (sig !== lastSig && p.layout === 0) {
+          pushUndo();
+          items = makeLayout(0, p, keptText());
+          lastSig = sig; selId = null; selVer++;
           if (ui) ui.refresh();
         }
       }
@@ -1240,11 +1262,12 @@
       }
 
       function defaults(over) {
-        var o = { layout: 0, width: 140, height: 170, thick: 3.6, corner: 10, rim: 2, rimH: 1.2, hang: 1, holeD: 5, raise: 1.6, bold: 0, tracking: 0.3, clearance: 0.35, gap: 0.3, snap: 1 };
+        var o = { layout: 0, width: 140, height: 170, thick: 3.6, corner: 10, rim: 2, rimH: 1.2, hang: 1, holeD: 5, raise: 1.6, bold: 0, tracking: 0.3, clearance: 0.35, gap: 0.3, snap: 1, tasks: 4, taskSize: 7, boxSize: 9, headType: 0, barType: 0, barLen: 70, barTicks: 5, barChip: 12 };
         Object.keys(over || {}).forEach(function (k) { o[k] = over[k]; });
         return o;
       }
       var DEFAULTS = defaults();
+      function isTodo(q) { return Math.round(q.layout) === 0; }
       function preset(label, over) { return { label: label, values: defaults(over) }; }
       function slider(group, key, label, unit, min, max, step, value, extra) {
         var o = { group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value };
@@ -1264,9 +1287,17 @@
         sculpt: false,
         partNames: { plate: 'Panel', rim: 'Border', text: 'Text', deco: 'Dividers & icons', rails: 'Slider rails', chips: 'Sliding chips', pins: 'Dial pins', knobs: 'Dial knobs', marks: 'Scale marks & grips' },
         printCheckOptions: { bridgeGap: 0.8 },
-        openGroups: ['Panel'],
+        openGroups: ['Panel', 'To-do list', 'Bottom bar'],
         parameters: [
           { group: 'Panel', key: 'layout', label: 'Starting layout (loads a set of elements)', unit: '', min: 0, max: LAYOUTS.length - 1, step: 1, value: DEFAULTS.layout, options: LAYOUTS },
+          { group: 'To-do list', key: 'tasks', label: 'Number of tasks (as many as fit)', unit: '', min: 1, max: 10, step: 1, value: DEFAULTS.tasks, showIf: isTodo },
+          { group: 'To-do list', key: 'headType', label: 'Heading', unit: '', min: 0, max: 2, step: 1, value: DEFAULTS.headType, options: ['Heading and line', 'Heading only', 'None'], showIf: isTodo },
+          slider('To-do list', 'taskSize', 'Task text height', ' mm', 4, 10, 0.5, DEFAULTS.taskSize, { showIf: isTodo }),
+          slider('To-do list', 'boxSize', 'Checkbox size', ' mm', 7, 14, 0.5, DEFAULTS.boxSize, { showIf: isTodo }),
+          { group: 'Bottom bar', key: 'barType', label: 'Bar at the bottom', unit: '', min: 0, max: 2, step: 1, value: DEFAULTS.barType, options: ['Progress bar', 'Slider', 'None'], showIf: isTodo },
+          slider('Bottom bar', 'barLen', 'Bar length (travel of the chip)', ' mm', 30, 180, 5, DEFAULTS.barLen, { showIf: function (q) { return isTodo(q) && Math.round(q.barType) < 2; } }),
+          slider('Bottom bar', 'barTicks', 'Scale marks (0 = none)', '', 0, 20, 1, DEFAULTS.barTicks, { showIf: function (q) { return isTodo(q) && Math.round(q.barType) < 2; } }),
+          slider('Bottom bar', 'barChip', 'Chip length', ' mm', 8, 20, 1, DEFAULTS.barChip, { showIf: function (q) { return isTodo(q) && Math.round(q.barType) < 2; } }),
           slider('Panel', 'width', 'Width', ' mm', 90, 220, 5, DEFAULTS.width),
           slider('Panel', 'height', 'Height', ' mm', 110, 260, 5, DEFAULTS.height),
           slider('Panel', 'thick', 'Panel thickness', ' mm', 2.4, 8, 0.2, DEFAULTS.thick),
@@ -1288,6 +1319,9 @@
           preset('Progress board', { layout: 2, width: 150, height: 150 }),
           preset('Dial dashboard', { layout: 3, width: 150, height: 160 }),
           preset('Blank panel, keyhole', { layout: 4, width: 120, height: 120, hang: 2 }),
+          preset('Long to-do, 8 tasks', { layout: 0, tasks: 8, height: 230, taskSize: 6, barType: 0 }),
+          preset('Short list with slider', { layout: 0, tasks: 3, height: 140, barType: 1, barTicks: 10, headType: 1 }),
+          preset('Checklist, no bar', { layout: 0, tasks: 6, height: 200, barType: 2, headType: 2 }),
           preset('Pocket to-do', { layout: 0, width: 110, height: 150, corner: 14 }),
           preset('Loose fit', { clearance: 0.45, gap: 0.35 })
         ],
@@ -1301,10 +1335,10 @@
         onFrame: onFrame,
         embedState: { get: function () { return { items: items, nextId: nextId, layout: lastLayout }; }, set: function (v) {
           if (!v || !v.items) return;
-          items = v.items; nextId = v.nextId || 100; lastLayout = v.layout; selId = null; selVer++;
+          items = v.items; nextId = v.nextId || 100; lastLayout = v.layout; lastSig = null; selId = null; selVer++;
           if (ui) ui.refresh();
         } },
-        testSetup: function (params) { lastLayout = -1; ensureLayout(params); sampler(params); },
+        testSetup: function (params) { lastLayout = -1; lastSig = null; ensureLayout(params); sampler(params); },
         // Exposed for the clearance test (scripts in docs/wall-panel.md): the print-in-place sections.
         sections: { rail: railSection, chip: chipSection, pin: pinProfile, knob: knobProfile, chipTopY: chipTopY },
         build: function (p) { return build(p); }

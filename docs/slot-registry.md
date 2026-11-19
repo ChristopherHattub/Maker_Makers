@@ -6,7 +6,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 
 | Slots | State |
 | --- | --- |
-| 1-75 | Built, except **slots 14 and 39, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 39 was the Balloon Twister, removed). 73 generators. |
+| 1-75 | Built, except **slots 14, 39 and 62, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 39 was the Balloon Twister, removed; 62 was the Floating Shelf Bracket, removed). 72 generators. |
 | 76-90 | Built: the fifteen animal generators ([animals.md](animals.md)). |
 | 91-100 | Built: the ten Flexi Creatures. |
 | 101 | Built: Text Generator. |
@@ -103,7 +103,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 59 | Coaster Set | decor | `coaster-set.html` (Stripes and Crosshatch patterns, pattern turn) |
 | 60 | Photo Frame Maker | decor | `photo-frame.html` (Ogee and Double bead edges, loop and easel leg sizes) |
 | 61 | Wall Hook Rack | organization | `wall-hook-rack.html` (end margin, peg height) |
-| 62 | Floating Shelf Bracket | decor | `shelf-bracket.html` (frame bar width, lattice holes, plate corners) |
+| 62 | (removed) | | Floating Shelf Bracket was removed on 2026-11-18; the slot is a gap |
 | 63 | Bookend Builder | decor | `bookend-builder.html` (each style has its own sliders) |
 | 64 | Cable and Remote Caddy | organization | `remote-caddy.html` (finger scoop, foot corners) |
 | 65 | Tray Maker | organization | `tray-maker.html` (first column and row size) |

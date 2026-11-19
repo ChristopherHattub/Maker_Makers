@@ -6,7 +6,7 @@ Everything lies flat on the bed and needs no supports. **It has not been printed
 
 ## The Parametric tab (panel)
 
-Layout (starting set of elements), width, height, thickness, corner roundness, border width and height, hanging holes (none, two holes, keyhole) and hole size, text height, boldness, letter spacing, slide clearance and the gap above the panel. The five layouts (To-do list, Habit tracker, Progress board, Dial dashboard, Blank panel) replace the element list when the choice changes; the presets pick a layout together with a panel size.
+Layout (starting set of elements), width, height, thickness, corner roundness, border width and height, hanging holes (none, two holes, keyhole) and hole size, text height, boldness, letter spacing, slide clearance and the gap above the panel. The **To-do list** and **Bottom bar** groups show while the To-do layout is chosen: number of tasks (as many as fit), heading (with line, heading only, none), task text height, checkbox size, and the bar at the bottom (progress bar, slider or none) with its length, scale marks and chip length. Moving one rebuilds the to-do layout (Ctrl+Z on the Elements tab undoes it); the heading and task names already typed are kept, but other manual moves on the panel are not. The five layouts (To-do list, Habit tracker, Progress board, Dial dashboard, Blank panel) replace the element list when the choice changes; the presets pick a layout together with a panel size.
 
 ## The Elements tab
 
