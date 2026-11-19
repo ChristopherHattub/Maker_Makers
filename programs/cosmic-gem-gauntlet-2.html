@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-140 Cosmic Gem Gauntlet 2.0 // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. Small maths
+      // =====================================================================
+      var PI = Math.PI, TAU = PI * 2, DEG = PI / 180;
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+      function mix(a, b, t) { return a + (b - a) * t; }
+      function sstep(a, b, x) { if (a === b) return x < a ? 0 : 1; var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+      function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+      function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function scl(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+      function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+      function vlen(a) { return Math.sqrt(dot(a, a)); }
+      function norm(a) { var l = vlen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+      function mad(a, b, s) { return [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s]; }
+
+      // A frame is an origin and three unit axes. Parts are modelled in a local frame (x across, y along, z out of the
+      // back of the hand or finger) and placed in the world with f2w.
+      function frame(o, x, y, z) { return { o: o, x: x, y: y, z: z }; }
+      var WORLD = frame([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+      function f2w(f, a, b, c, out) {
+        out[0] = f.o[0] + f.x[0] * a + f.y[0] * b + f.z[0] * c;
+        out[1] = f.o[1] + f.x[1] * a + f.y[1] * b + f.z[1] * c;
+        out[2] = f.o[2] + f.x[2] * a + f.y[2] * b + f.z[2] * c;
+        return out;
+      }
+      function w2f(f, p) { var d = sub(p, f.o); return [dot(d, f.x), dot(d, f.y), dot(d, f.z)]; }
+      function fpt(f, a, b, c) { return f2w(f, a, b, c, [0, 0, 0]); }
+      function fdir(f, a, b, c) { return [f.x[0] * a + f.y[0] * b + f.z[0] * c, f.x[1] * a + f.y[1] * b + f.z[1] * c, f.x[2] * a + f.y[2] * b + f.z[2] * c]; }
+      // A frame moved and turned inside another frame: origin at (a, b, c), axes given in the parent's coordinates.
+      function subFrame(f, o, x, y, z) { return frame(fpt(f, o[0], o[1], o[2]), fdir(f, x[0], x[1], x[2]), fdir(f, y[0], y[1], y[2]), fdir(f, z[0], z[1], z[2])); }
+      // Rotation about a line (point o, unit direction d) as a function p -> p'.
+      function rotator(o, d, ang) {
+        var c = Math.cos(ang), s = Math.sin(ang), t = 1 - c, x = d[0], y = d[1], z = d[2];
+        var m = [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c];
+        return function (p, out) {
+          var px = p[0] - o[0], py = p[1] - o[1], pz = p[2] - o[2];
+          out[0] = o[0] + m[0] * px + m[1] * py + m[2] * pz;
+          out[1] = o[1] + m[3] * px + m[4] * py + m[5] * pz;
+          out[2] = o[2] + m[6] * px + m[7] * py + m[8] * pz;
+          return out;
+        };
+      }
+
+      // =====================================================================
+      // 2. Mesh kit. A Shell is one closed surface built from indexed triangles; emit() checks which way it faces
+      //    (signed volume), turns it outward and writes it into the Collector under a material and a rigid body.
+      // =====================================================================
+      function Collector() { this.groups = {}; this.order = []; }
+      Collector.prototype.bucket = function (mat, body) {
+        var key = mat + '|' + body, g = this.groups[key];
+        if (!g) { g = this.groups[key] = { mat: mat, body: body, a: [] }; this.order.push(key); }
+        return g.a;
+      };
+
+      function Shell() { this.v = []; this.t = []; this.m = []; }
+      Shell.prototype.vert = function (x, y, z) { this.v.push(x, y, z); return this.v.length / 3 - 1; };
+      Shell.prototype.vp = function (p) { this.v.push(p[0], p[1], p[2]); return this.v.length / 3 - 1; };
+      Shell.prototype.tri = function (a, b, c, m) { if (a === b || b === c || a === c) return; this.t.push(a, b, c); this.m.push(m || 0); };
+      // Quad a-b-c-d (in order around it), split along its shorter diagonal so steps and bevels stay crisp.
+      Shell.prototype.quad = function (a, b, c, d, m) {
+        var v = this.v, ax = v[a * 3] - v[c * 3], ay = v[a * 3 + 1] - v[c * 3 + 1], az = v[a * 3 + 2] - v[c * 3 + 2];
+        var bx = v[b * 3] - v[d * 3], by = v[b * 3 + 1] - v[d * 3 + 1], bz = v[b * 3 + 2] - v[d * 3 + 2];
+        if (ax * ax + ay * ay + az * az <= bx * bx + by * by + bz * bz) { this.tri(a, b, c, m); this.tri(a, c, d, m); }
+        else { this.tri(a, b, d, m); this.tri(b, c, d, m); }
+      };
+      Shell.prototype.volume = function () {
+        var v = this.v, t = this.t, vol = 0;
+        for (var i = 0; i < t.length; i += 3) {
+          var a = t[i] * 3, b = t[i + 1] * 3, c = t[i + 2] * 3;
+          vol += v[a] * (v[b + 1] * v[c + 2] - v[b + 2] * v[c + 1]) - v[a + 1] * (v[b] * v[c + 2] - v[b + 2] * v[c]) + v[a + 2] * (v[b] * v[c + 1] - v[b + 1] * v[c]);
+        }
+        return vol / 6;
+      };
+      // mats: material name per triangle tag (index m). body: the rigid body the shell moves with.
+      Shell.prototype.emit = function (C, body, mats) {
+        var v = this.v, t = this.t, flip = this.volume() < 0, outs = [];
+        if (typeof mats === 'string') mats = [mats];
+        for (var k = 0; k < mats.length; k++) outs.push(C.bucket(mats[k], body));
+        for (var i = 0, q = 0; i < t.length; i += 3, q++) {
+          var a = t[i] * 3, b = t[flip ? i + 2 : i + 1] * 3, c = t[flip ? i + 1 : i + 2] * 3, o = outs[this.m[q]] || outs[0];
+          o.push(v[a], v[a + 1], v[a + 2], v[b], v[b + 1], v[b + 2], v[c], v[c + 1], v[c + 2]);
+        }
+      };
+
+      // Strip between two polylines of vertex ids that follow the same curve with different point counts.
+      function zip(S, A, pa, B, pb, rev, m) {
+        var i = 0, k = 0, na = A.length - 1, nb = B.length - 1;
+        while (i < na || k < nb) {
+          var advA = k >= nb || (i < na && pa[i + 1] <= pb[k + 1]);
+          if (advA) { if (rev) S.tri(A[i], A[i + 1], B[k], m); else S.tri(A[i], B[k], A[i + 1], m); i++; }
+          else { if (rev) S.tri(A[i], B[k + 1], B[k], m); else S.tri(A[i], B[k], B[k + 1], m); k++; }
+        }
+      }
+
+      // A plate with thickness: an outer grid (ua x va) and a coarser inner grid (ia x ja) joined round the rim.
+      // pos(a, b, side, out) gives the point at column value a and row value b (side 0 outer, 1 inner). Both grids must
+      // share their first and last values. closedU wraps the columns into a tube. Points that land on the same spot
+      // (rows clamped to a rim, a tip that closes to a point) share one vertex, so the surface stays closed.
+      // mat(i, j) optionally tags the outer quad starting at column i, row j.
+      function thickSheet(ua, va, ia, ja, closedU, pos, mat) {
+        var S = new Shell(), p = [0, 0, 0];
+        function grid(us, vs, side) {
+          var nu = us.length, nv = vs.length, ids = new Int32Array(nu * nv), v = S.v, i, j;
+          for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
+            pos(us[i], vs[j], side, p);
+            var id = -1, q;
+            if (j > 0) { q = ids[(j - 1) * nu + i] * 3; if (Math.abs(v[q] - p[0]) + Math.abs(v[q + 1] - p[1]) + Math.abs(v[q + 2] - p[2]) < 1e-6) id = q / 3; }
+            if (id < 0 && i > 0) { q = ids[j * nu + i - 1] * 3; if (Math.abs(v[q] - p[0]) + Math.abs(v[q + 1] - p[1]) + Math.abs(v[q + 2] - p[2]) < 1e-6) id = q / 3; }
+            if (id < 0 && closedU && i === nu - 1) { q = ids[j * nu] * 3; if (Math.abs(v[q] - p[0]) + Math.abs(v[q + 1] - p[1]) + Math.abs(v[q + 2] - p[2]) < 1e-6) id = q / 3; }
+            ids[j * nu + i] = id < 0 ? S.vert(p[0], p[1], p[2]) : id;
+          }
+          return ids;
+        }
+        var nu = ua.length, nv = va.length, mu = ia.length, mv = ja.length;
+        var O = grid(ua, va, 0), I = grid(ia, ja, 1), i, j, i2;
+        var cu = closedU ? nu : nu - 1, cm = closedU ? mu : mu - 1;
+        for (j = 0; j < nv - 1; j++) for (i = 0; i < cu; i++) {
+          i2 = (i + 1) % nu;
+          S.quad(O[j * nu + i], O[(j + 1) * nu + i], O[(j + 1) * nu + i2], O[j * nu + i2], mat ? mat(i, j) : 0);
+        }
+        for (j = 0; j < mv - 1; j++) for (i = 0; i < cm; i++) {
+          i2 = (i + 1) % mu;
+          S.quad(I[j * mu + i], I[j * mu + i2], I[(j + 1) * mu + i2], I[(j + 1) * mu + i], 0);
+        }
+        function row(ids, n, j, wrap) { var r = []; for (var k = 0; k < n; k++) r.push(ids[j * n + k]); if (wrap) r.push(ids[j * n]); return r; }
+        function col(ids, n, nr, i) { var r = []; for (var k = 0; k < nr; k++) r.push(ids[k * n + i]); return r; }
+        var pu = ua, pm = ia;
+        if (closedU) { pu = ua.concat([ua[0] + TAU]); pm = ia.concat([ia[0] + TAU]); }
+        zip(S, row(O, nu, 0, closedU), pu, row(I, mu, 0, closedU), pm, true, 0);
+        zip(S, row(O, nu, nv - 1, closedU), pu, row(I, mu, mv - 1, closedU), pm, false, 0);
+        if (!closedU) {
+          zip(S, col(O, nu, nv, 0), va, col(I, mu, mv, 0), ja, false, 0);
+          zip(S, col(O, nu, nv, nu - 1), va, col(I, mu, mv, mu - 1), ja, true, 0);
+        }
+        return S;
+      }
+
+      // Rings of the same point count, stacked. closeK joins the last ring to the first (a torus, for washers and frames);
+      // otherwise the ends are capped with fans (a ring whose points coincide is a tip and needs no cap).
+      function ringShell(rings, closeK, mats) {
+        var S = new Shell(), K = rings.length, N = rings[0].length, ids = [], k, n;
+        for (k = 0; k < K; k++) {
+          var r = rings[k], row = [], tip = true;
+          for (n = 1; n < N; n++) if (Math.abs(r[n][0] - r[0][0]) + Math.abs(r[n][1] - r[0][1]) + Math.abs(r[n][2] - r[0][2]) > 1e-6) { tip = false; break; }
+          if (tip) { var id = S.vp(r[0]); for (n = 0; n < N; n++) row.push(id); }
+          else for (n = 0; n < N; n++) row.push(S.vp(r[n]));
+          ids.push(row);
+        }
+        var kk = closeK ? K : K - 1;
+        for (k = 0; k < kk; k++) {
+          var a = ids[k], b = ids[(k + 1) % K], m = mats ? mats[k] || 0 : 0;
+          for (n = 0; n < N; n++) { var n2 = (n + 1) % N; S.quad(a[n], b[n], b[n2], a[n2], m); }
+        }
+        if (!closeK) {
+          [0, K - 1].forEach(function (ki, e) {
+            var r = rings[ki], row = ids[ki];
+            if (row[0] === row[1]) return;
+            var c = [0, 0, 0];
+            for (n = 0; n < N; n++) { c[0] += r[n][0] / N; c[1] += r[n][1] / N; c[2] += r[n][2] / N; }
+            var ci = S.vp(c), m = mats ? mats[e ? K - 1 : 0] || 0 : 0;
+            for (n = 0; n < N; n++) { var n2 = (n + 1) % N; if (e) S.tri(ci, row[n2], row[n], m); else S.tri(ci, row[n], row[n2], m); }
+          });
+        }
+        return S;
+      }
+      // Solid of revolution about the frame's x axis. prof is [[along x, radius], ...]; radius 0 closes to a point.
+      function lathe(f, prof, seg, phase) {
+        var rings = [];
+        prof.forEach(function (pr) {
+          var ring = [];
+          for (var n = 0; n < seg; n++) { var a = (n + (phase || 0)) / seg * TAU; ring.push(fpt(f, pr[0], Math.cos(a) * pr[1], Math.sin(a) * pr[1])); }
+          rings.push(ring);
+        });
+        return ringShell(rings, false);
+      }
+
+      // Values from a to b in steps no bigger than step, always including both ends.
+      function span(a, b, step) { var n = Math.max(1, Math.ceil(Math.abs(b - a) / step - 1e-9)), out = []; for (var i = 0; i <= n; i++) out.push(a + (b - a) * i / n); return out; }
+      // Sorted, de-duplicated row or column values: an even fill plus the values that must fall on a grid line.
+      function gridLines(a, b, step, must) {
+        var pts = [a, b].concat((must || []).filter(function (v) { return v > a + 1e-6 && v < b - 1e-6; }));
+        pts.sort(function (x, y) { return x - y; });
+        var out = [pts[0]];
+        for (var i = 1; i < pts.length; i++) {
+          if (pts[i] - pts[i - 1] < 1e-6) continue;
+          var s = span(pts[i - 1], pts[i], step);
+          for (var k = 1; k < s.length; k++) out.push(s[k]);
+        }
+        return out;
+      }
+
+      // Cross-sections are squircles (super-ellipses), flatter than an ellipse so armour reads as plates: half-width a,
+      // height bd above the centre (back of the hand) and bp below it (palm side). Polar radius at angle th.
+      function sq(th, a, bd, bp, n) {
+        var c = Math.abs(Math.cos(th)), s = Math.sin(th), b = s >= 0 ? bd : bp;
+        if (a < 1e-7 || b < 1e-7) return 0;
+        s = Math.abs(s);
+        return 1 / Math.pow(Math.pow(c / a, n) + Math.pow(s / b, n), 1 / n);
+      }
+      // Angles that step round a squircle at an even spacing (mm) from th0 to th1.
+      function sqAngles(a, bd, bp, n, th0, th1, step, must) {
+        return curveAngles([function (th) { return sq(th, a, bd, bp, n); }], th0, th1, step, must, 360);
+      }
+      // The same for any curves given as functions of angle (a polar radius or a point [x, z]): the spacing suits the longest.
+      function curveAngles(rfs, th0, th1, step, must, N) {
+        var cum = [0], prev = [], i, th, q;
+        for (i = 0; i <= N; i++) {
+          th = th0 + (th1 - th0) * i / N;
+          var ds = 0, c = Math.cos(th), si = Math.sin(th);
+          for (q = 0; q < rfs.length; q++) {
+            var r = rfs[q](th), x, z;
+            if (r.length) { x = r[0]; z = r[1]; } else { x = r * c; z = r * si; }
+            if (i) ds = Math.max(ds, Math.sqrt((x - prev[q][0]) * (x - prev[q][0]) + (z - prev[q][1]) * (z - prev[q][1])));
+            prev[q] = [x, z];
+          }
+          if (i) cum.push(cum[i - 1] + ds);
+        }
+        var total = cum[N], cnt = Math.max(3, Math.round(total / step)), out = [], k = 0;
+        for (i = 0; i <= cnt; i++) {
+          var want = total * i / cnt;
+          while (k < N - 1 && cum[k + 1] < want) k++;
+          var f = cum[k + 1] > cum[k] ? (want - cum[k]) / (cum[k + 1] - cum[k]) : 0;
+          out.push(th0 + (th1 - th0) * (k + clamp(f, 0, 1)) / N);
+        }
+        out[0] = th0; out[cnt] = th1;
+        if (must) {
+          must.forEach(function (m) { if (m > th0 + 1e-4 && m < th1 - 1e-4) out.push(m); });
+          out.sort(function (x, y) { return x - y; });
+          out = out.filter(function (v, idx) { return idx === 0 || v - out[idx - 1] > 1e-4; });
+        }
+        return out;
+      }
+      // =====================================================================
+      // 3. Print-in-place joint. Every knuckle is the same hinge: the lower part ends in a barrel hood between two
+      //    ears with cone-shaped holes; the upper part is a bell that slips over it and carries two cones that point
+      //    inward into those holes. The bell's rim hovers one layer above a ledge on the lower part, which holds it
+      //    up while printing and stops the finger bending backwards afterwards.
+      // =====================================================================
+      var S0 = 1.0;      // steepest allowed unsupported edge: rise over run against the bed (1 = 45 degrees)
+
+      // Lowest printable rim for an edge that hangs in the air: 0 on the anchored samples, elsewhere it climbs away
+      // from them no flatter than S0 against the real horizontal, so a tilted finger still prints without supports.
+      function riseTable(F, pts, anchored, closed, slope) {
+        var n = pts.length, rise = [], i, pass;
+        for (i = 0; i < n; i++) rise.push(anchored[i] ? 0 : 1e9);
+        function need(a, b) {
+          var dx = pts[b][0] - pts[a][0], dz = pts[b][1] - pts[a][1];
+          var wx = F.x[0] * dx + F.z[0] * dz, wy = F.x[1] * dx + F.z[1] * dz, wz = F.x[2] * dx + F.z[2] * dz;
+          var lo = 0, hi = 0.01 + 12 * Math.sqrt(dx * dx + dz * dz);
+          for (var k = 0; k < 26; k++) {
+            var m = (lo + hi) / 2, vx = wx + F.y[0] * m, vy = wy + F.y[1] * m, vz = wz + F.y[2] * m;
+            if (vy >= slope * Math.sqrt(vx * vx + vz * vz)) hi = m; else lo = m;
+          }
+          return hi;
+        }
+        for (pass = 0; pass < (closed ? 3 : 2); pass++) {
+          for (i = 0; i < (closed ? n : n - 1); i++) { var j = (i + 1) % n; rise[j] = Math.min(rise[j], rise[i] + need(i, j)); }
+          for (i = n - 1; i >= (closed ? 0 : 1); i--) { var h = (i - 1 + n) % n; rise[h] = Math.min(rise[h], rise[i] + need(i, h)); }
+        }
+        return rise;
+      }
+      // A function of angle from evenly spaced samples over [th0, th1] (periodic when the span is a full turn).
+      function tableFn(th0, th1, vals) {
+        var n = vals.length - 1, full = Math.abs(th1 - th0 - TAU) < 1e-6;
+        return function (th) {
+          if (full) { th = th0 + ((th - th0) % TAU + TAU) % TAU; }
+          var u = clamp((th - th0) / (th1 - th0), 0, 1) * n, i = Math.min(n - 1, Math.floor(u));
+          return vals[i] + (vals[i + 1] - vals[i]) * (u - i);
+        };
+      }
+
+      // Hinge hardware sizes. te ear thickness, earR ear radius, rt cone tip radius, beta cone half angle,
+      // d how far the bell hangs below the axis, hood how far the barrel hood wraps over the knuckle.
+      function hardware(K, big) {
+        var hw = big ? { te: 2.6, earR: 8.2, rt: 1.4, beta: 50 * DEG, d: 9.2, hood: 32 * DEG, twL: 2.4, twU: 2.4, c1: 7 }
+          : { te: 1.5, earR: 5.6, rt: 0.9, beta: 56 * DEG, d: 6.3, hood: 36 * DEG, twL: K.tw, twU: K.tw, c1: 5 };
+        hw.g = K.g; hw.gv = K.gv;
+        hw.rb = hw.rt + (hw.g + hw.te) * Math.tan(hw.beta);                      // cone base radius on the bell wall
+        hw.boreOut = hw.rb - hw.g * Math.tan(hw.beta) + hw.g / Math.cos(hw.beta);   // hole radius on the ear's outer face
+        hw.boreIn = hw.rt + hw.g / Math.cos(hw.beta);
+        hw.earR = Math.max(hw.earR, hw.boreOut + 2);
+        hw.rl = hw.boreOut + 0.45;                                               // how far the lower rim sits under the axis beside the ears
+        hw.ledge = hw.g + hw.twU + 0.25;
+        hw.root = hw.rl + (big ? 3.6 : 3);                                                  // how far the ears reach down the wall                                         // ledge width
+        return hw;
+      }
+
+      // Rim of the lower part around a joint (height above the joint axis for a point at depth z of the section).
+      function lowerRim(hw, z, bd, bp) {
+        if (z >= 0) return -hw.rl + (hw.rl + 0.5) * sstep(0.5, 0.8, z / bd);
+        return -hw.rl - (hw.c1 - hw.rl) * sstep(hw.earR * 0.8, hw.earR * 0.8 + 0.3 * bp, -z);
+      }
+      // Ledge height on the lower part: a ramp that ends in a flat step, only on the back half (z >= 0).
+      function ledgeRelief(hw, yRel, z, ramp) {
+        var top = -hw.d - hw.gv;
+        if (yRel > top + 0.03 || yRel < top - ramp) return 0;
+        var m = sstep(-1.5, -0.3, z);
+        return m ? m * hw.ledge * clamp(1 - (top - yRel) / ramp, 0, 1) : 0;
+      }
+      function rampLen(hw, F) {
+        var tilt = Math.acos(clamp(F.y[1], -1, 1)) / DEG;
+        return hw.ledge / Math.tan(clamp(42 - tilt, 9, 30) * DEG);
+      }
+
+      // The lower half of a joint: hood and two ears. J is the joint frame (x along the hinge axis, y towards the tip,
+      // z out of the back). A, B, n describe the lower part's outer section at the joint.
+      function jointLower(C, body, J, hw, A, B, n, res, mats, clip) {
+        function zd(x) { return B * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / A, n)), 1 / n); }      // back profile
+        function xf(z) { return A * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(z) / B, n)), 1 / n); }      // side face
+        // hood: a sector of the barrel about the hinge axis
+        var Ah = A - hw.te, t = hw.twL * 0.9;
+        var xs = span(-Ah, Ah, res), xi = span(-Ah, Ah, res * 2.5), ps = span(-9 * DEG, hw.hood, 0.11), pi = span(-9 * DEG, hw.hood, 0.3);
+        thickSheet(xs, ps, xi, pi, false, function (x, ph, side, out) {
+          var rho = Math.max(zd(x), hw.earR * 0.55) - (side ? t : 0);
+          f2w(J, x, rho * Math.sin(ph), rho * Math.cos(ph), out);
+        }).emit(C, body, mats.hood);
+        // ears: a tombstone-shaped washer on each side, its hole a cone that widens outward
+        [-1, 1].forEach(function (sd) {
+          var N = 36, rings = [[], [], [], []], R = hw.earR, root = hw.root;
+          for (var k = 0; k < N; k++) {
+            var al = k / N * TAU, ca = Math.cos(al), sa = Math.sin(al);
+            var ro = sa >= 0 || ca < -1e-9 ? R : Math.min(R / Math.max(1e-6, Math.abs(ca)), root / Math.max(1e-6, -sa));      // round, with a square foot on the back half
+            if (sa < 0 && ca < 0) {      // the palm-side lower corner is cut at 55 degrees so it prints in the air
+              var nd = -0.819 * ca - 0.574 * sa;
+              ro = Math.min(ro, (0.819 * Math.sqrt(Math.max(0, R * R - hw.rl * hw.rl)) + 0.574 * hw.rl) / nd);
+            }
+            if (clip && sa < 0) {      // never reach below the wall the ear stands on
+              var lo = hw.boreOut + 0.4, hi = ro, m;
+              if (lo * sa < clip(sd, lo * ca)) hi = lo;
+              else if (ro * sa < clip(sd, ro * ca)) { for (var it = 0; it < 18; it++) { m = (lo + hi) / 2; if (m * sa < clip(sd, m * ca)) hi = m; else lo = m; } }
+              ro = hi;
+            }
+            [[ro, 0], [hw.boreOut, 0], [hw.boreIn, 1], [ro, 1]].forEach(function (q, ri) {
+              var z = q[0] * ca, y = q[0] * sa;
+              rings[ri].push(fpt(J, sd * (xf(z) - (q[1] ? hw.te : 0)), y, z));
+            });
+          }
+          ringShell(rings, true).emit(C, body, mats.ear);
+        });
+      }
+
+      // The upper half of a joint: two cones inside the bell and a rivet head outside. aS is the bell's outer
+      // half-width at the axis, tw its wall.
+      function jointUpper(C, body, J, hw, aS, mats, rivet) {
+        [-1, 1].forEach(function (sd) {
+          var xw = aS - hw.twU, h = (hw.rb - hw.rt) / Math.tan(hw.beta);
+          var f = frame(fpt(J, sd * xw, 0, 0), scl(J.x, -sd), J.y, J.z);
+          lathe(f, [[-0.9, 0], [-0.9, hw.rb + 0.2], [0, hw.rb], [h, hw.rt], [h, 0]], 28).emit(C, body, mats.cone);
+          if (rivet !== false) {
+            var fo = frame(fpt(J, sd * aS, 0, 0), scl(J.x, sd), J.y, J.z), rr = hw.rb * 0.78, hh = Math.min(1.1, rr * 0.4);
+            lathe(fo, [[-0.7, 0], [-0.7, rr], [0, rr], [hh, rr - hh], [hh, 0]], 24).emit(C, body, mats.rivet);
+          }
+        });
+      }
+      // =====================================================================
+      // 4. Finger armour. A finger (or the thumb) is a chain of three tubes in one straight frame: a base channel that is
+      //    open under the finger, a ring, and a closed tip. They meet at two joints.
+      // =====================================================================
+
+      // One armour tube (or open channel) in frame F. o:
+      //   n section exponent; sec(y, s) fills s.a s.bd s.bp (outer half sizes) and s.cx s.cz (centre shift);
+      //   tw wall; pt(th, y, side, h) gives the surface point [x, z] itself (side 1 inner); relief(th, y, z) extra outer radius;
+      //   rimB(th), rimT(th) bottom and top rims;
+      //   th0, th1 angle range (a full turn closes it); angles(step, must) custom column angles; yMin, yMax rows; must / mustTh grid lines; cap a closed tip.
+      function tubePart(F, o) {
+        var s = { a: 1, bd: 1, bp: 1, cx: 0, cz: 0 }, n = o.n, tw = o.tw, cap = o.cap;
+        var closed = Math.abs(o.th1 - o.th0 - TAU) < 1e-6;
+        o.sec(o.yRef === undefined ? o.yMin : o.yRef, s);
+        var ua = o.angles ? o.angles(o.res, o.mustTh) : sqAngles(s.a, s.bd, s.bp, n, o.th0, o.th1, o.res, o.mustTh);
+        var ia = o.angles ? o.angles(o.res * 2.3, o.mustThIn) : sqAngles(s.a, s.bd, s.bp, n, o.th0, o.th1, o.res * 2.3, o.mustThIn);
+        if (closed) { ua.pop(); ia.pop(); }
+        var va = gridLines(o.yMin, o.yMax, o.res, o.must), ja = gridLines(o.yMin, o.yMax, o.res * 2.3, o.mustIn), k;
+        if (cap) {
+          var nc = Math.max(5, Math.round(cap.len / o.res * 1.15)), ni = Math.max(3, Math.round(nc / 2.2));
+          for (k = 1; k <= nc; k++) va.push(cap.y0 + cap.len * Math.sin(k / nc * PI / 2));
+          for (k = 1; k <= ni; k++) ja.push(cap.y0 + cap.len * k / ni);
+        }
+        var rimB = o.rimB, rimT = o.rimT;
+        function pos(th, y, side, out) {
+          var yy = o.warp ? o.warp(th, y) : y, c = Math.cos(th), si = Math.sin(th), r;
+          var b = rimB ? rimB(th) : -1e9, t = rimT ? rimT(th) : 1e9;
+          if (b > t - 0.25) b = t - 0.25;
+          if (yy < b) yy = b;
+          if (yy > t) yy = t;
+          if (cap && yy > cap.y0) {
+            var u = Math.min(1, (yy - cap.y0) / cap.len);
+            o.sec(cap.y0, s);
+            if (side) {
+              r = sq(th, s.a - tw, s.bd - tw, s.bp - tw, n);
+              var bx = s.cx + r * c, bz = s.cz + r * si;
+              return f2w(F, bx + (cap.apex[0] - bx) * u, cap.y0 + (cap.apex[1] - cap.y0) * u, bz + (cap.apex[2] - bz) * u, out);
+            }
+            cap.shape(u, th, s);                     // may reshape s (a, bd, bp, cx, cz) for this height
+            r = sq(th, s.a, s.bd, s.bp, s.n || n);
+            return f2w(F, s.cx + r * c, cap.y0 + cap.len * u, s.cz + r * si, out);
+          }
+          s.n = 0;
+          o.sec(yy, s);
+          if (o.pt) { var q = o.pt(th, yy, side, 0); return f2w(F, q[0], yy, q[1], out); }
+          if (side) r = sq(th, s.a - tw, s.bd - tw, s.bp - tw, s.n || n);
+          else { r = sq(th, s.a, s.bd, s.bp, s.n || n); if (o.relief) r += o.relief(th, yy, r * si, r * c, y); }
+          return f2w(F, s.cx + r * c, yy, s.cz + r * si, out);
+        }
+        function hostP(th, y, h, out) {      // the outer surface without its rims, for standing details on (v is the row value)
+          var yy = o.warp ? o.warp(th, y) : y, c = Math.cos(th), si = Math.sin(th);
+          if (o.pt) { var q = o.pt(th, yy, 0, h); return f2w(F, q[0], yy, q[1], out); }
+          s.n = 0; o.sec(yy, s);
+          var r = sq(th, s.a, s.bd, s.bp, s.n || n);
+          if (o.relief) r += o.relief(th, yy, r * si, r * c, y);
+          return f2w(F, s.cx + (r + h) * c, yy, s.cz + (r + h) * si, out);
+        }
+        var S = thickSheet(ua, va, ia, ja, closed, pos, o.mat ? function (i, j) { var u2 = ua[(i + 1) % ua.length]; if (u2 < ua[i]) u2 += TAU; return o.mat((ua[i] + u2) / 2, (va[j] + va[j + 1]) / 2); } : null);
+        S.host = { P: hostP };
+        return S;
+      }
+
+      // Angle on a squircle (near th = 0 or PI) where the section reaches depth z (negative: below the centre).
+      function angleAtZ(a, bd, bp, n, z, right) {
+        var lo = right ? -PI / 2 : PI / 2, hi = right ? PI / 2 : 1.5 * PI;
+        for (var k = 0; k < 40; k++) {
+          var m = (lo + hi) / 2, zz = sq(m, a, bd, bp, n) * Math.sin(m);
+          if (right ? zz < z : zz > z) lo = m; else hi = m;
+        }
+        return (lo + hi) / 2;
+      }
+
+      // Section sizes of the lower part at a joint, from the finger's half-width wf and half-thickness hf there.
+      function lowerDims(K, hw, wf, hf) { return { A: wf + K.cs * 0.6 + hw.te, B: hf + K.cs + 0.5 + hw.twL, Bp: hf + K.cs + hw.twL }; }
+
+      // A chain: base channel (lower at joint A), ring (upper at A, lower at B), tip (upper at B).
+      //   D.yA, D.yB joint heights along F.y; D.yTip the fingertip; D.wf / D.hf half sizes at [A, B, tip];
+      //   D.base { y0, rimB } where the channel starts; D.bodies [base, ring, tip]; D.tip the tip style.
+      function buildChain(C, K, F, D, mats) {
+        var n = K.nF, hwA = D.hwA, hwB = D.hwB, res = K.res;
+        var jA = lowerDims(K, hwA, D.wf[0], D.hf[0]), jB = lowerDims(K, hwB, D.wf[1], D.hf[1]);
+        var JA = subFrame(F, [0, D.yA, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]), JB = subFrame(F, [0, D.yB, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+        var rampA = rampLen(hwA, F), rampB = rampLen(hwB, F);
+        var info = { F: F, jA: jA, jB: jB, JA: JA, JB: JB };
+
+        function rimTable(th0, th1, fn) { var v = [], N = 240; for (var i = 0; i <= N; i++) v.push(fn(th0 + (th1 - th0) * i / N)); return tableFn(th0, th1, v); }
+        function topRim(hw, j, yJ, th0, th1) {
+          return rimTable(th0, th1, function (th) { var r = sq(th, j.A, j.B, j.Bp, n); return yJ + lowerRim(hw, r * Math.sin(th), j.B, j.Bp); });
+        }
+        // bell rim: flat on the back half, a pointed arch under the finger
+        function bellRim(hw, a, bd, bp, yJ) {
+          var N = 240, pts = [], anch = [], i;
+          for (i = 0; i < N; i++) { var th = -PI / 2 + TAU * i / N, r = sq(th, a, bd, bp, n); pts.push([r * Math.cos(th), r * Math.sin(th)]); anch.push(pts[i][1] >= -0.05); }
+          var rise = riseTable(F, pts, anch, true, S0);
+          rise.push(rise[0]);
+          var peak = 0; rise.forEach(function (v) { if (v > peak) peak = v; });
+          var f = tableFn(-PI / 2, 1.5 * PI, rise.map(function (v) { return yJ - hw.d + v; }));
+          f.peak = yJ - hw.d + peak;
+          return f;
+        }
+
+        // ---- base channel: back and sides only, hung from whatever it grows out of (the knuckle plate or the hand)
+        (function () {
+          var th0 = angleAtZ(jA.A, jA.B, jA.Bp, n, -(hwA.earR + 0.9), true), th1 = angleAtZ(jA.A, jA.B, jA.Bp, n, -(hwA.earR + 0.9), false);
+          var yL = D.yA - hwA.d - hwA.gv, rimB, y0 = D.base.y0, tw = hwA.twL;
+          function grow(y) { return D.base.grow ? D.base.grow(y, y0) : 0; }      // the root starts inflated, inside the plate
+          if (D.base.rimB) rimB = D.base.rimB;
+          else {
+            // the channel hangs from its back, which is buried in the knuckle plate; its sides climb away from there
+            var N = 160, pts = [], anch = [], i, th, r, rise, tries;
+            for (tries = 0; tries < 3; tries++) {
+              pts = []; anch = [];
+              var g0 = grow(y0);
+              for (i = 0; i <= N; i++) {
+                th = th0 + (th1 - th0) * i / N; r = sq(th, jA.A + g0, jA.B + g0, jA.Bp + g0, n);
+                pts.push([r * Math.cos(th), r * Math.sin(th)]);
+                anch.push(D.base.anchor(th, y0, r - tw / 2));
+              }
+              rise = riseTable(F, pts, anch, false, S0);
+              var over = 0;      // the walls must be whole where the hinge ears stand on them
+              for (i = 0; i <= N; i++) if (pts[i][1] <= hwA.earR && pts[i][1] > -hwA.earR * 0.7 && rise[i] < 1e8) over = Math.max(over, y0 + rise[i] - (D.yA - (pts[i][1] >= 0 ? hwA.root : Math.sqrt(hwA.earR * hwA.earR - pts[i][1] * pts[i][1])) + 0.4));
+              if (over <= 0 || y0 <= D.base.yFloor + 1e-6) break;
+              y0 = Math.max(D.base.yFloor, y0 - over);
+            }
+            rimB = tableFn(th0, th1, rise.map(function (v) { return y0 + v; }));
+          }
+          // the channel ends where its climbing lower edge meets its top edge
+          var rimTop = topRim(hwA, jA, D.yA, th0, th1), tha = th0, thb = th1, zE = [0, 0], st = (th1 - th0) / 400;
+          while (tha < PI / 2 - 0.3 && rimB(tha) > rimTop(tha) - 0.7) tha += st;
+          while (thb > PI / 2 + 0.3 && rimB(thb) > rimTop(thb) - 0.7) thb -= st;
+          zE[1] = sq(tha, jA.A, jA.B, jA.Bp, n) * Math.sin(tha); zE[0] = sq(thb, jA.A, jA.B, jA.Bp, n) * Math.sin(thb);
+          var cB = { fi: D.fi, y0: y0, yj: D.yA, y1: yL - rampA, A: jA.A, B: jA.B, yVis: D.base.yVis === undefined ? y0 : D.base.yVis }, dB = D.deco && D.deco('base', cB);
+          var sB = tubePart(F, {
+            n: n, tw: tw, res: res, th0: tha, th1: thb, yMin: D.base.yMin === undefined ? y0 : D.base.yMin, yMax: D.yA + 0.5, yRef: D.yA,
+            must: [yL, yL + 0.06, yL - rampA].concat(D.base.grow ? [y0 + grow(y0)] : [], dB && dB.must || []), mustTh: [0, PI / 2, PI],
+            sec: function (y, s) { var g = grow(y); s.a = jA.A + g; s.bd = jA.B + g; s.bp = jA.Bp + g; s.cx = 0; s.cz = 0; },
+            relief: function (th, y, z, x) { return ledgeRelief(hwA, y - D.yA, z, rampA) + (dB ? dB.relief(th, y, z, x) * (1 - sstep(cB.y1 - 0.8, cB.y1 - 0.1, y)) : 0); },
+            mat: dB && dB.mat, rimB: rimB, rimT: rimTop
+          });
+          sB.emit(C, D.bodies[0], dB && dB.mats || mats.plate);
+          if (D.after) D.after('base', sB.host, cB, D.bodies[0]);
+          jointLower(C, D.bodies[0], JA, hwA, jA.A, jA.B, n, res, mats, function (sd, z) {
+            var e = zE[sd > 0 ? 1 : 0];
+            if (z < e) return -hwA.rl - 0.3 + (e - z) * 1.43;      // past the end of the wall the ear climbs on its own
+            return Math.min(rimB(angleAtZ(jA.A, jA.B, jA.Bp, n, z, sd > 0)) - D.yA, -hwA.boreOut - 0.55);
+          });
+          info.baseTh = [tha, thb];
+        })();
+
+        // ---- ring: bell over joint A, tapering to the lower half of joint B
+        var aS = jA.A + hwA.g + hwA.twU, bdS = jA.B + hwA.g + hwA.twU, bpS = jA.Bp + 0.4;
+        (function () {
+          var rimB = bellRim(hwA, aS, bdS, bpS, D.yA), yL = D.yB - hwB.d - hwB.gv, yT0 = yL - 0.5, yS1 = D.yA + Math.max(hwA.earR + 0.8, 0.6 * jA.B + 0.5);
+          info.ringOpen = rimB.peak > D.yB - hwB.c1 - 2.5;      // too short to close under the finger: leave it open
+          var cR = { fi: D.fi, y0: D.yA - hwA.d, yj: D.yA, y1: yL - rampB, A: aS, B: bdS, A1: jB.A, B1: jB.B }, dR = D.deco && D.deco('ring', cR);
+          var sR = tubePart(F, {
+            n: n, tw: hwA.twU, res: res, th0: -PI / 2, th1: 1.5 * PI, yMin: D.yA - hwA.d, yMax: D.yB + 0.5, yRef: D.yA,
+            must: [yL, yL + 0.06, yL - rampB, D.yA].concat(dR && dR.must || []), mustTh: [0, PI / 2, PI],
+            sec: function (y, s) {
+              var t = clamp((y - yS1) / Math.max(1, yT0 - yS1), 0, 1); t = mix(t, t * t * (3 - 2 * t), 0.35);
+              s.a = mix(aS, jB.A, t); s.bd = mix(bdS, jB.B, t); s.bp = mix(bpS, jB.Bp, t); s.cx = 0; s.cz = 0;
+            },
+            relief: function (th, y, z, x) { return ledgeRelief(hwB, y - D.yB, z, rampB) + (dR ? dR.relief(th, y, z, x) * clamp((y - cR.y0 - 0.2) / 1.8, 0, 1) * (1 - sstep(cR.y1 - 0.8, cR.y1 - 0.1, y)) : 0); },
+            mat: dR && dR.mat, rimB: rimB, rimT: topRim(hwB, jB, D.yB, -PI / 2, 1.5 * PI)
+          });
+          sR.emit(C, D.bodies[1], dR && dR.mats || mats.plate);
+          if (D.after) D.after('ring', sR.host, cR, D.bodies[1]);
+          jointUpper(C, D.bodies[1], JA, hwA, aS, mats);
+          jointLower(C, D.bodies[1], JB, hwB, jB.A, jB.B, n, res, mats);
+        })();
+
+        // ---- tip: bell over joint B, closed at the end
+        (function () {
+          var aS2 = jB.A + hwB.g + hwB.twU, bdS2 = jB.B + hwB.g + hwB.twU, bpS2 = jB.Bp + 0.4, tw = hwB.twU;
+          var aN = D.wf[2] + K.cs + tw, bdN = D.hf[2] + K.cs + tw, bpN = D.hf[2] + K.cs + tw;
+          var rimB = bellRim(hwB, aS2, bdS2, bpS2, D.yB), yS1 = D.yB + Math.max(hwB.earR + 0.8, 0.6 * jB.B + 0.5), y0 = Math.max(yS1 + 3, D.yTip - D.wf[2] * 0.7);
+          // inner tip: a cone whose walls never lean past 45 degrees against the bed, wherever the finger points
+          var c = [0, 0, 0], ring = [], i, p;
+          for (i = 0; i < 24; i++) { var th = i / 24 * TAU, r = sq(th, aN - tw, bdN - tw, bpN - tw, n); p = fpt(F, r * Math.cos(th), y0, r * Math.sin(th)); ring.push(p); c = mad(c, p, 1 / 24); }
+          var top = -1e9;
+          ring.forEach(function (q) { top = Math.max(top, q[1] + 0.92 * Math.sqrt((q[0] - c[0]) * (q[0] - c[0]) + (q[2] - c[2]) * (q[2] - c[2]))); });
+          var apex = w2f(F, [c[0], top, c[2]]);
+          var tip = D.tip, len = Math.max(tip.len, apex[1] - y0 + 2.2);
+          info.tipEnd = y0 + len; info.tipY0 = y0; info.tipDims = { a: aN, bd: bdN, bp: bpN };
+          var cT = { fi: D.fi, y0: D.yB - hwB.d, yj: D.yB, y1: y0, yEnd: y0 + len, A: aS2, B: bdS2, A1: aN, B1: bdN }, dT = D.deco && D.deco('tip', cT);
+          var sT = tubePart(F, {
+            n: n, tw: tw, res: res, th0: -PI / 2, th1: 1.5 * PI, yMin: D.yB - hwB.d, yMax: y0, yRef: D.yB, must: [D.yB].concat(dT && dT.must || []), mustTh: [0, PI / 2, PI],
+            sec: function (y, s) {
+              var t = clamp((y - yS1) / (y0 - yS1), 0, 1); t = mix(t, t * t * (3 - 2 * t), 0.35);
+              s.a = mix(aS2, aN, t); s.bd = mix(bdS2, bdN, t); s.bp = mix(bpS2, bpN, t); s.cx = 0; s.cz = 0; s.n = 0;
+            },
+            relief: dT ? function (th, y, z, x) { return dT.relief(th, y, z, x) * clamp((y - cT.y0 - 0.2) / 1.8, 0, 1) * (1 - sstep(cT.y1 - 2.2, cT.y1 - 0.4, y)); } : null,
+            mat: dT && dT.mat, rimB: rimB, rimT: null,
+            cap: { y0: y0, len: len, apex: apex, shape: function (u, th, s) { tip.shape(u, s, apex, y0, len); } }
+          });
+          sT.emit(C, D.bodies[2], dT && dT.mats || mats.plate);
+          if (D.after) D.after('tip', sT.host, cT, D.bodies[2]);
+          jointUpper(C, D.bodies[2], JB, hwB, aS2, mats);
+        })();
+        return info;
+      }
+
+      // Fingertip shapes: how the outer section shrinks (and leans) from the last knuckle zone to the point.
+      // shape(u, s, apex, y0, len) rescales s for height fraction u (0 base, 1 point). The centre follows the inner
+      // cone's apex so the wall never gets thin, then each style adds its own lean.
+      function tipStyle(kind, K, scale) {
+        function follow(u, s, apex) { var f = u * u * (3 - 2 * u) * 0.9; s.cx = apex[0] * f; s.cz = apex[2] * f; }
+        if (kind === 1) return {      // ogive: a pointed arch
+          len: 15 * scale, shape: function (u, s, apex) { var g = Math.pow(Math.max(0, 1 - Math.pow(u, 1.7)), 0.75); follow(u, s, apex); s.a *= g; s.bd *= g; s.bp *= g; }
+        };
+        if (kind === 2 || kind === 3) {      // claw (2) and long hooked talon (3)
+          var L = (kind === 2 ? 24 : 34) * scale, hook = (kind === 2 ? 7 : 13) * scale;
+          return {
+            len: L, shape: function (u, s, apex) {
+              var g = Math.pow(Math.max(0, 1 - u), 0.82), w = Math.pow(Math.max(0, 1 - u), 1.15);
+              follow(Math.min(1, u * 1.6), s, apex);
+              s.cz -= hook * u * u; s.a *= w; s.bd *= g; s.bp *= g * mix(1, 0.75, u);
+            }
+          };
+        }
+        return {      // rounded dome
+          len: 9 * scale, shape: function (u, s, apex) { var g = Math.sqrt(Math.max(0, 1 - u * u)); follow(u, s, apex); s.a *= g; s.bd *= g; s.bp *= g; }
+        };
+      }
+      // =====================================================================
+      // 5. The hand. Coordinates: y runs from the wrist to the fingertips (up while printing), z out of the back of the
+      //    hand, x towards the little finger (right hand; the left hand is mirrored at the end). The plane z = 0 passes
+      //    through the knuckle centres. Sizes are for a medium adult hand and scale with the size option.
+      // =====================================================================
+      function spline(ts, vs) {      // smooth curve through stations (Catmull-Rom), flat beyond the ends
+        return function (t) {
+          var n = ts.length;
+          if (t <= ts[0]) return vs[0];
+          if (t >= ts[n - 1]) return vs[n - 1];
+          var i = 0;
+          while (i < n - 2 && t > ts[i + 1]) i++;
+          var u = (t - ts[i]) / (ts[i + 1] - ts[i]), p0 = vs[Math.max(0, i - 1)], p1 = vs[i], p2 = vs[i + 1], p3 = vs[Math.min(n - 1, i + 2)];
+          var m1 = (p2 - p0) / 2, m2 = (p3 - p1) / 2;
+          if (i === 0) m1 = p2 - p1;
+          if (i === n - 2) m2 = p2 - p1;
+          var u2 = u * u, u3 = u2 * u;
+          return (2 * u3 - 3 * u2 + 1) * p1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2 + (u3 - u2) * m2;
+        };
+      }
+
+      function handLayout(K) {
+        var k = K.k, H = { K: K };
+        H.mcp = [[-31, 88], [-10, 91], [11, 86], [30.5, 77]].map(function (p) { return [p[0] * k, p[1] * k]; });
+        H.fan = [-13.5, -4.5, 4.5, 13.5].map(function (d) { return d * DEG; });
+        H.len = [[43, 25, 24], [47, 29, 25], [44, 27, 25], [35, 20, 22]].map(function (r) { return r.map(function (v) { return v * k; }); });
+        H.wf = [[9.75, 8.5, 7.6], [9.75, 8.5, 7.6], [9.25, 8, 7.2], [8.25, 7.25, 6.5]].map(function (r) { return r.map(function (v) { return v * k; }); });
+        H.hf = [[8.5, 6.75, 5.8], [8.75, 7, 6], [8.25, 6.5, 5.6], [7.25, 6, 5.2]].map(function (r) { return r.map(function (v) { return v * k; }); });
+        // knuckle line: best straight fit through the four knuckle centres
+        var mx = 0, my = 0, sxy = 0, sxx = 0, i;
+        for (i = 0; i < 4; i++) { mx += H.mcp[i][0] / 4; my += H.mcp[i][1] / 4; }
+        for (i = 0; i < 4; i++) { sxy += (H.mcp[i][0] - mx) * (H.mcp[i][1] - my); sxx += (H.mcp[i][0] - mx) * (H.mcp[i][0] - mx); }
+        var psi = Math.atan(sxy / sxx), Xk = [Math.cos(psi), Math.sin(psi), 0], Yk = [-Math.sin(psi), Math.cos(psi), 0];
+        var lo = (H.mcp[0][0] - mx) * Xk[0] + (H.mcp[0][1] - my) * Xk[1] - H.wf[0][0] - 1 * k - 2.5;
+        var hi = (H.mcp[3][0] - mx) * Xk[0] + (H.mcp[3][1] - my) * Xk[1] + H.wf[3][0] + 1 * k + 2.5;
+        H.aK = (hi - lo) / 2;                                   // inner half-width across the knuckles
+        H.bdK = 10 * k + 3; H.bpK = 19 * k + 2.5;               // inner depth above / below the knuckle axis
+        var cs = (lo + hi) / 2;
+        H.JK = frame([mx + Xk[0] * cs, my + Xk[1] * cs, 0], Xk, Yk, [0, 0, 1]);
+        H.psi = psi;
+        H.tb = 2.4;                                              // hand shell wall
+        H.nB = 3.6;
+        // hand shell stations (inner cavity): height, half-width towards the thumb / the little finger, depth above / below
+        var oy = H.JK.o[1], ox = H.JK.o[0];
+        var st = [
+          [-24 * k, 47 * k, 45 * k, 19.5 * k + 1, 29 * k + 1],
+          [0, 46.5 * k, 44.5 * k, 19 * k + 1, 28.5 * k + 1],
+          [25 * k, 50 * k, 44 * k, 18 * k + 1, 30 * k + 1],
+          [45 * k, 52 * k, 43.5 * k, 16.5 * k + 1.5, 29 * k + 1],
+          [oy - 24 * k, H.aK - ox - 0.4 * k, H.aK + ox - 0.4 * k, H.bdK + 1.2 * k, H.bpK + 2.5 * k],
+          [oy - 12 * k, H.aK - ox, H.aK + ox, H.bdK, H.bpK]
+        ];
+        var ts = st.map(function (r) { return r[0]; });
+        var aN = spline(ts, st.map(function (r) { return r[1]; })), aP = spline(ts, st.map(function (r) { return r[2]; }));
+        H.bd = spline(ts, st.map(function (r) { return r[3]; })); H.bp = spline(ts, st.map(function (r) { return r[4]; }));
+        H.a = function (t) { return (aN(t) + aP(t)) / 2; };
+        H.cx = function (t) { return (aP(t) - aN(t)) / 2; };
+        H.tMin = -24 * k; H.tTop = oy;
+        H.w = function (t) { return sstep(oy - 64 * k, oy - 12 * k, t); };
+        // thumb: knuckle centre, direction (tilted out and a little towards the palm), hinge axis kept level
+        var tilt = 38 * DEG, az = 20 * DEG;
+        var Yt = [-Math.sin(tilt) * Math.cos(az), Math.cos(tilt), -Math.sin(tilt) * Math.sin(az)];
+        var Xt = norm(cross([0, 1, 0], Yt)), Zt = cross(Xt, Yt);
+        H.T = frame([-53 * k, 46 * k, -12 * k], Xt, Yt, Zt);
+        H.tLen = [34 * k, 30 * k]; H.tWf = [10.6 * k, 9.9 * k, 8.7 * k]; H.tHf = [9.6 * k, 8.3 * k, 7.1 * k];
+        H.F = [];
+        for (i = 0; i < 4; i++) { var a = H.fan[i]; H.F.push(frame([H.mcp[i][0], H.mcp[i][1], 0], [Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1])); }
+        return H;
+      }
+
+      // Point on the hand shell at angle th and height t; extra is added to the radius (wall, relief).
+      function bodyPoint(H, th, t, extra, out) {
+        var r = sq(th, H.a(t) + extra, H.bd(t) + extra, H.bp(t) + extra, H.nB), xs = r * Math.cos(th), zs = r * Math.sin(th), w = H.w(t);
+        var x = H.cx(t) + xs, y = t;
+        if (w > 0) {
+          var J = H.JK, yk = t - J.o[1], kx = J.o[0] + J.x[0] * xs + J.y[0] * yk, ky = J.o[1] + J.x[1] * xs + J.y[1] * yk;
+          x += (kx - x) * w; y += (ky - y) * w;
+        }
+        out[0] = x; out[1] = y; out[2] = zs;
+        return out;
+      }
+
+      function buildHand(C, K, St, mats) {
+        var H = handLayout(K), k = K.k, n = H.nB, tb = H.tb, hwF = hardware(K, false), hwK = hardware(K, true), res = K.res * 1.25;
+        var JK = H.JK, oy = JK.o[1], T = H.T, i, th, t;
+        var AbK = H.aK + tb, BbK = H.bdK + tb, BpK = H.bpK + tb;      // shell outer section at the knuckle axis
+        var jT = lowerDims(K, hwF, H.tWf[0], H.tHf[0]);
+        var rampK = rampLen(hwK, JK), yLK = oy - hwK.d - hwK.gv;
+
+        // ---- rims of the hand shell
+        var NT = 720;
+        function secZ(th, t) { return sq(th, H.a(t) + tb, H.bd(t) + tb, H.bp(t) + tb, n) * Math.sin(th); }
+        var rim0 = [];
+        for (i = 0; i <= NT; i++) {
+          th = -PI / 2 + TAU * i / NT;
+          var z = secZ(th, oy), v;
+          if (z >= 0) v = oy + lowerRim(hwK, z, BbK, BpK);
+          else v = oy - mix(hwK.rl, 22 * k, sstep(0.08, 0.75, -z / BpK));
+          rim0.push(v);
+        }
+        // thumb opening: the shell stops where a column would run into the thumb tube
+        var bellA = jT.A + hwF.g + hwF.twU + 1.3, bellB = jT.B + hwF.g + hwF.twU + 1.3, bellP = jT.Bp + 1.7;
+        function inThumb(p) {
+          var q = w2f(T, p), y = q[1];
+          if (y < -46 * k || y > 70 * k) return false;
+          var a = jT.A - hwF.twL / 2, bd = jT.B - hwF.twL / 2, bp = jT.Bp;
+          if (y > -hwF.d - 1.2) { a = bellA; bd = bellB; bp = bellP; }
+          if (q[2] < 0 && q[2] > -(bp + 5) && Math.abs(q[0]) < a) return true;
+          var rr = Math.sqrt(q[0] * q[0] + q[2] * q[2]);
+          return rr < sq(Math.atan2(q[2], q[0]), a, bd, bp, K.nF);
+        }
+        var rimN = [], p3 = [0, 0, 0], cutLo = -1, cutHi = -1;
+        for (i = 0; i <= NT; i++) {
+          th = -PI / 2 + TAU * i / NT;
+          var top = rim0[i], cut = top;
+          if (Math.cos(th) < 0.2) {
+            for (t = 8 * k; t < top; t += 0.4) { if (inThumb(bodyPoint(H, th, t, tb, p3))) { cut = t - 0.2; break; } }
+          }
+          rimN.push(cut);
+          if (cut < top - 0.5) { if (cutLo < 0) cutLo = i; cutHi = i; }
+        }
+        var rimT = tableFn(-PI / 2, 1.5 * PI, rimN), rimFull = tableFn(-PI / 2, 1.5 * PI, rim0);
+        var thCliff = -PI / 2 + TAU * cutLo / NT;      // first cut column, on the back of the hand beside the thumb
+
+        // ---- hand shell
+        var collarTop = -9 * k, flangeH = 2.65, flangeR = 3.5;
+        function bodyRelief(th, t, z, xs) {
+          var h = ledgeRelief(hwK, t - oy, z, rampK);
+          // wrist: a recessed collar the cuff slides over, then a band that the cuff butts against
+          if (t < collarTop + flangeR) h += -0.4 + (flangeH + 0.4) * clamp((t - collarTop) / flangeR, 0, 1);
+          else if (t < collarTop + flangeR + 9.5 * k) h += flangeH * (1 - sstep(collarTop + flangeR + 5.5 * k, collarTop + flangeR + 9.5 * k, t));
+          if (dH) h += dH.relief(th, t, z, xs) * clamp((t - cH.t0) / 2, 0, 1) * (1 - sstep(cH.t1 - 1, cH.t1, t));
+          return h;
+        }
+        var cH = { H: H, t0: collarTop + flangeR + 0.3, t1: yLK - rampK - 0.3, oy: oy, k: k, thCliff: thCliff, collarTop: collarTop, flangeR: flangeR };
+        cH.thAt = function (x, t) {      // angle on the back of the hand where the section is x mm from its centre line
+          var lo = 0.02, hi = PI - 0.02;
+          for (var q = 0; q < 24; q++) { var m = (lo + hi) / 2; if (sq(m, H.a(t) + tb, H.bd(t) + tb, H.bp(t) + tb, n) * Math.cos(m) > x) lo = m; else hi = m; }
+          return (lo + hi) / 2;
+        };
+        var dH = St.hand && St.hand(cH);
+        var ua = sqAngles(H.a(oy) + tb, H.bd(oy) + tb, H.bp(oy) + tb, n, -PI / 2, 1.5 * PI, res, [0, PI / 2, PI, thCliff]);
+        var ia = sqAngles(H.a(oy) + tb, H.bd(oy) + tb, H.bp(oy) + tb, n, -PI / 2, 1.5 * PI, res * 2.3, null);
+        ua.pop(); ia.pop();
+        var mustT = (dH && dH.must || []).concat([collarTop, collarTop + flangeR, yLK, yLK + 0.06, yLK - rampK]);
+        var va = gridLines(H.tMin, oy + 0.5, res, mustT), ja = gridLines(H.tMin, oy + 0.5, res * 2.3, null);
+        thickSheet(ua, va, ia, ja, true, function (th, t, side, out) {
+          var tt = Math.min(t, rimT(th));
+          if (side) return bodyPoint(H, th, tt, 0, out);
+          var r0 = sq(th, H.a(tt) + tb, H.bd(tt) + tb, H.bp(tt) + tb, n);
+          return bodyPoint(H, th, tt, tb + bodyRelief(th, tt, r0 * Math.sin(th), r0 * Math.cos(th)), out);
+        }, dH && dH.mat ? function (i, j) { var u2 = ua[(i + 1) % ua.length]; if (u2 < ua[i]) u2 += TAU; return dH.mat((ua[i] + u2) / 2, (va[j] + va[j + 1]) / 2); } : null).emit(C, 'hand', dH && dH.mats || mats.plate);
+        var hostHand = { P: function (th, t, h, out) {
+          var r0 = sq(th, H.a(t) + tb, H.bd(t) + tb, H.bp(t) + tb, n);
+          return bodyPoint(H, th, t, tb + bodyRelief(th, t, r0 * Math.sin(th), r0 * Math.cos(th)) + h, out);
+        } };
+        if (St.handAfter) St.handAfter(hostHand, cH);
+
+        // ---- strap over the thumb opening: carries the knuckle hinge ear on the thumb side
+        (function () {
+          var th0 = thCliff - 3 * DEG, th1 = angleAtZ(AbK, BbK, BpK, n, -(hwK.earR + 1), false), N = 120, pts = [], anch = [], q = [0, 0, 0];
+          var tS0 = oy - 31 * k;
+          for (i = 0; i <= N; i++) { th = th0 + (th1 - th0) * i / N; bodyPoint(H, th, oy - 15 * k, tb, q); pts.push([q[0], q[2]]); anch.push(th <= thCliff - 0.4 * DEG); }
+          var rise = riseTable(WORLD, pts, anch, false, S0), rimB = tableFn(th0, th1, rise.map(function (v) { return tS0 + v; }));
+          var sa = sqAngles(AbK, BbK, BpK, n, th0, th1, res, [PI]), si = sqAngles(AbK, BbK, BpK, n, th0, th1, res * 2.3, null);
+          var sv = gridLines(tS0, oy + 0.5, res, mustT), sj = gridLines(tS0, oy + 0.5, res * 2.3, null);
+          thickSheet(sa, sv, si, sj, false, function (th, t, side, out) {
+            var tt = clamp(t, rimB(th), rimFull(th));
+            if (side) return bodyPoint(H, th, tt, -0.05, out);
+            var r0 = sq(th, H.a(tt) + tb, H.bd(tt) + tb, H.bp(tt) + tb, n);
+            var lift = 0.05 + 0.8 * (1 - sstep(yLK - rampK - 4, yLK - rampK - 1, tt));
+            return bodyPoint(H, th, tt, tb + lift + ledgeRelief(hwK, tt - oy, r0 * Math.sin(th), rampK), out);
+          }).emit(C, 'hand', mats.plate);
+        })();
+        jointLower(C, 'hand', JK, hwK, AbK, BbK, n, res, mats);
+
+        // ---- knuckle plate (yoke): one bell across all four knuckles, hinged at both sides of the hand. Near the hinge it
+        //      is a plain squircle bell; going up it closes onto the four finger roots (a skin over each finger channel),
+        //      and its top edge is scalloped: a rounded tongue over each finger, dipping between them.
+        var ty = hwK.twU, aS = AbK + hwK.g + ty, bdS = BbK + hwK.g + ty, bpS = BpK + 0.5, nF = K.nF;
+        var chTop = 0, jF = [];
+        for (i = 0; i < 4; i++) { jF.push(lowerDims(K, hwF, H.wf[i][0], H.hf[i][0])); chTop = Math.max(chTop, jF[i].B); }
+        var bdD = chTop + ty - 0.2, grow = Math.tan(13.5 * DEG) * 0.9;
+        var cIn = -0.3, cOut = 1.6, gRoot = hwF.twL + cIn;      // skin inside / outside the finger channels; root inflation
+        var yE = 17 * k, yTop = 26 * k, yDip = 18.5 * k, yR = yTop;
+        function yokeBd(y) { return mix(bdS, bdD, sstep(5 * k, 15 * k, y)); }
+        function plainN(y) { return mix(n, 5, sstep(-2, 6 * k, y)); }
+        var lob = H.F.map(function (F, fi) {
+          var d = sub(F.o, JK.o), fyy = dot(F.y, JK.y);
+          return { fx: dot(d, JK.x), off: dot(d, JK.y), sx: dot(F.y, JK.x) / fyy, cs: fyy, A: jF[fi].A, B: jF[fi].B, Bp: jF[fi].Bp };
+        });
+        function lobeX(L, y) { return L.fx + (y - L.off) * L.sx; }
+        function inLobe(L, c, x, z, y) {      // inside finger channel L (its outer squircle grown by c)?
+          var u = Math.abs(x - lobeX(L, y)) * L.cs / (L.A + c), v = z >= 0 ? z / (L.B + c) : -z / (L.Bp + c);
+          return u < 1 && v < 1 && Math.pow(u, nF) + Math.pow(v, nF) <= 1;
+        }
+        // The plate is lofted along rays: near the hinge they run out from the hinge axis (a plain bell), higher up they
+        // run up from far under the palm (and out from the outer fingers' axes), so the skin over the fingers never folds.
+        var ZC = 110;
+        function unionExit(px, pz, dx, dz, y, c) {      // where the ray (px, pz) + t (dx, dz) leaves the last finger lobe
+          var best = -1e9;
+          for (var q = 0; q < 4; q++) {
+            var L = lob[q], t0 = (lobeX(L, y) - px) * dx + (0 - pz) * dz;      // closest approach to the lobe centre
+            if (!inLobe(L, c, px + t0 * dx, pz + t0 * dz, y)) continue;
+            var lo = t0, hi = t0 + 45;
+            for (var it = 0; it < 17; it++) { var m = (lo + hi) / 2; if (inLobe(L, c, px + m * dx, pz + m * dz, y)) lo = m; else hi = m; }
+            if (lo > best) best = lo;
+          }
+          return best;
+        }
+        function zdK(x) { return BbK * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / AbK, n)), 1 / n); }
+        function hoodZ(x, y) {      // the inside must stay clear of the hand's hinge hood whichever way the plate turns
+          if (Math.abs(x) > AbK - hwK.te) return -1e9;
+          var R = Math.max(zdK(x), hwK.earR * 0.55) + hwK.g + 0.2;
+          return y < R * 0.7071 ? Math.sqrt(Math.max(0, R * R - y * y)) : R * 1.4142 - y;
+        }
+        function wC(th, y) {
+          var zp = sq(th, aS, bdS, bpS, n) * Math.sin(th), s2 = sstep(3, 9, zp);
+          return sstep(mix(hwK.earR + 0.5, 6.5 * k, s2), mix(21 * k, yE, s2), y);
+        }
+        function plainR(th, y, side) {
+          var a = aS + Math.max(0, y) * grow, bd = yokeBd(y), t = side ? ty : 0;
+          return sq(th, a - t, bd - t, bpS - t, plainN(y));
+        }
+        // A point of the plate's inner (side 1) or outer surface: [x, z, dx, dz], with the direction details stand out along.
+        function yokeP(th, y, side) {
+          var r = plainR(th, y, side), ct = Math.cos(th), st = Math.sin(th), px = r * ct, pz = r * st, w = wC(th, y);
+          // over the back the rays come up from far under the palm; round the first and last finger they fan out
+          // from that finger's own axis, so the skin wraps its outer side without folding
+          var vx = px / (pz + ZC), vz = 1, vl, x0c = lobeX(lob[0], y), x3c = lobeX(lob[3], y);
+          vl = Math.sqrt(vx * vx + 1); vx /= vl; vz /= vl;
+          [[x3c, sstep(x3c - 3, x3c + 5, px)], [x0c, sstep(-x0c - 3, -x0c + 5, -px)]].forEach(function (e) {
+            if (e[1] <= 0) return;
+            var ex = px - e[0], ez = pz, el = Math.sqrt(ex * ex + ez * ez) || 1;
+            vx = mix(vx, ex / el, e[1]); vz = mix(vz, ez / el, e[1]); el = Math.sqrt(vx * vx + vz * vz); vx /= el; vz /= el;
+          });
+          var dx = mix(ct, vx, w), dz = mix(st, vz, w), dl = Math.sqrt(dx * dx + dz * dz); dx /= dl; dz /= dl;
+          if (w > 0) {
+            var t = unionExit(px, pz, vx, vz, y, side ? cIn : cOut);
+            if (side && t > -1e8) t = Math.max(t, unionExit(px, pz, vx, vz, y, cOut) - ty);      // never thicker than the bell wall
+            if (t > -1e8) { px += vx * t * w; pz += vz * t * w; }
+          }
+          if (side) {
+            if (dz > 0.05 && pz < hoodZ(px, y)) {
+              var lo = 0, hi = 25;
+              for (var it = 0; it < 20; it++) { var m = (lo + hi) / 2; if (pz + dz * m < hoodZ(px + dx * m, y)) lo = m; else hi = m; }
+              px += dx * hi; pz += dz * hi;
+            }
+          } else {
+            var qi = yokeP(th, y, 1), gap = (px - qi[0]) * dx + (pz - qi[1]) * dz;
+            if (gap < 1.1) { px += dx * (1.1 - gap); pz += dz * (1.1 - gap); }
+          }
+          return [px, pz, dx, dz];
+        }
+        // bottom rim (a bell rim that climbs away from the back) and the scalloped top rim
+        var thY0 = angleAtZ(aS, bdS, bpS, n, -(hwK.earR + 1), true), thY1 = angleAtZ(aS, bdS, bpS, n, -(hwK.earR + 1), false), NY = 900;
+        var ptFns = [function (t2) { var r2 = plainR(t2, 0, 0); return [r2 * Math.cos(t2), r2 * Math.sin(t2)]; }, function (t2) { return yokeP(t2, yE, 0); }, function (t2) { return yokeP(t2, yTop, 0); }];
+        var angCache = {};
+        function yokeAngles(step, must) {
+          var key = step + '|' + (must || []).join(',');
+          if (!angCache[key]) angCache[key] = curveAngles(ptFns, thY0, thY1, step, must, 900);
+          return angCache[key].slice();
+        }
+        var rimBY, rimTY;
+        (function () {
+          var pts = [], anch = [], top = [], j, r, x, z, sc, g;
+          for (j = 0; j <= NY; j++) { th = thY0 + (thY1 - thY0) * j / NY; r = sq(th, aS, bdS, bpS, n); pts.push([r * Math.cos(th), r * Math.sin(th)]); anch.push(pts[j][1] >= -0.05); }
+          var rise = riseTable(JK, pts, anch, false, S0);
+          rimBY = tableFn(thY0, thY1, rise.map(function (v) { return -hwK.d + v; }));
+          for (j = 0; j <= NY; j++) {
+            th = thY0 + (thY1 - thY0) * j / NY; var pp = yokeP(th, yE, 0), sd = 0; x = pp[0]; z = pp[1]; sc = 0;
+            for (var q = 0; q < 4; q++) {
+              var L = lob[q], dx = x - lobeX(L, (yDip + yTop) / 2), hwT = (L.A + cOut) / L.cs * 1.05, u = Math.abs(dx) / hwT;
+              if ((q === 0 && dx < 0) || (q === 3 && dx > 0)) {      // the outer side of the first and last finger: the tongue wraps round
+                var ph = Math.atan2(z, Math.abs(dx) * L.cs);
+                u = clamp((PI / 2 - ph) / (PI / 2 + 0.75), 0, 1); sd = 1;
+              }
+              if (u < 1) sc += 0.5 + 0.5 * Math.cos(PI * u);
+            }
+            g = mix(sd ? hwK.earR + 3 : yDip, yTop, Math.min(1, sc));
+            top.push(Math.max(g, rimBY(th) + 4));
+          }
+          rimTY = tableFn(thY0, thY1, top);
+        })();
+        function thOn(x, z, y, side) {      // the column whose ray passes through (x, z): bisect on the side of the ray it falls
+          var lo = thY0, hi = thY1;
+          for (var q = 0; q < 15; q++) {
+            var m = (lo + hi) / 2, p = yokeP(m, y, side), cr = p[2] * (z - p[1]) - p[3] * (x - p[0]);
+            if (cr > 0) lo = m; else hi = m;
+          }
+          return (lo + hi) / 2;
+        }
+        function inYoke(p) {      // is world point p inside the plate's wall? (used to see where finger roots stand on it)
+          var q = w2f(JK, p), x = q[0], y = q[1], z = q[2];
+          var tO = thOn(x, z, y, 0);
+          if (y < rimBY(tO) || y > rimTY(tO) - 0.3) return false;
+          var po = yokeP(tO, y, 0);
+          if ((x - po[0]) * po[2] + (z - po[1]) * po[3] > 0.05) return false;
+          var pi = yokeP(thOn(x, z, y, 1), y, 1);
+          return (x - pi[0]) * pi[2] + (z - pi[1]) * pi[3] >= -0.05;
+        }
+        var cY = { H: H, y0: -hwK.d, y1: yR, yDip: yDip, yBulge: 15 * k, aS: aS, k: k, rim: function (th2) { return rimTY(th2); } };
+        cY.fx = lob.map(function (L) { return L.fx; });
+        cY.lobeX = function (fi, y) { return lobeX(lob[fi], y); };
+        cY.thAt = function (x, y) {
+          var lo = thY0, hi = thY1;
+          for (var q = 0; q < 26; q++) { var m = (lo + hi) / 2; if (yokeP(m, y, 0)[0] > x) lo = m; else hi = m; }
+          return (lo + hi) / 2;
+        };
+        cY.thRange = [thY0, thY1]; cY.angles = yokeAngles;
+        var dY = St.yoke && St.yoke(cY), hostYoke;
+        (function () {
+          var sY = tubePart(JK, {
+            n: n, tw: ty, res: res, th0: thY0, th1: thY1, yMin: -hwK.d, yMax: yTop, yRef: 0, must: [0, yE].concat(dY && dY.must || []), mustTh: [0, PI / 2, PI],
+            sec: function (y, s) { s.a = aS + Math.max(0, y) * grow; s.bd = yokeBd(y); s.bp = bpS; s.cx = 0; s.cz = 0; s.n = plainN(y); },
+            pt: function (th2, y, side, h) {
+              var p = yokeP(th2, y, side);
+              if (side) return p;
+              var rt = rimTY(th2), e = (dY ? dY.relief(th2, y, p[1], p[0]) * clamp((y - cY.y0 - 0.3) / 1.8, 0, 1) : 0) - 0.55 * sstep(rt - 1.3, rt - 0.1, y) + (h || 0);
+              return [p[0] + p[2] * e, p[1] + p[3] * e];      // relief, and a soft bevel along the top edge
+            },
+            angles: yokeAngles,
+            mat: dY && dY.mat, rimB: rimBY, rimT: rimTY
+          });
+          sY.emit(C, 'yoke', dY && dY.mats || mats.plate);
+          hostYoke = sY.host;
+          if (St.yokeAfter) St.yokeAfter(hostYoke, cY);
+          jointUpper(C, 'yoke', JK, hwK, aS, mats);
+        })();
+
+        // ---- fingers: each base channel starts inside the plate's skin and shrinks to its own size at 45 degrees
+        var info = { H: H, fingers: [], hwF: hwF, hwK: hwK, AbK: AbK, BbK: BbK, hostHand: hostHand, hostYoke: hostYoke, cH: cH, cY: cY, collarTop: collarTop, flangeH: flangeH, flangeR: flangeR };
+        for (i = 0; i < 4; i++) {
+          (function (fi) {
+            var F = H.F[fi], L = H.len[fi], off = lob[fi].off;
+            info.fingers.push(buildChain(C, K, F, {
+              fi: fi, deco: St.finger, after: St.fingerAfter, yA: L[0], yB: L[0] + L[1], yTip: L[0] + L[1] + L[2], wf: H.wf[fi], hf: H.hf[fi], hwA: hwF, hwB: hwF,
+              base: {
+                y0: (yE - 0.5 - off) / lob[fi].cs, yFloor: (14 * k - off) / lob[fi].cs, yVis: (yDip - off) / lob[fi].cs,
+                anchor: function (th2, y0, rm) { return inYoke(fpt(F, rm * Math.cos(th2), y0 - 0.35, rm * Math.sin(th2))); },
+                grow: function (y, y0) { return gRoot * clamp(1 - (y - y0) / gRoot, 0, 1); }
+              },
+              bodies: ['yoke', 'f' + fi + 'm', 'f' + fi + 'd'], tip: St.tip(fi)
+            }, mats));
+          })(i);
+        }
+
+        // ---- thumb: its base channel grows out of the hand shell
+        (function () {
+          var a = jT.A - hwF.twL / 2, bd = jT.B - hwF.twL / 2, bp = jT.Bp - hwF.twL / 2, nf = K.nF, q = [0, 0, 0];
+          function inBody(p) {
+            var tt = p[1];
+            if (tt < H.tMin) return true;
+            if (tt > oy) return false;
+            var xs = p[0] - H.cx(tt), ang = Math.atan2(p[2], xs);
+            return Math.sqrt(xs * xs + p[2] * p[2]) < sq(ang, H.a(tt) + tb / 2, H.bd(tt) + tb / 2, H.bp(tt) + tb / 2, n) && tt < rimFull(ang);
+          }
+          var th0 = angleAtZ(jT.A, jT.B, jT.Bp, nf, -(hwF.earR + 0.9), true), th1 = angleAtZ(jT.A, jT.B, jT.Bp, nf, -(hwF.earR + 0.9), false), N = 160, vals = [], lowest = 0;
+          for (var j = 0; j <= N; j++) {
+            var ang = th0 + (th1 - th0) * j / N, r = sq(ang, a, bd, bp, nf), s = -1, hit = -44 * k;
+            for (; s > -44 * k; s -= 0.4) { if (inBody(f2w(T, r * Math.cos(ang), s, r * Math.sin(ang), q))) { hit = s + 0.2; break; } }
+            hit = Math.min(hit, lowerRim(hwF, r * Math.sin(ang), jT.B, jT.Bp) - 0.6);
+            vals.push(hit); lowest = Math.min(lowest, hit);
+          }
+          info.thumb = buildChain(C, K, T, {
+            fi: 4, deco: St.finger, after: St.fingerAfter, yA: 0, yB: H.tLen[0], yTip: H.tLen[0] + H.tLen[1], wf: H.tWf, hf: H.tHf, hwA: hwF, hwB: hwF,
+            base: { rimB: tableFn(th0, th1, vals), yMin: lowest, y0: lowest },
+            bodies: ['hand', 'tp', 'td'], tip: St.tip(4)
+          }, mats);
+        })();
+        return info;
+      }
+      // =====================================================================
+      // 6. Detail kit. Every armour surface is a "host": P(u, v, h, out) gives the point at angle u, height v, h mm
+      //    above the surface. Trim, runes, studs, spikes and gem settings are small closed shells that stand on a host
+      //    and sink a little into it, so they print as one piece with it. Their sides lean 45 degrees, which is what
+      //    lets them print on an upright wall without supports.
+      // =====================================================================
+      function hostFrame(host, u, v) {      // origin on the surface, x out of it, y up the part, z round it
+        var p = host.P(u, v, 0, [0, 0, 0]), e = 0.004;
+        var du = sub(host.P(u + e, v, 0, [0, 0, 0]), host.P(u - e, v, 0, [0, 0, 0])), dv = sub(host.P(u, v + 0.15, 0, [0, 0, 0]), host.P(u, v - 0.15, 0, [0, 0, 0]));
+        var n = norm(cross(du, dv));
+        if (dot(n, sub(host.P(u, v, 1, [0, 0, 0]), p)) < 0) n = scl(n, -1);
+        var y = norm(sub(dv, scl(n, dot(dv, n))));
+        return { o: p, x: n, y: y, z: cross(n, y), rate: vlen(du) / (2 * e) };
+      }
+      // A flat map around an anchor: (dx, dy) in millimetres -> host coordinates. dx runs to the wearer's little-finger
+      // side on the back of the hand, dy towards the fingertips.
+      function chart(host, u0, v0) {
+        var f = hostFrame(host, u0, v0);
+        return function (dx, dy, w) { return [u0 - dx / f.rate, v0 + dy, w]; };
+      }
+      // The same for a wide surface, where thAt(x, v) finds the angle x mm from the centre line at height v.
+      function chartOf(thAt, v0) { return function (dx, dy, w) { return [thAt(dx, v0 + dy), v0 + dy, w]; }; }
+      // Cuts a path [x, y, w] wherever it runs under a gem (discs are [x, y, radius]); returns the pieces left.
+      function clipPath(pts, discs) {
+        var out = [], cur = [];
+        pts.forEach(function (p) {
+          var hit = false;
+          for (var d = 0; d < discs.length && !hit; d++) { var dx = p[0] - discs[d][0], dy = p[1] - discs[d][1]; hit = dx * dx + dy * dy < discs[d][2] * discs[d][2]; }
+          if (hit) { if (cur.length > 2) out.push(cur); cur = []; } else cur.push(p);
+        });
+        if (cur.length > 2) out.push(cur);
+        return out;
+      }
+      function bandUp(y, a, b, h) { return y < a || y > b ? 0 : h * Math.min(1, (y - a) / h); }      // a raised band, sloped on its low side
+      function bandDn(y, a, b, h, r) { return y < a || y > b ? 0 : h * Math.min(1, (b - y) / (r || h)); }      // sloped on its high side (over r mm)
+
+      // A raised strip along a path of host points [u, v, widthScale]. taper: the ends run out to a point.
+      function ribbon(host, pts, w, h, o) {
+        o = o || {};
+        var emb = o.embed === undefined ? 0.6 : o.embed, n = pts.length, P = [], N = [], rings = [], closed = !!o.closed, i;
+        var fl = (h + emb) * (o.flank === undefined ? 1 : o.flank);
+        for (i = 0; i < n; i++) { var f = hostFrame(host, pts[i][0], pts[i][1]); P.push(f.o); N.push(f.x); }
+        for (i = 0; i < n; i++) {
+          var a = P[closed ? (i - 1 + n) % n : Math.max(0, i - 1)], b = P[closed ? (i + 1) % n : Math.min(n - 1, i + 1)];
+          var s = norm(cross(N[i], norm(sub(b, a)))), ws = pts[i][2] === undefined ? 1 : Math.max(0.12, pts[i][2]), hw = w * ws / 2;
+          if (o.taper && !closed && (i === 0 || i === n - 1)) { var tip = mad(P[i], N[i], -emb * 0.5); rings.push([tip, tip, tip, tip]); continue; }
+          var hh = h * (o.lowEnds ? Math.min(1, 0.4 + 0.6 * ws) : 1);
+          rings.push([mad(mad(P[i], s, -hw - fl), N[i], -emb), mad(mad(P[i], s, -hw), N[i], hh), mad(mad(P[i], s, hw), N[i], hh), mad(mad(P[i], s, hw + fl), N[i], -emb)]);
+        }
+        return ringShell(rings, closed);
+      }
+      // A path drawn on a chart: pts are [dx, dy, widthScale] in millimetres.
+      function ribbonC(host, ch, pts, w, h, o) { return ribbon(host, pts.map(function (p) { return ch(p[0], p[1], p[2]); }), w, h, o); }
+      // Points along a curve t -> [dx, dy, widthScale], t from 0 to 1.
+      function curve(fn, n) { var out = []; for (var i = 0; i <= n; i++) out.push(fn(i / n)); return out; }
+
+      // A turned shape about frame f's x axis. prof is [[height, radius], ...]; outline(a) stretches the radius by angle
+      // (a = 0 points up the part), measured against the base radius rg, so a ring keeps its wall width all the way round.
+      function lathe2(f, prof, seg, phase, rg, outline, mats, first) {
+        var rings = [];
+        prof.forEach(function (pr, pi) {
+          var ring = [];
+          for (var n = 0; n < seg; n++) {
+            var a = (n + (pr[2] || 0) + (phase || 0)) / seg * TAU, m = outline ? outline(a) : 1, r = pr[1] <= rg || !outline ? pr[1] * m : rg * m + pr[1] - rg;
+            ring.push(first && pi === 0 ? first(a, r) : fpt(f, pr[0], Math.cos(a) * r, Math.sin(a) * r));      // first: lays the bottom ring on the host
+          }
+          rings.push(ring);
+        });
+        return ringShell(rings, false, mats);
+      }
+      function boss(host, u, v, prof, seg, phase) { return lathe2(hostFrame(host, u, v), prof, seg, phase); }
+      // A stud with 45 degree sides: radius r at the top, height h.
+      function stud(host, u, v, r, h, seg, fl) { return boss(host, u, v, [[-0.6, r + (h + 0.6) * (fl || 0.85)], [h, r], [h + Math.min(0.5, r * 0.3), r * 0.45]], seg || 12, seg === 4 ? 0 : 0.5); }
+
+      // A spike or blade standing on a host. lean [up, round] moves the point (mm) so it sweeps along the part; sz < 1
+      // flattens it into a blade; bend > 0 curves it like a claw.
+      function spike(host, u, v, r, len, o) {
+        o = o || {};
+        var f = o.frame || hostFrame(host, u, v), seg = o.seg || 8, sy = o.sy || 1, sz = o.sz || 1, lean = o.lean || [0, 0], bend = 1 + (o.bend || 0), rings = [];
+        [-0.9 / len, 0.3, 0.62, 0.85, 1].forEach(function (t) {
+          var q = Math.pow(Math.max(0, t), bend), c = mad(mad(mad(f.o, f.x, len * t), f.y, lean[0] * q), f.z, lean[1] * q), rr = r * (1 - t) * (t < 0 ? 1 : 1), ring = [];
+          for (var n = 0; n < seg; n++) { var a = (n + 0.5) / seg * TAU; ring.push(mad(mad(c, f.y, Math.cos(a) * rr * sy), f.z, Math.sin(a) * rr * sz)); }
+          rings.push(ring);
+        });
+        return ringShell(rings, false);
+      }
+
+      // ---- gems ----
+      // Outline of each cut (radius multiplier by angle; a = 0 is the long way, up the part).
+      var GEM_CUTS = [
+        { name: 'Brilliant', seg: 8, out: null },
+        { name: 'Hex', seg: 6, out: null },
+        { name: 'Oval', seg: 12, span: 1.3, out: function (a) { return 1 / Math.sqrt(Math.pow(Math.cos(a) / 1.3, 2) + Math.pow(Math.sin(a) / 0.84, 2)); } },
+        { name: 'Navette', seg: 12, span: 1.5, out: function (a) { var L = 1.5, W = 0.78, rho = (L * L + W * W) / (2 * W), d = (rho - W) * Math.abs(Math.sin(a)); return -d + Math.sqrt(d * d - (rho - W) * (rho - W) + rho * rho); } },
+        { name: 'Shard', seg: 6, span: 1.5, out: function (a) { return 1 / Math.sqrt(Math.pow(Math.cos(a) / 1.5, 2) + Math.pow(Math.sin(a) / 0.8, 2)); } },
+        { name: 'Cabochon', seg: 20, out: null }
+      ];
+      function gemDepth(rg) { return Math.min(3, rg * 0.42); }
+      // The stone. Its back is a flat-bottomed 45 degree cone that seats in the setting; grow adds to every radius
+      // (negative for a loose stone that drops in, positive for one printed as part of the armour).
+      function gemShell(f, cut, rg, hb, grow) {
+        var G = GEM_CUTS[cut], dp = gemDepth(rg), r = rg + grow, fused = grow > 0, g = fused ? 0 : 0.5, prof = [[hb - dp, r - dp], [hb, r]], ch = rg * (G.span || 1);      // long cuts get a taller crown, to keep their ends at 45 degrees
+        // A loose stone prints table down, so its crown may be tall. A fused one prints on an upright wall, where
+        // the same crown would overhang: it gets no girdle and a lower crown.
+        if (!fused) prof.push([hb + g, r]);
+        if (cut === 5) {      // a low dome that leaves the girdle at 45 degrees
+          for (var k = 1; k <= 5; k++) { var ps = PI / 4 * (1 - k / 5); prof.push([hb + g + r * 1.414 * (Math.cos(ps) - 0.7071), r * 1.414 * Math.sin(ps)]); }
+        } else if (cut === 1 || cut === 4) {      // step cut
+          if (fused) prof.push([hb + rg * 0.17, r * 0.75], [hb + rg * 0.34, r * 0.5]);
+          else prof.push([hb + g + ch * 0.22, r * 0.8], [hb + g + ch * 0.5, r * 0.54]);
+        } else {      // brilliant: the middle ring is turned half a facet, which makes the kite facets
+          if (fused) prof.push([hb + rg * 0.17, r * 0.7, 0.5], [hb + rg * 0.32, r * 0.45]);
+          else prof.push([hb + g + ch * 0.24, r * 0.8, 0.5], [hb + g + ch * 0.5, r * 0.54]);
+        }
+        return lathe2(f, prof, G.seg, cut === 1 || cut === 4 ? 0 : 0.5, r, G.out);
+      }
+      // The setting: a ring with 45 degree sides and a dished seat. Returns the height of its rim.
+      function bezelShell(f, cut, rg, wall, sink, first) {
+        var G = GEM_CUTS[cut], dp = gemDepth(rg), hb = dp + 0.7, seg = cut === 1 || cut === 4 ? 6 : 28, w = wall || Math.max(1, rg * 0.2);
+        sink = sink || 0.8;      // how far the 45 degree skirt runs down into the host (deeper on stepped plates)
+        var S = lathe2(f, [[-sink, rg + w + hb + sink], [hb, rg + w], [hb, rg + 0.05], [hb - dp, rg + 0.05 - dp]], seg, cut === 1 || cut === 4 ? 0 : 0.5, rg, G.out, null, first);
+        S.hb = hb;
+        return S;
+      }
+
+      // ---- runes: an alphabet of our own. Each glyph is a few strokes in a box 1 wide and 1.6 tall. ----
+      var RUNES = [
+        [[[0.5, 0], [0.5, 1.6]], [[0.5, 1.6], [0.95, 1.1]], [[0.5, 0.9], [0.05, 0.4]]],
+        [[[0.1, 0], [0.1, 1.6]], [[0.1, 1.6], [0.9, 1.05], [0.1, 0.55]]],
+        [[[0.1, 1.6], [0.9, 0.8], [0.1, 0]], [[0.9, 1.6], [0.9, 0.95]]],
+        [[[0.5, 0], [0.5, 1.6]], [[0.05, 1.15], [0.5, 0.75], [0.95, 1.15]]],
+        [[[0.1, 0], [0.5, 1.6], [0.9, 0]], [[0.3, 0.55], [0.7, 0.55]]],
+        [[[0.1, 0], [0.1, 1.6]], [[0.9, 0], [0.9, 1.6]], [[0.1, 1.2], [0.9, 0.4]]],
+        [[[0.5, 0.25], [0.95, 0.8], [0.5, 1.35], [0.05, 0.8], [0.5, 0.25]], [[0.5, 1.35], [0.5, 1.6]]],
+        [[[0.1, 0], [0.9, 0.8], [0.1, 1.6]], [[0.1, 0.8], [0.5, 0.8]]],
+        [[[0.5, 0], [0.5, 1.6]], [[0.05, 0.35], [0.5, 0.75]], [[0.95, 1.25], [0.5, 0.85]]],
+        [[[0.1, 0], [0.1, 1.6], [0.9, 1.6]], [[0.1, 0.8], [0.65, 0.8]], [[0.9, 0], [0.9, 0.7]]],
+        [[[0.05, 1.6], [0.5, 0.9], [0.95, 1.6]], [[0.5, 0.9], [0.5, 0]]],
+        [[[0.1, 0], [0.9, 0.55], [0.1, 1.05], [0.9, 1.6]]],
+        [[[0.9, 0], [0.9, 1.6], [0.1, 1.0], [0.9, 0.55]]],
+        [[[0.1, 1.6], [0.1, 0], [0.9, 0.45]], [[0.5, 0.75], [0.5, 1.6]]]
+      ];
+      // Writes runes along a line on a chart: start (x, y), step direction (dx, dy) per glyph, glyph height size.
+      // across [ax, ay] is the glyph's own "right"; up is its own "up". Returns the shells.
+      function runeLine(host, ch, x, y, count, size, seed, o) {
+        o = o || {};
+        var out = [], right = o.right || [1, 0], up = o.up || [0, 1], gw = size / 1.6, adv = gw * 1.55, w = o.w || Math.max(0.9, size * 0.14), h = o.h || 0.55;
+        for (var g = 0; g < count; g++) {
+          var glyph = RUNES[(seed * 7 + g * 5 + (g * g) % 3) % RUNES.length], ox = x + right[0] * adv * g, oy = y + right[1] * adv * g;
+          glyph.forEach(function (st) {
+            var pts = [], k, j;
+            for (k = 0; k < st.length; k++) {
+              if (k) { var a = st[k - 1], b = st[k], d = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) * gw, m = Math.max(1, Math.round(d / 1.6)); for (j = 1; j < m; j++) pts.push([mix(a[0], b[0], j / m), mix(a[1], b[1], j / m)]); }
+              pts.push(st[k]);
+            }
+            out.push(ribbonC(host, ch, pts.map(function (p) { return [ox + (p[0] * right[0] + p[1] * up[0]) * gw, oy + (p[0] * right[1] + p[1] * up[1]) * gw]; }), w, h, { embed: 0.5, flank: 0.7 }));
+          });
+        }
+        return out;
+      }
+      // =====================================================================
+      // 7. Forearm cuff: a separate sleeve that slides up over the recessed collar at the wrist and stops against the
+      //    wrist band. It is printed upside down (elbow end up), so it may widen towards the elbow, its elbow edge can
+      //    be any shape, and spikes may sweep back along the arm.
+      // =====================================================================
+      function buildCuff(C, K, G, St, mats, len) {
+        var H = G.H, k = K.k, tb = H.tb, n = H.nB, clr = K.fitGap, tw = 2.4, res = K.res * 1.45;
+        var tTop = G.collarTop - 0.25, tSock = H.tMin - 1.2, tEnd = tTop - len;
+        var cC = { H: H, k: k, tTop: tTop, tSock: tSock, tEnd: tEnd, len: len, span: tSock - tEnd }, dC = St.cuff(cC);
+        function sec(t, s) {
+          var tc = Math.max(t, H.tMin), g = dC.grow(Math.max(0, tSock - t));
+          s.a = H.a(tc) + tb - 0.4 + clr + tw + g[0]; s.bd = H.bd(tc) + tb - 0.4 + clr + tw + g[1]; s.bp = H.bp(tc) + tb - 0.4 + clr + tw + g[2];
+          s.cx = H.cx(tc); s.cz = 0;
+        }
+        var sx = { a: 1, bd: 1, bp: 1, cx: 0, cz: 0 };
+        cC.thAt = function (x, row) {      // angle where the cuff is x mm from its centre line, on grid row `row`
+          var lo = 0.02, hi = PI - 0.02;
+          for (var q = 0; q < 24; q++) { var m = (lo + hi) / 2; sec(dC.warp ? dC.warp(m, row) : row, sx); if (sq(m, sx.a, sx.bd, sx.bp, n) * Math.cos(m) > x) lo = m; else hi = m; }
+          return (lo + hi) / 2;
+        };
+        var S = tubePart(WORLD, {
+          n: n, tw: tw, res: res, th0: -PI / 2, th1: 1.5 * PI, yMin: tEnd, yMax: tTop, yRef: tTop,
+          must: dC.must, mustTh: [0, PI / 2, PI].concat(dC.mustTh || []), sec: sec, warp: dC.warp,
+          relief: function (th, t, z, x, row) { return dC.relief(th, t, z, x, row) * (1 - sstep(tTop - 1.2, tTop - 0.2, t)); },
+          mat: dC.mat, rimB: null, rimT: null
+        });
+        S.emit(C, 'cuff', dC.mats || mats.plate);
+        cC.host = S.host;
+        if (St.cuffAfter) St.cuffAfter(S.host, cC);
+        return cC;
+      }
+      // =====================================================================
+      // 8. The two styles. A style is a set of hooks the builders call: how each surface is raised into plates and
+      //    bands (relief), which quads belong to the trim colour (mat), and what stands on the finished surface
+      //    (ribbons, studs, spikes, gems). Rule for relief: in the print a surface may step IN going up as sharply as
+      //    it likes, but may only grow OUT slowly (45 degrees at most). The hand prints wrist down; the cuff elbow up.
+      // =====================================================================
+      var MATS = ['armor', 'trim', 'accent', 'claw', 'strap'];
+      var GEM_NAMES = ['gemA', 'gemB', 'gemC', 'gemD', 'gemE', 'gemF', 'gemG', 'gemH'];
+      var GEM_SCHEMES = [
+        ['#a855f7', '#38bdf8', '#34d399', '#fbbf24', '#f97316', '#ef4444', '#ec4899', '#38bdf8'],
+        ['#a855f7', '#c084fc', '#7c3aed', '#d8b4fe', '#9333ea', '#c084fc', '#7c3aed', '#a855f7'],
+        ['#10b981', '#6ee7b7', '#059669', '#34d399', '#a7f3d0', '#10b981', '#059669', '#6ee7b7'],
+        ['#ef4444', '#f97316', '#fbbf24', '#dc2626', '#fb923c', '#f59e0b', '#ef4444', '#f97316'],
+        ['#7dd3fc', '#e0f2fe', '#38bdf8', '#bae6fd', '#93c5fd', '#e0f2fe', '#7dd3fc', '#38bdf8']
+      ];
+      // Gem layouts on the back of the hand: [x, y, radius] in millimetres from the middle of the back (medium hand).
+      var GEM_LAYOUTS = [
+        [[0, 0, 8.4]],                                                                                           // Solitaire
+        [[0, 9, 5.4], [-13, -10, 4.1], [13, -10, 4.1]],                                                          // Trio
+        [[0, 0, 6.4], [14.7, 8.5, 2.6], [0, 17, 2.6], [-14.7, 8.5, 2.6], [-14.7, -8.5, 2.6], [0, -17, 2.6], [14.7, -8.5, 2.6]],      // Orbit
+        [[0, 17, 5.4], [0, -2, 4.3], [0, -18, 3.3]],                                                             // Column
+        [[0, 8, 4.6], [-11.3, 5.2, 3.4], [11.3, 5.2, 3.4], [-19.9, -2.6, 2.6], [19.9, -2.6, 2.6]],              // Crescent
+        []                                                                                                       // None
+      ];
+
+      function makeStyle(p, K) {
+        var k = K.k, sov = p.style === 0, St = { C: null, gems: [], mats: { plate: 'armor', hood: 'armor', ear: 'armor', cone: 'joint', rivet: 'joint' } };
+        var engrave = sov ? p.sEngrave : -1, runes = sov ? 3 : p.vRunes, knuckle = sov ? p.sKnuckle : p.vKnuckle, plates = sov ? p.sPlates : p.vPlates;
+        function put(shell, body, mat) { shell.emit(St.C, body, mat); }
+
+        // ---------------------------------------------------------------- finger tips
+        St.tip = function (fi) {
+          var kind = sov ? [0, 1, 2][p.sTips] : [3, 2, 1][p.vTips];
+          return tipStyle(kind, K, k * (fi === 4 ? 1.08 : fi === 3 ? 0.9 : 1));
+        };
+
+        // ---------------------------------------------------------------- finger plates (dorsal face only, so neighbours never touch)
+        St.finger = function (kind, c) {
+          if (kind === 'base') return null;
+          var y0 = c.y0, y1 = c.y1, ys1 = Math.min(c.yj + 6.9, y1 - 2), ys2 = (ys1 + y1) / 2, bLo = y0 + 2.1, bHi = y0 + 4.9, must = [bLo, bHi, bHi + 0.06];
+          var L = y1 - y0, nSeg = Math.max(2, Math.round(L / 5.2)), pSeg = L / nSeg, i;
+          function top(z) { return sstep(0.12 * c.B, 0.5 * c.B, z); }
+          if (sov && plates === 0) must.push(ys1, ys1 + 0.06, ys2, ys2 + 0.06);
+          if (sov && plates === 1) must.push(y1 - 3.6, y1 - 3.05, y1 - 1, y1 - 0.94);
+          if (!sov && plates === 1) for (i = 1; i < nSeg; i++) must.push(y0 + pSeg * i, y0 + pSeg * i + 0.06);
+          return {
+            mats: MATS, must: must,
+            mat: function (th, y) {
+              if (kind === 'tip' && y > c.y1) return 3;
+              if (Math.sin(th) < 0.25) return 0;
+              if (y > bLo && y < bHi) return 1;
+              if (sov && plates === 1 && y > y1 - 3.6 && y < y1 - 1) return 1;
+              return 0;
+            },
+            relief: function (th, y, z, x) {
+              var m = top(z), h = bandUp(y, bLo, bHi, 0.55);
+              if (!m || c.fi === 4) return 0;      // the thumb leans out so far that its back must stay smooth to print
+              if (sov) {
+                if (plates === 0) h += kind === 'tip' ? (y < ys1 ? 0.6 : 0) : (y < ys1 ? 0.75 : y < ys2 ? 0.38 : 0);
+                else if (plates === 1) h += bandUp(y, y1 - 3.6, y1 - 1, 0.55) + 0.45 * Math.max(0, 1 - Math.abs(x) / 2.4);
+              } else {
+                var keel = Math.max(0, 1 - Math.abs(x) / (2.8 * k));
+                if (plates === 0) h += 0.95 * keel + 0.7 * clamp((ys1 + 3.2 * (1 - Math.min(1, Math.abs(x) / c.A)) - y) / 1.1, 0, 1);
+                else if (plates === 1) { var q = (y - y0) / pSeg; h += 0.7 * (q - Math.floor(q)) + 0.4 * keel; }
+                else h += 0.6 * keel;
+              }
+              return h * m;
+            }
+          };
+        };
+        St.fingerAfter = function (kind, host, c, body) {
+          if (!sov || plates !== 0 || kind !== 'ring' || c.fi === 4) return;
+          var ys1 = Math.min(c.yj + 6.9, c.y1 - 2), a = c.y0 + 5.8, b = ys1 - 1.2;      // an engraved leaf on the knuckle plate
+          if (b - a < 4.5) return;
+          put(ribbon(host, curve(function (t) { return [PI / 2, mix(a, b, t), Math.sin(t * PI)]; }, 6), 3.1 * k, 0.55, { taper: true, embed: 0.5 }), body, 'accent');
+        };
+
+        // ---------------------------------------------------------------- knuckle plate
+        St.yoke = function (c) {
+          var bLo = c.y0 + 2.1, bHi = c.y0 + 5.4, yk = 5 * k;
+          function top(z) { return sstep(3, 7, z); }
+          function win(th, y) { var r = c.rim(th); return sstep(c.y0 + 6, c.y0 + 10, y) * (1 - sstep(r - 9, r - 5.5, y)); }
+          return {
+            mats: MATS, must: [bLo, bHi, bHi + 0.06],
+            mat: function (th, y) { return y > bLo && y < bHi ? 1 : 0; },
+            relief: function (th, y, z, x) {
+              var h = bandUp(y, bLo, bHi, 0.7), m = top(z), i, d;
+              if (!m) return h;
+              if (sov && knuckle === 0) {
+                for (i = 0; i < 4; i++) { d = Math.pow((x - c.fx[i]) / (8.6 * k), 2) + Math.pow((y - yk) / (8 * k), 2); if (d < 1) h += 1.7 * (1 - d) * (1 - d) * m; }
+              } else if (sov && knuckle === 1) {
+                // three reeds running up each finger, the middle one tallest, fading out below the scalloped edge
+                var wr = sstep(c.y0 + 6, c.y0 + 9, y) * (1 - sstep(c.rim(th) - 8.5, c.rim(th) - 5.5, y)), best = 0, dx, u, j;
+                for (i = 0; i < 4; i++) {
+                  dx = x - c.lobeX(i, y);
+                  for (j = -1; j <= 1; j++) { u = Math.abs(dx - j * 5.4 * k) / (2.5 * k); if (u < 1) best = Math.max(best, (j ? 0.8 : 1.1) * (1 - u * u) * (1 - u * u)); }
+                }
+                h += best * wr * m;
+              } else if (!sov) {
+                for (i = 0; i < 4; i++) h += 1.5 * Math.max(0, 1 - Math.abs(x - c.lobeX(i, y)) / (8 * k)) * win(th, y) * m;
+              }
+              return h;
+            }
+          };
+        };
+        St.yokeAfter = function (host, c) {
+          var yk = 5 * k, i, ch, pts = [], us = c.angles(0.8), u;
+          // a trim strip that follows the scalloped top edge across the back of the plate
+          for (i = 0; i < us.length; i++) {
+            u = us[i];
+            if (c.rim(u) > c.yDip - 0.5 && host.P(u, c.rim(u) - 2.6, 0, [0, 0, 0])[2] > 6) pts.push([u, c.rim(u) - 2.6, 1]);
+            else if (pts.length) break;
+          }
+          if (pts.length > 3) put(ribbon(host, pts, 1.5, 0.55, { taper: true, embed: 0.5 }), 'yoke', 'trim');
+          for (i = 0; i < 4; i++) {
+            var u = c.thAt(c.lobeX(i, yk), yk);
+            if (sov && knuckle === 0) {
+              ch = chartOf(c.thAt, yk);
+              put(ribbonC(host, ch, curve(function (t) { var a = t * TAU; return [c.fx[i] + 8.3 * k * Math.cos(a), 7.7 * k * Math.sin(a)]; }, 28).slice(0, 28), 1.2, 0.6, { closed: true, embed: 0.5 }), 'yoke', 'trim');
+            } else if (sov && knuckle === 2) {
+              put(stud(host, u, yk, 2.1 * k, 1.5), 'yoke', 'trim');
+              if (i < 3) put(stud(host, c.thAt((c.fx[i] + c.fx[i + 1]) / 2, yk), yk + 5.5 * k, 1.3 * k, 1.1), 'yoke', 'trim');
+            } else if (!sov && knuckle === 0) {
+              put(spike(host, u, yk + 1, 4.3 * k, 9.5 * k, { lean: [15 * k, 0], bend: 0.35, seg: 6 }), 'yoke', 'claw');
+            } else if (!sov && knuckle === 1) {
+              put(spike(host, u, yk, 4.4 * k, 8 * k, { lean: [14 * k, 0], bend: 0.3, seg: 8, sy: 1.8, sz: 0.42 }), 'yoke', 'claw');
+            } else if (!sov && knuckle === 2) {
+              put(stud(host, u, yk, 2.2 * k, 1.9, 4), 'yoke', 'trim');
+              if (i < 3) put(stud(host, c.thAt((c.fx[i] + c.fx[i + 1]) / 2, yk), yk + 6 * k, 1.4 * k, 1.3, 4), 'yoke', 'trim');
+            }
+          }
+        };
+
+        // ---------------------------------------------------------------- gems (shared by both styles)
+        function setGem(host, body, u, v, rg, discs, ch, cx, cy, plain) {
+          // the skirt of the setting follows the armour under it (plates step and curve away), so no part of it hangs
+          var idx = St.gems.length, f = hostFrame(host, u, v), q3 = [0, 0, 0], fused = p.gemBuild === 1, name = GEM_NAMES[idx % GEM_NAMES.length];
+          var uvT = ch(cx + 2, cy), side = dot(sub(host.P(uvT[0], uvT[1], 0, q3), f.o), f.z) > 0 ? 1 : -1;      // which way the chart's x runs in the frame
+          var bz = bezelShell(f, p.gemCut, rg, 0, 0.9, function (a, r) {
+            var r1 = r, uv, it;
+            for (it = 0; it < 3; it++) {      // where the armour is lower the skirt reaches further out, to keep its 45 degrees
+              uv = ch(cx + side * r1 * Math.sin(a), cy + r1 * Math.cos(a)); host.P(uv[0], uv[1], -0.9, q3);
+              r1 = r + Math.min(2.4, Math.max(0, -dot(sub(q3, f.o), f.x) - 0.9) * 1.1);
+            }
+            return [q3[0], q3[1], q3[2]];
+          });
+          put(bz, body, 'trim');
+          put(gemShell(f, p.gemCut, rg, bz.hb, fused ? 0.1 : -0.12), body + ':gem', name);
+          St.gems.push({ rg: rg, name: name, color: GEM_SCHEMES[p.gemColors][idx % 8] });
+          var Rb = rg + Math.max(1, rg * 0.2) + bz.hb + 0.8;
+          if (discs) discs.push([cx, cy, Rb + rg * ((GEM_CUTS[p.gemCut].span || 1) - 1) + 1.2]);
+          if (plain || rg < 4 * k) return;
+          var out = GEM_CUTS[p.gemCut].out || function () { return 1; }, n, a, r0;
+          function ring(a, d) { var r = rg * out(a) + Rb - rg + d; return [cx + r * Math.sin(a), cy + r * Math.cos(a)]; }      // a = 0 points up the hand, like the cut
+          if (p.gemSetting === 1) {      // beaded
+            n = Math.round(TAU * (Rb + 1.4) / 3.4);
+            for (var i = 0; i < n; i++) { var q = ring(i / n * TAU, 1.4), uv = ch(q[0], q[1]); put(stud(host, uv[0], uv[1], 0.85, 0.8, 8), body, 'trim'); }
+          } else if (p.gemSetting === 2) {      // rayed
+            n = 8;
+            for (var j = 0; j < n; j++) {
+              a = (j + 0.5) / n * TAU; var len = rg * (j % 2 ? 0.75 : 1.2), q0 = ring(a, -1), q1 = ring(a, len * 0.5), q2 = ring(a, len);
+              put(ribbonC(host, ch, [[q0[0], q0[1], 1], [q1[0], q1[1], 0.6], [q2[0], q2[1], 0.15]], Math.max(1.6, rg * 0.42), 0.8, { taper: false, embed: 0.5, lowEnds: true }), body, 'trim');
+            }
+          }
+        }
+
+        // ---------------------------------------------------------------- back of the hand
+        St.hand = function (c) {
+          var span = c.t1 - c.t0, tc = c.t0 + span / 2 + 2 * k, ww = 28 * k, hh = span / 2 - 7.5 * k, e1 = c.t0 + span * 0.4, e2 = c.t0 + span * 0.76;
+          var bandTop = c.collarTop + c.flangeR + 5.5 * k;
+          c.tc = tc; c.ww = ww; c.hh = hh; c.e1 = e1; c.e2 = e2;
+          if (sov && engrave === 1) c.ww = c.hh = Math.min(ww, hh);
+          return {
+            mats: MATS, must: [bandTop],
+            mat: function (th, t) { return t > c.collarTop && t < bandTop ? 1 : 0; },
+            relief: function (th, t, z, xs) {
+              var m = sstep(3, 8, z);
+              if (!m) return 0;
+              if (sov) {
+                var rho = Math.pow(Math.pow(Math.abs(xs) / c.ww, 2.6) + Math.pow(Math.abs(t - tc) / c.hh, 2.6), 1 / 2.6);
+                return 1.1 * clamp((1 - rho) * Math.min(c.ww, c.hh) / 1.35, 0, 1) * m;
+              }
+              var ax = Math.abs(xs), ramp = clamp((t - bandTop + 0.6) / 2.6, 0, 1);
+              return (1.15 * Math.max(0, 1 - ax / (5.5 * k)) + 0.9 * sstep(0, 2.4, e1 - 0.55 * ax - t) + 0.9 * sstep(0, 2.4, e2 - 0.55 * ax - t)) * ramp * m;
+            }
+          };
+        };
+        St.handAfter = function (host, c) {
+          var ch = chartOf(c.thAt, c.tc), discs = [], i, a;
+          function line(pts, w, h, mat, o) { clipPath(pts, discs).forEach(function (seg) { put(ribbonC(host, ch, seg, w, h, o || { embed: 0.5 }), 'hand', mat); }); }
+          GEM_LAYOUTS[p.gemLayout].forEach(function (g) { var uv = ch(g[0] * k, g[1] * k); setGem(host, 'hand', uv[0], uv[1], g[2] * k, discs, ch, g[0] * k, g[1] * k); });
+          // wrist band: a row of studs
+          var nS = sov ? 52 : 26, tS = c.collarTop + c.flangeR + 2.75 * k;
+          for (i = 0; i < nS; i++) put(stud(host, -PI / 2 + (i + 0.5) / nS * TAU, tS, sov ? 1.05 : 1, sov ? 0.9 : 1, sov ? 10 : 4, sov ? 0 : 1.15), 'hand', 'trim');
+          if (sov) {
+            // outline of the raised plate
+            put(ribbonC(host, ch, curve(function (t) { var an = t * TAU, cs = Math.cos(an), sn = Math.sin(an); return [(c.ww - 3.3) * (cs < 0 ? -1 : 1) * Math.pow(Math.abs(cs), 2 / 2.6), (c.hh - 3.3) * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 2 / 2.6)]; }, 72).slice(0, 72), 1.3, 0.65, { closed: true, embed: 0.5 }), 'hand', 'trim');
+            if (engrave === 0) {      // filigree: a scroll in each corner
+              [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (sg) {
+                var cx = sg[0] * c.ww * 0.56, cy = sg[1] * c.hh * 0.58;
+                line(curve(function (t) { var r = (8.6 - 7 * t) * k, an = sg[0] * sg[1] * (2.3 + 3.25 * PI * t) + (sg[0] > 0 ? 0 : PI); return [cx + r * Math.cos(an), cy + r * Math.sin(an), 1 - 0.55 * t]; }, 34), 1.5, 0.65, 'accent', { embed: 0.5, taper: true });
+                line(curve(function (t) { var an = sg[0] * sg[1] * (2.3 - 1.5 * t) + (sg[0] > 0 ? 0 : PI), r = (8.6 + 9 * t) * k; return [cx + r * Math.cos(an) * (1 - 0.35 * t), cy + r * Math.sin(an) * (1 - 0.2 * t) - sg[1] * 5 * k * t, 1 - 0.7 * t]; }, 14), 1.5, 0.65, 'accent', { embed: 0.5, taper: true });
+              });
+            } else if (engrave === 1) {      // sunburst
+              for (i = 0; i < 20; i++) {
+                a = (i + 0.5) / 20 * TAU;
+                var r0 = 9 * k, r1 = (i % 2 ? 0.62 : 0.86) * c.ww;
+                line(curve(function (t) { var r = mix(r0, r1, t); return [r * Math.cos(a), r * Math.sin(a), 1 - 0.8 * t]; }, 8), 2.3 * k, 0.7, 'accent', { embed: 0.5, taper: true });
+              }
+            } else if (engrave === 2) {      // laurel: a branch up each side
+              [-1, 1].forEach(function (sd) {
+                var R = Math.min(c.ww, c.hh) * 0.72;
+                function stem(t) { var an = -PI / 2 + sd * (0.22 + 2.55 * t); return [R * Math.cos(an), R * Math.sin(an) * (c.hh / c.ww) * 0.92]; }
+                line(curve(function (t) { var q = stem(t); return [q[0], q[1], 1 - 0.5 * t]; }, 30), 1.3, 0.6, 'accent', { embed: 0.5, taper: true });
+                for (var j = 1; j <= 9; j++) {
+                  var t0 = j / 10, q = stem(t0), q2 = stem(t0 + 0.02), dx = q2[0] - q[0], dy = q2[1] - q[1], dl = Math.sqrt(dx * dx + dy * dy) || 1, sgn = j % 2 ? 1 : -1;
+                  dx /= dl; dy /= dl;
+                  var lx = dx * 0.75 - dy * 0.66 * sgn, ly = dy * 0.75 + dx * 0.66 * sgn, Ll = (6.6 - 0.25 * j) * k;
+                  line(curve(function (t) { return [q[0] + lx * Ll * t, q[1] + ly * Ll * t, Math.sin(Math.min(1, t * 1.15) * PI) * 0.95 + 0.12]; }, 6), 2.7 * k, 0.6, 'accent', { embed: 0.5, taper: true });
+                }
+              });
+            } else {
+              [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (sg) { var uv = ch(sg[0] * c.ww * 0.62, sg[1] * c.hh * 0.66); put(stud(host, uv[0], uv[1], 1.5, 1.1), 'hand', 'trim'); });
+            }
+          } else {
+            // edge lines of the stacked plates
+            [c.e1, c.e2].forEach(function (e) {
+              line(curve(function (t) { var x = mix(-33 * k, 33 * k, t); return [x, e - 0.55 * Math.abs(x) - 2.4 - c.tc]; }, 44), 1.1, 0.55, 'trim');
+            });
+            var free = function (x, y) { for (var d = 0; d < discs.length; d++) { var dx = x - discs[d][0], dy = y - discs[d][1]; if (dx * dx + dy * dy < Math.pow(discs[d][2] + 3.5 * k, 2)) return false; } return Math.abs(x) < 31 * k; };
+            var glyph = function (x, y, size, seed, rot) {
+              if (!free(x, y)) return;
+              var cr = Math.cos(rot || 0), sr = Math.sin(rot || 0), gw = size / 1.6;
+              runeLine(host, ch, x - (cr * gw - sr * size) / 2, y - (sr * gw + cr * size) / 2, 1, size, seed, { right: [cr, sr], up: [-sr, cr] }).forEach(function (s) { put(s, 'hand', 'accent'); });
+            };
+            if (runes === 0) {      // bands
+              for (i = 0; i < 8; i++) glyph((i - 3.5) * 7.4 * k, c.e1 - 0.55 * Math.abs((i - 3.5) * 7.4 * k) - 10.5 * k - c.tc, 6.4 * k, i + 2, 0);
+              for (i = 0; i < 6; i++) glyph((i - 2.5) * 7.4 * k, c.e2 - 0.55 * Math.abs((i - 2.5) * 7.4 * k) - 10.5 * k - c.tc, 6.4 * k, i + 9, 0);
+            } else if (runes === 1) {      // circle
+              for (i = 0; i < 14; i++) { a = (i + 0.5) / 14 * TAU; glyph(23.5 * k * Math.sin(a), 23.5 * k * Math.cos(a), 6 * k, i + 1, -a); }
+            } else if (runes === 2) {      // scattered
+              [[-22, 20, 7, 0.2], [19, 24, 6, -0.3], [-25, -4, 6, -0.15], [24, 1, 7, 0.25], [-17, -24, 7, 0.1], [15, -22, 6, -0.2], [-8, 27, 5, 0.4], [9, -28, 5, 0], [0, 26, 6, 0]].forEach(function (g, j) { glyph(g[0] * k, g[1] * k, g[2] * k, j + 4, g[3]); });
+            }
+          }
+        };
+
+        // ---------------------------------------------------------------- forearm cuff
+        St.cuff = function (c) {
+          var span = c.span, amp = Math.min(1, span / (70 * k)), drop = Math.min((sov ? 18 : 22) * k, span * (sov ? 0.35 : 0.45)), cut = Math.min((sov ? 12 : 14) * k, span * 0.32);
+          var kind = sov ? p.sCuff : p.vCuff, wb = c.tTop - 8 * k, roll = c.tEnd + 7.5 * k, f0 = c.tEnd + 9.5 * k, f1 = c.tEnd + 12 * k, mLo = c.tEnd + 14 * k, mHi = c.tTop - 10.5 * k, mid = mHi - mLo > 9 * k, mMid = (mLo + mHi) / 2;
+          var zTop = c.tTop - 10 * k, zone = zTop - c.tEnd, nL = Math.max(1, Math.round(zone / (27 * k))), pL = zone / nL, must = [wb, roll, roll - 2.9], i;
+          var straps = [];
+          var sw = 4 * k, sH = 2, sR = 3.2;      // a strap: flat half width, height, ramp on the side that faces the bed
+          function strapH(row, s) { var d = row - s; return sH * clamp(d > 0 ? (sw + sR - d) / sR : (sw + 1 + d) / 1, 0, 1); }
+          if (!sov && kind === 1) { straps.push(zTop - 10 * k); if (zone > 50 * k) straps.push(c.tEnd + 14 * k); }
+          c.kind = kind; c.mLo = mLo; c.mHi = mHi; c.mid = mid; c.zTop = zTop; c.nL = nL; c.pL = pL; c.straps = straps; c.roll = roll;
+          function point(th) { return Math.pow(Math.max(0, 1 - Math.abs(th - PI / 2) / (sov ? 1.2 : 0.95)), sov ? 1.5 : 1.15); }
+          function panelW(row) { return mix(9 * k, 15 * k, clamp((mHi - row) / (mHi - mLo), 0, 1)); }
+          c.panelW = panelW;
+          if (sov) { must.push(f0, f1 - 1.4, f1); if (mid) must.push(mLo, mLo + 0.06, mHi, mMid, mMid + 0.06); }
+          else { for (i = 1; i < nL; i++) must.push(zTop - pL * i, zTop - pL * i + 0.06); straps.forEach(function (s) { must.push(s - sw - 1, s - sw, s + sw, s + sw + sR); }); }
+          return {
+            mats: MATS, must: must,
+            grow: function (s) { var u = clamp(s / span, 0, 1); return sov ? [amp * 10 * k * Math.pow(u, 1.6), amp * 13 * k * Math.pow(u, 1.25), amp * 6 * k * Math.pow(u, 1.6)] : [amp * 6 * k * u, amp * 9 * k * u, amp * 4 * k * u]; },
+            warp: function (th, row) { var w = Math.pow(clamp((c.tSock - row) / span, 0, 1), 1.5); return row - drop * point(th) * w + cut * sstep(0.25, 0.95, -Math.sin(th)) * w; },
+            mat: function (th, row) {
+              if (row > wb) return 1;
+              if (sov) {
+                if (row < roll || (row > f0 && row < f1)) return 1;
+                return 0;
+              }
+              for (var s = 0; s < straps.length; s++) if (row > straps[s] - sw - 1 && row < straps[s] + sw + 0.8) return 4;
+              return 0;
+            },
+            relief: function (th, t, z, x, row) {
+              var h = bandDn(row, wb, c.tTop, 1.2), ax = Math.abs(x), top = z > 0 ? 1 : 0;
+              if (sov) {
+                h += bandDn(row, c.tEnd - 1, roll, 1.6, 2.9) + bandDn(row, f0, f1, 0.8, 1.4);      // long ramps: the cuff flares, so 45 degrees on the wall is too steep
+                if (!mid || row < mLo || row > mHi) return h;
+                var up = clamp((mHi - row) / 1.3, 0, 1);
+                if (kind === 0) {
+                  var w = panelW(row), inP = top * clamp((w - ax) / 1.3, 0, 1);
+                  h += Math.max(1.25 * inP * up, 0.9 * (row > mMid ? (mHi - row) / (mHi - mMid) : (mMid - row) / (mMid - mLo)) * (1 - inP));
+                } else if (kind === 1) {
+                  h += 0.95 * Math.pow(0.5 + 0.5 * Math.cos(26 * (th - PI / 2)), 1.2) * up;
+                } else {
+                  var f = ((th + PI / 2) / TAU * 8) % 1, d = Math.min(f, 1 - f) * 42 * k;
+                  h += clamp((d - 3.2) / 1.1, 0, 1) * clamp((mHi - 2 - row) / 1.1, 0, 1) * (row > mLo + 2 ? 1 : 0);
+                }
+                return h;
+              }
+              if (row < zTop) {
+                var q = Math.min((zTop - row) / pL, nL - 1e-6), fr = q - Math.floor(q);
+                h += 1.7 * Math.pow(fr, 0.85) + 1.2 * Math.max(0, 1 - ax / (6 * k)) * top * clamp((zTop - row) / 1.6, 0, 1);
+              }
+              for (var s = 0; s < straps.length; s++) h = Math.max(h, strapH(row, straps[s]));
+              return h;
+            }
+          };
+        };
+        St.cuffAfter = function (host, c) {
+          var ch = chartOf(c.thAt, 0), i, j, a, discs = [];
+          function line(pts, w, h, mat, o) { clipPath(pts, discs).forEach(function (seg) { put(ribbonC(host, ch, seg, w, h, o || { embed: 0.5 }), 'cuff', mat); }); }
+          if (sov) {
+            for (i = 0; i < 44; i++) put(stud(host, -PI / 2 + (i + 0.5) / 44 * TAU, c.tEnd + 2.3 * k, 1.1, 0.9, 10, 0.6), 'cuff', 'trim');      // beads on the rolled edge
+            if (!c.mid) return;
+            if (c.kind === 0) {
+              if (p.gemLayout === 3 && c.mHi - c.mLo > 26 * k) { var gy = c.mHi - 11 * k, uv = ch(0, gy); setGem(host, 'cuff', uv[0], uv[1], 4.3 * k, discs, ch, 0, gy, true); }
+              var nV = Math.floor((c.mHi - c.mLo - 8 * k) / (7.5 * k));      // stacked chevrons down the middle panel
+              for (j = 0; j < nV; j++) {
+                (function (row) {
+                  var w = c.panelW(row) - 3.6 * k;
+                  line(curve(function (t) { var x = mix(-w, w, t); return [x, row + Math.abs(x) * 0.62]; }, 12), 1.5, 0.7, 'accent');
+                })(c.mLo + 3.5 * k + j * 7.5 * k);
+              }
+              [-1, 1].forEach(function (sd) { line(curve(function (t) { var row = mix(c.mLo + 1.5, c.mHi - 2.5, t); return [sd * (c.panelW(row) - 1.9), row]; }, 20), 1.2, 0.6, 'trim'); });
+            } else if (c.kind === 2) {
+              for (i = 0; i < 8; i++) { a = -PI / 2 + i / 8 * TAU; put(stud(host, a, c.mHi - 1.5 * k, 1.5, 1.1), 'cuff', 'trim'); put(stud(host, a, c.mLo + 1.5 * k, 1.5, 1.1), 'cuff', 'trim'); }
+            }
+            return;
+          }
+          // Voidclaw
+          if (runes === 0) {      // a rune band round the wrist
+            for (i = 0; i < 13; i++) { var x = (i - 6) * 6.3 * k; runeLine(host, ch, x - 1.7 * k, c.tTop - 7.2 * k, 1, 5.4 * k, i + 5).forEach(function (s) { put(s, 'cuff', 'accent'); }); }
+          }
+          for (j = 0; j < c.nL; j++) {
+            var rowE = c.zTop - c.pL * (j + 1), rowM = c.zTop - c.pL * (j + 0.55);
+            if (c.kind === 0) {      // blades sweeping back along the arm
+              [0, -1, 1].forEach(function (sd) {
+                var bx = sd * 27 * k, br = rowE + (sd ? 9 : 5) * k, f = hostFrame(host, c.thAt(bx, br), br);
+                put(spike(host, 0, 0, (sd ? 4.6 : 5.4) * k, (sd ? 8 : 10) * k, { frame: f, lean: [-(sd ? 15 : 19) * k, 0], bend: 0.3, seg: 8, sy: 2.1, sz: 0.4 }), 'cuff', 'claw');
+              });
+            } else if (c.kind === 2 && runes !== 3 && c.pL > 16 * k) {      // a rune row on each plate
+              for (i = 0; i < 5; i++) runeLine(host, ch, (i - 2) * 8 * k - 1.9 * k + 3 * k, rowM - 3 * k, 1, 6 * k, i + 3 + j * 4).forEach(function (s) { put(s, 'cuff', 'accent'); });
+            }
+            if (c.kind !== 0) { [-1, 1].forEach(function (sd) { var uv = ch(sd * 30 * k, rowE + 4 * k); put(stud(host, uv[0], uv[1], 1.9, 1.5, 4), 'cuff', 'trim'); }); }
+          }
+          c.straps.forEach(function (s) {      // buckle: a frame, a prong and three holes
+            var bx = 19 * k;
+            // a lozenge frame: its sides run steeper than 45 degrees, so none of them is a flat ledge in the print
+            put(ribbonC(host, ch, [[bx - 7.5 * k, s], [bx - 3.75 * k, s - 4.6 * k], [bx, s - 9.2 * k], [bx + 3.75 * k, s - 4.6 * k], [bx + 7.5 * k, s], [bx + 3.75 * k, s + 4.6 * k], [bx, s + 9.2 * k], [bx - 3.75 * k, s + 4.6 * k]], 1.8, 1.4, { closed: true, embed: 0.6 }), 'cuff', 'trim');
+            put(ribbonC(host, ch, [[bx - 7 * k, s], [bx - 2 * k, s], [bx + 6.5 * k, s]], 1.5, 1, { embed: 0.5, flank: 1.3 }), 'cuff', 'trim');
+            for (i = 0; i < 3; i++) { var uv = ch(bx - (14 + i * 6) * k, s); put(stud(host, uv[0], uv[1], 1, 0.7, 8), 'cuff', 'trim'); }
+          });
+        };
+        return St;
+      }
+      // =====================================================================
+      // 9. Putting it together: one model per set of options (kept until the options change), shown posed and
+      //    assembled in the editor, and laid out flat-footed on the plate for printing.
+      // =====================================================================
+      var SIZES = [0.9, 1, 1.08, 1.16], CUFFS = [0, 45, 80, 115];
+      var COLORS = [
+        { armor: '#d4a23c', trim: '#f3d68a', accent: '#a8742a', claw: '#f3d68a', strap: '#7a4a2a', joint: '#8a5a2b' },
+        { armor: '#1d1e25', trim: '#5a6170', accent: '#9b5cf6', claw: '#aab0bd', strap: '#5a3d2b', joint: '#474954' }
+      ];
+      var ORDER = ['armor', 'trim', 'accent', 'claw', 'strap', 'joint'].concat(GEM_NAMES);
+      var MODEL_KEYS = ['style', 'size', 'cuff', 'sTips', 'sKnuckle', 'sPlates', 'sEngrave', 'sCuff', 'vTips', 'vKnuckle', 'vPlates', 'vRunes', 'vCuff',
+        'gemLayout', 'gemCut', 'gemSetting', 'gemColors', 'gemBuild', 'fit', 'tol'];
+      var cache = { key: null, M: null };
+
+      function model(p) {
+        var key = MODEL_KEYS.map(function (q) { return Math.round(p[q]); }).join(',');
+        if (cache.key === key) return cache.M;
+        var q = {};
+        MODEL_KEYS.forEach(function (n) { q[n] = Math.round(p[n]); });
+        var K = { k: SIZES[q.size], cs: [0.7, 1, 1.5][q.fit], g: [0.35, 0.45, 0.55][q.tol], gv: 0.3, tw: 1.5, nF: 3.4, res: 0.9, fitGap: [0.25, 0.35, 0.5][q.tol] };
+        var C = new Collector(), St = makeStyle(q, K);
+        St.C = C;
+        var G = buildHand(C, K, St, St.mats), cuff = q.cuff > 0 ? buildCuff(C, K, G, St, St.mats, CUFFS[q.cuff] * K.k) : null;
+        cache = { key: key, M: { q: q, K: K, C: C, St: St, G: G, cuff: cuff } };
+        return cache.M;
+      }
+
+      // Merges the collected shells into one mesh per colour. tfOf(body) gives that body's move (null: stays put,
+      // false: left out). extra: loose pieces [{ mat, a }]. left: mirror into a left hand.
+      function collect(M, tfOf, extra, left) {
+        var by = {}, colors = {}, q = [0, 0, 0], o = [0, 0, 0];
+        M.C.order.forEach(function (key) {
+          var g = M.C.groups[key], tf = tfOf(g.body);
+          if (tf === false) return;
+          (by[g.mat] = by[g.mat] || []).push([g.a, tf]);
+        });
+        (extra || []).forEach(function (e) { (by[e.mat] = by[e.mat] || []).push([e.a, null]); });
+        M.St.gems.forEach(function (g) { colors[g.name] = g.color; });
+        return ORDER.filter(function (nm) { return by[nm]; }).map(function (nm) {
+          var n = 0, off = 0;
+          by[nm].forEach(function (e) { n += e[0].length; });
+          var f = new Float32Array(n);
+          by[nm].forEach(function (e) {
+            var a = e[0], tf = e[1], i;
+            if (tf) for (i = 0; i < a.length; i += 3) { q[0] = a[i]; q[1] = a[i + 1]; q[2] = a[i + 2]; tf(q, o); f[off + i] = o[0]; f[off + i + 1] = o[1]; f[off + i + 2] = o[2]; }
+            else f.set(a, off);
+            off += a.length;
+          });
+          if (left) {
+            for (var t = 0; t < n; t += 9) {
+              var x1 = f[t + 3], y1 = f[t + 4], z1 = f[t + 5];
+              f[t] = -f[t]; f[t + 3] = -f[t + 6]; f[t + 4] = f[t + 7]; f[t + 5] = f[t + 8]; f[t + 6] = -x1; f[t + 7] = y1; f[t + 8] = z1;
+            }
+          }
+          // one armour shell can carry several colours, so the armour meshes are one surface split for painting
+          var e = { name: nm, positions: f, color: colors[nm] || COLORS[M.q.style][nm] };
+          if (nm.slice(0, 3) !== 'gem') e.smoothGroup = 'gauntlet';
+          return e;
+        }).filter(function (e) { return e.positions.length > 0; });
+      }
+
+      // The preview pose: every hinge turned about its own pin. Angles: knuckles, middle joints, end joints, thumb, thumb tip.
+      function poseOf(M, pose) {
+        var A = [[0, 0, 0, 0, 0], [14, 24, 14, 10, 14], [50, 70, 42, 26, 36]][pose], G = M.G, map = {};
+        if (!pose) return function () { return null; };
+        function turn(J, deg) { return rotator(J.o, J.x, -deg * DEG); }
+        function chain(fs) {
+          return function (q, o) {
+            var t = [q[0], q[1], q[2]];
+            for (var i = 0; i < fs.length; i++) { fs[i](t, o); t[0] = o[0]; t[1] = o[1]; t[2] = o[2]; }
+            return o;
+          };
+        }
+        var rY = turn(G.H.JK, A[0]);
+        map.yoke = rY;
+        G.fingers.forEach(function (f, i) {
+          var r1 = turn(f.JA, A[1]), r2 = turn(f.JB, A[2]);
+          map['f' + i + 'm'] = chain([r1, rY]); map['f' + i + 'd'] = chain([r2, r1, rY]);
+        });
+        var t1 = turn(G.thumb.JA, A[3]), t2 = turn(G.thumb.JB, A[4]);
+        map.tp = t1; map.td = chain([t2, t1]);
+        return function (body) { return map[body.split(':')[0]] || null; };
+      }
+
+      function boundsOf(C, pick) {
+        var b = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };
+        C.order.forEach(function (key) {
+          var g = C.groups[key], a = g.a;
+          if (!pick(g.body)) return;
+          for (var i = 0; i < a.length; i += 3) { if (a[i] < b.x0) b.x0 = a[i]; if (a[i] > b.x1) b.x1 = a[i]; if (a[i + 2] < b.z0) b.z0 = a[i + 2]; if (a[i + 2] > b.z1) b.z1 = a[i + 2]; }
+        });
+        return b;
+      }
+
+      // The print plate: the hand standing on its wrist, the cuff upside down behind it, loose gems in front.
+      function printLayout(M, p) {
+        var q = M.q, sep = q.gemBuild === 0, bed = M.G.H.tMin, want = Math.round(p.plate), extra = [];
+        var hasCuff = !!M.cuff, hasGems = sep && M.St.gems.length > 0;
+        if ((want === 2 && !hasCuff) || (want === 3 && !hasGems)) want = 0;
+        function isCuff(body) { return body.split(':')[0] === 'cuff'; }
+        function isGem(body) { return body.indexOf(':gem') >= 0; }
+        var hb = boundsOf(M.C, function (b) { return !isCuff(b) && !isGem(b); }), cb = hasCuff ? boundsOf(M.C, isCuff) : null;
+        var zs = cb ? hb.z0 - 8 + cb.z0 : 0, tTop = M.cuff ? M.cuff.tTop : 0;
+        function flip(pt, o) { o[0] = pt[0]; o[1] = bed + tTop - pt[1]; o[2] = zs - pt[2]; return o; }
+        if (hasGems && (want === 0 || want === 3)) {
+          var cut = q.gemCut, G = GEM_CUTS[cut], total = 0, x = 0;
+          M.St.gems.forEach(function (g) { total += g.rg * 2 + 5; });
+          x = -total / 2;
+          M.St.gems.forEach(function (g) {
+            var T = new Collector(), zc = hb.z1 + 9 + g.rg * (G.span || 1), dp = gemDepth(g.rg), up = cut === 5;
+            x += g.rg + 2.5;
+            gemShell(frame([x, 0, zc], [0, up ? 1 : -1, 0], [0, 0, 1], [1, 0, 0]), cut, g.rg, dp, -0.12).emit(T, 'g', 'g');
+            var a = T.groups['g|g'].a, lo = 1e9, i;
+            for (i = 1; i < a.length; i += 3) if (a[i] < lo) lo = a[i];
+            for (i = 1; i < a.length; i += 3) a[i] += bed - lo;
+            extra.push({ mat: g.name, a: a });
+            x += g.rg + 2.5;
+          });
+        }
+        return collect(M, function (body) {
+          if (isGem(body) && sep) return false;
+          if (isCuff(body)) return want === 0 || want === 2 ? flip : false;
+          return want === 0 || want === 1 ? null : false;
+        }, extra, Math.round(p.hand) === 1);
+      }
+
+      function opt(group, key, label, options, value, showIf) {
+        var o = { group: group, key: key, label: label, min: 0, max: options.length - 1, step: 1, value: value, options: options };
+        if (showIf) o.showIf = showIf;
+        return o;
+      }
+      function isSov(p) { return Math.round(p.style) === 0; }
+      function isVoid(p) { return Math.round(p.style) === 1; }
+      var DEFAULTS = { style: 0, hand: 0, size: 1, cuff: 2, sTips: 0, sKnuckle: 1, sPlates: 0, sEngrave: 0, sCuff: 0, vTips: 0, vKnuckle: 0, vPlates: 0, vRunes: 0, vCuff: 0,
+        gemLayout: 2, gemCut: 0, gemSetting: 0, gemColors: 0, gemBuild: 0, fit: 1, tol: 1, pose: 1, plate: 0 };
+      function preset(label, values) { var v = {}, n; for (n in DEFAULTS) v[n] = DEFAULTS[n]; for (n in values) v[n] = values[n]; return { label: label, values: v }; }
+
+      var CFG = {
+        code: 'MM-140',
+        category: 'COSTUME // ARMOUR',
+        title: 'Cosmic Gem Gauntlet 2.0',
+        fileName: 'Cosmic_Gem_Gauntlet_2',
+        palette: [
+          { name: 'Sovereign Gold', color: '#d4a23c' }, { name: 'Pale Gold', color: '#f3d68a' }, { name: 'Antique Bronze', color: '#8a5a2b' }, { name: 'Bone White', color: '#ece6d6' },
+          { name: 'Void Black', color: '#2b2c35' }, { name: 'Gunmetal', color: '#6c7382' }, { name: 'Rune Violet', color: '#9b5cf6' }, { name: 'Ember Red', color: '#e2483d' }
+        ],
+        partNames: {
+          armor: 'Armour plates', trim: 'Trim and gem settings', accent: 'Engraving and runes', claw: 'Fingertips, claws and blades', strap: 'Straps', joint: 'Hinge pins',
+          gemA: 'Gem 1', gemB: 'Gem 2', gemC: 'Gem 3', gemD: 'Gem 4', gemE: 'Gem 5', gemF: 'Gem 6', gemG: 'Gem 7', gemH: 'Gem 8'
+        },
+        extrasTitle: 'How it goes together',
+        sculpt: false,
+        creaseShading: 32,
+        optionButtons: true,
+        printCheckOptions: { cell: 0.7, bridgeGap: 0.4 },
+        showcase: { tab: ['model', 'color'], stage: false, vertexColors: true, look: function (p) { return { roughness: isVoid(p) ? 0.46 : 0.24 }; }, materials: { gemA: 'gem', gemB: 'gem', gemC: 'gem', gemD: 'gem', gemE: 'gem', gemF: 'gem', gemG: 'gem', gemH: 'gem' } },
+        parameters: [
+          opt('Gauntlet', 'style', 'Style', ['Sovereign', 'Voidclaw'], 0),
+          opt('Gauntlet', 'hand', 'Hand', ['Right', 'Left'], 0),
+          opt('Gauntlet', 'size', 'Hand size', ['Small', 'Medium', 'Large', 'X-Large'], 1),
+          opt('Gauntlet', 'cuff', 'Forearm cuff (separate part)', ['None', 'Short', 'Medium', 'Long'], 2),
+          opt('Sovereign armour', 'sTips', 'Finger tips', ['Rounded', 'Pointed', 'Clawed'], 0, isSov),
+          opt('Sovereign armour', 'sKnuckle', 'Knuckles', ['Domed', 'Ridged', 'Studded', 'Plain'], 1, isSov),
+          opt('Sovereign armour', 'sPlates', 'Finger plates', ['Layered', 'Banded', 'Smooth'], 0, isSov),
+          opt('Sovereign armour', 'sEngrave', 'Engraving', ['Filigree', 'Sunburst', 'Laurel', 'Plain'], 0, isSov),
+          opt('Sovereign armour', 'sCuff', 'Cuff', ['Blazon', 'Fluted', 'Panelled'], 0, function (p) { return isSov(p) && Math.round(p.cuff) > 0; }),
+          opt('Voidclaw armour', 'vTips', 'Claws', ['Talon', 'Claw', 'Stub'], 0, isVoid),
+          opt('Voidclaw armour', 'vKnuckle', 'Knuckles', ['Spikes', 'Blades', 'Studs', 'Plain'], 0, isVoid),
+          opt('Voidclaw armour', 'vPlates', 'Finger plates', ['Ridged', 'Segmented', 'Smooth'], 0, isVoid),
+          opt('Voidclaw armour', 'vRunes', 'Runes', ['Bands', 'Circle', 'Scattered', 'None'], 0, isVoid),
+          opt('Voidclaw armour', 'vCuff', 'Forearm', ['Blades', 'Straps', 'Plates'], 0, function (p) { return isVoid(p) && Math.round(p.cuff) > 0; }),
+          opt('Gems', 'gemLayout', 'Layout', ['Solitaire', 'Trio', 'Orbit', 'Column', 'Crescent', 'None'], 2),
+          opt('Gems', 'gemCut', 'Cut', ['Brilliant', 'Hex', 'Oval', 'Navette', 'Shard', 'Cabochon'], 0),
+          opt('Gems', 'gemSetting', 'Setting', ['Plain', 'Beaded', 'Rayed'], 0),
+          opt('Gems', 'gemColors', 'Colours', ['Spectrum', 'Amethyst', 'Emerald', 'Ember', 'Frost'], 0),
+          opt('Gems', 'gemBuild', 'Gems print', ['Separate (press in)', 'Fused to the armour'], 0),
+          opt('Fit', 'fit', 'Fit round the fingers', ['Snug', 'Regular', 'Roomy'], 1),
+          opt('Fit', 'tol', 'Hinge clearance (loose = frees more easily)', ['Tight', 'Standard', 'Loose'], 1),
+          opt('Preview and plate', 'pose', 'Pose (preview only)', ['Open', 'Relaxed', 'Grip'], 1),
+          opt('Preview and plate', 'plate', 'Print plate', ['Everything', 'Hand', 'Cuff', 'Gems'], 0)
+        ],
+        presets: [
+          preset('Default Sovereign', {}),
+          preset('Sunlit Regent', { sEngrave: 1, sKnuckle: 0, sPlates: 1, sTips: 1, sCuff: 1, gemLayout: 0, gemCut: 2, gemSetting: 2, gemColors: 3, cuff: 3 }),
+          preset('Laurel Warden', { sEngrave: 2, sKnuckle: 2, sCuff: 2, gemLayout: 1, gemCut: 5, gemSetting: 1, gemColors: 2, cuff: 1 }),
+          preset('Voidclaw Reaver', { style: 1, gemLayout: 1, gemCut: 3, gemSetting: 2, gemColors: 1 }),
+          preset('Rune Warden', { style: 1, vTips: 1, vKnuckle: 2, vPlates: 1, vRunes: 1, vCuff: 1, gemLayout: 0, gemCut: 1, gemColors: 4, cuff: 3 }),
+          preset('Night Talon', { style: 1, vKnuckle: 1, vPlates: 2, vRunes: 2, vCuff: 2, gemLayout: 4, gemCut: 4, gemColors: 3, cuff: 1 })
+        ],
+        mount: function (container) {
+          var box = document.createElement('div');
+          box.className = 'mm-group';
+          ['The hand prints in one piece, standing on its wrist: knuckles, fingers and thumb come off the plate already hinged. Flex each joint gently to free it.',
+            'The cuff prints upside down beside it and pushes up over the wrist collar until it meets the wrist band. A drop of glue keeps it there.',
+            'Loose gems print flat and press into their settings, so they can be a different filament. No supports are needed for any part.',
+            'The hand stands tall on the plate: about 200 mm (Small) to 257 mm (X-Large), and claws add up to 26 mm more. Check the size readout on the Print tab against the height your printer can reach.'
+          ].forEach(function (t) { var n = document.createElement('p'); n.className = 'mm-note'; n.textContent = t; box.appendChild(n); });
+          container.appendChild(box);
+        },
+        build: function (p) {
+          var M = model(p);
+          return collect(M, poseOf(M, Math.round(p.pose)), null, Math.round(p.hand) === 1);
+        },
+        printMeshes: function (p) { return printLayout(model(p), p); }
+      };
+      window.MM_GENERATOR = CFG;
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

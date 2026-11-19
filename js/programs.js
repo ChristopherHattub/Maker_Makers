@@ -1122,6 +1122,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/accordion-lampshade.svg',
     programUrl: 'programs/accordion-lampshade.html',
     description: 'A diamond-pleated drum lampshade printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
+  },
+  {
+    slot: 140,
+    title: 'Cosmic Gem Gauntlet 2.0',
+    bundle: 'jewelry',
+    category: 'COSTUME // ARMOUR',
+    thumbnailUrl: 'assets/thumbnails/cosmic-gem-gauntlet-2.svg',
+    programUrl: 'programs/cosmic-gem-gauntlet-2.html',
+    description: 'A wearable armoured gauntlet with hinged fingers, thumb and knuckles that print in place, a forearm cuff that slides on, and gems that press into their settings. Pick everything with buttons: two styles (gilded Sovereign or dark, clawed Voidclaw), fingertips, knuckles, finger plates, engraving or runes, cuff, gem layout, cut and setting, hand and size. Prints with no supports; paint the parts and export .STL or a colour .OBJ.'
   }
 ];
 

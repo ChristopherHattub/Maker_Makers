@@ -139,7 +139,15 @@ function runVariant(presetLabel, out) {
     const variants = [['', meshes]];
     if (typeof cfg.printMeshes === 'function') {
       const printed = cfg.printMeshes(meshes.params || {}, { THREE, rebuild() {}, centerCamera() {} }, meshes);
-      printed.forEach((e, i) => { const r = analyse([e]); if (r.open || r.nonManifold || r.nan) { res.meshOk = false; out('PRINT MESH "' + e.name + '" #' + i + ': open ' + r.open + ', non-manifold ' + r.nonManifold + ', volume ' + r.volume.toFixed(0)); } });
+      // print meshes that share a smoothGroup are one surface split for painting, so they are checked together
+      const pGroups = new Map();
+      printed.forEach((e, i) => { const g = e.smoothGroup ? 'smoothGroup "' + e.smoothGroup + '"' : '"' + e.name + '" #' + i; pGroups.set(g, (pGroups.get(g) || []).concat(e)); });
+      const closed = (r) => !(r.open || r.nonManifold || r.nan);
+      for (const [g, list] of pGroups) {
+        const r = analyse(list);
+        if (closed(r) || list.every((e) => closed(analyse([e])))) continue;      // closed as one surface, or each mesh closed on its own
+        res.meshOk = false; out('PRINT MESH ' + g + ': open ' + r.open + ', non-manifold ' + r.nonManifold + ', volume ' + r.volume.toFixed(0));
+      }
       if (typeof cfg.printActive === 'function') variants.push([' (print variant)', printed]); else variants[0] = ['', printed];
     }
     variants.forEach(([tag, list]) => {
