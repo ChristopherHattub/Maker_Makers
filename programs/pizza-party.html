@@ -1673,8 +1673,9 @@
         function sliceOf(x, z) { if (mode === 0) return 0; var a = Math.atan2(z, x); return Math.floor(((((a - a0All) % TAU) + TAU) % TAU) / span); }
         function spot(rad) {
           for (var t = 0; t < 60; t++) {
-            var rr = Math.sqrt(rnd()) * (cheeseR - rad - 1.5), aa = rnd() * TAU;
+            var u = Math.sqrt(rnd()), aa = rnd() * TAU;
             if (mode === 2) aa = a0All + rnd() * span;
+            var rr = u * (cheeseR * (1 + Math.min(0, cheeseWob(aa))) - rad - 1.5); // stays on the cheese where its wavy edge dips in
             var x = Math.cos(aa) * rr, z = Math.sin(aa) * rr;
             if (!cutClear(x, z, rad)) continue;
             if (placed.some(function (q) { return Math.hypot(q[0] - x, q[1] - z) < q[2] + rad + 0.6; })) continue;

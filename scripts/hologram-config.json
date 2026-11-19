@@ -542,5 +542,55 @@
     "hue": 38,
     "sat": 85,
     "light": 72
+  },
+  "berry-patch": {
+    "hue": 352,
+    "sat": 80,
+    "light": 62
+  },
+  "donut-shop": {
+    "hue": 330,
+    "sat": 80,
+    "light": 70
+  },
+  "pizza-party": {
+    "hue": 28,
+    "sat": 85,
+    "light": 62
+  },
+  "sushi-bar": {
+    "hue": 12,
+    "sat": 80,
+    "light": 66
+  },
+  "burger-stacker": {
+    "hue": 26,
+    "sat": 80,
+    "light": 58
+  },
+  "ice-cream-parlor": {
+    "hue": 322,
+    "sat": 75,
+    "light": 72
+  },
+  "taco-builder": {
+    "hue": 40,
+    "sat": 85,
+    "light": 62
+  },
+  "cookie-jar": {
+    "hue": 300,
+    "sat": 65,
+    "light": 72
+  },
+  "fruit-slices": {
+    "hue": 30,
+    "sat": 90,
+    "light": 62
+  },
+  "bakery-bread": {
+    "hue": 32,
+    "sat": 80,
+    "light": 60
   }
 }

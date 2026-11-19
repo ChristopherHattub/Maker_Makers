@@ -36,9 +36,10 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 129 | Built: Bee & Beetle Bugs (bee, ladybug, stag beetle, dragonfly; no supports). |
 | 132 | Built: Crab & Lobster (print-in-place pincers, no supports). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
-| 125+ | Free (check open PRs first). Any number works. |
+| 141-150 | Built: the ten Play Food generators ([food.md](food.md)). |
+| 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
 
-Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -169,6 +170,16 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` (bug picker: honey bee, ladybug, stag beetle, dragonfly; flat, raised or folded wings, patterns, antennae, legs; unprinted) |
 | 132 | Crab & Lobster | animals | `crab-lobster.html` (crab or lobster with print-in-place pincers on a post hinge, 2-5 legs per side, eye stalks, five shell textures) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
+| 141 | Strawberry & Berries | food | `berry-patch.html` (strawberry lying or standing with seeds and calyx, raspberry, blackberry, blueberry cluster, cherry pair; bite; built from `tools/food/berry-patch.js`; unprinted) |
+| 142 | Donut Shop | food | `donut-shop.html` (ring, filled, French cruller, long john; glaze, drips, sprinkles, drizzle, bite; unprinted) |
+| 143 | Pizza Party | food | `pizza-party.html` (whole pizza, slices that fit together or one slice; crust, sauce, cheese, six toppings; flat layered shells; unprinted) |
+| 144 | Sushi Bar | food | `sushi-bar.html` (maki, inside-out roll, nigiri, onigiri, platter on a board; unprinted) |
+| 145 | Burger Stacker | food | `burger-stacker.html` (sesame bun, 1-3 patties, melted cheese, tomato, lettuce, onion, pickles; unprinted) |
+| 146 | Ice Cream Parlor | food | `ice-cream-parlor.html` (waffle, sugar or cake cone or a cup, 1-4 scoops, sauce, sprinkles, cherry, wafer; unprinted) |
+| 147 | Taco Builder | food | `taco-builder.html` (1-3 crunchy or soft tacos with fillings; unprinted) |
+| 148 | Macarons & Cookies | food | `cookie-jar.html` (macaron, chocolate chip, cream sandwich, iced sugar cookie in five shapes; unprinted) |
+| 149 | Fruit Slices | food | `fruit-slices.html` (citrus wheels, kiwi, watermelon and apple slices; whole, half, quarter or wedge; glass-rim slot; flat layered shells; unprinted) |
+| 150 | Bakery Bread | food | `bakery-bread.html` (croissant, soft pretzel, baguette, round loaf, cinnamon roll, pull-apart rolls; scores, flour, toppings; unprinted) |
 
 ## Groups (BUNDLES)
 
@@ -198,6 +209,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | animals | Animals & Creatures | 16 |
 | jewelry | Jewellery & Wearables | 1 |
 | tabletop | Tabletop & Gaming | 10 |
+| food | Play Food | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.
 
 ## Regenerating this table

@@ -48,7 +48,7 @@
           }
         } else { // long john: a rounded bar
           var L = D * 1.05, W = D * 0.3, Hh = W * 0.8 * p.puff;
-          cy = Hh * 0.36;
+          cy = Hh * 0.28;
           top = cy + Hh / 2;
           base = function (x, y, z) {
             var qx = Math.abs(x) - (L - W) / 2, qz = Math.abs(z), qy = y - cy;

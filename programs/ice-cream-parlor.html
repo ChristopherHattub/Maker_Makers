@@ -1630,7 +1630,7 @@
 
       function buildIceCream(p, api) {
         var sc = new Scene(), holder = Math.round(p.holder), sz = p.size, i, cone = '#d9a35e';
-        var S = new Sculpt(clamp(sz * 0.95, 0.75, 1.5)).useEdits(api), rnd = foodRng(p.seed);
+        var S = new Sculpt(clamp(sz * 0.95 * (1 + 0.15 * (Math.round(p.scoops) - 1)) * (Math.round(p.holder) === 3 ? 1.15 : 1), 0.75, 2.2)).useEdits(api), rnd = foodRng(p.seed);
         var Rt = 20 * sz * p.width, Hc = 58 * sz * p.coneH, topY, rimR;
         S.piece('cone');
         if (holder === 0) { // waffle cone: a point on a small round stand

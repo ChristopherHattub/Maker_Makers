@@ -1629,7 +1629,7 @@
 
       function buildBurger(p, api) {
         var sc = new Scene(), D = p.size, R = D / 2, sz = D / 80, rnd = foodRng(p.seed), i;
-        var S = new Sculpt(clamp(D / 66, 0.85, 1.5)).useEdits(api), y = 0, bun = '#dd9a4e';
+        var S = new Sculpt(clamp((D / 66) * Math.max(1, D / 100) * (1 + 0.06 * (Math.round(p.patties) - 1)), 0.85, 2.4)).useEdits(api), y = 0, bun = '#dd9a4e';
         function wob(seed, amp, f1, f2) { return function (a) { return amp * (Math.sin(a * f1 + seed) * 0.6 + Math.sin(a * f2 + seed * 2.3) * 0.4); }; }
         // bottom bun: a puck with a soft edge, cut flat on the bed
         var hb = 12 * sz * p.bunH;

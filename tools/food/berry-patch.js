@@ -20,7 +20,7 @@
 
       function buildBerry(p, api) {
         var sc = new Scene(), kind = Math.round(p.fruit), L = p.size, sz = L / 55, i;
-        var S = new Sculpt(clamp(L / 70, 0.6, 1.1)).useEdits(api), rnd = foodRng(p.seed);
+        var S = new Sculpt(clamp((L / 64) * (1 + (kind === 3 ? 0.1 * (Math.round(p.count) - 1) : 0)), 0.6, 1.7)).useEdits(api), rnd = foodRng(p.seed);
         var leafG = '#4fae4f', body = null, seedSpots = [];
         if (kind === 0) { // strawberry
           var R = L * 0.36 * p.plump, pt = p.point, lying = Math.round(p.pose) === 0;
@@ -89,19 +89,22 @@
             S.ell(null, [c[0], top + cr * 0.15, c[2]], [cr * 0.75, cr * 0.55, cr * 0.75], null, 0).carve(0.5);
           }
         } else { // cherry pair on joined stems
-          var Rc = L * 0.24 * p.plump, gap = Rc * 1.06, stemH = Rc * 2.2 + p.stem * sz * 1.4;
+          var Rc = L * 0.24 * p.plump, gap = Rc * 1.16, stemH = Rc * 3.4 + p.stem * sz * 1.4; // stems stay within about 22 degrees of upright
           [-1, 1].forEach(function (s) {
             var cx = s * gap, cyc = Rc * 0.95 * 0.68;
             S.piece(s < 0 ? 'cherryL' : 'cherryR');
             S.ell('cherry', [cx, cyc, 0], [Rc * 1.04, Rc * 0.95, Rc], '#a3122f', 1);
             S.ell(null, [cx, cyc + Rc * 0.98, 0], [Rc * 0.3, Rc * 0.22, Rc * 0.3], null, 0).carve(1.2);
             S.piece(s < 0 ? 'stemL' : 'stemR', s < 0 ? 'cherryL' : 'cherryR');
-            S.path('stem', [[cx, cyc + Rc * 0.62, 0, 1.7 * sz], [cx * 0.85, cyc + Rc * 1.5, 0, 1.6 * sz], [cx * 0.4, cyc + stemH * 0.7, 0, 1.55 * sz], [cx * 0.1, cyc + stemH * 0.92, 0, 1.6 * sz], [0, cyc + stemH, 0, 1.8 * sz]], '#7a5230', 1.2);
+            var stemPts = [[cx, cyc + Rc * 0.62, 0, 1.7 * sz]];
+            for (var q = 0; q <= 4; q++) { var t = q / 4; stemPts.push([cx * 0.9 * (1 - t), lerp(cyc + Rc * 0.75, cyc + stemH, t), 0, lerp(1.6, 1.8, t) * sz]); }
+            S.path('stem', stemPts, '#7a5230', 1.2, 4);
           });
+          S.ell('stem', [0, Rc * 0.95 * 0.68 + stemH - 0.6 * sz, 0], [2.4 * sz, 2.2 * sz, 2.2 * sz], '#7a5230', 1); // the knot where the stems join
           if (p.leaves > 0) {
             S.piece('leaf');
-            var ly = Rc * 0.95 * 0.68 + Rc * 2.2 + p.stem * sz * 1.4, ll = Rc * 1.5 * p.leafLen;
-            S.plate('leaves', [[-2, ly - 5], [ll * 0.14, ly + ll * 0.3], [ll * 0.22, ly + ll * 0.7], [ll * 0.08, ly + ll * 1.05], [-ll * 0.1, ly + ll * 0.55]], [0, 0, 0], [0.5, 0, 0.85], 2, leafG, 1.2);
+            var ly = Rc * 0.95 * 0.68 + stemH, ll = Rc * 1.5 * p.leafLen;
+            S.plate('leaves', [[-2, ly - 5], [ll * 0.14, ly + ll * 0.3], [ll * 0.22, ly + ll * 0.7], [ll * 0.08, ly + ll * 1.05], [-ll * 0.1, ly + ll * 0.55]], [0, 0, 0], [0.5, 0, 0.85], Math.max(2, 1.5 * sz), leafG, 1.2);
           }
           if (p.bite > 0) foodBite(S, [gap + Rc, Rc * 0.9, Rc * 0.5], [-1, 0, -0.6], Rc * 0.75 * p.bite, 2, '#e8a0a8');
         }

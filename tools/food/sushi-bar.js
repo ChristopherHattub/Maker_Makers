@@ -59,7 +59,7 @@
           for (i = 0; i < n; i++) makiRoll(sc, { x: (i - (n - 1) / 2) * (R * 2 + 3), z: 0, R: R, H: H, inside: kind === 1, fills: fills, grain: p.grain, sesame: Math.round(p.sesame), seed: p.seed + i, body: 'r' + i });
           return sc.entries();
         }
-        var S = new Sculpt(clamp(sz * (kind === 4 ? 0.85 : 0.7), 0.55, 1.2)).useEdits(api), board = kind === 4, by = 0, top;
+        var S = new Sculpt(clamp(sz * (kind === 4 ? 0.95 : 0.7) * (kind <= 1 ? 1 + 0.1 * (Math.round(p.count) - 1) : 1), 0.55, 1.7)).useEdits(api), board = kind === 4, by = 0, top;
         if (board) by = 6 * sz;
         var lift = by;
         by = 0;
