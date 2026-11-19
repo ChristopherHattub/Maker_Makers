@@ -22,7 +22,7 @@
         }
         if (kind === 4) { // gingerbread person built from round parts, traced as one outline
           out = [];
-          var parts = [[0, 0.62, 0.32], [0, 0.05, 0.42], [-0.5, 0.18, 0.2], [0.5, 0.18, 0.2], [-0.62, 0.28, 0.17], [0.62, 0.28, 0.17], [-0.24, -0.5, 0.21], [0.24, -0.5, 0.21], [-0.32, -0.78, 0.18], [0.32, -0.78, 0.18], [0, -0.25, 0.3]];
+          var parts = [[0, 0.68, 0.27], [0, 0.12, 0.33], [0, -0.18, 0.3], [-0.4, 0.26, 0.17], [0.4, 0.26, 0.17], [-0.64, 0.3, 0.15], [0.64, 0.3, 0.15], [-0.2, -0.48, 0.19], [0.2, -0.48, 0.19], [-0.3, -0.8, 0.17], [0.3, -0.8, 0.17]];
           for (i = 0; i < 180; i++) {
             var a2 = (i / 180) * TAU, best = 0;
             parts.forEach(function (q) { // furthest hit of the ray from the centre on any part circle
@@ -34,8 +34,28 @@
         }
         return out;
       }
-      function insetPoly(poly, d) { // moves each point toward the centre by d (fine for these star-shaped outlines)
-        return poly.map(function (q) { var l = Math.hypot(q[0], q[1]) || 1; return [q[0] * (1 - d / l), q[1] * (1 - d / l)]; });
+      function inPoly(poly, x, y) {
+        var c = false;
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1])) c = !c; }
+        return c;
+      }
+      function insetPoly(poly, d) { // true inset of a star-shaped outline: walk out along each point's ray while still d from the edge
+        if (d <= 0) return poly;
+        function edgeDist(x, y) {
+          var best = 1e9;
+          for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            var a = poly[j], b = poly[i], ex = b[0] - a[0], ey = b[1] - a[1], l2 = ex * ex + ey * ey || 1;
+            var t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / l2)), dx = x - a[0] - t * ex, dy = y - a[1] - t * ey;
+            best = Math.min(best, dx * dx + dy * dy);
+          }
+          return Math.sqrt(best);
+        }
+        return poly.map(function (q) {
+          var L = Math.hypot(q[0], q[1]) || 1, ux = q[0] / L, uy = q[1] / L, r = 0, st = L / 60;
+          while (r + st < L && edgeDist(ux * (r + st), uy * (r + st)) >= d) r += st;
+          for (var k = 0; k < 5; k++) { st /= 2; if (edgeDist(ux * (r + st), uy * (r + st)) >= d) r += st; }
+          return [ux * r, uy * r];
+        });
       }
 
       function buildCookie(p, api) {
@@ -49,21 +69,31 @@
             sc.add('icing', 'b', flatShape(inner, 0, 0, 0, th - 0.4, it + 0.4, 0.5), '#9fd4f3');
             // piped border just inside the icing edge
             if (p.piping > 0) {
-              var pipe = insetPoly(out, 2.4 * sz * p.icing + 1.4 * sz).map(function (q) { return [q[0], th + it * 0.8, -q[1], 0.95 * sz]; });
+              var pipe = insetPoly(out, 2.4 * sz * p.icing + 1.4 * sz).map(function (q) { return [q[0], th + it * 0.45, q[1], 0.95 * sz]; });
               pipe.push(pipe[0].slice());
-              sc.add('piping', 'b', sweep(pipe, { seg: 10, per: 1, floor: 0, flatStart: true, flatEnd: true }), '#fffaf0');
+              // keep only the stretches that stay on the icing (deep notches, like a gingerbread armpit, are skipped)
+              var safe = insetPoly(inner, 0.4 * sz), run = [];
+              pipe.forEach(function (q, k) {
+                var ok = inPoly(safe, q[0], q[2]);
+                if (ok) run.push(q);
+                if ((!ok || k === pipe.length - 1) && run.length > 3) { sc.add('piping', 'b', sweep(run, { seg: 10, per: 1, floor: 0 }), '#fffaf0'); }
+                if (!ok) run = [];
+              });
             }
             var ns = Math.round(p.sprinkles), cols = ['#f472b6', '#fde047', '#a78bfa'];
+            var spr = insetPoly(inner, 2.5 * sz);
             for (i = 0; i < ns; i++) {
               var a = rnd() * TAU, rr = Math.sqrt(rnd()) * R * 0.62, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
-              if (shape === 4 && Math.abs(x) > R * 0.28) continue;
-              sc.add('sprinkles' + (i % 3 + 1), 'b', foodCapsule({ p: [x, th + it, -z], n: [0, 1, 0] }, 3 * sz, 0.7 * sz, rnd() * TAU, 0.5), cols[i % 3]);
+              if (!inPoly(spr, x, z)) continue;
+              sc.add('sprinkles' + (i % 3 + 1), 'b', foodCapsule({ p: [x, th + it, z], n: [0, 1, 0] }, 3 * sz, 0.7 * sz, rnd() * TAU, 0.5), cols[i % 3]);
             }
           }
           if (shape === 4 && p.icing > 0) { // gingerbread face buttons
-            [[0, 0.62 * R + 1], [0, 0.05 * R + 2], [0, -0.12 * R]].forEach(function (q, k) {
-              if (k === 0) [-1, 1].forEach(function (s) { sc.add('piping', 'b', foodDot({ p: [s * R * 0.11, th + it, -(q[1] + R * 0.04)], n: [0, 1, 0] }, 1.4 * sz, 50, 0.6), '#fffaf0'); });
-              else sc.add('buttons', 'b', foodDot({ p: [0, th + it, -q[1]], n: [0, 1, 0] }, 2 * sz, 50, 0.6), '#f472b6');
+            [[0, 0.68 * R], [0, 0.18 * R], [0, -0.08 * R]].forEach(function (q, k) {
+              // a dot sits on the icing where there is icing under it, else straight on the cookie
+              var onTop = function (x, z) { return inPoly(insetPoly(inner, 2 * sz), x, z) ? th + it : th; };
+              if (k === 0) [-1, 1].forEach(function (s) { var ex = s * R * 0.1, ez = q[1] + R * 0.04; sc.add('piping', 'b', foodDot({ p: [ex, onTop(ex, ez), ez], n: [0, 1, 0] }, 1.4 * sz, 50, 0.6), '#fffaf0'); });
+              else sc.add('buttons', 'b', foodDot({ p: [0, onTop(0, q[1]), q[1]], n: [0, 1, 0] }, 2 * sz, 50, 0.6), '#f472b6');
             });
           }
           return sc.entries();
@@ -72,18 +102,18 @@
         if (kind === 0) { // macaron: two domed shells with ruffled feet around a filling
           var sh = 6.5 * sz * p.thick, fh = 4.5 * sz * p.fillH, ft = 2 * sz;
           S.piece('bottom');
-          S.sdf('shell', [-R - 2, -1, -R - 2], [R + 2, sh + 1, R + 2], function (x, yy, z) { return ellDist(Math.hypot(x, z), yy - sh * 0.7, R * 0.96, sh * 1.0); }, col, 1);
-          S.torus('feet', [0, sh - ft * 0.4, 0], R * 0.9, ft * 0.8, ft * 0.75, col, 0.6, function (a) { return 0.5 * sz * Math.sin(a * 37) + 0.4 * sz * Math.sin(a * 23 + 1); });
+          S.puck('shell', [0, -1, 0], R * 0.95, R * 0.95, sh + 1, sh * 0.55, col, 1);
+          S.torus('feet', [0, sh - ft * 0.2, 0], R * 0.93, ft * 0.9, ft * 0.8, col, 0.5, function (a) { return 0.7 * sz * Math.sin(a * 37) + 0.5 * sz * Math.sin(a * 23 + 1); });
           S.relief([-R - 2, sh - ft * 1.5, -R - 2], [R + 2, sh + ft * 0.5, R + 2], function (x, yy, z) { return -0.5 * sz * grainBump(x, yy, z, 1.6 * sz); });
           y = sh;
           S.piece('filling');
-          S.puck('filling', [0, y - 0.5, 0], R * 0.86, R * 0.86, fh + 1, fh * 0.45, Math.round(p.flavor) === 4 ? '#7b4a2e' : '#fffaf0', 0.5);
+          S.puck('filling', [0, y - 0.5, 0], R * 0.87, R * 0.87, fh + 1, Math.min(fh * 0.45, 2.2 * sz), Math.round(p.flavor) === 4 ? '#7b4a2e' : '#fffaf0', 0.5);
           y += fh;
           S.piece('top');
-          S.torus('feet', [0, y + ft * 0.4, 0], R * 0.9, ft * 0.8, ft * 0.75, col, 0.6, function (a) { return 0.5 * sz * Math.sin(a * 41 + 2) + 0.4 * sz * Math.sin(a * 19); });
+          S.torus('feet', [0, y + ft * 0.3, 0], R * 0.93, ft * 0.9, ft * 0.8, col, 0.5, function (a) { return 0.7 * sz * Math.sin(a * 41 + 2) + 0.5 * sz * Math.sin(a * 19); });
           S.relief([-R - 2, y - ft * 0.5, -R - 2], [R + 2, y + ft * 1.5, R + 2], function (x, yy, z) { return -0.5 * sz * grainBump(x, yy, z, 1.6 * sz); });
           var ty = y + ft * 0.3;
-          S.sdf('shell', [-R - 2, ty - 1, -R - 2], [R + 2, ty + sh * 1.5, R + 2], function (x, yy, z) { return Math.max(ellDist(Math.hypot(x, z), Math.max(yy - ty - sh * 0.15, 0), R * 0.97, sh * 1.15), ty - yy); }, col, 1);
+          S.sdf('shell', [-R - 2, ty - 1, -R - 2], [R + 2, ty + sh * 1.5, R + 2], function (x, yy, z) { return Math.max(ellDist(Math.hypot(x, z), Math.max(yy - ty - sh * 0.3, 0), R * 0.96, sh * 0.8), ty - yy); }, col, 1);
           if (p.bite > 0) foodBite(S, [R * 0.95, y, R * 0.2], [-1, 0, -0.2], 13 * sz * p.bite, 2, '#fffaf0');
         } else if (kind === 1) { // chocolate chip cookie: a craggy, bumpy disc with chips
           var ch = 8 * sz * p.thick;
@@ -94,7 +124,7 @@
             return ellDist(Math.max(r - e * 0.7, 0), Math.max(yy - top * 0.45, 0) + Math.min(yy, 0), e * 0.3, top * 0.55) * 0.9 + Math.max(0, r - e) * 0.2;
           }, '#d8a065', 1);
           S.relief([-R - 3, ch * 0.3, -R - 3], [R + 3, ch + 3, R + 3], function (x, yy, z) { return -1.4 * sz * grainBump(x * 0.6, 0, z * 0.6, 7 * sz) + 0.5 * sz * grainBump(x * 1.7, yy, z * 1.7, 3); });
-          if (p.bite > 0) foodBite(S, [R * 0.98, ch * 0.5, R * 0.15], [-1, 0, -0.15], 16 * sz * p.bite, 3, '#e7b77c');
+          var bites = p.bite > 0 ? foodBite(S, [R * 0.98, ch * 0.5, R * 0.15], [-1, 0, -0.15], 16 * sz * p.bite, 3, '#e7b77c') : null;
         } else { // cream sandwich cookie: two pressed wafers around a thick cream layer
           var wt = 4.5 * sz * p.thick, ct = 4 * sz * p.fillH;
           var emboss = function (x, z) {
@@ -115,7 +145,7 @@
         S.run();
         S.addTo(sc);
         if (kind === 1) { // chocolate chips on top and around the edge
-          foodScatter(S, { n: Math.round(p.chips), seed: p.seed * 3 + 5, lo: [-R, -R], hi: [R, R], top: 60, minUp: 0.3, gap: 4 * sz })
+          foodScatter(S, { n: Math.round(p.chips), seed: p.seed * 3 + 5, lo: [-R, -R], hi: [R, R], top: 60, minUp: 0.55, gap: 4 * sz, keep: function (q) { return foodClearOfBite(bites, q, 3 * sz); } })
             .forEach(function (h, k) { sc.add('chips', 'b', k % 3 ? foodDot(h, (1.8 + h.r2 * 1.2) * sz, 52, 1) : foodCapsule(h, 3.6 * sz, 1.3 * sz, h.r * TAU, 0.4), '#4a2a17'); });
         }
         return finishSculpt(sc, 1, S);

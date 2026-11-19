@@ -103,6 +103,11 @@
           cuts.push([cc, rr]);
         }
         if (flesh) cuts.forEach(function (q) { S.paint('flesh', q[0], [q[1][0] + 0.9, q[1][1], q[1][2] + 0.9], flesh); });
+        return cuts;
+      }
+      // True when point p is clear of every bite cut by margin m (in x and z), so toppings stay off the bitten edge.
+      function foodClearOfBite(cuts, p, m) {
+        return !(cuts || []).some(function (q) { var u = (p[0] - q[0][0]) / (q[1][0] + m), v = (p[2] - q[0][2]) / (q[1][2] + m); return u * u + v * v < 1; });
       }
       // Points on the finished surface hit from above (top) or from outside toward an axis (side).
       // o.n points, o.seed, o.lo/o.hi bounds in x and z, o.minUp the least upward normal (0.35 by default),
