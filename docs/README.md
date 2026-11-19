@@ -21,6 +21,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [generator-styling.md](generator-styling.md) | The shared generator engine: layout, config fields, build() output, Parametric / Sculpt / Color / Print tabs, print check, exports, and the visual rules |
 | [animals.md](animals.md) | The fifteen animal generators (slots 76-90): sculpted kit, build script, support-free rules and print-check notes |
 | [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124): brown, polar, panda and koala bears, four poses, ears, belly patch, scarf and hats, built with the animal kit |
+| [food.md](food.md) | The ten Play Food generators (slots 141-150): the food kit, build script, sculpted vs flat layered shells, support-free rules and checks |
 | [flexi-creatures.md](flexi-creatures.md) | The ten print-in-place flexi animals (slots 91-100): ball-joint kit, clearance rules and the check script |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
 | [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place roller bearing (or the classic V rib), 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
