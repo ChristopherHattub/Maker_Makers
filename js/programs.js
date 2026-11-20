@@ -1149,6 +1149,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/cookie-cutter.svg',
     programUrl: 'programs/cookie-cutter.html',
     description: 'Make a cookie cutter in any shape: pick a heart, star, flower, crescent moon, Christmas tree, gingerbread person, cloud, butterfly, fish, bone, leaf, polygon, circle or rectangle, or turn a simple picture of your own into the outline (it stays in your browser). Set the width, height, turn, mirror and corner rounding, then the cut depth, wall, cutting-edge thickness and pressing flange. Add a handle bar or cross, and a matching press stamp with raised outline lines that prints beside the cutter. The cutter prints flange down with no supports. Paint the parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 154,
+    title: 'Sunglasses Maker',
+    bundle: 'personal',
+    category: 'WEARABLES // SUNGLASSES',
+    thumbnailUrl: 'assets/thumbnails/sunglasses-maker.svg',
+    programUrl: 'programs/sunglasses-maker.html',
+    description: 'Design a pair of costume or toy sunglasses with folding arms on print-in-place hinges. Pick a lens style (wayfarer, aviator, round, cat-eye, hexagon, square or party hearts), then set the lens size, nose-bridge gap, rim width, brow bar and depth, and the arm length, height, thickness, ear bend and hinge clearance. Each hinge is a pin with a captured knuckle that swings after printing; fold the left arm in first, then the right. The frame prints upside down on its brow with the arms open and needs no supports. Paint the frame, lenses and arms in the Color tool and export .STL. Printed plastic is not eye protection.'
   }
 ];
 

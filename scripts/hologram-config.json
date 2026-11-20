@@ -558,5 +558,10 @@
     "hue": 355,
     "sat": 80,
     "light": 72
+  },
+  "sunglasses-maker": {
+    "hue": 200,
+    "sat": 85,
+    "light": 70
   }
 }

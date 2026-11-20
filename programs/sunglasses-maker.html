@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-154 Sunglasses Maker // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script>
+    // Sunglasses Maker: a pair of costume or toy sunglasses with folding arms on print-in-place hinges.
+    //  - Seven lens styles (Wayfarer, Aviator, Round, Cat-eye, Hexagon, Square, Heart). Each lens outline is found by casting rays
+    //    from its centre, then used twice: as the lens (a solid insert, same depth as the frame) and as the inside of its rim.
+    //  - The frame is a brow bar across the top, a rim around each lens and an end piece at each temple.
+    //  - Each hinge is a vertical pin that is part of the frame: a flared head sits in a cone-shaped seat in the arm's knuckle and
+    //    a plate on the far side holds the knuckle on, with 0.4 mm of air all round, so the arm swings freely after printing.
+    //    The right arm sits one arm-thickness further back than the left so the arms fold across each other.
+    //  - The display shows the glasses as worn. The print is turned upside down on its brow (arms open, pointing back), so the
+    //    hinge pins stand upright, the lens openings never need bridging and no supports are needed.
+    // Y up, millimetres. Worn pose: x to the right, y up, the front of the glasses toward +z, the arms toward -z.
+    (function () {
+      'use strict';
+
+      var PI = Math.PI, TAU = Math.PI * 2;
+      var STYLES = ['Wayfarer', 'Aviator', 'Round', 'Cat-eye', 'Hexagon', 'Square', 'Heart'];
+
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+      // -----------------------------------------------------------------------
+      // Mesh helpers. A mesh is a flat array of triangle corners (9 numbers per triangle).
+      // -----------------------------------------------------------------------
+      function volumeOf(a) {
+        var v = 0, i;
+        for (i = 0; i < a.length; i += 9) {
+          v += a[i] * (a[i + 4] * a[i + 8] - a[i + 5] * a[i + 7]) - a[i + 1] * (a[i + 3] * a[i + 8] - a[i + 5] * a[i + 6]) + a[i + 2] * (a[i + 3] * a[i + 7] - a[i + 4] * a[i + 6]);
+        }
+        return v / 6;
+      }
+      function fix(a) {
+        if (volumeOf(a) >= 0) return a;
+        var i, t;
+        for (i = 0; i < a.length; i += 9) {
+          t = a[i + 3]; a[i + 3] = a[i + 6]; a[i + 6] = t;
+          t = a[i + 4]; a[i + 4] = a[i + 7]; a[i + 7] = t;
+          t = a[i + 5]; a[i + 5] = a[i + 8]; a[i + 8] = t;
+        }
+        return a;
+      }
+      function tri(o, a, b, c) {
+        // skip triangles with no area (the pole of a revolved solid)
+        var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        var cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+        if (cx * cx + cy * cy + cz * cz < 1e-14) return;
+        o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      }
+      function area(poly) {
+        var s = 0, i, n = poly.length;
+        for (i = 0; i < n; i++) { var a = poly[i], b = poly[(i + 1) % n]; s += a[0] * b[1] - b[0] * a[1]; }
+        return s / 2;
+      }
+      function earClip(pts) {
+        var n = pts.length, idx = [], tris = [], i, j;
+        for (i = 0; i < n; i++) idx.push(i);
+        function area2(a, b, c) { return (pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[b][1] - pts[a][1]) * (pts[c][0] - pts[a][0]); }
+        function inTri(a, b, c, p) {
+          var d1 = area2(a, b, p), d2 = area2(b, c, p), d3 = area2(c, a, p);
+          return d1 >= -1e-9 && d2 >= -1e-9 && d3 >= -1e-9;
+        }
+        var k = 0, fails = 0;
+        while (idx.length > 3) {
+          var cnt = idx.length, a = idx[(k + cnt - 1) % cnt], b = idx[k % cnt], c = idx[(k + 1) % cnt], ear = area2(a, b, c) > 1e-9;
+          if (ear) {
+            for (j = 0; j < cnt; j++) {
+              var q = idx[j];
+              if (q === a || q === b || q === c) continue;
+              if (inTri(a, b, c, q)) { ear = false; break; }
+            }
+          }
+          if (ear) { tris.push([a, b, c]); idx.splice(k % cnt, 1); fails = 0; if (k >= idx.length) k = 0; }
+          else {
+            k++; fails++;
+            if (fails > cnt) {
+              var bi = 0, ba = 1e18, t;
+              for (t = 0; t < cnt; t++) {
+                var aa = Math.abs(area2(idx[(t + cnt - 1) % cnt], idx[t], idx[(t + 1) % cnt]));
+                if (aa < ba) { ba = aa; bi = t; }
+              }
+              tris.push([idx[(bi + cnt - 1) % cnt], idx[bi], idx[(bi + 1) % cnt]]);
+              idx.splice(bi, 1); fails = 0; k = bi % idx.length;
+            }
+          }
+        }
+        tris.push([idx[0], idx[1], idx[2]]);
+        return tris;
+      }
+      // A polygon (a, b) swept along a third axis t from t0 to t1; map(a, b, t) places a point in x, y, z.
+      function extrude(poly, map, t0, t1) {
+        var P = area(poly) < 0 ? poly.slice().reverse() : poly, n = P.length, o = [], tr = earClip(P), i;
+        function at(i, t) { return map(P[i][0], P[i][1], t); }
+        for (i = 0; i < tr.length; i++) {
+          tri(o, at(tr[i][0], t1), at(tr[i][1], t1), at(tr[i][2], t1));
+          tri(o, at(tr[i][0], t0), at(tr[i][2], t0), at(tr[i][1], t0));
+        }
+        for (i = 0; i < n; i++) {
+          var j = (i + 1) % n, p0 = at(i, t0), q0 = at(j, t0), q1 = at(j, t1), p1 = at(i, t1);
+          tri(o, p0, q0, q1); tri(o, p0, q1, p1);
+        }
+        return fix(o);
+      }
+      function prismZ(poly, z0, z1) { return extrude(poly, function (a, b, t) { return [a, b, t]; }, z0, z1); }
+      // Plan polygon (x, z) swept in y from y0 to y1.
+      function prismY(poly, y0, y1) { return extrude(poly, function (a, b, t) { return [a, t, b]; }, y0, y1); }
+      // Side polygon (z, y) swept in x from x0 to x1.
+      function prismX(poly, x0, x1) { return extrude(poly, function (a, b, t) { return [t, b, a]; }, x0, x1); }
+      // Star-shaped loop (counter-clockwise in x, y) around c, swept in z.
+      function fanZ(loop, c, z0, z1) {
+        var n = loop.length, o = [], i;
+        for (i = 0; i < n; i++) {
+          var p = loop[i], q = loop[(i + 1) % n];
+          tri(o, [c[0], c[1], z1], [p[0], p[1], z1], [q[0], q[1], z1]);
+          tri(o, [c[0], c[1], z0], [q[0], q[1], z0], [p[0], p[1], z0]);
+          tri(o, [p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1]);
+          tri(o, [p[0], p[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]);
+        }
+        return fix(o);
+      }
+      // A rim: the band between an inner loop and an outer loop with the same number of points (both counter-clockwise), swept in z.
+      function ringZ(inner, outer, z0, z1) {
+        var n = inner.length, o = [], i;
+        for (i = 0; i < n; i++) {
+          var j = (i + 1) % n, a = outer[i], b = outer[j], c = inner[j], d = inner[i];
+          tri(o, [a[0], a[1], z1], [b[0], b[1], z1], [c[0], c[1], z1]);
+          tri(o, [a[0], a[1], z1], [c[0], c[1], z1], [d[0], d[1], z1]);
+          tri(o, [a[0], a[1], z0], [c[0], c[1], z0], [b[0], b[1], z0]);
+          tri(o, [a[0], a[1], z0], [d[0], d[1], z0], [c[0], c[1], z0]);
+          tri(o, [a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1]);
+          tri(o, [a[0], a[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]);
+          tri(o, [d[0], d[1], z0], [c[0], c[1], z1], [c[0], c[1], z0]);
+          tri(o, [d[0], d[1], z0], [d[0], d[1], z1], [c[0], c[1], z1]);
+        }
+        return fix(o);
+      }
+      // A solid of revolution about the vertical axis through (cx, cz). profile = closed [radius, y] polygon.
+      function revolve(profile, cx, cz, n) {
+        var o = [], i, k, m = profile.length;
+        function pt(k, i) {
+          var a = TAU * i / n, r = profile[k][0];
+          return [cx + r * Math.cos(a), profile[k][1], cz + r * Math.sin(a)];
+        }
+        for (k = 0; k < m; k++) {
+          var k2 = (k + 1) % m;
+          for (i = 0; i < n; i++) {
+            var i2 = (i + 1) % n, a = pt(k, i), b = pt(k, i2), c = pt(k2, i2), d = pt(k2, i);
+            tri(o, a, b, c); tri(o, a, c, d);
+          }
+        }
+        return fix(o);
+      }
+      function cat(list) {
+        var n = 0, i, k, out, at = 0;
+        for (i = 0; i < list.length; i++) n += list[i].length;
+        out = new Float32Array(n);
+        for (i = 0; i < list.length; i++) for (k = 0; k < list[i].length; k++) out[at++] = list[i][k];
+        return out;
+      }
+      function disc(cx, cz, r, n) {
+        var pts = [], i;
+        for (i = 0; i < n; i++) pts.push([cx + r * Math.cos(TAU * i / n), cz + r * Math.sin(TAU * i / n)]);
+        return pts;
+      }
+
+      // -----------------------------------------------------------------------
+      // Lens outlines. inside(x, y) in a roughly unit box, y up, +x toward the outside edge of the lens (the temple).
+      // -----------------------------------------------------------------------
+      function heartF(X, Y) { var a = X * X + Y * Y - 1; return a * a * a - X * X * Y * Y * Y; }
+      function insideOf(k) {
+        if (k === 0) return function (x, y) { var u = x / (1 + 0.16 * y); return Math.pow(Math.abs(u), 3.4) + Math.pow(Math.abs(y), 3.0) <= 1; };
+        if (k === 1) {
+          return function (x, y) {
+            if (y < -1 || y > 1) return false;
+            var s = (y + 1) / 2, w = Math.sqrt(1 - y * y) * (0.55 + 0.45 * Math.pow(s, 0.7));
+            return Math.abs(x) <= w;
+          };
+        }
+        if (k === 2) return function (x, y) { return x * x + y * y <= 1; };
+        if (k === 3) {
+          return function (x, y) {
+            var lift = 0.55 * Math.pow(Math.max(0, (x + 1) / 2), 1.6), yy = y - lift;
+            return Math.pow(Math.abs(x), 2.4) + Math.pow(Math.abs(yy) / 0.62, 2.4) <= 1;
+          };
+        }
+        if (k === 4) return function (x, y) { return Math.abs(y) <= 0.866 && Math.abs(x) <= 1 - Math.abs(y) / 1.732; };
+        if (k === 5) return function (x, y) { return Math.pow(Math.abs(x), 5) + Math.pow(Math.abs(y), 5) <= 1; };
+        return function (x, y) { return heartF(x * 1.14, -1 + (y + 1) * 1.135) < 0; };
+      }
+      // The outline of the right-hand lens, centred on its middle, W wide and H tall, counter-clockwise (x, y).
+      var NLOOP = 144;
+      function lensOutline(style, W, H) {
+        var inside = insideOf(style), pts = [], i, k, minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+        // find the middle of the shape, then cast rays from it
+        var sx = 0, sy = 0, cnt = 0, gx, gy;
+        for (gx = -1.4; gx <= 1.4; gx += 0.04) for (gy = -1.4; gy <= 1.4; gy += 0.04) if (inside(gx, gy)) { sx += gx; sy += gy; cnt++; }
+        var cx = sx / cnt, cy = sy / cnt;
+        for (i = 0; i < NLOOP; i++) {
+          var a = TAU * i / NLOOP, dx = Math.cos(a), dy = Math.sin(a), lo = 0, hi = 2.6;
+          for (k = 0; k < 40; k++) {
+            var mid = (lo + hi) / 2;
+            if (inside(cx + dx * mid, cy + dy * mid)) lo = mid; else hi = mid;
+          }
+          var px = cx + dx * lo, py = cy + dy * lo;
+          pts.push([px, py]);
+          if (px < minx) minx = px; if (px > maxx) maxx = px;
+          if (py < miny) miny = py; if (py > maxy) maxy = py;
+        }
+        var mx = (minx + maxx) / 2, my = (miny + maxy) / 2, sxs = W / (maxx - minx), sys = H / (maxy - miny);
+        return pts.map(function (q) { return [(q[0] - mx) * sxs, (q[1] - my) * sys]; });
+      }
+      // Offset a counter-clockwise loop outward by d. Returns { pts, nrm }.
+      function offsetLoop(P, d) {
+        var n = P.length, out = [], nrm = [], i;
+        function segN(a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1; return [dy / l, -dx / l]; }
+        for (i = 0; i < n; i++) {
+          var n1 = segN(P[(i + n - 1) % n], P[i]), n2 = segN(P[i], P[(i + 1) % n]);
+          var nx = n1[0] + n2[0], ny = n1[1] + n2[1], l = Math.sqrt(nx * nx + ny * ny) || 1;
+          nx /= l; ny /= l;
+          var dot = Math.max(0.5, nx * n1[0] + ny * n1[1]);
+          out.push([P[i][0] + nx * d / dot, P[i][1] + ny * d / dot]);
+          nrm.push([nx, ny]);
+        }
+        return { pts: out, nrm: nrm };
+      }
+
+      // -----------------------------------------------------------------------
+      // build: the glasses as worn (frame top at y = 0)
+      // -----------------------------------------------------------------------
+      function geometry(p) {
+        var style = Math.round(p.style), W = p.lensW, H = p.lensH, bridge = p.bridge, rim = p.rim, barH = p.barH, T = p.depth;
+        var Ha = p.armH, w = p.armW, drop = p.tipDrop, c = p.clearance;
+        // hinge dimensions (mm)
+        var rp = 1.6, rh = rp + 1.4, rb = rp + c, rcs = rh + c * 1.41, rk = 4.8, R = rk + c, tp = 1.6, vp = Ha + c, rear = w / 2 + 0.6, Rw = R + 2.2;
+        var stag = w + 0.5, hz = T / 2;
+        var cx = bridge / 2 + W / 2, outerX = cx + W / 2 + rim + 1.5, xh = outerX - Rw;
+        var lensTopY = -barH, lensY = lensTopY - H / 2;
+        var frame = [], lens = [], arm = [];
+
+        // brow bar across the top, a little deeper than the rims so the overlapping faces never share a plane
+        frame.push(prismZ([[-outerX, -barH], [outerX, -barH], [outerX, 0], [-outerX, 0]], -hz - 0.6, hz + 0.6));
+
+        // lenses and rims
+        var base = lensOutline(style, W, H), side;
+        for (side = 1; side >= -1; side -= 2) {
+          var inner = base.map(function (q) { return [side * q[0] + side * cx, q[1] + lensY]; });
+          if (side < 0) inner.reverse();
+          var off = offsetLoop(inner, rim), outer = off.pts.map(function (q, i) {
+            // a rim edge that faces up at less than 45 degrees to the bed would bridge: lift it into the brow bar instead
+            return [q[0], Math.min(off.nrm[i][1] > 0.68 ? Math.max(q[1], -barH + 1) : q[1], -0.4)];
+          });
+          lens.push(fanZ(inner, [side * cx, lensY], -hz, hz));
+          frame.push(ringZ(inner, outer, -hz, hz));
+        }
+
+        // end pieces, hinge pins and arms (side +1 is the right-hand temple, one arm thickness further back)
+        var maxL = 2 * xh - 11, L0 = Math.min(p.armLen, maxL);
+        for (side = 1; side >= -1; side -= 2) {
+          var E = (R - rear + 1.0) + (side > 0 ? stag : 0), zB = -hz - E, zh2 = zB - rear, x0 = side * xh;
+          var zf = hz - 0.8, hw = Math.sqrt(R * R - rear * rear), ph = Math.asin(rear / R), notch = [], k;
+          notch.push([x0 - Rw, zB], [x0 - hw, zB]);
+          for (k = 0; k <= 24; k++) { var an = (PI - ph) - (PI - 2 * ph) * k / 24; notch.push([x0 + R * Math.cos(an), zh2 + R * Math.sin(an)]); }
+          notch.push([x0 + hw, zB], [x0 + Rw, zB], [x0 + Rw, zf], [x0 - Rw, zf]);
+          // lower part (the arm's knuckle sits in the pocket), the plate that closes the pocket, and the upper part (the pieces overlap
+          // so the shells never share a face)
+          frame.push(prismY(notch, -(vp + 0.5), 0));
+          frame.push(prismY(disc(x0, zh2, R - 0.05, 44), -(vp + tp), -vp));
+          frame.push(prismY([[x0 - Rw, zB], [x0 + Rw, zB], [x0 + Rw, zf], [x0 - Rw, zf]], -(vp + tp + 0.8), -(vp + 0.25)));
+          // pin: flared head on the bed (worn: top), shaft up into the plate
+          frame.push(revolve([[0, 0], [rh, 0], [rp, -1.4], [rp, -(vp + tp * 0.5)], [0, -(vp + tp * 0.5)]], x0, zh2, 32));
+          // arm knuckle with a cone seat for the pin head, then the arm itself
+          arm.push(revolve([[rcs, 0], [rk, 0], [rk, -Ha], [rb, -Ha], [rb, -(rcs - rb)]], x0, zh2, 40));
+          var L = L0 - (side > 0 ? stag : 0), zs = zh2 - rk * 0.8, ze = zh2 - L, bend = Math.min(50, L * 0.45);
+          var prof = [[zs, 0], [ze, 0], [ze, -(Ha + drop)], [ze + bend, -Ha], [zs, -Ha]];
+          if (drop < 0.5) prof = [[zs, 0], [ze, 0], [ze, -Ha], [zs, -Ha]];
+          arm.push(prismX(prof, x0 - w / 2, x0 + w / 2));
+        }
+        return { frame: cat(frame), lens: cat(lens), arm: cat(arm), armLimited: p.armLen > maxL, maxL: maxL };
+      }
+
+      function build(p) {
+        var g = geometry(p);
+        return [{ name: 'frame', positions: g.frame }, { name: 'lens', positions: g.lens }, { name: 'arm', positions: g.arm }];
+      }
+      // Printed upside down on the brow, arms open: a half turn about the front-to-back axis.
+      function printPose(p) {
+        var meshes = build(p), lo = 1e9;
+        meshes.forEach(function (m) {
+          var a = m.positions, i;
+          for (i = 0; i < a.length; i += 3) { a[i] = -a[i]; a[i + 1] = -a[i + 1]; if (a[i + 1] < lo) lo = a[i + 1]; }
+        });
+        meshes.forEach(function (m) { var a = m.positions, i; for (i = 1; i < a.length; i += 3) a[i] -= lo; });
+        return meshes;
+      }
+
+      // -----------------------------------------------------------------------
+      // Parameters
+      // -----------------------------------------------------------------------
+      function choice(group, key, label, names, value, extra) {
+        var c = { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
+          format: function (v) { return names[Math.round(v)]; }, options: names };
+        if (extra) Object.keys(extra).forEach(function (e) { c[e] = extra[e]; });
+        return c;
+      }
+      var PARAMS = [
+        choice('Style', 'style', 'Lens style', STYLES, 0),
+        { group: 'Style', key: 'lensW', label: 'Lens width', unit: ' mm', min: 40, max: 62, step: 1, value: 52 },
+        { group: 'Style', key: 'lensH', label: 'Lens height', unit: ' mm', min: 30, max: 56, step: 1, value: 42 },
+        { group: 'Style', key: 'bridge', label: 'Gap between the lenses (nose bridge)', unit: ' mm', min: 12, max: 26, step: 1, value: 20 },
+        { group: 'Style', key: 'rim', label: 'Rim width', unit: ' mm', min: 2.5, max: 6, step: 0.5, value: 3.5 },
+        { group: 'Style', key: 'barH', label: 'Brow bar thickness (printed flat on the bed; rims that would hang are filled up to it)', unit: ' mm', min: 3, max: 10, step: 0.5, value: 5 },
+        { group: 'Style', key: 'depth', label: 'Frame and lens depth', unit: ' mm', min: 4, max: 7, step: 0.5, value: 5 },
+
+        { group: 'Arms', key: 'armLen', label: 'Arm length (shortened automatically if it would not fold)', unit: ' mm', min: 80, max: 125, step: 1, value: 105 },
+        { group: 'Arms', key: 'armH', label: 'Arm height', unit: ' mm', min: 6, max: 10, step: 0.5, value: 7 },
+        { group: 'Arms', key: 'armW', label: 'Arm thickness', unit: ' mm', min: 2.4, max: 3.4, step: 0.2, value: 2.6 },
+        { group: 'Arms', key: 'tipDrop', label: 'Ear bend at the tip (0 = straight arms)', unit: ' mm', min: 0, max: 20, step: 1, value: 12 },
+        { group: 'Arms', key: 'clearance', label: 'Hinge clearance (all round the pin and knuckle)', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
+      ];
+      var DEFAULTS = {};
+      PARAMS.forEach(function (q) { DEFAULTS[q.key] = q.value; });
+      function presetOf(label, over) {
+        var values = {};
+        Object.keys(DEFAULTS).forEach(function (k) { values[k] = DEFAULTS[k]; });
+        Object.keys(over || {}).forEach(function (k) { values[k] = over[k]; });
+        return { label: label, values: values };
+      }
+
+      window.MM_GENERATOR = {
+        code: 'MM-154',
+        category: 'WEARABLES // SUNGLASSES',
+        title: 'Sunglasses Maker',
+        fileName: 'Sunglasses',
+        defaultColor: '#2b3340',
+        palette: [
+          { name: 'Ink Black', color: '#2b3340' }, { name: 'Tortoise', color: '#8a5a33' },
+          { name: 'Candy Red', color: '#e5484d' }, { name: 'Sunny Yellow', color: '#f5c542' },
+          { name: 'Sky Blue', color: '#6cb4ee' }, { name: 'Mint', color: '#6fd3a8' },
+          { name: 'Hot Pink', color: '#f472b6' }, { name: 'Cloud White', color: '#f1f5f9' }
+        ],
+        partNames: { frame: 'Frame', lens: 'Lenses', arm: 'Arms' },
+        sculpt: false,
+        printCheckOptions: { bridgeGap: 0.8, cell: 0.5, minWall: 0.8 },
+        openGroups: ['Style', 'Arms'],
+        parameters: PARAMS,
+        presets: [
+          presetOf('Classic wayfarer'),
+          presetOf('Aviator', { style: 1, lensW: 56, lensH: 48, bridge: 18, rim: 3, barH: 4, tipDrop: 14 }),
+          presetOf('Round (John style)', { style: 2, lensW: 46, lensH: 46, bridge: 18, rim: 3, barH: 4 }),
+          presetOf('Cat-eye', { style: 3, lensW: 56, lensH: 40, bridge: 18, rim: 3.5, barH: 5 }),
+          presetOf('Hexagon', { style: 4, lensW: 52, lensH: 44, bridge: 20, rim: 3.5 }),
+          presetOf('Square shades', { style: 5, lensW: 50, lensH: 44, bridge: 22, rim: 4, depth: 6 }),
+          presetOf('Party hearts', { style: 6, lensW: 54, lensH: 50, bridge: 16, rim: 3.5, barH: 6 }),
+          presetOf('Kids size', { style: 2, lensW: 40, lensH: 40, bridge: 14, rim: 3, armLen: 90, armH: 6, tipDrop: 8 })
+        ],
+        build: function (p, api) { return build(p); },
+        printMeshes: function (p, api) { return printPose(p); }
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

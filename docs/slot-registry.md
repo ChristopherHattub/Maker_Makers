@@ -39,6 +39,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 151 | Built: Cryptex Puzzle Box (lettered rings, print-in-place lock, no supports). |
 | 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
 | 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
+| 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -175,6 +176,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 151 | Cryptex Puzzle Box | toys | `cryptex-puzzle-box.html` (3 to 7 lettered rings around a core; cap slides out only when the secret word is spelled; unprinted) |
 | 152 | Lithophane Maker | decor | `lithophane-maker.html` (picture to relief: flat or curved panel, round or faceted lamp; standing, leaning, flat or hanging; window shapes; own picture or built-in; unprinted) |
 | 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (heart, star, flower, moon, tree, gingerbread person and more, or a picture silhouette; flange cutter, handle bars, matching press stamp; unprinted) |
+| 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (wayfarer, aviator, round, cat-eye, hexagon, square or heart lenses; brow bar, arms with print-in-place pin hinges that fold left arm first; printed upside down on the brow; unprinted) |
 
 ## Groups (BUNDLES)
 
