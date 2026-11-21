@@ -17,6 +17,7 @@
  *   cad.cylY(cx, cz, r, y0, y1)              Cylinder standing on the Y axis direction.
  *   cad.revolveY(profile, seg)               Solid of revolution about Y; profile [[r, y], ...] up the outside.
  *   cad.fuse(list) / cad.cut(a, list)        Booleans on arrays of shapes.
+ *   cad.compound(list)                       Group many shapes as one part without fusing (decorative relief tiles).
  *   cad.R                                    The raw replicad module for anything else.
  */
 (function (root) {
@@ -177,6 +178,8 @@
         list.forEach(function (s) { if (s) out = out ? out.fuse(s) : s; });
         return out;
       },
+      // Many loose pieces as one part, without fusing them (fusing hundreds of small tiles one by one is very slow).
+      compound: function (list) { return list.length ? R.makeCompound(list.filter(Boolean)) : null; },
       cut: function (a, list) {
         (list || []).forEach(function (s) { if (s) a = a.cut(s); });
         return a;

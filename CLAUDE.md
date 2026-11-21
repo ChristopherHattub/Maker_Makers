@@ -43,7 +43,7 @@ Defaults and presets should print with no supports. Say in a slider label which 
 
 ## Exports
 
-**Export .STL** (binary, no colour) and **Export .OBJ (colors)**: a zip containing `name.obj` + `name.mtl`, one material per Color-tab colour, for Bambu / Orca / Prusa to map to filaments. **Export .STEP (CAD)** appears only on the functional generators that define `step` (real CAD solids via a lazy-loaded replicad / OpenCascade kernel in `vendor/replicad/`; slots 117 and 62 so far, plan in [docs/step-export.md](docs/step-export.md)). **There is no 3MF export**; it was replaced and no print settings are written. Every download goes through the consent modal (`confirmDownload`). The site viewer's top bar also has Save STL and Send to Workshop; the Workshop saves STL and OBJ zip too.
+**Export .STL** (binary, no colour) and **Export .OBJ (colors)**: a zip containing `name.obj` + `name.mtl`, one material per Color-tab colour, for Bambu / Orca / Prusa to map to filaments. **Export .STEP (CAD)** appears only on the functional generators that define `step` (real CAD solids via a lazy-loaded replicad / OpenCascade kernel in `vendor/replicad/`; slots 117, 62, 64, 65 and 106 so far, plan in [docs/step-export.md](docs/step-export.md)). **There is no 3MF export**; it was replaced and no print settings are written. Every download goes through the consent modal (`confirmDownload`). The site viewer's top bar also has Save STL and Send to Workshop; the Workshop saves STL and OBJ zip too.
 
 ## Privacy rule (hard rule): no data collection
 
