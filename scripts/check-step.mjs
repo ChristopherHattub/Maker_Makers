@@ -69,7 +69,8 @@ async function check(label, over) {
   cfg.parameters.forEach((p) => { params[p.key] = p.value; });
   Object.assign(params, over || {});
   const api = { params, THREE, rebuild() {}, setParams() {}, setPreview() {}, toast() {}, centerCamera() {} };
-  const mesh = meshStats(cfg.build.call(cfg, params, api));
+  // cfg.stepOmits lists build() mesh names the STEP leaves out on purpose (decorative wraps), so they are left out of the comparison too
+  const mesh = meshStats(cfg.build.call(cfg, params, api).filter((e) => !(cfg.stepOmits || []).includes(e.name)));
   const t0 = Date.now();
   const parts = cfg.step.call(cfg, params, cad);
   const blob = STEP.exportBlob(R, parts);

@@ -2,7 +2,7 @@
 
 A small set of **functional, mechanical** generators can export **.STEP** next to .STL and .OBJ. It is a real CAD solid for Fusion 360, Onshape, FreeCAD or SolidWorks: flat faces stay flat, curves are true arcs and circles, holes are real cylinders, and the person can edit, add fillets, drill, or mate it into an assembly. It is not a mesh wrapped in STEP (that opens as thousands of triangles and cannot be edited). Organic generators (animals, bugs, flexi creatures, sculpts, lithophane, gauntlet, text outlines) stay STL / OBJ only, because there is nothing to edit.
 
-Slots with STEP today: **117 Cable Organizer**, **62 Floating Shelf Bracket**, **64 Cable and Remote Caddy**, **65 Tray Maker**, **106 Console Faceplate**. See [Which generators](#which-generators) for the plan.
+Slots with STEP today: **117 Cable Organizer**, **62 Floating Shelf Bracket**, **64 Cable and Remote Caddy**, **65 Tray Maker**, **111 Battery Dispenser**, **106 Console Faceplate**. See [Which generators](#which-generators) for the plan.
 
 ## How it works
 
@@ -30,9 +30,9 @@ Rule: add STEP where the model is a **fitting part for the real world** (it scre
 
 | Wave | Slots | Why |
 | --- | --- | --- |
-| Done | 117 Cable Organizer, 62 Floating Shelf Bracket, 64 Cable and Remote Caddy, 65 Tray Maker, 106 Console Faceplate | Extruded outlines with holes and arcs; checked on every preset with `check-step.mjs`. The Faceplate STEP has two parts: the plate with its rim, and the raised relief tiles as a loose compound (fusing hundreds of tiles is very slow, and nobody edits them). |
-| Next, same helpers | 71 Card Deck Box (own lathe helper), 60 Photo Frame Maker, 119 Headphone & Controller Stand | Plates, walls and holders sized to real kit. The stand also has decorative tapered tiles and rim panels; export the structure and leave the tiles out. |
-| Next, needs revolve / cylinders / sweeps | 104 Paper Towel Holder, 112 Pet Bowl Housing, 111 Battery Dispenser, 118 Self-Watering Planter, 61 Wall Hook Rack | Cylindrical pockets and rods sized to a real bowl, cell or pot; use `cad.revolveY` / `cylY`. The Wall Hook Rack pegs are swept tubes (some bent), so they need a sweep or a chain of revolves. |
+| Done | 117 Cable Organizer, 62 Floating Shelf Bracket, 64 Cable and Remote Caddy, 65 Tray Maker, 111 Battery Dispenser, 106 Console Faceplate | Extruded outlines with holes and arcs; checked on every preset with `check-step.mjs`. The Faceplate STEP has two parts: the plate with its rim, and the raised relief tiles as a loose compound (fusing hundreds of tiles is very slow, and nobody edits them). The Battery Dispenser leaves out its decorative tapered wraps (`stepOmits` in the config, which the check also leaves out of the mesh comparison). |
+| Next, need more than extrusions | 71 Card Deck Box (its own `K` kit with offset print layout), 119 Headphone & Controller Stand (decorative tapered tiles), 104 Paper Towel Holder (lofted bases, lathe rods, stamps), 112 Pet Bowl Housing (lofted housings, name glyphs), 118 Self-Watering Planter, 61 Wall Hook Rack (swept, bent pegs) | Real fitting parts, but each needs a loft, sweep or lathe in the CAD kit (`cad.revolveY` exists, loft and sweep do not yet). Port them one at a time. |
+| Dropped | 60 Photo Frame Maker | A profiled moulding lofted round a rounded rectangle: decorative, needs a loft, little to dimension. |
 | Later | 44 Gear Train Spinner (involute teeth), 151 Cryptex and 154 Sunglasses (after PR 46 merges; print-in-place clearances are the point of editing them) | Real value in CAD, but needs profile work. |
 | Stay STL / OBJ only | Animals (76-90, 124, 129, 132), Flexi creatures (91-100), Sculpt, Lithophane, gauntlet, Text, Pin Maker, Stamp Maker, snowmen, holiday figures, Kalimba, Zoetrope, **63 Bookend Builder** (random / sine-wave silhouettes, nothing a CAD user would dimension) | Organic, lofted, free-form or text-driven: a STEP of them would be a triangle soup. |
 
