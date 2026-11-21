@@ -205,7 +205,10 @@
 
 
       // --- extra helpers (extrusions, boxes, rounded rectangles, sweeps) ---
+      // CAD is set only while buildCad() runs: the same geometry code then makes real STEP solids instead of triangles.
+      var CAD = null;
       function box(x0, y0, z0, x1, y1, z1) {
+        if (CAD) return CAD.box(x0, y0, z0, x1, y1, z1);
         return fanPrism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1, [(x0 + x1) / 2, (z0 + z1) / 2]);
       }
       // Rounded rectangle outline about (cx, cz): n + 1 points per corner, so the point count never changes with r.
@@ -229,6 +232,7 @@
       }
       // A flat plate from plan outline pts [x, z] (holes: list of outlines), spanning y0..y1. Uses three.js triangulation.
       function extrude(THREE, outer, holes, y0, y1, seg) {
+        if (CAD) return CAD.prism('XZ', outer, holes, y0, y1);
         var sh = new THREE.Shape(ccw(outer.map(function (p) { return [p[0], -p[1]]; })).map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
         (holes || []).forEach(function (h) { sh.holes.push(new THREE.Path(h.map(function (p) { return new THREE.Vector2(p[0], -p[1]); }))); });
         var g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false, steps: 1, curveSegments: seg || 12 });
@@ -236,6 +240,7 @@
       }
       // A vertical plate: outline pts [x, y] in the XY plane, extruded along z from z0 to z1.
       function extrudeXY(THREE, outer, holes, z0, z1, seg) {
+        if (CAD) return CAD.prism('XY', outer, holes, z0, z1);
         var sh = new THREE.Shape(ccw(outer).map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
         (holes || []).forEach(function (h) { sh.holes.push(new THREE.Path(h.map(function (p) { return new THREE.Vector2(p[0], p[1]); }))); });
         var g = new THREE.ExtrudeGeometry(sh, { depth: z1 - z0, bevelEnabled: false, steps: 1, curveSegments: seg || 12 });
@@ -243,6 +248,7 @@
       }
       // A vertical plate in the YZ plane: outline pts [y, z], extruded along x from x0 to x1.
       function extrudeYZ(THREE, outer, holes, x0, x1, seg) {
+        if (CAD) return CAD.prism('YZ', outer, holes, x0, x1);
         var sh = new THREE.Shape(ccw(outer).map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
         (holes || []).forEach(function (h) { sh.holes.push(new THREE.Path(h.map(function (p) { return new THREE.Vector2(p[0], p[1]); }))); });
         var g = new THREE.ExtrudeGeometry(sh, { depth: x1 - x0, bevelEnabled: false, steps: 1, curveSegments: seg || 12 });
@@ -336,6 +342,21 @@
         return out;
       }
 
+      // STEP export (programs/shared/step-export.js): one fused solid per bracket (plate + webs), real arcs and holes.
+      function buildCad(p, cad) {
+        var count = Math.round(p.pair) + 1, i, out = [];
+        var minW = Math.round(p.webs) === 2 ? p.web * 2 + 6 + p.screwD * 2 + 8 : p.web + 2 * (p.screwD * 2 + 6);
+        var pp = Object.assign({}, p, { plateW: Math.max(p.plateW, minW) });
+        CAD = cad;
+        try {
+          for (i = 0; i < count; i++) {
+            var b = bracketOne(pp, null, i * (pp.plateW + 14));
+            out.push({ name: count > 1 ? 'Shelf_Bracket_' + (i + 1) : 'Shelf_Bracket', shape: cad.fuse(b.plate.concat(b.web)), color: '#f1f5f9' });
+          }
+        } finally { CAD = null; }
+        return out;
+      }
+
       window.MM_GENERATOR = {
         code: 'MM-062',
         category: 'HOME // SHELF BRACKETS',
@@ -374,7 +395,8 @@
           presetOf(DEFAULTS, 'Lattice', { style: 3, depth: 150, hgt: 130 }),
           presetOf(DEFAULTS, 'Small book ledge', { depth: 80, hgt: 70, arm: 10, web: 6, pair: 1 })
         ],
-        build: build
+        build: build,
+        step: buildCad
       };
 
     })();

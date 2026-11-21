@@ -278,6 +278,10 @@
       el('button', { class: 'mm-btn mm-btn--amber mm-btn--block', type: 'button', text: 'Download standalone .html generator', onclick: function () { confirmDownload('generator', downloadStandalone); } }),
       disclaimerBlock()
     ]);
+    // Real CAD (STEP) export, only for generators that define cfg.step (see shared/step-export.js).
+    if (cfg.step) {
+      exportBlock.querySelector('.mm-export-row').appendChild(el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-step', text: 'Export .STEP (CAD)', title: 'A solid CAD model for Fusion, Onshape or FreeCAD: real flat faces, arcs and holes you can edit, not a mesh. Loads a CAD engine (about 7 MB) the first time', onclick: function () { confirmDownload('.STEP', exportStep); } }));
+    }
 
     // Phone sheet handle: drag to resize the viewport/sheet split, tap to flip between big model and big controls.
     var sheetHandle = el('div', { class: 'mm-sheet-handle', role: 'separator', 'aria-label': 'Drag to resize the 3D view', title: 'Drag to resize, tap to toggle' }, [el('span', { class: 'mm-sheet-grip' })]);
@@ -1936,6 +1940,46 @@
 
 
 
+
+  // STEP: the generator's cfg.step(params, cad) builds true solids in a CAD kernel (replicad / OpenCascade WebAssembly,
+  // self-hosted in vendor/replicad/). The kernel and shared/step-export.js are fetched only now, on the first click.
+  var stepBusy = false;
+  function withStepKit(cb, fail) {
+    if (window.MM_STEP) return cb(window.MM_STEP);
+    var base = CORE_SRC;
+    if (!base) return fail();
+    var s = document.createElement('script');
+    s.src = base.replace(/generator-core\.js(\?.*)?$/, 'step-export.js');
+    s.onload = function () { if (window.MM_STEP) cb(window.MM_STEP); else fail(); };
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }
+  function exportStep() {
+    if (stepBusy) return;
+    var btn = $('mm-export-step'), label = btn ? btn.textContent : '';
+    function done() { stepBusy = false; if (btn) { btn.disabled = false; btn.textContent = label; } }
+    function fail(err) {
+      done();
+      if (window.console) console.error('STEP export failed', err);
+      toast('STEP export needs the website (it cannot run from a saved copy)');
+    }
+    stepBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'Loading CAD engine...'; }
+    toast('Loading the CAD engine (first time only)...');
+    withStepKit(function (STEP) {
+      STEP.load().then(function (R) {
+        if (btn) btn.textContent = 'Building solid...';
+        // Let the label paint before the (synchronous) CAD work starts.
+        return new Promise(function (ok) { setTimeout(ok, 30); }).then(function () {
+          var parts = cfg.step(params, STEP.kit(R));
+          var name = safeFileName($('mm-file-name').value);
+          saveBlob(STEP.exportBlob(R, parts), name + '.step');
+          toast('Saved ' + name + '.step');
+          done();
+        });
+      }).catch(fail);
+    }, fail);
+  }
 
   // Standalone file: fetch this page, then inline the shared CSS and engine.
   function downloadStandalone() {
