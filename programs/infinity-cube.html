@@ -41,13 +41,23 @@
           var lo = A.o[ax], hi2 = lo + S, w = (S - 2 * g) / 3;
           var segs = [[lo, lo + w, A], [lo + w + g, lo + 2 * w + g, B], [lo + 2 * w + 2 * g, hi2, A]];
           segs.forEach(function (s) {
-            var sd = { ax: ax, perp: perp, cx: cx, cy: cy, a0: s[0], a1: s[1], rad: p.knuckle, owner: s[2].i };
+            var sd = { ax: ax, perp: perp, cx: cx, cy: cy, a0: s[0], a1: s[1], rad: p.knuckle, owner: s[2].i, clip: p.flush > 0 && s[2] === A };
             solids.push(sd); s[2].own.push(sd);
           });
-          var pin = { ax: ax, perp: perp, cx: cx, cy: cy, a0: lo, a1: hi2, rad: p.pin, owner: A.i };
-          solids.push(pin); A.own.push(pin);
+          if (p.flush > 0) {
+            // the pin stays full round only where it passes through the partner's middle knuckle
+            [[lo, segs[1][0]], [segs[1][1], hi2]].forEach(function (r2) {
+              var pc = { ax: ax, perp: perp, cx: cx, cy: cy, a0: r2[0], a1: r2[1], rad: p.pin, owner: A.i, clip: true };
+              solids.push(pc); A.own.push(pc);
+            });
+            var pm = { ax: ax, perp: perp, cx: cx, cy: cy, a0: segs[1][0], a1: segs[1][1], rad: p.pin, owner: A.i };
+            solids.push(pm); A.own.push(pm);
+          } else {
+            var pin = { ax: ax, perp: perp, cx: cx, cy: cy, a0: lo, a1: hi2, rad: p.pin, owner: A.i };
+            solids.push(pin); A.own.push(pin);
+          }
         });
-        return { S: S, G: G, P: P, c: c, ad: axialDil, bodies: bodies, solids: solids };
+        return { S: S, G: G, P: P, c: c, ad: axialDil, bodies: bodies, solids: solids, env: [G / 2, 2 * P - G / 2] };
       }
 
       function inSolid(s, x, y, z, dil, ad) {
@@ -125,7 +135,10 @@
               x = org[0] + (i + 0.5) * h;
               inside = x > cubeLo[0] && x < cubeHi[0] && y > cubeLo[1] && y < cubeHi[1] && z > cubeLo[2] && z < cubeHi[2];
               if (inside && p.face > 0 && faceCut(p, lay, b, x, y, z)) inside = false;
-              if (!inside) for (m = 0; m < b.own.length; m++) if (inSolid(b.own[m], x, y, z, 0, 0)) { inside = true; break; }
+              if (!inside) for (m = 0; m < b.own.length; m++) if (inSolid(b.own[m], x, y, z, 0, 0)) {
+                if (b.own[m].clip && (x < lay.env[0] || x > lay.env[1] || y < lay.env[0] || y > lay.env[1] || z < lay.env[0] || z > lay.env[1])) continue;
+                inside = true; break;
+              }
               if (inside) for (m = 0; m < cuts.length; m++) if (inSolid(cuts[m], x, y, z, c, ad)) { inside = false; break; }
               occ[idx] = inside ? 1 : 0;
             }
@@ -177,7 +190,7 @@
         ];
       }
 
-      var D = { size: 20, gap: 0.5, clear: 0.45, knuckle: 2.6, pin: 1.0, detail: 0.3, face: 1, depth: 0.6, emblem: 32 };
+      var D = { flush: 1, size: 20, gap: 0.5, clear: 0.45, knuckle: 2.6, pin: 1.0, detail: 0.3, face: 1, depth: 0.6, emblem: 32 };
       function V(o) { var r = {}; Object.keys(D).forEach(function (k) { r[k] = D[k]; }); Object.keys(o).forEach(function (k) { r[k] = o[k]; }); return r; }
 
       window.MM_GENERATOR = {
@@ -199,6 +212,7 @@
           { group: 'Cube', key: 'face', label: 'Face design', unit: '', min: 0, max: 2, step: 1, value: D.face, options: FACES },
           { group: 'Cube', key: 'emblem', label: 'Design size', unit: ' %', min: 20, max: 42, step: 1, value: D.emblem, showIf: function (p) { return Math.round(p.face) > 0; } },
           { group: 'Cube', key: 'depth', label: 'Engraving depth', unit: ' mm', min: 0.4, max: 1.2, step: 0.1, value: D.depth, showIf: function (p) { return Math.round(p.face) > 0; } },
+          { group: 'Hinges', key: 'flush', label: 'Hinge ends flush with the cube', unit: '', min: 0, max: 1, step: 1, value: D.flush, options: ['Round beads', 'Flush ends'] },
           { group: 'Hinges', key: 'knuckle', label: 'Knuckle radius', unit: ' mm', min: 2.2, max: 3.6, step: 0.1, value: D.knuckle },
           { group: 'Hinges', key: 'pin', label: 'Pin radius', unit: ' mm', min: 0.8, max: 1.4, step: 0.1, value: D.pin },
           { group: 'Hinges', key: 'clear', label: 'Hinge clearance (raise if stuck)', unit: ' mm', min: 0.35, max: 0.7, step: 0.05, value: D.clear },
