@@ -831,6 +831,29 @@
       "overhang"
     ]
   },
+  "menorah-gear-toy": {
+    "defaults": [
+      "overhang"
+    ],
+    "Nested arches": [
+      "overhang"
+    ],
+    "Sunburst rays": [
+      "overhang"
+    ],
+    "Loose fit": [
+      "overhang"
+    ],
+    "Tight fit": [
+      "overhang"
+    ],
+    "No numbers": [
+      "overhang"
+    ],
+    "Default gear toy": [
+      "overhang"
+    ]
+  },
   "miniature-base": {
     "40 mm square, magnet": [
       "overhang"
