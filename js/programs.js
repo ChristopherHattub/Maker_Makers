@@ -1167,6 +1167,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/hanukkah-fidgets.svg',
     programUrl: 'programs/hanukkah-fidgets.html',
     description: 'A dreidel fidget spinner: a four-lobed spinner with the Hebrew letters Nun, Gimel, Hey and Shin (or Pe) on the arms and a dreidel or Star of David emblem on a print-in-place hub, or a 608 bearing version. Also Star of David six-arm, menorah three-arm and weighted versions. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 160,
+    title: 'Hanukkah Infinity Cube',
+    bundle: 'hanukkah',
+    category: 'HANUKKAH // FIDGETS',
+    thumbnailUrl: 'assets/thumbnails/infinity-cube.svg',
+    programUrl: 'programs/infinity-cube.html',
+    description: 'An infinity fidget cube printed in place: eight cubes in a ring joined by knuckle hinges on the outer seams, folding through a simulated set of positions. Blue and white cubes with an engraved Star of David or dreidel diamond on the faces. Paint parts in the Color tool and export .STL.'
   }
 ];
 

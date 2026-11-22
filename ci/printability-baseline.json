@@ -791,6 +791,29 @@
       "overhang"
     ]
   },
+  "infinity-cube": {
+    "defaults": [
+      "overhang"
+    ],
+    "Star of David cube": [
+      "overhang"
+    ],
+    "Plain cube": [
+      "overhang"
+    ],
+    "Dreidel diamonds": [
+      "overhang"
+    ],
+    "Big desk cube": [
+      "overhang"
+    ],
+    "Loose hinges": [
+      "overhang"
+    ],
+    "Default infinity cube": [
+      "overhang"
+    ]
+  },
   "leaf-press": {
     "Oak cookie stamp": [
       "overhang"
