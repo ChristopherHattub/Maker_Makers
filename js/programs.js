@@ -392,7 +392,7 @@ const GENERATORS = [
     category: 'WEARABLE // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/spinner-ring.svg',
     programUrl: 'programs/spinner-ring.html',
-    description: 'A finger ring whose outer band spins around the inner band on a ring of little rollers, printed in place as one piece with no supports (or the classic V rib). Put raised text on the spinning band in 11 fonts, one of five relief patterns, or a shaped band. The Print tab plays a looping spin demo. Paint parts in the Color tool and export .STL.'
+    description: 'A finger ring whose outer band spins around the inner band on a V rib, printed in place as one piece with no supports. Put raised text on the spinning band in 11 fonts, one of five relief patterns, or a shaped band. The Print tab plays a looping spin demo. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 47,
