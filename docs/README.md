@@ -23,7 +23,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124): brown, polar, panda and koala bears, four poses, ears, belly patch, scarf and hats, built with the animal kit |
 | [flexi-creatures.md](flexi-creatures.md) | The ten print-in-place flexi animals (slots 91-100): ball-joint kit, clearance rules and the check script |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
-| [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place roller bearing (or the classic V rib), 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
+| [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
 | [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
 | [paper-towel-holder.md](paper-towel-holder.md) | The Paper Towel Holder (slot 104): three mounts, base shapes, rod styles, stamps, split rod |
 | [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132): carapace, textures, legs, eye stalks and the print-in-place pincer hinge. |

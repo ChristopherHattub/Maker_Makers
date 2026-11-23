@@ -5,26 +5,21 @@
 ## History
 
 1. **Print-in-place V rib** (Oct 28): a 45-degree V rib on the spinning band ran in a V groove in the inner band, 0.4 mm apart. Chris's print spun, but not for long, and stopped working after 200+ spins: two large sliding faces, with layer steps and a drooping 45-degree overhang (the rib's underside) rubbing on each other.
-2. **Two-piece snap fit** (Oct 30 to 31): the bands printed apart and snapped together. Two prints of a rigid inner band would not turn flat into the groove, and a slit inner band followed. Chris found the print-in-place version worked much better, so on Nov 18 the ring went back to print-in-place, with the changes below.
+2. **Two-piece snap fit** (Oct 30 to 31): the bands printed apart and snapped together. Two prints of a rigid inner band would not turn flat into the groove, and a slit inner band followed. Chris found the print-in-place version worked much better, so on Nov 18 the ring went back to print-in-place.
 
-## Mechanism (Ring > Spin mechanism)
+3. **Rollers** (Nov 18 to 23): print-in-place with 2.2 mm ridged rollers between the bands. Chris's print failed: the slender rollers stood on 1.6 mm feet (after the bed chamfer), tipped over mid-print and turned into spaghetti, though the bands printed fine. Removed. Free-standing pins this thin do not print reliably.
 
-**Rollers** (default). A ring of small rollers stands between the bands, so the spinning band rolls instead of sliding, which spins longer and wears far less.
+## Mechanism: refined V rib
 
-- Each roller is 2.2 mm across with a ridge round its middle: 0.6 mm tall, 45-degree flanks and a 0.6 mm flat tip. The ridge runs in a V race in both bands. The races are the roller outline offset by the 0.4 mm clearance (`offsetChain`), so the gap is 0.4 mm everywhere in the radial plane. The ridges also lock the three parts together axially.
-- The roller count fills the circle with about 1.2 mm between rollers (17 on the default ring), and their axes sit on a circle midway between the bands.
-- The inner band has a 1.45 mm wall under its race, and the spinning band has its thickness slider less the 0.6 mm race. The ring is about 3 mm wider across than the classic one (34.6 mm against 31.3 mm on the default).
-- In the demo the rollers turn at 0.45 of the band's speed, about what real rollers do.
+The original print-in-place rib, refined for a longer spin and less wear. A 45-degree V rib on the spinning band runs in a 1.6 mm deep V groove in the inner band, 0.4 mm apart (`GAP`).
 
-**Classic rib** (the original V rib in a V groove, 1.6 mm deep, 0.4 mm clearance). Kept for anyone who wants the thinner ring.
+- **Narrow bearing lands.** The bands only come within 0.4 mm on a 1.5 mm land at each face (`LAND`). Between the lands the inner band is relieved by 0.3 mm (`REL`, 45-degree steps), so the sliding area is much smaller than the original full-width faces.
+- **Room under the rib.** The rib's underside is the one overhang, and it droops when printed. Its lower flank is moved up by 0.2 mm (`DROOP`, a 0.2 mm flat under the tip), giving about 0.54 mm there instead of 0.4, so the droop cannot drag on the groove.
+- **Bed chamfers.** Every edge on the bed where the two bands face each other has a 0.3 mm 45-degree chamfer (`CH`), so elephant foot cannot weld the first layers together.
+- **Fixed on purpose.** These are constants, not sliders, so every ring comes off the bed working.
+- **First use:** hold the inner band and twist the spinning band hard both ways until it turns freely. A drop of silicone grease or a rub of candle wax helps, but do not use oil on PLA for long.
 
-Both mechanisms:
-
-- **Fixed on purpose.** `GAP` (0.4 mm) and the roller sizes (`RA`, `RE`, `RT`) are constants, not sliders, so every ring comes off the bed working.
-- Every edge on the bed where two parts face each other has a 0.3 mm 45-degree chamfer (`CH`), so elephant foot cannot weld the first layers together.
-- **First use:** hold the inner band and twist the spinning band hard both ways until it turns freely, to break any strands. A drop of silicone grease or a rub of candle wax helps, but do not use oil on PLA for long.
-
-The geometric check is about 0.41 mm or more, measured between vertices on the model, from the rollers to both bands at 14 to 24 mm finger sizes, and 0.4 mm between the classic bands. **Neither has been printed in this form**, so the spin time and wear life are unproven.
+The 2D profile check gives at least 0.4 mm everywhere and 0.54 mm under the rib, at 14 to 24 mm finger sizes and 8 to 16 mm widths. **The refined rib has not been printed**, so the spin time and wear life are unproven.
 
 ## Decoration (Show on the band)
 
@@ -58,7 +53,7 @@ Unlike a pattern, this changes the band's own silhouette (`makeShape01`): the ou
 
 ## Print tab demo
 
-When the Print tab is open, `onFrame` plays a 10 second loop on the model meshes. The ring stands on the bed, tilts toward the viewer, and the spinning band is flicked and slows down, with the rollers following. A caption (`.mm-anim-caption`) names the three steps: it prints as one piece, break it free the first time, then flick it. It only changes mesh transforms. Exports, the print check and the Color tool use the unmoved geometry, and the transforms are reset when another tab opens.
+When the Print tab is open, `onFrame` plays a 10 second loop on the model meshes. The ring stands on the bed, tilts toward the viewer, and the spinning band is flicked and slows down. A caption (`.mm-anim-caption`) names the three steps: it prints as one piece, break it free the first time, then flick it. It only changes mesh transforms. Exports, the print check and the Color tool use the unmoved geometry, and the transforms are reset when another tab opens.
 
 ## Checks
 
