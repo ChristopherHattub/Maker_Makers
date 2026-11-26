@@ -19,6 +19,32 @@
       "overhang"
     ]
   },
+  "audio-box-figure": {
+    "defaults": [
+      "overhang"
+    ],
+    "Bear with name": [
+      "overhang"
+    ],
+    "Bunny, tall ears": [
+      "overhang"
+    ],
+    "Cat, two magnets": [
+      "overhang"
+    ],
+    "Robot, NFC tag under base": [
+      "overhang"
+    ],
+    "Ghost, no patch": [
+      "overhang"
+    ],
+    "Dino on a hexagon": [
+      "overhang"
+    ],
+    "Default bear": [
+      "overhang"
+    ]
+  },
   "banner-letters": {
     "Big pennants": [
       "overhang"

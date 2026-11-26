@@ -1122,6 +1122,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/accordion-lampshade.svg',
     programUrl: 'programs/accordion-lampshade.html',
     description: 'A diamond-pleated drum lampshade printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
+  },
+  {
+    slot: 160,
+    title: 'Audio Box Figure',
+    bundle: 'toys',
+    category: 'TOYS // AUDIO FIGURES',
+    thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
+    programUrl: 'programs/audio-box-figure.html',
+    description: 'A custom character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick a bear, bunny, cat, robot, ghost or dino and set its height, width, ears, face, belly patch and scarf. The base plate has a round, rounded-square, hexagon or octagon outline, a pocket for one, two or four disc magnets in common sizes (or your own), an optional NFC tag recess on the underside, and your name raised on the front rim. The magnet and tag go in after printing. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure. Paint parts in the Color tool and export .STL.'
   }
 ];
 
