@@ -16,13 +16,13 @@
       var TAU = Math.PI * 2, DEG = Math.PI / 180;
 
       // Devices. w and h are the fixed plate size in mm (x and z), so every plate is the same size every time.
-      // ESTIMATES from published sizes and photos of each console, not measured on hardware: test-print and
+      // ESTIMATES from rough sizes of common game console covers, not measured on hardware: test-print and
       // adjust the numbers here if a plate does not fit.
       var DEVICES = [
-        { name: 'Switch dock', w: 160, h: 92, r: 9 },
-        { name: 'Switch 2 dock', w: 178, h: 100, r: 10 },
-        { name: 'PS5 side panel', w: 380, h: 250, r: 28 },
-        { name: 'Xbox Series X front', w: 148, h: 298, r: 6 }
+        { name: 'Small dock plate', w: 160, h: 92, r: 9 },
+        { name: 'Wide dock plate', w: 178, h: 100, r: 10 },
+        { name: 'Large side panel', w: 380, h: 250, r: 28 },
+        { name: 'Tall front plate', w: 148, h: 298, r: 6 }
       ];
       var DESIGNS = ['Plain bezel', 'Honeycomb', 'Diagonal stripes', 'Circuit traces', 'Broken rings', 'Pixel fade', 'Mountains and sun', 'Starburst'];
       var DEFAULTS = { device: 0, design: 1, vents: 0, thick: 3, rimH: 2, rimW: 2.4, reliefH: 1.2, cell: 10, seed: 4 };
@@ -284,13 +284,13 @@
           slider('Pattern', 'seed', 'Pattern shuffle', '', 1, 20, 1, DEFAULTS.seed)
         ],
         presets: [
-          presetOf('Default Switch dock honeycomb', {}),
-          presetOf('Switch dock pixel fade', { design: 5, cell: 9 }),
-          presetOf('Switch 2 dock circuit', { device: 1, design: 3, cell: 10 }),
-          presetOf('Switch 2 dock mountains', { device: 1, design: 6, cell: 12 }),
-          presetOf('PS5 panel rings', { device: 2, design: 4, cell: 16, thick: 3.5 }),
-          presetOf('Xbox front starburst', { device: 3, design: 7, cell: 9 }),
-          presetOf('Xbox front vented stripes', { device: 3, design: 2, vents: 1, cell: 10 }),
+          presetOf('Default small dock plate honeycomb', {}),
+          presetOf('Small dock plate pixel fade', { design: 5, cell: 9 }),
+          presetOf('Wide dock plate circuit', { device: 1, design: 3, cell: 10 }),
+          presetOf('Wide dock plate mountains', { device: 1, design: 6, cell: 12 }),
+          presetOf('Large side panel rings', { device: 2, design: 4, cell: 16, thick: 3.5 }),
+          presetOf('Tall front plate starburst', { device: 3, design: 7, cell: 9 }),
+          presetOf('Tall front plate vented stripes', { device: 3, design: 2, vents: 1, cell: 10 }),
           presetOf('Plain bezel', { design: 0 })
         ],
         build: build

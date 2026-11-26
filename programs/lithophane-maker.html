@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-152 Lithophane Maker // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script>
+    // Lithophane Maker: a picture becomes a relief that glows when lit from behind (thin = bright, thick = dark).
+    // The picture is read in this page and never leaves the browser. Without a picture, five built-in pictures are drawn by code.
+    //  - Every form is one smooth face (the plan curve) and a relief standing out from it (outward, on lamps): a height field over a grid of
+    //    columns (along the plan curve: straight, arc, circle or polygon) and rows (up the height).
+    //  - Forms: flat panel, curved panel, round lamp (full circle, one or more pictures around), faceted lamp (3 to 8 flat faces).
+    //  - Flat panels print Standing (on a base), Leaning back (sheared so the layers stay flat), Flat on the bed, or Hanging (flat, with an eyelet).
+    //  - "Support-free" limits how fast the relief may grow going up (about 42 degrees), so upright prints need no supports.
+    // Y up, millimetres. The smooth side is the plan curve itself; the relief stands out toward +z (outward on lamps), so the
+    // picture reads from the viewer's side and the smooth side faces the light.
+    (function () {
+      'use strict';
+
+      var PI = Math.PI, TAU = Math.PI * 2, DEG = Math.PI / 180;
+      var PICK_PX = 640;
+      var upload = null;            // { w, h, lum, lo, hi, name } for a picture the visitor chose
+      var setStatus = null;
+      var sampleCache = {};
+
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+      // -----------------------------------------------------------------------
+      // Built-in pictures (grey values 0..1, drawn by code, 240 x 180)
+      // -----------------------------------------------------------------------
+      var SAMPLE_NAMES = ['Moon and stars', 'Mountain sunrise', 'Glowing heart', 'Ripples', 'Grey step test'];
+      function hash2(x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
+      function heartF(X, Y) { var a = X * X + Y * Y - 1; return a * a * a - X * X * Y * Y * Y; }
+      var CRATERS = [[-20, -18, 14, 0.5], [22, -5, 10, 0.45], [-8, 24, 9, 0.4], [30, 28, 7, 0.35], [-32, 10, 6, 0.3], [5, -38, 8, 0.3], [-38, -30, 6, 0.25]];
+      function sampleLum(k, x, y) {
+        var v, dx, dy, d, i;
+        if (k === 0) {
+          dx = x - 120; dy = y - 88; d = Math.sqrt(dx * dx + dy * dy);
+          v = 0.05 + 0.08 * (1 - y / 180);
+          var cx = Math.floor(x / 10), cy = Math.floor(y / 10);
+          if (hash2(cx + 0.5, cy + 0.5) > 0.82) {
+            var sx = cx * 10 + 2 + hash2(cx, cy + 7) * 6, sy = cy * 10 + 2 + hash2(cx + 3, cy) * 6;
+            v += (0.5 + 0.4 * hash2(cx, cy)) * Math.exp(-((x - sx) * (x - sx) + (y - sy) * (y - sy)) / 1.6);
+          }
+          if (d >= 60) v += 0.18 * Math.exp(-(d - 60) / 9);
+          else {
+            var nx = dx / 60, ny = dy / 60, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+            v = 0.2 + 0.72 * Math.max(0, -0.5 * nx - 0.5 * ny + 0.7 * nz);
+            for (i = 0; i < CRATERS.length; i++) {
+              var c = CRATERS[i], cd = Math.sqrt((dx - c[0]) * (dx - c[0]) + (dy - c[1]) * (dy - c[1])) / c[2];
+              if (cd < 1) v -= 0.2 * c[3] * 2 * (1 - cd * cd);
+            }
+          }
+          if (y > 152 + 9 * Math.sin(x * 0.045) + 5 * Math.sin(x * 0.13 + 1)) v = 0.03;
+          return v;
+        }
+        if (k === 1) {
+          v = clamp(0.5 + 0.45 * (y / 150), 0, 0.95);
+          dx = x - 165; dy = y - 104; d = Math.sqrt(dx * dx + dy * dy);
+          v += 0.3 * Math.exp(-Math.max(0, d - 24) / 14);
+          if (d < 24) v = 1;
+          var rA = 112 + 14 * Math.sin(x * 0.03 + 1) + 6 * Math.sin(x * 0.09 + 0.4);
+          var rB = 136 + 10 * Math.sin(x * 0.045 + 2) + 5 * Math.sin(x * 0.13);
+          var rC = 158 + 8 * Math.sin(x * 0.06 + 0.5) + 4 * Math.sin(x * 0.17);
+          if (y > rA) v = 0.62 - 0.1 * clamp((y - rA) / 60, 0, 1);
+          if (y > rB) v = 0.4 - 0.08 * clamp((y - rB) / 40, 0, 1);
+          if (y > rC) v = 0.14;
+          return clamp(v, 0, 1);
+        }
+        if (k === 2) {
+          var X = (x - 120) / 62, Y = (90 - y) / 62 + 0.1, f = heartF(X, Y);
+          if (f < 0) return clamp(0.35 + 0.5 * Math.sqrt(clamp(-f * 3, 0, 1)) + 0.15 * Math.exp(-((X + 0.4) * (X + 0.4) + (Y - 0.5) * (Y - 0.5)) / 0.05), 0, 1);
+          return 0.08 + 0.2 * Math.exp(-f * 8);
+        }
+        if (k === 3) {
+          d = Math.sqrt((x - 120) * (x - 120) + (y - 90) * (y - 90));
+          return clamp(0.5 + 0.38 * Math.sin(d * 0.3) * Math.exp(-d / 120) + 0.12 * Math.exp(-d / 18) + 0.1 * (x / 240 - 0.5), 0, 1);
+        }
+        if (y < 110) return Math.floor(x / 30) / 7;
+        return x / 239;
+      }
+      function levelsOf(lum) {
+        var hist = new Array(256), n = lum.length, i, acc = 0, lo = 0, hi = 1;
+        for (i = 0; i < 256; i++) hist[i] = 0;
+        for (i = 0; i < n; i++) hist[clamp(Math.floor(lum[i] * 255.999), 0, 255)]++;
+        for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= n * 0.01) { lo = i / 255; break; } }
+        acc = 0;
+        for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= n * 0.01) { hi = i / 255; break; } }
+        if (hi - lo < 0.08) { lo = 0; hi = 1; }
+        return [lo, hi];
+      }
+      function getSample(k) {
+        k = clamp(Math.round(k), 0, SAMPLE_NAMES.length - 1);
+        if (sampleCache[k]) return sampleCache[k];
+        var w = 240, h = 180, lum = new Float32Array(w * h), x, y;
+        for (y = 0; y < h; y++) for (x = 0; x < w; x++) lum[y * w + x] = sampleLum(k, x, y);
+        var lv = levelsOf(lum);
+        sampleCache[k] = { w: w, h: h, lum: lum, lo: lv[0], hi: lv[1], name: SAMPLE_NAMES[k] };
+        return sampleCache[k];
+      }
+
+      // -----------------------------------------------------------------------
+      // Picture sampling: rotate, mirror, zoom and pan with a cover fit into a window of aspect A (width / height)
+      // -----------------------------------------------------------------------
+      function bilinear(src, x, y) {
+        var w = src.w, h = src.h;
+        x = clamp(x, 0, w - 1); y = clamp(y, 0, h - 1);
+        var x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), fx = x - x0, fy = y - y0, L = src.lum;
+        var a = L[y0 * w + x0] * (1 - fx) + L[y0 * w + x1] * fx, b = L[y1 * w + x0] * (1 - fx) + L[y1 * w + x1] * fx;
+        return a * (1 - fy) + b * fy;
+      }
+      function makeSampler(src, rotQ, mirror, zoom, panX, panY, A) {
+        var rw = (rotQ % 2) ? src.h : src.w, rh = (rotQ % 2) ? src.w : src.h, cw, ch;
+        if (rw / rh > A) { ch = rh; cw = rh * A; } else { cw = rw; ch = rw / A; }
+        cw /= zoom; ch /= zoom;
+        var cx = rw / 2 + panX * (rw - cw) / 2, cy = rh / 2 - panY * (rh - ch) / 2;
+        return function (a, b) {
+          if (mirror) a = 1 - a;
+          var rx = cx - cw / 2 + a * cw, ry = cy - ch / 2 + (1 - b) * ch, sx, sy;
+          if (rotQ === 0) { sx = rx; sy = ry; }
+          else if (rotQ === 1) { sx = ry; sy = src.h - rx; }
+          else if (rotQ === 2) { sx = src.w - rx; sy = src.h - ry; }
+          else { sx = src.w - ry; sy = rx; }
+          return bilinear(src, sx - 0.5, sy - 0.5);
+        };
+      }
+      function boxBlur(L, nc, ny, r) {
+        var tmp = new Float32Array(L.length), i, j, k, s, cnt;
+        for (i = 0; i < nc; i++) for (j = 0; j < ny; j++) {
+          s = 0; cnt = 0;
+          for (k = -r; k <= r; k++) { var jj = j + k; if (jj >= 0 && jj < ny) { s += L[i * ny + jj]; cnt++; } }
+          tmp[i * ny + j] = s / cnt;
+        }
+        for (i = 0; i < nc; i++) for (j = 0; j < ny; j++) {
+          s = 0; cnt = 0;
+          for (k = -r; k <= r; k++) { var ii = i + k; if (ii >= 0 && ii < nc) { s += tmp[ii * ny + j]; cnt++; } }
+          L[i * ny + j] = s / cnt;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Window outlines (signed distance in mm, negative inside) around the window centre
+      // -----------------------------------------------------------------------
+      var heartBox = (function () {
+        var x0 = 9, x1 = -9, y0 = 9, y1 = -9, xi, yi;
+        for (yi = -200; yi <= 200; yi += 2) for (xi = -200; xi <= 200; xi += 2) {
+          if (heartF(xi / 100, yi / 100) < 0) { x0 = Math.min(x0, xi / 100); x1 = Math.max(x1, xi / 100); y0 = Math.min(y0, yi / 100); y1 = Math.max(y1, yi / 100); }
+        }
+        return { x0: x0, x1: x1, y0: y0, y1: y1 };
+      })();
+      function outlineSD(shape, px, py, hw, hh) {
+        var qx, qy, r;
+        if (shape === 1) {
+          r = Math.min(hw, hh) * 0.2; qx = Math.abs(px) - (hw - r); qy = Math.abs(py) - (hh - r);
+          return Math.sqrt(Math.pow(Math.max(qx, 0), 2) + Math.pow(Math.max(qy, 0), 2)) + Math.min(Math.max(qx, qy), 0) - r;
+        }
+        if (shape === 2) {
+          return (Math.sqrt((px / hw) * (px / hw) + (py / hh) * (py / hh)) - 1) * Math.min(hw, hh);
+        }
+        if (shape === 3) {
+          var bw = heartBox.x1 - heartBox.x0, bh = heartBox.y1 - heartBox.y0, s = Math.min(2 * hw / bw, 2 * hh / bh);
+          var X = px / s + (heartBox.x0 + heartBox.x1) / 2, Y = py / s + (heartBox.y0 + heartBox.y1) / 2, f = heartF(X, Y), e = 0.01;
+          var gx = (heartF(X + e, Y) - heartF(X - e, Y)) / (2 * e), gy = (heartF(X, Y + e) - heartF(X, Y - e)) / (2 * e);
+          return clamp(f / (Math.sqrt(gx * gx + gy * gy) + 1e-6), -3, 3) * s;
+        }
+        if (shape === 4) {
+          var yb = py + hh, yc = 2 * hh - hw;
+          if (yb <= yc) return Math.max(Math.abs(px) - hw, -yb);
+          return Math.sqrt(px * px + (yb - yc) * (yb - yc)) - hw;
+        }
+        return Math.max(Math.abs(px) - hw, Math.abs(py) - hh);
+      }
+
+      // -----------------------------------------------------------------------
+      // Mesh helpers. A mesh is a flat array of triangle corners (9 numbers per triangle).
+      // -----------------------------------------------------------------------
+      function volumeOf(a) {
+        var v = 0, i;
+        for (i = 0; i < a.length; i += 9) {
+          v += a[i] * (a[i + 4] * a[i + 8] - a[i + 5] * a[i + 7]) - a[i + 1] * (a[i + 3] * a[i + 8] - a[i + 5] * a[i + 6]) + a[i + 2] * (a[i + 3] * a[i + 7] - a[i + 4] * a[i + 6]);
+        }
+        return v / 6;
+      }
+      function fix(a) {
+        if (volumeOf(a) >= 0) return a;
+        var i, t;
+        for (i = 0; i < a.length; i += 9) {
+          t = a[i + 3]; a[i + 3] = a[i + 6]; a[i + 6] = t;
+          t = a[i + 4]; a[i + 4] = a[i + 7]; a[i + 7] = t;
+          t = a[i + 5]; a[i + 5] = a[i + 8]; a[i + 8] = t;
+        }
+        return a;
+      }
+      function box(x0, x1, y0, y1, z0, z1) {
+        var o = [];
+        function q(a, b, c, d) { o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); }
+        var p = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+        q(p[0], p[3], p[2], p[1]); q(p[4], p[5], p[6], p[7]); q(p[0], p[1], p[5], p[4]);
+        q(p[3], p[7], p[6], p[2]); q(p[0], p[4], p[7], p[3]); q(p[1], p[2], p[6], p[5]);
+        return fix(o);
+      }
+      // An annulus between two loops with the same number of points, extruded from c0 to c1. map(a, b, c) gives the 3D point.
+      function annulus(outer, inner, c0, c1, map) {
+        var o = [], n = outer.length, k;
+        function pt(l, i, c) { return map(l[i][0], l[i][1], c); }
+        function tri(a, b, c) { o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
+        function quad(a, b, c, d) { tri(a, b, c); tri(a, c, d); }
+        for (k = 0; k < n; k++) {
+          var k1 = (k + 1) % n;
+          quad(pt(outer, k, c1), pt(outer, k1, c1), pt(inner, k1, c1), pt(inner, k, c1));
+          quad(pt(outer, k, c0), pt(inner, k, c0), pt(inner, k1, c0), pt(outer, k1, c0));
+          quad(pt(outer, k, c0), pt(outer, k1, c0), pt(outer, k1, c1), pt(outer, k, c1));
+          quad(pt(inner, k, c0), pt(inner, k, c1), pt(inner, k1, c1), pt(inner, k1, c0));
+        }
+        return fix(o);
+      }
+      function circlePts(cx, cy, r, n) {
+        var pts = [], k;
+        for (k = 0; k < n; k++) pts.push([cx + r * Math.cos(TAU * k / n), cy + r * Math.sin(TAU * k / n)]);
+        return pts;
+      }
+
+      // -----------------------------------------------------------------------
+      // build
+      // -----------------------------------------------------------------------
+      function build(p) {
+        var form = Math.round(p.form), layout = form === 0 ? Math.round(p.layout) : 0;
+        var lying = form === 0 && layout >= 2, leaning = form === 0 && layout === 1, hanging = form === 0 && layout === 3;
+        var H = p.height, tmin = p.minT, tmax = Math.max(p.maxT, p.minT + 0.4), frameT = tmax;
+        var nF = 1, faceLen = p.width, closed = false, alpha = p.curve * DEG;
+        if (form === 2) { nF = Math.round(p.repeat); faceLen = PI * p.diameter / nF; closed = true; }
+        else if (form === 3) { nF = Math.round(p.sides); closed = true; }
+        var pitch = Math.max(p.detail, Math.sqrt(nF * faceLen * H / 40000));
+        var perFace = Math.max(2, Math.ceil(faceLen / pitch));
+        var nc = closed ? nF * perFace : perFace + 1;
+        var ny = Math.max(3, Math.ceil(H / pitch) + 1), dy = H / (ny - 1);
+
+        // plan curve: one entry per column
+        var cu = new Float32Array(nc), cx = new Float32Array(nc), cz = new Float32Array(nc), cnx = new Float32Array(nc), cnz = new Float32Array(nc), cm = new Float32Array(nc);
+        var i, j, k, m, phi;
+        var R = 0, apothem = 0, Rv = 0, halfTurn = PI / nF;
+        if (form === 1) R = faceLen / alpha;
+        if (form === 2) R = p.diameter / 2;
+        if (form === 3) { apothem = faceLen / (2 * Math.tan(halfTurn)); Rv = apothem / Math.cos(halfTurn); }
+        for (i = 0; i < nc; i++) {
+          cm[i] = 1;
+          if (closed) { k = Math.floor(i / perFace); m = i % perFace; } else { k = 0; m = i; }
+          cu[i] = m / perFace * faceLen;
+          if (form === 0) { cx[i] = cu[i] - faceLen / 2; cz[i] = 0; cnx[i] = 0; cnz[i] = 1; }
+          else if (form === 1) {
+            phi = (cu[i] / faceLen - 0.5) * alpha;
+            cx[i] = R * Math.sin(phi); cz[i] = R * Math.cos(phi) - R; cnx[i] = Math.sin(phi); cnz[i] = Math.cos(phi);
+          } else if (form === 2) {
+            phi = -PI / nF + TAU * i / nc;
+            cx[i] = R * Math.sin(phi); cz[i] = R * Math.cos(phi); cnx[i] = Math.sin(phi); cnz[i] = Math.cos(phi);
+          } else {
+            var t0 = -halfTurn + TAU * k / nF, t1 = t0 + TAU / nF, tt = m / perFace;
+            var ax = Rv * Math.sin(t0), az = Rv * Math.cos(t0), bx = Rv * Math.sin(t1), bz = Rv * Math.cos(t1);
+            cx[i] = ax + (bx - ax) * tt; cz[i] = az + (bz - az) * tt;
+            if (m === 0) { cnx[i] = Math.sin(t0); cnz[i] = Math.cos(t0); cm[i] = 1 / Math.cos(halfTurn); }
+            else { cnx[i] = Math.sin(t0 + halfTurn); cnz[i] = Math.cos(t0 + halfTurn); }
+          }
+        }
+
+        // window (the picture area) on each face
+        var f = p.frame;
+        var fs = form === 3 ? Math.max(f, 1.2) : f, fb = f, ft = hanging ? Math.max(f, 7) : f;
+        fs = Math.min(fs, (faceLen - 10) / 2); fb = Math.min(fb, (H - 10) / 2); ft = Math.min(ft, H - fb - 10);
+        var wx0 = fs, wx1 = faceLen - fs, wy0 = fb, wy1 = H - ft, ww = wx1 - wx0, wh = wy1 - wy0;
+        var wcx = (wx0 + wx1) / 2, wcy = (wy0 + wy1) / 2, hw = ww / 2, hh = wh / 2, shape = Math.round(p.outline);
+
+        // picture -> grey grid
+        var src = upload || getSample(p.sample);
+        var sampler = makeSampler(src, Math.round(p.rotate), Math.round(p.mirror) === 1, p.zoom / 100, p.panX / 100, p.panY / 100, ww / wh);
+        var L = new Float32Array(nc * ny), T = new Float32Array(nc * ny);
+        for (i = 0; i < nc; i++) for (j = 0; j < ny; j++) {
+          L[i * ny + j] = sampler(clamp((cu[i] - wx0) / ww, 0, 1), clamp((j * dy - wy0) / wh, 0, 1));
+        }
+        var rpx = Math.round(p.smooth / pitch);
+        if (rpx > 0) boxBlur(L, nc, ny, Math.min(rpx, 8));
+        var lo = Math.round(p.levels) === 0 ? src.lo : 0, hi = Math.round(p.levels) === 0 ? src.hi : 1, inv = Math.round(p.invert) === 1;
+        for (i = 0; i < nc; i++) for (j = 0; j < ny; j++) {
+          var b = clamp((L[i * ny + j] - lo) / (hi - lo), 0, 1);
+          b = clamp(b + p.bright / 100, 0, 1);
+          if (inv) b = 1 - b;
+          var picT = tmin + (tmax - tmin) * Math.pow(1 - b, p.gamma);
+          var sd = outlineSD(shape, cu[i] - wcx, j * dy - wcy, hw, hh) - 0.5 * pitch;
+          var mk = clamp(0.5 - sd / pitch, 0, 1);
+          T[i * ny + j] = frameT + (picT - frameT) * mk;
+        }
+        // support-free: the relief may grow going up by at most about 42 degrees
+        var leanDeg = leaning ? p.lean : 0;
+        if (!lying && Math.round(p.steep) === 0) {
+          var slope = Math.tan(42 * DEG);
+          for (i = 0; i < nc; i++) for (j = 1; j < ny; j++) {
+            var lim = T[i * ny + j - 1] + slope * dy;
+            if (T[i * ny + j] > lim) T[i * ny + j] = lim;
+          }
+        }
+
+        // vertices: smooth side (called front below) and relief side (called back below)
+        var NV = 2 * nc * ny, V = new Float32Array(NV * 3);
+        for (i = 0; i < nc; i++) for (j = 0; j < ny; j++) {
+          var fi = (i * ny + j) * 3, bi = (nc * ny + i * ny + j) * 3, tt2 = T[i * ny + j] * cm[i];
+          V[fi] = cx[i]; V[fi + 1] = j * dy; V[fi + 2] = cz[i];
+          V[bi] = cx[i] + cnx[i] * tt2; V[bi + 1] = j * dy; V[bi + 2] = cz[i] + cnz[i] * tt2;
+        }
+
+        // placement: lean (shear), lie down, or lift onto the base
+        var baseT = 0;
+        if (!lying) baseT = form === 0 || form === 1 ? Math.max(p.baseT, 1.5) : p.baseT;
+        var tanL = Math.tan(leanDeg * DEG);
+        function place(x, y, z) {
+          if (lying) return [x, z, H / 2 - y];
+          if (leaning) z -= y * tanL;
+          return [x, y + baseT, z];
+        }
+        for (i = 0; i < NV; i++) {
+          var pp = place(V[i * 3], V[i * 3 + 1], V[i * 3 + 2]);
+          V[i * 3] = pp[0]; V[i * 3 + 1] = pp[1]; V[i * 3 + 2] = pp[2];
+        }
+
+        var out = [];
+        function tri(a, b, c) {
+          out.push(V[a * 3], V[a * 3 + 1], V[a * 3 + 2], V[b * 3], V[b * 3 + 1], V[b * 3 + 2], V[c * 3], V[c * 3 + 1], V[c * 3 + 2]);
+        }
+        function quad(a, b, c, d) { tri(a, b, c); tri(a, c, d); }
+        function F(i2, j2) { return i2 * ny + j2; }
+        function B(i2, j2) { return nc * ny + i2 * ny + j2; }
+        var iEnd = closed ? nc : nc - 1;
+        // front
+        if (form === 1) {
+          for (i = 0; i < iEnd; i++) for (j = 0; j < ny - 1; j++) quad(F(i, j), F(i + 1, j), F(i + 1, j + 1), F(i, j + 1));
+        } else if (closed) {
+          for (i = 0; i < nc; i++) { var i1 = (i + 1) % nc; quad(F(i, 0), F(i1, 0), F(i1, ny - 1), F(i, ny - 1)); }
+        } else {
+          // flat smooth side: long strips between the two side columns (few triangles), fanned at the bottom and top rows
+          var ytop = ny - 1;
+          for (i = 0; i < nc - 1; i++) tri(F(i, 0), F(i + 1, 0), F(0, 1));
+          tri(F(nc - 1, 0), F(nc - 1, 1), F(0, 1));
+          for (j = 1; j < ytop - 1; j++) quad(F(0, j), F(nc - 1, j), F(nc - 1, j + 1), F(0, j + 1));
+          tri(F(0, ytop - 1), F(nc - 1, ytop - 1), F(nc - 1, ytop));
+          for (i = nc - 1; i > 0; i--) tri(F(0, ytop - 1), F(i, ytop), F(i - 1, ytop));
+        }
+        // back
+        for (i = 0; i < iEnd; i++) {
+          var i2 = (i + 1) % nc;
+          for (j = 0; j < ny - 1; j++) quad(B(i, j), B(i, j + 1), B(i2, j + 1), B(i2, j));
+        }
+        // bottom and top walls
+        for (i = 0; i < iEnd; i++) {
+          var i3 = (i + 1) % nc;
+          quad(F(i, 0), B(i, 0), B(i3, 0), F(i3, 0));
+          quad(F(i, ny - 1), F(i3, ny - 1), B(i3, ny - 1), B(i, ny - 1));
+        }
+        // side walls (open forms only)
+        if (!closed) {
+          for (j = 0; j < ny - 1; j++) {
+            quad(F(0, j), F(0, j + 1), B(0, j + 1), B(0, j));
+            quad(F(nc - 1, j), B(nc - 1, j), B(nc - 1, j + 1), F(nc - 1, j + 1));
+          }
+        }
+        var meshes = [{ name: 'panel', positions: new Float32Array(fix(out)) }];
+
+        // base
+        if (!lying) {
+          var by1 = baseT + 0.6, base = null;
+          if (form === 0) {
+            var back = 10 + (leaning ? 0.55 * H * tanL : 0);
+            base = box(-faceLen / 2 - 6, faceLen / 2 + 6, 0, by1, -back, tmax + 9);
+          } else if (form === 1) {
+            var xa = 1e9, xb = -1e9, za = 1e9, zb = -1e9;
+            for (i = 0; i < nc; i++) {
+              xa = Math.min(xa, cx[i], cx[i] + cnx[i] * tmax); xb = Math.max(xb, cx[i], cx[i] + cnx[i] * tmax);
+              za = Math.min(za, cz[i], cz[i] + cnz[i] * tmax); zb = Math.max(zb, cz[i], cz[i] + cnz[i] * tmax);
+            }
+            base = box(xa - 7, xb + 7, 0, by1, za - 7, zb + 7);
+          } else if (baseT > 0.05) {
+            var Ro, Ri, n2 = form === 2 ? 96 : nF, outer = [], inner = [], a0 = form === 2 ? 0 : -halfTurn;
+            if (form === 2) { Ro = R + tmax + 3.5; Ri = Math.max(6, R - 3.5); }
+            else { Ro = (apothem + tmax + 3.5) / Math.cos(halfTurn); Ri = Math.max(4, apothem - 3.5) / Math.cos(halfTurn); }
+            for (k = 0; k < n2; k++) {
+              var an = a0 + TAU * k / n2;
+              outer.push([Ro * Math.sin(an), Ro * Math.cos(an)]); inner.push([Ri * Math.sin(an), Ri * Math.cos(an)]);
+            }
+            base = annulus(outer, inner, 0, by1, function (a, b2, c) { return [a, c, b2]; });
+          }
+          if (base) meshes.push({ name: 'base', positions: new Float32Array(base) });
+        }
+        // hanging eyelet
+        if (hanging) {
+          var eye = annulus(circlePts(0, H + 2.2, 5.2, 32), circlePts(0, H + 2.2, 2.3, 32), 0, frameT, function (a, b2, c) { return place(a, b2, c); });
+          meshes.push({ name: 'loop', positions: new Float32Array(eye) });
+        }
+        return meshes;
+      }
+
+      // -----------------------------------------------------------------------
+      // Loading the visitor's picture (drawn to a small canvas in this page and read from there)
+      // -----------------------------------------------------------------------
+      function loadPicture(file, api) {
+        if (!file || !/^image\//.test(file.type)) { api.toast('Pick an image file (PNG, JPG, WebP or SVG)'); return; }
+        var url = URL.createObjectURL(file), pic = new Image();
+        pic.onload = function () {
+          try {
+            var nw = pic.naturalWidth || pic.width || 300, nh = pic.naturalHeight || pic.height || 300;
+            var sc = PICK_PX / Math.max(nw, nh), w = Math.max(8, Math.round(nw * sc)), h = Math.max(8, Math.round(nh * sc));
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(pic, 0, 0, w, h);
+            var d = ctx.getImageData(0, 0, w, h).data, lum = new Float32Array(w * h), q;
+            for (q = 0; q < w * h; q++) lum[q] = (0.299 * d[q * 4] + 0.587 * d[q * 4 + 1] + 0.114 * d[q * 4 + 2]) / 255;
+            var lv = levelsOf(lum);
+            upload = { w: w, h: h, lum: lum, lo: lv[0], hi: lv[1], name: file.name };
+            if (setStatus) setStatus(file.name);
+            var cur = api.params, vals = { zoom: 100, panX: 0, panY: 0, rotate: 0, mirror: 0 };
+            var form = Math.round(cur.form);
+            if (form === 0 || form === 1) vals.height = clamp(Math.round(cur.width * nh / nw), 30, 200);
+            api.setParams(vals);
+            api.rebuild();
+          } catch (e) {
+            api.toast('That picture could not be read');
+          }
+          URL.revokeObjectURL(url);
+        };
+        pic.onerror = function () { URL.revokeObjectURL(url); api.toast('That picture could not be read'); };
+        pic.src = url;
+      }
+
+      // -----------------------------------------------------------------------
+      // Parameters
+      // -----------------------------------------------------------------------
+      function choice(group, key, label, names, value, extra) {
+        var c = { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
+          format: function (v) { return names[Math.round(v)]; }, options: names };
+        if (extra) Object.keys(extra).forEach(function (e) { c[e] = extra[e]; });
+        return c;
+      }
+      function standing(q) { return !(Math.round(q.form) === 0 && Math.round(q.layout) >= 2); }
+      var PARAMS = [
+        choice('Picture', 'sample', 'Built-in picture (used until you choose your own)', SAMPLE_NAMES, 1),
+        choice('Picture', 'rotate', 'Turn the picture', ['As is', 'Turn right', 'Upside down', 'Turn left'], 0),
+        choice('Picture', 'mirror', 'Mirror', ['Normal', 'Mirrored'], 0),
+        { group: 'Picture', key: 'zoom', label: 'Zoom in', unit: ' %', min: 100, max: 300, step: 5, value: 100 },
+        { group: 'Picture', key: 'panX', label: 'Move left / right', unit: ' %', min: -100, max: 100, step: 5, value: 0 },
+        { group: 'Picture', key: 'panY', label: 'Move down / up', unit: ' %', min: -100, max: 100, step: 5, value: 0 },
+
+        choice('Form', 'form', 'Form', ['Flat panel', 'Curved panel', 'Round lamp', 'Faceted lamp'], 0),
+        choice('Form', 'layout', 'How the panel prints', ['Standing on a base', 'Leaning back', 'Flat on the bed', 'Hanging ornament (flat)'], 0, { showIf: function (q) { return Math.round(q.form) === 0; } }),
+        { group: 'Form', key: 'width', label: 'Width (arc length for a curved panel, one face for a faceted lamp)', unit: ' mm', min: 40, max: 220, step: 1, value: 100, showIf: function (q) { return Math.round(q.form) !== 2; } },
+        { group: 'Form', key: 'diameter', label: 'Lamp diameter', unit: ' mm', min: 40, max: 140, step: 1, value: 62, showIf: function (q) { return Math.round(q.form) === 2; } },
+        { group: 'Form', key: 'repeat', label: 'Pictures around the lamp', unit: '', min: 1, max: 4, step: 1, value: 2, showIf: function (q) { return Math.round(q.form) === 2; } },
+        { group: 'Form', key: 'sides', label: 'Faces of the lamp', unit: '', min: 3, max: 8, step: 1, value: 4, showIf: function (q) { return Math.round(q.form) === 3; } },
+        { group: 'Form', key: 'curve', label: 'How far the panel curves', unit: '°', min: 60, max: 300, step: 10, value: 140, showIf: function (q) { return Math.round(q.form) === 1; } },
+        { group: 'Form', key: 'height', label: 'Height', unit: ' mm', min: 30, max: 200, step: 1, value: 75 },
+        { group: 'Form', key: 'lean', label: 'Lean back (from upright)', unit: '°', min: 8, max: 30, step: 1, value: 18, showIf: function (q) { return Math.round(q.form) === 0 && Math.round(q.layout) === 1; } },
+
+        choice('Frame', 'outline', 'Picture window shape', ['Rectangle', 'Rounded', 'Oval', 'Heart', 'Arch'], 1),
+        { group: 'Frame', key: 'frame', label: 'Frame width (0 = picture fills the panel)', unit: ' mm', min: 0, max: 15, step: 0.5, value: 5 },
+        { group: 'Frame', key: 'baseT', label: 'Base thickness', unit: ' mm', min: 0, max: 6, step: 0.5, value: 3, showIf: standing },
+
+        { group: 'Thickness', key: 'minT', label: 'Thinnest (bright parts, glows most)', unit: ' mm', min: 0.6, max: 1.6, step: 0.1, value: 0.8 },
+        { group: 'Thickness', key: 'maxT', label: 'Thickest (dark parts)', unit: ' mm', min: 2, max: 5, step: 0.1, value: 3.2 },
+        { group: 'Thickness', key: 'gamma', label: 'Midtones (below 1 lighter, above 1 darker)', unit: '', min: 0.6, max: 2, step: 0.05, value: 1 },
+        { group: 'Thickness', key: 'bright', label: 'Brightness', unit: ' %', min: -50, max: 50, step: 5, value: 0 },
+        choice('Thickness', 'levels', 'Contrast', ['Auto stretch', 'As the picture is'], 0),
+        choice('Thickness', 'invert', 'Light and dark', ['Normal (dark = thick)', 'Negative'], 0),
+        { group: 'Thickness', key: 'smooth', label: 'Soften the picture (less noise)', unit: ' mm', min: 0, max: 2, step: 0.1, value: 0.4 },
+        choice('Thickness', 'steep', 'Steep edges', ['Support-free (soften to 42°)', 'Full detail (may need supports)'], 0, { showIf: standing }),
+
+        { group: 'Quality', key: 'detail', label: 'Detail (mm per pixel; smaller is finer and slower)', unit: ' mm', min: 0.3, max: 1, step: 0.05, value: 0.6 }
+      ];
+      var DEFAULTS = {};
+      PARAMS.forEach(function (q) { DEFAULTS[q.key] = q.value; });
+      function presetOf(label, over) {
+        var values = {};
+        Object.keys(DEFAULTS).forEach(function (k) { values[k] = DEFAULTS[k]; });
+        Object.keys(over || {}).forEach(function (k) { values[k] = over[k]; });
+        return { label: label, values: values };
+      }
+
+      window.MM_GENERATOR = {
+        code: 'MM-152',
+        category: 'PHOTO // LITHOPHANES',
+        title: 'Lithophane Maker',
+        fileName: 'Lithophane',
+        defaultColor: '#f5f5f0',
+        palette: [
+          { name: 'Bright White', color: '#f5f5f0' }, { name: 'Warm White', color: '#f1e6d0' },
+          { name: 'Cool White', color: '#e9eef2' }, { name: 'Cream', color: '#efe3c2' },
+          { name: 'Rose', color: '#f2c9d4' }, { name: 'Slate Blue', color: '#5b7aa6' },
+          { name: 'Walnut', color: '#8b5e3c' }, { name: 'Ink Black', color: '#2b3340' }
+        ],
+        partNames: { panel: 'Picture panel', base: 'Stand or base', loop: 'Hanging eyelet' },
+        sculpt: false,
+        printCheckOptions: { bridgeGap: 0.8, cell: 0.6 },
+        openGroups: ['Picture', 'Form'],
+        parameters: PARAMS,
+        presets: [
+          presetOf('Default: standing mountain frame'),
+          presetOf('Moon night-light (round lamp)', { sample: 0, form: 2, diameter: 62, repeat: 2, height: 80, outline: 0, frame: 3, baseT: 2.4 }),
+          presetOf('Heart ornament (hangs)', { sample: 2, layout: 3, width: 70, height: 70, outline: 3, frame: 4 }),
+          presetOf('Desk frame (leaning back)', { layout: 1, width: 120, height: 90, outline: 0, frame: 5, lean: 18 }),
+          presetOf('Curved panel (140°)', { sample: 3, form: 1, curve: 140, width: 130, height: 80, outline: 0, frame: 4 }),
+          presetOf('Cube lantern (4 faces)', { sample: 0, form: 3, sides: 4, width: 70, height: 80, outline: 0, frame: 4, baseT: 2.4 }),
+          presetOf('Arch window (flat on the bed)', { sample: 0, layout: 2, width: 70, height: 90, outline: 4, frame: 5 }),
+          presetOf('Step test strip (flat)', { sample: 4, layout: 2, width: 80, height: 40, outline: 0, frame: 3 })
+        ],
+        mount: function (container, api) {
+          var h = function (tag, attrs, text) {
+            var node = document.createElement(tag);
+            Object.keys(attrs || {}).forEach(function (k) {
+              if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+              else node.setAttribute(k, attrs[k]);
+            });
+            if (text) node.textContent = text;
+            return node;
+          };
+          container.appendChild(h('h3', { class: 'mm-group-title' }, 'Your picture'));
+          container.appendChild(h('p', { class: 'mm-note' }, 'Choose a photo or drawing. It is turned into the relief right here in your browser and is not uploaded or stored anywhere. Use a clear picture with good contrast; faces and landscapes work best. Print it in white filament and light it from behind.'));
+          var input = h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a picture for the lithophane' });
+          input.style.display = 'none';
+          input.addEventListener('change', function () { loadPicture(input.files && input.files[0], api); input.value = ''; });
+          var status = h('p', { class: 'mm-note' }, 'No picture chosen. The built-in picture above is used.');
+          var pick = h('button', { class: 'mm-btn mm-btn--solid', type: 'button', onclick: function () { input.click(); } }, 'Choose a picture...');
+          var drop = h('button', { class: 'mm-btn', type: 'button', onclick: function () { upload = null; setStatus(null); api.rebuild(); } }, 'Remove picture');
+          var row = h('div', { class: 'mm-export-row' });
+          row.appendChild(pick); row.appendChild(drop);
+          container.appendChild(input); container.appendChild(row); container.appendChild(status);
+          setStatus = function (name) {
+            status.textContent = name ? 'Using: ' + name : 'No picture chosen. The built-in picture above is used.';
+            drop.disabled = !name;
+          };
+          setStatus(null);
+        },
+        build: function (p, api) { return build(p); }
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

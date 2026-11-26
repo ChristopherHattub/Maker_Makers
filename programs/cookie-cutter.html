@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-153 Cookie Cutter Maker // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script>
+    // Cookie Cutter Maker: any outline becomes a cutter (a thin wall with a sloped cutting edge and a wide pressing flange),
+    // with an optional handle bar and an optional matching press stamp.
+    //  - The outline is a mask on a fine grid (analytic shapes, or the silhouette of a picture the visitor chose; the picture
+    //    never leaves the browser). The mask is rounded (open and close), turned into a signed distance field, and the
+    //    outlines at 0, tip, wall and wall + flange mm outside the cookie are traced with marching squares.
+    //  - The cutter is a ring solid: those outlines are joined into strips along a fixed cross-section (flange on the bed,
+    //    wall up, edge sloped inward at the top), so it is one watertight shell with no supports. Print it as modelled:
+    //    flange down. In use, the flange is the top you press and the sloped edge cuts.
+    //  - The stamp (optional) is a flat plate inside the outline with raised ridge lines that print up, so it needs no supports.
+    // Y up, millimetres. The shape lies in the x-z plane (the page's front is +z).
+    (function () {
+      'use strict';
+
+      var PI = Math.PI, TAU = Math.PI * 2, DEG = Math.PI / 180;
+      var PICK_PX = 320;
+      var pic = null;               // { w, h, lum, alpha, name } for a picture the visitor chose
+      var setStatus = null;
+      var SHAPES = ['Circle or oval', 'Rectangle', 'Polygon', 'Star', 'Flower', 'Heart', 'Crescent moon', 'Teardrop', 'Christmas tree',
+        'Gingerbread person', 'Cloud', 'Butterfly', 'Fish', 'Bone', 'Leaf', 'Your picture (silhouette)'];
+
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+      // -----------------------------------------------------------------------
+      // Shapes: inside(x, y) in a roughly unit box, y up. The box is found by sampling, then fitted to width x height.
+      // -----------------------------------------------------------------------
+      function pip(poly, x, y) {
+        var c = false, i, j = poly.length - 1;
+        for (i = 0; i < poly.length; i++) {
+          var a = poly[i], b = poly[j];
+          if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+          j = i;
+        }
+        return c;
+      }
+      function capsule(x, y, ax, ay, bx, by, r) {
+        var dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        var px = ax + dx * t - x, py = ay + dy * t - y;
+        return px * px + py * py <= r * r;
+      }
+      function disc(x, y, cx, cy, r) { return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r; }
+      function heartF(X, Y) { var a = X * X + Y * Y - 1; return a * a * a - X * X * Y * Y * Y; }
+      function regular(n, r, rot) {
+        var pts = [], k;
+        for (k = 0; k < n; k++) pts.push([r * Math.cos(rot + TAU * k / n), r * Math.sin(rot + TAU * k / n)]);
+        return pts;
+      }
+      function makeShape(p) {
+        var k = Math.round(p.shape), poly, pts, n;
+        if (k === 0) return function (x, y) { return x * x + y * y <= 1; };
+        if (k === 1) return function (x, y) { return Math.abs(x) <= 1 && Math.abs(y) <= 1; };
+        if (k === 2) { poly = regular(Math.round(p.sides), 1, -PI / 2 + PI / Math.round(p.sides)); return function (x, y) { return pip(poly, x, y); }; }
+        if (k === 3) {
+          n = Math.round(p.points); poly = [];
+          var kk;
+          for (kk = 0; kk < 2 * n; kk++) {
+            var rr = kk % 2 === 0 ? 1 : p.starIn, an = PI / 2 + PI * kk / n;
+            poly.push([rr * Math.cos(an), rr * Math.sin(an)]);
+          }
+          return function (x, y) { return pip(poly, x, y); };
+        }
+        if (k === 4) {
+          n = Math.round(p.petals);
+          return function (x, y) {
+            var r = Math.sqrt(x * x + y * y), a = Math.atan2(y, x);
+            return r <= 1 - p.petalDepth * (0.5 - 0.5 * Math.cos(n * a));
+          };
+        }
+        if (k === 5) return function (x, y) { return heartF(x * 1.14, -1 + (y + 1) * 1.135) < 0; };
+        if (k === 6) { var cx2 = p.moonThick; return function (x, y) { return x * x + y * y <= 1 && !((x - cx2) * (x - cx2) + y * y <= 0.78 * 0.78 * (1.2 - cx2 * 0.2) * (1.2 - cx2 * 0.2)); }; }
+        if (k === 7) {
+          poly = [[0, 1], [-0.6, 0.2], [0.6, 0.2]];
+          return function (x, y) { return disc(x, y, 0, -0.25, 0.75) || pip(poly, x, y); };
+        }
+        if (k === 8) {
+          var t1 = [[0, 1], [-0.55, 0.35], [0.55, 0.35]], t2 = [[0, 0.68], [-0.78, -0.15], [0.78, -0.15]], t3 = [[0, 0.2], [-1, -0.62], [1, -0.62]];
+          return function (x, y) { return pip(t1, x, y) || pip(t2, x, y) || pip(t3, x, y) || (Math.abs(x) <= 0.16 && y >= -1 && y <= -0.55); };
+        }
+        if (k === 9) {
+          return function (x, y) {
+            return disc(x, y, 0, 0.72, 0.28) || capsule(x, y, 0, 0.42, 0, -0.12, 0.33) ||
+              capsule(x, y, -0.2, 0.3, -0.78, 0.42, 0.15) || capsule(x, y, 0.2, 0.3, 0.78, 0.42, 0.15) ||
+              capsule(x, y, -0.15, -0.1, -0.4, -0.8, 0.19) || capsule(x, y, 0.15, -0.1, 0.4, -0.8, 0.19);
+          };
+        }
+        if (k === 10) {
+          return function (x, y) {
+            return disc(x, y, -0.45, -0.1, 0.42) || disc(x, y, 0, 0.2, 0.55) || disc(x, y, 0.5, -0.05, 0.45) || capsule(x, y, -0.5, -0.3, 0.5, -0.3, 0.28);
+          };
+        }
+        if (k === 11) {
+          var ell = function (x, y, cx, cy, rx, ry, ang) {
+            var c = Math.cos(ang), s = Math.sin(ang), dx = x - cx, dy = y - cy, u = dx * c + dy * s, v = -dx * s + dy * c;
+            return (u * u) / (rx * rx) + (v * v) / (ry * ry) <= 1;
+          };
+          return function (x, y) {
+            var ax = Math.abs(x);
+            return ell(ax, y, 0.5, 0.35, 0.5, 0.4, 0.5) || ell(ax, y, 0.4, -0.4, 0.38, 0.32, -0.4) || capsule(x, y, 0, 0.5, 0, -0.6, 0.08);
+          };
+        }
+        if (k === 12) {
+          poly = [[0.55, 0], [1, 0.45], [1, -0.45]];
+          return function (x, y) { return ((x + 0.1) * (x + 0.1)) / (0.75 * 0.75) + (y * y) / (0.45 * 0.45) <= 1 || pip(poly, x, y); };
+        }
+        if (k === 13) {
+          return function (x, y) {
+            return capsule(x, y, -0.6, 0, 0.6, 0, 0.2) || disc(x, y, -0.78, 0.2, 0.2) || disc(x, y, -0.78, -0.2, 0.2) || disc(x, y, 0.78, 0.2, 0.2) || disc(x, y, 0.78, -0.2, 0.2);
+          };
+        }
+        if (k === 14) return function (x, y) { return disc(x, y, 0.6, 0, 1.166) && disc(x, y, -0.6, 0, 1.166); };
+        // picture silhouette
+        if (!pic) return function (x, y) { return x * x + y * y <= 1; };
+        var mode = Math.round(p.picMode), thr = p.picThr / 100, w = pic.w, h = pic.h, m = Math.max(w, h), mask = new Uint8Array(w * h), i;
+        for (i = 0; i < w * h; i++) {
+          var op = pic.alpha[i] > 0.5, l = pic.lum[i];
+          mask[i] = mode === 2 ? (op ? 1 : 0) : (op && (mode === 0 ? l < thr : l > thr) ? 1 : 0);
+        }
+        return function (x, y) {
+          var ix = Math.floor((x * m / w * 0.5 + 0.5) * w), iy = Math.floor((0.5 - y * m / h * 0.5) * h);
+          return ix >= 0 && iy >= 0 && ix < w && iy < h && mask[iy * w + ix] === 1;
+        };
+      }
+      function boundsOf(inside, ext) {
+        var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, n = 160, i, j;
+        for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) {
+          var x = -ext + 2 * ext * i / n, y = -ext + 2 * ext * j / n;
+          if (inside(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        }
+        if (x1 < x0) return { x0: -1, x1: 1, y0: -1, y1: 1 };
+        var s = 2 * ext / n;
+        return { x0: x0 - s / 2, x1: x1 + s / 2, y0: y0 - s / 2, y1: y1 + s / 2 };
+      }
+
+      // -----------------------------------------------------------------------
+      // Distance fields
+      // -----------------------------------------------------------------------
+      var BIG = 1e12;
+      function edt1d(f, n, d, v, z) {
+        var k = 0, q, s;
+        v[0] = 0; z[0] = -BIG; z[1] = BIG;
+        for (q = 1; q < n; q++) {
+          while (true) {
+            s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+            if (s <= z[k]) k--; else break;
+            if (k < 0) { k = 0; break; }
+          }
+          k++; v[k] = q; z[k] = s; z[k + 1] = BIG;
+        }
+        k = 0;
+        for (q = 0; q < n; q++) {
+          while (z[k + 1] < q) k++;
+          d[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
+        }
+      }
+      function edt2d(feat, N, wantFeature) {
+        // squared distance (pixels) from every pixel to the nearest pixel whose mask value equals wantFeature
+        var g = new Float64Array(N * N), f = new Float64Array(N), d = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1), i, j;
+        for (i = 0; i < N * N; i++) g[i] = feat[i] === wantFeature ? 0 : BIG;
+        for (i = 0; i < N; i++) {
+          for (j = 0; j < N; j++) f[j] = g[j * N + i];
+          edt1d(f, N, d, v, z);
+          for (j = 0; j < N; j++) g[j * N + i] = d[j];
+        }
+        for (j = 0; j < N; j++) {
+          for (i = 0; i < N; i++) f[i] = g[j * N + i];
+          edt1d(f, N, d, v, z);
+          for (i = 0; i < N; i++) g[j * N + i] = d[i];
+        }
+        return g;
+      }
+      // signed distance in mm (negative inside) from a 0/1 mask
+      function sdt(mask, N, pitch) {
+        var dOut = edt2d(mask, N, 1), dIn = edt2d(mask, N, 0), sd = new Float32Array(N * N), i;
+        for (i = 0; i < N * N; i++) {
+          sd[i] = (mask[i] ? -(Math.sqrt(dIn[i]) - 0.5) : (Math.sqrt(dOut[i]) - 0.5)) * pitch;
+        }
+        return sd;
+      }
+      function maskLE(sd, N, level) {
+        var m = new Uint8Array(N * N), i;
+        for (i = 0; i < N * N; i++) m[i] = sd[i] <= level ? 1 : 0;
+        return m;
+      }
+      function blurField(a, N, r) {
+        var tmp = new Float32Array(a.length), i, j, k, s, c;
+        for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+          s = 0; c = 0;
+          for (k = -r; k <= r; k++) { var ii = i + k; if (ii >= 0 && ii < N) { s += a[j * N + ii]; c++; } }
+          tmp[j * N + i] = s / c;
+        }
+        for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+          s = 0; c = 0;
+          for (k = -r; k <= r; k++) { var jj = j + k; if (jj >= 0 && jj < N) { s += tmp[jj * N + i]; c++; } }
+          a[j * N + i] = s / c;
+        }
+      }
+
+      // Keep only the biggest connected piece of the mask and fill its holes, so the cutter is one simple outline
+      function cleanMask(mask, N) {
+        var lab = new Int32Array(N * N), stack = new Int32Array(N * N), cnt = [0], nl = 0, i, sp, k, best = 0, bestN = 0;
+        for (i = 0; i < N * N; i++) {
+          if (!mask[i] || lab[i]) continue;
+          nl++; cnt[nl] = 0; sp = 0; stack[sp++] = i; lab[i] = nl;
+          while (sp) {
+            k = stack[--sp]; cnt[nl]++;
+            var x = k % N, y = (k - x) / N, dx, dy;
+            for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) {
+              var xx = x + dx, yy = y + dy;
+              if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+              var nk = yy * N + xx;
+              if (mask[nk] && !lab[nk]) { lab[nk] = nl; stack[sp++] = nk; }
+            }
+          }
+          if (cnt[nl] > bestN) { bestN = cnt[nl]; best = nl; }
+        }
+        var out = new Uint8Array(N * N);
+        for (i = 0; i < N * N; i++) out[i] = lab[i] === best ? 1 : 0;
+        // background reachable from the border; anything else that is empty is a hole
+        var bg = new Uint8Array(N * N);
+        sp = 0; stack[sp++] = 0; bg[0] = 1;
+        while (sp) {
+          k = stack[--sp];
+          var bx = k % N, by = (k - bx) / N, nb = [[bx + 1, by], [bx - 1, by], [bx, by + 1], [bx, by - 1]], q;
+          for (q = 0; q < 4; q++) {
+            var cx = nb[q][0], cy = nb[q][1];
+            if (cx < 0 || cy < 0 || cx >= N || cy >= N) continue;
+            var ck = cy * N + cx;
+            if (!out[ck] && !bg[ck]) { bg[ck] = 1; stack[sp++] = ck; }
+          }
+        }
+        for (i = 0; i < N * N; i++) if (!out[i] && !bg[i]) out[i] = 1;
+        return out;
+      }
+      function loopArea(L) {
+        var a = 0, q;
+        for (q = 0; q < L.length; q++) { var p1 = L[q], p2 = L[(q + 1) % L.length]; a += p1[0] * p2[1] - p2[0] * p1[1]; }
+        return a / 2;
+      }
+      // largest and smallest distance from the points of loop A to loop B
+      function gapRange(A, B) {
+        var lo = 1e9, hi = 0, i, j;
+        for (i = 0; i < A.length; i += 3) {
+          var best = 1e18;
+          for (j = 0; j < B.length; j++) { var dx = A[i][0] - B[j][0], dz = A[i][1] - B[j][1], d = dx * dx + dz * dz; if (d < best) best = d; }
+          best = Math.sqrt(best); lo = Math.min(lo, best); hi = Math.max(hi, best);
+        }
+        return [lo, hi];
+      }
+      function loopLen(L) {
+        var a = 0, q;
+        for (q = 0; q < L.length; q++) { var p1 = L[q], p2 = L[(q + 1) % L.length]; a += Math.sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) + (p1[1] - p2[1]) * (p1[1] - p2[1])); }
+        return a;
+      }
+
+      // -----------------------------------------------------------------------
+      // Marching squares: the longest counter-clockwise loop where sd = level (inside is sd < level)
+      // -----------------------------------------------------------------------
+      // edges of a cell: b bottom, r right, t top, l left. Each entry is a list of [from, to] with the inside on the left.
+      var MS = [null, [['b', 'l']], [['r', 'b']], [['r', 'l']], [['t', 'r']], null, [['t', 'b']], [['t', 'l']], [['l', 't']], [['b', 't']], null, [['r', 't']], [['l', 'r']], [['b', 'r']], [['l', 'b']], null];
+      function traceLoop(sd, N, pitch, ext, level) {
+        var next = new Int32Array(N * N * 2), i, j, e;
+        for (i = 0; i < next.length; i++) next[i] = -1;
+        function id(ci, cj, dir) { return (cj * N + ci) * 2 + dir; }
+        for (j = 0; j < N - 1; j++) for (i = 0; i < N - 1; i++) {
+          var v00 = sd[j * N + i], v10 = sd[j * N + i + 1], v11 = sd[(j + 1) * N + i + 1], v01 = sd[(j + 1) * N + i];
+          var idx = (v00 < level ? 1 : 0) | (v10 < level ? 2 : 0) | (v11 < level ? 4 : 0) | (v01 < level ? 8 : 0);
+          if (idx === 0 || idx === 15) continue;
+          var ed = { b: id(i, j, 0), r: id(i + 1, j, 1), t: id(i, j + 1, 0), l: id(i, j, 1) }, segs = MS[idx];
+          if (idx === 5) segs = (v00 + v10 + v11 + v01) / 4 < level ? [['b', 'r'], ['t', 'l']] : [['b', 'l'], ['t', 'r']];
+          if (idx === 10) segs = (v00 + v10 + v11 + v01) / 4 < level ? [['l', 'b'], ['r', 't']] : [['r', 'b'], ['l', 't']];
+          for (e = 0; e < segs.length; e++) next[ed[segs[e][0]]] = ed[segs[e][1]];
+        }
+        function pos(eid) {
+          var k = eid >> 1, dir = eid & 1, ci = k % N, cj = (k - ci) / N, a = sd[cj * N + ci], b, t;
+          if (dir === 0) { b = sd[cj * N + ci + 1]; t = (level - a) / (b - a); return [(ci + t) * pitch - ext, cj * pitch - ext]; }
+          b = sd[(cj + 1) * N + ci]; t = (level - a) / (b - a);
+          return [ci * pitch - ext, (cj + t) * pitch - ext];
+        }
+        var seen = new Uint8Array(N * N * 2), best = null, bestArea = 0;
+        for (e = 0; e < next.length; e++) {
+          if (next[e] < 0 || seen[e]) continue;
+          var loop = [], cur = e, ok = true, guard = 0;
+          while (true) {
+            if (seen[cur]) { ok = cur === e; break; }
+            seen[cur] = 1; loop.push(pos(cur));
+            cur = next[cur];
+            if (cur < 0 || ++guard > 400000) { ok = false; break; }
+          }
+          if (!ok || loop.length < 8) continue;
+          // a crossing that lands exactly on a grid point is found twice: drop the repeat so no edge has zero length
+          var dd = [], tol = 0.05 * pitch, q, prev;
+          for (q = 0; q < loop.length; q++) {
+            prev = dd.length ? dd[dd.length - 1] : null;
+            if (!prev || Math.abs(loop[q][0] - prev[0]) > tol || Math.abs(loop[q][1] - prev[1]) > tol) dd.push(loop[q]);
+          }
+          while (dd.length > 2 && Math.abs(dd[0][0] - dd[dd.length - 1][0]) <= tol && Math.abs(dd[0][1] - dd[dd.length - 1][1]) <= tol) dd.pop();
+          loop = dd;
+          if (loop.length < 8) continue;
+          var ar = 0;
+          for (q = 0; q < loop.length; q++) { var a1 = loop[q], a2 = loop[(q + 1) % loop.length]; ar += a1[0] * a2[1] - a2[0] * a1[1]; }
+          ar /= 2;
+          if (ar > bestArea) { bestArea = ar; best = loop; }
+        }
+        return best;
+      }
+
+      // -----------------------------------------------------------------------
+      // Mesh helpers. A mesh is a flat array of triangle corners (9 numbers per triangle).
+      // -----------------------------------------------------------------------
+      function volumeOf(a) {
+        var v = 0, i;
+        for (i = 0; i < a.length; i += 9) {
+          v += a[i] * (a[i + 4] * a[i + 8] - a[i + 5] * a[i + 7]) - a[i + 1] * (a[i + 3] * a[i + 8] - a[i + 5] * a[i + 6]) + a[i + 2] * (a[i + 3] * a[i + 7] - a[i + 4] * a[i + 6]);
+        }
+        return v / 6;
+      }
+      function fix(a) {
+        if (volumeOf(a) >= 0) return a;
+        var i, t;
+        for (i = 0; i < a.length; i += 9) {
+          t = a[i + 3]; a[i + 3] = a[i + 6]; a[i + 6] = t;
+          t = a[i + 4]; a[i + 4] = a[i + 7]; a[i + 7] = t;
+          t = a[i + 5]; a[i + 5] = a[i + 8]; a[i + 8] = t;
+        }
+        return a;
+      }
+      function box(x0, x1, y0, y1, z0, z1) {
+        var o = [];
+        function q(a, b, c, d) { o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); }
+        var p = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+        q(p[0], p[3], p[2], p[1]); q(p[4], p[5], p[6], p[7]); q(p[0], p[1], p[5], p[4]);
+        q(p[3], p[7], p[6], p[2]); q(p[0], p[4], p[7], p[3]); q(p[1], p[2], p[6], p[5]);
+        return fix(o);
+      }
+      // Join loop P (at height yP) to loop Q (at height yQ) with triangles, always advancing along the shorter diagonal.
+      function strip(o, P, yP, Q, yQ, du) {
+        var n = P.length, m = Q.length, k0 = 0, best = 1e18, i, a = 0, b = 0;
+        for (i = 0; i < m; i++) {
+          var dx = Q[i][0] - P[0][0], dz = Q[i][1] - P[0][1], d = dx * dx + dz * dz;
+          if (d < best) { best = d; k0 = i; }
+        }
+        function push(p, y) { o.push(p[0] + du, y, p[1]); }
+        while (a < n || b < m) {
+          var adv, p0 = P[a % n], p1 = P[(a + 1) % n], q0 = Q[(b + k0) % m], q1 = Q[(b + k0 + 1) % m];
+          if (a >= n) adv = 1;
+          else if (b >= m) adv = 0;
+          else adv = ((p1[0] - q0[0]) * (p1[0] - q0[0]) + (p1[1] - q0[1]) * (p1[1] - q0[1])) <= ((p0[0] - q1[0]) * (p0[0] - q1[0]) + (p0[1] - q1[1]) * (p0[1] - q1[1])) ? 0 : 1;
+          if (adv === 0) { push(p0, yP); push(p1, yP); push(q0, yQ); a++; }
+          else { push(p0, yP); push(q1, yQ); push(q0, yQ); b++; }
+        }
+      }
+      // Ring solid: a closed cross-section list [[offsetIndex, y], ...] joined through loops[offsetIndex]
+      function ringSolid(loops, profile, du) {
+        var o = [], k;
+        for (k = 0; k < profile.length; k++) {
+          var a = profile[k], b = profile[(k + 1) % profile.length];
+          strip(o, loops[a[0]], a[1], loops[b[0]], b[1], du);
+        }
+        return fix(o);
+      }
+      // Ear clipping for a counter-clockwise simple polygon: returns index triples
+      function earClip(pts) {
+        var n = pts.length, idx = [], tris = [], i, j;
+        for (i = 0; i < n; i++) idx.push(i);
+        function area2(a, b, c) { return (pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[b][1] - pts[a][1]) * (pts[c][0] - pts[a][0]); }
+        function inTri(a, b, c, p) {
+          var d1 = area2(a, b, p), d2 = area2(b, c, p), d3 = area2(c, a, p);
+          return d1 >= -1e-9 && d2 >= -1e-9 && d3 >= -1e-9;
+        }
+        var k = 0, fails = 0;
+        while (idx.length > 3) {
+          var cnt = idx.length, a = idx[(k + cnt - 1) % cnt], b = idx[k % cnt], c = idx[(k + 1) % cnt], ear = area2(a, b, c) > 1e-9;
+          if (ear) {
+            for (j = 0; j < cnt; j++) {
+              var q = idx[j];
+              if (q === a || q === b || q === c) continue;
+              if (inTri(a, b, c, q)) { ear = false; break; }
+            }
+          }
+          if (ear) { tris.push([a, b, c]); idx.splice(k % cnt, 1); fails = 0; if (k >= idx.length) k = 0; }
+          else {
+            k++; fails++;
+            if (fails > cnt) {   // stuck: clip the flattest corner anyway so the edge ring stays closed
+              var bi = 0, ba = 1e18, t;
+              for (t = 0; t < cnt; t++) {
+                var aa = Math.abs(area2(idx[(t + cnt - 1) % cnt], idx[t], idx[(t + 1) % cnt]));
+                if (aa < ba) { ba = aa; bi = t; }
+              }
+              tris.push([idx[(bi + cnt - 1) % cnt], idx[bi], idx[(bi + 1) % cnt]]);
+              idx.splice(bi, 1); fails = 0; k = bi % idx.length;
+            }
+          }
+        }
+        tris.push([idx[0], idx[1], idx[2]]);
+        return tris;
+      }
+
+      // -----------------------------------------------------------------------
+      // build
+      // -----------------------------------------------------------------------
+      function build(p) {
+        var W = p.width, Hh = p.height, rot = p.rotate * DEG, mirror = Math.round(p.mirror) === 1, rnd = p.round;
+        var H = p.wallH, t = p.wall, tip = Math.min(p.tip, t - 0.3), fw = p.flange, fT = p.flangeT;
+        var tapH = Math.min(2.2, Math.max(0.8, H - fT - 1));
+        var stampOn = Math.round(p.stamp) === 1, clear = p.clear;
+        var ext = Math.sqrt(W * W + Hh * Hh) / 2 + t + fw + 4;
+        var pitch = Math.max(p.detail, 2 * ext / 520), N = Math.ceil(2 * ext / pitch) + 1;
+        var inside = makeShape(p), bb = boundsOf(inside, 1.8);
+        var cr = Math.cos(rot), sr = Math.sin(rot), i, j;
+        var mask = new Uint8Array(N * N);
+        for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+          var u = i * pitch - ext, v = j * pitch - ext;
+          var ur = u * cr + v * sr, vr = -u * sr + v * cr;
+          if (mirror) ur = -ur;
+          var xn = bb.x0 + (ur / W + 0.5) * (bb.x1 - bb.x0), yn = bb.y0 + (vr / Hh + 0.5) * (bb.y1 - bb.y0);
+          if (ur >= -W / 2 && ur <= W / 2 && vr >= -Hh / 2 && vr <= Hh / 2 && inside(xn, yn)) mask[j * N + i] = 1;
+        }
+        mask = cleanMask(mask, N);
+        // round corners: close (concave) then open (convex)
+        if (rnd > 0.05) {
+          var s0 = sdt(mask, N, pitch);
+          var closed = maskLE(sdt(maskLE(s0, N, rnd), N, pitch), N, -rnd);
+          var sc = sdt(closed, N, pitch);
+          mask = maskLE(sdt(maskLE(sc, N, -rnd), N, pitch), N, rnd);
+        }
+        mask = cleanMask(mask, N);
+        var sd = sdt(mask, N, pitch);
+        blurField(sd, N, 1);
+
+        var L0 = traceLoop(sd, N, pitch, ext, 0);
+        if (!L0) return [{ name: 'cutter', positions: new Float32Array(box(-10, 10, 0, 2, -10, 10)) }];
+        var LE = traceLoop(sd, N, pitch, ext, tip), LB = traceLoop(sd, N, pitch, ext, t), LC = fw > 0.2 ? traceLoop(sd, N, pitch, ext, t + fw) : LB;
+        if (!LE || !LB || !LC) return [{ name: 'cutter', positions: new Float32Array(box(-10, 10, 0, 2, -10, 10)) }];
+        var loops = [L0, LE, LB, LC], prof;
+        if (fw > 0.2) prof = [[0, 0], [3, 0], [3, fT], [2, fT], [2, H - tapH], [1, H], [0, H]];
+        else prof = [[0, 0], [2, 0], [2, H - tapH], [1, H], [0, H]];
+        var meshes = [{ name: 'cutter', positions: new Float32Array(ringSolid(loops, prof, 0)) }];
+
+        // handle bars
+        var handle = Math.round(p.handle), bw = p.barW;
+        if (handle > 0) {
+          var bars = [], lvl = (fw > 0.2 ? t + fw : t) - 0.4, jc = Math.round(ext / pitch), ic = Math.round(ext / pitch), a0 = -1, a1 = -1;
+          for (i = 0; i < N; i++) if (sd[jc * N + i] < lvl) { if (a0 < 0) a0 = i; a1 = i; }
+          if (a0 >= 0) bars.push(box(a0 * pitch - ext, a1 * pitch - ext, 0, fT, -bw / 2, bw / 2));
+          if (handle === 2) {
+            a0 = -1;
+            for (j = 0; j < N; j++) if (sd[j * N + ic] < lvl) { if (a0 < 0) a0 = j; a1 = j; }
+            if (a0 >= 0) bars.push(box(-bw / 2, bw / 2, 0, fT, a0 * pitch - ext, a1 * pitch - ext));
+          }
+          var all = [];
+          bars.forEach(function (b2) { for (i = 0; i < b2.length; i++) all.push(b2[i]); });
+          if (all.length) meshes.push({ name: 'handle', positions: new Float32Array(all) });
+        }
+
+        // stamp: a plate inside the outline with raised ridge lines, laid out beside the cutter
+        if (stampOn) {
+          var LS = traceLoop(sd, N, pitch, ext, -clear);
+          if (LS && LS.length > 12) {
+            var sT = p.stampT, minU = 1e9, maxU = -1e9, maxC = -1e9, q;
+            for (q = 0; q < LS.length; q++) { minU = Math.min(minU, LS[q][0]); maxU = Math.max(maxU, LS[q][0]); }
+            for (q = 0; q < LC.length; q++) maxC = Math.max(maxC, LC[q][0]);
+            var du = maxC + 10 - minU;
+            var tr = earClip(LS), o = [];
+            function pt(ix, y) { return [LS[ix][0] + du, y, LS[ix][1]]; }
+            tr.forEach(function (tt) {
+              var A = pt(tt[0], sT), B2 = pt(tt[1], sT), C2 = pt(tt[2], sT);
+              o.push(A[0], A[1], A[2], B2[0], B2[1], B2[2], C2[0], C2[1], C2[2]);
+              A = pt(tt[0], 0); B2 = pt(tt[1], 0); C2 = pt(tt[2], 0);
+              o.push(A[0], A[1], A[2], C2[0], C2[1], C2[2], B2[0], B2[1], B2[2]);
+            });
+            strip(o, LS, 0, LS, sT, du);
+            meshes.push({ name: 'stamp', positions: new Float32Array(fix(o)) });
+            // ridge lines
+            var nr = Math.round(p.ridges), rw = p.ridgeW, rh = p.ridgeH, ch = Math.min(0.4, rw / 3), r;
+            var off = p.ridgeOff;
+            var rall = [];
+            for (r = 0; r < nr; r++) {
+              var oo = clear + off + r * (rw + 1.6);
+              var lo = traceLoop(sd, N, pitch, ext, -oo), li = traceLoop(sd, N, pitch, ext, -(oo + rw)), lo2 = traceLoop(sd, N, pitch, ext, -(oo + ch)), li2 = traceLoop(sd, N, pitch, ext, -(oo + rw - ch));
+              if (!lo || !li || !lo2 || !li2) continue;
+              // skip a line when a thin part of the shape ends before the line does (the loops would not match up)
+              var pm = (loopLen(lo) + loopLen(li)) / 2, band = loopArea(lo) - loopArea(li);
+              if (Math.abs(band - pm * rw) > 0.25 * pm * rw || Math.abs(loopArea(lo) - loopArea(lo2) - pm * ch) > 0.35 * pm * ch) continue;
+              var g1 = gapRange(li, lo), g2 = gapRange(lo, li);
+              if (Math.min(g1[0], g2[0]) < rw * 0.6 || Math.max(g1[1], g2[1]) > rw * 1.5) continue;
+              var rl = [li, lo, lo2, li2], rp = [[0, sT - 0.3], [1, sT - 0.3], [2, sT + rh], [3, sT + rh]], rm = ringSolid(rl, rp, du);
+              for (q = 0; q < rm.length; q++) rall.push(rm[q]);
+            }
+            if (rall.length) meshes.push({ name: 'ridge', positions: new Float32Array(rall) });
+          }
+        }
+        return meshes;
+      }
+
+      // -----------------------------------------------------------------------
+      // The visitor's picture (drawn to a small canvas in this page and read from there)
+      // -----------------------------------------------------------------------
+      function loadPicture(file, api) {
+        if (!file || !/^image\//.test(file.type)) { api.toast('Pick an image file (PNG, JPG, WebP or SVG)'); return; }
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          try {
+            var nw = img.naturalWidth || img.width || 300, nh = img.naturalHeight || img.height || 300;
+            var sc = PICK_PX / Math.max(nw, nh), w = Math.max(8, Math.round(nw * sc)), h = Math.max(8, Math.round(nh * sc));
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            var ctx = cv.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            var d = ctx.getImageData(0, 0, w, h).data, lum = new Float32Array(w * h), alpha = new Float32Array(w * h), q, clear = 0;
+            for (q = 0; q < w * h; q++) {
+              lum[q] = (0.299 * d[q * 4] + 0.587 * d[q * 4 + 1] + 0.114 * d[q * 4 + 2]) / 255;
+              alpha[q] = d[q * 4 + 3] / 255;
+              if (alpha[q] < 0.5) clear++;
+            }
+            // transparent background: the opaque part is the shape; otherwise dark shape on a light page
+            pic = { w: w, h: h, lum: lum, alpha: clear > w * h * 0.02 ? alpha : new Float32Array(w * h).fill(1), name: file.name };
+            if (setStatus) setStatus(file.name);
+            api.setParams({ shape: 15, picMode: clear > w * h * 0.02 ? 2 : 0 });
+            api.rebuild();
+          } catch (e) {
+            api.toast('That picture could not be read');
+          }
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); api.toast('That picture could not be read'); };
+        img.src = url;
+      }
+
+      // -----------------------------------------------------------------------
+      // Parameters
+      // -----------------------------------------------------------------------
+      function choice(group, key, label, names, value, extra) {
+        var c = { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
+          format: function (v) { return names[Math.round(v)]; }, options: names };
+        if (extra) Object.keys(extra).forEach(function (e) { c[e] = extra[e]; });
+        return c;
+      }
+      function isShape(n) { return function (q) { return Math.round(q.shape) === n; }; }
+      var PARAMS = [
+        choice('Shape', 'shape', 'Shape', SHAPES, 5),
+        { group: 'Shape', key: 'sides', label: 'Sides', unit: '', min: 3, max: 10, step: 1, value: 6, showIf: isShape(2) },
+        { group: 'Shape', key: 'points', label: 'Points', unit: '', min: 4, max: 12, step: 1, value: 5, showIf: isShape(3) },
+        { group: 'Shape', key: 'starIn', label: 'How pointy (smaller = pointier)', unit: '', min: 0.3, max: 0.8, step: 0.05, value: 0.5, showIf: isShape(3) },
+        { group: 'Shape', key: 'petals', label: 'Petals', unit: '', min: 4, max: 12, step: 1, value: 6, showIf: isShape(4) },
+        { group: 'Shape', key: 'petalDepth', label: 'Petal depth', unit: '', min: 0.1, max: 0.6, step: 0.05, value: 0.3, showIf: isShape(4) },
+        { group: 'Shape', key: 'moonThick', label: 'Moon thickness (smaller = thinner)', unit: '', min: 0.2, max: 0.7, step: 0.05, value: 0.45, showIf: isShape(6) },
+        choice('Shape', 'picMode', 'Which part of the picture is the cookie', ['Dark part', 'Light part', 'Anything not see-through'], 0, { showIf: isShape(15) }),
+        { group: 'Shape', key: 'picThr', label: 'Dark / light cut-off', unit: ' %', min: 10, max: 90, step: 5, value: 50, showIf: isShape(15) },
+        { group: 'Shape', key: 'width', label: 'Width', unit: ' mm', min: 30, max: 140, step: 1, value: 70 },
+        { group: 'Shape', key: 'height', label: 'Height', unit: ' mm', min: 30, max: 140, step: 1, value: 70 },
+        { group: 'Shape', key: 'rotate', label: 'Turn the shape', unit: '°', min: -180, max: 180, step: 15, value: 0 },
+        choice('Shape', 'mirror', 'Mirror', ['Normal', 'Mirrored'], 0),
+        { group: 'Shape', key: 'round', label: 'Round the corners (smooths sharp points and notches)', unit: ' mm', min: 0, max: 10, step: 0.5, value: 1 },
+
+        { group: 'Cutter', key: 'wallH', label: 'Cutter height (cut depth)', unit: ' mm', min: 8, max: 30, step: 1, value: 16 },
+        { group: 'Cutter', key: 'wall', label: 'Wall thickness', unit: ' mm', min: 1, max: 2.4, step: 0.1, value: 1.2 },
+        { group: 'Cutter', key: 'tip', label: 'Cutting edge thickness (0.8 = two lines)', unit: ' mm', min: 0.6, max: 1.2, step: 0.1, value: 0.8 },
+        { group: 'Cutter', key: 'flange', label: 'Pressing flange width (0 = none)', unit: ' mm', min: 0, max: 12, step: 0.5, value: 5 },
+        { group: 'Cutter', key: 'flangeT', label: 'Flange thickness', unit: ' mm', min: 1.2, max: 4, step: 0.2, value: 2 },
+
+        choice('Handle', 'handle', 'Handle across the top', ['None', 'One bar', 'Cross (two bars)'], 1),
+        { group: 'Handle', key: 'barW', label: 'Bar width', unit: ' mm', min: 6, max: 20, step: 1, value: 10, showIf: function (q) { return Math.round(q.handle) > 0; } },
+
+        choice('Stamp', 'stamp', 'Matching press stamp (printed beside the cutter)', ['Off', 'On'], 0),
+        { group: 'Stamp', key: 'stampT', label: 'Plate thickness', unit: ' mm', min: 2.5, max: 5, step: 0.5, value: 3, showIf: function (q) { return Math.round(q.stamp) === 1; } },
+        { group: 'Stamp', key: 'clear', label: 'Gap to the cutter wall', unit: ' mm', min: 0.3, max: 1.2, step: 0.1, value: 0.6, showIf: function (q) { return Math.round(q.stamp) === 1; } },
+        choice('Stamp', 'ridges', 'Raised outline lines', ['None', 'One line', 'Two lines'], 1, { showIf: function (q) { return Math.round(q.stamp) === 1; } }),
+        { group: 'Stamp', key: 'ridgeOff', label: 'Distance of the line from the edge', unit: ' mm', min: 2, max: 8, step: 0.5, value: 4, showIf: function (q) { return Math.round(q.stamp) === 1 && Math.round(q.ridges) > 0; } },
+        { group: 'Stamp', key: 'ridgeW', label: 'Line width', unit: ' mm', min: 1, max: 2.5, step: 0.1, value: 1.4, showIf: function (q) { return Math.round(q.stamp) === 1 && Math.round(q.ridges) > 0; } },
+        { group: 'Stamp', key: 'ridgeH', label: 'Line height (imprint depth)', unit: ' mm', min: 0.8, max: 2.5, step: 0.1, value: 1.2, showIf: function (q) { return Math.round(q.stamp) === 1 && Math.round(q.ridges) > 0; } },
+
+        { group: 'Quality', key: 'detail', label: 'Detail (mm per pixel; smaller is smoother and slower)', unit: ' mm', min: 0.25, max: 0.6, step: 0.05, value: 0.35 }
+      ];
+      var DEFAULTS = {};
+      PARAMS.forEach(function (q) { DEFAULTS[q.key] = q.value; });
+      function presetOf(label, over) {
+        var values = {};
+        Object.keys(DEFAULTS).forEach(function (k) { values[k] = DEFAULTS[k]; });
+        Object.keys(over || {}).forEach(function (k) { values[k] = over[k]; });
+        return { label: label, values: values };
+      }
+
+      window.MM_GENERATOR = {
+        code: 'MM-153',
+        category: 'KITCHEN // COOKIE CUTTERS',
+        title: 'Cookie Cutter Maker',
+        fileName: 'Cookie_Cutter',
+        defaultColor: '#e5484d',
+        palette: [
+          { name: 'Candy Red', color: '#e5484d' }, { name: 'Mint', color: '#6fd3a8' },
+          { name: 'Sky Blue', color: '#6cb4ee' }, { name: 'Sunny Yellow', color: '#f5c542' },
+          { name: 'Lavender', color: '#b9a2e8' }, { name: 'Cloud White', color: '#f1f5f9' },
+          { name: 'Cocoa', color: '#7a4b2a' }, { name: 'Ink Black', color: '#2b3340' }
+        ],
+        partNames: { cutter: 'Cutter', handle: 'Handle bars', stamp: 'Stamp plate', ridge: 'Stamp lines' },
+        sculpt: false,
+        printCheckOptions: { bridgeGap: 0.8, minWall: 0.6 },
+        openGroups: ['Shape', 'Cutter'],
+        parameters: PARAMS,
+        presets: [
+          presetOf('Default heart'),
+          presetOf('Gingerbread person', { shape: 9, width: 70, height: 85, round: 1.5, handle: 2 }),
+          presetOf('Christmas tree with stamp', { shape: 8, width: 70, height: 85, stamp: 1, ridges: 2 }),
+          presetOf('Five-point star', { shape: 3, points: 5, starIn: 0.45, round: 1.5, handle: 0 }),
+          presetOf('Flower with stamp', { shape: 4, petals: 8, petalDepth: 0.25, stamp: 1, ridges: 1 }),
+          presetOf('Crescent moon', { shape: 6, moonThick: 0.5, width: 70, height: 80, round: 1.5 }),
+          presetOf('Round biscuit (cross handle)', { shape: 0, width: 65, height: 65, handle: 2, flange: 4 }),
+          presetOf('Butterfly', { shape: 11, width: 85, height: 70, round: 1.5, handle: 0 }),
+          presetOf('Dinner-roll rectangle (no flange)', { shape: 1, width: 80, height: 50, flange: 0, handle: 1, round: 4 })
+        ],
+        mount: function (container, api) {
+          var h = function (tag, attrs, text) {
+            var node = document.createElement(tag);
+            Object.keys(attrs || {}).forEach(function (k) {
+              if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+              else node.setAttribute(k, attrs[k]);
+            });
+            if (text) node.textContent = text;
+            return node;
+          };
+          container.appendChild(h('h3', { class: 'mm-group-title' }, 'Your own shape'));
+          container.appendChild(h('p', { class: 'mm-note' }, 'Choose a simple picture (a black shape on white, or a PNG with a see-through background). Its outline becomes the cutter, right here in your browser; the picture is not uploaded or stored anywhere. Print the cutter as shown (flange down, cutting edge up), then wash it and use it on dough. Use food-safe filament and treat 3D prints as single-use or hand-wash only.'));
+          var input = h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a picture for the cutter shape' });
+          input.style.display = 'none';
+          input.addEventListener('change', function () { loadPicture(input.files && input.files[0], api); input.value = ''; });
+          var status = h('p', { class: 'mm-note' }, 'No picture chosen.');
+          var pick = h('button', { class: 'mm-btn mm-btn--solid', type: 'button', onclick: function () { input.click(); } }, 'Choose a picture...');
+          var drop = h('button', { class: 'mm-btn', type: 'button', onclick: function () { pic = null; setStatus(null); api.setParams({ shape: 5 }); api.rebuild(); } }, 'Remove picture');
+          var row = h('div', { class: 'mm-export-row' });
+          row.appendChild(pick); row.appendChild(drop);
+          container.appendChild(input); container.appendChild(row); container.appendChild(status);
+          setStatus = function (name) {
+            status.textContent = name ? 'Using: ' + name + ' (choose "Your picture" under Shape)' : 'No picture chosen.';
+            drop.disabled = !name;
+          };
+          setStatus(null);
+        },
+        build: function (p, api) { return build(p); }
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

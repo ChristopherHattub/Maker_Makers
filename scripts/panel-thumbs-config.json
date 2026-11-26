@@ -847,6 +847,15 @@
   "yaw": 25,
   "elev": 38
  },
+ "sunglasses-maker": {
+  "colors": {
+   "frame": "#2b3340",
+   "lens": "#6cb4ee",
+   "arm": "#2b3340"
+  },
+  "yaw": 28,
+  "elev": 22
+ },
  "console-faceplate": {
   "colors": {
    "plate": "#2b2f3a",
@@ -968,5 +977,34 @@
   },
   "yaw": 20,
   "elev": 22
+ },
+ "cryptex-puzzle-box": {
+  "colors": {
+   "cap": "#c9a55a",
+   "core": "#c9a55a",
+   "ring": "#d9d4c7",
+   "letters": "#2b3f66"
+  },
+  "yaw": 25,
+  "elev": 22
+ },
+ "lithophane-maker": {
+  "colors": {
+   "panel": "#f4e9d2",
+   "base": "#cfd8e6",
+   "loop": "#cfd8e6"
+  },
+  "yaw": 24,
+  "elev": 12
+ },
+ "cookie-cutter": {
+  "colors": {
+   "cutter": "#e5484d",
+   "handle": "#e5484d",
+   "stamp": "#f1f5f9",
+   "ridge": "#f1f5f9"
+  },
+  "yaw": 25,
+  "elev": 38
  }
 }

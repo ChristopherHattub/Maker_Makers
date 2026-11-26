@@ -542,5 +542,26 @@
     "hue": 38,
     "sat": 85,
     "light": 72
+  },
+  "cryptex-puzzle-box": {
+    "hue": 38,
+    "sat": 85,
+    "light": 72,
+    "fill": 0.5
+  },
+  "lithophane-maker": {
+    "hue": 38,
+    "sat": 85,
+    "light": 72
+  },
+  "cookie-cutter": {
+    "hue": 355,
+    "sat": 80,
+    "light": 72
+  },
+  "sunglasses-maker": {
+    "hue": 200,
+    "sat": 85,
+    "light": 70
   }
 }

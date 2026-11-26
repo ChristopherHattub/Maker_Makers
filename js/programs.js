@@ -842,7 +842,7 @@ const GENERATORS = [
     category: 'GAMING // CONSOLE COVERS',
     thumbnailUrl: 'assets/thumbnails/console-faceplate.svg',
     programUrl: 'programs/console-faceplate.html',
-    description: 'A decorative faceplate or cover panel at a fixed size for a Switch dock, Switch 2 dock, PS5 side panel or Xbox Series X front, with eight original designs for each: honeycomb, stripes, circuit traces, broken rings, pixel fade, mountains and sun, starburst, or a plain bezel. Set the plate thickness, rim, pattern size and height, and optionally cut vent slots. It prints flat with no supports. The console sizes are estimates, not measured, so test-print one before a long print; the PS5 panel and the Xbox front are larger than a small printer bed. Paint parts in the Color tool and export .STL.'
+    description: 'A decorative faceplate or cover panel at a fixed size: a small dock plate, a wide dock plate, a large side panel or a tall front plate (rough sizes of common game console covers, not affiliated with any console maker), with eight original designs for each: honeycomb, stripes, circuit traces, broken rings, pixel fade, mountains and sun, starburst, or a plain bezel. Set the plate thickness, rim, pattern size and height, and optionally cut vent slots. It prints flat with no supports. The console sizes are estimates, not measured, so test-print one before a long print; the PS5 panel and the Xbox front are larger than a small printer bed. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 121,
@@ -1122,6 +1122,42 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/accordion-lampshade.svg',
     programUrl: 'programs/accordion-lampshade.html',
     description: 'A diamond-pleated drum lampshade printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
+  },
+  {
+    slot: 151,
+    title: 'Cryptex Puzzle Box',
+    bundle: 'toys',
+    category: 'PUZZLES // SECRET BOXES',
+    thumbnailUrl: 'assets/thumbnails/cryptex-puzzle-box.svg',
+    programUrl: 'programs/cryptex-puzzle-box.html',
+    description: 'A cryptex with 3 to 7 turning letter rings that you print in one piece, no supports. Type your secret word and turn the rings until it reads along the pointer: only then do the notches line up and the cap slides off, opening a hidden compartment inside. Choose letters, digits or both, ring size and height, letter size, a scrambled or solved start, and the fit gap. Paint the cap, core, rings and letters in the Color tool and export .STL.'
+  },
+  {
+    slot: 152,
+    title: 'Lithophane Maker',
+    bundle: 'decor',
+    category: 'PHOTO // LITHOPHANES',
+    thumbnailUrl: 'assets/thumbnails/lithophane-maker.svg',
+    programUrl: 'programs/lithophane-maker.html',
+    description: 'Turn a photo or drawing into a lithophane: a relief that glows when lit from behind, thin where the picture is bright and thick where it is dark. Choose your own picture (it stays in your browser) or a built-in one, then pick a flat panel, a curved panel, a round lamp or a faceted lamp with 3 to 8 faces. Flat panels print standing on a base, leaning back, flat on the bed, or as a hanging ornament with an eyelet. Set the window shape (rounded, oval, heart, arch), frame, thinnest and thickest wall, brightness, contrast and softening; turn, mirror, zoom and move the picture. Standing forms soften steep edges so they print without supports. Paint the panel and base in the Color tool and export .STL.'
+  },
+  {
+    slot: 153,
+    title: 'Cookie Cutter Maker',
+    bundle: 'decor',
+    category: 'KITCHEN // COOKIE CUTTERS',
+    thumbnailUrl: 'assets/thumbnails/cookie-cutter.svg',
+    programUrl: 'programs/cookie-cutter.html',
+    description: 'Make a cookie cutter in any shape: pick a heart, star, flower, crescent moon, Christmas tree, gingerbread person, cloud, butterfly, fish, bone, leaf, polygon, circle or rectangle, or turn a simple picture of your own into the outline (it stays in your browser). Set the width, height, turn, mirror and corner rounding, then the cut depth, wall, cutting-edge thickness and pressing flange. Add a handle bar or cross, and a matching press stamp with raised outline lines that prints beside the cutter. The cutter prints flange down with no supports. Paint the parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 154,
+    title: 'Sunglasses Maker',
+    bundle: 'personal',
+    category: 'WEARABLES // SUNGLASSES',
+    thumbnailUrl: 'assets/thumbnails/sunglasses-maker.svg',
+    programUrl: 'programs/sunglasses-maker.html',
+    description: 'Design a pair of costume or toy sunglasses with folding arms on print-in-place hinges. Pick a lens style (wayfarer, aviator, round, cat-eye, hexagon, square or party hearts), then set the lens size, nose-bridge gap, rim width, brow bar and depth, and the arm length, height, thickness, ear bend and hinge clearance. Each hinge is a pin with a captured knuckle that swings after printing; fold the left arm in first, then the right. The frame prints upside down on its brow with the arms open and needs no supports. Paint the frame, lenses and arms in the Color tool and export .STL. Printed plastic is not eye protection.'
   }
 ];
 

@@ -132,66 +132,6 @@ function renderProgram(progId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// Consent gate before any file download. Keep the wording in sync with confirmDownload in programs/shared/generator-core.js.
-function confirmSiteDownload(proceed) {
-  if (document.getElementById('site-consent')) return;
-  const modal = document.createElement('div');
-  modal.className = 'site-modal';
-  modal.id = 'site-consent';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  modal.innerHTML = `<div class="site-modal-box">
-    <h2>Before you download</h2>
-    <p><strong>Safety Warning:</strong> 3D printed objects can shatter or break into small, sharp pieces. Items generated with this tool (such as articulated lanyard links, figures, or small accessories) are a severe choking hazard and are strictly not intended for young children.</p>
-    <p>Additionally, if you are generating custom lamp shades or lighting fixtures, do not use them with incandescent bulbs or high-heat sockets. Materials like Matte PLA and Silk PETG will warp, melt, and pose a severe fire hazard.</p>
-    <label class="site-modal-agree"><input type="checkbox" id="site-consent-agree"> <span>I understand and accept these safety risks.</span></label>
-    <div class="site-modal-actions"><button class="btn" type="button" id="site-consent-cancel">Cancel</button><button class="btn btn-amber" type="button" id="site-consent-go" disabled>Confirm &amp; Download</button></div>
-  </div>`;
-  const close = () => { document.removeEventListener('keydown', onKey, true); modal.remove(); };
-  const onKey = e => { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', onKey, true);
-  modal.addEventListener('click', e => { if (e.target === modal) close(); });
-  document.body.appendChild(modal);
-  const agree = modal.querySelector('#site-consent-agree');
-  const go = modal.querySelector('#site-consent-go');
-  agree.addEventListener('change', () => { go.disabled = !agree.checked; });
-  go.addEventListener('click', () => { if (!agree.checked) return; close(); proceed(); });
-  modal.querySelector('#site-consent-cancel').addEventListener('click', close);
-  agree.focus();
-}
-
-// Shared generators load programs/shared/*. Inline those files so the download works offline.
-async function downloadStandaloneHTML() {
-  if (!activeProgram.programUrl) return;
-  const pageUrl = new URL(activeProgram.programUrl, location.href);
-  const page = await fetch(pageUrl).then(r => r.text());
-  const text = u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => '');
-  const [css, printCheck, three, orbit, ...shared] = await Promise.all([
-    text(new URL('shared/generator.css', pageUrl)),
-    text(new URL('shared/print-check.js', pageUrl)),
-    text(new URL('../vendor/three/three.min.js', pageUrl)),
-    text(new URL('../vendor/three/OrbitControls.js', pageUrl)),
-    ...['export-utils.js', 'mesh-utils.js', 'sculpt.js', 'generator-core.js'].map(f => text(new URL('shared/' + f, pageUrl)))
-  ]);
-  // Pages with big font outlines load them from shared/fonts-*.js; fold those in too.
-  const fontTags = [...page.matchAll(/<script src="(shared\/fonts-[\w-]+\.js)"><\/script>/g)].map(m => m[1]);
-  const fontSrc = await Promise.all(fontTags.map(f => text(new URL(f, pageUrl))));
-  let inlined = page
-    .replace(/<link rel="stylesheet" href="shared\/generator\.css"\s*\/?>/, () => `<style>\n${css}\n</style>`)
-    .replace(/<link rel="stylesheet" href="\.\.\/vendor\/fonts\/fonts\.css">\s*/, '')
-    .replace(/<script src="\.\.\/vendor\/three\/three\.min\.js"><\/script>/, () => `<script>\n${three}\n</script>`)
-    .replace(/<script src="\.\.\/vendor\/three\/OrbitControls\.js"><\/script>/, () => `<script>\n${orbit}\n</script>`)
-    .replace(/<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*(?:<script src="shared\/sculpt\.js"><\/script>\s*)?<script src="shared\/generator-core\.js"><\/script>/,
-      () => `<script>\n${printCheck}\n${shared.join('\n')}\n</script>`);
-  fontTags.forEach((f, i) => { inlined = inlined.replace(`<script src="${f}"></script>`, () => `<script>\n${fontSrc[i]}\n</script>`); });
-  const url = URL.createObjectURL(new Blob([inlined], { type: 'text/html' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${activeProgram.id}-generator.html`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
 /*************************************************************************
  * 5. 100% FREE, PRECISE-COORDINATE PUBLIC 3D PRINTER RADAR MAP
  *************************************************************************/
