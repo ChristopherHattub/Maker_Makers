@@ -970,15 +970,7 @@
   "elev": 22
  },
  "audio-box-figure": {
-  "colors": {
-   "base": "#7fd6b4",
-   "body": "#d9a066",
-   "ears": "#8a5a3c",
-   "face": "#2b2f3a",
-   "accent": "#f5ecd7",
-   "text": "#f4a3b8"
-  },
-  "yaw": 28,
-  "elev": 20
+  "yaw": 24,
+  "elev": 16
  }
 }

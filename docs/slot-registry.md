@@ -36,7 +36,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 129 | Built: Bee & Beetle Bugs (bee, ladybug, stag beetle, dragonfly; no supports). |
 | 132 | Built: Crab & Lobster (print-in-place pincers, no supports). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
-| 160 | Built: Audio Box Figure (character on a round base with magnet pocket, NFC recess and name; compatible with Toniebox; unprinted). |
+| 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -169,7 +169,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 124 | Bear Builder | animals | `bear-builder.html` (brown, polar, panda and koala bears; sitting, standing, waving or on all fours; ears, belly patch, scarf, beanie or party hat; built from `tools/animals/bear-builder.js`; unprinted) |
 | 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` (bug picker: honey bee, ladybug, stag beetle, dragonfly; flat, raised or folded wings, patterns, antennae, legs; unprinted) |
 | 132 | Crab & Lobster | animals | `crab-lobster.html` (crab or lobster with print-in-place pincers on a post hinge, 2-5 legs per side, eye stalks, five shell textures) |
-| 160 | Audio Box Figure | toys | `audio-box-figure.html` (bear, bunny, cat, robot, ghost or dino on a round, square, hex or octagon base with magnet pocket (one, two or four), NFC tag recess and raised name; compatible with Toniebox; unprinted) |
+| 160 | Audio Box Figure | toys | `audio-box-figure.html` (twelve sculpted characters, hats, headphones and neckwear on a base with six outlines, rim ring, decorations, curved name, magnet pockets (one, two or four) and NFC tag pocket, open or sealed; compatible with Toniebox; unprinted) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
 
 ## Groups (BUNDLES)

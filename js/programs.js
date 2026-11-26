@@ -1130,7 +1130,7 @@ const GENERATORS = [
     category: 'TOYS // AUDIO FIGURES',
     thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
     programUrl: 'programs/audio-box-figure.html',
-    description: 'A custom character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick a bear, bunny, cat, robot, ghost or dino and set its height, width, ears, face, belly patch and scarf. The base plate has a round, rounded-square, hexagon or octagon outline, a pocket for one, two or four disc magnets in common sizes (or your own), an optional NFC tag recess on the underside, and your name raised on the front rim. The magnet and tag go in after printing. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure. Paint parts in the Color tool and export .STL.'
+    description: 'A sculpted character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of twelve original characters (bear, bunny, cat, puppy, fox, owl, penguin, frog, unicorn, dino, robot, ghost), choose an expression, and add a party hat, crown, beanie, bow, headphones, scarf or bow tie. Each part comes in its own colour. The base plate has six outlines, a rim ring, stars, hearts, notes or dots, and your name curved along the front, plus pockets for one, two or four disc magnets and an NFC tag, open underneath or sealed inside with a print pause. Prints with no supports apart from the pocket roofs. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure.'
   }
 ];
 

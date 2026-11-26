@@ -23,22 +23,40 @@
     "defaults": [
       "overhang"
     ],
-    "Bear with name": [
+    "Bear with headphones": [
       "overhang"
     ],
-    "Bunny, tall ears": [
+    "Bunny with a bow": [
       "overhang"
     ],
-    "Cat, two magnets": [
+    "Cat in a scarf": [
       "overhang"
     ],
-    "Robot, NFC tag under base": [
+    "Puppy with a bow tie": [
       "overhang"
     ],
-    "Ghost, no patch": [
+    "Fox, smiling eyes": [
       "overhang"
     ],
-    "Dino on a hexagon": [
+    "Owl on a cog base": [
+      "overhang"
+    ],
+    "Penguin in a beanie": [
+      "overhang"
+    ],
+    "Frog prince": [
+      "overhang"
+    ],
+    "Unicorn, sealed magnet": [
+      "overhang"
+    ],
+    "Dino party": [
+      "overhang"
+    ],
+    "Robot, NFC tag": [
+      "overhang"
+    ],
+    "Ghost, surprised": [
       "overhang"
     ],
     "Default bear": [
