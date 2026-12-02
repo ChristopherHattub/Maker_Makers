@@ -37,9 +37,10 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 132 | Built: Crab & Lobster (print-in-place pincers, no supports). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
+| 162 | Built: Crocs Faceplate (clog faceplate with snap pegs; flat by default; unprinted). |
 | 125+ | Free (check open PRs first). Any number works. |
 
-Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 125 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -177,6 +178,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
+| 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (size presets, hole-grid snap pegs, separate pins or one piece, raised or inlaid name, patterns, optional dome; unprinted) |
 
 ## Groups (BUNDLES)
 
@@ -205,7 +207,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | garden | Garden | planned (empty) |
 | flexi | Flexi Creatures | 10 |
 | animals | Animals & Creatures | 16 |
-| jewelry | Jewellery & Wearables | 1 |
+| jewelry | Jewellery & Wearables | 2 |
 | tabletop | Tabletop & Gaming | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.
 

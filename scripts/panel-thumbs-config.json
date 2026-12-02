@@ -966,5 +966,16 @@
  "audio-box-figure": {
   "yaw": 24,
   "elev": 16
+ },
+ "crocs-faceplate": {
+  "colors": {
+   "plate": "#93c5fd",
+   "border": "#c084fc",
+   "text": "#334155",
+   "pins": "#fde047",
+   "pegs": "#fde047"
+  },
+  "elev": 52,
+  "yaw": 20
  }
 }

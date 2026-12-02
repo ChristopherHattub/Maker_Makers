@@ -1160,6 +1160,15 @@ const GENERATORS = [
     description: 'A dreidel fidget spinner: a four-lobed spinner with the Hebrew letters Nun, Gimel, Hey and Shin (or Pe) on the arms and a dreidel or Star of David emblem on a print-in-place hub, or a 608 bearing version. Also Star of David six-arm, menorah three-arm and weighted versions. Paint parts in the Color tool and export .STL.'
   },
   {
+    slot: 162,
+    title: 'Crocs Faceplate',
+    bundle: 'jewelry',
+    category: 'WEARABLES // SHOE CHARMS',
+    thumbnailUrl: 'assets/thumbnails/crocs-faceplate.svg',
+    programUrl: 'programs/crocs-faceplate.html',
+    description: 'A faceplate that covers the top of a clog and snaps into its charm holes with two to four split pegs. Shoe size presets, your measured hole spacing and tolerance, six outlines, cut-out patterns, a raised name and border, separate snap pins or a one-piece build, and an optional dome curve. Defaults print flat with no supports. Paint parts in the Color tool and export .STL. Not made or endorsed by Crocs.'
+  },
+  {
     slot: 161,
     title: 'Hanukkah Infinity Cube',
     bundle: 'hanukkah',
