@@ -171,11 +171,18 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 132 | Crab & Lobster | animals | `crab-lobster.html` (crab or lobster with print-in-place pincers on a post hinge, 2-5 legs per side, eye stalks, five shell textures) |
 | 160 | Audio Box Figure | toys | `audio-box-figure.html` (twelve sculpted characters, hats, headphones and neckwear on a base with six outlines, rim ring, decorations, curved name, magnet pockets (one, two or four) and NFC tag pocket, open or sealed; compatible with Toniebox; unprinted) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
+| 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 body shapes, 4 handles, Hebrew letters; unprinted) |
+| 156 | Menorah Creator | hanukkah | `menorah-creator.html` (curved, chevron, row, circle; cups, bases, printed candles; unprinted) |
+| 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
+| 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
+| 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
+| 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 
 ## Groups (BUNDLES)
 
 | id | Name | Members |
 | --- | --- | --- |
+| hanukkah | Hanukkah | 6 |
 | halloween | Halloween | 5 |
 | christmas | Christmas | 8 |
 | easter | Easter & Spring | 6 |

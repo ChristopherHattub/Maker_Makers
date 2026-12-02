@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-161 Hanukkah Infinity Cube // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script>
+    // Hanukkah Infinity Cube: eight cubes in a ring joined by print-in-place knuckle hinges on the outer seams.
+    // The hinge layout was found and checked by tools/infinity-cube (docs/infinity-cube.md).
+    // Each body is sampled on its own grid (cube faces sit exactly on grid planes) and meshed as voxel faces.
+    // Y is up: six hinges stand vertical, two lie along Z.
+    (function () {
+      'use strict';
+
+      // Ring order 000 100 110 010 011 111 101 001 (cell x,y,z). ax: 0 x, 1 y, 2 z. p: axis point in half-cell units.
+      var RING = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 0, 1], [0, 0, 1]];
+      var HINGES = [
+        { a: 0, b: 1, ax: 1, p: [2, 0, 0] }, { a: 1, b: 2, ax: 2, p: [4, 2, 0] },
+        { a: 2, b: 3, ax: 1, p: [2, 0, 0] }, { a: 3, b: 4, ax: 1, p: [0, 0, 2] },
+        { a: 4, b: 5, ax: 1, p: [2, 0, 4] }, { a: 5, b: 6, ax: 2, p: [4, 2, 0] },
+        { a: 6, b: 7, ax: 1, p: [2, 0, 4] }, { a: 7, b: 0, ax: 1, p: [0, 0, 2] }
+      ];
+      var FACES = ['Plain', 'Star of David', 'Dreidel diamond'];
+
+      function layout(p) {
+        var S = p.size, G = p.gap, P = S + G, c = p.clear, g = c;
+        var axialDil = Math.min(c, G - 0.05);
+        var solids = [];
+        var bodies = RING.map(function (cell, i) {
+          return { i: i, cell: cell, o: [cell[0] * P + G / 2, cell[1] * P + G / 2, cell[2] * P + G / 2], own: [] };
+        });
+        HINGES.forEach(function (h, hi) {
+          var A = bodies[h.a], B = bodies[h.b], ax = h.ax;
+          var perp = [0, 1, 2].filter(function (k) { return k !== ax; });
+          var cx = h.p[perp[0]] * P / 2, cy = h.p[perp[1]] * P / 2;
+          var lo = A.o[ax], hi2 = lo + S, w = (S - 2 * g) / 3;
+          var segs = [[lo, lo + w, A], [lo + w + g, lo + 2 * w + g, B], [lo + 2 * w + 2 * g, hi2, A]];
+          segs.forEach(function (s) {
+            var sd = { ax: ax, perp: perp, cx: cx, cy: cy, a0: s[0], a1: s[1], rad: p.knuckle, owner: s[2].i, clip: p.flush > 0 && s[2] === A };
+            solids.push(sd); s[2].own.push(sd);
+          });
+          if (p.flush > 0) {
+            // the pin stays full round only where it passes through the partner's middle knuckle
+            [[lo, segs[1][0]], [segs[1][1], hi2]].forEach(function (r2) {
+              var pc = { ax: ax, perp: perp, cx: cx, cy: cy, a0: r2[0], a1: r2[1], rad: p.pin, owner: A.i, clip: true };
+              solids.push(pc); A.own.push(pc);
+            });
+            var pm = { ax: ax, perp: perp, cx: cx, cy: cy, a0: segs[1][0], a1: segs[1][1], rad: p.pin, owner: A.i };
+            solids.push(pm); A.own.push(pm);
+          } else {
+            var pin = { ax: ax, perp: perp, cx: cx, cy: cy, a0: lo, a1: hi2, rad: p.pin, owner: A.i };
+            solids.push(pin); A.own.push(pin);
+          }
+        });
+        return { S: S, G: G, P: P, c: c, ad: axialDil, bodies: bodies, solids: solids, env: [G / 2, 2 * P - G / 2] };
+      }
+
+      function inSolid(s, x, y, z, dil, ad) {
+        var q = s.ax === 0 ? x : (s.ax === 1 ? y : z);
+        if (q < s.a0 - ad || q > s.a1 + ad) return false;
+        var u = (s.perp[0] === 0 ? x : (s.perp[0] === 1 ? y : z)) - s.cx;
+        var v = (s.perp[1] === 0 ? x : (s.perp[1] === 1 ? y : z)) - s.cy;
+        var r = s.rad + dil;
+        return u * u + v * v <= r * r;
+      }
+
+      function starIn(u, v, R) {
+        // two overlapping equilateral triangles, circumradius R
+        function tri(sgn) {
+          var k = sgn * v;
+          if (k < -R / 2 || k > R) return false;
+          var half = (R - k) / Math.sqrt(3);
+          return Math.abs(u) <= half;
+        }
+        return tri(1) || tri(-1);
+      }
+
+      function faceCut(p, lay, b, x, y, z) {
+        // returns true when (x,y,z) lies inside an engraved design on one of the cube's faces (not the underside: it would bridge on the bed)
+        var d = p.depth, S = lay.S, R = S * p.emblem / 100;
+        var lx = x - b.o[0], ly = y - b.o[1], lz = z - b.o[2];
+        var L = [lx, ly, lz], k, a, u, v;
+        for (a = 0; a < 3; a++) {
+          var near = L[a] < d && a !== 1, far = L[a] > S - d;
+          if (!near && !far) continue;
+          u = L[(a + 1) % 3] - S / 2; v = L[(a + 2) % 3] - S / 2;
+          if (p.face === 1 ? starIn(u, v, R) : (Math.abs(u) + Math.abs(v) <= R * 0.9)) return true;
+        }
+        return false;
+      }
+
+      function bodyOcc(p, lay, b) {
+        var S = lay.S, ad = lay.ad, c = lay.c;
+        var N = Math.max(40, Math.round(S / p.detail)), h = S / N;
+        var lo = [b.o[0], b.o[1], b.o[2]], hi = [b.o[0] + S, b.o[1] + S, b.o[2] + S];
+        b.own.forEach(function (s) {
+          var rr = s.rad;
+          var ext = [[], [], []];
+          ext[s.ax] = [s.a0, s.a1];
+          ext[s.perp[0]] = [s.cx - rr, s.cx + rr];
+          ext[s.perp[1]] = [s.cy - rr, s.cy + rr];
+          for (var k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], ext[k][0]); hi[k] = Math.max(hi[k], ext[k][1]); }
+        });
+        var org = [], n = [];
+        for (var k2 = 0; k2 < 3; k2++) {
+          var steps0 = Math.ceil((b.o[k2] - lo[k2]) / h - 1e-6);
+          var steps1 = Math.ceil((hi[k2] - (b.o[k2] + S)) / h - 1e-6);
+          org[k2] = b.o[k2] - steps0 * h;
+          n[k2] = N + steps0 + steps1;
+        }
+        // other bodies' solids that can reach this body
+        var cuts = lay.solids.filter(function (s) {
+          if (s.owner === b.i) return false;
+          var rr = s.rad + c + ad, ok = true;
+          var ext = [[], [], []];
+          ext[s.ax] = [s.a0 - ad, s.a1 + ad];
+          ext[s.perp[0]] = [s.cx - rr, s.cx + rr];
+          ext[s.perp[1]] = [s.cy - rr, s.cy + rr];
+          for (var k = 0; k < 3; k++) if (ext[k][1] < lo[k] || ext[k][0] > hi[k]) ok = false;
+          return ok;
+        });
+        var nx = n[0], ny = n[1], nz = n[2], occ = new Uint8Array(nx * ny * nz);
+        var cubeLo = b.o, cubeHi = [b.o[0] + S, b.o[1] + S, b.o[2] + S];
+        var i, j, k3, x, y, z, idx = 0, inside, m;
+        for (k3 = 0; k3 < nz; k3++) {
+          z = org[2] + (k3 + 0.5) * h;
+          for (j = 0; j < ny; j++) {
+            y = org[1] + (j + 0.5) * h;
+            for (i = 0; i < nx; i++, idx++) {
+              x = org[0] + (i + 0.5) * h;
+              inside = x > cubeLo[0] && x < cubeHi[0] && y > cubeLo[1] && y < cubeHi[1] && z > cubeLo[2] && z < cubeHi[2];
+              if (inside && p.face > 0 && faceCut(p, lay, b, x, y, z)) inside = false;
+              if (!inside) for (m = 0; m < b.own.length; m++) if (inSolid(b.own[m], x, y, z, 0, 0)) {
+                if (b.own[m].clip && (x < lay.env[0] || x > lay.env[1] || y < lay.env[0] || y > lay.env[1] || z < lay.env[0] || z > lay.env[1])) continue;
+                inside = true; break;
+              }
+              if (inside) for (m = 0; m < cuts.length; m++) if (inSolid(cuts[m], x, y, z, c, ad)) { inside = false; break; }
+              occ[idx] = inside ? 1 : 0;
+            }
+          }
+        }
+        return { occ: occ, org: org, n: n, h: h };
+      }
+
+      function bodyMesh(p, lay, b) {
+        var g = bodyOcc(p, lay, b), occ = g.occ, org = g.org, h = g.h, nx = g.n[0], ny = g.n[1], nz = g.n[2];
+        var out = [], i, j, k3;
+        function at(a, bq, cq) { return (a < 0 || bq < 0 || cq < 0 || a >= nx || bq >= ny || cq >= nz) ? 0 : occ[a + nx * (bq + ny * cq)]; }
+        function quad(ax, plane, u0, v0, u1, v1, pos) {
+          var u = (ax + 1) % 3, v = (ax + 2) % 3, P0 = [0, 0, 0], P1 = [0, 0, 0], P2 = [0, 0, 0], P3 = [0, 0, 0];
+          P0[ax] = P1[ax] = P2[ax] = P3[ax] = plane;
+          P0[u] = u0; P0[v] = v0; P1[u] = u1; P1[v] = v0; P2[u] = u1; P2[v] = v1; P3[u] = u0; P3[v] = v1;
+          if (pos) out.push(P0[0], P0[1], P0[2], P1[0], P1[1], P1[2], P2[0], P2[1], P2[2], P0[0], P0[1], P0[2], P2[0], P2[1], P2[2], P3[0], P3[1], P3[2]);
+          else out.push(P0[0], P0[1], P0[2], P2[0], P2[1], P2[2], P1[0], P1[1], P1[2], P0[0], P0[1], P0[2], P3[0], P3[1], P3[2], P2[0], P2[1], P2[2]);
+        }
+        var c3 = [0, 0, 0];
+        for (k3 = 0; k3 < nz; k3++) for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+          if (!occ[i + nx * (j + ny * k3)]) continue;
+          c3[0] = i; c3[1] = j; c3[2] = k3;
+          for (var a = 0; a < 3; a++) {
+            var u2 = (a + 1) % 3, v2 = (a + 2) % 3;
+            var u0 = org[u2] + c3[u2] * h, v0 = org[v2] + c3[v2] * h;
+            var pl = org[a] + c3[a] * h;
+            var q = [i, j, k3]; q[a] += 1;
+            if (!at(q[0], q[1], q[2])) quad(a, pl + h, u0, v0, u0 + h, v0 + h, true);
+            q[a] -= 2;
+            if (!at(q[0], q[1], q[2])) quad(a, pl, u0, v0, u0 + h, v0 + h, false);
+          }
+        }
+        return out;
+      }
+
+      function buildCube(p) {
+        var lay = layout(p), bluePos = [], whitePos = [];
+        lay.bodies.forEach(function (b) {
+          var m = bodyMesh(p, lay, b);
+          // centre on X/Z, sit on the bed
+          var sx = lay.P, sy = lay.G / 2, sz = lay.P, t = ((b.cell[0] + b.cell[1] + b.cell[2]) % 2) ? whitePos : bluePos;
+          for (var i = 0; i < m.length; i += 3) t.push(m[i] - sx, m[i + 1] - sy, m[i + 2] - sz);
+        });
+        window.__IC = { layout: lay, occ: function (b) { return bodyOcc(p, lay, lay.bodies[b]); }, params: p };
+        return [
+          { name: 'blue', positions: new Float32Array(bluePos), color: '#2f5fd0' },
+          { name: 'white', positions: new Float32Array(whitePos), color: '#f4f7fb' }
+        ];
+      }
+
+      var D = { flush: 1, size: 20, gap: 0.5, clear: 0.45, knuckle: 2.6, pin: 1.0, detail: 0.3, face: 1, depth: 0.6, emblem: 32 };
+      function V(o) { var r = {}; Object.keys(D).forEach(function (k) { r[k] = D[k]; }); Object.keys(o).forEach(function (k) { r[k] = o[k]; }); return r; }
+
+      window.MM_GENERATOR = {
+        code: 'MM-161',
+        category: 'HANUKKAH // FIDGET',
+        title: 'Hanukkah Infinity Cube',
+        fileName: 'Hanukkah_Infinity_Cube',
+        printerLink: '../index.html#map-screen',
+        defaultColor: '#2f5fd0',
+        printCheckOptions: { bridgeGap: 0.9 },
+        palette: [
+          { name: 'Hanukkah Blue', color: '#2f5fd0' }, { name: 'Snow White', color: '#f4f7fb' },
+          { name: 'Gold Gelt', color: '#e3b23c' }, { name: 'Silver Foil', color: '#cfd6df' },
+          { name: 'Sky Blue', color: '#7db4f0' }, { name: 'Midnight Navy', color: '#1c2f6b' }
+        ],
+        partNames: { blue: 'Blue cubes', white: 'White cubes' },
+        parameters: [
+          { group: 'Cube', key: 'size', label: 'Cube size', unit: ' mm', min: 16, max: 30, step: 1, value: D.size },
+          { group: 'Cube', key: 'face', label: 'Face design', unit: '', min: 0, max: 2, step: 1, value: D.face, options: FACES },
+          { group: 'Cube', key: 'emblem', label: 'Design size', unit: ' %', min: 20, max: 42, step: 1, value: D.emblem, showIf: function (p) { return Math.round(p.face) > 0; } },
+          { group: 'Cube', key: 'depth', label: 'Engraving depth', unit: ' mm', min: 0.4, max: 1.2, step: 0.1, value: D.depth, showIf: function (p) { return Math.round(p.face) > 0; } },
+          { group: 'Hinges', key: 'flush', label: 'Hinge ends flush with the cube', unit: '', min: 0, max: 1, step: 1, value: D.flush, options: ['Round beads', 'Flush ends'] },
+          { group: 'Hinges', key: 'knuckle', label: 'Knuckle radius', unit: ' mm', min: 2.2, max: 3.6, step: 0.1, value: D.knuckle },
+          { group: 'Hinges', key: 'pin', label: 'Pin radius', unit: ' mm', min: 0.8, max: 1.4, step: 0.1, value: D.pin },
+          { group: 'Hinges', key: 'clear', label: 'Hinge clearance (raise if stuck)', unit: ' mm', min: 0.35, max: 0.7, step: 0.05, value: D.clear },
+          { group: 'Hinges', key: 'gap', label: 'Gap between cubes', unit: ' mm', min: 0.4, max: 1, step: 0.1, value: D.gap },
+          { group: 'Quality', key: 'detail', label: 'Mesh detail (smaller is smoother, slower)', unit: ' mm', min: 0.2, max: 0.5, step: 0.05, value: D.detail }
+        ],
+        presets: [
+          { label: 'Star of David cube', values: V({}) },
+          { label: 'Plain cube', values: V({ face: 0 }) },
+          { label: 'Dreidel diamonds', values: V({ face: 2, emblem: 34 }) },
+          { label: 'Big desk cube', values: V({ size: 28, knuckle: 3.2, pin: 1.3, detail: 0.4 }) },
+          { label: 'Loose hinges', values: V({ clear: 0.6, gap: 0.7 }) },
+          { label: 'Default infinity cube', values: V({}) }
+        ],
+        tabs: [{
+          id: 'notes',
+          label: 'Info',
+          hint: 'How it folds and prints.',
+          mount: function (container) {
+            var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+            container.appendChild(mk('h3', 'mm-group-title', 'Print in place'));
+            container.appendChild(mk('p', 'mm-note', 'Print as shown, no supports. The cubes are 0.5 mm apart; the hinges are knuckle pins on the outer seams. Twist and wiggle each hinge to break it free, then fold.'));
+            container.appendChild(mk('p', 'mm-note', 'Eight cubes form a ring, each joined to the next by a hinge that turns from minus 90 to plus 180 degrees. A simulation (tools/infinity-cube) checked that this layout folds through 33 positions without any cubes colliding.'));
+            container.appendChild(mk('p', 'mm-note', 'If a hinge is stiff, raise Hinge clearance. The mesh is built from small blocks, so smooth detail takes a few seconds and makes a large file.'));
+          }
+        }],
+        build: function (p) { return buildCube(p); }
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>
