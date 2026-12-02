@@ -19,6 +19,50 @@
       "overhang"
     ]
   },
+  "audio-box-figure": {
+    "defaults": [
+      "overhang"
+    ],
+    "Bear with headphones": [
+      "overhang"
+    ],
+    "Bunny with a bow": [
+      "overhang"
+    ],
+    "Cat in a scarf": [
+      "overhang"
+    ],
+    "Puppy with a bow tie": [
+      "overhang"
+    ],
+    "Fox, smiling eyes": [
+      "overhang"
+    ],
+    "Owl on a cog base": [
+      "overhang"
+    ],
+    "Penguin in a beanie": [
+      "overhang"
+    ],
+    "Frog prince": [
+      "overhang"
+    ],
+    "Unicorn, sealed magnet": [
+      "overhang"
+    ],
+    "Dino party": [
+      "overhang"
+    ],
+    "Robot, NFC tag": [
+      "overhang"
+    ],
+    "Ghost, surprised": [
+      "overhang"
+    ],
+    "Default bear": [
+      "overhang"
+    ]
+  },
   "banner-letters": {
     "Big pennants": [
       "overhang"

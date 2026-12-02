@@ -12,10 +12,10 @@
   <script src="shared/fonts-ring.js"></script>
   <script>
     // Spinner Ring: a finger ring with a spinning outer band, printed in place as one piece (no assembly, no supports).
-    // Default mechanism: a ring of little rollers between the bands. Each roller has a 45-degree ridge that runs in a
-    // V race in both bands, so the bands roll instead of rubbing and the ridges keep them locked together. Classic
-    // mechanism: the original V rib in a V groove (sliding contact). Clearance is fixed, and every edge on the bed has
-    // a small chamfer so elephant foot cannot weld the parts together.
+    // A 45-degree V rib on the spinning band runs in a V groove in the inner band. Refinements over the first version
+    // (which spun briefly and wore out): the bands only touch on two narrow lands at the faces (the middle of the inner
+    // band is relieved), the rib's underside, the one overhang, has extra room so its droop cannot drag, and every
+    // edge on the bed has a small chamfer so elephant foot cannot weld the parts together. Clearance is fixed.
     // The spinning band can carry raised text (11 fonts), one of five relief patterns or a shaped silhouette. The Print
     // tab plays a looping demo of the spin. The page layout, the viewport, the Color tool and the exports come from
     // shared/generator-core.js.
@@ -644,54 +644,18 @@
       // -----------------------------------------------------------------------
       // Print-in-place dimensions are fixed on purpose (not sliders) so every ring comes off the bed working.
       var GAP = 0.4, CH = 0.3;                      // clearance between moving parts; 45-degree chamfer on every edge at the bed
-      var RA = 1.1, RE = 0.6, RT = 0.3;             // roller core radius, ridge height, half the ridge's flat tip
+      var GD = 1.6, LAND = 1.5, REL = 0.3, DROOP = 0.2;  // groove depth, bearing land height, relief between lands, room under the rib
       var lastLayout = null;                        // read by the Print tab demo
 
-      // Roller outline in (distance from the roller's axis, height), bottom to top.
-      function rollerProfile(H, ym) {
-        return [[RA - CH, 0], [RA, CH], [RA, ym - RT - RE], [RA + RE, ym - RT], [RA + RE, ym + RT], [RA, ym + RT + RE], [RA, H - CH], [RA - CH, H]];
-      }
-      // Offset an open chain of [x, y] points (any order of y) by d to its right-hand side.
-      function offsetChain(P, d) {
-        var L = [], out = [], i;
-        for (i = 0; i < P.length - 1; i++) {
-          var dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], len = Math.sqrt(dx * dx + dy * dy);
-          L.push([P[i][0] + dy / len * d, P[i][1] - dx / len * d, dx, dy]);
-        }
-        out.push([L[0][0], L[0][1]]);
-        for (i = 1; i < L.length; i++) {
-          var A = L[i - 1], B = L[i], den = A[2] * B[3] - A[3] * B[2];
-          var t = Math.abs(den) < 1e-12 ? 0 : ((B[0] - A[0]) * B[3] - (B[1] - A[1]) * B[2]) / den;
-          out.push(Math.abs(den) < 1e-12 ? [B[0], B[1]] : [A[0] + t * A[2], A[1] + t * A[3]]);
-        }
-        var Z = L[L.length - 1];
-        out.push([Z[0] + Z[2], Z[1] + Z[3]]);
-        return out;
-      }
-
       function buildRing(p) {
-        var ri = p.size / 2, Wb = p.width, ym = Wb / 2, c = GAP, cb = 0.5, rollers = p.mech < 1;
-        var r1, roi, groove, innerRows, raceDown, rollerMesh = null, Rc = 0, nR = 0;
-        if (rollers) {
-          // Rollers ride between the bands; the races are the roller outline offset by the clearance.
-          r1 = ri + 1.45 + RE; Rc = r1 + c + RA; roi = Rc + RA + c; groove = RE;
-          var race = offsetChain(rollerProfile(Wb, ym).slice(1, -1), c);   // from (RA + c, CH) up to (RA + c, Wb - CH)
-          innerRows = [[ri, 0], [r1 - CH, 0]].concat(race.map(function (q) { return [Rc - q[0], q[1]]; }), [[r1, Wb], [ri + cb, Wb], [ri, Wb - cb]]);
-          raceDown = race.slice().reverse().map(function (q) { return [Rc + q[0], q[1]]; });
-          nR = Math.max(6, Math.floor(TAU * Rc / (2 * (RA + RE) + 1.2)));
-          var one = revolve([[0, 0]].concat(rollerProfile(Wb, ym), [[0, Wb]]), 20);
-          rollerMesh = [];
-          for (var k = 0; k < nR; k++) {
-            var th = TAU * (k + 0.5) / nR;
-            append(rollerMesh, mv(one, Rc * Math.sin(th), 0, Rc * Math.cos(th)));
-          }
-        } else {
-          // Classic: a V rib on the spinning band runs in a V groove in the inner band (both flanks 45 degrees).
-          var gd = 1.6, k2 = 0.414 * c;
-          r1 = ri + 3.0; roi = r1 + c; groove = 0;
-          innerRows = [[ri, 0], [r1 - CH, 0], [r1, CH], [r1, ym - gd], [r1 - gd, ym], [r1, ym + gd], [r1, Wb], [ri + cb, Wb], [ri, Wb - cb]];
-          raceDown = [[roi, Wb], [roi, ym + gd - k2], [r1 - gd + 1.414 * c, ym], [roi, ym - gd + k2], [roi, CH]];
-        }
+        var ri = p.size / 2, Wb = p.width, ym = Wb / 2, c = GAP, cb = 0.5, groove = 0;
+        var r1 = ri + 3.0, roi = r1 + c, k2 = 0.414 * c, tip = r1 - GD + 1.414 * c;
+        // Inner band: chamfered foot, a land at each face (0.4 mm from the spinning band), relieved by REL between them,
+        // and the V groove. The relief steps are 45 degrees.
+        var innerRows = [[ri, 0], [r1 - CH, 0], [r1, CH], [r1, LAND], [r1 - REL, LAND + REL], [r1 - REL, ym - GD + REL], [r1 - GD, ym],
+                         [r1 - REL, ym + GD - REL], [r1 - REL, Wb - LAND - REL], [r1, Wb - LAND], [r1, Wb], [ri + cb, Wb], [ri, Wb - cb]];
+        // Spinning band's inside, top to bottom: the rib, its lower flank moved up by DROOP (a 0.2 mm flat under the tip).
+        var raceDown = [[roi, Wb], [roi, ym + GD - k2], [tip, ym], [tip + DROOP, ym], [roi, ym - GD + k2 + DROOP], [roi, CH]];
         var rout = roi + p.thick, bev = Math.min(0.9, p.thick / 3);
         var inner = revolve(innerRows, 128);
 
@@ -730,14 +694,12 @@
         if (!shapeMode) rows.push([rout, 0]);
         surface.forEach(function (s) { rows.push([s[0], s[1]]); });
         if (!shapeMode) rows.push([rout - bev, Wb]);
-        if (rollers) rows.push([roi, Wb]);
         raceDown.forEach(function (q) { rows.push(q); });
         var outer = revolve(rows, N);
 
         // Printed assembled, standing on the bed.
         lastLayout = { ym: ym, Wb: Wb, rout: rout + amp };
         var out = [{ name: 'inner', positions: toF32(inner) }, { name: 'outer', positions: toF32(outer) }];
-        if (rollerMesh) out.push({ name: 'rollers', positions: toF32(rollerMesh) });
 
         if (p.deco === 1) {
           var text = buildText(p, rout, Wb, bev);
@@ -748,7 +710,7 @@
 
       // -----------------------------------------------------------------------
       // Print tab demo: the ring on the bed, it tilts toward the viewer and the spinning band is flicked and slows down
-      // (the rollers follow at a bit under half its speed). Purely visual: it moves the meshes, never the exported
+      // Purely visual: it moves the meshes, never the exported
       // geometry. The engine calls onStage once and onFrame every frame.
       // -----------------------------------------------------------------------
       var demo = { T: null, group: null, caption: null, live: false, start: 0, shown: '' };
@@ -774,10 +736,8 @@
         var us = seg(t, 2.4, 9.0), spin = 3.4 * TAU * (1 - Math.pow(1 - us, 2.2));
         var yc = L.ym + L.rout * Math.sin(a) + (L.Wb / 2) * (Math.cos(a) - 1) + 0.3 * sm(clamp(a * 10, 0, 1));
         var world = new T.Matrix4().makeTranslation(0, yc, 0).multiply(new T.Matrix4().makeRotationX(a));
-        var hasRollers = false;
         demo.group.children.forEach(function (mesh) {
-          var phi = mesh.name === 'inner' ? 0 : mesh.name === 'rollers' ? spin * 0.45 : spin;
-          if (mesh.name === 'rollers') hasRollers = true;
+          var phi = mesh.name === 'inner' ? 0 : spin;
           var m = world.clone().multiply(new T.Matrix4().makeRotationY(phi)).multiply(new T.Matrix4().makeTranslation(0, -L.ym, 0));
           mesh.matrixAutoUpdate = false;
           mesh.matrix.copy(m);
@@ -785,7 +745,7 @@
         });
         var say = t < 1.4 ? '1  Prints as one piece, already assembled. No supports.'
           : t < 4.6 ? '2  First time: hold the inner band and twist the spinning band both ways until it turns freely.'
-          : hasRollers ? '3  Flick it: the rollers carry the spinning band round.' : '3  Flick it: the spinning band turns around the inner band.';
+          : '3  Flick it: the spinning band turns around the inner band.';
         if (say !== demo.shown && demo.caption) { demo.caption.textContent = say; demo.shown = say; }
         if (demo.caption) demo.caption.hidden = false;
       }
@@ -805,7 +765,6 @@
         { group: 'Ring', key: 'size', label: 'Finger diameter', unit: ' mm', min: 14, max: 24, step: 0.5, value: 18.5 },
         { group: 'Ring', key: 'width', label: 'Band width', unit: ' mm', min: 8, max: 16, step: 0.5, value: 10 },
         { group: 'Ring', key: 'thick', label: 'Spinning band thickness', unit: ' mm', min: 2.75, max: 5, step: 0.25, value: 3 },
-        { group: 'Ring', key: 'mech', label: 'Spin mechanism', unit: '', min: 0, max: 1, step: 1, value: 0, options: ['Rollers', 'Classic rib'] },
         { group: 'Spinning band', key: 'deco', label: 'Show on the band', unit: '', min: 0, max: 3, step: 1, value: 1, options: ['Plain', 'Text', 'Pattern', 'Shape'] },
         { group: 'Text', key: 'font', label: 'Font', unit: '', min: 0, max: FONT_LABELS.length - 1, step: 1, value: 1, options: FONT_LABELS, showIf: function (p) { return p.deco === 1; } },
         { group: 'Text', key: 'textSize', label: 'Text height (of band)', unit: '%', min: 60, max: 100, step: 5, value: 100, format: function (v) { return Math.round(v) + '%'; }, showIf: function (p) { return p.deco === 1; } },
@@ -846,7 +805,7 @@
           { name: 'Phantom Ice', color: '#93c5fd' }, { name: 'Berry Sorbet', color: '#fda4af' },
           { name: 'Shadow Black', color: '#334155' }, { name: 'Sunny Yellow', color: '#fde047' }
         ],
-        partNames: { inner: 'Inner band', outer: 'Spinning band', rollers: 'Rollers', text: 'Text' },
+        partNames: { inner: 'Inner band', outer: 'Spinning band', text: 'Text' },
         parameters: PARAMS,
         presets: [
           preset('Default ring with text', {}),
@@ -854,7 +813,6 @@
           preset('Wide statement band', { size: 20, width: 14, thick: 3.5, textDepth: 1 }),
           preset('Small finger', { size: 15, width: 8, deco: 0 }),
           preset('Pixel text', { font: 0 }),
-          preset('Classic rib (original)', { mech: 1 }),
           preset('Honeycomb band', { deco: 2, pattern: 0, hexInner: 55 }),
           preset('Sea waves band', { deco: 2, pattern: 1, patScale: 5, patLine: 1, scaleRings: 3 }),
           preset('Woven band', { deco: 2, pattern: 2, patScale: 5.5, weaveGap: 0.6 }),

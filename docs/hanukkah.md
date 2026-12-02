@@ -1,4 +1,4 @@
-# Hanukkah generators (slots 155-160)
+# Hanukkah generators (slots 155-159 and 161)
 
 Group `hanukkah` in `js/programs.js`. All six are unprinted; every claim about fit and clearance is unproven until a real print. Each page embeds its own copy of the geometry kit (as the Fidget Spinner does); the Hebrew block letters are drawn as stroke polylines in each page (`HEB`), because the site loads no fonts. **Letter shapes are hand drawn: check them with someone who reads Hebrew before relying on them.**
 
@@ -9,9 +9,9 @@ Group `hanukkah` in `js/programs.js`. All six are unprinted; every claim about f
 | 157 | `gelt-chain.html` | Coins plus print-in-place links. Each link lies on the bed (1.4 mm) with a 0.45 mm hole clearance round a 2 mm peg that hangs from a lug on the coin (lug underside 0.4 mm above the link). Hinges turn in the plane, so the chain drapes flat or curves (`bend`). `printCheckOptions.bridgeGap` is 0.9 for the lug gap. |
 | 158 | `menorah-gear-toy.html` | Face-up plaque, 128 x 160 mm. A hidden 56-tooth wheel (module 2) sits on the bed under a top plate with a 0.4 mm gap; a 14-tooth pinion with a shaft through the plate and a thumb wheel drives it (4:1, 80 degrees of crank per night). A 168 degree gold band on the wheel sits under eight flame windows on a 46 mm radius arc, 20 degrees apart, so each quarter turn lights one more flame from the right. `build()` checks every night's lit set (also `_reveal` for tests). The plate bridges 0.4 mm over the gears and about 3 mm over tooth gaps; the print check reports that (baseline). |
 | 159 | `hanukkah-fidgets.html` | The Fidget Spinner engine (see [fidget-spinner.md](fidget-spinner.md)) with Hebrew letters on the arms and a dreidel or Star of David hub emblem. |
-| 160 | `infinity-cube.html` | Eight 20 mm cubes in a ring, 0.5 mm apart, joined by print-in-place knuckle hinges on the outer seams (see below). Blue and white cubes, Star of David or dreidel diamond engraved on every face except the underside. |
+| 161 | `infinity-cube.html` | Eight 20 mm cubes in a ring, 0.5 mm apart, joined by print-in-place knuckle hinges on the outer seams (see below). Blue and white cubes, Star of David or dreidel diamond engraved on every face except the underside. |
 
-## Infinity cube (slot 160)
+## Infinity cube (slot 161)
 
 No published hinge layout was found, so the layout was derived by `tools/infinity-cube` (see its README). Cubes are a ring over a Hamiltonian cycle of the 2x2x2 block; each hinge sits on a seam of an outer face. Joint range is minus 90 to plus 180 degrees. Of 131,316 layouts, 24 fold through 33 positions; the one used (cycle 0, index 40332) has every hinge on an outer seam and none sharing an axis.
 

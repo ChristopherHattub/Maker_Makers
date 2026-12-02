@@ -392,7 +392,7 @@ const GENERATORS = [
     category: 'WEARABLE // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/spinner-ring.svg',
     programUrl: 'programs/spinner-ring.html',
-    description: 'A finger ring whose outer band spins around the inner band on a ring of little rollers, printed in place as one piece with no supports (or the classic V rib). Put raised text on the spinning band in 11 fonts, one of five relief patterns, or a shaped band. The Print tab plays a looping spin demo. Paint parts in the Color tool and export .STL.'
+    description: 'A finger ring whose outer band spins around the inner band on a V rib, printed in place as one piece with no supports. Put raised text on the spinning band in 11 fonts, one of five relief patterns, or a shaped band. The Print tab plays a looping spin demo. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 47,
@@ -1169,13 +1169,22 @@ const GENERATORS = [
     description: 'A dreidel fidget spinner: a four-lobed spinner with the Hebrew letters Nun, Gimel, Hey and Shin (or Pe) on the arms and a dreidel or Star of David emblem on a print-in-place hub, or a 608 bearing version. Also Star of David six-arm, menorah three-arm and weighted versions. Paint parts in the Color tool and export .STL.'
   },
   {
-    slot: 160,
+    slot: 161,
     title: 'Hanukkah Infinity Cube',
     bundle: 'hanukkah',
     category: 'HANUKKAH // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/infinity-cube.svg',
     programUrl: 'programs/infinity-cube.html',
     description: 'An infinity fidget cube printed in place: eight cubes in a ring joined by knuckle hinges on the outer seams, folding through a simulated set of positions. Blue and white cubes with an engraved Star of David or dreidel diamond on the faces. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 160,
+    title: 'Audio Box Figure',
+    bundle: 'toys',
+    category: 'TOYS // AUDIO FIGURES',
+    thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
+    programUrl: 'programs/audio-box-figure.html',
+    description: 'A sculpted character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of twelve original characters (bear, bunny, cat, puppy, fox, owl, penguin, frog, unicorn, dino, robot, ghost), choose an expression, and add a party hat, crown, beanie, bow, headphones, scarf or bow tie. Each part comes in its own colour. The base plate has six outlines, a rim ring, stars, hearts, notes or dots, and your name curved along the front, plus pockets for one, two or four disc magnets and an NFC tag, open underneath or sealed inside with a print pause. Prints with no supports apart from the pocket roofs. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure.'
   }
 ];
 
