@@ -248,7 +248,7 @@
         var pocketD = p.pocketDepth;
         var Hb = under + plate + pocketD;
         var plateHole = rectPoly(p.holeSize, p.holeSize);
-        var reliefHole = rectPoly(p.holeSize + 1.6, p.holeSize + 1.6);
+        var reliefHole = rectPoly(p.holeSize + 0.85, p.holeSize + 0.85); // 15.0 mm under the plate, same as the Key Clicker
         var pocketHole = rectPoly(p.pocketSize, p.pocketSize);
         var crossL = p.crossSpan + p.socketFit, crossW = p.crossArm + p.socketFit;
         var sock = crossPoly(crossL, crossW);
@@ -256,8 +256,8 @@
         // The socket roof closes in three 45 degree steps so it prints without a bridge.
         var sockSteps = [0.2, 0.4, 0.6].map(function (d) { return crossPoly(crossL - 2 * d, Math.max(0.2, crossW - 2 * d)); });
         var capT = socketD + 0.6 + 0.8; // flat part of the cap above the socket ceiling
-        var midHole = rectPoly(p.holeSize + 1.1, p.holeSize + 1.1);
-        var midHole2 = rectPoly(p.holeSize + 0.56, p.holeSize + 0.56);
+        var midHole = rectPoly(p.holeSize + 0.57, p.holeSize + 0.57);
+        var midHole2 = rectPoly(p.holeSize + 0.28, p.holeSize + 0.28);
         // The hole under the plate widens in 45 degree steps (room for the switch clips) instead of a flat ledge.
         var baseBreaks = [under - 0.8, under - 0.4, under, under + plate];
         function baseHole(z) { return z < under - 0.8 ? reliefHole : (z < under - 0.4 ? midHole : z < under ? midHole2 : (z < under + plate ? plateHole : pocketHole)); }
@@ -441,7 +441,7 @@
         return out;
       }
 
-      var DEFAULTS = { item: 0, itemSize: 100, capHeight: 100, holeSize: 14, plateThick: 1.5, underPlate: 5.5, pocketDepth: 6.6, pocketSize: 16.2, crossSpan: 4, crossArm: 1.3, socketFit: 0.15, socketDepth: 3.6, capGap: 4, layout: 0, press: 0 };
+      var DEFAULTS = { item: 0, itemSize: 100, capHeight: 100, holeSize: 14.15, plateThick: 1.5, underPlate: 7.2, pocketDepth: 6.6, pocketSize: 15.9, crossSpan: 4.2, crossArm: 1.4, socketFit: 0, socketDepth: 4, capGap: 4.4, layout: 0, press: 0 };
       function presetFor(i) { return { label: ITEM_NAMES[i], values: { item: i } }; }
 
       // -----------------------------------------------------------------------
@@ -466,17 +466,17 @@
           { group: 'Item', key: 'itemSize', label: 'Item size', unit: '%', min: 85, max: 130, step: 1, value: DEFAULTS.itemSize },
           { group: 'Item', key: 'capHeight', label: 'Cap height', unit: '%', min: 60, max: 140, step: 5, value: DEFAULTS.capHeight },
 
-          { group: 'Switch module', key: 'holeSize', label: 'Switch hole in the plate', unit: ' mm', min: 13.6, max: 14.4, step: 0.05, value: DEFAULTS.holeSize },
+          { group: 'Switch module', key: 'holeSize', label: 'Switch hole in the plate', unit: ' mm', min: 13.9, max: 14.5, step: 0.05, value: DEFAULTS.holeSize },
           { group: 'Switch module', key: 'plateThick', label: 'Plate thickness (standard 1.5)', unit: ' mm', min: 1.2, max: 2.4, step: 0.1, value: DEFAULTS.plateThick },
-          { group: 'Switch module', key: 'underPlate', label: 'Room under the plate', unit: ' mm', min: 5.2, max: 9, step: 0.1, value: DEFAULTS.underPlate },
+          { group: 'Switch module', key: 'underPlate', label: 'Room under the plate', unit: ' mm', min: 7, max: 10, step: 0.1, value: DEFAULTS.underPlate },
           { group: 'Switch module', key: 'pocketDepth', label: 'Housing pocket depth', unit: ' mm', min: 4, max: 9, step: 0.1, value: DEFAULTS.pocketDepth },
-          { group: 'Switch module', key: 'pocketSize', label: 'Housing pocket width', unit: ' mm', min: 15.8, max: 17.5, step: 0.1, value: DEFAULTS.pocketSize },
+          { group: 'Switch module', key: 'pocketSize', label: 'Housing pocket width', unit: ' mm', min: 15.7, max: 17.5, step: 0.1, value: DEFAULTS.pocketSize },
 
-          { group: 'Cap socket', key: 'crossSpan', label: 'Stem cross length', unit: ' mm', min: 3.8, max: 4.4, step: 0.05, value: DEFAULTS.crossSpan },
-          { group: 'Cap socket', key: 'crossArm', label: 'Stem cross arm width', unit: ' mm', min: 1.1, max: 1.6, step: 0.05, value: DEFAULTS.crossArm },
+          { group: 'Cap socket', key: 'crossSpan', label: 'Socket cross length (MX stem is 4.0)', unit: ' mm', min: 3.9, max: 4.5, step: 0.05, value: DEFAULTS.crossSpan },
+          { group: 'Cap socket', key: 'crossArm', label: 'Socket cross arm width (MX stem is 1.3)', unit: ' mm', min: 1.1, max: 1.6, step: 0.05, value: DEFAULTS.crossArm },
           { group: 'Cap socket', key: 'socketFit', label: 'Socket looseness (tight to loose)', unit: ' mm', min: 0, max: 0.4, step: 0.05, value: DEFAULTS.socketFit },
-          { group: 'Cap socket', key: 'socketDepth', label: 'Socket depth', unit: ' mm', min: 3, max: 5, step: 0.1, value: DEFAULTS.socketDepth },
-          { group: 'Cap socket', key: 'capGap', label: 'Gap under cap (key travel)', unit: ' mm', min: 3, max: 5, step: 0.1, value: DEFAULTS.capGap },
+          { group: 'Cap socket', key: 'socketDepth', label: 'Socket depth', unit: ' mm', min: 3.5, max: 5, step: 0.1, value: DEFAULTS.socketDepth },
+          { group: 'Cap socket', key: 'capGap', label: 'Gap under cap (key travel)', unit: ' mm', min: 3.5, max: 5.5, step: 0.1, value: DEFAULTS.capGap },
 
           { group: 'Layout', key: 'layout', choices: LAYOUT_CHOICES, label: 'Layout (print or assembled)', unit: '', min: 0, max: 1, step: 1, value: DEFAULTS.layout, format: function (v) { return LAYOUT_NAMES[Math.round(v)]; } },
           { group: 'Layout', key: 'press', label: 'Assembled cap position', unit: '', min: 0, max: 1, step: 1, value: DEFAULTS.press, options: PRESS_NAMES, showIf: function (q) { return Math.round(q.layout) === 1; } }

@@ -13,17 +13,19 @@ The Assembled preview layout shows the cap above the base (Cap up) or at the bot
 
 ## Switch module dimensions (sliders, "Switch module" and "Cap socket")
 
+These match the Key Clicker ([key-clicker.md](key-clicker.md), commit 520476d) so both generators fit the same switch. The numbers are duplicated in each page, not shared code: a shared script would change the page tag set the standalone bundler and `check-mesh.mjs` depend on. If you change one, change the other.
+
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Switch hole in the plate | 14.0 mm | standard MX plate cut-out |
+| Switch hole in the plate | 14.15 mm | 14.0 nominal + 0.15 print tolerance |
 | Plate thickness | 1.5 mm | standard plate; the switch clips hook under it |
-| Room under the plate | 5.5 mm | lower housing is about 5 mm; the hole widens under the plate in steps (no flat ledge) for the clips |
-| Housing pocket | 16.2 mm wide, 6.6 mm deep | housing top is about 15.6 mm square |
-| Stem cross | 4.0 x 1.3 mm plus 0.15 mm looseness | roof of the socket closes in 45 degree steps (no bridge) |
-| Socket depth | 3.6 mm | usable depth, plus 0.6 mm of tapered roof |
-| Gap under cap | 4.0 mm | key travel; the preview shows it |
+| Room under the plate | 7.2 mm | 15.0 mm square at the bottom, narrowing to the hole in 45 degree steps under the plate (no flat ledge); open at the bottom so the pins pass |
+| Housing pocket | 15.9 mm wide, 6.6 mm deep | housing is 15.6 mm square and 6.6 mm high, so it sits flush with the base top (the Key Clicker pocket is 4.0 mm deep) |
+| Socket cross | 4.2 x 1.4 mm | MX stem is 4.0 x 1.3; roof closes in 45 degree steps (no bridge) |
+| Socket depth | 4.0 mm | usable depth, plus 0.6 mm of tapered roof |
+| Gap under cap | 4.4 mm | 6.6 + 4.4 = 11.0 mm cap rest height above the plate, same as the Key Clicker |
 
-All of these are guesses until a printed cap and base are tried with a real switch. Printed holes run small, so expect to raise "Socket looseness" and the hole size by 0.05 to 0.1 mm.
+All unproven until a printed cap and base are tried with a real switch.
 
 ## Geometry
 
@@ -31,7 +33,7 @@ Built by lofts (`loft()` in the page): an outline of 96 points swept through sli
 
 ## Checks
 
-`check-mesh.mjs --all` is watertight with no print-check findings for the defaults and every preset; the Mushroom cap reads one small overhang warning (the 0.25 mm wide socket roof).
+`check-mesh.mjs --all` is watertight with no print-check findings for the defaults and every preset;.
 
 ## Open items
 
