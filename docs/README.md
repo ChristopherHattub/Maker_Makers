@@ -27,6 +27,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
 | [paper-towel-holder.md](paper-towel-holder.md) | The Paper Towel Holder (slot 104): three mounts, base shapes, rod styles, stamps, split rod |
 | [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132): carapace, textures, legs, eye stalks and the print-in-place pincer hinge. |
+| [audio-box-figure.md](audio-box-figure.md) | The Audio Box Figure (slot 160): how the sculpted characters stay support-free, accessories, base and pockets (open or sealed), community-sourced dimensions (unverified), print notes. |
 | [accordion-lampshade.md](accordion-lampshade.md) | The Accordion Lampshade (slot 139): vase-mode pleated shade, spider peg fit, finials, print plates and slicer settings, print-test notes. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
@@ -38,6 +39,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [sedan-maker.md](sedan-maker.md) | The Sedan Maker (slot 105): lofted car body, print-in-place wheels and axles, Car parts stamps, how to add car types |
 | [kalimba-maker.md](kalimba-maker.md) | The Kalimba Maker (slot 120): tines cut into the board and tuned from beam theory, support-free roof, print pose vs shown pose |
 | [fidget-spinner.md](fidget-spinner.md) | The Fidget Spinner (slot 114): six outline styles, print-in-place hub or 608 bearing, arm pockets, raised name |
+| [hanukkah.md](hanukkah.md) | The six Hanukkah generators (slots 155-159 and 161): dreidel, menorah, gelt chain, gear toy, fidget spinner, infinity cube |
 | [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |
 | [zoetrope.md](zoetrope.md) | The Zoetrope (slot 121): slotted drum on a print-in-place pin, picture strip pieces, the four picture sets, how to add one |
 | [wall-panel.md](wall-panel.md) | The Wall Panel Maker (slot 116): text panel with a drag-and-drop Elements tab, print-in-place checkboxes, sliders, progress bars and dials |

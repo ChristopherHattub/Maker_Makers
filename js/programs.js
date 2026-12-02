@@ -1113,6 +1113,69 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/accordion-lampshade.svg',
     programUrl: 'programs/accordion-lampshade.html',
     description: 'A diamond-pleated drum lampshade printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
+  },
+  {
+    slot: 155,
+    title: 'Dreidel Creator',
+    bundle: 'hanukkah',
+    category: 'HANUKKAH // GAMES',
+    thumbnailUrl: 'assets/thumbnails/dreidel-creator.svg',
+    programUrl: 'programs/dreidel-creator.html',
+    description: 'A spinning dreidel you design: square, pentagon, hexagon, octagon or rounded body, four handle styles, a long or short point, and the four Hebrew letters (Nun Gimel Hey Shin, or Pe for Israel) raised on the sides, with optional plates behind them. Prints point down with no supports. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 156,
+    title: 'Menorah Creator',
+    bundle: 'hanukkah',
+    category: 'HANUKKAH // DECOR',
+    thumbnailUrl: 'assets/thumbnails/menorah-creator.svg',
+    programUrl: 'programs/menorah-creator.html',
+    description: 'A nine-light Hanukkah menorah in four styles: curved branches, chevron, straight row or a circle of eight round a raised helper light. Choose candle spacing, arm thickness, plain, tulip or collar cups, a candle hole that fits real candles, a round, square, hexagon or Star of David base, and optional printed candles with 0 to 8 flames lit. Prints upright with no supports. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 157,
+    title: 'Gelt Coins & Chain',
+    bundle: 'hanukkah',
+    category: 'HANUKKAH // GELT',
+    thumbnailUrl: 'assets/thumbnails/gelt-chain.svg',
+    programUrl: 'programs/gelt-chain.html',
+    description: 'Chocolate-gelt style coins, single or linked into a print-in-place garland. Each link lies flat and hinges on a peg from the coin lug, so the chain drapes like bunting and can curve into a wreath. Pick 1 to 9 coins, a Star of David, menorah, dreidel, Hebrew letter, Chai or mixed design, round, reeded, scalloped or hexagon edges, and hanging loops. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 158,
+    title: 'Menorah Gear Toy',
+    bundle: 'hanukkah',
+    category: 'HANUKKAH // GEAR TOYS',
+    thumbnailUrl: 'assets/thumbnails/menorah-gear-toy.svg',
+    programUrl: 'programs/menorah-gear-toy.html',
+    description: 'A menorah plaque with a thumb wheel. Each night, turn it a quarter turn: a gold band on a hidden gear wheel slides under the flame windows and one more flame lights, from the right, until all eight burn beside the helper flame. Everything prints flat and in place with no supports. Choose nested-arch or ray arms, night numbers and the gear fit. Unprinted. Export .STL.'
+  },
+  {
+    slot: 159,
+    title: 'Hanukkah Fidgets',
+    bundle: 'hanukkah',
+    category: 'HANUKKAH // FIDGETS',
+    thumbnailUrl: 'assets/thumbnails/hanukkah-fidgets.svg',
+    programUrl: 'programs/hanukkah-fidgets.html',
+    description: 'A dreidel fidget spinner: a four-lobed spinner with the Hebrew letters Nun, Gimel, Hey and Shin (or Pe) on the arms and a dreidel or Star of David emblem on a print-in-place hub, or a 608 bearing version. Also Star of David six-arm, menorah three-arm and weighted versions. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 161,
+    title: 'Hanukkah Infinity Cube',
+    bundle: 'hanukkah',
+    category: 'HANUKKAH // FIDGETS',
+    thumbnailUrl: 'assets/thumbnails/infinity-cube.svg',
+    programUrl: 'programs/infinity-cube.html',
+    description: 'An infinity fidget cube printed in place: eight cubes in a ring joined by knuckle hinges on the outer seams, folding through a simulated set of positions. Blue and white cubes with an engraved Star of David or dreidel diamond on the faces. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 160,
+    title: 'Audio Box Figure',
+    bundle: 'toys',
+    category: 'TOYS // AUDIO FIGURES',
+    thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
+    programUrl: 'programs/audio-box-figure.html',
+    description: 'A sculpted character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of twelve original characters (bear, bunny, cat, puppy, fox, owl, penguin, frog, unicorn, dino, robot, ghost), choose an expression, and add a party hat, crown, beanie, bow, headphones, scarf or bow tie. Each part comes in its own colour. The base plate has six outlines, a rim ring, stars, hearts, notes or dots, and your name curved along the front, plus pockets for one, two or four disc magnets and an NFC tag, open underneath or sealed inside with a print pause. Prints with no supports apart from the pocket roofs. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure.'
   }
 ];
 
@@ -1128,6 +1191,8 @@ const GENERATORS = [
 //   generators: optional ordered list of ids ('SLOT-01') to control tile order
 const BUNDLES = [
   // Holidays
+  { id: 'hanukkah', name: 'Hanukkah', accent: '#4a7dff', at: [0, 0], size: [4, 2],
+    description: 'A dreidel, a menorah, gelt coin chains, a menorah gear toy and a dreidel fidget spinner.' },
   { id: 'halloween', name: 'Halloween', accent: '#ff8a1f', at: [0, 0], size: [4, 2],
     description: 'A ghost, a pumpkin, a spider, a witch hat and a skull.',
     generators: ['SLOT-02', 'SLOT-03', 'SLOT-05', 'SLOT-07', 'SLOT-01'] },

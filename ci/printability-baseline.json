@@ -19,6 +19,50 @@
       "overhang"
     ]
   },
+  "audio-box-figure": {
+    "defaults": [
+      "overhang"
+    ],
+    "Bear with headphones": [
+      "overhang"
+    ],
+    "Bunny with a bow": [
+      "overhang"
+    ],
+    "Cat in a scarf": [
+      "overhang"
+    ],
+    "Puppy with a bow tie": [
+      "overhang"
+    ],
+    "Fox, smiling eyes": [
+      "overhang"
+    ],
+    "Owl on a cog base": [
+      "overhang"
+    ],
+    "Penguin in a beanie": [
+      "overhang"
+    ],
+    "Frog prince": [
+      "overhang"
+    ],
+    "Unicorn, sealed magnet": [
+      "overhang"
+    ],
+    "Dino party": [
+      "overhang"
+    ],
+    "Robot, NFC tag": [
+      "overhang"
+    ],
+    "Ghost, surprised": [
+      "overhang"
+    ],
+    "Default bear": [
+      "overhang"
+    ]
+  },
   "banner-letters": {
     "Big pennants": [
       "overhang"
@@ -791,6 +835,29 @@
       "overhang"
     ]
   },
+  "infinity-cube": {
+    "defaults": [
+      "overhang"
+    ],
+    "Star of David cube": [
+      "overhang"
+    ],
+    "Plain cube": [
+      "overhang"
+    ],
+    "Dreidel diamonds": [
+      "overhang"
+    ],
+    "Big desk cube": [
+      "overhang"
+    ],
+    "Loose hinges": [
+      "overhang"
+    ],
+    "Default infinity cube": [
+      "overhang"
+    ]
+  },
   "leaf-press": {
     "Oak cookie stamp": [
       "overhang"
@@ -828,6 +895,29 @@
       "overhang"
     ],
     "Four-leaf clover": [
+      "overhang"
+    ]
+  },
+  "menorah-gear-toy": {
+    "defaults": [
+      "overhang"
+    ],
+    "Nested arches": [
+      "overhang"
+    ],
+    "Sunburst rays": [
+      "overhang"
+    ],
+    "Loose fit": [
+      "overhang"
+    ],
+    "Tight fit": [
+      "overhang"
+    ],
+    "No numbers": [
+      "overhang"
+    ],
+    "Default gear toy": [
       "overhang"
     ]
   },
