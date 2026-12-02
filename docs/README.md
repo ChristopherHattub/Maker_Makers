@@ -59,6 +59,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |
 | [printability-ci.md](printability-ci.md) | The GitHub Actions printability check: per-generator jobs, when they run, the known-errors baseline |
+| [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): ten item-shaped clickers on an MX-style switch, loft geometry, estimated switch dimensions |
 | [crocs-faceplate.md](crocs-faceplate.md) | The Crocs Faceplate (slot 162): hole-grid snap pegs, the two peg builds, dome curve, unverified dimensions |
 | [deployment.md](deployment.md) | Publishing to GitHub Pages |
 | [contributing.md](contributing.md) | Conventions and checklists for changes |

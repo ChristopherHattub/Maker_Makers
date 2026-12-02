@@ -53,6 +53,11 @@
     "sat": 90,
     "light": 62
   },
+  "item-clicker": {
+    "hue": 330,
+    "sat": 85,
+    "light": 72
+  },
   "key-clicker": {
     "hue": 185,
     "sat": 100,

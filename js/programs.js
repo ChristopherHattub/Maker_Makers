@@ -1185,6 +1185,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
     programUrl: 'programs/audio-box-figure.html',
     description: 'A sculpted character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of twelve original characters (bear, bunny, cat, puppy, fox, owl, penguin, frog, unicorn, dino, robot, ghost), choose an expression, and add a party hat, crown, beanie, bow, headphones, scarf or bow tie. Each part comes in its own colour. The base plate has six outlines, a rim ring, stars, hearts, notes or dots, and your name curved along the front, plus pockets for one, two or four disc magnets and an NFC tag, open underneath or sealed inside with a print pause. Prints with no supports apart from the pocket roofs. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure.'
+  },
+  {
+    slot: 163,
+    title: 'Item Clicker',
+    bundle: 'fidgets',
+    category: 'DESK // FIDGETS',
+    thumbnailUrl: 'assets/thumbnails/item-clicker.svg',
+    programUrl: 'programs/item-clicker.html',
+    description: 'A keyboard-switch clicker shaped like an item: ice cream cone, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom or fried egg. A base holds one MX-style switch (plate hole, housing pocket) and the item-shaped cap presses onto the stem through a cross socket. Sliders for the switch hole, plate, pocket and socket fit, an assembled preview, and paintable parts. Defaults print flat with no supports. Unprinted: the switch fit is estimated.'
   }
 ];
 
