@@ -176,7 +176,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
-| 163 | Item Clicker | fidgets | `item-clicker.html` (ten item-shaped clickers for an MX-style switch: base plus cap; unprinted) |
+| 163 | Item Clicker | fidgets | `item-clicker.html` (eleven item-shaped clickers for an MX-style switch with per-item design sliders: base plus cap; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 
 ## Groups (BUNDLES)

@@ -1193,7 +1193,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/item-clicker.svg',
     programUrl: 'programs/item-clicker.html',
-    description: 'A keyboard-switch clicker shaped like an item: ice cream cone, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom or fried egg. A base holds one MX-style switch (plate hole, housing pocket) and the item-shaped cap presses onto the stem through a cross socket. Sliders for the switch hole, plate, pocket and socket fit, an assembled preview, and paintable parts. Defaults print flat with no supports. Unprinted: the switch fit is estimated.'
+    description: 'A keyboard-switch clicker shaped like an item: ice cream cone, soft serve, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom or fried egg. A base holds one MX-style switch (fixed MX dimensions) and the item-shaped cap presses onto the stem through a cross socket. Each item has its own design sliders (toppings, shapes, counts and sizes), an assembled preview, and paintable parts. Defaults print flat with no supports. Unprinted: the switch fit is estimated.'
   }
 ];
 

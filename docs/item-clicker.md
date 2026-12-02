@@ -1,6 +1,6 @@
 # Item Clicker (slot 163)
 
-`programs/item-clicker.html`, bundle `fidgets`. A keyboard-switch clicker shaped like an item. Ten items: ice cream cone, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom, fried egg. **Nothing has been printed, and the switch dimensions are estimates from MX-style datasheets and are not measured.**
+`programs/item-clicker.html`, bundle `fidgets`. A keyboard-switch clicker shaped like an item. Eleven items: ice cream cone, soft serve, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom, fried egg. **Nothing has been printed, and the switch dimensions are estimates from MX-style datasheets and are not measured.**
 
 ## Parts
 
@@ -11,7 +11,11 @@ Each item is two printed parts, both lying flat on the bed (Print layout):
 
 The Assembled preview layout shows the cap above the base (Cap up) or at the bottom of its travel (Cap pressed). It is a preview only; the print check flags the floating cap there.
 
-## Switch module dimensions (sliders, "Switch module" and "Cap socket")
+## Design sliders
+
+The Item picker, Item size and Cap height are always shown. Below them one "<item> design" section appears for the selected item (`showIf` on each slider), for example Ice cream design (scoop width, skirt ruffle, cherry), Burger design (bun height, sesame seeds, cheese, lettuce), Donut design (frosting thickness, drips, sprinkle count) or Soft serve design (coil count, coil height, shrink, wobble, curl tip, cone width). Presets only set the item; each item keeps its own slider values. Soft serve is a stack of shrinking wobbly coils on a waffle cone with a curled tip.
+
+## Switch module dimensions (fixed, not sliders)
 
 These match the Key Clicker (key-clicker.md, once that change is on main) so both generators fit the same switch. The numbers are duplicated in each page, not shared code: a shared script would change the page tag set the standalone bundler and `check-mesh.mjs` depend on. If you change one, change the other.
 
@@ -25,7 +29,7 @@ These match the Key Clicker (key-clicker.md, once that change is on main) so bot
 | Socket depth | 4.0 mm | usable depth, plus 0.6 mm of tapered roof |
 | Gap under cap | 4.4 mm | 6.6 + 4.4 = 11.0 mm cap rest height above the plate, same as the Key Clicker |
 
-All unproven until a printed cap and base are tried with a real switch.
+These are constants in the page (`SW`), no longer sliders, so no setting can break the fit. All unproven until a printed cap and base are tried with a real switch.
 
 ## Geometry
 
