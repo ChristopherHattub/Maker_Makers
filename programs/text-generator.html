@@ -28,14 +28,17 @@
         ['raised', 'Raised letters on a plate'],
         ['engraved', 'Engraved into a plate'],
         ['loose', 'Loose letters (no plate)'],
-        ['shadowbox', 'Shadowbox (stepped letters in a frame)']
+        ['shadowbox', 'Shadowbox (stepped letters in a frame)'],
+        ['stencil', 'Stencil (flat plate, text cut out)']
       ];
+      var BRIDGES = [['on', 'On: bridges hold letter centres (o, e, A, B)'], ['off', 'Off: centres print as separate pieces']];
+      var BRIDGEDIRS = [['auto', 'Auto (shortest bridge)'], ['vertical', 'Up / down'], ['horizontal', 'Left / right']];
       var SHAPES = [['rounded', 'Rounded rectangle'], ['pill', 'Pill'], ['oval', 'Oval'], ['hex', 'Hexagon'], ['scallop', 'Scallop badge'], ['heart', 'Heart'], ['arch', 'Arch']];
       var HOLES = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['top', 'Top']];
       var CASES = [['typed', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']];
       var ALIGNS = [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']];
 
-      var state = { text: 'Hello', font: 'block', mode: 'raised', shape: 'rounded', hole: 'left', caps: 'typed', align: 'center' };
+      var state = { text: 'Hello', font: 'block', mode: 'raised', shape: 'rounded', hole: 'left', caps: 'typed', align: 'center', bridges: 'on', bridgeDir: 'auto' };
       var refreshUI = null;
 
       // -----------------------------------------------------------------------
@@ -518,6 +521,7 @@
       }
 
       function layout(p, separate) {
+        var gap = state.mode === 'stencil' ? p.cutGap + Math.max(0, 2 * p.cutGrow) : 0.5;
         var font = FONTDATA[state.font] || FONTDATA[FONT_IDS[0]];
         var scale = p.textHeight / font.cap, bold = p.bold;
         var lines = prepLines(), placed = [], widths = [], ci, x, ch, gs, items;
@@ -534,7 +538,7 @@
               var prev = items[items.length - 1], prevMax = -Infinity, curMin = Infinity;
               prev.gs.shapes.forEach(function (s) { prevMax = Math.max(prevMax, s.box[2] + prev.x); });
               gs.shapes.forEach(function (s) { curMin = Math.min(curMin, s.box[0] + it.x); });
-              if (isFinite(prevMax) && isFinite(curMin) && curMin < prevMax + 0.5) it.x += prevMax + 0.5 - curMin;
+              if (isFinite(prevMax) && isFinite(curMin) && curMin < prevMax + gap) it.x += prevMax + gap - curMin;
             }
             x = it.x + gs.adv + p.spacing;
             items.push(it);
@@ -644,6 +648,99 @@
         return [pos === 'left' ? best - off : best + off, 0];
       }
 
+
+      // -----------------------------------------------------------------------
+      // Stencil bridges: the counter of a letter (centre of o, e, A, B ...) would fall out of a real stencil.
+      // A bridge cuts the letter's ring open: outer outline + counter outline become one C-shaped opening,
+      // leaving a strip of plate that holds the centre in place.
+      // -----------------------------------------------------------------------
+      function rot90(pts, k) {
+        var out = pts, i, q;
+        for (q = 0; q < ((k % 4) + 4) % 4; q++) { out = out.map(function (a) { return [-a[1], a[0]]; }); }
+        return out;
+      }
+      function crossings(L, x) {
+        var res = [], i, a, b, t, n = L.length;
+        for (i = 0; i < n; i++) {
+          a = L[i]; b = L[(i + 1) % n];
+          if ((a[0] <= x) !== (b[0] <= x)) { t = (x - a[0]) / (b[0] - a[0]); res.push({ i: i, t: t, y: a[1] + t * (b[1] - a[1]) }); }
+        }
+        return res;
+      }
+      function withPoints(L, cs) { // insert crossing points, returns { loop, pts }
+        var out = [], pts = [], i, k, list;
+        for (i = 0; i < L.length; i++) {
+          out.push(L[i]);
+          list = cs.filter(function (c) { return c.i === i; }).sort(function (a, b) { return a.t - b.t; });
+          for (k = 0; k < list.length; k++) { out.push(list[k].pt); }
+        }
+        return out;
+      }
+      function pathForward(L, from, to) { // vertices from index from to index to inclusive, going forward
+        var res = [], k = from, guard = 0;
+        for (;;) { res.push(L[k]); if (k === to || guard++ > L.length) break; k = (k + 1) % L.length; }
+        return res;
+      }
+      function tryBridge(outer, holes, hi, rot, frac, w) {
+        var O = rot90(outer, rot), Hs = holes.map(function (h) { return rot90(h, rot); }), H = Hs[hi], hb = bbox(H);
+        if (hb[2] - hb[0] < w * 1.5) return null;
+        var bx = hb[0] + (hb[2] - hb[0]) * frac, xl = bx - w / 2, xr = bx + w / 2;
+        function topOf(L, x, above) {
+          var best = null;
+          crossings(L, x).forEach(function (c) { if (above !== undefined ? c.y > above + 1e-4 && (!best || c.y < best.y) : (!best || c.y > best.y)) best = c; });
+          return best;
+        }
+        var hl = topOf(H, xl), hr = topOf(H, xr);
+        if (!hl || !hr) return null;
+        var ol = topOf(O, xl, hl.y), or = topOf(O, xr, hr.y);
+        if (!ol || !or) return null;
+        var len = ((ol.y - hl.y) + (or.y - hr.y)) / 2;
+        // the strip between must be material (inside the glyph outline, outside every counter) and clear of other edges
+        var all = [O].concat(Hs), j, e;
+        var sides = [[xl, hl.y, ol.y], [xr, hr.y, or.y]];
+        for (j = 0; j < 2; j++) {
+          var m = [sides[j][0], (sides[j][1] + sides[j][2]) / 2];
+          if (!inPoly(m, O)) return null;
+          for (e = 0; e < Hs.length; e++) if (inPoly(m, Hs[e])) return null;
+          var A = [sides[j][0], sides[j][1] + 1e-3], B = [sides[j][0], sides[j][2] - 1e-3], li, ei, L;
+          for (li = 0; li < all.length; li++) {
+            L = all[li];
+            for (ei = 0; ei < L.length; ei++) if (segHit(A, B, L[ei], L[(ei + 1) % L.length])) return null;
+          }
+        }
+        function mk(L, c, x) { c.pt = [x, c.y]; return c; }
+        var Ow = withPoints(O, [mk(O, ol, xl), mk(O, or, xr)]), Hw = withPoints(H, [mk(H, hl, xl), mk(H, hr, xr)]);
+        var il = Ow.indexOf(ol.pt), ir = Ow.indexOf(or.pt), ihl = Hw.indexOf(hl.pt), ihr = Hw.indexOf(hr.pt);
+        var cut1 = pathForward(Ow, ir, il), cut2 = pathForward(Hw, ihl, ihr), q, ok = true;
+        cut1.slice(1, -1).concat(cut2.slice(1, -1)).forEach(function (a) { if (a[0] < xl - 1e-6 || a[0] > xr + 1e-6) ok = false; });
+        if (!ok) return null;
+        var poly = pathForward(Ow, il, ir).concat(pathForward(Hw, ihr, ihl));
+        poly = cleanLoop(poly);
+        var ring = area2(O) + area2(H), na = area2(poly);
+        if (na <= 0 || na > ring + 1e-6 || na < ring - w * len * 1.6 - 0.05) return null;
+        var others = Hs.filter(function (h, k) { return k !== hi; });
+        if (!loopsSimple([poly].concat(others))) return null;
+        return { poly: rot90(poly, 4 - rot), len: len };
+      }
+      // Cut-outs for one letter shape: { cuts: [CCW polygons], free: [CCW centre pieces], failed }
+      function stencilCuts(shape, bw, dir, bridges) {
+        var outer = shape.outer, holes = shape.holes.slice(), free = [], failed = 0, hi, rots, fr = [0.5, 0.3, 0.7], ws = [bw, bw * 0.7], best, wi, ri, fi, r;
+        if (bridges !== 'on') { return { cuts: [outer], free: holes.map(function (h) { return h.slice().reverse(); }), failed: 0 }; }
+        rots = dir === 'vertical' ? [0, 2] : dir === 'horizontal' ? [1, 3] : [0, 1, 2, 3];
+        while (holes.length) {
+          best = null;
+          for (wi = 0; wi < ws.length && !best; wi++) {
+            for (ri = 0; ri < rots.length; ri++) for (fi = 0; fi < fr.length; fi++) {
+              r = tryBridge(outer, holes, 0, rots[ri], fr[fi], ws[wi]);
+              if (r && (!best || r.len < best.len - 1e-6)) best = r;
+            }
+          }
+          if (best) { outer = best.poly; holes.shift(); }
+          else { free.push(holes.shift().slice().reverse()); failed++; }
+        }
+        return { cuts: [outer], free: free, failed: failed };
+      }
+
       // -----------------------------------------------------------------------
       // Build
       // -----------------------------------------------------------------------
@@ -662,7 +759,7 @@
 
       function build(p) {
         var mode = state.mode;
-        var separate = mode === 'engraved' || mode === 'shadowbox';
+        var separate = mode === 'engraved' || mode === 'shadowbox' || mode === 'stencil';
         var lay = layout(p, separate), inst = lay.inst, meshes = [], i;
         updateNote(inst);
 
@@ -674,16 +771,29 @@
         }
 
         // plated modes
-        var pad = p.pad + (mode === 'shadowbox' ? p.frameWall : p.rimWidth);
+        var pad = p.pad + (mode === 'shadowbox' ? p.frameWall : mode === 'stencil' ? 0 : p.rimWidth);
         var outline = plateOutline(state.shape, lay.W, lay.H, pad, p.corner);
-        var plateT = mode === 'shadowbox' ? p.backThick : p.plateThick;
-        var base = [], rim = [], text = [], i2;
+        var plateT = mode === 'shadowbox' ? p.backThick : mode === 'stencil' ? p.stencilThick : p.plateThick;
+        var base = [], rim = [], text = [], islandArr = [], stencilFailed = 0, i2;
 
         if (mode === 'raised') {
           extrude(base, makeShape(outline, []), 0, 0, 0, plateT);
           var rimShape = p.rimWidth >= 0.2 ? ringFor(outline, false, p.rimWidth) : null;
           if (rimShape) extrude(rim, rimShape, 0, 0, plateT - 0.2, plateT + p.rimHeight);
           inst.forEach(function (it) { it.gs.shapes.forEach(function (s) { extrude(text, s, it.x, it.y, plateT - 0.2, plateT + p.raise); }); });
+        } else if (mode === 'stencil') {
+          var cutLoops = [];
+          inst.forEach(function (it) {
+            it.gs.shapes.forEach(function (s, si) {
+              var sh = Math.abs(p.cutGrow) > 1e-4 ? offsetShape(s, safeOffset(s, -p.cutGrow), it.gs.key + '|' + si) : s;
+              var sc = stencilCuts(sh, p.bridgeWidth, state.bridgeDir, state.bridges);
+              var mv = function (L) { return L.map(function (q) { return [q[0] + it.x, q[1] + it.y]; }); };
+              sc.cuts.forEach(function (c) { cutLoops.push(mv(c).reverse()); });
+              sc.free.forEach(function (f) { extrude(islandArr, makeShape(mv(f), []), 0, 0, 0, plateT); });
+              stencilFailed += sc.failed;
+            });
+          });
+          extrude(base, makeShape(outline, cutLoops), 0, 0, 0, plateT);
         } else if (mode === 'engraved') {
           var dep = Math.min(p.engraveDepth, plateT - 0.8);
           var floorY = plateT - dep;
@@ -725,6 +835,8 @@
         meshes.unshift({ name: 'base', positions: new Float32Array(base) });
         if (rim.length) meshes.splice(1, 0, { name: mode === 'engraved' ? 'surface' : 'rim', positions: new Float32Array(rim) });
         if (text.length) meshes.push({ name: 'text', positions: new Float32Array(text) });
+        if (islandArr.length) meshes.push({ name: 'islands', positions: new Float32Array(islandArr) });
+        if (mode === 'stencil' && noteEl && stencilFailed) noteEl.textContent += ' ' + stencilFailed + ' letter centre(s) are too small for a bridge and print as separate pieces: make the letters taller or the bridge narrower.';
         return meshes;
       }
 
@@ -737,6 +849,7 @@
         { label: 'Engraved plaque', state: { mode: 'engraved', font: 'tall', shape: 'rounded', hole: 'none', caps: 'upper', align: 'center' }, params: { textHeight: 18, spacing: 1.5, plateThick: 4, pad: 8, corner: 6, engraveDepth: 1.6 } },
         { label: 'Wall letters', state: { mode: 'loose', font: 'arcade', hole: 'none', caps: 'upper', align: 'center' }, params: { textHeight: 40, spacing: 2, looseThick: 6 } },
         { label: 'Shadowbox name', state: { mode: 'shadowbox', font: 'block', shape: 'rounded', hole: 'none', caps: 'upper', align: 'center' }, params: { textHeight: 22, spacing: 1, backThick: 2, frameWall: 3, boxDepth: 14, layers: 4, layerThick: 2, layerStep: 0.5, pad: 6 } },
+        { label: 'Stencil', state: { mode: 'stencil', font: 'block', shape: 'rounded', hole: 'top', caps: 'upper', align: 'center', bridges: 'on', bridgeDir: 'auto' }, params: { textHeight: 30, spacing: 1.5, stencilThick: 1.2, pad: 8, corner: 6 } },
         { label: 'Script keepsake', state: { mode: 'raised', font: 'script', shape: 'oval', hole: 'top', caps: 'typed', align: 'center' }, params: { textHeight: 16, spacing: 0, bold: 0.3, plateThick: 3, pad: 5, raise: 1.4, rimWidth: 1.2 } }
       ];
 
@@ -755,7 +868,7 @@
           { name: 'Shadow Black', color: '#334155' }, { name: 'Sunny Yellow', color: '#fde047' }
         ],
         partNames: {
-          base: 'Plate', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
+          base: 'Plate', islands: 'Free letter centres', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
           layer1: 'Letter layer 1', layer2: 'Letter layer 2', layer3: 'Letter layer 3', layer4: 'Letter layer 4', layer5: 'Letter layer 5', layer6: 'Letter layer 6'
         },
         openGroups: ['Lettering'],
@@ -774,6 +887,10 @@
           { group: 'Raised mode', showIf: function () { return state.mode === 'raised'; }, key: 'rimHeight', label: 'Border height', unit: ' mm', min: 0.4, max: 4, step: 0.2, value: 1 },
           { group: 'Loose letters', showIf: function () { return state.mode === 'loose'; }, key: 'looseThick', label: 'Letter thickness', unit: ' mm', min: 1.2, max: 20, step: 0.2, value: 6 },
           { group: 'Engraved mode', showIf: function () { return state.mode === 'engraved'; }, key: 'engraveDepth', label: 'Engraving depth', unit: ' mm', min: 0.4, max: 6, step: 0.2, value: 1.2 },
+          { group: 'Stencil mode', showIf: function () { return state.mode === 'stencil'; }, key: 'stencilThick', label: 'Stencil thickness', unit: ' mm', min: 0.6, max: 4, step: 0.2, value: 1.2 },
+          { group: 'Stencil mode', showIf: function () { return state.mode === 'stencil'; }, key: 'cutGrow', label: 'Cut-out clearance (+ widens the openings)', unit: ' mm', min: -0.5, max: 1.5, step: 0.05, value: 0.2 },
+          { group: 'Stencil mode', showIf: function () { return state.mode === 'stencil'; }, key: 'cutGap', label: 'Min gap between letters', unit: ' mm', min: 0.8, max: 6, step: 0.2, value: 1.5 },
+          { group: 'Stencil mode', showIf: function () { return state.mode === 'stencil' && state.bridges === 'on'; }, key: 'bridgeWidth', label: 'Bridge width', unit: ' mm', min: 0.8, max: 4, step: 0.2, value: 1.4 },
           { group: 'Hanging hole', showIf: function () { return state.mode !== 'loose' && state.hole !== 'none'; }, key: 'holeDia', label: 'Hole diameter', unit: ' mm', min: 3, max: 12, step: 0.5, value: 5 },
           { group: 'Hanging hole', showIf: function () { return state.mode !== 'loose' && state.hole !== 'none'; }, key: 'holeWall', label: 'Ring wall', unit: ' mm', min: 2, max: 6, step: 0.5, value: 3 },
           { group: 'Shadowbox mode', showIf: function () { return state.mode === 'shadowbox'; }, key: 'boxDepth', label: 'Box depth', unit: ' mm', min: 6, max: 40, step: 1, value: 14 },
@@ -785,7 +902,7 @@
         ],
 
         presets: [
-          { label: 'Default plaque', values: { textHeight: 16, spacing: 0.5, lineSpacing: 150, bold: 0, plateThick: 3, pad: 6, corner: 6, raise: 1.6, rimWidth: 1.6, rimHeight: 1, engraveDepth: 1.2, holeDia: 5, holeWall: 3, boxDepth: 14, frameWall: 3, backThick: 2, layers: 4, layerThick: 2, layerStep: 0.5, looseThick: 6 } },
+          { label: 'Default plaque', values: { textHeight: 16, spacing: 0.5, lineSpacing: 150, bold: 0, plateThick: 3, pad: 6, corner: 6, raise: 1.6, rimWidth: 1.6, rimHeight: 1, engraveDepth: 1.2, holeDia: 5, holeWall: 3, boxDepth: 14, frameWall: 3, backThick: 2, layers: 4, layerThick: 2, layerStep: 0.5, looseThick: 6, stencilThick: 1.2, cutGrow: 0.2, cutGap: 1.5, bridgeWidth: 1.4 } },
           { label: 'Big and chunky', values: { textHeight: 30, spacing: 1.5, plateThick: 4, raise: 3 } },
           { label: 'Small and neat', values: { textHeight: 10, spacing: 0.4, plateThick: 2.4, raise: 1.2, rimWidth: 1 } }
         ],
@@ -834,6 +951,7 @@
             var selAlign = select('align', ALIGNS);
             var selShape = select('shape', SHAPES);
             var selHole = select('hole', HOLES);
+            var selBridges = select('bridges', BRIDGES), selBridgeDir = select('bridgeDir', BRIDGEDIRS);
             container.appendChild(field('Build style', selMode));
             container.appendChild(field('Font', selFont));
             container.appendChild(field('Capitals', selCase));
@@ -841,7 +959,14 @@
             var fShape = field('Plate / frame shape', selShape), fHole = field('Hanging hole', selHole);
             container.appendChild(fShape);
             container.appendChild(fHole);
-            var syncFields = function () { fShape.hidden = fHole.hidden = state.mode === 'loose'; };
+            var fBridges = field('Letter-centre bridges', selBridges), fBridgeDir = field('Bridge direction', selBridgeDir);
+            container.appendChild(fBridges);
+            container.appendChild(fBridgeDir);
+            var syncFields = function () {
+              fShape.hidden = fHole.hidden = state.mode === 'loose';
+              fBridges.hidden = state.mode !== 'stencil';
+              fBridgeDir.hidden = state.mode !== 'stencil' || state.bridges !== 'on';
+            };
             syncFields();
 
             noteEl = h('p', { class: 'mm-note' });
@@ -865,7 +990,7 @@
 
             refreshUI = function () {
               ta.value = state.text; selMode.value = state.mode; selFont.value = state.font; selCase.value = state.caps;
-              selAlign.value = state.align; selShape.value = state.shape; selHole.value = state.hole;
+              selAlign.value = state.align; selShape.value = state.shape; selHole.value = state.hole; selBridges.value = state.bridges; selBridgeDir.value = state.bridgeDir;
               syncFields();
             };
             setTimeout(function () { api.centerCamera('iso'); }, 60);
