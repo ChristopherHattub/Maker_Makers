@@ -111,6 +111,7 @@
   "colors": {
    "body": "#2f3a52",
    "cap": "#eaeff7",
+   "stem": "#2f3a52",
    "legend": "#e4572e"
   }
  },

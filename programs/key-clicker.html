@@ -10,7 +10,8 @@
 </head>
 <body class="mm-gen">
   <script>
-    // Key Clicker: a pad of connected buttons with editable keycaps. The body, the keycaps and the
+    // Key Clicker: a pad of buttons built around real Cherry MX style switches (14 mm snap-in plate cutouts, cross stems).
+    // The body, the keycaps, the glue-in cross stems and the
     // raised characters are separate solids so each can be painted and printed on its own.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -330,6 +331,37 @@
 
       function smoothNumber(v) { return Math.round(v * 100) / 100; }
 
+      // -----------------------------------------------------------------------
+      // Cherry MX style switch fit. Every number below is a hard rule of the model, not a slider, so no
+      // combination of settings can break the fit. Sources: 14 x 14 mm plate cutout, 1.5 mm plate and 5 mm plate
+      // top to PCB top are from the MX plate specs; the 15.6 mm housing, 6.6 mm housing height, 3.3 mm pins and the
+      // 4.0 x 1.3 mm cross stem are the usual MX datasheet figures. None of this has been test fitted on a real switch.
+      // -----------------------------------------------------------------------
+      var SW_CUT = 14.15;       // plate cutout (14.0 nominal + 0.15 for print tolerance)
+      var PLATE_T = 1.5;        // switch plate thickness: the snap-in clips need 1.2 to 1.6
+      var CAV_W = 15.0;         // room under the plate for the clips to spring out
+      var CAV_H = 7.2;          // under the plate: 3.5 body + 3.3 pins + 0.4 spare
+      var WELL_W = 15.9;        // pocket around the 15.6 mm switch housing
+      var DECK_H = 4.0;         // wall around the housing above the plate
+      var MIN_PITCH = 17.4;     // key centres: 15.9 pocket + 1.5 wall
+      var CAP_REST = 11.0;      // cap underside above the plate when released (housing 6.6 + 4.0 travel + 0.4)
+      var STEM_BOT = 6.8;       // stem bottom above the plate (just over the housing top)
+      var STEM_OD = 6.0, SOCKET_SPAN = 4.2, SOCKET_ARM = 1.4, SOCKET_DEPTH = 4.0;
+      var RECESS_D = 3.2;       // depth of the glue-in hole under each cap (stepped 45 degrees so it prints without supports)
+      var RECESS_STEPS = [6.2, 5.1, 4.0, 2.9];   // hole diameters per 0.8 mm step
+      var STEM_STEPS = [6.0, 4.9, 3.8, 2.7];     // matching stem top diameters
+
+      // Square with small rounded corners (0.6 mm). Straight-cornered holes in a row confuse the triangulator.
+      function squarePoints(w) {
+        var h = w / 2, r = 0.6, pts = [];
+        arcPoints(h - r, -h + r, r, -Math.PI / 2, 0, 4, pts);
+        arcPoints(h - r, h - r, r, 0, Math.PI / 2, 4, pts);
+        arcPoints(-h + r, h - r, r, Math.PI / 2, Math.PI, 4, pts);
+        arcPoints(-h + r, -h + r, r, Math.PI, Math.PI * 1.5, 4, pts);
+        return pts;
+      }
+      function shiftPts(pts, dx, dy) { return pts.map(function (pt) { return [pt[0] + dx, pt[1] + dy]; }); }
+
       function buildClicker(p, api) {
         var THREE = api.THREE;
         var count = Math.max(1, Math.min(MAX_KEYS, Math.round(p.count)));
@@ -338,72 +370,91 @@
         rows = Math.ceil(count / cols);
         var shape = Math.round(p.btnShape);
         var size = p.btnSize;
-        var clr = p.clearance;
         var corner = Math.min(p.keyCorner, size / 2 - 0.2);
-        var gap = Math.max(p.gap, 2 * clr + 1.6);
-        var pitch = size + gap;
-        var floor = p.floor;
-        var bodyH = Math.max(p.bodyHeight, floor + 3);
-        var round = Math.min(p.capRound, p.capHeight / 3, size / 4);
-        var pocketSpan = Math.min(p.pocket, size * 0.4);
-        var pd = pocketSpan > 0 ? p.pocketDepth : 0;
-        var capH = Math.max(p.capHeight, pd + 2 * round + 1.2);
+        var pitch = Math.max(size + Math.max(p.gap, 1.6), MIN_PITCH);
+        var floor = Math.max(1.2, p.floor);
+        var capT = Math.max(4.5, p.capHeight);
+        var round = Math.min(p.capRound, capT / 3, size / 4);
+        var recessD = RECESS_D;
+        var stemLen = (CAP_REST - STEM_BOT) + recessD;
 
-        var gridW = (cols - 1) * pitch + size + 2 * clr;
-        var gridD = (rows - 1) * pitch + size + 2 * clr;
+        var plateZ = floor + CAV_H;            // bottom of the switch plate
+        var plateTop = plateZ + PLATE_T;
         var cells = gridCells(count, cols, pitch, pitch);
-        var wellOutline = buttonOutline(shape, size + 2 * clr, corner + clr);
-        var wells = cells.map(function (c) {
-          return wellOutline.map(function (pt) { return [pt[0] + c.x, pt[1] + c.y]; });
-        });
+        var gridW = (cols - 1) * pitch + WELL_W;
+        var gridD = (rows - 1) * pitch + WELL_W;
+        var wells = cells.map(function (c) { return shiftPts(squarePoints(WELL_W), c.x, c.y); });
+        var capOutline = buttonOutline(shape, size, corner);
+        var capOutlines = cells.map(function (c) { return shiftPts(capOutline, c.x, c.y); });
 
-        // The border is a minimum: grow it until every well keeps a 1.4 mm wall inside the outline,
-        // so round ends, big corners and chamfers never break through.
+        // The border is a minimum: grow it until every pocket keeps a 1.4 mm wall and every keycap sits over the body.
         var bodyShapeIdx = Math.round(p.bodyShape);
         var bodyW, bodyD, outline;
         for (var extra = 0; extra < 40; extra += 0.5) {
           bodyW = gridW + 2 * (p.margin + extra);
           bodyD = gridD + 2 * (p.margin + extra);
           outline = bodyOutline(bodyShapeIdx, bodyW, bodyD, p.bodyCorner);
-          if (wellsInside(wells, outline, 1.4)) break;
+          if (wellsInside(wells, outline, 1.4) && wellsInside(capOutlines, outline, 0)) break;
         }
 
         var out = [];
         var parts = window.MM_GENERATOR.partNames;
-
-        // Body: a floor plate plus a deck with a well for every key, overlapped 0.4 mm so they fuse.
         var edge = 0.5; // small edge rounding: the engine smooths shading across edges, so hard 90 degree edges would look streaky
+
+        // Body, bottom to top (layers overlap 0.4 mm so they fuse):
+        //   floor, a hollow with a cavity under every key, the 1.5 mm switch plate with a 14 mm cutout per key, a pocket deck.
         var bodyPos = [];
-        var holeSize = Math.min(p.underHole, size - 3);
-        var floorHoles = holeSize >= 3 ? cells.map(function (c) {
-          return circlePoints(holeSize, 40).map(function (pt) { return [pt[0] + c.x, pt[1] + c.y]; });
-        }) : [];
-        pushPlaced(bodyPos, extrude(THREE, outline, floorHoles, floor - 2 * edge, edge), 0, 0, 0);
-        pushPlaced(bodyPos, extrude(THREE, outline, wells, bodyH - floor + 0.4 - 2 * edge, edge), 0, 0, floor - 0.4);
+        var cavities = cells.map(function (c) { return shiftPts(squarePoints(CAV_W), c.x, c.y); });
+        var cutouts = cells.map(function (c) { return shiftPts(squarePoints(SW_CUT), c.x, c.y); });
+        pushPlaced(bodyPos, extrude(THREE, outline, null, floor - 2 * edge, edge), 0, 0, 0);
+        pushPlaced(bodyPos, extrude(THREE, outline, cavities, CAV_H + 0.8, 0), 0, 0, floor - 0.4);
+        pushPlaced(bodyPos, extrude(THREE, outline, cutouts, PLATE_T, 0), 0, 0, plateZ);
+        pushPlaced(bodyPos, extrude(THREE, outline, wells, DECK_H - 2 * edge + 0.4, edge), 0, 0, plateTop - 0.4);
         out.push({ name: 'body', positions: new Float32Array(bodyPos), singlePart: true });
 
-        // Keycaps and their characters.
+        // Keycaps (upright, flat underside on the bed), their characters and the glue-in cross stems.
         var assembled = Math.round(p.layout) === 1;
         var printRows = Math.ceil(count / Math.max(1, Math.round(bodyW / (size + 4))));
         var printCols = Math.ceil(count / printRows);
         var printPitch = size + 4;
         var printCells = gridCells(count, printCols, printPitch, printPitch);
         var printY0 = -(bodyD / 2 + 7 + (printRows * printPitch) / 2);
-        var capOutline = buttonOutline(shape, size, corner);
-        var cross = pd > 0 ? crossPoints(pocketSpan + 0.2, 1.5) : null;
+        var stemY0 = printY0 - (printRows * printPitch) / 2 - 8;
+        var stemCells = gridCells(count, Math.min(count, 12), STEM_OD + 4, STEM_OD + 4);
+        var stemCircle = circlePoints(STEM_OD, 32);
+        var cross = crossPoints(SOCKET_SPAN, SOCKET_ARM);
         var legendPct = p.legendSize;
 
         for (var i = 0; i < count; i++) {
           var cx, cy, cz;
-          if (assembled) { cx = cells[i].x; cy = cells[i].y; cz = floor; }
+          if (assembled) { cx = cells[i].x; cy = cells[i].y; cz = plateTop + CAP_REST; }
           else { cx = printCells[i].x; cy = printY0 + printCells[i].y; cz = 0; }
           var capPos = [];
-          var rh = capH - pd;
-          pushPlaced(capPos, extrude(THREE, capOutline, null, Math.max(0.4, rh - 2 * round), round), cx, cy, cz + pd);
-          if (pd > 0) pushPlaced(capPos, extrude(THREE, capOutline, [cross], pd + round + 0.3 - 2 * edge, edge), cx, cy, cz);
+          // lower slab with the stem recess (square edges so the top rounding sits on a plain upper slab)
+          RECESS_STEPS.forEach(function (d, k) {
+            pushPlaced(capPos, extrude(THREE, capOutline, [circlePoints(d, 32)], 0.8 + (k === RECESS_STEPS.length - 1 ? round : 0) + 0.2, 0), cx, cy, cz + 0.8 * k);
+          });
+          pushPlaced(capPos, extrude(THREE, capOutline, null, Math.max(0.4, capT - recessD - 2 * round), round), cx, cy, cz + recessD);
           out.push({ name: 'cap' + i, positions: new Float32Array(capPos), singlePart: true });
           parts['cap' + i] = 'Keycap ' + (i + 1);
-          var leg = legendPositions(labels[i], size, shape, legendPct, p.legendHeight, Math.round(p.legendStyle), cx, cy, cz + capH);
+
+          // Stem: 6 mm post with the cross socket, socket down in both layouts, so it stands on the bed with no supports.
+          var sx, sy, sz, stemPos = [];
+          var solidLen = stemLen - SOCKET_DEPTH;
+          if (assembled) { sx = cx; sy = cy; sz = plateTop + STEM_BOT; }
+          else { sx = stemCells[i].x; sy = stemY0 + stemCells[i].y; sz = 0; }
+          // socket: full cross, then two smaller steps so the ceiling is 45 degrees and bridges nothing
+          [[SOCKET_SPAN, SOCKET_ARM, 0, 3.5], [SOCKET_SPAN - 0.8, SOCKET_ARM - 0.4, 3.4, 0.4], [SOCKET_SPAN - 1.6, SOCKET_ARM - 0.8, 3.7, 0.4]].forEach(function (s) {
+            pushPlaced(stemPos, extrude(THREE, stemCircle, [crossPoints(s[0], s[1])], s[3], 0), sx, sy, sz + s[2]);
+          });
+          pushPlaced(stemPos, extrude(THREE, stemCircle, null, solidLen - RECESS_D + 0.2, 0), sx, sy, sz + SOCKET_DEPTH - 0.1);
+          STEM_STEPS.forEach(function (d, k) {
+            pushPlaced(stemPos, extrude(THREE, circlePoints(d, 32), null, 0.8 + (k < STEM_STEPS.length - 1 ? 0.2 : 0), 0), sx, sy, sz + stemLen - RECESS_D + 0.8 * k);
+          });
+          out.push({ name: 'stem' + i, positions: new Float32Array(stemPos), singlePart: true });
+          parts['stem' + i] = 'Keycap stem ' + (i + 1);
+
+          var leg = legendPositions(labels[i], size, shape, legendPct, p.legendHeight, Math.round(p.legendStyle), cx, cy, cz + capT);
           if (leg.length) {
             out.push({ name: 'legend' + i, positions: leg, singlePart: true });
             parts['legend' + i] = 'Character ' + (i + 1);
@@ -434,21 +485,16 @@
           { group: 'Buttons', key: 'rows', label: 'Rows (1 = a single line)', unit: '', min: 1, max: 4, step: 1, value: 1 },
           { group: 'Buttons', key: 'btnShape', choices: SHAPE_CHOICES, label: 'Button shape', unit: '', min: 0, max: 6, step: 1, value: 0, format: function (v) { return SHAPE_NAMES[Math.round(v)]; } },
           { group: 'Buttons', key: 'btnSize', label: 'Button size', unit: ' mm', min: 12, max: 30, step: 1, value: 18 },
-          { group: 'Buttons', key: 'gap', label: 'Gap between buttons', unit: ' mm', min: 2, max: 12, step: 0.5, value: 4 },
+          { group: 'Buttons', key: 'gap', label: 'Gap between buttons (switches need 17.4 mm between key centres)', unit: ' mm', min: 2, max: 12, step: 0.5, value: 4 },
           { group: 'Buttons', key: 'keyCorner', label: 'Key corner rounding', unit: ' mm', min: 0.5, max: 9, step: 0.5, value: 3 },
 
-          { group: 'Keycaps', key: 'capHeight', label: 'Keycap height', unit: ' mm', min: 6, max: 20, step: 0.5, value: 11 },
+          { group: 'Keycaps', key: 'capHeight', label: 'Keycap thickness', unit: ' mm', min: 4.5, max: 14, step: 0.5, value: 5 },
           { group: 'Keycaps', key: 'capRound', label: 'Top edge rounding', unit: ' mm', min: 0, max: 2.5, step: 0.1, value: 1 },
-          { group: 'Keycaps', key: 'pocket', label: 'Switch socket (0 = solid cap)', unit: ' mm', min: 0, max: 8, step: 0.1, value: 4.2 },
-          { group: 'Keycaps', key: 'pocketDepth', label: 'Socket depth', unit: ' mm', min: 2, max: 7, step: 0.5, value: 3.5 },
 
           { group: 'Body', key: 'bodyShape', choices: BODY_CHOICES, label: 'Body shape', unit: '', min: 0, max: 2, step: 1, value: 0, format: function (v) { return BODY_NAMES[Math.round(v)]; } },
           { group: 'Body', key: 'margin', label: 'Border around keys', unit: ' mm', min: 4, max: 24, step: 1, value: 9 },
           { group: 'Body', key: 'bodyCorner', label: 'Body corner size', unit: ' mm', min: 1, max: 24, step: 1, value: 8 },
-          { group: 'Body', key: 'bodyHeight', label: 'Body height', unit: ' mm', min: 6, max: 20, step: 0.5, value: 8 },
-          { group: 'Body', key: 'floor', label: 'Floor thickness', unit: ' mm', min: 1.2, max: 4, step: 0.2, value: 2 },
-          { group: 'Body', key: 'clearance', label: 'Cap clearance', unit: ' mm', min: 0.2, max: 1, step: 0.05, value: 0.4 },
-          { group: 'Body', key: 'underHole', label: 'Hole under each key (0 = none)', unit: ' mm', min: 0, max: 20, step: 1, value: 0 },
+          { group: 'Body', key: 'floor', label: 'Floor thickness', unit: ' mm', min: 1.2, max: 4, step: 0.2, value: 1.6 },
 
           { group: 'Layout', key: 'layout', choices: LAYOUT_CHOICES, label: 'Layout (print or assembled)', unit: '', min: 0, max: 1, step: 1, value: 0, format: function (v) { return LAYOUT_NAMES[Math.round(v)]; } },
 
@@ -457,12 +503,12 @@
           { tab: 'keys', group: 'Characters', key: 'legendStyle', choices: STYLE_CHOICES, label: 'Character style', unit: '', min: 0, max: 1, step: 1, value: 0, format: function (v) { return STYLE_NAMES[Math.round(v)]; } }
         ],
         presets: [
-          { label: 'Default row of four', values: { count: 4, rows: 1, btnShape: 0, btnSize: 18, gap: 4, keyCorner: 3, capHeight: 11, capRound: 1, pocket: 4.2, pocketDepth: 3.5, bodyShape: 0, margin: 9, bodyCorner: 8, bodyHeight: 8, floor: 2, clearance: 0.4, underHole: 0, layout: 0, legendSize: 100, legendHeight: 0.8, legendStyle: 0 } },
+          { label: 'Default row of four', values: { count: 4, rows: 1, btnShape: 0, btnSize: 18, gap: 4, keyCorner: 3, capHeight: 5, capRound: 1, bodyShape: 0, margin: 9, bodyCorner: 8, floor: 1.6, layout: 0, legendSize: 100, legendHeight: 0.8, legendStyle: 0 } },
           { label: 'Number pad', values: { count: 9, rows: 3, btnShape: 0, btnSize: 16, gap: 3.5, keyCorner: 3, bodyShape: 0, margin: 8, bodyCorner: 8 } },
-          { label: 'Round arcade pair', values: { count: 2, rows: 1, btnShape: 1, btnSize: 28, gap: 6, bodyShape: 1, margin: 8, capHeight: 13 } },
+          { label: 'Round arcade pair', values: { count: 2, rows: 1, btnShape: 1, btnSize: 28, gap: 6, bodyShape: 1, margin: 8, capHeight: 7 } },
           { label: 'Hex tiles', values: { count: 6, rows: 2, btnShape: 2, btnSize: 18, gap: 4, keyCorner: 2, bodyShape: 2, bodyCorner: 8, margin: 9 } },
           { label: 'Heart trio', values: { count: 3, rows: 1, btnShape: 5, btnSize: 22, gap: 5, bodyShape: 1, margin: 8, legendSize: 80 } },
-          { label: 'Single big button', values: { count: 1, rows: 1, btnShape: 3, btnSize: 30, margin: 10, bodyShape: 0, capHeight: 14 } }
+          { label: 'Single big button', values: { count: 1, rows: 1, btnShape: 3, btnSize: 30, margin: 10, bodyShape: 0, capHeight: 8 } }
         ],
 
         // Keycaps tab: type the character for each button; tapping a key in the viewport jumps to its box.
