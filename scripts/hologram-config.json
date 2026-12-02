@@ -54,6 +54,7 @@
     "light": 62
   },
   "item-clicker": {
+    "fill": 1.0,
     "hue": 330,
     "sat": 85,
     "light": 72
