@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-164 Modular Wall Shelf // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script>
+    // Modular Wall Shelf: a stack of snap-together levels (hallway, stairs, plant room, library) under a crown
+    // (balcony + roof room). Every level is a closed box, so any combination is a complete shelf.
+    // The Sections tab edits one piece at a time, the Decor tab places furniture and plants anywhere.
+    (function () {
+      'use strict';
+      var TH = null;           // three.js, set from api.THREE inside build()
+      var DEG = Math.PI / 180;
+
+      // ---------------------------------------------------------------------
+      // Geometry helpers. Everything is plain triangle arrays (9 numbers each).
+      // ---------------------------------------------------------------------
+      function tri(a, p, q, r) { a.push(p[0], p[1], p[2], q[0], q[1], q[2], r[0], r[1], r[2]); }
+      function quad(a, p, q, r, s) { tri(a, p, q, r); tri(a, p, r, s); }
+      function box(a, x0, y0, z0, x1, y1, z1) {
+        if (x1 - x0 < 1e-4 || y1 - y0 < 1e-4 || z1 - z0 < 1e-4) return;
+        quad(a, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
+        quad(a, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]);
+        quad(a, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]);
+        quad(a, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]);
+        quad(a, [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]);
+        quad(a, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]);
+      }
+      function area2(P) { var s = 0; for (var i = 0; i < P.length; i++) { var p = P[i], q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; } return s; }
+      // Drops repeated and collinear points so the cap triangulation always matches the side walls.
+      function clean(P) {
+        var out = P.slice(), changed = true;
+        while (changed && out.length > 3) {
+          changed = false;
+          for (var i = 0; i < out.length; i++) {
+            var a = out[(i + out.length - 1) % out.length], b = out[i], c = out[(i + 1) % out.length];
+            var dx = b[0] - a[0], dy = b[1] - a[1], ex = c[0] - b[0], ey = c[1] - b[1];
+            var dl = Math.sqrt(dx * dx + dy * dy), el = Math.sqrt(ex * ex + ey * ey);
+            if (dl < 1e-4 || Math.abs(dx * ey - dy * ex) < 1e-5 * dl * el) { out.splice(i, 1); changed = true; break; }
+          }
+        }
+        return out;
+      }
+      // Extrudes a 2D outline (with optional holes) along z from z0 to z1.
+      function prism(a, outer, holes, z0, z1) {
+        if (z1 - z0 < 1e-4) return;
+        var C = clean(outer);
+        if (C.length < 3 || Math.abs(area2(C)) < 1e-4) return;
+        if (area2(C) < 0) C.reverse();
+        var Hs = [];
+        (holes || []).forEach(function (h) {
+          var q = clean(h);
+          if (q.length < 3 || Math.abs(area2(q)) < 1e-4) return;
+          if (area2(q) > 0) q.reverse();
+          Hs.push(q);
+        });
+        var all = C.slice();
+        Hs.forEach(function (h) { all = all.concat(h); });
+        var v2 = function (p) { return new TH.Vector2(p[0], p[1]); };
+        var tris = TH.ShapeUtils.triangulateShape(C.map(v2), Hs.map(function (h) { return h.map(v2); }));
+        tris.forEach(function (t) {
+          var A = all[t[0]], B = all[t[1]], D = all[t[2]];
+          var ar = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]);
+          if (Math.abs(ar) < 1e-9) return;
+          if (ar < 0) { var tmp = B; B = D; D = tmp; }
+          tri(a, [A[0], A[1], z1], [B[0], B[1], z1], [D[0], D[1], z1]);
+          tri(a, [A[0], A[1], z0], [D[0], D[1], z0], [B[0], B[1], z0]);
+        });
+        function side(P) {
+          for (var i = 0; i < P.length; i++) {
+            var p = P[i], q = P[(i + 1) % P.length];
+            quad(a, [p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]);
+          }
+        }
+        side(C);
+        Hs.forEach(side);
+      }
+      // Outline helpers (return point lists).
+      function archPts(cx, y0, w, h, seg) {
+        var r = w / 2, sp = Math.max(0.05, h - r), P = [[cx - r, y0], [cx + r, y0], [cx + r, y0 + sp]];
+        for (var i = 1; i < seg; i++) { var t = Math.PI * i / seg; P.push([cx + r * Math.cos(t), y0 + sp + r * Math.sin(t)]); }
+        P.push([cx - r, y0 + sp]);
+        return P;
+      }
+      function circlePts(cx, cy, r, seg) {
+        var P = [];
+        for (var i = 0; i < seg; i++) { var t = 2 * Math.PI * i / seg; P.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+        return P;
+      }
+      // Multi-hole panels: a hair of per-hole offset keeps equal hole corners from being exactly collinear (clean triangulation).
+      function jit(i) { return i * i * 0.0006; }
+      function rectPts(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+      // A thick bar from point p to point q (parallelogram in the xy plane).
+      function barPts(px, py, qx, qy, t) {
+        var dx = qx - px, dy = qy - py, l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l * t / 2, ny = dx / l * t / 2;
+        return [[px + nx, py + ny], [px - nx, py - ny], [qx - nx, qy - ny], [qx + nx, qy + ny]];
+      }
+      // Stair outline: lowest step at xLow, top step at xHigh, rise from y0.
+      function stairPoly(xLow, xHigh, y0, rise, n) {
+        var dir = xHigh > xLow ? 1 : -1, dx = Math.abs(xHigh - xLow) / n, st = rise / n, P = [[xLow, y0]];
+        for (var k = 1; k <= n; k++) {
+          var yy = y0 + k * st + k * k * 0.0005;   // a hair of curve keeps the stair corners from being exactly collinear
+          P.push([xLow + dir * (k - 1) * dx, yy], [xLow + dir * k * dx, yy]);
+        }
+        P.push([xHigh, y0]);
+        return P;
+      }
+
+      // Triangular frame: outer triangle with a hole inset by t (skipped when too small).
+      function triRing(a, A, B, C, t, z0, z1) {
+        var la = Math.hypot(B[0] - C[0], B[1] - C[1]), lb = Math.hypot(A[0] - C[0], A[1] - C[1]), lc = Math.hypot(A[0] - B[0], A[1] - B[1]), per = la + lb + lc;
+        var ix = (la * A[0] + lb * B[0] + lc * C[0]) / per, iy = (la * A[1] + lb * B[1] + lc * C[1]) / per;
+        var ar = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])) / 2, r = 2 * ar / per;
+        if (r <= t + 0.8) { prism(a, [A, B, C], null, z0, z1); return; }
+        var f = (r - t) / r;
+        prism(a, [A, B, C], [[A, B, C].map(function (P) { return [ix + (P[0] - ix) * f, iy + (P[1] - iy) * f]; })], z0, z1);
+      }
+
+      // Lathe solids for decor (profile = [[radius, y], ...] bottom to top; radius 0 at the poles).
+      function lathe(a, prof, seg, cx, cy, cz) {
+        var rings = prof.map(function (pt) {
+          var ring = [];
+          for (var j = 0; j < seg; j++) { var t = 2 * Math.PI * j / seg; ring.push([cx + pt[0] * Math.cos(t), cy + pt[1], cz + pt[0] * Math.sin(t)]); }
+          return ring;
+        });
+        for (var k = 0; k < prof.length - 1; k++) {
+          for (var j = 0; j < seg; j++) {
+            var n = (j + 1) % seg;
+            var p00 = rings[k][j], p10 = rings[k][n], p01 = rings[k + 1][j], p11 = rings[k + 1][n];
+            if (prof[k][0] > 1e-6) { if (prof[k + 1][0] > 1e-6) { tri(a, p00, p01, p11); tri(a, p00, p11, p10); } else tri(a, p00, p11, p10); }
+            else if (prof[k + 1][0] > 1e-6) tri(a, p00, p01, p11);
+          }
+        }
+      }
+      function cyl(a, cx, y0, cz, r, h, seg) { lathe(a, [[0, y0], [r, y0], [r, y0 + h], [0, y0 + h]], seg || 14, cx, 0, cz); }
+      function sphereProf(n) {
+        var P = [];
+        for (var k = 0; k <= n; k++) { var f = -Math.PI / 2 + Math.PI * k / n; P.push([k === 0 || k === n ? 0 : Math.cos(f), Math.sin(f)]); }
+        return P;
+      }
+      var UNIT_SPHERE = null;
+      // Ellipsoid (rx, ry, rz) centred at (cx, cy, cz), turned about y by rot (radians).
+      function ell(a, cx, cy, cz, rx, ry, rz, rot) {
+        if (!UNIT_SPHERE) { UNIT_SPHERE = []; lathe(UNIT_SPHERE, sphereProf(8), 14, 0, 0, 0); }
+        var c = Math.cos(rot || 0), s = Math.sin(rot || 0);
+        for (var i = 0; i < UNIT_SPHERE.length; i += 3) {
+          var x = UNIT_SPHERE[i] * rx, y = UNIT_SPHERE[i + 1] * ry, z = UNIT_SPHERE[i + 2] * rz;
+          a.push(x * c + z * s + cx, y + cy, -x * s + z * c + cz);
+        }
+      }
+      function put(dst, src, sc, rot, tx, ty, tz) {
+        var c = Math.cos(rot), s = Math.sin(rot);
+        for (var i = 0; i < src.length; i += 3) {
+          var x = src[i] * sc, y = src[i + 1] * sc, z = src[i + 2] * sc;
+          dst.push(x * c + z * s + tx, y + ty, -x * s + z * c + tz);
+        }
+      }
+      function bx(a, cx, y0, cz, w, h, d) { var yy = y0 > 0.01 ? y0 - 0.15 : y0; box(a, cx - w / 2, yy, cz - d / 2, cx + w / 2, y0 + h, cz + d / 2); }
+      function pot(a, r, h) { lathe(a, [[0, 0], [r * 0.7, 0], [r, h], [r * 1.1, h], [r * 1.1, h * 1.12], [0, h * 1.12]], 14, 0, 0, 0); }
+
+      // ---------------------------------------------------------------------
+      // Decor catalog: each item is built once, at the origin, base on y = 0, about 6-14 mm tall.
+      // ---------------------------------------------------------------------
+      var ITEMS = [
+        { name: 'Potted bush', fn: function (a) {
+          pot(a, 3.6, 5); ell(a, 0, 8.4, 0, 4.4, 3.6, 4.4); ell(a, 2.8, 6.8, 0, 2.6, 2.4, 2.6); ell(a, -2.6, 6.8, 1.2, 2.4, 2.2, 2.4); ell(a, 0, 6.8, -2.8, 2.4, 2.2, 2.4);
+        } },
+        { name: 'Fiddle-leaf tree', fn: function (a) {
+          pot(a, 3.4, 5); cyl(a, 0, 5, 0, 0.5, 11, 10);
+          [[9, 2.3, 0, 0.3], [11.4, -2.3, 0.6, 2.2], [13.8, 2.0, -0.8, 4.0], [16.2, -1.6, 0.2, 5.4]].forEach(function (l) { ell(a, l[1], l[0], l[2], 3.3, 0.8, 2.1, l[3]); });
+          ell(a, 0, 17.4, 0, 2.6, 1.2, 1.8, 1);
+        } },
+        { name: 'Cactus', fn: function (a) {
+          pot(a, 3, 4); lathe(a, [[0, 4], [1.9, 4], [2.2, 8], [1.6, 11.2], [0, 12.2]], 14, 0, 0, 0);
+          box(a, 1.4, 6.4, -0.8, 3.6, 8, 0.8); lathe(a, [[0, 6.4], [1.1, 6.4], [1.1, 9.6], [0, 10.6]], 12, 3.6, 0, 0);
+          box(a, -3.6, 5.4, -0.8, -1.4, 7, 0.8); lathe(a, [[0, 5.4], [1, 5.4], [1, 8.2], [0, 9.1]], 12, -3.6, 0, 0);
+        } },
+        { name: 'Succulent', fn: function (a) {
+          pot(a, 3, 3.6);
+          for (var i = 0; i < 6; i++) { var t = i * Math.PI / 3; ell(a, Math.cos(t) * 2, 4.9, Math.sin(t) * 2, 2.3, 0.9, 1, -t); }
+          ell(a, 0, 5.4, 0, 1.4, 1.4, 1.4);
+        } },
+        { name: 'Sofa', fn: function (a) {
+          bx(a, 0, 0, 0, 15, 3.4, 6.6); bx(a, 0, 3.4, -2.6, 15, 5, 1.6);
+          bx(a, -7, 3.4, 0.5, 2, 3.2, 5.6); bx(a, 7, 3.4, 0.5, 2, 3.2, 5.6);
+          bx(a, -2.7, 3.4, 0.8, 4.8, 1.2, 4.6); bx(a, 2.7, 3.4, 0.8, 4.8, 1.2, 4.6);
+        } },
+        { name: 'Armchair', fn: function (a) {
+          bx(a, 0, 0, 0, 7.5, 3, 6.5); bx(a, 0, 3, -2.5, 7.5, 5, 1.5); bx(a, -3.4, 3, 0.6, 1.6, 2.4, 5.3); bx(a, 3.4, 3, 0.6, 1.6, 2.4, 5.3);
+        } },
+        { name: 'Dining chair', fn: function (a) {
+          bx(a, 0, 3.4, 0, 5.2, 0.9, 5.2); bx(a, 0, 4.3, -2.3, 5.2, 4.4, 0.7);
+          [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]].forEach(function (q) { bx(a, q[0], 0, q[1], 0.8, 3.5, 0.8); });
+        } },
+        { name: 'Table', fn: function (a) {
+          bx(a, 0, 4.6, 0, 11, 1, 6.6);
+          [[-4.8, -2.6], [4.8, -2.6], [-4.8, 2.6], [4.8, 2.6]].forEach(function (q) { bx(a, q[0], 0, q[1], 1, 4.7, 1); });
+        } },
+        { name: 'Bed', fn: function (a) {
+          bx(a, 0, 0, 0, 15, 2.6, 8.4); bx(a, 0.8, 2.6, 0.2, 12.6, 1.6, 7.6); bx(a, -6.5, 4.2, 0, 2.2, 1, 5.2); bx(a, -7.2, 2.6, 0, 1, 5.2, 8.4);
+        } },
+        { name: 'Floor lamp', fn: function (a) {
+          cyl(a, 0, 0, 0, 2.2, 0.9, 16); cyl(a, 0, 0.9, 0, 0.45, 12, 10); lathe(a, [[0, 9.6], [3.6, 9.6], [2.2, 14], [0, 14]], 16, 0, 0, 0);
+        } },
+        { name: 'Bookcase', fn: function (a) {
+          bx(a, 0, 0, 0, 9, 13, 0.7); bx(a, -4.1, 0, 1.6, 0.8, 13, 3.4); bx(a, 4.1, 0, 1.6, 0.8, 13, 3.4);
+          [0, 4.1, 8.2, 12.2].forEach(function (y) { bx(a, 0, y, 1.6, 8.6, 0.8, 3.2); });
+          bx(a, -1.6, 0.8, 1.6, 0.9, 3, 2.4); bx(a, -0.5, 0.8, 1.6, 0.9, 2.6, 2.4); bx(a, 0.6, 0.8, 1.6, 0.9, 3, 2.4);
+          bx(a, 1.6, 4.9, 1.6, 0.9, 2.6, 2.4); bx(a, 2.7, 4.9, 1.6, 0.9, 3, 2.4); ell(a, -2, 9.4, 1.6, 1.4, 1.1, 1.4);
+        } },
+        { name: 'Flower vase', fn: function (a) {
+          lathe(a, [[0, 0], [2, 0], [3, 3], [1.6, 6], [2.2, 7], [0, 7]], 14, 0, 0, 0);
+          [[-1, 0.4, 9.4], [1.2, -0.4, 10.4], [0, 1, 11]].forEach(function (f) { cyl(a, f[0] * 0.7, 6.5, f[1] * 0.7, 0.3, f[2] - 6.5, 8); ell(a, f[0], f[2], f[1], 1.5, 0.8, 1.5); });
+        } },
+        { name: 'Book stack', fn: function (a) {
+          bx(a, 0, 0, 0, 7.5, 1.4, 5.4); bx(a, 0.4, 1.4, 0.2, 6.8, 1.1, 4.8); bx(a, -0.3, 2.5, 0, 7, 1.3, 5);
+          bx(a, 0.5, 3.8, 0, 5.4, 0.8, 4);
+        } },
+        { name: 'Picture frame', fn: function (a) {
+          bx(a, 0, 0, 0, 5, 0.9, 2.6);
+          prism(a, rectPts(-3.3, 0.7, 3.3, 6.3), [rectPts(-2.4, 1.6, 2.4, 5.4)], -0.4, 0.4);
+          box(a, -2.5, 1.5, -0.2, 2.5, 5.5, 0.2);
+        } },
+        { name: 'Cat', fn: function (a) {
+          ell(a, 0, 2.9, 0, 2.5, 3, 2.3); ell(a, 0, 6.5, 0.3, 1.9, 1.7, 1.8);
+          lathe(a, [[0, 7.5], [0.8, 7.5], [0, 9.2]], 8, -1.1, 0, 0.2); lathe(a, [[0, 7.5], [0.8, 7.5], [0, 9.2]], 8, 1.1, 0, 0.2);
+          ell(a, 2.6, 0.9, -1.2, 1.7, 0.8, 0.8, 0.4);
+        } },
+        { name: 'Round rug', fn: function (a) { lathe(a, [[0, 0], [8, 0], [8, 1], [0, 1]], 28, 0, 0, 0); } },
+        { name: 'Stool', fn: function (a) {
+          lathe(a, [[0, 3.6], [2.8, 3.6], [2.8, 4.6], [0, 4.6]], 18, 0, 0, 0);
+          [[-1.7, -1.2], [1.7, -1.2], [0, 2]].forEach(function (q) { cyl(a, q[0], 0, q[1], 0.45, 3.8, 8); });
+        } }
+      ];
+      var ITEM_CACHE = {};
+      function itemTris(k) {
+        if (!ITEM_CACHE[k]) { var a = []; ITEMS[k].fn(a); ITEM_CACHE[k] = a; }
+        return ITEM_CACHE[k];
+      }
+
+      // ---------------------------------------------------------------------
+      // Section specs: what each kind of piece can be edited with.
+      // opts = button rows (first one is the style), sl = sliders, when(o) hides a control.
+      // ---------------------------------------------------------------------
+      function sp(k, label, min, max, step, def, unit, when) { return { k: k, label: label, min: min, max: max, step: step, def: def, unit: unit || '', when: when }; }
+      function op(k, label, ch, def, when) { return { k: k, label: label, ch: ch, def: def || 0, when: when }; }
+      var SPECS = [
+        { name: 'Hallway', opts: [op('style', 'Style', ['Open hall', 'Arcade', 'Display ledge', 'Colonnade'])],
+          sl: [sp('h', 'Room height', 70, 150, 5, 100, '%'),
+            sp('n', 'Arches / columns', 2, 7, 1, 4, '', function (o) { return o.style === 1 || o.style === 3; }),
+            sp('sz', 'Arch height', 60, 100, 5, 90, '%', function (o) { return o.style === 1; }),
+            sp('lh', 'Ledge height', 25, 75, 5, 50, '%', function (o) { return o.style === 2; })] },
+        { name: 'Stairs', opts: [op('style', 'Style', ['Straight flight', 'Twin flights (V)', 'Pyramid (A)']),
+            op('dir', 'Climbs toward', ['Right', 'Left'], 0, function (o) { return o.style === 0; }),
+            op('niche', 'Wall niche', ['None', 'Arch', 'Round', 'Square'], 1)],
+          sl: [sp('h', 'Level height', 70, 150, 5, 100, '%'), sp('steps', 'Steps', 3, 9, 1, 6),
+            sp('run', 'Flight length', 35, 90, 5, 55, '%'),
+            sp('nsz', 'Niche size', 60, 140, 5, 100, '%', function (o) { return o.niche > 0; }),
+            sp('nd', 'Niche depth', 30, 90, 5, 70, '%', function (o) { return o.niche > 0; })] },
+        { name: 'Plant room', opts: [op('style', 'Style', ['Greenhouse frame', 'Planter troughs', 'Terraced ledges']),
+            op('dir', 'Terraces rise toward', ['Right', 'Left'], 0, function (o) { return o.style === 2; })],
+          sl: [sp('h', 'Room height', 70, 150, 5, 100, '%'),
+            sp('panes', 'Window panes', 3, 8, 1, 4, '', function (o) { return o.style === 0; }),
+            sp('troughs', 'Troughs', 1, 3, 1, 2, '', function (o) { return o.style === 1; }),
+            sp('ph', 'Trough height', 50, 150, 10, 100, '%', function (o) { return o.style === 1; }),
+            sp('terr', 'Terrace steps', 3, 8, 1, 5, '', function (o) { return o.style === 2; })] },
+        { name: 'Library', opts: [op('style', 'Style', ['Cubby grid', 'Arch wall'])],
+          sl: [sp('h', 'Room height', 70, 150, 5, 100, '%'),
+            sp('cols', 'Columns', 2, 6, 1, 3, '', function (o) { return o.style === 0; }),
+            sp('rows', 'Rows', 1, 3, 1, 2, '', function (o) { return o.style === 0; }),
+            sp('arches', 'Arch openings', 1, 3, 1, 2, '', function (o) { return o.style === 1; })] }
+      ];
+      var CROWN_SPEC = { name: 'Crown', opts: [
+          op('mode', 'Layout', ['Balcony + room', 'Room only', 'Balcony only', 'Flat roof']),
+          op('side', 'Balcony side', ['Left', 'Right'], 0, function (o) { return o.mode === 0; }),
+          op('rail', 'Railing', ['Balusters', 'Cross lattice', 'Arches', 'Round cutouts'], 0, function (o) { return o.mode === 0 || o.mode === 2; }),
+          op('roof', 'Roof', ['Gable', 'Flat parapet', 'Shed', 'Barrel vault'], 0, function (o) { return o.mode === 0 || o.mode === 1; }),
+          op('trim', 'Scalloped trim', ['Off', 'On'], 1, function (o) { return o.mode === 0 || o.mode === 1; })],
+        sl: [sp('rh', 'Room height', 60, 160, 5, 100, '%', function (o) { return o.mode === 0 || o.mode === 1; }),
+          sp('split', 'Balcony share', 25, 60, 1, 42, '%', function (o) { return o.mode === 0; }),
+          sp('rl', 'Railing height', 8, 24, 1, 14, ' mm', function (o) { return o.mode === 0 || o.mode === 2; }),
+          sp('dn', 'Railing bars / cutouts', 4, 16, 1, 9, '', function (o) { return o.mode === 0 || o.mode === 2; }),
+          sp('rise', 'Roof rise', 10, 45, 1, 28, '%', function (o) { return (o.mode === 0 || o.mode === 1) && o.roof !== 1; })] };
+
+      function defaults(spec, over) {
+        var o = {}, v = {};
+        spec.opts.forEach(function (x) { o[x.k] = x.def; });
+        spec.sl.forEach(function (x) { v[x.k] = x.def; });
+        Object.keys(over || {}).forEach(function (k) { if (k in o) o[k] = over[k]; else v[k] = over[k]; });
+        return { o: o, v: v };
+      }
+      function mkLevel(type, over) { var d = defaults(SPECS[type], over); return { type: type, o: d.o, v: d.v }; }
+      function mkCrown(over) { var d = defaults(CROWN_SPEC, over); return { o: d.o, v: d.v }; }
+
+      var LAYOUTS = [
+        { name: 'Cliffside house', params: { width: 120, levelH: 34 }, levels: [[1, { dir: 0 }], [1, { dir: 1 }], [1, { dir: 0 }]], crown: {} },
+        { name: 'Garden house', params: { width: 130, levelH: 36 }, levels: [[0, { style: 1 }], [2, { style: 0 }], [1, { dir: 1, niche: 2 }], [2, { style: 2, dir: 0 }]], crown: { mode: 1, roof: 3, trim: 0, rh: 90 } },
+        { name: 'Gallery tower', params: { width: 110, levelH: 36 }, levels: [[3, { style: 0 }], [0, { style: 2 }], [1, { style: 1, niche: 3 }], [3, { style: 1 }]], crown: { mode: 2, rail: 1 } },
+        { name: 'Townhouse', params: { width: 140, levelH: 34 }, levels: [[0, { style: 3 }], [2, { style: 1 }], [1, { style: 2, niche: 1 }]], crown: { mode: 0, side: 1, roof: 2, rail: 2, trim: 1 } }
+      ];
+      var MAX_LEVELS = 6;
+      var S = { levels: [], crown: mkCrown(), sel: 0, items: [], selItem: -1, tool: 0, mode: 0 };
+      function applyLayout(L) {
+        S.levels = L.levels.map(function (d) { return mkLevel(d[0], d[1]); });
+        S.crown = mkCrown(L.crown);
+        S.sel = 'crown';
+      }
+      applyLayout(LAYOUTS[0]);
+      var LAY = { x0: -60, x1: 60, yb: [], hs: [], Ytop: 0, crownTop: 0, D: 30, bt: 2.4 };
+      var API = null, HI = null, OFF = [0, 0, 0], BOXES = { levels: [], crown: null, items: [] };
+
+      // ---------------------------------------------------------------------
+      // Level builders. c = { x0, x1, ix0, ix1 (inside walls), yb, yt, y0 (floor top), D, bt, zs, sl, wl, o, v }.
+      // Each returns the x intervals where the slab above must be left open (stair openings).
+      // ---------------------------------------------------------------------
+      function walls(a, c) {
+        box(a, c.x0, c.yb + c.sl * 0.5, c.zs, c.ix0, c.yt + 0.3, c.D);
+        box(a, c.ix1, c.yb + c.sl * 0.5, c.zs, c.x1, c.yt + 0.3, c.D);
+      }
+      function buildHallway(a, c) {
+        var o = c.o, v = c.v, iw = c.ix1 - c.ix0, ch = c.yt - c.y0, i, n;
+        walls(a, c);
+        if (o.style === 1) {
+          n = Math.round(v.n);
+          var pier = 3.2, aw = (iw - (n + 1) * pier) / n, hb = c.y0 + 1.2, avail = c.yt - 2.4 - hb, hh = avail * v.sz / 100, holes = [];
+          if (aw < 4) return [];
+          for (i = 0; i < n; i++) {
+            var cx = c.ix0 + pier + aw / 2 + i * (aw + pier), w = Math.min(aw, hh * 2 - 1);
+            holes.push(archPts(cx, hb + jit(i), w, hh, 20));
+          }
+          prism(a, rectPts(c.ix0 - 0.2, c.y0 - 0.2, c.ix1 + 0.2, c.yt + 0.2), holes, c.D - 3, c.D);
+        } else if (o.style === 2) {
+          var ly = c.y0 + ch * v.lh / 100;
+          box(a, c.ix0 - 0.2, ly, c.zs, c.ix1 + 0.2, ly + c.sl, c.bt + (c.D - c.bt) * 0.75);
+        } else if (o.style === 3) {
+          n = Math.round(v.n);
+          box(a, c.ix0 - 0.2, c.yt - 2.8, c.D - 3.6, c.ix1 + 0.2, c.yt + 0.2, c.D);
+          for (i = 0; i < n; i++) {
+            var x = c.ix0 + (i + 1) * iw / (n + 1);
+            box(a, x - 2.3, c.y0 - 0.2, c.D - 4, x + 2.3, c.y0 + 1.4, c.D - 0.4);
+            box(a, x - 1.5, c.y0 + 1.3, c.D - 3.6, x + 1.5, c.yt - 2.5, c.D - 0.8);
+            box(a, x - 2.4, c.yt - 4.2, c.D - 3.9, x + 2.4, c.yt - 2.6, c.D - 0.5);
+          }
+        }
+        return [];
+      }
+      function buildStairs(a, c) {
+        var o = c.o, v = c.v, n = Math.round(v.steps), iw = c.ix1 - c.ix0, rise = c.yt - c.yb, y0 = c.y0, ops = [];
+        walls(a, c);
+        function flight(xLow, xHigh) {
+          var dir = xHigh > xLow ? 1 : -1, run = Math.abs(xHigh - xLow), dx = run / n, st = rise / n;
+          var P = stairPoly(xLow, xHigh, y0, rise, n), hole = null;
+          if (o.niche > 0) {
+            var bw = 12 * v.nsz / 100, want = 17 * v.nsz / 100, ybn = y0 + 3, cx = xHigh - dir * (3 + bw / 2), xl = cx - dir * bw / 2;
+            if ((xl - xLow) * dir > 0.8) {
+              var kk = Math.max(1, Math.min(n, Math.floor(Math.abs(xl - xLow) / dx + 1e-6) + 1));
+              var nh = Math.min(want, y0 + kk * st - 2.4 - ybn), bwEff = bw;
+              if (o.niche === 1) { if (nh < bwEff / 2 + 1.5) bwEff = Math.max(0, 2 * (nh - 1.5)); if (bwEff >= 5) hole = archPts(cx, ybn, bwEff, nh, 20); }
+              else if (o.niche === 2) { var r = Math.min(bw, nh) / 2; if (r >= 2.5) hole = circlePts(cx, ybn + r, r, 28); }
+              else if (nh >= 5) hole = rectPts(cx - bw / 2, ybn, cx + bw / 2, ybn + nh);
+            }
+          }
+          if (hole) {
+            var znf = c.D - Math.max(2, v.nd / 100 * (c.D - c.bt));
+            prism(a, P, null, c.zs, znf + 0.2);
+            prism(a, P, [hole], znf, c.D);
+          } else prism(a, P, null, c.zs, c.D);
+          var lo = xLow + dir * (n - 1) * dx;
+          ops.push([Math.min(xLow, lo), Math.max(xLow, lo)]);
+        }
+        var run = v.run / 100 * iw;
+        if (o.style === 0) {
+          var dirn = o.dir === 0 ? 1 : -1, xHigh = dirn > 0 ? c.ix1 : c.ix0;
+          flight(xHigh - dirn * run, xHigh);
+        } else if (o.style === 1) {
+          run /= 2; flight(c.ix0 + run, c.ix0); flight(c.ix1 - run, c.ix1);
+        } else {
+          run /= 2; flight(c.ix0, c.ix0 + run); flight(c.ix1, c.ix1 - run);
+        }
+        return ops;
+      }
+      function buildPlant(a, c) {
+        var o = c.o, v = c.v, iw = c.ix1 - c.ix0, ch = c.yt - c.y0, i;
+        walls(a, c);
+        if (o.style === 0) {
+          var m = Math.round(v.panes);
+          for (i = 1; i < m; i++) { var x = c.ix0 + i * iw / m; box(a, x - 1, c.y0 - 0.2, c.D - 2.6, x + 1, c.yt + 0.2, c.D); }
+          box(a, c.ix0 - 0.2, c.y0 + ch * 0.55, c.D - 2.6, c.ix1 + 0.2, c.y0 + ch * 0.55 + 1.8, c.D);
+          box(a, c.ix0 - 0.2, c.y0 - 0.2, c.D - 2.6, c.ix1 + 0.2, c.y0 + 2.6, c.D);
+          box(a, c.ix0 - 0.2, c.yt - 2.4, c.D - 2.6, c.ix1 + 0.2, c.yt + 0.2, c.D);
+        } else if (o.style === 1) {
+          var cnt = Math.round(v.troughs), g = 3.5, L = (iw - (cnt + 1) * g) / cnt, th = 6 * v.ph / 100, tw = 1.6, za = c.bt - 0.2, zb = c.bt + (c.D - c.bt) * 0.62;
+          for (i = 0; i < cnt; i++) {
+            var xa = c.ix0 + g + i * (L + g), xb = xa + L;
+            box(a, xa, c.y0 - 0.2, za, xb, c.y0 + 1.6, zb);
+            box(a, xa, c.y0, za, xb, c.y0 + th, za + tw + 0.2);
+            box(a, xa, c.y0, zb - tw, xb, c.y0 + th, zb);
+            box(a, xa, c.y0, za + 0.1, xa + tw, c.y0 + th, zb - 0.1);
+            box(a, xb - tw, c.y0, za + 0.1, xb, c.y0 + th, zb - 0.1);
+          }
+        } else {
+          var dir = o.dir === 0 ? 1 : -1, xHigh = dir > 0 ? c.ix1 : c.ix0, run = iw * 0.5;
+          prism(a, stairPoly(xHigh - dir * run, xHigh, c.y0, ch * 0.78, Math.round(v.terr)), null, c.zs, c.bt + (c.D - c.bt) * 0.55);
+        }
+        return [];
+      }
+      function buildLibrary(a, c) {
+        var o = c.o, v = c.v, iw = c.ix1 - c.ix0, ch = c.yt - c.y0, i;
+        walls(a, c);
+        if (o.style === 0) {
+          var cols = Math.round(v.cols), rows = Math.round(v.rows);
+          for (i = 1; i < cols; i++) { var x = c.ix0 + i * iw / cols; box(a, x - 0.9, c.y0 - 0.2, c.zs, x + 0.9, c.yt + 0.2, c.D); }
+          for (i = 1; i < rows; i++) { var y = c.y0 + i * ch / rows; box(a, c.ix0 - 0.2, y - 0.9, c.zs, c.ix1 + 0.2, y + 0.9, c.D); }
+        } else {
+          var m = Math.round(v.arches), pier = 4, aw = (iw - (m + 1) * pier) / m, hb = c.y0 + 1, hh = (c.yt - 2.6 - hb) * 0.9, holes = [], zw = c.bt + (c.D - c.bt) * 0.45;
+          for (i = 0; i < m; i++) holes.push(archPts(c.ix0 + pier + aw / 2 + i * (aw + pier), hb + jit(i), Math.min(aw, hh * 2 - 1), hh, 20));
+          prism(a, rectPts(c.ix0 - 0.2, c.y0 - 0.2, c.ix1 + 0.2, c.yt + 0.2), holes, zw, zw + 3);
+        }
+        return [];
+      }
+      var BUILDERS = [buildHallway, buildStairs, buildPlant, buildLibrary];
+
+      // ---------------------------------------------------------------------
+      // Crown: balcony and/or roof room on top of the stack.
+      // ---------------------------------------------------------------------
+      function buildCrown(M, p, c) {
+        var o = S.crown.o, v = S.crown.v, a = M.crown, sh = M.shell, mode = o.mode;
+        var yc = c.Ytop + c.sl, W = c.x1 - c.x0, top = yc, bx0, bx1, rx0, rx1;
+        if (mode === 3) return top;
+        if (mode === 0) {
+          var bw = W * v.split / 100;
+          if (o.side === 0) { bx0 = c.x0; bx1 = c.x0 + bw; rx0 = bx1; rx1 = c.x1; }
+          else { rx0 = c.x0; rx1 = c.x1 - bw; bx0 = rx1; bx1 = c.x1; }
+        } else if (mode === 1) { rx0 = c.x0; rx1 = c.x1; } else { bx0 = c.x0; bx1 = c.x1; }
+        var zs = c.zs, D = c.D, bt = c.bt, sl = c.sl, wl = c.wl, i;
+
+        if (rx0 !== undefined) {
+          var rh = p.levelH * 0.9 * v.rh / 100, yr = yc + rh + sl;
+          var ohL = (mode === 0 && o.side === 0) ? 0 : 3.5, ohR = (mode === 0 && o.side === 1) ? 0 : 3.5;
+          var xl = rx0 - ohL, xr = rx1 + ohR, span = xr - xl, xm = (xl + xr) / 2;
+          box(a, rx0, yc - 0.2, zs, rx0 + wl, yc + rh + 0.3, D);
+          box(a, rx1 - wl, yc - 0.2, zs, rx1, yc + rh + 0.3, D);
+          box(a, xl, yc + rh, zs, xr, yr, D);
+          box(sh, rx0, yc - 0.3, 0, rx1, yr, bt);
+          top = yr;
+          if (o.trim === 1) {
+            var cnt = Math.max(3, Math.round(span / 6.5)), sw = span / cnt, dep = Math.min(3.2, sw * 0.42), tb = 1.2, yt0 = yc + rh + 0.3, P;
+            P = [[xr, yt0], [xr, yt0 + tb], [xl, yt0 + tb], [xl, yt0]];
+            for (i = 0; i < cnt; i++) {
+              var cx = xl + (i + 0.5) * sw;
+              for (var k = 1; k < 8; k++) { var t = Math.PI * k / 8; P.push([cx - Math.cos(t) * sw / 2, yt0 - Math.sin(t) * dep]); }
+              if (i < cnt - 1) P.push([xl + (i + 1) * sw, yt0 - 0.001]);
+            }
+            prism(a, P, null, D - 2, D);
+          }
+          var rise = span * v.rise / 100;
+          if (o.roof === 0) {
+            var gh = rise, tv = 2.4;
+            prism(a, [[xl, yr - 0.25], [xm + 0.25, yr + gh - 0.1], [xm + 0.25, yr + gh + tv], [xl, yr + tv]], null, zs, D);
+            prism(a, [[xr, yr - 0.25], [xr, yr + tv], [xm - 0.25, yr + gh + tv - 0.05], [xm - 0.25, yr + gh - 0.15]], null, zs, D);
+            prism(sh, [[xl, yr - 0.2], [xr, yr - 0.2], [xm, yr + gh + tv]], null, 0, bt);
+            var zb = D - 2.4;
+            prism(a, barPts(xm, yr - 0.2, xm, yr + gh + 0.4, 1.6), null, zb, D);
+            [0.55, -0.55].forEach(function (f) {
+              var tx = xm + (f > 0 ? 1 : -1) * (span / 2) * Math.abs(f), ty = yr + gh * (1 - Math.abs(f));
+              prism(a, barPts(xm, yr - 0.2, tx, ty + 0.5, 1.5), null, zb, D);
+            });
+            top = yr + gh + tv;
+          } else if (o.roof === 1) {
+            var ph = Math.max(4, Math.min(12, span * 0.09)), hs2 = [], n2 = Math.max(2, Math.round(span / 14)), pw = 3, aw = (span - (n2 + 1) * pw) / n2;
+            for (i = 0; i < n2; i++) hs2.push(archPts(xl + pw + aw / 2 + i * (aw + pw), yr + 1.4 + jit(i), Math.min(aw, 2 * (ph - 2.8) - 0.5), ph - 2.8, 16));
+            prism(a, rectPts(xl, yr - 0.2, xr, yr + ph), hs2, D - 2.4, D);
+            box(a, xl, yr - 0.3, zs, xl + 2.4, yr + ph - 0.1, D - 0.15); box(a, xr - 2.4, yr - 0.3, zs, xr, yr + ph - 0.1, D - 0.15);
+            box(sh, xl, yr - 0.2, 0, xr, yr + ph, bt);
+            top = yr + ph;
+          } else if (o.roof === 2) {
+            var sr = rise * 0.6, ts = 2.4;
+            prism(a, [[xl, yr - 0.25], [xr, yr + sr], [xr, yr + sr + ts], [xl, yr + ts]], null, zs, D);
+            prism(sh, [[xl, yr - 0.2], [xr, yr - 0.2], [xr, yr + sr + ts]], null, 0, bt);
+            triRing(a, [xl, yr - 0.2], [xr, yr - 0.2], [xr, yr + sr + 0.3], 2.2, D - 2.4, D);
+            top = yr + sr + ts;
+          } else {
+            var ry = rise, rxx = span / 2, tt = 2.4, Pb = [], seg = 28;
+            for (i = 0; i <= seg; i++) { var t2 = Math.PI * i / seg; Pb.push([xm + rxx * Math.cos(t2), yr - 0.25 + (ry + 0.25) * Math.sin(t2)]); }
+            for (i = seg; i >= 0; i--) { var t3 = Math.PI * i / seg; Pb.push([xm + (rxx - tt) * Math.cos(t3), yr - 0.25 + (ry + 0.25 - tt) * Math.sin(t3)]); }
+            prism(a, Pb, null, zs, D);
+            var Ps = [];
+            for (i = 0; i <= seg; i++) { var t4 = Math.PI * i / seg; Ps.push([xm + rxx * Math.cos(t4), yr - 0.2 + (ry + 0.2) * Math.sin(t4)]); }
+            prism(sh, Ps, null, 0, bt);
+            top = yr + ry;
+          }
+        }
+
+        if (bx0 !== undefined) {
+          var rH = v.rl, bar = 2.2, fz = D - 3, nb = Math.round(v.dn);
+          box(sh, bx0, yc - 0.1, 0, bx1, yc + rH, bt);
+          var px0 = bx0, px1 = bx1;
+          if (o.rail === 2 || o.rail === 3) {
+            var holes = [], ih = rH - 2.2 - 2.4, bay = (px1 - px0) / nb;
+            for (i = 0; i < nb; i++) {
+              var cxh = px0 + (i + 0.5) * bay;
+              if (o.rail === 2) { var rr = Math.min(bay * 0.31, ih * 0.5); holes.push(archPts(cxh, yc + 2.2 + jit(i), rr * 2, ih - jit(nb), 14)); }
+              else { var rc = Math.min(ih / 2 - 0.2, bay * 0.3); if (rc > 0.8) holes.push(circlePts(cxh, yc + rH / 2 + jit(i), rc, 18)); }
+            }
+            prism(a, rectPts(px0, yc - 0.2, px1, yc + rH), holes, fz, D);
+          } else {
+            box(a, px0, yc - 0.1, fz, px1, yc + 2, D);
+            box(a, px0, yc + rH - bar, fz, px1, yc + rH - 0.1, D);
+            box(a, bx0, yc - 0.2, fz, bx0 + 3.2, yc + rH, D);
+            box(a, bx1 - 3.2, yc - 0.2, fz, bx1, yc + rH, D);
+            if (o.rail === 0) {
+              for (i = 1; i <= nb; i++) { var xb = px0 + i * (px1 - px0) / (nb + 1); box(a, xb - 0.9, yc + 1.5, fz + 0.2, xb + 0.9, yc + rH - bar + 0.5, D); }
+            } else {
+              var bays = Math.max(2, Math.round(nb / 2)), bw2 = (px1 - px0) / bays, y1 = yc + 1.6, y2 = yc + rH - bar + 0.6;
+              for (i = 0; i < bays; i++) {
+                var xa = px0 + i * bw2, xb2 = xa + bw2;
+                prism(a, barPts(xa + 1, y1, xb2 - 1, y2, 1.5), null, fz + 0.2, D);
+                prism(a, barPts(xa + 1, y2, xb2 - 1, y1, 1.5), null, fz + 0.2, D);
+                if (i > 0) box(a, xa - 0.7, y1 - 0.2, fz + 0.2, xa + 0.7, y2 + 0.2, D);
+              }
+            }
+          }
+          top = Math.max(top, yc + rH);
+        }
+        return top;
+      }
+
+      // ---------------------------------------------------------------------
+      // build(): levels bottom to top, crown, back plate, decor
+      // ---------------------------------------------------------------------
+      function slabRow(a, c, yBase, ops) {
+        var cur = c.x0, list = ops.slice().sort(function (p, q) { return p[0] - q[0]; });
+        list.forEach(function (s) {
+          if (s[0] - cur > 0.01) box(a, cur, yBase, c.zs, s[0], yBase + c.sl, c.D);
+          cur = Math.max(cur, s[1]);
+        });
+        box(a, cur, yBase, c.zs, c.x1, yBase + c.sl, c.D);
+      }
+      function mm(entries) {
+        var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+        entries.forEach(function (e) {
+          for (var i = 0; i < e.positions.length; i += 3) for (var k = 0; k < 3; k++) { var v = e.positions[i + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+        });
+        return [mn, mx];
+      }
+      function build(p, api) {
+        TH = api.THREE; API = api;
+        var W = p.width, wl = p.wall, sl = p.slab, D = p.depth, bt = p.back;
+        var x0 = -W / 2, x1 = W / 2, zs = bt - 0.2, M = { shell: [], crown: [], decor: [] }, n = S.levels.length, i;
+        var yb = [], hs = [], y = 0;
+        S.levels.forEach(function (L, k) { hs[k] = p.levelH * L.v.h / 100; yb[k] = y; y += hs[k]; M['lvl' + k] = []; });
+        var Ytop = y, ops = [[]], levelBoxes = [];
+        S.levels.forEach(function (L, k) {
+          var c = { x0: x0, x1: x1, ix0: x0 + wl, ix1: x1 - wl, yb: yb[k], yt: yb[k] + hs[k], y0: yb[k] + sl, D: D, bt: bt, zs: zs, sl: sl, wl: wl, o: L.o, v: L.v };
+          ops[k + 1] = BUILDERS[L.type](M['lvl' + k], c) || [];
+          slabRow(M['lvl' + k], c, yb[k], ops[k]);
+          levelBoxes.push([x0, yb[k], 0, x1, yb[k] + hs[k], D]);
+        });
+        var cc = { x0: x0, x1: x1, Ytop: Ytop, sl: sl, wl: wl, D: D, bt: bt, zs: zs };
+        slabRow(M.crown, cc, Ytop, ops[n]);
+        var crownTop = buildCrown(M, p, cc);
+        // Back plate: main block (with optional hanging holes); crown backing was added by buildCrown.
+        var holes = [];
+        if (p.hang >= 1) [-1, 1].forEach(function (s) { holes.push(circlePts(s * Math.min(W * 0.27, W / 2 - wl - 6), Ytop - Math.min(9, hs[n - 1] * 0.3 + 3), 3.2, 20)); });
+        if (holes.length) prism(M.shell, rectPts(x0, 0, x1, Ytop + sl + 0.2), holes, 0, bt);
+        else box(M.shell, x0, 0, 0, x1, Ytop + sl + 0.2, bt);
+
+        LAY = { x0: x0, x1: x1, yb: yb, hs: hs, Ytop: Ytop, crownTop: crownTop, D: D, bt: bt, zs: zs };
+        BOXES.levels = levelBoxes; BOXES.crown = [x0, Ytop, 0, x1, Math.max(crownTop, Ytop + sl + 4), D];
+
+        // Decor
+        BOXES.items = [];
+        S.items.forEach(function (it, k) {
+          var before = M.decor.length;
+          put(M.decor, itemTris(it.t), it.sc, it.rot * DEG, it.x, it.y, it.z);
+          var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+          for (var j = before; j < M.decor.length; j += 3) for (var d = 0; d < 3; d++) { var v = M.decor[j + d]; if (v < mn[d]) mn[d] = v; if (v > mx[d]) mx[d] = v; }
+          BOXES.items[k] = [mn[0], mn[1], mn[2], mx[0], mx[1], mx[2]];
+        });
+
+        var names = ['shell', 'crown']; for (i = 0; i < n; i++) names.push('lvl' + i); names.push('decor');
+        var out = [];
+        names.forEach(function (nm) { if (M[nm].length) out.push({ name: nm, positions: new Float32Array(M[nm]) }); });
+        var r = mm(out); OFF = [-(r[0][0] + r[1][0]) / 2, -r[0][1], -(r[0][2] + r[1][2]) / 2];
+        updateHi();
+        return out;
+      }
+
+      // ---------------------------------------------------------------------
+      // Selection outline in the viewport (a stage-only line box, never exported)
+      // ---------------------------------------------------------------------
+      var UI = { sec: null, dec: null }, STAGE = null;
+      function visibleEl(el) { return !!el && el.offsetParent !== null; }
+      function updateHi() {
+        if (!STAGE) return;
+        var b = null, secOn = visibleEl(UI.sec), decOn = visibleEl(UI.dec);
+        if (secOn) b = S.sel === 'crown' ? BOXES.crown : BOXES.levels[S.sel];
+        else if (decOn && S.selItem >= 0) b = BOXES.items[S.selItem];
+        if (HI) { STAGE.modelGroup.remove(HI); HI.geometry.dispose(); HI = null; }
+        if (!b) return;
+        var g = new TH.EdgesGeometry(new TH.BoxGeometry(b[3] - b[0] + 0.6, b[4] - b[1] + 0.6, b[5] - b[2] + 0.6));
+        HI = new TH.LineSegments(g, new TH.LineBasicMaterial({ color: secOn ? 0xffb020 : 0x22d3ee, depthTest: false }));
+        HI.renderOrder = 999;
+        HI.position.set((b[0] + b[3]) / 2 + OFF[0], (b[1] + b[4]) / 2 + OFF[1], (b[2] + b[5]) / 2 + OFF[2]);
+        STAGE.modelGroup.add(HI);
+      }
+      var lastVis = '';
+      function onFrame() {
+        var sig = (visibleEl(UI.sec) ? 'a' : '') + (visibleEl(UI.dec) ? 'b' : '');
+        if (sig !== lastVis) { lastVis = sig; updateHi(); }
+      }
+
+      // ---------------------------------------------------------------------
+      // Small DOM helpers for the two tabs
+      // ---------------------------------------------------------------------
+      function h(tag, attrs, kids) {
+        var el = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (k) {
+          if (k === 'text') el.textContent = attrs[k];
+          else if (k.indexOf('on') === 0) el[k] = attrs[k];
+          else el.setAttribute(k, attrs[k]);
+        });
+        (kids || []).forEach(function (c) { if (c) el.appendChild(c); });
+        return el;
+      }
+      function chips(items, current, onPick) {
+        return h('div', { class: 'mm-chips' }, items.map(function (t, i) {
+          return h('button', { class: 'mm-chip', type: 'button', text: t, 'aria-pressed': String(i === current), onclick: function () { onPick(i); } });
+        }));
+      }
+      function slider(label, min, max, step, value, unit, onInput) {
+        var out = h('span', { class: 'mm-slider-value', text: value + unit });
+        var input = h('input', { type: 'range', min: String(min), max: String(max), step: String(step), value: String(value), 'aria-label': label });
+        input.oninput = function () { var val = Number(input.value); out.textContent = val + unit; onInput(val); };
+        return h('div', { class: 'mm-slider' }, [h('div', { class: 'mm-slider-head' }, [h('label', { text: label }), out]), input]);
+      }
+      function rebuild() { if (API) API.rebuild(); }
+
+      // ---- Sections tab ----
+      function curSpec() { return S.sel === 'crown' ? CROWN_SPEC : SPECS[S.levels[S.sel].type]; }
+      function curData() { return S.sel === 'crown' ? S.crown : S.levels[S.sel]; }
+      function levelLabel(i) { return 'L' + (i + 1) + ' ' + SPECS[S.levels[i].type].name; }
+      function renderSections() {
+        var root = UI.sec;
+        if (!root) return;
+        root.innerHTML = '';
+        root.appendChild(h('p', { class: 'mm-note', text: 'Click a piece in the 3D view (or below) to edit it. Every level is a closed box, so any stack is a complete shelf.' }));
+        root.appendChild(h('div', { class: 'mm-group-title', text: 'Starter layouts' }));
+        root.appendChild(chips(LAYOUTS.map(function (L) { return L.name; }), -1, function (i) {
+          applyLayout(LAYOUTS[i]);
+          API.setParams(LAYOUTS[i].params);
+          renderSections();
+        }));
+        root.appendChild(h('div', { class: 'mm-group-title', text: 'Stack (top to bottom)' }));
+        var names = ['Crown'].concat(S.levels.map(function (L, i) { return levelLabel(i); })), order = ['crown'];
+        S.levels.forEach(function (L, i) { order.push(i); });
+        var rev = [order[0]].concat(order.slice(1).reverse()), revNames = [names[0]].concat(names.slice(1).reverse());
+        root.appendChild(h('div', { class: 'mm-chips' }, rev.map(function (id, k) {
+          return h('button', { class: 'mm-chip', type: 'button', text: revNames[k], 'aria-pressed': String(S.sel === id), onclick: function () { S.sel = id; renderSections(); updateHi(); } });
+        })));
+        var row = h('div', { class: 'mm-export-row' });
+        row.appendChild(h('button', { class: 'mm-btn', type: 'button', text: 'Add level', onclick: function () {
+          if (S.levels.length >= MAX_LEVELS) { API.toast('Six levels is the maximum'); return; }
+          var last = S.levels[S.levels.length - 1];
+          S.levels.push(mkLevel(1, { dir: last && last.type === 1 && last.o.dir === 0 ? 1 : 0 })); S.sel = S.levels.length - 1; renderSections(); rebuild();
+        } }));
+        if (S.sel !== 'crown') {
+          row.appendChild(h('button', { class: 'mm-btn', type: 'button', text: 'Remove', onclick: function () {
+            if (S.levels.length <= 1) { API.toast('Keep at least one level'); return; }
+            S.levels.splice(S.sel, 1); S.sel = Math.min(S.sel, S.levels.length - 1); renderSections(); rebuild();
+          } }));
+          row.appendChild(h('button', { class: 'mm-btn', type: 'button', text: 'Move up', onclick: function () { moveLevel(1); } }));
+          row.appendChild(h('button', { class: 'mm-btn', type: 'button', text: 'Move down', onclick: function () { moveLevel(-1); } }));
+          row.appendChild(h('button', { class: 'mm-btn', type: 'button', text: 'Duplicate', onclick: function () {
+            if (S.levels.length >= MAX_LEVELS) { API.toast('Six levels is the maximum'); return; }
+            S.levels.splice(S.sel + 1, 0, JSON.parse(JSON.stringify(S.levels[S.sel]))); S.sel++; renderSections(); rebuild();
+          } }));
+        }
+        root.appendChild(row);
+
+        var d = curData(), spec = curSpec();
+        root.appendChild(h('p', { class: 'mm-note', text: ' ' }));
+        root.appendChild(h('div', { class: 'mm-group-title', text: S.sel === 'crown' ? 'Crown (balcony and roof)' : 'Level ' + (S.sel + 1) + ' piece' }));
+        if (S.sel !== 'crown') {
+          root.appendChild(h('div', { class: 'mm-note', text: 'Piece type' }));
+          root.appendChild(chips(SPECS.map(function (s) { return s.name; }), d.type, function (i) {
+            if (i === d.type) return;
+            var keepDir = d.o.dir;
+            S.levels[S.sel] = mkLevel(i, i === 1 || i === 2 ? { dir: keepDir || 0 } : {});
+            renderSections(); rebuild();
+          }));
+        }
+        spec.opts.forEach(function (opt) {
+          if (opt.when && !opt.when(d.o)) return;
+          root.appendChild(h('div', { class: 'mm-note', text: opt.label }));
+          root.appendChild(chips(opt.ch, d.o[opt.k], function (i) { d.o[opt.k] = i; renderSections(); rebuild(); }));
+        });
+        spec.sl.forEach(function (s) {
+          if (s.when && !s.when(d.o)) return;
+          root.appendChild(slider(s.label, s.min, s.max, s.step, d.v[s.k], s.unit, function (val) { d.v[s.k] = val; rebuild(); }));
+        });
+      }
+      function moveLevel(dirn) {
+        var i = S.sel, j = i + dirn;
+        if (j < 0 || j >= S.levels.length) return;
+        var t = S.levels[i]; S.levels[i] = S.levels[j]; S.levels[j] = t; S.sel = j; renderSections(); rebuild();
+      }
+      function sectionAt(y) {
+        if (y > LAY.Ytop) return 'crown';
+        for (var i = 0; i < LAY.yb.length; i++) if (y < LAY.yb[i] + LAY.hs[i]) return i;
+        return LAY.yb.length - 1;
+      }
+
+      // ---- Decor tab ----
+      function newItem(t, x, y, z) {
+        return { t: t, x: x, y: y, z: z, rot: 0, sc: 1.4 };
+      }
+      function clampItem(it) {
+        it.x = Math.max(LAY.x0 + 2, Math.min(LAY.x1 - 2, it.x));
+        it.z = Math.max(LAY.bt, Math.min(LAY.D, it.z));
+      }
+      function renderDecor() {
+        var root = UI.dec;
+        if (!root) return;
+        root.innerHTML = '';
+        root.appendChild(h('p', { class: 'mm-note', text: 'Pick an item, then click a floor, step or ledge in the 3D view to place it. Click a placed item to select it, then adjust it below. Items in mid-air will not print attached.' }));
+        root.appendChild(h('div', { class: 'mm-group-title', text: 'Item to place' }));
+        root.appendChild(chips(ITEMS.map(function (x) { return x.name; }), S.tool, function (i) { S.tool = i; S.mode = 0; renderDecor(); }));
+        root.appendChild(h('div', { class: 'mm-group-title', text: 'Click action' }));
+        root.appendChild(chips(['Place new item', 'Move selected item'], S.mode, function (i) { S.mode = i; renderDecor(); }));
+        root.appendChild(h('div', { class: 'mm-group-title', text: 'Placed items (' + S.items.length + ')' }));
+        if (!S.items.length) root.appendChild(h('p', { class: 'mm-note', text: 'None yet.' }));
+        else root.appendChild(h('div', { class: 'mm-chips' }, S.items.map(function (it, i) {
+          return h('button', { class: 'mm-chip', type: 'button', text: (i + 1) + ' ' + ITEMS[it.t].name, 'aria-pressed': String(i === S.selItem), onclick: function () { S.selItem = i; renderDecor(); updateHi(); } });
+        })));
+        var it = S.items[S.selItem];
+        if (it) {
+          root.appendChild(h('div', { class: 'mm-group-title', text: 'Selected: ' + ITEMS[it.t].name }));
+          var upd = function (k) { return function (val) { it[k] = val; clampItem(it); rebuild(); }; };
+          root.appendChild(slider('Left / right', Math.round(LAY.x0 + 2), Math.round(LAY.x1 - 2), 0.5, Math.round(it.x * 2) / 2, ' mm', upd('x')));
+          root.appendChild(slider('Height', -2, Math.round(LAY.crownTop + 20), 0.5, Math.round(it.y * 2) / 2, ' mm', upd('y')));
+          root.appendChild(slider('Front / back', Math.round(LAY.bt), Math.round(LAY.D), 0.5, Math.round(it.z * 2) / 2, ' mm', upd('z')));
+          root.appendChild(slider('Rotate', 0, 355, 5, it.rot, '°', upd('rot')));
+          root.appendChild(slider('Scale', 0.5, 3, 0.1, Math.round(it.sc * 10) / 10, 'x', upd('sc')));
+          var row = h('div', { class: 'mm-export-row' });
+          row.appendChild(h('button', { class: 'mm-btn', type: 'button', text: 'Duplicate', onclick: function () {
+            var c = JSON.parse(JSON.stringify(it)); c.x += 4; clampItem(c); S.items.push(c); S.selItem = S.items.length - 1; renderDecor(); rebuild();
+          } }));
+          row.appendChild(h('button', { class: 'mm-btn', type: 'button', text: 'Remove', onclick: function () {
+            S.items.splice(S.selItem, 1); S.selItem = Math.min(S.selItem, S.items.length - 1); renderDecor(); rebuild();
+          } }));
+          root.appendChild(row);
+        }
+        if (S.items.length) root.appendChild(h('div', { class: 'mm-export-row' }, [h('button', { class: 'mm-btn', type: 'button', text: 'Clear all decor', onclick: function () { S.items = []; S.selItem = -1; renderDecor(); rebuild(); } })]));
+      }
+      function nearestItem(pt) {
+        var best = -1, bd = 1e9;
+        BOXES.items.forEach(function (b, i) {
+          var dx = Math.max(b[0] - pt.x, 0, pt.x - b[3]), dy = Math.max(b[1] - pt.y, 0, pt.y - b[4]), dz = Math.max(b[2] - pt.z, 0, pt.z - b[5]);
+          var d = dx * dx + dy * dy + dz * dz;
+          if (d < bd) { bd = d; best = i; }
+        });
+        return best;
+      }
+      function decorPick(hit, api) {
+        if (!hit || !hit.point) return;
+        var pt = hit.point, up = hit.normal && hit.normal.y > 0.5;
+        if (hit.meshName === 'decor') { var k = nearestItem(pt); if (k >= 0) { S.selItem = k; renderDecor(); updateHi(); } return; }
+        if (S.mode === 1 && S.items[S.selItem]) {
+          var it = S.items[S.selItem]; it.x = pt.x; it.z = pt.z; if (up) it.y = pt.y - 0.3; else it.y = pt.y; clampItem(it);
+          renderDecor(); rebuild(); return;
+        }
+        if (!up) { api.toast('Click a floor, step or ledge to place an item'); return; }
+        var ni = newItem(S.tool, pt.x, pt.y - 0.3, pt.z); clampItem(ni);
+        S.items.push(ni); S.selItem = S.items.length - 1; S.mode = 0;
+        renderDecor(); rebuild();
+      }
+
+      // ---------------------------------------------------------------------
+      // Config
+      // ---------------------------------------------------------------------
+      var partNames = { shell: 'Back plate', crown: 'Crown (balcony & roof)', decor: 'Decor items' };
+      for (var li = 0; li < MAX_LEVELS; li++) partNames['lvl' + li] = 'Level ' + (li + 1);
+
+      window.MM_GENERATOR = {
+        code: 'MM-164',
+        category: 'HOME // WALL SHELVES',
+        title: 'Modular Wall Shelf',
+        fileName: 'Modular_Wall_Shelf',
+        palette: [
+          { name: 'Bone White', color: '#f1f5f9' }, { name: 'Sand Cream', color: '#f6e7c8' },
+          { name: 'Terracotta', color: '#e29a77' }, { name: 'Sage Green', color: '#a7c9a0' },
+          { name: 'Sky Blue', color: '#a9cbee' }, { name: 'Blush Pink', color: '#f6b8c4' },
+          { name: 'Walnut Brown', color: '#8b6a4f' }, { name: 'Midnight Navy', color: '#334a7a' }
+        ],
+        defaultColor: '#f1f5f9',
+        partNames: partNames,
+        sculpt: false,
+        creaseShading: 40,
+        openGroups: ['Size'],
+        parameters: [
+          { group: 'Size', key: 'width', label: 'Overall width', unit: ' mm', min: 80, max: 180, step: 1, value: 120 },
+          { group: 'Size', key: 'levelH', label: 'Level height (each level has its own scale)', unit: ' mm', min: 24, max: 60, step: 1, value: 34 },
+          { group: 'Size', key: 'depth', label: 'Depth', unit: ' mm', min: 20, max: 50, step: 1, value: 30 },
+          { group: 'Walls', key: 'wall', label: 'Side wall thickness', unit: ' mm', min: 2, max: 6, step: 0.2, value: 3 },
+          { group: 'Walls', key: 'slab', label: 'Floor thickness', unit: ' mm', min: 2, max: 6, step: 0.2, value: 2.8 },
+          { group: 'Walls', key: 'back', label: 'Back plate thickness', unit: ' mm', min: 2, max: 5, step: 0.2, value: 2.4 },
+          { group: 'Mounting', key: 'hang', label: 'Wall hanging holes', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] }
+        ],
+        presets: [
+          { label: 'Default shelf', values: { width: 120, levelH: 34, depth: 30, wall: 3, slab: 2.8, back: 2.4, hang: 1 } },
+          { label: 'Compact', values: { width: 90, levelH: 28, depth: 24, wall: 2.6, slab: 2.4, back: 2.4, hang: 1 } },
+          { label: 'Wide and deep', values: { width: 160, levelH: 38, depth: 42, wall: 3.6, slab: 3.2, back: 3, hang: 1 } },
+          { label: 'Chunky walls', values: { width: 120, levelH: 36, depth: 32, wall: 5, slab: 4.4, back: 3.4, hang: 1 } }
+        ],
+        tabs: [
+          { id: 'sections', label: 'Sections', hint: 'Click a section of the shelf to edit that piece.',
+            mount: function (container, api) { API = api; UI.sec = container; renderSections(); },
+            onPick: function (hit) {
+              if (!hit || !hit.point) return;
+              S.sel = sectionAt(hit.point.y); renderSections(); updateHi();
+            } },
+          { id: 'decor', label: 'Decor', hint: 'Click a floor, step or ledge to place the chosen item; click an item to select it.',
+            mount: function (container, api) { API = api; UI.dec = container; renderDecor(); },
+            onPick: decorPick }
+        ],
+        onStage: function (env) { STAGE = env; updateHi(); },
+        onFrame: onFrame,
+        build: build
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

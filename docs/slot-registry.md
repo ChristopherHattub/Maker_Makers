@@ -179,6 +179,7 @@ Total built: 125 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (ten item-shaped clickers for an MX-style switch: base plus cap; unprinted) |
+| 164 | Modular Wall Shelf | decor | `modular-shelf.html` (stackable levels + crown, Sections and Decor tabs; unprinted) |
 | 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (size presets, hole-grid snap pegs, separate pins or one piece, raised or inlaid name, patterns, optional dome; unprinted) |
 
 ## Groups (BUNDLES)
@@ -198,7 +199,7 @@ Total built: 125 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | fidgets | Fidgets & Clickers | 10 |
 | personal | Personalised | 2 |
 | pottery | Pottery | 1 |
-| decor | Home & Decor | 8 |
+| decor | Home & Decor | 9 |
 | organization | Organisation | 4 |
 | organization | Organisation | 3 |
 | toys | Toys & Games | 1 |

@@ -1194,6 +1194,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/item-clicker.svg',
     programUrl: 'programs/item-clicker.html',
     description: 'A keyboard-switch clicker shaped like an item: ice cream cone, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom or fried egg. A base holds one MX-style switch (plate hole, housing pocket) and the item-shaped cap presses onto the stem through a cross socket. Sliders for the switch hole, plate, pocket and socket fit, an assembled preview, and paintable parts. Defaults print flat with no supports. Unprinted: the switch fit is estimated.'
+  },
+  {
+    slot: 164,
+    title: 'Modular Wall Shelf',
+    bundle: 'decor',
+    category: 'HOME // WALL SHELVES',
+    thumbnailUrl: 'assets/thumbnails/modular-shelf.svg',
+    programUrl: 'programs/modular-shelf.html',
+    description: 'A wall-art dollhouse shelf you build from snap-together levels: hallway, stairs, plant room and library, topped by a crown with a balcony and a roof room. Every level has style variants and its own sliders, the overall width, level height, depth and walls are sliders too, and a Decor tab lets you place plants, furniture and decor anywhere. Click a section in the 3D view to edit just that piece. Print it lying on its back. Unprinted.'
   }
 ];
 

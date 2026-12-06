@@ -100,6 +100,16 @@
    "knot": "#f2b705"
   }
  },
+ "modular-shelf": {
+  "colors": {
+   "shell": "#f1f5f9",
+   "crown": "#e29a77",
+   "lvl0": "#a7c9a0",
+   "lvl1": "#f6e7c8",
+   "lvl2": "#a9cbee",
+   "decor": "#8b6a4f"
+  }
+ },
  "item-clicker": {
   "colors": {
    "base_cone": "#e0a458",
