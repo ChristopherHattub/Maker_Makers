@@ -536,6 +536,47 @@
         }
         return { at: at, nearest: nearest, per: per };
       }
+      // ---- Stickers stay on the box when it is resized or changes shape: each remembers where it was put, and on what box ----
+      var SIZE_KEYS = ['shape', 'boxW', 'boxD', 'boxH', 'lidH', 'wall', 'fit', 'lidOver', 'corner'];
+      // The point of an outline in the direction `ang`, measured with the box squared up so a face stays a face.
+      function rimPoint(walk, w, d, ang) {
+        var t, q, diff, best = 0, bd = Infinity;
+        for (t = 0; t < walk.per; t += 0.25) {
+          q = walk.at(t); diff = Math.atan2(q[1] / d, q[0] / w) - ang;
+          diff = Math.abs(Math.atan2(Math.sin(diff), Math.cos(diff)));
+          if (diff < bd) { bd = diff; best = t; }
+        }
+        return best;
+      }
+      function reseat(s, p) {
+        if (!s.anchor) {
+          var box = {};
+          SIZE_KEYS.forEach(function (k) { box[k] = p[k]; });
+          s.anchor = { box: box, point: s.point.slice(), normal: s.normal.slice() };
+        }
+        var a = s.anchor, q = a.box;
+        s.point = a.point.slice(); s.normal = a.normal.slice();
+        if (SIZE_KEYS.every(function (k) { return q[k] === p[k]; })) return;
+        var was = layoutOf(q), now = layoutOf(p);
+        var g0 = s.onLid ? was.go : 0, g1 = s.onLid ? now.go : 0, h0 = s.onLid ? was.Lh : was.H, h1 = s.onLid ? now.Lh : now.H;
+        var w0 = q.boxW / 2 + g0, d0 = q.boxD / 2 + g0, w1 = p.boxW / 2 + g1, d1 = p.boxD / 2 + g1;
+        var ang = Math.atan2(a.point[2] / d0, a.point[0] / w0);
+        var from = outlineWalker(shapeLoop(q, g0, 0)), to = outlineWalker(shapeLoop(p, g1, 0));
+        var t = rimPoint(to, w1, d1, ang), edge = to.at(t);
+        if (a.normal[1] > 0.7) {   // on a flat top: keep the same share of the way from the middle to the edge
+          var old = from.at(rimPoint(from, w0, d0, ang));
+          var f = Math.sqrt(sqr(a.point[0]) + sqr(a.point[2])) / (Math.sqrt(sqr(old[0]) + sqr(old[1])) || 1);
+          s.point = [edge[0] * f, h1 + (a.point[1] - h0), edge[1] * f];
+          return;
+        }
+        var ahead = to.at(t + 1), behind = to.at(t - 1), nx = ahead[1] - behind[1], nz = behind[0] - ahead[0], len = Math.sqrt(nx * nx + nz * nz) || 1;
+        var out = (nx * edge[0] + nz * edge[1] < 0 ? -1 : 1) * (a.normal[0] * a.point[0] + a.normal[2] * a.point[2] < 0 ? -1 : 1);
+        var r = s.size * 0.5, y = (a.point[1] * h1) / h0;
+        y = Math.max(r * 0.95 + 0.4, Math.min(h1 - r * 0.5, y));
+        s.point = [edge[0], y, edge[1]];
+        s.normal = [(nx / len) * out, 0, (nz / len) * out];
+      }
+
       // Text mesh for a stamp whose point is already in model space. `off` is where its box or lid sits.
       function textPositions(st, p, off) {
         var THREE = T3 || window.THREE, lay = layoutOf(p), letters = [], x = 0;
@@ -952,6 +993,7 @@
           if (T3) {
             var lay = layoutOf(p);
             stickers.forEach(function (s) {
+              reseat(s, p);
               var off = s.onLid ? lay.lidOff : lay.boxOff;
               if (s.type === 'text') {
                 var pos = textPositions({ text: s.text, font: s.font, size: s.size, rotation: s.rotation, onLid: s.onLid, normal: s.normal, point: [s.point[0] + off[0], s.point[1] + off[1], s.point[2] + off[2]] }, p, off);
