@@ -91,7 +91,7 @@ These are read by the engine but only a few generators use them. Reach for them 
 | `embedState` | `{ get(), set(state) }` for state that lives outside `parameters`; sent to and restored from the Workshop ([Workshop embed](#workshop-embed)). |
 | `sculpt` | `false` opts out of the Sculpt tab; an object customises its pieces ([Sculpt tab](#sculpt-tab-experimental-cfgsculpt)). Ignored when `printMeshes` is set or in the Workshop embed. |
 | `printCheck`, `printCheckOptions` | `printCheck: false` hides the print-check chip; `printCheckOptions` is `{ minWall, cell, bridgeGap }` (`bridgeGap` in mm: a solid that far straight below still counts as support, for deliberate print-in-place gaps; default 0). |
-| `customStage` | Makes the renderer transparent (no navy background, no plate or grid) so the generator draws its own backdrop with `onStage`. Used by Gift Box 2.0, Snowman 2.0 (Ornament Stacker) and Pottery Wheel. |
+| `customStage` | Makes the renderer transparent (no navy background, no plate or grid) so the generator draws its own backdrop with `onStage`. Used by Gift Box, Snowman Builder (`ornament-stacker.html`), Gingerbread House and Pottery Wheel. |
 | `onStage(env)` | Called once after the scene exists. `env` has `THREE`, `scene`, `camera`, `renderer`, `controls`, `hemi`, `key`, `rim`, `plateMesh`, `grid`, `container` and `modelGroup`. |
 | `onFrame()` | Called every animation frame before the render, for turntables and other live effects. |
 | `targetHeight` | Camera framing height in mm for an empty model (default 40). |

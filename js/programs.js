@@ -49,15 +49,6 @@ const GENERATORS = [
     description: 'Parametric spider: shape the head and abdomen, set the eyes and number of legs, and bend, thicken and taper each leg. Emboss stamps like a mini spider, skull, web or bat. Paint parts in the Color tool and export .STL.'
   },
   {
-    slot: 4,
-    title: 'Snowman Stacker',
-    bundle: 'christmas',
-    category: 'CHRISTMAS // FIGURES',
-    thumbnailUrl: 'assets/thumbnails/snowman.svg',
-    programUrl: 'programs/snowman.html',
-    description: 'Parametric snowman: size and stack the three balls, then pick a top hat, beanie or Santa hat, a scarf, a drooping carrot nose, coal eyes, mouth and buttons, and stubby arms. A Styles tab of picture cards sets a whole look. Paint parts in the Color tool and export .STL.'
-  },
-  {
     slot: 6,
     title: 'Snowflake Studio',
     bundle: 'christmas',
@@ -74,15 +65,6 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/holiday-tree.svg',
     programUrl: 'programs/holiday-tree.html',
     description: 'Tiered Christmas tree with adjustable height, width, tier count and wavy bough edges, a trunk, a snow base, baubles and a ball or sparkle topper. Every bough has a self-supporting underside. A Styles tab of picture cards sets a whole look. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 9,
-    title: 'Holiday Gift Box',
-    bundle: 'christmas',
-    category: 'CHRISTMAS // GIFTS',
-    thumbnailUrl: 'assets/thumbnails/gift-box.svg',
-    programUrl: 'programs/gift-box.html',
-    description: 'Solid gift box with a lid, ribbon bands and a bow: set width, depth, height, corner rounding, lid overhang, ribbon width and raise, and bow size, height and spread. A Styles tab of picture cards (tall, flat, cube, plain) sets a whole look. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 10,
@@ -110,7 +92,7 @@ const GENERATORS = [
   },
   {
     slot: 13,
-    title: 'Snowman 2.0 Generator',
+    title: 'Snowman Builder',
     category: 'CHRISTMAS // SNOWMAN',
     thumbnailUrl: 'assets/thumbnails/ornament-stacker.svg',
     programUrl: 'programs/ornament-stacker.html',
@@ -126,7 +108,7 @@ const GENERATORS = [
   },
   {
     slot: 16,
-    title: 'Gift Box 2.0',
+    title: 'Gift Box',
     bundle: 'christmas',
     category: 'CHRISTMAS // GIFTS',
     thumbnailUrl: 'assets/thumbnails/gift-box-2.svg',
@@ -1215,8 +1197,8 @@ const BUNDLES = [
     description: 'A ghost, a pumpkin, a spider, a witch hat and a skull.',
     generators: ['SLOT-02', 'SLOT-03', 'SLOT-05', 'SLOT-07', 'SLOT-01'] },
   { id: 'christmas', name: 'Christmas', accent: '#ff4d6d', at: [4, 0], size: [4, 2],
-    description: 'Snowmen, snowflakes, a tiered tree and gift boxes.',
-    generators: ['SLOT-04', 'SLOT-13', 'SLOT-08', 'SLOT-09', 'SLOT-06'] },
+    description: 'A snowman builder, snowflakes, a tiered tree, a gift box and a gingerbread house.',
+    generators: ['SLOT-13', 'SLOT-08', 'SLOT-16', 'SLOT-06', 'SLOT-113'] },
   { id: 'easter', name: 'Easter & Spring', accent: '#c4f04a', at: [8, 0], size: [3, 2],
     description: 'Decorate eggs, hatch a chick, build a bunny and plant flowers.',
     generators: ['SLOT-30', 'SLOT-31', 'SLOT-32', 'SLOT-33', 'SLOT-34', 'SLOT-35'] },
