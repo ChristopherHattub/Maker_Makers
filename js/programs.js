@@ -878,7 +878,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // HOUSES',
     thumbnailUrl: 'assets/thumbnails/gingerbread-house.svg',
     programUrl: 'programs/gingerbread-house.html',
-    description: 'Decorate a gingerbread house: tap 38 candies, icing shapes, buttons, snowflakes and holiday treats in eight colors onto the walls, roof and snow, on a snowy night scene. It prints as one piece with nothing to assemble. Set the length, depth, wall height and roof pitch, pick a raised door or open doorway, pointed, diamond or teardrop windows (with a centre bar), tile rows on the roof, a chimney, gumdrops and a snow base with a scalloped edge. It is hollow and open underneath, so it stands over an LED tea light. The eaves sit on 45 degree corbels and every window top is pointed, so it prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Colour themes, roof and yard styles, five window shapes, hollow or solid. Decorate a gingerbread house: tap 38 candies, icing shapes, buttons, snowflakes and holiday treats in eight colors onto the walls, roof and snow, on a snowy night scene. It prints as one piece with nothing to assemble. Set the length, depth, wall height and roof pitch, pick a raised door or open doorway, pointed, diamond or teardrop windows (with a centre bar), tile rows on the roof, a chimney, gumdrops and a snow base with a scalloped edge. It is hollow and open underneath, so it stands over an LED tea light. The eaves sit on 45 degree corbels and every window top is pointed, so it prints with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 112,
