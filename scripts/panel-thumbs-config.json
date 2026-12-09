@@ -50,21 +50,6 @@
    "legs": "#20222c"
   }
  },
- "snowman": {
-  "colors": {
-   "bottom": "#f4f9ff",
-   "middle": "#f4f9ff",
-   "head": "#f4f9ff",
-   "hat": "#1d2230",
-   "trim": "#d33a3a",
-   "scarf": "#d33a3a",
-   "nose": "#f28c28",
-   "eyes": "#1d2230",
-   "mouth": "#1d2230",
-   "buttons": "#1d2230",
-   "arms": "#6b4423"
-  }
- },
  "snowflake": {
   "colors": {
    "arms": "#cfeaff",
@@ -80,15 +65,6 @@
    "base": "#8b2e2e",
    "topper": "#ffd23f",
    "ornament": "#e63946"
-  }
- },
- "gift-box": {
-  "colors": {
-   "box": "#d7263d",
-   "lid": "#b81d31",
-   "ribbon": "#ffd23f",
-   "bow": "#ffd23f",
-   "knot": "#f2b705"
   }
  },
  "gift-box-2": {

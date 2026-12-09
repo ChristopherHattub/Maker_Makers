@@ -6,7 +6,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 
 | Slots | State |
 | --- | --- |
-| 1-75 | Built, except **slots 14, 39 and 62, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 39 was the Balloon Twister, removed; 62 was the Floating Shelf Bracket, removed). 72 generators. |
+| 1-75 | Built, except **slots 4, 9, 14, 39 and 62, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed; 62 was the Floating Shelf Bracket, removed). 70 generators. |
 | 76-90 | Built: the fifteen animal generators ([animals.md](animals.md)). |
 | 91-100 | Built: the ten Flexi Creatures. |
 | 101 | Built: Text Generator. |
@@ -49,18 +49,16 @@ Total built: 125 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 1 | Ghost Builder | halloween | `ghost-builder.html` |
 | 2 | Pumpkin Plotter | halloween | `pumpkin-plotter.html` |
 | 3 | Spider | halloween | `spider.html` |
-| 4 | Snowman Stacker | christmas | `snowman.html` |
 | 5 | Witch Hat | halloween | `witch-hat.html` |
 | 6 | Snowflake Studio | christmas | `snowflake.html` |
 | 7 | Skull Sculptor | halloween | `skull-sculptor.html` |
 | 8 | Holiday Tree | christmas | `holiday-tree.html` |
-| 9 | Holiday Gift Box | christmas | `gift-box.html` |
 | 10 | Key Clicker | fidgets | `key-clicker.html` |
 | 11 | Name Keychain | personal | `name-keychain.html` |
 | 12 | Image Clicker | fidgets | `image-clicker.html` |
-| 13 | Snowman 2.0 Generator | christmas | `ornament-stacker.html` |
+| 13 | Snowman Builder | christmas | `ornament-stacker.html` |
 | 15 | Pottery Wheel | pottery | `pottery-wheel.html` |
-| 16 | Gift Box 2.0 | christmas | `gift-box-2.html` |
+| 16 | Gift Box | christmas | `gift-box-2.html` |
 | 17 | Turkey Builder | thanksgiving | `turkey-builder.html` |
 | 18 | Cornucopia | thanksgiving | `cornucopia.html` |
 | 19 | Leaf Press Ornament | thanksgiving | `leaf-press.html` |

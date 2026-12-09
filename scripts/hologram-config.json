@@ -23,11 +23,6 @@
     "sat": 60,
     "light": 78
   },
-  "snowman": {
-    "hue": 200,
-    "sat": 80,
-    "light": 82
-  },
   "snowflake": {
     "hue": 195,
     "sat": 85,
@@ -42,11 +37,6 @@
     "hue": 130,
     "sat": 80,
     "light": 58
-  },
-  "gift-box": {
-    "hue": 355,
-    "sat": 85,
-    "light": 64
   },
   "gift-box-2": {
     "hue": 45,

@@ -37,7 +37,7 @@ Design rules that keep every mix printable: studs and medals are diamond or corn
 
 - `THREE_PATH=vendor/three/three.min.js node scripts/ci/check-generator.mjs nutcracker`: watertight on defaults and every preset, print check clean (no baseline entry needed).
 - The jaw swing was tested by sampling the jaw surface at poses 0-30° against the fixed head (ray-parity inside test: no hits; swinging backwards does hit) and measuring the minimum gap (about the tolerance at every pose, at tolerances 0.25, 0.35, 0.6 and at the mouth and head-width extremes).
-- Head, cheeks and jaw are built from flat outlines extruded along x with `THREE.ExtrudeGeometry` (the `extrude` helper); the body, hat and face use the ring-loft kit copied from Snowman Stacker.
+- Head, cheeks and jaw are built from flat outlines extruded along x with `THREE.ExtrudeGeometry` (the `extrude` helper); the body, hat and face use the ring-loft kit copied from the old Snowman Stacker (`snowman.html`, no longer on the site).
 
 ## Print notes and open items
 
