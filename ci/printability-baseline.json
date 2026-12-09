@@ -650,36 +650,6 @@
       "overhang"
     ]
   },
-  "gift-box": {
-    "defaults": [
-      "floating",
-      "overhang"
-    ],
-    "Default gift box": [
-      "floating",
-      "overhang"
-    ],
-    "Tall box": [
-      "overhang"
-    ],
-    "Flat box": [
-      "overhang"
-    ],
-    "Cube": [
-      "floating",
-      "overhang"
-    ],
-    "Wide ribbon": [
-      "overhang"
-    ],
-    "One band": [
-      "overhang"
-    ],
-    "Plain box": [
-      "floating",
-      "overhang"
-    ]
-  },
   "gift-box-2": {
     "defaults": [
       "overhang"
@@ -1194,29 +1164,6 @@
     ],
     "Default skull": [
       "floating",
-      "overhang"
-    ]
-  },
-  "snowman": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default snowman": [
-      "overhang"
-    ],
-    "Cozy beanie": [
-      "overhang"
-    ],
-    "Santa snow": [
-      "overhang"
-    ],
-    "Chubby": [
-      "overhang"
-    ],
-    "Tall & slim": [
-      "overhang"
-    ],
-    "Plain ball": [
       "overhang"
     ]
   },

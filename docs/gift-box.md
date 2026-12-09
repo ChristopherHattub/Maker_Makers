@@ -1,6 +1,6 @@
 # Gift Box (slot 16)
 
-`programs/gift-box-2.html` (the file keeps its old name so links and thumbnail ids stay the same). A hollow box with a slip-over lid, ribbon and bow in a Christmas workshop scene. The older solid Holiday Gift Box (slot 9, `gift-box.html`) was taken off the site.
+`programs/gift-box-2.html` (the file keeps its old name so links and thumbnail ids stay the same). A hollow box with a slip-over lid, ribbon and bow in a Christmas workshop scene. The older solid Holiday Gift Box (slot 9) was removed.
 
 ## Decorate tab
 
