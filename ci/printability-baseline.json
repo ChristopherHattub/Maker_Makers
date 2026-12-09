@@ -898,15 +898,12 @@
   },
   "ornament-stacker": {
     "defaults": [
-      "floating",
       "overhang"
     ],
     "Classic trio": [
-      "floating",
       "overhang"
     ],
     "Tiny buddy": [
-      "floating",
       "overhang"
     ],
     "Tall stack": [
