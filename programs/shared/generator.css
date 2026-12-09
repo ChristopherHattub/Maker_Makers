@@ -794,6 +794,7 @@ body.mm-soft {
 .mm-soft .mm-chip, .mm-soft .mm-part, .mm-soft .mm-icon-chip, .mm-soft .mm-preset-card, .mm-soft .mm-slider select,
 .mm-soft .mm-file-field input, .mm-soft .mm-acc, .mm-soft .mm-canvas { background: var(--s-card); border-radius: 12px; }
 .mm-soft .mm-overlay { background: var(--s-card-a); color: var(--s-text); border-radius: 10px; }
+.mm-soft .mm-slider input[type="text"] { background: var(--s-card); color: var(--s-text); border-color: var(--s-edge); border-radius: 12px; }
 .mm-soft .mm-btn { border-radius: 999px; }
 .mm-soft .mm-btn--solid, .mm-soft .mm-btn--solid:hover:not(:disabled) { color: #fff; background: var(--s-accent); }
 .mm-soft .mm-stage { background: var(--s-stage); }

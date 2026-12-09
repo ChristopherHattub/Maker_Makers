@@ -7,8 +7,34 @@
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
+  <style>
+    body.mm-soft.holiday {
+      --s-bg: #3a2229; --s-panel: #fff8ee; --s-panel-a: rgba(255,248,238,0.97); --s-accent: #d6393f; --s-accent-dim: rgba(214,57,63,0.35);
+      --s-text: #3b2a2a; --s-muted: #8a6e6e; --s-amber: #e9892a; --s-green: #2f9e63; --s-edge: #ecd3b8;
+      --s-card: #fdf0dc; --s-card-a: rgba(255,248,238,0.9); --s-stage: linear-gradient(#0e1a3a, #4a6a96);
+      --s-font: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+      --s-bg-img: linear-gradient(#4a2530, #2b1a20);
+    }
+    .holiday .mm-gen-title { font-weight: 700; }
+    .gb-hintline { margin: 0.2rem 0; }
+    .gb-cats, .gb-swatches, .gb-tools { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.45rem 0; align-items: center; }
+    .gb-cat { font: inherit; font-weight: 700; font-size: 0.82rem; color: var(--s-text); padding: 0.4rem 0.7rem; border-radius: 999px; border: 2px solid var(--s-edge); background: #fff; cursor: pointer; }
+    .gb-cat[aria-pressed="true"] { background: var(--s-accent); border-color: var(--s-accent); color: #fff; }
+    .gb-swatch { width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--s-edge); cursor: pointer; padding: 0; }
+    .gb-swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--s-accent); transform: scale(1.12); }
+    .gb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0.5rem 0; }
+    .gb-tile { font: inherit; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border-radius: 12px; border: 2px solid var(--s-edge); background: #f3dcc0; cursor: pointer; box-shadow: 0 2px 0 var(--s-edge); transition: transform .12s; }
+    .gb-tile svg { width: 2.7rem; height: 2.7rem; display: block; }
+    .gb-tile span { font-size: 0.66rem; line-height: 1.15; color: var(--s-text); text-align: center; }
+    .gb-tile:hover { transform: translateY(-2px); }
+    .gb-tile[aria-pressed="true"] { border-color: var(--s-accent); background: #ffd9de; transform: scale(1.06); }
+    .gb-cat:focus-visible, .gb-swatch:focus-visible, .gb-tile:focus-visible { outline: 3px solid var(--s-accent); outline-offset: 2px; }
+    .gb-tools .mm-btn[aria-pressed="true"][title^="Tap"] { background: var(--s-accent); color: #fff; }
+    .gb-slot .mm-acc { margin-bottom: 0.2rem; }
+    @media (max-width: 860px) { .gb-grid { grid-template-columns: repeat(5, 1fr); } }
+  </style>
 </head>
-<body class="mm-gen">
+<body class="mm-gen mm-soft holiday">
   <script>
     (function () {
       'use strict';
@@ -237,6 +263,9 @@
           return y;
         }
 
+        house = { L: L, a: a, wall: yc0, tan: tn, phi: phi, ze: ze, gx: hl, peak: H + ai * tn, topY: topY, step: rows > 0 ? step : 0,
+          snow: snow > 0, bt: bt, hw: L / 2 + p.snowM, hd: a + p.snowM };
+
         // window geometry, kept under the eave corbel and above the snow
         var ww = nWin > 0 ? Math.min(p.winW, L / nWin - 8) : p.winW;
         var lo = bt + 6, room = yc0 - 4 - lo;           // window tops must stay under the eave corbel
@@ -442,7 +471,663 @@
         return out;
       }
 
-      function build(p, api) { return buildAll(p, api); }
+      // ---- Decorations: candy, icing, buttons, snowflakes and holiday shapes you tap onto the house ----
+      var COLORS = [
+        { name: 'Red', hex: '#e5484d' }, { name: 'Green', hex: '#2f9e5b' }, { name: 'White', hex: '#fbf8f2' },
+        { name: 'Pink', hex: '#f472b6' }, { name: 'Yellow', hex: '#f6c33b' }, { name: 'Blue', hex: '#4a9be8' },
+        { name: 'Purple', hex: '#a78bfa' }, { name: 'Cocoa', hex: '#5a3420' }
+      ];
+      var CATEGORIES = ['Candy', 'Icing', 'Buttons', 'Snow', 'Holiday'];
+
+      // --- 2D helpers, in a unit box of radius 1, y up ---
+      function disc(cx, cy, r, n) { return oval(cx, cy, r, r, 0, n); }
+      function oval(cx, cy, rx, ry, turn, n) {
+        var out = [], i, a, x, y, c = Math.cos((turn || 0) * DEG), s = Math.sin((turn || 0) * DEG);
+        n = n || 24;
+        for (i = 0; i < n; i++) {
+          a = (i / n) * TAU; x = rx * Math.cos(a); y = ry * Math.sin(a);
+          out.push([cx + x * c - y * s, cy + x * s + y * c]);
+        }
+        return out;
+      }
+      function box(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+      // One rounded bar from a to b, half-width h.
+      function bar(a, b, h) {
+        var an = Math.atan2(b[1] - a[1], b[0] - a[0]), out = [], i, t;
+        for (i = 0; i <= 6; i++) { t = an - Math.PI / 2 + (i / 6) * Math.PI; out.push([b[0] + h * Math.cos(t), b[1] + h * Math.sin(t)]); }
+        for (i = 0; i <= 6; i++) { t = an + Math.PI / 2 + (i / 6) * Math.PI; out.push([a[0] + h * Math.cos(t), a[1] + h * Math.sin(t)]); }
+        return out;
+      }
+      // A line of icing through the points: one rounded bar per step.
+      function line(pts, h) {
+        var out = [], i;
+        for (i = 0; i + 1 < pts.length; i++) out.push(bar(pts[i], pts[i + 1], h * (1 + (i % 3) * 0.012)));
+        return out;
+      }
+      function curve(n, f) { var out = [], i; for (i = 0; i <= n; i++) out.push(f(i / n)); return out; }
+      function star(n, r0, r1, cx, cy) {
+        var out = [], i, a, r;
+        for (i = 0; i < n * 2; i++) { a = (i * Math.PI) / n + Math.PI / 2; r = i % 2 ? r1 : r0; out.push([(cx || 0) + Math.cos(a) * r, (cy || 0) + Math.sin(a) * r]); }
+        return out;
+      }
+      function heart(k, cy) {
+        return curve(35, function (t) {
+          var a = t * TAU * (35 / 36);
+          return [(16 * Math.pow(Math.sin(a), 3)) / 17 * k, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a) + 2.5) / 17 * k + (cy || 0)];
+        });
+      }
+      function flake(arms, h, twigs) {
+        var out = [], i, a, c, s;
+        for (i = 0; i < arms; i++) {
+          a = Math.PI / 2 + (i / arms) * TAU; c = Math.cos(a); s = Math.sin(a);
+          out.push(bar([0, 0], [c * 0.88, s * 0.88], h * (1 + (i % 3) * 0.015)));
+          (twigs || []).forEach(function (tw, j) {
+            [-1, 1].forEach(function (side) {
+              var b = a + side * 0.82, from = [c * tw[0], s * tw[0]];
+              out.push(bar(from, [from[0] + Math.cos(b) * tw[1], from[1] + Math.sin(b) * tw[1]], h * (0.8 + j * 0.02)));
+            });
+          });
+        }
+        return out;
+      }
+      function dots(list, r) { return list.map(function (q, i) { return disc(q[0], q[1], r * (1 + (i % 3) * 0.02), 14); }); }
+
+      // Each decoration: main = shapes in the chosen colour, accent = raised detail in a second colour.
+      // dome: a rounded candy instead of a flat shape. accent colour: white (red on white candy) unless `ac` is set.
+      var ITEMS = [
+        { id: 'peppermint', cat: 'Candy', name: 'Peppermint', main: function () { return [disc(0, 0, 1, 32)]; },
+          accent: function () {
+            return [0, 1, 2, 3, 4, 5].map(function (i) {
+              var a0 = (i / 6) * TAU, pts = curve(8, function (t) { var a = a0 + t * 1.1; return [Math.cos(a) * 0.92 * t, Math.sin(a) * 0.92 * t]; });
+              return pts.concat(curve(8, function (t) { var u = 1 - t, a = a0 + u * 1.1 + 0.48; return [Math.cos(a) * 0.92 * u, Math.sin(a) * 0.92 * u]; }).slice(0, -1)).slice(1);
+            });
+          } },
+        { id: 'gumdrop', cat: 'Candy', name: 'Gumdrop', dome: [1, 1, 0.75] },
+        { id: 'jellybean', cat: 'Candy', name: 'Jelly bean', dome: [1, 0.62, 0.55] },
+        { id: 'cane', cat: 'Candy', name: 'Candy cane',
+          main: function () { return line([[0.32, -0.9], [0.32, 0.38]].concat(curve(10, function (t) { var a = t * Math.PI; return [-0.08 + 0.4 * Math.cos(a), 0.38 + 0.4 * Math.sin(a)]; }).slice(1), [[-0.48, 0.1]]), 0.2); },
+          accent: function () { return [bar([0.18, -0.68], [0.46, -0.46], 0.08), bar([0.18, -0.24], [0.46, -0.02], 0.08), bar([0.18, 0.2], [0.46, 0.42], 0.08), bar([-0.1, 0.66], [-0.04, 0.9], 0.08), bar([-0.6, 0.28], [-0.36, 0.36], 0.08)]; } },
+        { id: 'lollipop', cat: 'Candy', name: 'Lollipop', main: function () { return [disc(0, 0.35, 0.65, 30), bar([0, -0.9], [0, -0.1], 0.13)]; },
+          accent: function () { return line(curve(26, function (t) { var a = t * TAU * 1.8, r = 0.06 + t * 0.44; return [r * Math.cos(a), 0.35 + r * Math.sin(a)]; }), 0.075); } },
+        { id: 'wrapped', cat: 'Candy', name: 'Wrapped sweet', main: function () { return [oval(0, 0, 0.56, 0.46, 0, 24), [[-0.45, 0], [-1, 0.42], [-1, -0.42]], [[0.45, 0.01], [1, -0.41], [1, 0.43]]]; },
+          accent: function () { return [bar([-0.2, -0.27], [-0.02, 0.27], 0.09), bar([0.16, -0.27], [0.34, 0.24], 0.09)]; } },
+        { id: 'candycorn', cat: 'Candy', name: 'Candy corn', main: function () { return [[[-0.68, -0.62], [-0.5, -0.86], [0.5, -0.86], [0.68, -0.62], [0.18, 0.86], [0, 0.98], [-0.18, 0.86]]]; },
+          accent: function () { return [[[-0.45, -0.18], [0.45, -0.18], [0.28, 0.34], [-0.28, 0.34]]]; } },
+        { id: 'gummy', cat: 'Candy', name: 'Gummy bear', main: function () { return [disc(0, 0.45, 0.4), disc(-0.32, 0.76, 0.19, 14), disc(0.32, 0.77, 0.19, 14), oval(0, -0.22, 0.45, 0.52), bar([-0.3, 0], [-0.7, -0.14], 0.17), bar([0.3, 0.01], [0.7, -0.13], 0.17), bar([-0.28, -0.55], [-0.45, -0.82], 0.18), bar([0.28, -0.56], [0.45, -0.81], 0.18)]; },
+          accent: function () { return dots([[-0.14, 0.52], [0.14, 0.53], [0, 0.32]], 0.085); } },
+        { id: 'choc', cat: 'Candy', name: 'Chocolate bar', main: function () { return [box(-0.66, -0.9, 0.66, 0.9)]; },
+          accent: function () { var out = []; [-0.57, 0.03].forEach(function (x, i) { [-0.8, -0.24, 0.32].forEach(function (y, j) { out.push(box(x + j * 0.004, y + i * 0.004, x + 0.54, y + 0.48)); }); }); return out; }, ac: '#8a5330' },
+        { id: 'sprinkles', cat: 'Candy', name: 'Sprinkles', main: function () { return [bar([-0.75, 0.4], [-0.4, 0.62], 0.14), bar([0.3, 0.7], [0.68, 0.52], 0.14), bar([-0.1, -0.1], [0.22, 0.12], 0.14), bar([-0.66, -0.5], [-0.4, -0.74], 0.14), bar([0.45, -0.66], [0.75, -0.4], 0.14)]; },
+          accent: function () { return [bar([-0.12, 0.45], [-0.05, 0.75], 0.11), bar([0.55, 0.05], [0.8, 0.1], 0.11), bar([-0.62, -0.02], [-0.5, 0.2], 0.11), bar([0.02, -0.7], [0.1, -0.42], 0.11)]; } },
+
+        { id: 'dot', cat: 'Icing', name: 'Icing dot', dome: [0.7, 0.7, 0.6] },
+        { id: 'swirl', cat: 'Icing', name: 'Swirl', main: function () { return line(curve(34, function (t) { var a = t * TAU * 2, r = 0.1 + t * 0.78; return [r * Math.cos(a), r * Math.sin(a)]; }), 0.13); } },
+        { id: 'squiggle', cat: 'Icing', name: 'Squiggle', main: function () { return line(curve(24, function (t) { return [-0.9 + 1.8 * t, 0.3 * Math.sin(t * TAU * 1.5)]; }), 0.15); } },
+        { id: 'zigzag', cat: 'Icing', name: 'Zigzag', main: function () { return line([[-0.9, -0.22], [-0.6, 0.25], [-0.3, -0.22], [0, 0.25], [0.3, -0.22], [0.6, 0.25], [0.9, -0.22]], 0.14); } },
+        { id: 'scallop', cat: 'Icing', name: 'Scallops', main: function () { var out = []; [-0.62, 0, 0.62].forEach(function (cx, i) { out = out.concat(line(curve(9, function (t) { var a = Math.PI + t * Math.PI; return [cx + 0.31 * Math.cos(a), 0.18 + i * 0.003 + 0.4 * Math.sin(a)]; }), 0.13)); }); return out; } },
+        { id: 'drip', cat: 'Icing', name: 'Dripping icing', main: function () { return [bar([-0.78, 0.45], [0.78, 0.45], 0.24), bar([-0.62, 0.4], [-0.62, -0.28], 0.17), bar([-0.18, 0.41], [-0.18, -0.68], 0.19), bar([0.24, 0.39], [0.24, -0.1], 0.16), bar([0.65, 0.42], [0.65, -0.45], 0.17)]; } },
+        { id: 'loveheart', cat: 'Icing', name: 'Heart outline', main: function () { var h = heart(0.86, 0); return line(h.concat([h[0]]), 0.12); } },
+        { id: 'lattice', cat: 'Icing', name: 'Lattice', main: function () { return [bar([-0.8, -0.35], [0.35, 0.8], 0.1), bar([-0.55, -0.6], [0.6, 0.55], 0.11), bar([-0.3, -0.82], [0.8, 0.28], 0.1), bar([-0.8, 0.34], [0.36, -0.82], 0.11), bar([-0.56, 0.58], [0.58, -0.56], 0.1), bar([-0.31, 0.82], [0.81, -0.3], 0.11)]; } },
+
+        { id: 'button', cat: 'Buttons', name: 'Round button', main: function () { return [disc(0, 0, 0.9, 30)]; },
+          accent: function () { return dots([[-0.27, -0.27], [0.27, -0.26], [-0.26, 0.27], [0.28, 0.28]], 0.15); } },
+        { id: 'heartbtn', cat: 'Buttons', name: 'Heart button', main: function () { return [heart(1, 0)]; },
+          accent: function () { return dots([[-0.26, 0.2], [0.26, 0.21]], 0.15); } },
+        { id: 'starbtn', cat: 'Buttons', name: 'Star button', main: function () { return [star(5, 1, 0.52)]; },
+          accent: function () { return dots([[-0.17, 0], [0.17, 0.01]], 0.13); } },
+        { id: 'flowerbtn', cat: 'Buttons', name: 'Flower button', main: function () { var out = [disc(0, 0, 0.5)], i, a; for (i = 0; i < 6; i++) { a = (i / 6) * TAU; out.push(disc(0.6 * Math.cos(a), 0.6 * Math.sin(a), 0.36, 18)); } return out; },
+          accent: function () { return [disc(0, 0, 0.32)]; } },
+        { id: 'squarebtn', cat: 'Buttons', name: 'Square button', main: function () { return [[[-0.8, -0.58], [-0.58, -0.8], [0.58, -0.8], [0.8, -0.58], [0.8, 0.58], [0.58, 0.8], [-0.58, 0.8], [-0.8, 0.58]]]; },
+          accent: function () { return dots([[-0.28, -0.28], [0.28, 0.28]], 0.17); } },
+
+        { id: 'flake', cat: 'Snow', name: 'Snowflake', main: function () { return flake(6, 0.11, [[0.52, 0.32]]); } },
+        { id: 'frost', cat: 'Snow', name: 'Frosty flake', main: function () { return flake(6, 0.1, [[0.34, 0.24], [0.64, 0.25]]); } },
+        { id: 'crystal', cat: 'Snow', name: 'Crystal flake', main: function () { return flake(6, 0.1).concat([star(6, 0.52, 0.3)], dots([0, 1, 2, 3, 4, 5].map(function (i) { var a = Math.PI / 2 + (i / 6) * TAU; return [0.82 * Math.cos(a), 0.82 * Math.sin(a)]; }), 0.18)); } },
+        { id: 'puffflake', cat: 'Snow', name: 'Star flake', main: function () { return [star(8, 1, 0.42)]; }, accent: function () { return [disc(0, 0, 0.24, 16)]; } },
+        { id: 'snowman', cat: 'Snow', name: 'Snowman', main: function () { return [disc(0, -0.45, 0.52), disc(0, 0.25, 0.36), box(-0.26, 0.5, 0.26, 0.96), box(-0.42, 0.48, 0.42, 0.62), bar([-0.3, -0.05], [-0.8, 0.22], 0.08), bar([0.3, -0.04], [0.8, 0.23], 0.08)]; },
+          accent: function () { return dots([[-0.13, 0.32], [0.13, 0.33], [0, -0.28], [0, -0.58]], 0.09); }, ac: '#33343d' },
+
+        { id: 'star', cat: 'Holiday', name: 'Star', main: function () { return [star(5, 1, 0.46)]; } },
+        { id: 'tree', cat: 'Holiday', name: 'Christmas tree', main: function () { return [[[0, 1], [0.5, 0.32], [0.24, 0.32], [0.72, -0.28], [0.34, -0.28], [0.92, -0.72], [0.16, -0.72], [0.16, -1], [-0.16, -1], [-0.16, -0.72], [-0.92, -0.72], [-0.34, -0.28], [-0.72, -0.28], [-0.24, 0.32], [-0.5, 0.32]]]; },
+          accent: function () { return dots([[0.05, 0.52], [-0.2, 0.06], [0.28, -0.06], [-0.42, -0.5], [0.12, -0.46], [0.5, -0.56]], 0.11); } },
+        { id: 'gingerman', cat: 'Holiday', name: 'Gingerbread kid', main: function () { return [disc(0, 0.6, 0.34), [[-0.3, 0.4], [0.3, 0.4], [0.36, -0.3], [-0.36, -0.3]], bar([-0.7, 0.18], [0.7, 0.19], 0.17), bar([-0.18, -0.2], [-0.42, -0.8], 0.19), bar([0.18, -0.21], [0.42, -0.79], 0.19)]; },
+          accent: function () { return dots([[-0.12, 0.68], [0.12, 0.69], [0, 0.18], [0, -0.14]], 0.085).concat(line(curve(6, function (t) { return [-0.13 + 0.26 * t, 0.51 - 0.07 * Math.sin(t * Math.PI)]; }), 0.04)); } },
+        { id: 'wreath', cat: 'Holiday', name: 'Wreath', main: function () { return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { var a = (i / 10) * TAU; return disc(0.66 * Math.cos(a), 0.66 * Math.sin(a), 0.3 + (i % 2) * 0.02, 16); }); },
+          accent: function () { return [[[0, -0.62], [-0.45, -0.36], [-0.45, -0.88]], [[0.01, -0.61], [0.45, -0.88], [0.45, -0.35]], disc(0, -0.62, 0.16, 14)].concat(dots([[-0.48, 0.45], [0.55, 0.36], [0.12, 0.68]], 0.12)); }, ac: '#e5484d' },
+        { id: 'holly', cat: 'Holiday', name: 'Holly', main: function () { return [oval(-0.46, 0.1, 0.58, 0.3, -30, 24), oval(0.46, 0.11, 0.58, 0.3, 30, 24)]; },
+          accent: function () { return dots([[-0.17, -0.22], [0.18, -0.21], [0, 0.05]], 0.21); }, ac: '#e5484d' },
+        { id: 'bell', cat: 'Holiday', name: 'Bell', main: function () { return [[[-0.82, -0.58], [-0.82, -0.46], [-0.56, -0.2], [-0.44, 0.45], [-0.22, 0.72], [0, 0.8], [0.22, 0.72], [0.44, 0.45], [0.56, -0.2], [0.82, -0.46], [0.82, -0.58]], disc(0, -0.7, 0.22, 16), disc(0, 0.82, 0.16, 12)]; },
+          accent: function () { return [bar([-0.45, -0.28], [0.45, -0.28], 0.1)]; } },
+        { id: 'gift', cat: 'Holiday', name: 'Present', main: function () { return [box(-0.72, -0.9, 0.72, 0.18), box(-0.84, 0.16, 0.84, 0.5)]; },
+          accent: function () { return [box(-0.15, -0.86, 0.15, 0.48), oval(-0.25, 0.68, 0.3, 0.17, -20, 18), oval(0.25, 0.69, 0.3, 0.17, 20, 18)]; } },
+        { id: 'stocking', cat: 'Holiday', name: 'Stocking', main: function () { return [[[-0.2, 0.7], [0.44, 0.7], [0.44, -0.4], [0.2, -0.82], [-0.5, -0.9], [-0.76, -0.66], [-0.66, -0.38], [-0.2, -0.24]]]; },
+          accent: function () { return [box(-0.32, 0.52, 0.56, 0.9)]; } },
+        { id: 'santahat', cat: 'Holiday', name: 'Santa hat', main: function () { return [[[-0.72, -0.5], [0.66, -0.5], [0.52, 0.2], [0.8, 0.42], [0.62, 0.62], [0.1, 0.76], [-0.3, 0.4]]]; },
+          accent: function () { return [bar([-0.7, -0.56], [0.66, -0.55], 0.22), disc(0.76, 0.36, 0.23, 18)]; } },
+        { id: 'heart', cat: 'Holiday', name: 'Heart', main: function () { return [heart(1, 0)]; } }
+      ];
+      var ITEM = {};
+      ITEMS.forEach(function (d) { ITEM[d.id] = d; });
+
+      var decos = [];   // { id, type, color, size, turn, s: surface, u, v, off }
+      var nextId = 1, seeded = false;
+      var pick = { type: 'peppermint', color: COLORS[0].hex, cat: 'Candy', erase: false };
+      var house = null;      // measurements of the last build, so decorations follow the house
+      var T3 = null, refreshPanel = null, decoGeo = {};
+
+      function accentOf(type, color) {
+        var d = ITEM[type];
+        if (d.ac && d.ac !== color) return d.ac;
+        return color === '#fbf8f2' ? '#e5484d' : '#fbf8f2';
+      }
+      function colorName(hex) {
+        var c = COLORS.filter(function (k) { return k.hex === hex; })[0];
+        return c ? c.name : 'Custom';
+      }
+
+      // Where a decoration sits on today's house: centre point plus the surface's right, up and outward directions.
+      // The position is stored as fractions of the surface, so it follows the house when the sliders change.
+      function frameOf(d) {
+        var h = house, r = d.size / 2, a = h.a, hl = h.L / 2, off = d.off || 0, x, y, z;
+        if (d.s === 'front' || d.s === 'back') {
+          var sz = d.s === 'front' ? 1 : -1, lim = Math.max(0, hl - r);
+          x = clamp(d.u * hl * sz, -lim, lim);
+          var low = r + 1.4 + off;
+          y = clamp(d.v * h.wall, low, Math.max(low, h.wall - r * 0.6));
+          return { p: [x, y, sz * (a + off)], n: [0, 0, sz], tx: [sz, 0, 0], ty: [0, 1, 0] };
+        }
+        if (d.s === 'right' || d.s === 'left') {
+          var sx = d.s === 'right' ? 1 : -1;
+          y = clamp(d.v * h.wall, r + 1.4 + off, Math.max(r + 1.4 + off, h.peak - r * 1.8));
+          var zl = Math.max(0, Math.min(a - r, (h.peak - y) / h.tan - r * 0.9));
+          z = clamp(-d.u * a * sx, -zl, zl);
+          return { p: [sx * (h.gx + off), y, z], n: [sx, 0, 0], tx: [0, 0, -sx], ty: [0, 1, 0] };
+        }
+        if (d.s === 'roofF' || d.s === 'roofB') {
+          var sd = d.s === 'roofF' ? 1 : -1, c = Math.cos(h.phi), s = Math.sin(h.phi), xl = Math.max(0, hl - r);
+          var za = clamp(d.v * h.ze, r * c + 2.2, Math.max(r * c + 2.2, h.ze - r * c - 0.3));
+          x = clamp(d.u * hl * sd, -xl, xl);
+          return { p: [x, h.topY(za), sd * za], n: [0, c, sd * s], tx: [sd, 0, 0], ty: [0, s, -sd * c], roof: true };
+        }
+        if (!h.snow) return null;
+        x = clamp(d.u * h.hw, -h.hw + r, h.hw - r); z = clamp(-d.v * h.hd, -h.hd + r, h.hd - r);
+        return { p: [x, h.bt, z], n: [0, 1, 0], tx: [1, 0, 0], ty: [0, 0, -1] };
+      }
+
+      // The surface under a tap, as the same fractions frameOf() reads. null = nowhere to stick it.
+      function surfaceAt(point, normal, meshName) {
+        var h = house, x = point.x, y = point.y, z = point.z, hl = h.L / 2;
+        if (meshName === 'base' && normal.y > 0.9) return { s: 'snow', u: x / h.hw, v: -z / h.hd, off: 0 };
+        if (normal.y > 0.3 && Math.abs(normal.x) < 0.5 && y > h.wall - 3 && meshName !== 'chimney') {
+          var sd = z >= 0 ? 1 : -1;
+          return { s: sd > 0 ? 'roofF' : 'roofB', u: (x * sd) / hl, v: Math.abs(z) / h.ze, off: 0 };
+        }
+        if (meshName === 'chimney') return null;
+        if (Math.abs(normal.z) > 0.8 && Math.abs(z) > h.a - 0.8 && y < h.wall + 3) {
+          var sz = z >= 0 ? 1 : -1;
+          return { s: sz > 0 ? 'front' : 'back', u: (x * sz) / hl, v: y / h.wall, off: clamp(Math.abs(z) - h.a, 0, 2) };
+        }
+        if (Math.abs(normal.x) > 0.8 && Math.abs(x) > h.gx - 0.8) {
+          var sx = x >= 0 ? 1 : -1;
+          return { s: sx > 0 ? 'right' : 'left', u: (-z * sx) / h.a, v: y / h.wall, off: clamp(Math.abs(x) - h.gx, 0, 2) };
+        }
+        return null;
+      }
+
+      // The meshes of one decoration. Flat shapes sink into the surface and stand 1.2 mm proud, accents 0.6 mm more.
+      function decoMeshes(d) {
+        var f = frameOf(d);
+        if (!f) return null;
+        var THREE = T3, def = ITEM[d.type], r = d.size / 2, turn = (d.turn || 0) * DEG, ct = Math.cos(turn), st = Math.sin(turn);
+        var sink = 0.9 + (d.off || 0) + (f.roof ? Math.min(2.6, house.step * 2) : 0);
+        var lean = f.roof ? 0.65 : d.s === 'snow' ? 0 : 1;
+        function place(local) {
+          var out = new Float32Array(local.length), i, k, x, y, z;
+          for (i = 0; i < local.length; i += 3) {
+            x = local[i] * ct - local[i + 1] * st; y = local[i] * st + local[i + 1] * ct; z = local[i + 2];
+            for (k = 0; k < 3; k++) out[i + k] = f.p[k] + f.tx[k] * x + f.ty[k] * y + f.n[k] * z;
+            // lean upward as it stands out, so the underside is a printable slope instead of a flat ledge
+            out[i + 1] += z * lean;
+          }
+          return orient(out);
+        }
+        if (def.dome) {
+          var rx = r * def.dome[0], ry = r * def.dome[1], hh = r * def.dome[2];
+          if (!f.roof && d.s !== 'snow') hh = Math.min(hh, 2.6);
+          var prof = [[0, -sink], [1, -sink], [1, 0.2], [0.94, hh * 0.42], [0.76, hh * 0.72], [0.45, hh * 0.93], [0, hh]];
+          var raw = lathe(prof, 28), dome0 = new Float32Array(raw.length), i;
+          for (i = 0; i < raw.length; i += 3) { dome0[i] = raw[i] * rx; dome0[i + 1] = raw[i + 2] * ry; dome0[i + 2] = raw[i + 1]; }
+          return { main: place(dome0), accent: null };
+        }
+        function slab(polys, z0, z1) {
+          return concat(polys.map(function (poly, i) {
+            var pts = poly.map(function (q) { return [q[0] * r, q[1] * r]; });
+            var g = geom(THREE, shapeOf(THREE, pts), z1 - z0 + (i % 7) * 0.012 + i * 0.0004);
+            var a = Float32Array.from(g.attributes.position.array), k;
+            for (k = 2; k < a.length; k += 3) a[k] += z0 - (i % 5) * 0.011 - i * 0.0003;
+            return place(a);
+          }));
+        }
+        var top = f.roof ? Math.max(1.3, house.step + 0.5) : 1.2;
+        return { main: slab(def.main(), -sink, top), accent: def.accent ? slab(def.accent(), top - 0.5, top + 0.6) : null };
+      }
+
+      function makeDeco(type, color, size, turn, at) {
+        return { id: nextId++, type: type, color: color, size: size, turn: turn, s: at.s, u: at.u, v: at.v, off: at.off || 0 };
+      }
+      // A fresh house arrives already dressed up a little.
+      function seedDecos() {
+        function add(type, ci, size, turn, s, u, v) { decos.push(makeDeco(type, COLORS[ci].hex, size, turn, { s: s, u: u, v: v })); }
+        add('peppermint', 0, 8, 0, 'front', -0.8, 0.74);
+        add('peppermint', 0, 8, 30, 'front', 0.8, 0.74);
+        add('star', 4, 11, 0, 'right', 0, 1.42);
+        add('wreath', 1, 12, 0, 'left', 0, 1.42);
+        add('flake', 2, 9, 0, 'roofF', -0.02, 0.84);
+        add('flake', 2, 11, 15, 'roofF', 0.52, 0.8);
+        add('gingerman', 7, 11, 0, 'snow', 0.66, -0.8);
+        add('tree', 1, 12, 0, 'snow', -0.7, -0.8);
+      }
+      // Surprise me: a handful of random treats on random spots.
+      function randomSpot() {
+        var sides = ['front', 'front', 'roofF', 'roofF', 'roofB', 'back', 'left', 'right'], s = sides[Math.floor(Math.random() * sides.length)];
+        if (s === 'roofF' || s === 'roofB') return { s: s, u: Math.random() * 1.7 - 0.85, v: 0.18 + Math.random() * 0.68 };
+        if (s === 'left' || s === 'right') return { s: s, u: Math.random() * 1.2 - 0.6, v: 0.95 + Math.random() * 0.6 };
+        var u = Math.random() * 1.7 - 0.85;
+        return { s: s, u: u, v: 0.3 + Math.random() * 0.55 };
+      }
+
+      // ---- Sounds: tiny synthesized chimes, made with the browser's audio (no files, nothing downloaded) ----
+      var audio = null, soundOn = true, lastSlide = 0;
+      function clock() { return window.performance && performance.now ? performance.now() : Date.now(); }
+      function note(freq, when, len, vol, type, slideTo) {
+        if (!soundOn) return;
+        if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = false; } }
+        if (!audio) return;
+        if (audio.state === 'suspended') audio.resume();
+        var t = audio.currentTime + (when || 0), o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + len);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g); g.connect(audio.destination);
+        o.start(t); o.stop(t + len + 0.05);
+      }
+      var SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      function soundAdd(type) {
+        var cat = ITEM[type].cat, f = SCALE[Math.floor(Math.random() * SCALE.length)];
+        if (cat === 'Candy') { note(f, 0, 0.14, 0.12, 'triangle'); note(f * 1.5, 0.08, 0.25, 0.1, 'triangle'); }
+        else if (cat === 'Icing') note(f * 0.7, 0, 0.3, 0.12, 'sine', f * 1.4);
+        else if (cat === 'Buttons') { note(f, 0, 0.1, 0.08, 'square'); note(f * 1.25, 0.07, 0.16, 0.06, 'square'); }
+        else if (cat === 'Snow') { note(f * 2, 0, 0.5, 0.09); note(f * 3, 0.07, 0.5, 0.08); note(f * 4, 0.14, 0.6, 0.06); }
+        else { note(f * 2, 0, 0.8, 0.12); note(f * 3.01, 0, 0.5, 0.05); }
+      }
+      function soundErase() { note(520, 0, 0.14, 0.12, 'sine', 180); }
+      function soundSlide(norm) {
+        if (clock() - lastSlide < 70) return;
+        lastSlide = clock();
+        note(280 + norm * 700, 0, 0.12, 0.07, 'triangle');
+      }
+
+      // ---- Animations (preview only: they move meshes in the viewport, never the exported model) ----
+      var stage = null, apiRef = null, anims = [], bursts = [], jiggleT0 = -1e9;
+      var CHEERS = ['Yum!', 'So sweet!', 'Looks tasty!', 'Ta-da!', 'So festive!', 'Great spot!'];
+      function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+      function addDeco(d, delay) {
+        decos.push(d);
+        var f = frameOf(d);
+        if (f) anims.push({ id: d.id, kind: 'in', t0: clock() + (delay || 0), pivot: f.p, color: d.color, started: false });
+      }
+      function removeDeco(id) {
+        var d = decos.filter(function (o) { return o.id === id; })[0];
+        if (!d || anims.some(function (a) { return a.id === id && a.kind === 'out'; })) return;
+        var f = frameOf(d);
+        if (!stage || !f) { decos = decos.filter(function (o) { return o.id !== id; }); if (apiRef) apiRef.rebuild(); return; }
+        anims.push({ id: id, kind: 'out', t0: clock(), pivot: f.p, color: d.color, started: true });
+      }
+      function spawnBurst(pivot, hex) {
+        if (!stage) return;
+        var T = stage.T, n = 18, pos = new Float32Array(n * 3), vel = [], i, a, b, sp;
+        for (i = 0; i < n; i++) {
+          a = Math.random() * TAU; b = (Math.random() - 0.3) * Math.PI; sp = 10 + Math.random() * 16;
+          vel.push([Math.cos(a) * Math.cos(b) * sp, Math.sin(b) * sp + 6, Math.sin(a) * Math.cos(b) * sp]);
+          pos[i * 3] = pivot[0]; pos[i * 3 + 1] = pivot[1]; pos[i * 3 + 2] = pivot[2];
+        }
+        var geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+        var pts = new T.Points(geo, new T.PointsMaterial({ size: 5, map: stage.spark, color: new T.Color(hex).lerp(new T.Color(0xffffff), 0.5), transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+        pts.frustumCulled = false;
+        stage.scene.add(pts);
+        bursts.push({ pts: pts, vel: vel, pivot: pivot, t0: clock() });
+      }
+      function tick() {
+        if (!stage) return;
+        var t = clock(), mg = stage.modelGroup, jt = (t - jiggleT0) / 520, i;
+        if (jt >= 0 && jt < 1) { var w = Math.sin(jt * Math.PI * 3) * (1 - jt) * 0.025; mg.scale.set(1 + w, 1 - w * 1.4, 1 + w); }
+        else if (mg.scale.y !== 1) mg.scale.set(1, 1, 1);
+        for (i = anims.length - 1; i >= 0; i--) {
+          var an = anims[i], k = (t - an.t0) / (an.kind === 'in' ? 650 : 220);
+          var meshes = mg.children.filter(function (m) { return m.name === 'deco_' + an.id || m.name === 'deco_' + an.id + '_b'; });
+          if (k < 0) { meshes.forEach(function (m) { m.visible = false; }); continue; }
+          if (!an.started) { an.started = true; spawnBurst(an.pivot, an.color); }
+          if (k >= 1) {
+            meshes.forEach(function (m) { m.scale.set(1, 1, 1); m.position.set(0, 0, 0); m.visible = true; });
+            anims.splice(i, 1);
+            if (an.kind === 'out') {
+              var gone = an.id;
+              decos = decos.filter(function (o) { return o.id !== gone; });
+              if (apiRef) apiRef.rebuild();
+            }
+            continue;
+          }
+          var s = an.kind === 'in' ? Math.max(0.001, easeOutBack(k)) : Math.max(0.001, 1 - k * k);
+          var drop = an.kind === 'in' ? (1 - k) * (1 - k) * 16 : 0, pv = an.pivot;
+          meshes.forEach(function (m) { m.visible = true; m.scale.setScalar(s); m.position.set(pv[0] * (1 - s), pv[1] * (1 - s) + drop, pv[2] * (1 - s)); });
+        }
+        for (i = bursts.length - 1; i >= 0; i--) {
+          var b = bursts[i], bk = (t - b.t0) / 800, arr = b.pts.geometry.attributes.position.array, q;
+          if (bk >= 1) { stage.scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); bursts.splice(i, 1); continue; }
+          for (q = 0; q < b.vel.length; q++) {
+            arr[q * 3] = b.pivot[0] + b.vel[q][0] * bk;
+            arr[q * 3 + 1] = b.pivot[1] + b.vel[q][1] * bk - 14 * bk * bk;
+            arr[q * 3 + 2] = b.pivot[2] + b.vel[q][2] * bk;
+          }
+          b.pts.geometry.attributes.position.needsUpdate = true;
+          b.pts.material.opacity = 1 - bk;
+        }
+        if (sceneTick) sceneTick(t);
+      }
+
+      // ---- A snowy night outside (preview only, never part of the model or the export) ----
+      var sceneTick = null;
+      function buildScene(T, scene) {
+        var group = new T.Group();
+        scene.add(group);
+        function std(color, extra) {
+          var o = { color: color, roughness: 0.9, metalness: 0 };
+          Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+          return new T.MeshStandardMaterial(o);
+        }
+        function add(geo, mat, x, y, z) { var m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; group.add(m); return m; }
+        add(new T.CylinderGeometry(190, 190, 2, 72), std(0xe9f2fb), 0, -1.3, 0);
+        // pine trees round the back
+        var green = std(0x2d7a4c), snowy = std(0xf4f9ff), trunk = std(0x6b4423);
+        [[-135, -60, 1.1], [-100, -120, 1.4], [-40, -150, 0.9], [45, -145, 1.25], [115, -105, 1], [145, -35, 1.35], [-150, 45, 0.8], [140, 70, 0.85]].forEach(function (p) {
+          var s = p[2];
+          add(new T.CylinderGeometry(3 * s, 3 * s, 10 * s, 8), trunk, p[0], 5 * s, p[1]);
+          [[20, 28, 20], [15.5, 24, 34], [10.5, 20, 47]].forEach(function (c) {
+            add(new T.ConeGeometry(c[0] * s, c[1] * s, 14), green, p[0], c[2] * s, p[1]);
+          });
+          add(new T.ConeGeometry(4.5 * s, 8 * s, 14), snowy, p[0], 54 * s, p[1]);
+        });
+        // a snowman friend
+        [[12, 11], [8.5, 28], [6, 41]].forEach(function (b) { add(new T.SphereGeometry(b[0], 24, 18), snowy, -112, b[1], 28); });
+        var carrot = add(new T.ConeGeometry(1.6, 9, 10), std(0xf28c28), -106, 41.5, 31.5);
+        carrot.rotation.z = -Math.PI / 2; carrot.rotation.y = -0.5;
+        add(new T.CylinderGeometry(4.6, 4.6, 8, 16), std(0x2b2f3a), -112, 50, 28);
+        // candy cane posts
+        [[-78, 74], [78, 74], [-96, -20], [96, -20]].forEach(function (p) {
+          var i;
+          for (i = 0; i < 7; i++) add(new T.CylinderGeometry(2.4, 2.4, 5, 12), i % 2 ? snowy : std(0xd6393f), p[0], 2.5 + i * 5, p[1]);
+          add(new T.SphereGeometry(3.4, 12, 10), std(0xf6c33b, { emissive: 0x7a5200 }), p[0], 38, p[1]);
+        });
+        // moon
+        add(new T.SphereGeometry(13, 24, 18), new T.MeshBasicMaterial({ color: 0xfff3c4 }), 95, 150, -165);
+        // warm light inside the house, seen through the windows
+        var glow = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffc95e }));
+        group.add(glow);
+        var lamp = new T.PointLight(0xffb44a, 0.9, 130, 1.5);
+        group.add(lamp);
+        // falling snow
+        var N = 320, pos = new Float32Array(N * 3), speed = [], i;
+        for (i = 0; i < N; i++) {
+          pos[i * 3] = (Math.random() - 0.5) * 340; pos[i * 3 + 1] = Math.random() * 190; pos[i * 3 + 2] = (Math.random() - 0.5) * 340;
+          speed.push(6 + Math.random() * 12);
+        }
+        var geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+        var flakes = new T.Points(geo, new T.PointsMaterial({ size: 2.6, map: stage.spark, color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
+        flakes.frustumCulled = false;
+        group.add(flakes);
+        var last = clock();
+        sceneTick = function (t) {
+          var dt = Math.min(0.05, (t - last) / 1000), k;
+          last = t;
+          for (k = 0; k < N; k++) {
+            pos[k * 3 + 1] -= speed[k] * dt;
+            pos[k * 3] += Math.sin(t / 900 + k) * 3 * dt;
+            if (pos[k * 3 + 1] < 0) pos[k * 3 + 1] = 190;
+          }
+          geo.attributes.position.needsUpdate = true;
+          if (house) {
+            glow.scale.set(Math.max(4, house.L - 22), Math.max(4, house.wall - 8), Math.max(4, house.a * 2 - 22));
+            glow.position.set(0, glow.scale.y / 2 + 1, 0);
+            lamp.position.set(0, house.wall * 0.6, 0);
+          }
+          lamp.intensity = 0.85 + 0.12 * Math.sin(t / 130) + 0.06 * Math.sin(t / 53);
+        };
+      }
+
+      function sparkTexture(T) {
+        var c = document.createElement('canvas');
+        c.width = c.height = 64;
+        var g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.35, 'rgba(255,255,255,0.7)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+        return new T.CanvasTexture(c);
+      }
+
+      // ---- The Decorate tab ----
+      function el(tag, attrs, text) {
+        var node = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (k) {
+          if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+          else node.setAttribute(k, attrs[k]);
+        });
+        if (Array.isArray(text)) text.forEach(function (c) { node.appendChild(c); });
+        else if (text) node.textContent = text;
+        return node;
+      }
+      // Picture tile: the decoration drawn in its colours.
+      function tileIcon(type, color) {
+        var d = ITEM[type], edge = ' stroke="rgba(60,30,20,0.55)" stroke-width="0.06" stroke-linejoin="round"';
+        function polys(list, fill, stroke) {
+          return list.map(function (poly) {
+            return '<polygon fill="' + fill + '"' + stroke + ' points="' + poly.map(function (q) { return q[0].toFixed(3) + ',' + (-q[1]).toFixed(3); }).join(' ') + '"/>';
+          }).join('');
+        }
+        var svg = '<svg viewBox="-1.15 -1.15 2.3 2.3" aria-hidden="true">';
+        if (d.dome) {
+          svg += '<ellipse rx="' + (0.95 * d.dome[0]) + '" ry="' + (0.95 * d.dome[1]) + '" fill="' + color + '"' + edge + '/><ellipse cx="' + (-0.28 * d.dome[0]) + '" cy="' + (-0.3 * d.dome[1]) + '" rx="' + (0.25 * d.dome[0]) + '" ry="' + (0.17 * d.dome[1]) + '" fill="#fff" opacity="0.65"/>';
+        } else {
+          // thin shapes get their outline first so overlapping pieces read as one
+          var main = d.main();
+          svg += polys(main, 'none', ' stroke="rgba(60,30,20,0.55)" stroke-width="0.12" stroke-linejoin="round"') + polys(main, color, '');
+          if (d.accent) svg += polys(d.accent(), accentOf(type, color), '');
+        }
+        return svg + '</svg>';
+      }
+
+      var decoSlot = null;
+      function mountDecorate(container, api) {
+        apiRef = api;
+        // 1. The house: styles and size up top, everything else under one fold
+        var frag = api.takeParams();
+        if (frag.firstChild && frag.firstChild.tagName === 'H2') frag.removeChild(frag.firstChild);
+        var houseBox = el('div', {});
+        houseBox.appendChild(frag);
+        var accs = Array.prototype.slice.call(houseBox.children).filter(function (n) { return n.tagName === 'DETAILS'; });
+        var rest = accs.filter(function (d) { var t = d.querySelector('summary').textContent.toLowerCase(); return t !== 'presets' && t !== 'house'; });
+        if (rest.length) {
+          var more = el('div', {});
+          rest.forEach(function (d) { more.appendChild(d); });
+          houseBox.appendChild(el('details', { class: 'mm-acc' }, [el('summary', { class: 'mm-acc-title' }, 'Roof, door, windows and more'), el('div', { class: 'mm-acc-body' }, [more])]));
+        }
+        houseBox.addEventListener('input', function (e) {
+          var inp = e.target;
+          if (!inp || inp.type !== 'range') return;
+          var lo = parseFloat(inp.min), hi = parseFloat(inp.max);
+          soundSlide(hi > lo ? (parseFloat(inp.value) - lo) / (hi - lo) : 0.5);
+        });
+
+        // 2. Decorations come first: they are the fun part
+        container.appendChild(el('h2', { class: 'mm-section-title' }, 'Decorate your house'));
+        container.appendChild(el('p', { class: 'mm-note gb-hintline' }, 'Pick a treat and a colour, then tap the walls, roof or snow. Keep tapping to add more!'));
+        var cats = el('div', { class: 'gb-cats' }), catBtns = {};
+        CATEGORIES.forEach(function (c) {
+          var b = el('button', { class: 'gb-cat', type: 'button', onclick: function () {
+            pick.cat = c; pick.erase = false;
+            pick.type = ITEMS.filter(function (d) { return d.cat === c; })[0].id;
+            note(660, 0, 0.1, 0.08, 'triangle');
+            drawTiles(); mark();
+          } }, c);
+          catBtns[c] = b; cats.appendChild(b);
+        });
+        container.appendChild(cats);
+        var swatches = el('div', { class: 'gb-swatches' }), swBtns = {};
+        COLORS.forEach(function (c) {
+          var b = el('button', { class: 'gb-swatch', type: 'button', title: c.name, 'aria-label': c.name, style: 'background:' + c.hex, onclick: function () {
+            pick.color = c.hex; pick.erase = false;
+            note(SCALE[COLORS.indexOf(c) % SCALE.length], 0, 0.15, 0.1);
+            drawTiles(); mark();
+          } });
+          swBtns[c.hex] = b; swatches.appendChild(b);
+        });
+        container.appendChild(swatches);
+        var grid = el('div', { class: 'gb-grid' }), tiles = {};
+        container.appendChild(grid);
+        function drawTiles() {
+          grid.textContent = '';
+          tiles = {};
+          ITEMS.filter(function (d) { return d.cat === pick.cat; }).forEach(function (d) {
+            var b = el('button', { class: 'gb-tile', type: 'button', title: d.name, 'aria-label': d.name, onclick: function () { pick.type = d.id; pick.erase = false; soundAdd(d.id); mark(); } });
+            b.innerHTML = tileIcon(d.id, pick.color) + '<span>' + d.name + '</span>';
+            tiles[d.id] = b; grid.appendChild(b);
+          });
+        }
+        decoSlot = el('div', { class: 'gb-slot' });
+        container.appendChild(decoSlot);
+        var tools = el('div', { class: 'gb-tools' });
+        var eraser = el('button', { class: 'mm-btn', type: 'button', title: 'Tap a decoration to take it off', onclick: function () { pick.erase = !pick.erase; note(400, 0, 0.1, 0.08, 'triangle'); mark(); } }, 'Eraser');
+        var undo = el('button', { class: 'mm-btn', type: 'button', onclick: function () { if (decos.length) { decos.pop(); api.rebuild(); soundErase(); } } }, 'Undo');
+        var clear = el('button', { class: 'mm-btn', type: 'button', onclick: function () { if (decos.length) { decos = []; anims = []; api.rebuild(); soundErase(); api.toast('Fresh house!'); } } }, 'Clear');
+        var surprise = el('button', { class: 'mm-btn mm-btn--solid', type: 'button', onclick: function () {
+          var i;
+          for (i = 0; i < 10; i++) {
+            var d = ITEMS[Math.floor(Math.random() * ITEMS.length)], col = COLORS[Math.floor(Math.random() * (COLORS.length - 1))];
+            addDeco(makeDeco(d.id, col.hex, 7 + Math.round(Math.random() * 3), 0, randomSpot()), i * 110);
+          }
+          jiggleT0 = clock();
+          SCALE.forEach(function (f, j) { note(f, j * 0.06, 0.45, 0.08); });
+          api.rebuild();
+          api.toast('Surprise! 10 new treats');
+        } }, 'Surprise me!');
+        var snd = el('button', { class: 'mm-btn', type: 'button', 'aria-pressed': 'true', title: 'Sounds on or off', onclick: function () {
+          soundOn = !soundOn; snd.textContent = soundOn ? 'Sound on' : 'Sound off'; snd.setAttribute('aria-pressed', String(soundOn));
+          if (soundOn) note(784, 0, 0.2, 0.1);
+        } }, 'Sound on');
+        [surprise, eraser, undo, clear, snd].forEach(function (b) { tools.appendChild(b); });
+        container.appendChild(tools);
+        var count = el('p', { class: 'mm-note' }, '');
+        container.appendChild(count);
+        container.appendChild(el('h2', { class: 'mm-section-title' }, 'Build your house'));
+        container.appendChild(houseBox);
+
+        function mark() {
+          Object.keys(catBtns).forEach(function (k) { catBtns[k].setAttribute('aria-pressed', String(k === pick.cat)); });
+          Object.keys(swBtns).forEach(function (k) { swBtns[k].setAttribute('aria-pressed', String(k === pick.color)); });
+          Object.keys(tiles).forEach(function (k) { tiles[k].setAttribute('aria-pressed', String(!pick.erase && k === pick.type)); });
+          eraser.setAttribute('aria-pressed', String(pick.erase));
+          var hint = document.getElementById('mm-hint');
+          if (hint) hint.textContent = pick.erase ? 'Tap a decoration to take it off' : 'Tap the house to add a ' + colorName(pick.color).toLowerCase() + ' ' + ITEM[pick.type].name.toLowerCase();
+        }
+        refreshPanel = function () {
+          count.textContent = decos.length + (decos.length === 1 ? ' decoration' : ' decorations') + ' on your house. The snowy night is just for fun and is not printed.';
+          undo.disabled = clear.disabled = decos.length === 0;
+        };
+        drawTiles();
+        mark();
+        refreshPanel();
+      }
+
+      function localPoint(hit) { return stage ? stage.modelGroup.worldToLocal(hit.point.clone()) : hit.point; }
+      function isDeco(hit) { return hit.meshName.indexOf('deco_') === 0; }
+      var decorateTab = {
+        id: 'decorate',
+        label: 'Decorate',
+        hint: 'Pick a treat, then tap the house',
+        mount: mountDecorate,
+        onHover: function (hit, api) {
+          if (!hit || !house) { api.setPreview(null); return; }
+          if (pick.erase) { var g = isDeco(hit) ? decoGeo[parseInt(hit.meshName.slice(5), 10)] : null; api.setPreview(g ? { positions: g } : null); return; }
+          var at = surfaceAt(localPoint(hit), hit.normal, hit.meshName);
+          var m = at && decoMeshes({ type: pick.type, size: api.params.decoSize, turn: api.params.decoTurn, s: at.s, u: at.u, v: at.v, off: at.off });
+          api.setPreview(m ? { positions: m.accent ? concat([m.main, m.accent]) : m.main } : null);
+        },
+        onPick: function (hit, api) {
+          if (pick.erase) {
+            if (isDeco(hit)) { removeDeco(parseInt(hit.meshName.slice(5), 10)); soundErase(); }
+            else api.toast('Tap a decoration to take it off');
+            return;
+          }
+          var at = house && surfaceAt(localPoint(hit), hit.normal, hit.meshName);
+          if (!at) { api.toast('Tap a wall, the roof or the snow'); return; }
+          addDeco(makeDeco(pick.type, pick.color, api.params.decoSize, api.params.decoTurn, at), 0);
+          jiggleT0 = clock();
+          soundAdd(pick.type);
+          api.setPreview(null);
+          api.rebuild();
+          api.toast(CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+        }
+      };
+
+      function onStage(env) {
+        if (/[?&]embed=workshop\b/.test(location.search)) return;
+        var T = env.THREE;
+        env.container.style.background = 'linear-gradient(#0e1a3a, #2c4a7a 62%, #4a6a96)';
+        env.plateMesh.parent.visible = false;
+        env.controls.maxDistance = 420;
+        env.hemi.color.set(0xf1f6ff); env.hemi.groundColor.set(0x8a7a72); env.hemi.intensity = 0.82;
+        env.key.color.set(0xfff0d8); env.key.intensity = 0.7;
+        env.rim.color.set(0x9ab8ff); env.rim.intensity = 0.3;
+        stage = { T: T, scene: env.scene, modelGroup: env.modelGroup, spark: sparkTexture(T) };
+        buildScene(T, env.scene);
+        // The engine puts the tab's own sliders last: move Size and Turn up next to the pictures.
+        var body = document.getElementById('mm-body-decorate');
+        if (body && decoSlot) {
+          Array.prototype.forEach.call(body.querySelectorAll('details.mm-acc'), function (d) {
+            var sum = d.querySelector('summary');
+            if (sum && sum.textContent === 'Size and turn' && d.parentNode === body) decoSlot.appendChild(d);
+          });
+        }
+      }
+
+      // Starting colours of the house parts (repaint any of them in the Color tool).
+      var PART_COLORS = { walls: '#c98a55', roof: '#9a5a32', trim: '#fbf8f2', drips: '#fbf8f2', door: '#e0525a', knob: '#f2c94c', chimney: '#e0525a', candy: '#e0525a', candy2: '#8fd6a8', base: '#f2f7fc' };
+      var PART_NAMES = { walls: 'Walls', roof: 'Roof', trim: 'Icing trim', drips: 'Icicle drips', door: 'Door', knob: 'Door knob', chimney: 'Chimney', candy: 'Gumdrops', candy2: 'Gumdrops (second colour)', base: 'Snow base' };
+
+      function build(p, api) {
+        T3 = (api && api.THREE) || T3 || window.THREE;
+        var out = buildAll(p, api);
+        out.forEach(function (m) { m.color = PART_COLORS[m.name]; });
+        if (!seeded) { seeded = true; seedDecos(); }
+        decoGeo = {};
+        decos.forEach(function (d) {
+          var m = decoMeshes(d);
+          if (!m) return;
+          var name = 'deco_' + d.id, label = ITEM[d.type].name + ' (' + colorName(d.color) + ')';
+          PART_NAMES[name] = label;
+          decoGeo[d.id] = m.accent ? concat([m.main, m.accent]) : m.main;
+          out.push({ name: name, color: d.color, positions: m.main, singlePart: true, noSculpt: true });
+          if (m.accent) {
+            PART_NAMES[name + '_b'] = label + ' detail';
+            out.push({ name: name + '_b', color: accentOf(d.type, d.color), positions: m.accent, singlePart: true, noSculpt: true });
+          }
+        });
+        if (refreshPanel) refreshPanel();
+        return out;
+      }
 
       window.MM_GENERATOR = {
         code: 'MM-113',
@@ -456,7 +1141,33 @@
           { name: 'Cocoa', color: '#6b4430' }, { name: 'Licorice', color: '#33343d' }
         ],
         defaultColor: '#c98a55',
-        partNames: { walls: 'Walls', roof: 'Roof', trim: 'Icing trim', drips: 'Icicle drips', door: 'Door', knob: 'Door knob', chimney: 'Chimney', candy: 'Gumdrops', candy2: 'Gumdrops (second colour)', base: 'Snow base' },
+        partNames: PART_NAMES,
+        printerLink: '../index.html#map-screen',
+        customStage: true,
+        hideModelTab: true,
+        tabsFirst: true,
+        coloredTabs: ['decorate'],
+        openGroups: ['House'],
+        tabs: [decorateTab],
+        embedState: {
+          get: function () { return decos; },
+          set: function (v) {
+            decos = (v || []).filter(function (d) { return ITEM[d.type]; });
+            decos.forEach(function (d) { nextId = Math.max(nextId, (d.id || 0) + 1); });
+            seeded = true;
+          }
+        },
+        onStage: onStage,
+        onFrame: tick,
+        // the mesh check covers every decoration, spread over walls, gables, roof and snow
+        testSetup: function () {
+          var spots = [['front', -0.99, 0.62], ['front', 0.99, 0.62], ['back', -0.99, 0.62], ['back', 0.99, 0.62], ['right', 0, 1.4], ['left', 0, 1.4], ['roofF', 0.1, 0.78], ['roofF', 0.65, 0.78], ['roofB', -0.6, 0.78], ['roofB', 0, 0.5], ['roofB', 0.6, 0.78], ['snow', 0.7, -0.85], ['snow', -0.7, 0.85], ['snow', 0.7, 0.85]];
+          decos = ITEMS.map(function (d, i) {
+            var s = spots[i % spots.length];
+            return makeDeco(d.id, COLORS[i % COLORS.length].hex, 9, (i % 4) * 15, { s: s[0], u: s[1] * (1 - 0.006 * Math.floor(i / spots.length)), v: s[2] });
+          });
+          seeded = true;
+        },
         parameters: [
           slider('House', 'len', 'Length', ' mm', 60, 120, 1, DEFAULTS.len),
           slider('House', 'dep', 'Depth (inside must stay wide enough for a tea light)', ' mm', 50, 90, 1, DEFAULTS.dep),
@@ -490,7 +1201,9 @@
           sh(slider('Gumdrops', 'candyR', 'Gumdrop size', ' mm', 2, 4.5, 0.1, DEFAULTS.candyR), function (q) { return fix(q.candyRows) > 0; }),
           choice('Snow base', 'snow', 'Snow base', SNOWS, DEFAULTS.snow),
           sh(slider('Snow base', 'snowM', 'Snow reaches out from the walls', ' mm', 6, 24, 1, DEFAULTS.snowM), function (q) { return fix(q.snow) > 0; }),
-          sh(slider('Snow base', 'snowT', 'Snow thickness', ' mm', 2, 6, 0.5, DEFAULTS.snowT), function (q) { return fix(q.snow) > 0; })
+          sh(slider('Snow base', 'snowT', 'Snow thickness', ' mm', 2, 6, 0.5, DEFAULTS.snowT), function (q) { return fix(q.snow) > 0; }),
+          { tab: 'decorate', group: 'Size and turn', key: 'decoSize', label: 'How big', unit: ' mm', min: 6, max: 18, step: 0.5, value: 10 },
+          { tab: 'decorate', group: 'Size and turn', key: 'decoTurn', label: 'Turn it', unit: '°', min: 0, max: 345, step: 15, value: 0 }
         ],
         presets: [
           presetOf('Default gingerbread cottage', {}),

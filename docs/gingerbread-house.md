@@ -4,6 +4,17 @@ A gingerbread house, `programs/gingerbread-house.html`, in the Christmas group. 
 
 Nothing has been physically printed. The print check passes for the defaults and every preset, but the 45 degree corbels, the pointed window tops and the 40 degree ceiling are unproven on a real printer.
 
+## Decorate tab
+
+The page uses the same kid-friendly soft theme as the Holiday Tree. Decorate is the first tab and the Parametric tab is hidden (`hideModelTab`); its presets and sliders sit under *Build your house* at the bottom (`api.takeParams()`).
+
+- 38 decorations in five groups (Candy, Icing, Buttons, Snow, Holiday), each in eight colors, with *How big* (6 to 18 mm) and *Turn it* sliders. Surprise me, Eraser, Undo, Clear and Sound on/off. A fresh house starts with eight decorations.
+- Tap a long wall, a gable end, either roof slope or the snow base. A decoration is stored as a surface plus fractions of that surface (`surfaceAt` / `frameOf`), so it follows the house when sliders change. Snow decorations are left out while the snow base is off.
+- Each decoration is a mesh `deco_<id>` in the chosen color, plus `deco_<id>_b` for a raised detail in a second color, so the OBJ export carries both.
+- On walls the shapes lean upward 45 degrees as they stand out (roof: less), so their undersides need no support. A decoration hung across a window opening is a short bridge and can still turn the print chip red.
+- The snowy night (trees, snowman, falling snow, window glow), pop-in animation and synthesized chimes are preview only.
+- `testSetup` places all 38 so `check-mesh.mjs` and CI cover them.
+
 ## Layout
 
 Y up, millimetres, long side along X, the front door on +Z. The model sits on the bed (lowest point y = 0).

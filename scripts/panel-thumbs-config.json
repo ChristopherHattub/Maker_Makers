@@ -738,8 +738,8 @@
  "gingerbread-house": {
   "colors": {
    "walls": "#c98a55",
-   "roof": "#f6f1e7",
-   "door": "#6b4430",
+   "roof": "#9a5a32",
+   "door": "#e0525a",
    "knob": "#f2c94c",
    "chimney": "#e0525a",
    "candy": "#e0525a",

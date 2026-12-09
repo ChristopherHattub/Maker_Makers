@@ -113,7 +113,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // GIFTS',
     thumbnailUrl: 'assets/thumbnails/gift-box-2.svg',
     programUrl: 'programs/gift-box-2.html',
-    description: 'A working gift box with a lid that slips over a hollow box, shown in a cozy Christmas workshop with a turning table, fireplace, tree and falling snow. Ten presets plus square, round or hexagon shapes, wall, lid fit, ribbon bands and a classic, pom-pom or flat bow, then tap the box to stick on stars, hearts, trees and more. Paint parts in the Color tool and export .STL.'
+    description: 'A working gift box with a lid that slips over a hollow box, shown in a cozy Christmas workshop with a turning table, fireplace, tree and falling snow. Ten presets plus square, round or hexagon shapes, wall, lid fit, ribbon bands and a classic, pom-pom or flat bow, then tap the box to stick on stars, hearts, trees and more, or your own words in ten font styles and any size. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 17,
@@ -887,7 +887,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // HOUSES',
     thumbnailUrl: 'assets/thumbnails/gingerbread-house.svg',
     programUrl: 'programs/gingerbread-house.html',
-    description: 'A gingerbread house that prints as one piece with nothing to assemble. Set the length, depth, wall height and roof pitch, pick a raised door or open doorway, pointed, diamond or teardrop windows (with a centre bar), tile rows on the roof, a chimney, gumdrops and a snow base with a scalloped edge. It is hollow and open underneath, so it stands over an LED tea light. The eaves sit on 45 degree corbels and every window top is pointed, so it prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Decorate a gingerbread house: tap 38 candies, icing shapes, buttons, snowflakes and holiday treats in eight colors onto the walls, roof and snow, on a snowy night scene. It prints as one piece with nothing to assemble. Set the length, depth, wall height and roof pitch, pick a raised door or open doorway, pointed, diamond or teardrop windows (with a centre bar), tile rows on the roof, a chimney, gumdrops and a snow base with a scalloped edge. It is hollow and open underneath, so it stands over an LED tea light. The eaves sit on 45 degree corbels and every window top is pointed, so it prints with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 112,
