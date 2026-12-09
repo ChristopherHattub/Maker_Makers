@@ -96,7 +96,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // SNOWMAN',
     thumbnailUrl: 'assets/thumbnails/ornament-stacker.svg',
     programUrl: 'programs/ornament-stacker.html',
-    description: 'A snowman-building game: pick one to four snowballs, then drag hats, faces, scarves, buttons and stick arms from a picture catalog onto the snowman, with a guide showing where each lands. Add as many as you like, paint parts in the Color tool and export .STL.'
+    description: 'A snowman-building game: pick one to four snowballs, then drag hats, faces, scarves, buttons, three kinds of arms and six kinds of mittens from a picture catalog onto the snowman, with a guide showing where each lands. Add as many as you like, paint parts in the Color tool and export .STL.'
   },
   {
     slot: 15,
