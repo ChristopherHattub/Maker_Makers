@@ -41,12 +41,6 @@
       "sheet": 0,
       "row": 2
     },
-    "snowman": {
-      "slot": 4,
-      "label": "Snowman Stacker",
-      "sheet": 0,
-      "row": 3
-    },
     "witch-hat": {
       "slot": 5,
       "label": "Witch Hat",
@@ -70,12 +64,6 @@
       "label": "Holiday Tree",
       "sheet": 1,
       "row": 3
-    },
-    "gift-box": {
-      "slot": 9,
-      "label": "Holiday Gift Box",
-      "sheet": 2,
-      "row": 0
     },
     "key-clicker": {
       "slot": 10,
