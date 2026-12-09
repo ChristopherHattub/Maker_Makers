@@ -240,6 +240,12 @@
       // Surface items are authored in a local frame: +Y points out of the snowman, -Z is "up the snowman", +X is to the viewer's right.
       // mode: 'surf' (sticks on the surface where you tap), 'top' (stacks on the head, as many as you like), 'neck' (a ring at the height you tap).
       function bead(x, y, z, r) { return ball(x, y, z, r, r, r, 10, 6); }
+      // A five-pointed star lying on the surface, made of rounded spokes.
+      function starAt(size, thick) {
+        var out = [], i, a;
+        for (i = 0; i < 5; i++) { a = (i / 5) * TAU - Math.PI / 2; out.push(capsule([0, 0.5 + i * 0.01, 0], [size * Math.cos(a), 0.3, size * Math.sin(a)], thick, thick * 0.4, 10, 3)); }
+        return cat(out);
+      }
       var ITEMS = [
         // ---- Hats ----
         { id: 'tophat', cat: 'Hats', name: 'Top hat', mode: 'top', h: 13.5, sink: 3,
@@ -351,22 +357,138 @@
                     { c: 'red', p: bead(-1.3, 1.4, 0.9, 1.3) }, { c: 'red', p: bead(1.4, 1.4, 0.9, 1.3) }, { c: 'red', p: bead(0, 1.6, -1.2, 1.3) }];
           } },
         // ---- Arms ----
-        { id: 'arms', cat: 'Arms', name: 'Stick arms', mode: 'surf', mirror: true,
+        { id: 'arms', cat: 'Arms', name: 'Stick arms', mode: 'surf', mirror: true, arm: true,
           icon: '<path d="M6 40L30 14M24 21l-1-9M18 28l-9-4M30 14l8-1" stroke="#9a6a3f" stroke-width="4" stroke-linecap="round" fill="none"/>',
           build: function () {
             var d = vnorm([0, 0.86, -0.5]), e = vmul(d, 21), br1 = vmul(d, 12), br2 = vmul(d, 16);
             return [{ c: 'brown', p: cat([capsule([0, -2, 0], e, 1.3, 0.8, 10, 4), capsule(br1, vadd(br1, [1.8, 3.2, -4.8]), 0.8, 0.5, 8, 3), capsule(br2, vadd(br2, [-1.8, 3.4, -4.4]), 0.7, 0.45, 8, 3)]) }];
           } },
-        { id: 'mittens', cat: 'Arms', name: 'Red mittens', mode: 'surf', mirror: true,
+        { id: 'mittens', cat: 'Mittens', name: 'Red mittens', mode: 'surf', mirror: true, mitten: true,
           icon: '<path d="M14 40V22c0-6 4-10 8-10 5 0 8 4 8 10v18z" fill="#ef5b5b"/><path d="M30 28c4 0 8 0 8-4 0-2-3-2-8 2z" fill="#ef5b5b"/><rect x="13" y="34" width="18" height="6" rx="3" fill="#fff"/>',
           build: function () {
             return [{ c: 'red', p: cat([ball(0, 3.5, 0, 3.6, 4.6, 3.0, 18, 10), ball(2.8, 3.6, -1.2, 1.5, 1.5, 1.2, 10, 6)]) },
                     { c: 'white', p: bandRing([[2.2, -0.4], [3.8, -0.4], [3.8, 1.3], [2.2, 1.3]], 18) }];
+          } },
+        // ---- More arms ----
+        { id: 'candyarms', cat: 'Arms', name: 'Candy cane arms', mode: 'surf', mirror: true, arm: true, like: 'arms',
+          icon: '<path d="M8 40L36 12" stroke="#ef5b5b" stroke-width="7" stroke-linecap="round"/><path d="M8 40L36 12" stroke="#fff" stroke-width="7" stroke-dasharray="6 7"/>',
+          build: function () {
+            var d = vnorm([0, 0.86, -0.5]), out = [], i;
+            for (i = 0; i < 8; i++) out.push({ c: i % 2 ? 'white' : 'red', p: capsule(vmul(d, i ? i * 2.75 - 0.2 : -2), vmul(d, (i + 1) * 2.62), 1.35 + (i % 2) * 0.05, 1.35 + (i % 2) * 0.05, 12, 3) });
+            return out;
+          } },
+        { id: 'snowarms', cat: 'Arms', name: 'Snowball arms', mode: 'surf', mirror: true, arm: true, like: 'arms',
+          icon: '<g fill="#f4f9ff" stroke="#8fb8dd" stroke-width="2"><circle cx="13" cy="35" r="9"/><circle cx="24" cy="25" r="7.5"/><circle cx="33" cy="16" r="6.5"/></g>',
+          build: function () {
+            var d = vnorm([0, 0.86, -0.5]), out = [], i, q;
+            for (i = 0; i < 7; i++) { q = vmul(d, i * 3.4); out.push({ c: 'snow', p: bead(q[0], q[1], q[2], 3 - i * 0.2) }); }
+            return out;
+          } },
+        // ---- More mittens ----
+        { id: 'stripemitts', cat: 'Mittens', name: 'Striped mittens', mode: 'surf', mirror: true, mitten: true, like: 'mittens',
+          icon: '<path d="M14 40V22c0-6 4-10 8-10 5 0 8 4 8 10v18z" fill="#4fae6a"/><path d="M30 28c4 0 8 0 8-4 0-2-3-2-8 2z" fill="#4fae6a"/><path d="M14 22h16M14 29h16" stroke="#fff" stroke-width="3.5"/><rect x="13" y="34" width="18" height="6" rx="3" fill="#fff"/>',
+          build: function () {
+            var out = [{ c: 'green', p: cat([ball(0, 3.5, 0, 3.6, 4.6, 3.0, 18, 10), ball(2.8, 3.6, -1.2, 1.5, 1.5, 1.2, 10, 6)]) },
+                       { c: 'white', p: bandRing([[2.2, -0.4], [3.8, -0.4], [3.8, 1.3], [2.2, 1.3]], 18) }];
+            [3.2, 5.6].forEach(function (y) {
+              var r = 3.6 * Math.sqrt(1 - sqr((y - 3.5) / 4.6));
+              out.push({ c: 'white', p: bandRing([[r - 0.6, y - 0.5], [r + 0.35, y - 0.5], [r + 0.35, y + 0.5], [r - 0.6, y + 0.5]], 24, { sz: 3.0 / 3.6 }) });
+            });
+            return out;
+          } },
+        { id: 'gloves', cat: 'Mittens', name: 'Finger gloves', mode: 'surf', mirror: true, mitten: true, like: 'mittens',
+          icon: '<path d="M14 40V24l-1-11q3-4 5 0v9l1-13q3-4 5 0l1 13 1-12q3-3 5 1v13l6-6q4 0 2 5l-8 10v7z" fill="#4aa3e0"/><rect x="13" y="35" width="19" height="6" rx="3" fill="#fff"/>',
+          build: function () {
+            var parts = [ball(0, 3, 0, 3.4, 3.5, 2.4, 18, 10)];
+            [-2.3, -0.78, 0.78, 2.3].forEach(function (x, i) { parts.push(capsule([x, 4, 0], [x * 1.25, i === 0 || i === 3 ? 8 : 9.2, 0], 0.9, 0.85, 10, 4)); });
+            parts.push(capsule([2.2, 2.2, -0.2], [5.2, 4.8, -0.4], 1.2, 0.95, 10, 4));
+            return [{ c: 'blue', p: cat(parts) }, { c: 'white', p: bandRing([[2.1, -0.4], [3.6, -0.4], [3.6, 1.3], [2.1, 1.3]], 18) }];
+          } },
+        { id: 'fluffmitts', cat: 'Mittens', name: 'Fluffy mittens', mode: 'surf', mirror: true, mitten: true, like: 'mittens',
+          icon: '<path d="M14 38V22c0-6 4-10 8-10 5 0 8 4 8 10v16z" fill="#ff9fb5"/><path d="M30 28c4 0 8 0 8-4 0-2-3-2-8 2z" fill="#ff9fb5"/><g fill="#fff" stroke="#d5dfee"><circle cx="14" cy="37" r="4.5"/><circle cx="22" cy="39" r="4.5"/><circle cx="30" cy="37" r="4.5"/></g>',
+          build: function () {
+            var out = [{ c: 'pink', p: cat([ball(0, 3.8, 0, 3.7, 4.7, 3.1, 18, 10), ball(2.9, 3.9, -1.2, 1.6, 1.6, 1.3, 10, 6)]) }], i, a;
+            for (i = 0; i < 10; i++) { a = (i / 10) * TAU; out.push({ c: 'white', p: bead(2.9 * Math.cos(a), 0.7, 2.7 * Math.sin(a), 1.35) }); }
+            return out;
+          } },
+        { id: 'boxing', cat: 'Mittens', name: 'Boxing gloves', mode: 'surf', mirror: true, mitten: true, like: 'mittens',
+          icon: '<path d="M10 22c0-9 7-13 15-13s13 6 13 13c0 6-3 9-7 11v5H15v-6c-3-2-5-5-5-10z" fill="#ef5b5b"/><path d="M31 31c5-1 8-5 7-10" stroke="#c63f3f" stroke-width="3" fill="none"/><rect x="14" y="35" width="19" height="7" rx="3" fill="#fff"/>',
+          build: function () {
+            return [{ c: 'red', p: cat([ball(0, 5.2, 0, 4.7, 5.2, 4.3, 24, 14), ball(3.8, 4.2, -1.4, 2.0, 2.7, 2.0, 14, 8)]) },
+                    { c: 'white', p: bandRing([[1.8, -0.4], [3.4, -0.4], [3.4, 2.0], [1.8, 2.0]], 20) }];
+          } },
+        { id: 'flakemitts', cat: 'Mittens', name: 'Snowflake mittens', mode: 'surf', mirror: true, mitten: true, like: 'mittens',
+          icon: '<path d="M14 40V22c0-6 4-10 8-10 5 0 8 4 8 10v18z" fill="#a98af0"/><path d="M30 28c4 0 8 0 8-4 0-2-3-2-8 2z" fill="#a98af0"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M22 18v14M16 21.5l12 7M28 21.5l-12 7"/></g><rect x="13" y="35" width="18" height="6" rx="3" fill="#fff"/>',
+          build: function () {
+            var out = [{ c: 'purple', p: cat([ball(0, 3.8, 0, 3.6, 4.7, 3.0, 18, 10), ball(2.8, 3.9, -1.2, 1.5, 1.5, 1.2, 10, 6)]) },
+                       { c: 'white', p: bandRing([[2.2, -0.4], [3.8, -0.4], [3.8, 1.3], [2.2, 1.3]], 18) }];
+            [1, -1].forEach(function (face) {
+              [[0, 0], [0, 1.9], [0, -1.9], [1.6, 0.95], [-1.6, 0.95], [1.6, -0.95], [-1.6, -0.95]].forEach(function (q) {
+                var z = 3.0 * Math.sqrt(Math.max(0, 1 - sqr(q[0] / 3.6) - sqr(q[1] / 4.7)));
+                out.push({ c: 'white', p: bead(q[0], 3.8 + q[1], face * z, 0.65) });
+              });
+            });
+            return out;
+          } },
+        // ---- More hats ----
+        { id: 'elf', cat: 'Hats', name: 'Elf hat', mode: 'top', h: 15, sink: 2.6,
+          icon: '<path d="M10 36C14 24 20 10 40 8c-8 6-8 14-5 28z" fill="#4fae6a"/><path d="M6 35l6 8 6-6 6 6 6-6 6 6 8-8v-3H6z" fill="#ef5b5b"/><circle cx="40" cy="9" r="4.5" fill="#ffd24a"/>',
+          build: function () {
+            return [{ c: 'green', p: lathe([[0, 0], [8.6, 0], [6.4, 5], [3.6, 10], [1.4, 14], [0, 15.4]], 28) },
+                    { c: 'red', p: bandRing([[5.5, -2.6], [9.7, 1.6], [9.7, 3.0], [5.5, 3.0]], 28) },
+                    { c: 'gold', p: ball(0, 15.8, 0, 2.1, 2.1, 2.1, 14, 8) }];
+          } },
+        { id: 'cowboy', cat: 'Hats', name: 'Cowboy hat', mode: 'top', h: 11.4, sink: 2.4,
+          icon: '<ellipse cx="24" cy="34" rx="21" ry="7" fill="#9a6a3f"/><path d="M13 33l3-19q8 5 16 0l3 19z" fill="#b07d4c"/><path d="M15 28h18" stroke="#ef5b5b" stroke-width="4"/>',
+          build: function () {
+            return [{ c: 'brown', p: lathe([[0, -2.6], [5.4, -2.6], [11.2, 2.8], [11.2, 3.8], [0, 3.8]], 36) },
+                    { c: 'brown', p: lathe([[0, 3.2], [6.5, 3.2], [6.1, 9], [4.6, 11.4], [0, 10.6]], 32) },
+                    { c: 'red', p: bandRing([[6.0, 3.6], [6.9, 3.6], [6.75, 5.8], [5.9, 5.8]], 32) }];
+          } },
+        { id: 'bucket', cat: 'Hats', name: 'Bucket hat', mode: 'top', h: 9.6, sink: 2.4,
+          icon: '<path d="M15 16h18l4 17H11z" fill="#ff9a3c"/><path d="M11 30h26l7 9H4z" fill="#e17a1c"/><path d="M13 25h22" stroke="#fff" stroke-width="3"/>',
+          build: function () {
+            return [{ c: 'orange', p: lathe([[0, -2.6], [5.4, -2.6], [10, 1.8], [10, 2.4], [7, 3.4], [5.6, 9.6], [0, 9.8]], 32) },
+                    { c: 'white', p: bandRing([[6.2, 3.6], [7.25, 3.6], [6.85, 5.4], [5.9, 5.4]], 32) }];
+          } },
+        // ---- More faces ----
+        { id: 'happyeyes', cat: 'Face', name: 'Happy eyes', mode: 'surf', mirror: true, like: 'coaleyes',
+          icon: '<g stroke="#2b3445" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M7 28q8-13 16 0M25 28q8-13 16 0"/></g>',
+          build: function () { return [{ c: 'coal', p: cat([capsule([-2.1, 0.3, 0.8], [0, 0.7, -1], 0.8, 0.8, 8, 3), capsule([0, 0.7, -1], [2.1, 0.3, 0.8], 0.8, 0.8, 8, 3)]) }]; } },
+        { id: 'stareyes', cat: 'Face', name: 'Star eyes', mode: 'surf', mirror: true, like: 'coaleyes',
+          icon: '<g fill="#ffd24a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"><path d="M13 14l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/><path d="M35 14l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/></g>',
+          build: function () { return [{ c: 'gold', p: starAt(3.2, 0.85) }]; } },
+        { id: 'mustache', cat: 'Face', name: 'Mustache', mode: 'surf',
+          icon: '<path d="M24 22c-6-6-12-2-14 3-2 4-5 4-7 1 1 9 14 12 21 3 7 9 20 6 21-3-2 3-5 3-7-1-2-5-8-9-14-3z" fill="#7a5230"/>',
+          build: function () {
+            var out = [];
+            [1, -1].forEach(function (m) { out.push(capsule([0, 0.8, 0], [m * 3.4, 0.4, 0.9], 1.5, 1.1, 12, 4), capsule([m * 3.4, 0.4, 0.9], [m * 5.6, -0.2, -0.5], 1.1, 0.6, 10, 4)); });
+            return [{ c: 'brown', p: cat(out) }];
+          } },
+        { id: 'grin', cat: 'Face', name: 'Big grin', mode: 'surf', like: 'smile',
+          icon: '<path d="M8 20h32c0 11-7 17-16 17S8 31 8 20z" fill="#d94848"/><path d="M10 21h28v5H10z" fill="#fff"/>',
+          build: function () { return [{ c: 'red', p: ball(0, -0.1, 0.2, 4.6, 1.3, 2.6, 24, 10) }, { c: 'white', p: ball(0, 0.8, -0.7, 3.2, 0.8, 0.85, 20, 8) }]; } },
+        // ---- More neck and tummy ----
+        { id: 'stripescarf', cat: 'Body', name: 'Striped scarf', mode: 'neck', color: 'green', stripe: 'white',
+          icon: '<path d="M6 16c10 8 26 8 36 0v10c-10 8-26 8-36 0z" fill="#4fae6a"/><path d="M6 21c10 8 26 8 36 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M30 28l6 14 7-3-4-13z" fill="#3d8f55"/><path d="M33 34l8-3M35 38l7-3" stroke="#fff" stroke-width="2.5"/>',
+          build: null },
+        { id: 'heartbutton', cat: 'Body', name: 'Heart button', mode: 'surf', like: 'button',
+          icon: '<path d="M24 40C8 29 6 22 9 16c4-7 12-5 15 1 3-6 11-8 15-1 3 6 1 13-15 24z" fill="#ef5b5b"/>',
+          build: function () { return [{ c: 'red', p: cat([capsule([-1.5, 0.5, -0.9], [0, 0.45, 1.8], 1.9, 1.0, 14, 5), capsule([1.5, 0.52, -0.9], [0.02, 0.47, 1.8], 1.9, 1.0, 14, 5)]) }]; } },
+        { id: 'starpin', cat: 'Body', name: 'Gold star', mode: 'surf', like: 'snowflake',
+          icon: '<path d="M24 6l5.5 12 13 1.5-9.5 9 2.5 13L24 35l-11.500 6.500 2.500-13-9.500-9 13-1.500z" fill="#ffd24a" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/>',
+          build: function () { return [{ c: 'gold', p: starAt(5.2, 1.15) }]; } },
+        { id: 'candycane', cat: 'Body', name: 'Candy cane', mode: 'surf', like: 'holly',
+          icon: '<path d="M18 42V17a8 8 0 0116 0v4" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M18 42V17a8 8 0 0116 0v4" stroke="#ef5b5b" stroke-width="7" fill="none" stroke-dasharray="5 6"/>',
+          build: function () {
+            var path = [[0, 5.5], [0, 3.4], [0, 1.3], [0, -0.8], [0, -2.9], [0.8, -4.5], [2.4, -5], [3.8, -4.1], [4.2, -2.4]], out = [], i;
+            for (i = 0; i + 1 < path.length; i++) out.push({ c: i % 2 ? 'white' : 'red', p: capsule([path[i][0] - 1.5, 0.7 + (i % 2) * 0.04, path[i][1]], [path[i + 1][0] - 1.5, 0.7 + (i % 2) * 0.04, path[i + 1][1]], 1.15, 1.15, 10, 3) });
+            return out;
           } }
       ];
       var ITEM_BY_ID = {};
       ITEMS.forEach(function (it) { ITEM_BY_ID[it.id] = it; });
-      var CATEGORIES = ['Hats', 'Face', 'Body', 'Arms'];
+      var CATEGORIES = ['Hats', 'Face', 'Body', 'Arms', 'Mittens'];
 
       // ---- Snowman geometry ----
       function computeBalls(p) {
@@ -407,9 +529,29 @@
       function reseat(it, balls) {
         if (!it.anchor) it.anchor = { p: it.p.slice(), balls: balls };
         var a = it.anchor, h = hostIndex(a.balls, a.p), from = a.balls[h];
-        // things on the head stay on the head, whatever the number of snowballs
-        var to = balls[h === a.balls.length - 1 ? balls.length - 1 : Math.min(h, balls.length - 1)], k = to.r / from.r;
+        // things on the head stay on the head and things on the body stay on the body, whatever the number of snowballs
+        var top = balls.length - 1;
+        var to = balls[h === a.balls.length - 1 ? top : Math.min(h, Math.max(0, top - 1))], k = to.r / from.r;
         it.p = [a.p[0] * k, to.cy + (a.p[1] - from.cy) * k, a.p[2] * k];
+        // and it grows or shrinks exactly as much as the snowball it sits on
+        it.k = (a.balls[a.balls.length - 1].r / 11) * k;
+      }
+
+      // Where everything sits for this body: surface pieces first, then mittens on the ends of their arms.
+      function seatAll(balls) {
+        items.forEach(function (it) { if (!it.onArm) reseat(it, balls); });
+        items.forEach(function (it) {
+          if (!it.onArm) return;
+          if (items.indexOf(it.onArm.arm) >= 0) {
+            var tip = armTip(it.onArm.arm, it.onArm.side, balls);
+            it.p = tip.p; it.n = tip.n; it.k = tip.k;
+            it.anchor = null;
+          } else {   // its arm was removed, so the mitten drops onto the snowman
+            var b = nearestBall(balls, it.p), n = vnorm([it.p[0], it.p[1] - b.cy, it.p[2]]);
+            it.onArm = null; it.n = n; it.p = [n[0] * b.r, b.cy + n[1] * b.r, n[2] * b.r];
+            reseat(it, balls);
+          }
+        });
       }
 
       function countOf(id) { return items.filter(function (it) { return it.id === id; }).length; }
@@ -418,7 +560,9 @@
         var balls = computeBalls(p), head = balls[balls.length - 1], mid = balls[Math.max(0, balls.length - 2)];
         var n = countOf(def.id), side = (n % 2 ? 1 : -1) * Math.ceil(n / 2);
         var elev = 0, az = 0, on = head, many = balls.length > 1;
-        switch (def.id) {
+        var key = def.like || def.id;
+        switch (key) {
+          case 'mustache': elev = -8; break;
           case 'coaleyes': case 'bigeyes': elev = 20; az = 26; break;
           case 'carrot': case 'buttonnose': elev = 4; break;
           case 'smile': elev = -17; break;
@@ -431,7 +575,7 @@
           case 'arms': case 'mittens': on = many ? mid : head; elev = 14; az = 86; break;
         }
         if (def.mirror) side = 0;
-        if (side && def.id !== 'snowflake' && def.id !== 'holly' && def.id !== 'button' && def.id !== 'bigbutton') az += side * 18;
+        if (side && key !== 'snowflake' && key !== 'holly' && key !== 'button' && key !== 'bigbutton') az += side * 18;
         if (def.mode === 'neck') {
           var yy = head.cy - head.r * 0.82 + 1.5 * n;
           return { p: [0, yy, 0], n: [0, 0, 1] };
@@ -457,26 +601,36 @@
         });
       }
 
-      function buildScarf(balls, scale, y) {
+      function buildScarf(balls, scale, y, def) {
+        var main = (def && def.color) || 'red', stripe = def && def.stripe;
         // on a single snowball the neck would sit on the ground, so wear it round the middle
         if (balls.length === 1) y = Math.max(y, balls[0].cy);
         var R = radAt(balls, y) + 0.9 * scale, t = 2.1 * scale, poly = [], k;
         for (k = 0; k < 10; k++) poly.push([R + t * Math.cos((k / 10) * TAU), y + t * 0.9 * Math.sin((k / 10) * TAU)]);
-        var out = [{ c: 'red', p: bandRing(poly, 48) }];
+        var out = [{ c: main, p: bandRing(poly, 48) }];
         var tx = R * 0.5, tz = Math.sqrt(Math.max(1, R * R - tx * tx)) + 0.8 * scale;
         var w = 2.7 * scale, th = 1.2 * scale, len = Math.min(15 * scale, y - 1.2 * scale - 0.5); // the ends stop above the ground
-        out.push({ c: 'red', p: loftCapped([rrect(w, th, th * 0.9, y + 1.2 * scale, 4, tx, tz), rrect(w, th, th * 0.9, y - len * 0.5, 4, tx, tz + 0.4 * scale), rrect(w, th, th * 0.9, y - len, 4, tx, tz + 0.7 * scale)]) });
+        out.push({ c: main, p: loftCapped([rrect(w, th, th * 0.9, y + 1.2 * scale, 4, tx, tz), rrect(w, th, th * 0.9, y - len * 0.5, 4, tx, tz + 0.4 * scale), rrect(w, th, th * 0.9, y - len, 4, tx, tz + 0.7 * scale)]) });
+        if (stripe) {
+          var band = [];
+          for (k = 0; k < 10; k++) band.push([R + t * 0.8 + t * 0.4 * Math.cos((k / 10) * TAU), y + t * 0.4 * Math.sin((k / 10) * TAU)]);
+          out.push({ c: stripe, p: bandRing(band, 48) });
+          [0.4, 0.62, 0.84].forEach(function (f) {
+            var sy = y - len * f, sz = tz + 0.7 * scale * f;
+            out.push({ c: stripe, p: loftCapped([rrect(w + 0.25 * scale, th + 0.3 * scale, th, sy - 0.7 * scale, 4, tx, sz), rrect(w + 0.25 * scale, th + 0.3 * scale, th, sy + 0.7 * scale, 4, tx, sz)]) });
+          });
+        }
         return out;
       }
 
       function itemParts(it, idx, balls, hatState) {
-        var def = ITEM_BY_ID[it.id], head = balls[balls.length - 1], k = head.r / 11, scale = k * it.size, parts;
+        var def = ITEM_BY_ID[it.id], head = balls[balls.length - 1], k = def.mode === 'top' ? head.r / 11 : it.k || head.r / 11, scale = k * it.size, parts;
         if (def.mode === 'top') {
           var base = hatState.y - def.sink * scale;
           parts = def.build().map(function (pt) { return { c: pt.c, p: moveBy(scaleBy(pt.p, scale, scale, scale), 0, base, 0) }; });
           hatState.y = base + def.h * scale - 0.8 * scale;
         } else if (def.mode === 'neck') {
-          parts = buildScarf(balls, scale, it.p[1]);
+          parts = buildScarf(balls, scale, it.p[1], def);
         } else {
           // radius of the ball the item sits on, in the item's own units
           var host = balls[hostIndex(balls, it.p)];
@@ -500,7 +654,7 @@
           meshes.push({ name: 'Snow mound', positions: scaleBy(ballCut(0, 0, 0, 1, 0, 48, 14), R, 3.4, R), color: '#cfe6fb' });
         }
         meshOwner = {};
-        items.forEach(function (it) { reseat(it, balls); });
+        seatAll(balls);
         var hatState = { y: head.cy + head.r };
         items.forEach(function (it, idx) {
           var def = ITEM_BY_ID[it.id], label = def.name + ' ' + (idx + 1);
@@ -622,7 +776,7 @@
       function mountBuild(container, api) {
         apiRef = api;
         container.appendChild(el('h2', { class: 'mm-section-title' }, 'Build your snowman'));
-        container.appendChild(el('p', { class: 'mm-note' }, 'Drag a picture onto the snowman and let go (mittens snap onto the ends of stick arms). A guide shows where it will land while you hold it. Add as many as you like. Drag a piece on the snowman to move it, or tap it to pick it and change its size.'));
+        container.appendChild(el('p', { class: 'mm-note' }, 'Drag a picture onto the snowman and let go (mittens and gloves snap onto the ends of the arms and stay there). A guide shows where it will land while you hold it. Add as many as you like. Drag a piece on the snowman to move it, or tap it to pick it and change its size.'));
 
         var list = el('div', { class: 'sn-yours' });
         var tools = el('div', { class: 'sn-tools' });
@@ -639,7 +793,7 @@
         container.appendChild(list);
 
         CATEGORIES.forEach(function (cat) {
-          container.appendChild(el('h3', { class: 'mm-group-title' }, { Hats: 'Hats (stack as high as you like)', Face: 'Faces', Body: 'Neck and tummy', Arms: 'Arms' }[cat]));
+          container.appendChild(el('h3', { class: 'mm-group-title' }, { Hats: 'Hats (stack as high as you like)', Face: 'Faces', Body: 'Neck and tummy', Arms: 'Arms', Mittens: 'Mittens and gloves' }[cat]));
           var grid = el('div', { class: 'sn-grid' });
           ITEMS.filter(function (d) { return d.cat === cat; }).forEach(function (def) {
             var b = el('button', { class: 'sn-card', type: 'button', title: 'Add ' + def.name });
@@ -701,33 +855,31 @@
         return st.y;
       }
 
-      // The two free ends of every pair of stick arms, with the direction each arm points.
-      function armTips(balls) {
-        var tips = [], k = balls[balls.length - 1].r / 11, d = vnorm([0, 0.86, -0.5]);
-        items.forEach(function (it) {
-          if (it.id !== 'arms') return;
-          [[it.p, it.n, it.twist], [[-it.p[0], it.p[1], it.p[2]], [-it.n[0], it.n[1], it.n[2]], -it.twist]].forEach(function (side) {
-            var at = function (len) { return placeLocal([{ c: 'x', p: new Float32Array(vmul(d, len)) }], k * it.size, side[2], side[0], side[1])[0].p; };
-            var a = at(21), b = at(30);
-            tips.push({ p: [a[0], a[1], a[2]], n: vnorm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]) });
-          });
-        });
-        return tips;
+      // The free end of one arm of a pair (side 0 or 1), with the direction it points, and where a mitten sits on it.
+      function armTip(arm, side, balls) {
+        var k = arm.k || balls[balls.length - 1].r / 11, d = vnorm([0, 0.86, -0.5]), m = side ? -1 : 1;
+        var at = function (len) { return placeLocal([{ c: 'x', p: new Float32Array(vmul(d, len)) }], k * arm.size, m * arm.twist, [m * arm.p[0], arm.p[1], arm.p[2]], [m * arm.n[0], arm.n[1], arm.n[2]])[0].p; };
+        var a = at(21), b = at(30), end = [a[0], a[1], a[2]], n = vnorm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+        return { p: vsub(end, vmul(n, 1.2 * k * arm.size)), n: n, k: k * arm.size, end: end };
       }
 
-      // Mittens snap onto the nearest free arm end when the pointer passes close to it.
+      // Mittens snap onto the nearest arm end when the pointer passes close to it.
       function snapMitten() {
         if (!lastRay || !stage) return null;
         var balls = computeBalls(lastParams), k = balls[balls.length - 1].r / 11, best = null, bd = 9 * k;
-        armTips(balls).forEach(function (t) {
-          var d = lastRay.distanceToPoint(new stage.THREE.Vector3(t.p[0], t.p[1], t.p[2]));
-          if (d < bd) { bd = d; best = t; }
+        items.forEach(function (arm) {
+          if (!ITEM_BY_ID[arm.id].arm) return;
+          [0, 1].forEach(function (side) {
+            var t = armTip(arm, side, balls);
+            var d = lastRay.distanceToPoint(new stage.THREE.Vector3(t.end[0], t.end[1], t.end[2]));
+            if (d < bd) { bd = d; best = { p: t.p, n: t.n, k: t.k, onArm: { arm: arm, side: side } }; }
+          });
         });
-        return best ? { p: vsub(best.p, vmul(best.n, 1.2 * k)), n: best.n } : null;
+        return best;
       }
 
       function placementFor(def, hit) {
-        if (def.id === 'mittens') { var sn = snapMitten(); if (sn) return sn; }
+        if (def.mitten) { var sn = snapMitten(); if (sn) return sn; }
         if (!hit || hit.meshName !== 'Snowman' || hit.normal.y < -0.5) return null;
         var pl = hitPlacement(hit);
         if (def.mode === 'neck') pl = { p: [0, pl.p[1], 0], n: [0, 0, 1] };
@@ -737,10 +889,12 @@
       // The translucent guide shown while an item is held.
       function showGuide(def, pl, size, twist, api) {
         if (!pl) { api.setPreview(null); return; }
-        var balls = computeBalls(lastParams), tmp = { id: def.id, p: pl.p, n: pl.n, size: size, twist: twist };
+        var balls = computeBalls(lastParams), tmp = { id: def.id, p: pl.p, n: pl.n, k: pl.k, size: size, twist: twist };
         var parts = itemParts(tmp, -1, balls, { y: stackTopY(balls) });
         api.setPreview({ positions: cat(parts.map(function (q) { return q.p; })) });
       }
+
+      function moveItem(it, pl) { it.p = pl.p; it.n = pl.n; it.onArm = pl.onArm || null; it.anchor = null; it.k = pl.k || 0; }
 
       function endDrag(commit, x, y, api) {
         var d = drag; drag = null;
@@ -752,17 +906,17 @@
         var pl = commit ? placementFor(d.def, castAt(x, y)) : null;
         api.setPreview(null);
         if (d.idx >= 0) {            // moving a piece already on the snowman
-          if (pl && d.def.mode !== 'top') { items[d.idx].p = pl.p; items[d.idx].n = pl.n; items[d.idx].anchor = null; }
+          if (pl && d.def.mode !== 'top') moveItem(items[d.idx], pl);
           selectItem(d.idx, true);
           return;
         }
         if (!commit || !d.moved) { api.toast('Drag ' + d.def.name + ' onto the snowman to add it'); return; }
         if (!pl) { api.toast('Drop it on the snowman, not the background'); return; }
-        items.push({ id: d.def.id, p: pl.p, n: pl.n, size: 1, twist: 0 });
+        items.push({ id: d.def.id, p: pl.p, n: pl.n, onArm: pl.onArm || null, size: 1, twist: 0 });
         sel = items.length - 1;
         api.setParams({ itemSize: 100, itemTwist: 0 });
         refreshBuild();
-        api.toast(d.def.name + ' added' + (d.def.id === 'mittens' ? '. Drop them near the end of a stick arm to snap on.' : ''));
+        api.toast(d.def.name + ' added' + (d.def.mitten && !pl.onArm ? '. Drop them near the end of an arm to snap on.' : ''));
       }
       function onDragMove(e) {
         if (!drag) return;
@@ -771,7 +925,7 @@
         if (drag.badge) { drag.badge.style.left = e.clientX + 'px'; drag.badge.style.top = e.clientY + 'px'; }
         var pl = placementFor(drag.def, castAt(e.clientX, e.clientY));
         if (drag.idx >= 0) {
-          if (pl && drag.def.mode !== 'top') { items[drag.idx].p = pl.p; items[drag.idx].n = pl.n; items[drag.idx].anchor = null; apiRef.rebuild(); }
+          if (pl && drag.def.mode !== 'top') { moveItem(items[drag.idx], pl); apiRef.rebuild(); }
         } else {
           showGuide(drag.def, pl, 1, 0, apiRef);
         }
