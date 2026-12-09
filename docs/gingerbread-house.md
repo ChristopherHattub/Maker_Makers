@@ -4,6 +4,16 @@ A gingerbread house, `programs/gingerbread-house.html`, in the Christmas group. 
 
 Nothing has been physically printed. The print check passes for the defaults and every preset, but the 45 degree corbels, the pointed window tops and the 40 degree ceiling are unproven on a real printer.
 
+## Style options
+
+The *Style* and *House* groups sit open under *Build your house*.
+
+- **Colours** (`theme`): six themes (`THEMES`) that set each part's starting colour; preview and OBJ only.
+- **Roof decoration** (`roofStyle`): plain, candy stripes, snow cap or icing dots. Stripes and the cap are profiles that follow the roof and its tile steps (`icingStrip`).
+- **In the yard** (`yard`, needs the snow base): little trees, a snowman, a candy fence, or all three. Each is a solid of revolution that flares at 45 degrees or less.
+- **Window shape** also offers a chapel arch (curves meeting at 45 degrees) and a gem.
+- **Inside** (`inside`): hollow (the default, open underneath for a tea light) or solid, which adds a `core` block just inside the walls.
+
 ## Decorate tab
 
 The page uses the same kid-friendly soft theme as the Holiday Tree. Decorate is the first tab and the Parametric tab is hidden (`hideModelTab`); its presets and sliders sit under *Build your house* at the bottom (`api.takeParams()`).
