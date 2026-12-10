@@ -45,7 +45,7 @@
 ├── ci/
 │   └── printability-baseline.json  Known print-check errors per generator, the ratchet for CI (see printability-ci.md)
 ├── .github/workflows/printability.yml  Per-generator printability check on GitHub Actions
-├── vendor/                  Self-hosted third-party code: three/ (r128), leaflet/, three-csg/, fonts/ (see architecture.md)
+├── vendor/                  Self-hosted third-party code: three/ (r128), leaflet/, three-csg/, fonts/, replicad/ (STEP kernel; see architecture.md and step-export.md)
 ├── screenshots/             Reference screenshots from earlier reviews (not used by the site)
 ├── .claude/
 │   ├── launch.json          Preview-server config (runs dev-server.mjs on port 5173)

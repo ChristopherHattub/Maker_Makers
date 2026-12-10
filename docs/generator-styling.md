@@ -195,6 +195,7 @@ Paint resets when the page reloads. The engine does not save it.
 | Button | Output |
 | --- | --- |
 | Export .STL | Binary STL, one solid, Z-up, on the bed. No color (STL cannot carry color). |
+| Export .STEP (CAD) | Only when the config has `step`. `<name>.step`, a real CAD solid (see [step-export.md](step-export.md)). |
 | Export .OBJ (colors) | `<name>-obj.zip` with `<name>.obj` and `<name>.mtl`, one material per Color-tab color (see [Print tab](#print-tab)). |
 | Download standalone .html generator | A single HTML file that contains the generator, the shared styles and the engine. |
 

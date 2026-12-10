@@ -75,7 +75,7 @@ The header button opens `#/guides`. `js/guides.js` holds a `GUIDES` array of `{ 
 
 ## Vendored libraries
 
-`vendor/` holds everything third-party so visitors contact no CDN: `three/` (r128, OrbitControls, TransformControls, BufferGeometryUtils), `leaflet/` (1.9.4 with images), `fonts/` (Fredoka and Nunito, latin and latin-ext woff2 plus `fonts.css`) and `three-csg/three-csg.bundle.js` (three 0.160 + three-bvh-csg 0.0.16 + BufferGeometryUtils, bundled with esbuild, loaded on first Workshop Merge / Cut). Generator pages reference `../vendor/three/...`. To rebuild the CSG bundle: install `three@0.160.0 three-bvh-csg@0.0.16 three-mesh-bvh@0.7.3 esbuild` in a scratch folder and bundle an entry that re-exports `three`, `three/examples/jsm/utils/BufferGeometryUtils.js` and `three-bvh-csg` as the named namespaces `three`, `utils`, `csg`.
+`vendor/` holds everything third-party so visitors contact no CDN: `three/` (r128, OrbitControls, TransformControls, BufferGeometryUtils), `leaflet/` (1.9.4 with images), `fonts/` (Fredoka and Nunito, latin and latin-ext woff2 plus `fonts.css`) `replicad/` (replicad 1.2.1 + OpenCascade WebAssembly for the STEP export, fetched only when a visitor clicks Export .STEP, see [step-export.md](step-export.md)) and `three-csg/three-csg.bundle.js` (three 0.160 + three-bvh-csg 0.0.16 + BufferGeometryUtils, bundled with esbuild, loaded on first Workshop Merge / Cut). Generator pages reference `../vendor/three/...`. To rebuild the CSG bundle: install `three@0.160.0 three-bvh-csg@0.0.16 three-mesh-bvh@0.7.3 esbuild` in a scratch folder and bundle an entry that re-exports `three`, `three/examples/jsm/utils/BufferGeometryUtils.js` and `three-bvh-csg` as the named namespaces `three`, `utils`, `csg`.
 
 ## External services
 
