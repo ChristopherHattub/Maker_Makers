@@ -5,7 +5,6 @@
       var Pet = (function () {
         var env = null, T = null, rig = null, acts = [], bits = [], slotFx = {}, sq = 0, sqV = 0, blinkAt = 1.5, last = 0, gaze = [0, 0], look = [0, 0];
         var podium = null, tex = {}, dancing = true, sound = false, audio = null, still = false;
-        var TURN = 0.35; // it stands a little sideways, so its body and tail show
         var calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (calm) dancing = false;
         function now() { return performance.now() / 1000; }
@@ -28,7 +27,7 @@
           else if (kind === 'star') { x.fillStyle = '#ffc93c'; for (i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 11 : 25; x.lineTo(r * Math.cos(a), r * Math.sin(a)); } x.closePath(); }
           else if (kind === 'note') { x.fillStyle = '#8a5be0'; x.ellipse(-9, 14, 9, 7, -0.3, 0, TAU); x.rect(-3, -20, 4, 34); x.rect(-3, -20, 18, 7); }
           else if (kind === 'feather') { x.fillStyle = '#ffe58a'; x.ellipse(0, 0, 8, 24, 0.5, 0, TAU); }
-          else { x.fillStyle = '#ffffff'; for (i = 0; i < 8; i++) { var b = i * Math.PI / 4, q = i % 2 ? 5 : 24; x.lineTo(q * Math.cos(b), q * Math.sin(b)); } x.closePath(); x.strokeStyle = '#ffd1e6'; }
+          else { x.fillStyle = '#ffffff'; for (i = 0; i < 8; i++) { var b = i * Math.PI / 4, q = i % 2 ? 5 : 24; x.lineTo(q * Math.cos(b), q * Math.sin(b)); } x.closePath(); x.strokeStyle = '#bcdcff'; }
           x.stroke(); x.fill();
           return new T.CanvasTexture(c);
         }
@@ -85,9 +84,9 @@
 
         // ---- frame ----
         var M = null;
-        function about(out, px, py, pz, rx, ry, rz) { // turn about a pivot
+        function about(out, p, rx, ry, rz) { // turn about the point p
           M.e.set(rx, ry, rz); M.a.makeRotationFromEuler(M.e);
-          M.b.makeTranslation(px, py, pz); out.multiply(M.b).multiply(M.a); M.b.makeTranslation(-px, -py, -pz); out.multiply(M.b);
+          M.b.makeTranslation(p[0], p[1], p[2]); out.multiply(M.b).multiply(M.a); M.b.makeTranslation(-p[0], -p[1], -p[2]); out.multiply(M.b);
           return out;
         }
         function frame() {
@@ -96,8 +95,9 @@
           last = t;
           var printing = !env.modelGroup.visible || (document.getElementById('mm-tab-print') || { getAttribute: function () {} }).getAttribute('aria-selected') === 'true';
           podium.visible = !printing; env.plateMesh.parent.visible = printing;
-          env.modelGroup.position.set(-rig.off[0], 0, -rig.pivots.footL[2] - (printing ? 0 : 5)); // feet on the middle of the cake
-          env.hemi.groundColor.set(printing ? '#1e293b' : '#e8c4d6');
+          env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
+          podium.scale.setScalar(rig.podium || 1);
+          env.hemi.groundColor.set(printing ? '#1e293b' : '#c3d8ee');
           var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
           still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
           sqV += (-170 * sq - 11 * sqV) * dt; sq = clamp(sq + sqV * dt, -0.2, 0.2);
@@ -123,27 +123,20 @@
           }
         }
         function pose(o, t) {
-          var P = rig.pivots, B = {}, kids = env.modelGroup.children, bend = P.waist ? clamp(o ? o.waist : 0, -0.12, 0.12) : 0;
+          var B = {}, kids = env.modelGroup.children, x0 = rig.off[0], z0 = rig.stand;
           if (o) {
             var root = new T.Matrix4(), sy = 1 + sq + o.puff * 0.4, sx = 1 - sq * 0.55 + o.puff * 0.6;
             root.makeTranslation(0, o.y, 0);
-            about(root, rig.off[0], 0, P.footL[2], 0, o.yaw + TURN, o.roll);
-            M.b.makeTranslation(rig.off[0], 0, P.footL[2]); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-rig.off[0], 0, -P.footL[2]); root.multiply(M.b);
-            B.chest = root;
-            B.tummy = P.waist ? about(root.clone(), P.waist[0], P.waist[1], P.waist[2], 0, bend, 0) : root;
-            B.tail = P.tail ? about(B.tummy.clone(), P.tail[0], P.tail[1], P.tail[2], 0, bend * 1.2, 0) : root;
-            B.head = about(B.chest.clone(), P.neck[0], P.neck[1], P.neck[2], o.nod, o.yawHead, o.head - 0.1);
-            B.wingL = about(B.chest.clone(), P.wingL[0], P.wingL[1], P.wingL[2], 0, 0, -(o.wing + o.wingL));
-            B.wingR = about(B.chest.clone(), P.wingR[0], P.wingR[1], P.wingR[2], 0, 0, o.wing * (rig.holding ? 0.4 : 1) + o.wingR);
-            B.footL = about(root.clone(), P.footL[0], P.footL[1], P.footL[2], 0, 0, -o.footL);
-            B.footR = about(root.clone(), P.footR[0], P.footR[1], P.footR[2], 0, 0, o.footR);
+            about(root, [x0, 0, z0], 0, o.yaw + (rig.turn || 0), o.roll);
+            M.b.makeTranslation(x0, 0, z0); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-x0, 0, -z0); root.multiply(M.b);
+            B = rig.pose(o, root, about, t);
           }
           kids.forEach(function (m) {
             var info = rig.parts[m.name];
             if (!info || !m.isMesh) return;
             m.matrixAutoUpdate = false;
             if (!o) { m.matrix.identity(); return; }
-            m.matrix.copy(B[info.bone] || B.chest);
+            m.matrix.copy(B[info.bone]);
             if (o.blink && (m.name === 'eyes' || m.name === 'shine') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
             var fx = info.slot && slotFx[info.slot];
             if (!fx) return;
@@ -159,13 +152,13 @@
         function start(e) {
           env = e; T = e.THREE; last = now();
           M = { a: new T.Matrix4(), b: new T.Matrix4(), e: new T.Euler() };
-          e.plateMesh.material.color.set('#e9cfdf');
+          e.plateMesh.material.color.set('#cfdff0');
           podium = new T.Group();
           function tier(r0, r1, h, y, color) { var m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 72), new T.MeshStandardMaterial({ color: color, roughness: 0.95 })); m.position.y = y; podium.add(m); }
-          tier(56, 57, 4, -2.3, '#fff6ea'); tier(57.6, 57.6, 1.5, -2.6, '#ff9cc4'); tier(66, 68, 6, -7.4, '#ffd3e4');
-          for (var i = 0; i < 20; i++) { var d = new T.Mesh(new T.SphereGeometry(2.1, 14, 10), new T.MeshStandardMaterial({ color: i % 2 ? '#fff6ea' : '#ffe27a', roughness: 0.9 })); d.position.set(62 * Math.sin(i / 20 * TAU), -4, 62 * Math.cos(i / 20 * TAU)); podium.add(d); }
+          tier(56, 57, 4, -2.3, '#f6fbff'); tier(57.6, 57.6, 1.5, -2.6, '#5aa2f0'); tier(66, 68, 6, -7.4, '#bcdcff');
+          for (var i = 0; i < 20; i++) { var d = new T.Mesh(new T.SphereGeometry(2.1, 14, 10), new T.MeshStandardMaterial({ color: i % 2 ? '#ffffff' : '#ffe27a', roughness: 0.9 })); d.position.set(62 * Math.sin(i / 20 * TAU), -4, 62 * Math.cos(i / 20 * TAU)); podium.add(d); }
           var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128;
-          var g = x.createRadialGradient(64, 64, 6, 64, 64, 62); g.addColorStop(0, 'rgba(150,90,120,0.42)'); g.addColorStop(1, 'rgba(150,90,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+          var g = x.createRadialGradient(64, 64, 6, 64, 64, 62); g.addColorStop(0, 'rgba(60,95,150,0.42)'); g.addColorStop(1, 'rgba(60,95,150,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
           var sh = new T.Mesh(new T.PlaneGeometry(66, 34), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = -0.2; podium.add(sh);
           e.scene.add(podium);
           window.addEventListener('pointermove', function (ev) {

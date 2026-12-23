@@ -215,6 +215,13 @@
         }
         return this;
       };
+      // A copy with only the part above (side 1) or below (side -1) height h.
+      Grid.prototype.slice = function (h, side) {
+        var g = Object.create(Grid.prototype), L = this.n[0] * this.n[1], v = this.v.slice();
+        g.c = this.c; g.o = this.o; g.n = this.n; g.v = v;
+        for (var i = 0; i < v.length; i++) { var d = side * (h - (this.o[2] + Math.floor(i / L) * this.c)); if (d > v[i]) v[i] = d; }
+        return g;
+      };
       Grid.prototype.at = function (x, y, z) {
         var n = this.n, c = this.c, a = (x - this.o[0]) / c, b = (y - this.o[1]) / c, d = (z - this.o[2]) / c;
         var i = Math.floor(a), j = Math.floor(b), k = Math.floor(d);
@@ -307,15 +314,25 @@
       // short and the wearable forms the face (joint gaps), above zero the wearable stops short (sockets), so no two faces coincide.
       Rig.prototype.bone = function (id, bed, cuts) { this.bones[id] = { id: id, bed: bed, cuts: cuts || [], skin: null, at: null }; return this; };
       // Adds a paintable piece to a bone. o: { box: [lo, hi], reach, cell, add: shape joined after the cuts, avoid: [[bone, mm or
-      // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another }
+      // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another,
+      // sole: { y, name, color } makes the part below height y a second paintable piece }
       Rig.prototype.add = function (bone, name, f, color, o) {
         var B = this.bones[bone], self = this, bed = B.bed, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
         function print(f) { return function (a, b, c) { return f(a, c + bed, -b); }; }
         function own(g) { B.skin = g; B.at = function (x, y, z) { var v = g.at(x, -z, Math.max(y, bed) - bed); return y < bed ? Math.hypot(Math.max(v, 0), bed - y) : v; }; }
+        function emit(tris, sole) {
+          if (tris.length) self.entries.push({ bone: bone, name: name, tris: tris, color: color });
+          if (sole && sole.length) self.entries.push({ bone: bone, name: o.sole.name, tris: sole, color: o.sole.color });
+        }
+        function skinOf(g) {
+          var tris = g.mesh();
+          for (var i = 0; i < tris.length; i += 3) { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; }
+          return tris;
+        }
         if (old) {
           Rig.memo.delete(id); Rig.memo.set(id, old); // most recently used last
           if (!worn) own(old.g);
-          if (old.tris.length) this.entries.push({ bone: bone, name: name, tris: old.tris, color: color });
+          emit(old.tris, old.sole);
           return;
         }
         var lo = o.box[0], hi = o.box[1], g = new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
@@ -330,11 +347,12 @@
         if (o.add) g.sample(print(o.add), true);
         g.close();
         if (!worn) own(g);
-        var tris = g.mesh();
-        for (var i = 0; i < tris.length; i += 3) { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; }
-        if (tris.length) this.entries.push({ bone: bone, name: name, tris: tris, color: color });
-        Rig.memo.set(id, { g: worn ? null : g, tris: tris });
-        if (Rig.memo.size > 120) Rig.memo.delete(Rig.memo.keys().next().value);
+        var tris, sole = null;
+        if (o.sole) { tris = skinOf(g.slice(o.sole.y - bed - 0.25, 1)); sole = skinOf(g.slice(o.sole.y - bed + 0.25, -1)); } // half a millimetre of overlap
+        else tris = skinOf(g);
+        emit(tris, sole);
+        Rig.memo.set(id, { g: worn ? null : g, tris: tris, sole: sole });
+        if (Rig.memo.size > 160) Rig.memo.delete(Rig.memo.keys().next().value);
       };
       // The bone's skin seen from the front at (x, y): the point there and the outward normal.
       Rig.prototype.front = function (bone, x, y) {
@@ -350,6 +368,15 @@
         while (r > 1 && (v = at(r * s, y, zc + r * c)) > 0) r -= Math.max(Math.min(v, 6) * 0.6, 0.05);
         return { p: [r * s, y, zc + r * c], r: r };
       };
+      // Stands a shape (drawn upright around y) at point o along the direction n.
+      function standOn(f, o, n) {
+        var l = Math.hypot(n[0], n[1], n[2]), nx = n[0] / l, ny = n[1] / l, nz = n[2] / l, q = 1 / (1 + ny);
+        return function (x, y, z) { // the shortest turn that takes up to n, undone
+          x -= o[0]; y -= o[1]; z -= o[2];
+          var a = nx * x + nz * z;
+          return f(x - nx * (y + a * q), ny * y + a, z - nz * (y + a * q));
+        };
+      }
       // Lays a shape (drawn in x/y, thickness z) on the skin at (x, y), turned rz degrees and facing outward.
       Rig.prototype.onFront = function (bone, f, x, y, rz, k, lift) {
         var s = this.front(bone, x, y), n = s.n, l = Math.hypot(n[2], n[0]) || 1, ux = n[2] / l, uz = -n[0] / l; // u = up x n, v = n x u

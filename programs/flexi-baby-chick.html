@@ -8,23 +8,23 @@
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
   <style>
-    /* Pet shop theme: candy panels and a sky-to-pink stage for the dress-up flexi animals. */
+    /* Pet shop theme: sky-blue panels and stage for the dress-up flexi animals. */
     @font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
     body.mm-soft.petshop {
-      --s-bg: #ffe6f0; --s-panel: #fffafc; --s-panel-a: rgba(255, 250, 252, 0.97); --s-accent: #c2316f; --s-accent-dim: rgba(226, 92, 148, 0.4);
-      --s-text: #54283f; --s-muted: #8a5a72; --s-amber: #a8620a; --s-green: #1f7f5c; --s-edge: #f7b7d2;
-      --s-card: #fff1f7; --s-card-a: rgba(255, 250, 252, 0.92);
+      --s-bg: #e2f0ff; --s-panel: #fafdff; --s-panel-a: rgba(250, 253, 255, 0.97); --s-accent: #1c62c2; --s-accent-dim: rgba(60, 130, 220, 0.4);
+      --s-text: #1d3557; --s-muted: #4c6a90; --s-amber: #a8620a; --s-green: #1f7f5c; --s-edge: #aed2f8;
+      --s-card: #edf6ff; --s-card-a: rgba(250, 253, 255, 0.92);
       --s-stage: radial-gradient(circle at 18% 20%, #fff 0 5%, transparent 5.3%), radial-gradient(circle at 23% 17%, #fff 0 7%, transparent 7.3%), radial-gradient(circle at 29% 20%, #fff 0 5%, transparent 5.3%),
-        radial-gradient(circle at 76% 31%, #fff 0 4%, transparent 4.3%), radial-gradient(circle at 80% 28%, #fff 0 6%, transparent 6.3%), radial-gradient(circle at 85% 31%, #fff 0 4%, transparent 4.3%), linear-gradient(180deg, #bfe6ff 0%, #e3ecff 45%, #ffdbe9 100%);
+        radial-gradient(circle at 76% 31%, #fff 0 4%, transparent 4.3%), radial-gradient(circle at 80% 28%, #fff 0 6%, transparent 6.3%), radial-gradient(circle at 85% 31%, #fff 0 4%, transparent 4.3%), linear-gradient(180deg, #a9d8ff 0%, #d6ebff 50%, #eef8ff 100%);
       --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
-      --s-bg-img: radial-gradient(#ffd0e2 12%, transparent 13%), radial-gradient(#ffd0e2 12%, transparent 13%);
+      --s-bg-img: radial-gradient(#cbe3fc 12%, transparent 13%), radial-gradient(#cbe3fc 12%, transparent 13%);
       background-size: 44px 44px; background-position: 0 0, 22px 22px;
     }
     .petshop .mm-tab, .petshop .mm-btn, .petshop .mm-acc-title, .petshop .mm-gen-title { letter-spacing: 0.02em; }
-    .petshop .mm-tab[aria-selected="true"] { background: #c2316f; color: #fff; }
+    .petshop .mm-tab[aria-selected="true"] { background: #1c62c2; color: #fff; }
     .petshop .mm-stage canvas { cursor: pointer !important; }
-    .petshop .mm-swatch { background: #fff1f7; border-radius: 12px; }
-    .petshop .mm-printchip, .petshop .mm-printlist, .petshop .mm-toast, .petshop .mm-viewport .mm-btn { background: rgba(255, 250, 252, 0.94); color: #54283f; }
+    .petshop .mm-swatch { background: #edf6ff; border-radius: 12px; }
+    .petshop .mm-printchip, .petshop .mm-printlist, .petshop .mm-toast, .petshop .mm-viewport .mm-btn { background: rgba(250, 253, 255, 0.94); color: #1d3557; }
   </style>
 </head>
 <body class="mm-gen mm-soft petshop">
@@ -252,6 +252,13 @@
         }
         return this;
       };
+      // A copy with only the part above (side 1) or below (side -1) height h.
+      Grid.prototype.slice = function (h, side) {
+        var g = Object.create(Grid.prototype), L = this.n[0] * this.n[1], v = this.v.slice();
+        g.c = this.c; g.o = this.o; g.n = this.n; g.v = v;
+        for (var i = 0; i < v.length; i++) { var d = side * (h - (this.o[2] + Math.floor(i / L) * this.c)); if (d > v[i]) v[i] = d; }
+        return g;
+      };
       Grid.prototype.at = function (x, y, z) {
         var n = this.n, c = this.c, a = (x - this.o[0]) / c, b = (y - this.o[1]) / c, d = (z - this.o[2]) / c;
         var i = Math.floor(a), j = Math.floor(b), k = Math.floor(d);
@@ -344,15 +351,25 @@
       // short and the wearable forms the face (joint gaps), above zero the wearable stops short (sockets), so no two faces coincide.
       Rig.prototype.bone = function (id, bed, cuts) { this.bones[id] = { id: id, bed: bed, cuts: cuts || [], skin: null, at: null }; return this; };
       // Adds a paintable piece to a bone. o: { box: [lo, hi], reach, cell, add: shape joined after the cuts, avoid: [[bone, mm or
-      // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another }
+      // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another,
+      // sole: { y, name, color } makes the part below height y a second paintable piece }
       Rig.prototype.add = function (bone, name, f, color, o) {
         var B = this.bones[bone], self = this, bed = B.bed, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
         function print(f) { return function (a, b, c) { return f(a, c + bed, -b); }; }
         function own(g) { B.skin = g; B.at = function (x, y, z) { var v = g.at(x, -z, Math.max(y, bed) - bed); return y < bed ? Math.hypot(Math.max(v, 0), bed - y) : v; }; }
+        function emit(tris, sole) {
+          if (tris.length) self.entries.push({ bone: bone, name: name, tris: tris, color: color });
+          if (sole && sole.length) self.entries.push({ bone: bone, name: o.sole.name, tris: sole, color: o.sole.color });
+        }
+        function skinOf(g) {
+          var tris = g.mesh();
+          for (var i = 0; i < tris.length; i += 3) { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; }
+          return tris;
+        }
         if (old) {
           Rig.memo.delete(id); Rig.memo.set(id, old); // most recently used last
           if (!worn) own(old.g);
-          if (old.tris.length) this.entries.push({ bone: bone, name: name, tris: old.tris, color: color });
+          emit(old.tris, old.sole);
           return;
         }
         var lo = o.box[0], hi = o.box[1], g = new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
@@ -367,11 +384,12 @@
         if (o.add) g.sample(print(o.add), true);
         g.close();
         if (!worn) own(g);
-        var tris = g.mesh();
-        for (var i = 0; i < tris.length; i += 3) { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; }
-        if (tris.length) this.entries.push({ bone: bone, name: name, tris: tris, color: color });
-        Rig.memo.set(id, { g: worn ? null : g, tris: tris });
-        if (Rig.memo.size > 120) Rig.memo.delete(Rig.memo.keys().next().value);
+        var tris, sole = null;
+        if (o.sole) { tris = skinOf(g.slice(o.sole.y - bed - 0.25, 1)); sole = skinOf(g.slice(o.sole.y - bed + 0.25, -1)); } // half a millimetre of overlap
+        else tris = skinOf(g);
+        emit(tris, sole);
+        Rig.memo.set(id, { g: worn ? null : g, tris: tris, sole: sole });
+        if (Rig.memo.size > 160) Rig.memo.delete(Rig.memo.keys().next().value);
       };
       // The bone's skin seen from the front at (x, y): the point there and the outward normal.
       Rig.prototype.front = function (bone, x, y) {
@@ -387,6 +405,15 @@
         while (r > 1 && (v = at(r * s, y, zc + r * c)) > 0) r -= Math.max(Math.min(v, 6) * 0.6, 0.05);
         return { p: [r * s, y, zc + r * c], r: r };
       };
+      // Stands a shape (drawn upright around y) at point o along the direction n.
+      function standOn(f, o, n) {
+        var l = Math.hypot(n[0], n[1], n[2]), nx = n[0] / l, ny = n[1] / l, nz = n[2] / l, q = 1 / (1 + ny);
+        return function (x, y, z) { // the shortest turn that takes up to n, undone
+          x -= o[0]; y -= o[1]; z -= o[2];
+          var a = nx * x + nz * z;
+          return f(x - nx * (y + a * q), ny * y + a, z - nz * (y + a * q));
+        };
+      }
       // Lays a shape (drawn in x/y, thickness z) on the skin at (x, y), turned rz degrees and facing outward.
       Rig.prototype.onFront = function (bone, f, x, y, rz, k, lift) {
         var s = this.front(bone, x, y), n = s.n, l = Math.hypot(n[2], n[0]) || 1, ux = n[2] / l, uz = -n[0] / l; // u = up x n, v = n x u
@@ -400,33 +427,232 @@
         };
       };
 
-      // -----------------------------------------------------------------------
-      // Baby Chick: a plump chick with a click-on head, a three-piece wiggly body, hinged wings and click-in legs, and a wardrobe
-      // -----------------------------------------------------------------------
+      // =======================================================================
+      // Wardrobe shared by the dress-up animals (source: tools/flexi-v2/wardrobe.js): colours, hats, glasses, neckwear and things to hold.
+      // An animal supplies its rig and says where each kind goes; anything that only fits one animal lives in that animal's file.
+      // =======================================================================
       var COLORS = [
         ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
         ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
-        ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e']
+        ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
+        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c']
       ];
       function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
 
       // Every wearable: the slot it goes in, its default main and trim colour. The order gives the number stored in the parameter.
-      var WARDROBE = [
-        { id: 'hat', label: 'Hats', items: [
+      var RACK = {
+        hat: { id: 'hat', label: 'Hats', items: [
           ['Bare head'], ['Party hat', 'Bubblegum', 'Cream'], ['Beanie', 'Sky', 'Cream'], ['Santa hat', 'Cherry', 'Cream'], ['Top hat', 'Liquorice', 'Cherry'],
           ['Crown', 'Gold', 'Cherry'], ['Chef hat', 'Cream', 'Silver'], ['Cowboy hat', 'Cocoa', 'Gold'], ['Bunny ears', 'Cream', 'Bubblegum'],
           ['Flower crown', 'Bubblegum', 'Butter'], ['Big bow', 'Bubblegum', 'Cherry'], ['Eggshell', 'Cream', 'Mint'], ['Wizard hat', 'Grape', 'Gold']] },
-        { id: 'eyewear', label: 'Glasses', items: [
+        eyewear: { id: 'eyewear', label: 'Glasses', items: [
           ['No glasses'], ['Round', 'Liquorice', 'Sky'], ['Hearts', 'Cherry', 'Blush'], ['Stars', 'Gold', 'Lilac'], ['Shades', 'Liquorice', 'Blueberry']] },
-        { id: 'neck', label: 'Neck', items: [
+        neck: { id: 'neck', label: 'Neck', items: [
           ['Bare neck'], ['Scarf', 'Cherry', 'Cream'], ['Bow tie', 'Blueberry', 'Gold'], ['Bandana', 'Cherry', 'Cream'], ['Pearls', 'Cream', 'Gold'],
           ['Bell collar', 'Cherry', 'Gold'], ['Flower lei', 'Bubblegum', 'Butter']] },
+        hold: { id: 'hold', label: 'Holding', items: [
+          ['Empty wings'], ['Flower', 'Bubblegum', 'Butter'], ['Lollipop', 'Cherry', 'Cream'], ['Balloon', 'Sky', 'Cream'], ['Star wand', 'Gold', 'Lilac'],
+          ['Ice cream', 'Blush', 'Peach'], ['Painted egg', 'Lilac', 'Butter']] }
+      };
+      // The colour of the item worn in a slot (trim: its second colour), as picked or the item's own.
+      function itemColor(wardrobe, p, slot, trim) {
+        var it = wardrobe.filter(function (w) { return w.id === slot; })[0].items[Math.round(p[slot])], c = p[slot + (trim ? 'Trim' : 'Color')];
+        return COLORS[c >= 0 ? Math.round(c) : hue(it[trim ? 2 : 1])][1];
+      }
+      var EYES = ['Sparkly', 'Happy', 'Sleepy', 'Wink'];
+      function band(y0, h) { return function (x, y) { return Math.abs(y - y0) - h; }; }
+      function ring(n, y, r0, f) { var l = []; for (var q = 0; q < n; q++) l.push(f(q / n * TAU, q)); return l; }
+      function box3(a, b, c, x0, y0, z0) { return function (x, y, z) { return Math.max(Math.abs(x - x0) - a, Math.abs(y - y0) - b, Math.abs(z - z0) - c); }; }
+
+      // The eyes: 0 open with a glint, 1 happy, 2 sleepy, 3 wink. Returns the dark shapes and the glints, on the head's skin.
+      function eyeShapes(R, style, ex, ey, es) {
+        var ink = [], shine = [];
+        [-1, 1].forEach(function (s) {
+          if (style === 0 || (style === 3 && s < 0)) {
+            ink.push(R.onFront('head', ell([0, 0, 0], [4.2 * es, 4.8 * es, 1.5]), s * ex, ey, 0));
+            shine.push(R.onFront('head', ell([0.5 * es, 1.7 * es, 1.2], [1.5 * es, 1.6 * es, 0.8]), s * ex, ey, 0));
+          } else {
+            var dn = style === 2 ? -1 : 1, arc = [];
+            for (var a = 0; a <= 8; a++) { var t = (a / 8 - 0.5) * 2.3; arc.push([4.3 * es * Math.sin(t), dn * (3.7 * es * Math.cos(t) - 2 * es), 0.1, 1]); }
+            if (style === 2) arc.push([4.3 * es * Math.sin(1.15) + 1.3, -0.4 * es, 0.1, 0.8]);
+            ink.push(R.onFront('head', path(arc), s * ex, ey, 0));
+          }
+        });
+        return { ink: ink, shine: shine };
+      }
+
+      // Hats and glasses, on a bone called head. L: hc and hr (centre and radii of the crown), top, chin (its bed height), hk (scale), eye.
+      function wearHead(p, R, L, o) {
+        var key = o.key, hat = Math.round(p.hat), specs = Math.round(p.eyewear), i, a, col = o.col;
+        // ---- hats: drawn around the y axis with the brim at v = 0, then placed on the head ----
+        if (hat) {
+          key('hat', 'hatSize', 'hatTilt');
+          var main = [], trim = [], v = p.hatSize / 100, hk = L.hk * 0.9, k = v * hk, sit = 4.6, reach = 0.9, m, big = 21;
+          if (hat === 1) {
+            m = turned(function (y) { return 11.5 - y * 0.42; }, 25, 1);
+            main = [m]; trim = [ball([0, 26, 0], 4), put(torus(11.2, 1.5), [0, 1, 0])];
+            [6, 12.5, 19].forEach(function (y) { trim.push(both(grow(m, 0.6), band(y, 1.3))); });
+          } else if (hat === 2) {
+            m = ell([0, 0.5, 0], [17.4, 15.4, 14.6]);
+            main = [both(function (x, y, z) { return m(x, y, z) - 0.55 * Math.abs(Math.cos(Math.atan2(x, z) * 11)); }, function (x, y) { return -y - 1; })];
+            trim = [put(torus(16.4, 3), [0, 0, 0]), ball([0, 17, 0], 5)]; sit = 7;
+          } else if (hat === 3) {
+            main = [any([both(ell([0, 0, 0], [16, 14, 14]), function (x, y) { return -y - 1; }), path([[0, 7, 0, 9.5], [4, 15, 0, 7], [12, 19, 0, 5], [19, 15, 0, 3.4], [22, 8, 0, 2.4]])], 3)];
+            trim = [put(torus(15.6, 3.3), [0, 0, 0]), ball([22.6, 5, 0], 4.4)]; sit = 6.5;
+          } else if (hat === 4) {
+            m = turned(function (y) { return 10.4 + y * 0.09; }, 18, 1.2);
+            main = [m, turned(function () { return 17; }, 2.6, 1.2)]; trim = [both(grow(m, 0.7), band(5, 2.2))]; sit = 3.4;
+          } else if (hat === 5) {
+            main = [function (x, y, z) { var r = Math.hypot(x, z), t = Math.abs((Math.atan2(x, z) / TAU * 6 + 12.5) % 1 - 0.5) * 2, e = r - 13 - y * 0.12, h = y - 5.5 - 6.5 * (1 - t) * 1; return Math.max(e * 0.95, -y, h * 0.62); }];
+            trim = [put(torus(13, 1.4), [0, 1.4, 0])]; main = [any(main.concat(ring(6, 0, 0, function (t) { return ball([14.4 * Math.sin(t), 12.4, 14.4 * Math.cos(t)], 1.8); })))];
+            trim = trim.concat(ring(6, 0, 0, function (t) { return ball([13.4 * Math.sin(t), 5.6, 13.4 * Math.cos(t)], 1.9); })); sit = 4;
+          } else if (hat === 6) {
+            main = [any([ell([0, 14, 0], [11, 8, 10])].concat(ring(7, 0, 0, function (t) { return ball([9.4 * Math.sin(t), 12.5, 7.4 * Math.cos(t)], 6.6); })), 1.2), turned(function () { return 11; }, 12, 0.8)];
+            trim = [turned(function () { return 11.9; }, 5, 1)];
+          } else if (hat === 7) {
+            var brim = slab(ell2([0, 0], [23.5, 15.5]), 1.5, 1.3);
+            main = [any([function (x, y, z) { var c = Math.min(Math.abs(x) / 24, 1.1), yy = y - 6 * c * c; return brim(x, z, yy - 0.8) * 0.8; }, function (x, y, z) { return smax(ell([0, 5, 0], [12.4, 10.4, 10.4])(x, y, z), -cap([0, 18, -20], [0, 18, 20], 5)(x, y, z), 2.5); }], 1.4)];
+            trim = [both(ell([0, 5, 0], [13.2, 11.2, 11.2]), band(4, 1.5))]; sit = 3.2; big = 26;
+          } else if (hat === 8) {
+            main = [-1, 1].map(function (s) { return put(ell([0, 13, 0], [5.4, 15.5, 4.6]), [s * 8, 0, -2], s * -12); });
+            trim = [-1, 1].map(function (s) { return put(ell([0, 13, 4.2], [3, 11.6, 1.4]), [s * 8, 0, -2], s * -12); }); sit = 5;
+          } else if (hat === 9) {
+            var blooms = [];
+            for (i = -3; i <= 3; i++) { // seven flowers across the brow
+              a = i * 0.42;
+              var fx = L.hr[0] * 0.92 * Math.sin(a), fy = L.hc[1] + L.hr[1] * (0.86 * Math.cos(a) - 0.12), fs = (i % 2 ? 3.9 : 5) * v * hk;
+              blooms.push(R.onFront('head', slab(flower2(5, fs, fs * 0.38), 1.7, 1), fx * 0.93, fy, i * 24, 1, 0.8));
+              trim.push(R.onFront('head', ball([0, 0, 0], fs * 0.36), fx * 0.93, fy, 0, 1, 2.6));
+            }
+            R.add('head', 'hat', any(blooms), col('hat'), { box: [[-34, L.hc[1] - 8, -6], [34, L.top + 14, 42]], cell: o.fine, reach: reach });
+            R.add('head', 'hatTrim', any(trim), col('hat', 1), { box: [[-34, L.hc[1] - 8, -6], [34, L.top + 14, 42]], cell: o.fine, reach: 0.9 });
+          } else if (hat === 10) {
+            main = [put(pillow(poly2([[0, 3], [11, 9.5], [15, 8.4], [16, 0], [15, -8.4], [11, -9.5], [0, -3], [-11, -9.5], [-15, -8.4], [-16, 0], [-15, 8.4], [-11, 9.5]]), 2, 3), [0, 8, 0])];
+            trim = [put(ell([0, 0, 0], [3.8, 4.6, 5.6]), [0, 8, 0])]; sit = 3.4;
+          } else if (hat === 11) {
+            m = ell([0, -2, 0], [21, 18.6, 17]);
+            main = [both(m, function (x, y, z) { var t = Math.abs((Math.atan2(x, z) / TAU * 11 + 11) % 1 - 0.5) * 2; return (0.2 + t * 4.6 - y) * 0.7; })];
+            trim = [[-8, 9, 2.1], [6, 12, 1.7], [1, 7.4, 1.4], [12, 7, 1.7]].map(function (q) { var z = 17 * Math.sqrt(Math.max(0, 1 - q[0] * q[0] / 441 - (q[1] + 2) * (q[1] + 2) / 346)); return ball([q[0], q[1], z - q[2] * 0.45], q[2]); }); sit = 8.4;
+          } else {
+            m = path([[0, 0, 0, 11.5], [0, 9, 0, 8.6], [2, 18, 0, 5.6], [7, 25, 0, 3.4], [12, 27.5, 0, 1.8]]);
+            main = [any([both(m, function (x, y) { return -y; }), turned(function () { return 19; }, 2.4, 1.1)], 2)];
+            trim = [both(grow(m, 0.7), band(4.4, 1.6)), put(slab(star2(5, 3.6, 1.7), 1.6, 0.5), [1, 12, 7.8], 10), put(slab(star2(5, 2.4, 1.1), 1.6, 0.5), [-4, 17, 4.4], -14), put(slab(star2(5, 2.4, 1.1), 1.5, 0.5), [6, 20, 4], 20)]; sit = 3.2; big = 20;
+          }
+          if (main.length && hat !== 9) {
+            var tilt = p.hatTilt, r = tilt * TAU / 360, at = [-Math.sin(r) * (L.hr[1] - sit * k), L.hc[1] + Math.cos(r) * (L.hr[1] - sit * k), L.hc[2]];
+            var hb = { box: [[at[0] - 34 * k, L.chin, at[2] - big * k - 4], [at[0] + 34 * k, at[1] + 36 * k, at[2] + big * k + 4]], cell: o.fine + (o.draft ? 0.2 : 0.1), reach: reach };
+            R.add('head', 'hat', put(any(main), at, tilt, k), col('hat'), hb);
+            R.add('head', 'hatTrim', put(any(trim), at, tilt, k), col('hat', 1), hb);
+          }
+        }
+        // ---- glasses ----
+        if (specs) {
+          key('eyewear', 'eyeGap');
+          var gs = L.hk * 0.96, ex = Math.max(L.eye[0], 8.4 * gs), ey = L.eye[1], shape, fr = [], ln = [];
+          shape = specs === 1 ? disc2(7) : specs === 2 ? heart2(8) : specs === 3 ? star2(5, 9.4, 5) : box2(7.2, 5, 2.6);
+          [-1, 1].forEach(function (s) {
+            var f2 = function (x, y) { return Math.abs(shape(x, y)) - 0.95; };
+            fr.push(R.onFront('head', slab(f2, 1.7, 0.6), s * ex, ey, 0, gs, 1.6));
+            if (specs > 1) ln.push(R.onFront('head', slab(shape, 1.1, 0.4), s * ex, ey, 0, gs, 1.5));
+            var tm = R.front('head', s * (L.temple || L.hr[0] * 0.98), ey + 1).p, e0 = R.front('head', s * (ex + 6.6 * gs), ey + 1);
+            fr.push(cap([s * (ex + 6.6 * gs), ey + 1, e0.p[2] + 0.8], [tm[0], tm[1], tm[2]], 1.1));
+          });
+          var b0 = R.front('head', 0, ey + 1.5).p[2] + 0.7;
+          fr.push(path([[-2, ey + 1, b0, 1.1], [0, ey + 1.8, b0 + 0.3, 1.1], [2, ey + 1, b0, 1.1]]));
+          var sb = { box: [[-L.hr[0] - 7, ey - 14, -2], [L.hr[0] + 7, ey + 14, 44]], cell: o.draft ? 0.9 : 0.5, reach: 0.9 };
+          if (ln.length) R.add('head', 'glassesLens', any(ln), col('eyewear', 1), sb);
+          R.add('head', 'glasses', any(fr), col('eyewear'), sb);
+        }
+      }
+
+      // Neckwear. n0: { bone, y: height of the collar, z: middle of the neck, box, lift: extra mm over an outfit }. Set the key first.
+      function wearNeck(p, R, n0, o) {
+        var neck = Math.round(p.neck), i, a, col = o.col, skin = o.skin;
+        if (neck) {
+          var ny = n0.y, zc = n0.z, nb = n0.box, B = n0.bone, ex2 = n0.lift || 0, spots = [], c1 = col('neck'), c2 = col('neck', 1);
+          var wrap = function (y0, h, t) { var s = skin(B, 0); return function (x, y, z) { var q = (y - y0) / h, d = s(x, y0 + (y - y0) * 0.3, z); return Math.max(d - t * Math.sqrt(Math.max(0, 1 - q * q)), Math.abs(y - y0) - h); }; };
+          if (neck === 1) {
+            R.add(B, 'neck', any([wrap(ny, 3.6, 3), R.onFront(B, any([slab(box2(3.3, 5.6, 1), 1.7, 0.9)]), 7.4, ny - 6.4, -12, 1, 1), R.onFront(B, ell([0, 0, 0], [4, 3.6, 3.4]), 6.4, ny - 1.2, 0, 1, 1)], 0.6), c1, nb);
+            R.add(B, 'neckTrim', any([R.onFront(B, slab(box2(3.6, 0.8, 0.4), 2.3, 0.5), 7.1, ny - 6, -12, 1, 1), R.onFront(B, slab(box2(3.6, 0.8, 0.4), 2.3, 0.5), 7.8, ny - 9.2, -12, 1, 1)].concat([-0.9, -0.45, 1.05, 1.5, -1.35].map(function (t) {
+              return both(wrap(ny, 3.6, 3.5), function (x, y, z) { return (Math.abs(Math.atan2(x, z - zc) - t) - 0.075) * 15; });
+            }))), c2, nb);
+          } else if (neck === 2) {
+            var bow = poly2([[0, 1.2], [8.6, 4.6], [9.6, 3.6], [9.6, -3.6], [8.6, -4.6], [0, -1.2], [-8.6, -4.6], [-9.6, -3.6], [-9.6, 3.6], [-8.6, 4.6]]);
+            R.add(B, 'neck', R.onFront(B, slab(bow, 2.6, 1.6), 0, ny - 2.8, 0, 1, 1.4 + ex2), c1, nb);
+            R.add(B, 'neckTrim', R.onFront(B, ell([0, 0, 0], [2.4, 2.8, 3.6]), 0, ny - 2.8, 0, 1, 1.6 + ex2), c2, nb);
+          } else if (neck === 3) {
+            R.add(B, 'neck', any([wrap(ny + 0.4, 2.4, 2.4), both(skin(B, 1.7 + ex2), poly2([[-14, ny + 1.2], [14, ny + 1.2], [1, ny - 11.8], [-1, ny - 11.8]]), function (x, y, z) { return zc - z; })], 0.8), c1, nb);
+            [[-6, ny - 2.4], [0, ny - 2.4], [6, ny - 2.4], [-3, ny - 5.8], [3, ny - 5.8], [0, ny - 9.2]].forEach(function (q) { spots.push(R.onFront(B, slab(disc2(0.95), 1.2, 0.4), q[0], q[1], 0, 1, 1.5 + ex2)); });
+            R.add(B, 'neckTrim', any(spots), c2, nb);
+          } else if (neck === 4 || neck === 6) {
+            var n = neck === 4 ? 8 : 4, cs = [];
+            for (i = -n; i <= n; i++) {
+              a = i * (neck === 4 ? 0.19 : 0.31);
+              var yy = ny - 3.4 * Math.max(0, Math.cos(a)), q = R.around(B, yy, a, zc);
+              if (neck === 4) (i === 0 ? cs : spots).push(ball(q.p, i === 0 ? 2.8 : 2.05));
+              else { spots.push(R.onFront(B, slab(flower2(5, 4, 1.4), 1.5, 0.8), q.p[0] * 0.97, yy, i * 20, 1, 0.9 + ex2)); cs.push(R.onFront(B, ball([0, 0, 0], 1.5), q.p[0] * 0.97, yy, 0, 1, 2.4 + ex2)); }
+            }
+            R.add(B, 'neck', any(spots), c1, nb); R.add(B, 'neckTrim', any(cs), c2, nb);
+          } else {
+            R.add(B, 'neck', wrap(ny - 0.4, 2, 2.4), c1, nb);
+            R.add(B, 'neckTrim', less(R.onFront(B, ball([0, 0, 0], 3.7), 0, ny - 4.2, 0, 1, 2), R.onFront(B, any([box3(2.6, 0.45, 0.9, 0, -0.8, 3.6), ball([0, -0.8, 3.7], 0.95)]), 0, ny - 4.2, 0, 1, 2)), c2, nb);
+          }
+        }
+      }
+
+      // Something to hold on a stick that stands on the bed. h0: { bone, bed, x, z, lean: mm sideways per mm up, avoid }. Set the key first.
+      function carry(p, R, h0, o) {
+        var hold = Math.round(p.hold), col = o.col;
+        if (hold) {
+          var BED = h0.bed, hx = h0.x, hz = h0.z, hy = BED + 11, S = p.holdSize / 100, hm, ht, stick = '#fffaf0', up;
+          var rod = function (y0, y1, r) { return cap([hx, Math.max(y0, BED), hz], [hx, y1, hz], r); };
+          var hbx = { box: [[hx - 19 * S, BED, hz - 15 * S], [hx + 14 + 20 * S, hy + 30 + 28 * S, hz + 15 * S]], cell: o.fine + 0.1, reach: 0.9, avoid: h0.avoid };
+          var tip = function (f) { return function (x, y, z) { return f(x - (y - BED) * h0.lean, y, z); }; };
+          if (hold === 1) {
+            up = hy + 14 + 5 * S; stick = '#4fb86a';
+            hm = put(slab(flower2(6, 8.4, 3), 2.6, 1.4), [hx, up, hz], 0, S); ht = put(ell([0, 0, 2], [3.3, 3.3, 2.6]), [hx, up, hz], 0, S);
+            R.add(h0.bone, 'holdStick', tip(any([rod(hy - 13, up, 1.9), put(ell([0, 0, 0], [5, 2.1, 2.4]), [hx + 4, hy - 3, hz], 40)], 0.6)), stick, hbx);
+          } else if (hold === 2) {
+            up = hy + 13 + 6 * S;
+            hm = put(ell([0, 0, 0], [8.4, 8.4, 4.4]), [hx, up, hz], 0, S);
+            ht = put(function (x, y, z) { var r = Math.hypot(x, y), t = Math.atan2(y, x), w = ((r - t / TAU * 4.2) / 4.2 % 1 + 1) % 1; return Math.max((Math.abs(w - 0.5) - 0.2) * 4.2, ell([0, 0, 0], [8.8, 8.8, 5])(x, y, z), 2 - z); }, [hx, up, hz], 0, S);
+            R.add(h0.bone, 'holdStick', tip(rod(hy - 13, up, 1.9)), stick, hbx);
+          } else if (hold === 3) {
+            up = hy + 22 + 12 * S;
+            hm = put(any([ell([0, 0, 0], [10, 12, 9]), ell([0, -12.4, 0], [2.6, 1.8, 2.6])], 0.8), [hx, up, hz + 2], 0, S);
+            ht = put(ell([-3.8, 5, 6.6], [1.9, 3, 1.4]), [hx, up, hz + 2], 25, S);
+            R.add(h0.bone, 'holdStick', tip(rod(hy - 13, up, 1.8)), stick, hbx);
+          } else if (hold === 4) {
+            up = hy + 13 + 6 * S;
+            hm = put(slab(star2(5, 10, 5.2), 3, 1.4), [hx, up, hz], 0, S); ht = any([rod(hy - 13, up - 4 * S, 1.9), put(ball([0, 0, 2.6], 2.2), [hx, up, hz], 0, S)]);
+          } else if (hold === 5) {
+            up = hy + 1;
+            hm = put(any([ball([0, 13, 1], 6.6), ball([0, 20.4, 1], 5)], 0.8), [hx, up, hz], 0, S);
+            ht = put(turned(function (y) { return 1.4 + y * 0.42; }, 11.4, 0.8), [hx, up, hz], 0, S);
+            var cone = ht, wx = function (x, y) { var a = ((x + y) / 3.2 % 1 + 1) % 1, b = ((x - y) / 3.2 % 1 + 1) % 1; return 0.35 * (Math.min(Math.abs(a - 0.5), Math.abs(b - 0.5)) < 0.12 ? 1 : 0); };
+            ht = function (x, y, z) { return cone(x, y, z) + wx(x, y); };
+          } else {
+            up = BED + 9.3 * S;
+            var egg = function (x, y, z) { return ell([0, 0, 0], [7.4 - y * 0.12, 9.4, 7])(x, y, z); };
+            hm = put(egg, [hx, up, hz], 0, S);
+            ht = put(both(grow(egg, 0.6), function (x, y) { var w = Math.abs(((x / 4.4) % 1 + 1) % 1 - 0.5) * 3; return Math.min(Math.abs(y + 0.4 - w) - 1, Math.abs(y - 5.2) - 0.8, Math.abs(y + 5.4) - 0.8) * 0.7; }), [hx, up, hz], 0, S);
+          }
+          R.add(h0.bone, 'hold', tip(hm), col('hold'), hbx);
+          R.add(h0.bone, 'holdTrim', tip(ht), col('hold', 1), hbx);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Baby Chick: a plump chick with a click-on head, a three-piece wiggly body, hinged wings and click-in legs, and a wardrobe
+      // -----------------------------------------------------------------------
+      var WARDROBE = [
+        RACK.hat,
+        RACK.eyewear,
+        RACK.neck,
         { id: 'outfit', label: 'Outfits', items: [
           ['Just fluff'], ['Striped sweater', 'Mint', 'Cream'], ['Overalls', 'Blueberry', 'Gold'], ['Tutu', 'Blush', 'Bubblegum'], ['Eggshell pants', 'Cream', 'Mint'],
           ['Heart tee', 'Cream', 'Cherry'], ['Tuxedo', 'Liquorice', 'Cream']] },
-        { id: 'hold', label: 'Holding', items: [
-          ['Empty wings'], ['Flower', 'Bubblegum', 'Butter'], ['Lollipop', 'Cherry', 'Cream'], ['Balloon', 'Sky', 'Cream'], ['Star wand', 'Gold', 'Lilac'],
-          ['Ice cream', 'Blush', 'Peach'], ['Painted egg', 'Lilac', 'Butter']] },
+        RACK.hold,
         { id: 'shoes', label: 'Shoes', items: [
           ['Bare feet'], ['Rain boots', 'Sky', 'Butter'], ['Sneakers', 'Cherry', 'Cream'], ['Bunny slippers', 'Blush', 'Cream']] }
       ];
@@ -434,7 +660,7 @@
       // Proportions for the current sliders, in mm at 100% size (the whole chick is scaled at the end). Feet stand on y = 0.
       var BED = 12.5, CHIN = 45; // the heights the body and the head stand on when printed
       function layout(p) {
-        var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck };
+        var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, chin: CHIN };
         L.hz = 7;                                                                     // middle of the head, front to back
         L.hr = [19.5 * hk, 17.5 * hk, 16.5 * hk]; L.hc = [0, CHIN + 19.5 * hk, L.hz]; // the crown, where hats sit
         L.top = L.hc[1] + L.hr[1]; L.cc = [0, 27.6, 4];
@@ -447,18 +673,13 @@
         return L;
       }
 
-      var EYES = ['Sparkly', 'Happy', 'Sleepy', 'Wink'], TUFTS = ['None', 'Comb', 'Curl', 'Three tufts', 'Mohawk'];
+      var TUFTS = ['None', 'Comb', 'Curl', 'Three tufts', 'Mohawk'];
 
       // Builds the standing chick. draft: a coarse one for the wardrobe pictures and for while a slider is held.
       function buildChick(p, draft) {
         var L = layout(p), g = L.g, R = new Rig(draft ? 1.5 : 0.8), fine = draft ? 1.1 : 0.6, i, hk = L.hk, ck = L.ck;
         var fur = COLORS[p.fur][1], beakC = COLORS[p.beakColor][1], feetC = COLORS[p.feetColor][1], waist = p.waist >= 1, fl = p.fluff / 100;
-        function col(slot, trim) {
-          var it = null;
-          WARDROBE.forEach(function (w) { if (w.id === slot) it = w.items[Math.round(p[slot])]; });
-          var c = p[slot + (trim ? 'Trim' : 'Color')];
-          return COLORS[c >= 0 ? Math.round(c) : hue(it[trim ? 2 : 1])][1];
-        }
+        function col(slot, trim) { return itemColor(WARDROBE, p, slot, trim); }
         // The gap at a seam opens upward so the pieces can swing. Positive on the far side of it. side 1: the piece in front.
         function vee(z0, side) { return function (x, y, z) { var w = y - BED - 3.4; return (g / 2 + 0.045 * Math.sqrt(x * x + w * w) - side * (z - z0)) * 0.99; }; }
         function soft(f, cut, k) { return function (x, y, z) { return smax(f(x, y, z), cut(x, y, z) + 0.2, k); }; } // rounds the rim beside a gap
@@ -558,24 +779,12 @@
         // ---- face: round wide-set eyes with one glint each, and a broad soft bill ----
         var ex = 10.4 * hk * p.eyeGap / 100, ey = CHIN + 17.4 * hk, es = p.eyeSize / 100 * hk, st = Math.round(p.eyes);
         var fo = function (y0, y1, x) { return { box: [[-(x || W), y0, 2], [x || W, y1, 42]], cell: draft ? 0.8 : 0.45, reach: 1.4 }; };
-        var ink = [], shine = [];
         L.eye = [ex, ey];
-        [-1, 1].forEach(function (s) {
-          var open = st === 0 || (st === 3 && s < 0);
-          if (open) {
-            ink.push(R.onFront('head', ell([0, 0, 0], [4.2 * es, 4.8 * es, 1.5]), s * ex, ey, 0));
-            shine.push(R.onFront('head', ell([0.5 * es, 1.7 * es, 1.2], [1.5 * es, 1.6 * es, 0.8]), s * ex, ey, 0));
-          } else {
-            var dn = st === 2 ? -1 : 1, arc = [];
-            for (var a = 0; a <= 8; a++) { var t = (a / 8 - 0.5) * 2.3; arc.push([4.3 * es * Math.sin(t), dn * (3.7 * es * Math.cos(t) - 2 * es), 0.1, 1]); }
-            if (st === 2) arc.push([4.3 * es * Math.sin(1.15) + 1.3, -0.4 * es, 0.1, 0.8]);
-            ink.push(R.onFront('head', path(arc), s * ex, ey, 0));
-          }
-        });
+        var eyes = eyeShapes(R, st, ex, ey, es);
         key('eyes', 'eyeSize', 'eyeGap', 'tuft');
         var eyeBox = fo(ey - 9 * es, ey + 9 * es, ex + 8 * es);
-        R.add('head', 'eyes', any(ink), '#24222c', eyeBox);
-        if (shine.length) R.add('head', 'shine', any(shine), '#ffffff', eyeBox);
+        R.add('head', 'eyes', any(eyes.ink), '#24222c', eyeBox);
+        if (eyes.shine.length) R.add('head', 'shine', any(eyes.shine), '#ffffff', eyeBox);
         key('beak', 'beakSize', 'tuft');
         var by = CHIN + 10.6 * hk, bs = p.beakSize / 100 * hk, chirp = Math.round(p.beak), gape = chirp ? 2.2 : 0;
         var bill = ell([0, 0, 0], [7.6, 4.3, 6.2]), upper = function (x, y, z) { return bill(x, y - 1.6 + 0.066 * x * x * (1 - 0.0055 * x * x), z) * 0.8; }; // peaked in the middle, sweeping down to the corners
@@ -594,88 +803,8 @@
       }
 
       function dressChick(p, R, L, o) {
-        var key = o.key, g = L.g, hat = Math.round(p.hat), specs = Math.round(p.eyewear), neck = Math.round(p.neck), outfit = Math.round(p.outfit), hold = Math.round(p.hold), i, a, col = o.col, skin = o.skin;
-        function band(y0, h) { return function (x, y) { return Math.abs(y - y0) - h; }; }
-        function ring(n, y, r0, f) { var l = []; for (var q = 0; q < n; q++) l.push(f(q / n * TAU, q)); return l; }
-        // ---- hats: drawn around the y axis with the brim at v = 0, then placed on the head ----
-        if (hat) {
-          key('hat', 'hatSize', 'hatTilt');
-          var main = [], trim = [], v = p.hatSize / 100, hk = L.hk * 0.9, k = v * hk, sit = 4.6, reach = 0.9, m, big = 21;
-          if (hat === 1) {
-            m = turned(function (y) { return 11.5 - y * 0.42; }, 25, 1);
-            main = [m]; trim = [ball([0, 26, 0], 4), put(torus(11.2, 1.5), [0, 1, 0])];
-            [6, 12.5, 19].forEach(function (y) { trim.push(both(grow(m, 0.6), band(y, 1.3))); });
-          } else if (hat === 2) {
-            m = ell([0, 0.5, 0], [17.4, 15.4, 14.6]);
-            main = [both(function (x, y, z) { return m(x, y, z) - 0.55 * Math.abs(Math.cos(Math.atan2(x, z) * 11)); }, function (x, y) { return -y - 1; })];
-            trim = [put(torus(16.4, 3), [0, 0, 0]), ball([0, 17, 0], 5)]; sit = 7;
-          } else if (hat === 3) {
-            main = [any([both(ell([0, 0, 0], [16, 14, 14]), function (x, y) { return -y - 1; }), path([[0, 7, 0, 9.5], [4, 15, 0, 7], [12, 19, 0, 5], [19, 15, 0, 3.4], [22, 8, 0, 2.4]])], 3)];
-            trim = [put(torus(15.6, 3.3), [0, 0, 0]), ball([22.6, 5, 0], 4.4)]; sit = 6.5;
-          } else if (hat === 4) {
-            m = turned(function (y) { return 10.4 + y * 0.09; }, 18, 1.2);
-            main = [m, turned(function () { return 17; }, 2.6, 1.2)]; trim = [both(grow(m, 0.7), band(5, 2.2))]; sit = 3.4;
-          } else if (hat === 5) {
-            main = [function (x, y, z) { var r = Math.hypot(x, z), t = Math.abs((Math.atan2(x, z) / TAU * 6 + 12.5) % 1 - 0.5) * 2, e = r - 13 - y * 0.12, h = y - 5.5 - 6.5 * (1 - t) * 1; return Math.max(e * 0.95, -y, h * 0.62); }];
-            trim = [put(torus(13, 1.4), [0, 1.4, 0])]; main = [any(main.concat(ring(6, 0, 0, function (t) { return ball([14.4 * Math.sin(t), 12.4, 14.4 * Math.cos(t)], 1.8); })))];
-            trim = trim.concat(ring(6, 0, 0, function (t) { return ball([13.4 * Math.sin(t), 5.6, 13.4 * Math.cos(t)], 1.9); })); sit = 4;
-          } else if (hat === 6) {
-            main = [any([ell([0, 14, 0], [11, 8, 10])].concat(ring(7, 0, 0, function (t) { return ball([9.4 * Math.sin(t), 12.5, 7.4 * Math.cos(t)], 6.6); })), 1.2), turned(function () { return 11; }, 12, 0.8)];
-            trim = [turned(function () { return 11.9; }, 5, 1)];
-          } else if (hat === 7) {
-            var brim = slab(ell2([0, 0], [23.5, 15.5]), 1.5, 1.3);
-            main = [any([function (x, y, z) { var c = Math.min(Math.abs(x) / 24, 1.1), yy = y - 6 * c * c; return brim(x, z, yy - 0.8) * 0.8; }, function (x, y, z) { return smax(ell([0, 5, 0], [12.4, 10.4, 10.4])(x, y, z), -cap([0, 18, -20], [0, 18, 20], 5)(x, y, z), 2.5); }], 1.4)];
-            trim = [both(ell([0, 5, 0], [13.2, 11.2, 11.2]), band(4, 1.5))]; sit = 3.2; big = 26;
-          } else if (hat === 8) {
-            main = [-1, 1].map(function (s) { return put(ell([0, 13, 0], [5.4, 15.5, 4.6]), [s * 8, 0, -2], s * -12); });
-            trim = [-1, 1].map(function (s) { return put(ell([0, 13, 4.2], [3, 11.6, 1.4]), [s * 8, 0, -2], s * -12); }); sit = 5;
-          } else if (hat === 9) {
-            var blooms = [];
-            for (i = -3; i <= 3; i++) { // seven flowers across the brow
-              a = i * 0.42;
-              var fx = L.hr[0] * 0.92 * Math.sin(a), fy = L.hc[1] + L.hr[1] * (0.86 * Math.cos(a) - 0.12), fs = (i % 2 ? 3.9 : 5) * v * hk;
-              blooms.push(R.onFront('head', slab(flower2(5, fs, fs * 0.38), 1.7, 1), fx * 0.93, fy, i * 24, 1, 0.8));
-              trim.push(R.onFront('head', ball([0, 0, 0], fs * 0.36), fx * 0.93, fy, 0, 1, 2.6));
-            }
-            R.add('head', 'hat', any(blooms), col('hat'), { box: [[-34, L.hc[1] - 8, -6], [34, L.top + 14, 42]], cell: o.fine, reach: reach });
-            R.add('head', 'hatTrim', any(trim), col('hat', 1), { box: [[-34, L.hc[1] - 8, -6], [34, L.top + 14, 42]], cell: o.fine, reach: 0.9 });
-          } else if (hat === 10) {
-            main = [put(pillow(poly2([[0, 3], [11, 9.5], [15, 8.4], [16, 0], [15, -8.4], [11, -9.5], [0, -3], [-11, -9.5], [-15, -8.4], [-16, 0], [-15, 8.4], [-11, 9.5]]), 2, 3), [0, 8, 0])];
-            trim = [put(ell([0, 0, 0], [3.8, 4.6, 5.6]), [0, 8, 0])]; sit = 3.4;
-          } else if (hat === 11) {
-            m = ell([0, -2, 0], [21, 18.6, 17]);
-            main = [both(m, function (x, y, z) { var t = Math.abs((Math.atan2(x, z) / TAU * 11 + 11) % 1 - 0.5) * 2; return (0.2 + t * 4.6 - y) * 0.7; })];
-            trim = [[-8, 9, 2.1], [6, 12, 1.7], [1, 7.4, 1.4], [12, 7, 1.7]].map(function (q) { var z = 17 * Math.sqrt(Math.max(0, 1 - q[0] * q[0] / 441 - (q[1] + 2) * (q[1] + 2) / 346)); return ball([q[0], q[1], z - q[2] * 0.45], q[2]); }); sit = 8.4;
-          } else {
-            m = path([[0, 0, 0, 11.5], [0, 9, 0, 8.6], [2, 18, 0, 5.6], [7, 25, 0, 3.4], [12, 27.5, 0, 1.8]]);
-            main = [any([both(m, function (x, y) { return -y; }), turned(function () { return 19; }, 2.4, 1.1)], 2)];
-            trim = [both(grow(m, 0.7), band(4.4, 1.6)), put(slab(star2(5, 3.6, 1.7), 1.6, 0.5), [1, 12, 7.8], 10), put(slab(star2(5, 2.4, 1.1), 1.6, 0.5), [-4, 17, 4.4], -14), put(slab(star2(5, 2.4, 1.1), 1.5, 0.5), [6, 20, 4], 20)]; sit = 3.2; big = 20;
-          }
-          if (main.length && hat !== 9) {
-            var tilt = p.hatTilt, r = tilt * TAU / 360, at = [-Math.sin(r) * (L.hr[1] - sit * k), L.hc[1] + Math.cos(r) * (L.hr[1] - sit * k), L.hc[2]];
-            var hb = { box: [[at[0] - 34 * k, CHIN, at[2] - big * k - 4], [at[0] + 34 * k, at[1] + 36 * k, at[2] + big * k + 4]], cell: o.fine + (o.draft ? 0.2 : 0.1), reach: reach };
-            R.add('head', 'hat', put(any(main), at, tilt, k), col('hat'), hb);
-            R.add('head', 'hatTrim', put(any(trim), at, tilt, k), col('hat', 1), hb);
-          }
-        }
-        // ---- glasses ----
-        if (specs) {
-          key('eyewear', 'eyeGap');
-          var gs = L.hk * 0.96, ex = Math.max(L.eye[0], 8.4 * gs), ey = L.eye[1], shape, fr = [], ln = [];
-          shape = specs === 1 ? disc2(7) : specs === 2 ? heart2(8) : specs === 3 ? star2(5, 9.4, 5) : box2(7.2, 5, 2.6);
-          [-1, 1].forEach(function (s) {
-            var f2 = function (x, y) { return Math.abs(shape(x, y)) - 0.95; };
-            fr.push(R.onFront('head', slab(f2, 1.7, 0.6), s * ex, ey, 0, gs, 1.6));
-            if (specs > 1) ln.push(R.onFront('head', slab(shape, 1.1, 0.4), s * ex, ey, 0, gs, 1.5));
-            var tm = R.front('head', s * L.hr[0] * 0.98, ey + 1).p, e0 = R.front('head', s * (ex + 6.6 * gs), ey + 1);
-            fr.push(cap([s * (ex + 6.6 * gs), ey + 1, e0.p[2] + 0.8], [tm[0], tm[1], tm[2]], 1.1));
-          });
-          var b0 = R.front('head', 0, ey + 1.5).p[2] + 0.7;
-          fr.push(path([[-2, ey + 1, b0, 1.1], [0, ey + 1.8, b0 + 0.3, 1.1], [2, ey + 1, b0, 1.1]]));
-          var sb = { box: [[-L.hr[0] - 7, ey - 14, -2], [L.hr[0] + 7, ey + 14, 44]], cell: o.draft ? 0.9 : 0.5, reach: 0.9 };
-          if (ln.length) R.add('head', 'glassesLens', any(ln), col('eyewear', 1), sb);
-          R.add('head', 'glasses', any(fr), col('eyewear'), sb);
-        }
+        var key = o.key, g = L.g, outfit = Math.round(p.outfit), hold = Math.round(p.hold), col = o.col, skin = o.skin;
+        wearHead(p, R, L, o);
         // ---- outfits: a layer just outside the skin of each body piece ----
         key('outfit', 'wingSize'); R.key += hold ? 1 : 0;
         var T = 0.7, wings = [['wingL', g + 0.8], ['wingR', g + 0.8]], names = { chest: 'top', tummy: 'middle', tail: 'bottoms' }, hem = 15.5, ck = L.ck;
@@ -713,79 +842,11 @@
           wearOn('chest', 1, worn('chest', T, function (x, y, z) { return Math.max(hem - 1 - y, 5 - z, y - 43); }), col('outfit', 1), { under: 0.1 });
           sheet(T + 0.6, function (x, y, z) { return Math.max(shirt(x, y, z), hem - y + Math.max(0, -z - 6) * 0.35, y - 43, -29 - z); });
         }
-        // ---- neck ----
-        if (neck) {
-          key('neck', 'outfit', 'wingSize'); R.key += hold ? 1 : 0;
-          var ny = 38.8, zc = L.cc[2], nb = Object.assign({ reach: 0.9, avoid: wings.concat([['head', g + 1]]) }, o.boxes.chest, { cell: o.fine + 0.1 }), ex2 = outfit ? 0.5 : 0, spots = [], c1 = col('neck'), c2 = col('neck', 1);
-          var wrap = function (y0, h, t) { var s = skin('chest', 0); return function (x, y, z) { var q = (y - y0) / h, d = s(x, y0 + (y - y0) * 0.3, z); return Math.max(d - t * Math.sqrt(Math.max(0, 1 - q * q)), Math.abs(y - y0) - h); }; };
-          if (neck === 1) {
-            R.add('chest', 'neck', any([wrap(ny, 3.6, 3), R.onFront('chest', any([slab(box2(3.3, 5.6, 1), 1.7, 0.9)]), 7.4, 32.4, -12, 1, 1), R.onFront('chest', ell([0, 0, 0], [4, 3.6, 3.4]), 6.4, 37.6, 0, 1, 1)], 0.6), c1, nb);
-            R.add('chest', 'neckTrim', any([R.onFront('chest', slab(box2(3.6, 0.8, 0.4), 2.3, 0.5), 7.1, 32.8, -12, 1, 1), R.onFront('chest', slab(box2(3.6, 0.8, 0.4), 2.3, 0.5), 7.8, 29.6, -12, 1, 1)].concat([-0.9, -0.45, 1.05, 1.5, -1.35].map(function (t) {
-              return both(wrap(ny, 3.6, 3.5), function (x, y, z) { return (Math.abs(Math.atan2(x, z - zc) - t) - 0.075) * 15; });
-            }))), c2, nb);
-          } else if (neck === 2) {
-            var bow = poly2([[0, 1.2], [8.6, 4.6], [9.6, 3.6], [9.6, -3.6], [8.6, -4.6], [0, -1.2], [-8.6, -4.6], [-9.6, -3.6], [-9.6, 3.6], [-8.6, 4.6]]);
-            R.add('chest', 'neck', R.onFront('chest', slab(bow, 2.6, 1.6), 0, 36, 0, 1, 1.4 + ex2), c1, nb);
-            R.add('chest', 'neckTrim', R.onFront('chest', ell([0, 0, 0], [2.4, 2.8, 3.6]), 0, 36, 0, 1, 1.6 + ex2), c2, nb);
-          } else if (neck === 3) {
-            R.add('chest', 'neck', any([wrap(ny + 0.4, 2.4, 2.4), both(skin('chest', 1.7 + ex2), poly2([[-14, 40], [14, 40], [1, 27], [-1, 27]]), function (x, y, z) { return zc - z; })], 0.8), c1, nb);
-            [[-6, 36.4], [0, 36.4], [6, 36.4], [-3, 33], [3, 33], [0, 29.6]].forEach(function (q) { spots.push(R.onFront('chest', slab(disc2(0.95), 1.2, 0.4), q[0], q[1], 0, 1, 1.5 + ex2)); });
-            R.add('chest', 'neckTrim', any(spots), c2, nb);
-          } else if (neck === 4 || neck === 6) {
-            var n = neck === 4 ? 8 : 4, cs = [];
-            for (i = -n; i <= n; i++) {
-              a = i * (neck === 4 ? 0.19 : 0.31);
-              var yy = ny - 3.4 * Math.max(0, Math.cos(a)), q = R.around('chest', yy, a, zc);
-              if (neck === 4) (i === 0 ? cs : spots).push(ball(q.p, i === 0 ? 2.8 : 2.05));
-              else { spots.push(R.onFront('chest', slab(flower2(5, 4, 1.4), 1.5, 0.8), q.p[0] * 0.97, yy, i * 20, 1, 0.9 + ex2)); cs.push(R.onFront('chest', ball([0, 0, 0], 1.5), q.p[0] * 0.97, yy, 0, 1, 2.4 + ex2)); }
-            }
-            R.add('chest', 'neck', any(spots), c1, nb); R.add('chest', 'neckTrim', any(cs), c2, nb);
-          } else {
-            R.add('chest', 'neck', wrap(ny - 0.4, 2, 2.4), c1, nb);
-            R.add('chest', 'neckTrim', less(R.onFront('chest', ball([0, 0, 0], 3.7), 0, 34.6, 0, 1, 2), R.onFront('chest', any([box3(2.6, 0.45, 0.9, 0, -0.8, 3.6), ball([0, -0.8, 3.7], 0.95)]), 0, 34.6, 0, 1, 2)), c2, nb);
-          }
-        }
-        function box3(a, b, c, x0, y0, z0) { return function (x, y, z) { return Math.max(Math.abs(x - x0) - a, Math.abs(y - y0) - b, Math.abs(z - z0) - c); }; }
-        // ---- something to hold, in the right-hand wing of the picture ----
-        if (hold) {
-          key('hold', 'holdSize', 'wingSize');
-          // The stick stands on the bed against the outside of the wing and leans out past the head.
-          var hx = L.wingX + 3.4, hy = BED + 11, S = p.holdSize / 100, hm, ht, stick = '#fffaf0', hz = 9, up;
-          var rod = function (y0, y1, r) { return cap([hx, Math.max(y0, BED), hz], [hx, y1, hz], r); };
-          var hbx = { box: [[hx - 19 * S, BED, hz - 15 * S], [hx + 14 + 20 * S, hy + 30 + 28 * S, hz + 15 * S]], cell: o.fine + 0.1, reach: 0.9, avoid: [['head', g + 1.8], ['chest', g + 1.2]] };
-          var tip = function (f) { return function (x, y, z) { return f(x - (y - BED) * 0.16, y, z); }; };
-          if (hold === 1) {
-            up = hy + 14 + 5 * S; stick = '#4fb86a';
-            hm = put(slab(flower2(6, 8.4, 3), 2.6, 1.4), [hx, up, hz], 0, S); ht = put(ell([0, 0, 2], [3.3, 3.3, 2.6]), [hx, up, hz], 0, S);
-            R.add('wingR', 'holdStick', tip(any([rod(hy - 13, up, 1.9), put(ell([0, 0, 0], [5, 2.1, 2.4]), [hx + 4, hy - 3, hz], 40)], 0.6)), stick, hbx);
-          } else if (hold === 2) {
-            up = hy + 13 + 6 * S;
-            hm = put(ell([0, 0, 0], [8.4, 8.4, 4.4]), [hx, up, hz], 0, S);
-            ht = put(function (x, y, z) { var r = Math.hypot(x, y), t = Math.atan2(y, x), w = ((r - t / TAU * 4.2) / 4.2 % 1 + 1) % 1; return Math.max((Math.abs(w - 0.5) - 0.2) * 4.2, ell([0, 0, 0], [8.8, 8.8, 5])(x, y, z), 2 - z); }, [hx, up, hz], 0, S);
-            R.add('wingR', 'holdStick', tip(rod(hy - 13, up, 1.9)), stick, hbx);
-          } else if (hold === 3) {
-            up = hy + 22 + 12 * S;
-            hm = put(any([ell([0, 0, 0], [10, 12, 9]), ell([0, -12.4, 0], [2.6, 1.8, 2.6])], 0.8), [hx, up, hz + 2], 0, S);
-            ht = put(ell([-3.8, 5, 6.6], [1.9, 3, 1.4]), [hx, up, hz + 2], 25, S);
-            R.add('wingR', 'holdStick', tip(rod(hy - 13, up, 1.8)), stick, hbx);
-          } else if (hold === 4) {
-            up = hy + 13 + 6 * S;
-            hm = put(slab(star2(5, 10, 5.2), 3, 1.4), [hx, up, hz], 0, S); ht = any([rod(hy - 13, up - 4 * S, 1.9), put(ball([0, 0, 2.6], 2.2), [hx, up, hz], 0, S)]);
-          } else if (hold === 5) {
-            up = hy + 1;
-            hm = put(any([ball([0, 13, 1], 6.6), ball([0, 20.4, 1], 5)], 0.8), [hx, up, hz], 0, S);
-            ht = put(turned(function (y) { return 1.4 + y * 0.42; }, 11.4, 0.8), [hx, up, hz], 0, S);
-            var cone = ht, wx = function (x, y) { var a = ((x + y) / 3.2 % 1 + 1) % 1, b = ((x - y) / 3.2 % 1 + 1) % 1; return 0.35 * (Math.min(Math.abs(a - 0.5), Math.abs(b - 0.5)) < 0.12 ? 1 : 0); };
-            ht = function (x, y, z) { return cone(x, y, z) + wx(x, y); };
-          } else {
-            up = BED + 9.3 * S;
-            var egg = function (x, y, z) { return ell([0, 0, 0], [7.4 - y * 0.12, 9.4, 7])(x, y, z); };
-            hm = put(egg, [hx, up, hz], 0, S);
-            ht = put(both(grow(egg, 0.6), function (x, y) { var w = Math.abs(((x / 4.4) % 1 + 1) % 1 - 0.5) * 3; return Math.min(Math.abs(y + 0.4 - w) - 1, Math.abs(y - 5.2) - 0.8, Math.abs(y + 5.4) - 0.8) * 0.7; }), [hx, up, hz], 0, S);
-          }
-          R.add('wingR', 'hold', tip(hm), col('hold'), hbx);
-          R.add('wingR', 'holdTrim', tip(ht), col('hold', 1), hbx);
-        }
+        // ---- neck and wing ----
+        key('neck', 'outfit', 'wingSize'); R.key += hold ? 1 : 0;
+        wearNeck(p, R, { bone: 'chest', y: 38.8, z: L.cc[2], lift: outfit ? 0.5 : 0, box: Object.assign({ reach: 0.9, avoid: wings.concat([['head', g + 1]]) }, o.boxes.chest, { cell: o.fine + 0.1 }) }, o);
+        key('hold', 'holdSize', 'wingSize');
+        carry(p, R, { bone: 'wingR', bed: BED, x: L.wingX + 3.4, z: 9, lean: 0.16, avoid: [['head', g + 1.8], ['chest', g + 1.2]] }, o); // against the outside of the wing, leaning out past the head
       }
 
       // =======================================================================
@@ -795,7 +856,6 @@
       var Pet = (function () {
         var env = null, T = null, rig = null, acts = [], bits = [], slotFx = {}, sq = 0, sqV = 0, blinkAt = 1.5, last = 0, gaze = [0, 0], look = [0, 0];
         var podium = null, tex = {}, dancing = true, sound = false, audio = null, still = false;
-        var TURN = 0.35; // it stands a little sideways, so its body and tail show
         var calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (calm) dancing = false;
         function now() { return performance.now() / 1000; }
@@ -818,7 +878,7 @@
           else if (kind === 'star') { x.fillStyle = '#ffc93c'; for (i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 11 : 25; x.lineTo(r * Math.cos(a), r * Math.sin(a)); } x.closePath(); }
           else if (kind === 'note') { x.fillStyle = '#8a5be0'; x.ellipse(-9, 14, 9, 7, -0.3, 0, TAU); x.rect(-3, -20, 4, 34); x.rect(-3, -20, 18, 7); }
           else if (kind === 'feather') { x.fillStyle = '#ffe58a'; x.ellipse(0, 0, 8, 24, 0.5, 0, TAU); }
-          else { x.fillStyle = '#ffffff'; for (i = 0; i < 8; i++) { var b = i * Math.PI / 4, q = i % 2 ? 5 : 24; x.lineTo(q * Math.cos(b), q * Math.sin(b)); } x.closePath(); x.strokeStyle = '#ffd1e6'; }
+          else { x.fillStyle = '#ffffff'; for (i = 0; i < 8; i++) { var b = i * Math.PI / 4, q = i % 2 ? 5 : 24; x.lineTo(q * Math.cos(b), q * Math.sin(b)); } x.closePath(); x.strokeStyle = '#bcdcff'; }
           x.stroke(); x.fill();
           return new T.CanvasTexture(c);
         }
@@ -875,9 +935,9 @@
 
         // ---- frame ----
         var M = null;
-        function about(out, px, py, pz, rx, ry, rz) { // turn about a pivot
+        function about(out, p, rx, ry, rz) { // turn about the point p
           M.e.set(rx, ry, rz); M.a.makeRotationFromEuler(M.e);
-          M.b.makeTranslation(px, py, pz); out.multiply(M.b).multiply(M.a); M.b.makeTranslation(-px, -py, -pz); out.multiply(M.b);
+          M.b.makeTranslation(p[0], p[1], p[2]); out.multiply(M.b).multiply(M.a); M.b.makeTranslation(-p[0], -p[1], -p[2]); out.multiply(M.b);
           return out;
         }
         function frame() {
@@ -886,8 +946,9 @@
           last = t;
           var printing = !env.modelGroup.visible || (document.getElementById('mm-tab-print') || { getAttribute: function () {} }).getAttribute('aria-selected') === 'true';
           podium.visible = !printing; env.plateMesh.parent.visible = printing;
-          env.modelGroup.position.set(-rig.off[0], 0, -rig.pivots.footL[2] - (printing ? 0 : 5)); // feet on the middle of the cake
-          env.hemi.groundColor.set(printing ? '#1e293b' : '#e8c4d6');
+          env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
+          podium.scale.setScalar(rig.podium || 1);
+          env.hemi.groundColor.set(printing ? '#1e293b' : '#c3d8ee');
           var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
           still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
           sqV += (-170 * sq - 11 * sqV) * dt; sq = clamp(sq + sqV * dt, -0.2, 0.2);
@@ -913,27 +974,20 @@
           }
         }
         function pose(o, t) {
-          var P = rig.pivots, B = {}, kids = env.modelGroup.children, bend = P.waist ? clamp(o ? o.waist : 0, -0.12, 0.12) : 0;
+          var B = {}, kids = env.modelGroup.children, x0 = rig.off[0], z0 = rig.stand;
           if (o) {
             var root = new T.Matrix4(), sy = 1 + sq + o.puff * 0.4, sx = 1 - sq * 0.55 + o.puff * 0.6;
             root.makeTranslation(0, o.y, 0);
-            about(root, rig.off[0], 0, P.footL[2], 0, o.yaw + TURN, o.roll);
-            M.b.makeTranslation(rig.off[0], 0, P.footL[2]); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-rig.off[0], 0, -P.footL[2]); root.multiply(M.b);
-            B.chest = root;
-            B.tummy = P.waist ? about(root.clone(), P.waist[0], P.waist[1], P.waist[2], 0, bend, 0) : root;
-            B.tail = P.tail ? about(B.tummy.clone(), P.tail[0], P.tail[1], P.tail[2], 0, bend * 1.2, 0) : root;
-            B.head = about(B.chest.clone(), P.neck[0], P.neck[1], P.neck[2], o.nod, o.yawHead, o.head - 0.1);
-            B.wingL = about(B.chest.clone(), P.wingL[0], P.wingL[1], P.wingL[2], 0, 0, -(o.wing + o.wingL));
-            B.wingR = about(B.chest.clone(), P.wingR[0], P.wingR[1], P.wingR[2], 0, 0, o.wing * (rig.holding ? 0.4 : 1) + o.wingR);
-            B.footL = about(root.clone(), P.footL[0], P.footL[1], P.footL[2], 0, 0, -o.footL);
-            B.footR = about(root.clone(), P.footR[0], P.footR[1], P.footR[2], 0, 0, o.footR);
+            about(root, [x0, 0, z0], 0, o.yaw + (rig.turn || 0), o.roll);
+            M.b.makeTranslation(x0, 0, z0); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-x0, 0, -z0); root.multiply(M.b);
+            B = rig.pose(o, root, about, t);
           }
           kids.forEach(function (m) {
             var info = rig.parts[m.name];
             if (!info || !m.isMesh) return;
             m.matrixAutoUpdate = false;
             if (!o) { m.matrix.identity(); return; }
-            m.matrix.copy(B[info.bone] || B.chest);
+            m.matrix.copy(B[info.bone]);
             if (o.blink && (m.name === 'eyes' || m.name === 'shine') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
             var fx = info.slot && slotFx[info.slot];
             if (!fx) return;
@@ -949,13 +1003,13 @@
         function start(e) {
           env = e; T = e.THREE; last = now();
           M = { a: new T.Matrix4(), b: new T.Matrix4(), e: new T.Euler() };
-          e.plateMesh.material.color.set('#e9cfdf');
+          e.plateMesh.material.color.set('#cfdff0');
           podium = new T.Group();
           function tier(r0, r1, h, y, color) { var m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 72), new T.MeshStandardMaterial({ color: color, roughness: 0.95 })); m.position.y = y; podium.add(m); }
-          tier(56, 57, 4, -2.3, '#fff6ea'); tier(57.6, 57.6, 1.5, -2.6, '#ff9cc4'); tier(66, 68, 6, -7.4, '#ffd3e4');
-          for (var i = 0; i < 20; i++) { var d = new T.Mesh(new T.SphereGeometry(2.1, 14, 10), new T.MeshStandardMaterial({ color: i % 2 ? '#fff6ea' : '#ffe27a', roughness: 0.9 })); d.position.set(62 * Math.sin(i / 20 * TAU), -4, 62 * Math.cos(i / 20 * TAU)); podium.add(d); }
+          tier(56, 57, 4, -2.3, '#f6fbff'); tier(57.6, 57.6, 1.5, -2.6, '#5aa2f0'); tier(66, 68, 6, -7.4, '#bcdcff');
+          for (var i = 0; i < 20; i++) { var d = new T.Mesh(new T.SphereGeometry(2.1, 14, 10), new T.MeshStandardMaterial({ color: i % 2 ? '#ffffff' : '#ffe27a', roughness: 0.9 })); d.position.set(62 * Math.sin(i / 20 * TAU), -4, 62 * Math.cos(i / 20 * TAU)); podium.add(d); }
           var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128;
-          var g = x.createRadialGradient(64, 64, 6, 64, 64, 62); g.addColorStop(0, 'rgba(150,90,120,0.42)'); g.addColorStop(1, 'rgba(150,90,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+          var g = x.createRadialGradient(64, 64, 6, 64, 64, 62); g.addColorStop(0, 'rgba(60,95,150,0.42)'); g.addColorStop(1, 'rgba(60,95,150,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
           var sh = new T.Mesh(new T.PlaneGeometry(66, 34), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = -0.2; podium.add(sh);
           e.scene.add(podium);
           window.addEventListener('pointermove', function (ev) {
@@ -995,7 +1049,7 @@
             shooter.r.setSize(168, 168);
           }
           var s = new T.Scene(), l = new T.DirectionalLight(0xffffff, 0.4);
-          l.position.set(-40, 80, 90); s.add(l); s.add(new T.HemisphereLight(0xffffff, 0xf2cfe0, 0.78));
+          l.position.set(-40, 80, 90); s.add(l); s.add(new T.HemisphereLight(0xffffff, 0xcfe0f2, 0.78));
           o.picture(params).forEach(function (e) {
             var g = new T.BufferGeometry(), p = e.tris, ids = new Map(), idx = [], pos = [];
             for (var i = 0; i < p.length; i += 3) { // weld, for smooth shading
@@ -1115,15 +1169,136 @@
         };
       }
 
+      // =======================================================================
+      // Page kit for the dress-up animals (source: tools/flexi-v2/page-kit.js): looks, reactions, the display list and the wardrobe parameters.
+      // =======================================================================
+      // Returns wear(v), a whole look: anything not named comes off and the colours go back to each item's own.
+      function looksFor(wardrobe) {
+        return function (v) {
+          var r = { hatSize: 100, hatTilt: 0, holdSize: 100 };
+          wardrobe.forEach(function (w) { r[w.id] = 0; r[w.id + 'Color'] = r[w.id + 'Trim'] = -1; });
+          return Object.assign(r, v);
+        };
+      }
+      function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+      function never() { return false; }
+      function dial(face, group, key, label, min, max, extra) { return Object.assign({ group: group, key: key, label: label, unit: '%', min: min, max: max, step: 5, value: face[key] === undefined ? 100 : face[key] }, extra); }
+      function select(face, group, key, label, options, extra) { return Object.assign({ group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: face[key] || 0, options: options }, extra); }
+      // o: { wardrobe, wearLook, looks, face: default settings, paints: colour-only settings, extras, shot, chest: bone sparkles come from,
+      //   build(p, draft): { rig, L }, slotOf(meshName), inPlace: RegExp of the bones that print joined together,
+      //   skeleton(L, piv, p): { stand: z of the feet, pose(o, root, about), ... } for the stage,
+      //   react: { setting: move }, wear: { slot: [how it arrives, move, sprites, bone] }, boop: { bone: move }, surprise(v), often: { slot: chance } }
+      function petPage(o) {
+        var state = null, view = null, cache = null, dress;
+        function react(p) {
+          var old = state, slots = 0;
+          state = Object.assign({}, p);
+          if (!old || !Pet.live()) return;
+          var changed = Object.keys(state).filter(function (k) { return state[k] !== old[k]; });
+          if (!changed.length) return;
+          o.wardrobe.forEach(function (w) {
+            if (changed.indexOf(w.id) < 0) return;
+            slots++;
+            if (state[w.id]) Pet.drop(w.id, o.wear[w.id][0]);
+          });
+          if (slots > 1) { // a whole outfit
+            Pet.play('party'); Pet.burst(['heart', 'star', 'spark'], o.chest, 18, 46); Pet.chirp([1500, 1900, 2300, 2800]);
+            return;
+          }
+          changed.forEach(function (k) {
+            var w = o.wear[k], base = k.replace(/(Color|Trim)$/, '');
+            if (w) {
+              if (state[k]) { Pet.play(w[1]); Pet.burst(w[2], w[3], 9); Pet.chirp([1700, 2300]); } else { Pet.play('shake'); Pet.chirp([1900, 1400]); }
+            } else if (o.wear[base] && state[base]) { Pet.play(o.wear[base][1] === 'twirl' ? 'shimmy' : o.wear[base][1]); Pet.burst(['spark'], o.wear[base][3], 4, 18); }
+            else if (o.react[k]) {
+              Pet.play(o.react[k]);
+              if (k === 'fur' || k === 'fluff') Pet.burst(['feather'], o.chest, 5, 30);
+              if (k === 'beak') { Pet.burst(['note'], 'head', 4); Pet.chirp([1800, 2400, 2100]); }
+            }
+          });
+          Pet.bump(1.5);
+        }
+
+        // The mesh list, standing up: scaled, feet on the ground, centred.
+        function assemble(p) {
+          var made = o.build(p, dragging && Pet.live()), k = p.size / 100, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], i, c;
+          var list = made.rig.entries;
+          list.forEach(function (e) { for (i = 0; i < e.tris.length; i++) { c = i % 3; if (e.tris[i] < lo[c]) lo[c] = e.tris[i]; if (e.tris[i] > hi[c]) hi[c] = e.tris[i]; } });
+          var off = [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k], parts = {}, mid = {}, slotMid = {}, bodies = window.MM_FLEXI_BODIES = {}, L = made.L, box = {};
+          function note(key, q) { var b = box[key] || (box[key] = [BIG, BIG, BIG, -BIG, -BIG, -BIG]); for (var a = 0; a < 3; a++) { if (q[a] < b[a]) b[a] = q[a]; if (q[a] > b[a + 3]) b[a + 3] = q[a]; } }
+          var out = list.map(function (e) {
+            var t = new Float32Array(e.tris.length), slot = o.slotOf(e.name);
+            for (i = 0; i < t.length; i += 3) { t[i] = e.tris[i] * k + off[0]; t[i + 1] = e.tris[i + 1] * k + off[1]; t[i + 2] = e.tris[i + 2] * k + off[2]; }
+            for (i = 0; i < t.length; i += 90) { var q = [t[i], t[i + 1], t[i + 2]]; note('b' + e.bone, q); if (slot) note('s' + slot + (e.bone === 'footL' ? 'L' : ''), q); }
+            if (o.inPlace.test(e.bone)) (bodies[e.bone] = bodies[e.bone] || []).push(t);
+            parts[e.name] = { bone: e.bone, slot: slot };
+            return { name: e.name, positions: t, color: e.color, singlePart: true, bone: e.bone };
+          });
+          // MM_FLEXI_BODIES (above) lists the pieces that print in place, for tools/flexi/check-flexi.mjs
+          Object.keys(box).forEach(function (n) { var b = box[n]; (n[0] === 'b' ? mid : slotMid)[n.slice(1)] = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, n[0] === 'b' ? b[5] : (b[2] + b[5]) / 2]; });
+          function piv(j) { return [j.c[0] * k + off[0], j.c[1] * k + off[1], j.c[2] * k + off[2]]; }
+          view = Object.assign({ off: off, k: k, parts: parts, mid: mid, slotMid: slotMid, eyeY: L.eye[1] * k + off[1] }, o.skeleton(L, piv, p));
+          return out;
+        }
+
+        // While a slider is held the chick is built coarsely so it keeps up; letting go builds the real one.
+        var dragging = false;
+        function watchSliders(api) {
+          document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') dragging = true; }, true);
+          ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (dragging) { dragging = false; api.rebuild(); } }, true); });
+        }
+
+        dress = dressTab({
+          wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, colorIndex: hue, extras: o.extras, shot: o.shot,
+          picture: function (p) { return o.build(p, true).rig.entries; },
+          base: function () { return Object.assign({}, o.face, o.wearLook({})); },
+          bare: function () { return o.wearLook({}); },
+          surprise: function () {
+            var v = o.wearLook(Object.assign({ hatTilt: pick([-12, -6, 0, 0, 6, 12]), eyes: pick([0, 0, 0, 1, 3]) }, o.surprise()));
+            o.wardrobe.forEach(function (w) {
+              if (Math.random() > o.often[w.id]) return;
+              v[w.id] = 1 + Math.floor(Math.random() * (w.items.length - 1));
+              if (Math.random() < 0.6) { v[w.id + 'Color'] = Math.floor(Math.random() * COLORS.length); v[w.id + 'Trim'] = pick([2, 1, 15, 7, 5].filter(function (c) { return c !== v[w.id + 'Color']; })); }
+            });
+            return v;
+          }
+        });
+        var hidden = [];
+        o.wardrobe.forEach(function (w) {
+          hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id, label: w.label, unit: '', min: 0, max: w.items.length - 1, step: 1, value: 0, showIf: never });
+          ['Color', 'Trim'].forEach(function (c) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id + c, label: w.label + ' ' + c.toLowerCase(), unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }); });
+        });
+        o.paints.forEach(function (k) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: k, label: k, unit: '', min: 0, max: COLORS.length - 1, step: 1, value: o.face[k], showIf: never }); });
+        function boop(hit, inDress) {
+          var info = view && view.parts[hit.meshName];
+          if (!info) return;
+          if (inDress && info.slot) dress.show(info.slot);
+          Pet.play(o.boop(info.bone));
+          Pet.burst(['heart'], info.bone, 5); Pet.bump(2); Pet.chirp([1800, 2400]);
+        }
+        dress.tab.onPick = function (hit) { boop(hit, true); };
+        return {
+          hidden: hidden, tab: dress.tab, view: function () { return view; }, meshes: function () { return cache; },
+          fit: [dial(o.face, 'Fit', 'hatSize', 'Hat size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hat > 0; } }),
+            { group: 'Fit', tab: 'dress', key: 'hatTilt', label: 'Hat tilt', unit: '°', min: -25, max: 25, step: 1, value: 0, showIf: function (p) { return p.hat > 0 && p.hat !== 9; } },
+            dial(o.face, 'Fit', 'holdSize', 'Held item size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hold > 0; } })],
+          build: function (p, api) {
+            if (!state && document.addEventListener) watchSliders(api);
+            react(p);
+            cache = assemble(p);
+            Pet.setRig(view);
+            dress.sync();
+            return cache;
+          },
+          onPaint: function (part) { var i = view && view.parts[part.kind]; Pet.play('fluffUp'); Pet.burst(['spark', 'heart'], i ? i.bone : o.chest, 7); Pet.chirp([2000, 2500]); },
+          onPick: function (hit) { boop(hit, false); }
+        };
+      }
+
       // -----------------------------------------------------------------------
       // The page: sliders, looks, reactions and the display / print poses
       // -----------------------------------------------------------------------
-      var NOPE = { hat: 0, eyewear: 0, neck: 0, outfit: 0, hold: 0, shoes: 0 };
-      function wear(v) { // a whole look: anything not named comes off, colours go back to each item's own
-        var r = Object.assign({ hatSize: 100, hatTilt: 0, holdSize: 100 }, NOPE);
-        WARDROBE.forEach(function (w) { r[w.id + 'Color'] = r[w.id + 'Trim'] = -1; });
-        return Object.assign(r, v);
-      }
+      var wear = looksFor(WARDROBE);
       var LOOKS = [
         { label: 'Birthday', values: wear({ hat: 1, neck: 2, neckColor: 8, hold: 3, hatTilt: -8 }) },
         { label: 'Santa chick', values: wear({ hat: 3, neck: 5, outfit: 1, outfitColor: 5, shoes: 1, shoesColor: 17, shoesTrim: 2 }) },
@@ -1146,7 +1321,6 @@
         { label: 'Chirpy', values: Object.assign({}, FACE, { beak: 1, eyes: 1, tuft: 4, fur: 7, wingSize: 110 }) }
       ].concat(LOOKS);
 
-      var state = null, view = null, cache = null;
       function slotOf(name) { return /^hat/.test(name) ? 'hat' : /^glasses/.test(name) ? 'eyewear' : /^neck/.test(name) ? 'neck' : /^(top|middle|bottoms)/.test(name) ? 'outfit' : /^hold/.test(name) ? 'hold' : /^shoes/.test(name) ? 'shoes' : null; }
 
       // What to do for each edited setting.
@@ -1158,104 +1332,32 @@
         hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'chest'],
         outfit: ['pop', 'twirl', ['spark', 'heart', 'star'], 'chest'], hold: ['pop', 'wave', ['heart', 'star'], 'wingR'], shoes: ['drop', 'hop', ['star'], 'footR']
       };
-      function react(p) {
-        var old = state, slots = 0;
-        state = Object.assign({}, p);
-        if (!old || !Pet.live()) return;
-        var changed = Object.keys(state).filter(function (k) { return state[k] !== old[k]; });
-        if (!changed.length) return;
-        WARDROBE.forEach(function (w) {
-          if (changed.indexOf(w.id) < 0) return;
-          slots++;
-          if (state[w.id]) Pet.drop(w.id, WEAR[w.id][0]);
-        });
-        if (slots > 1) { // a whole outfit
-          Pet.play('party'); Pet.burst(['heart', 'star', 'spark'], 'chest', 18, 46); Pet.chirp([1500, 1900, 2300, 2800]);
-          return;
-        }
-        changed.forEach(function (k) {
-          var w = WEAR[k], base = k.replace(/(Color|Trim)$/, '');
-          if (w) {
-            if (state[k]) { Pet.play(w[1]); Pet.burst(w[2], w[3], 9); Pet.chirp([1700, 2300]); } else { Pet.play('shake'); Pet.chirp([1900, 1400]); }
-          } else if (WEAR[base] && state[base]) { Pet.play(WEAR[base][1] === 'twirl' ? 'shimmy' : WEAR[base][1]); Pet.burst(['spark'], WEAR[base][3], 4, 18); }
-          else if (REACT[k]) {
-            Pet.play(REACT[k]);
-            if (k === 'fur' || k === 'fluff') Pet.burst(['feather'], 'chest', 5, 30);
-            if (k === 'beak') { Pet.burst(['note'], 'head', 4); Pet.chirp([1800, 2400, 2100]); }
+      // The joints for the stage. The chest is the root: the head, wings and legs hang off it, the middle and rump trail behind.
+      function skeleton(L, piv, p) {
+        var waist = p.waist >= 1, neck = piv(L.jNeck), mid = piv(L.jWaist), tail = piv(L.jTail), feet = L.jFoot.map(piv), wings = [-1, 1].map(function (s) { return piv({ c: [s * L.pin[0], L.pin[1], L.pin[2]] }); });
+        return {
+          stand: feet[0][2], turn: 0.35,
+          pose: function (o, root, about) {
+            var B = { chest: root }, bend = clamp(o.waist, -0.12, 0.12);
+            B.tummy = waist ? about(root.clone(), mid, 0, bend, 0) : root;
+            B.tail = waist ? about(B.tummy.clone(), tail, 0, bend * 1.2, 0) : root;
+            B.head = about(root.clone(), neck, o.nod, o.yawHead, o.head - 0.1);
+            B.wingL = about(root.clone(), wings[0], 0, 0, -(o.wing + o.wingL));
+            B.wingR = about(root.clone(), wings[1], 0, 0, o.wing * (p.hold ? 0.4 : 1) + o.wingR);
+            B.footL = about(root.clone(), feet[0], 0, 0, -o.footL);
+            B.footR = about(root.clone(), feet[1], 0, 0, o.footR);
+            return B;
           }
-        });
-        Pet.bump(1.5);
+        };
       }
-
-      // The mesh list, standing up: scaled, feet on the ground, centred.
-      function assemble(p) {
-        var made = buildChick(p, dragging && Pet.live()), k = p.size / 100, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], i, c;
-        var list = made.rig.entries;
-        list.forEach(function (e) { for (i = 0; i < e.tris.length; i++) { c = i % 3; if (e.tris[i] < lo[c]) lo[c] = e.tris[i]; if (e.tris[i] > hi[c]) hi[c] = e.tris[i]; } });
-        var off = [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k], parts = {}, mid = {}, slotMid = {}, bodies = window.MM_FLEXI_BODIES = {}, L = made.L, box = {};
-        function note(key, q) { var b = box[key] || (box[key] = [BIG, BIG, BIG, -BIG, -BIG, -BIG]); for (var a = 0; a < 3; a++) { if (q[a] < b[a]) b[a] = q[a]; if (q[a] > b[a + 3]) b[a + 3] = q[a]; } }
-        var out = list.map(function (e) {
-          var t = new Float32Array(e.tris.length), slot = slotOf(e.name);
-          for (i = 0; i < t.length; i += 3) { t[i] = e.tris[i] * k + off[0]; t[i + 1] = e.tris[i + 1] * k + off[1]; t[i + 2] = e.tris[i + 2] * k + off[2]; }
-          for (i = 0; i < t.length; i += 90) { var q = [t[i], t[i + 1], t[i + 2]]; note('b' + e.bone, q); if (slot) note('s' + slot + (e.bone === 'footL' ? 'L' : ''), q); }
-          if (/^(chest|tummy|tail|wing)/.test(e.bone)) (bodies[e.bone] = bodies[e.bone] || []).push(t);
-          parts[e.name] = { bone: e.bone, slot: slot };
-          return { name: e.name, positions: t, color: e.color, singlePart: true, bone: e.bone };
-        });
-        // MM_FLEXI_BODIES (above) lists the pieces that print in place, for tools/flexi/check-flexi.mjs
-        Object.keys(box).forEach(function (n) { var b = box[n]; (n[0] === 'b' ? mid : slotMid)[n.slice(1)] = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, n[0] === 'b' ? b[5] : (b[2] + b[5]) / 2]; });
-        function piv(j) { return [j.c[0] * k + off[0], j.c[1] * k + off[1], j.c[2] * k + off[2]]; }
-        function hook(s) { return piv({ c: [s * L.pin[0], L.pin[1], L.pin[2]] }); }
-        view = { off: off, k: k, parts: parts, mid: mid, slotMid: slotMid, eyeY: L.eye[1] * k + off[1], holding: Math.round(p.hold) > 0,
-          pivots: { neck: piv(L.jNeck), waist: p.waist >= 1 ? piv(L.jWaist) : null, tail: p.waist >= 1 ? piv(L.jTail) : null, wingL: hook(-1), wingR: hook(1), footL: piv(L.jFoot[0]), footR: piv(L.jFoot[1]) } };
-        return out;
-      }
-
-      // While a slider is held the chick is built coarsely so it keeps up; letting go builds the real one.
-      var dragging = false;
-      function watchSliders(api) {
-        document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') dragging = true; }, true);
-        ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (dragging) { dragging = false; api.rebuild(); } }, true); });
-      }
-
-      function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
-      var dress = dressTab({
-        wardrobe: WARDROBE, colors: COLORS, looks: LOOKS, colorIndex: hue,
+      var page = petPage({
+        wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'beakColor', 'feetColor'], chest: 'chest', build: buildChick, slotOf: slotOf, inPlace: /^(chest|tummy|tail|wing)/, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'feathers', label: 'Feathers', colors: [['Feathers', 'fur'], ['Beak and comb', 'beakColor'], ['Feet', 'feetColor']] }],
         shot: function (s) { return { looks: [0, 54, 122], hat: [0, 84, 64], eyewear: [0, 61, 50], neck: [0, 38, 50], outfit: [0, 28, 66], hold: [27, 42, 72], shoes: [0, 9, 44] }[s]; }, // centre x, y and height
-        picture: function (p) { return buildChick(p, true).rig.entries; },
-        base: function () { return Object.assign({}, FACE, wear({})); },
-        bare: function () { return wear({}); },
-        surprise: function () {
-          var v = wear({ fur: pick([0, 0, 0, 1, 2, 3, 7, 8, 10, 12]), hatTilt: pick([-12, -6, 0, 0, 6, 12]), eyes: pick([0, 0, 0, 1, 3]) });
-          WARDROBE.forEach(function (w) {
-            var often = { hat: 0.95, eyewear: 0.4, neck: 0.75, outfit: 0.7, hold: 0.6, shoes: 0.6 }[w.id];
-            if (Math.random() > often) return;
-            v[w.id] = 1 + Math.floor(Math.random() * (w.items.length - 1));
-            if (Math.random() < 0.6) { v[w.id + 'Color'] = Math.floor(Math.random() * COLORS.length); v[w.id + 'Trim'] = pick([2, 1, 15, 7, 5].filter(function (c) { return c !== v[w.id + 'Color']; })); }
-          });
-          return v;
-        }
+        surprise: function () { return { fur: pick([0, 0, 0, 1, 2, 3, 7, 8, 10, 12]) }; },
+        often: { hat: 0.95, eyewear: 0.4, neck: 0.75, outfit: 0.7, hold: 0.6, shoes: 0.6 },
+        boop: function (bone) { return { head: 'tilt', chest: 'shimmy', tummy: 'hop', tail: 'shimmy', wingL: 'flap', wingR: 'wave', footL: 'tap', footR: 'tap' }[bone] || 'nod'; }
       });
-
-      function never() { return false; }
-      function dial(group, key, label, min, max, extra) { return Object.assign({ group: group, key: key, label: label, unit: '%', min: min, max: max, step: 5, value: FACE[key] === undefined ? 100 : FACE[key] }, extra); }
-      function select(group, key, label, options, extra) { return Object.assign({ group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: FACE[key] || 0, options: options }, extra); }
-      var hidden = [];
-      WARDROBE.forEach(function (w) {
-        hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id, label: w.label, unit: '', min: 0, max: w.items.length - 1, step: 1, value: 0, showIf: never });
-        ['Color', 'Trim'].forEach(function (c) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id + c, label: w.label + ' ' + c.toLowerCase(), unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }); });
-      });
-      ['fur', 'beakColor', 'feetColor'].forEach(function (k) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: k, label: k, unit: '', min: 0, max: COLORS.length - 1, step: 1, value: FACE[k], showIf: never }); });
-
-      function boop(hit, inDress) {
-        var info = view && view.parts[hit.meshName];
-        if (!info) return;
-        if (inDress && info.slot) dress.show(info.slot);
-        Pet.play({ head: 'tilt', chest: 'shimmy', tummy: 'hop', tail: 'shimmy', wingL: 'flap', wingR: 'wave', footL: 'tap', footR: 'tap' }[info.bone] || 'nod');
-        Pet.burst(['heart'], info.bone, 5); Pet.bump(2); Pet.chirp([1800, 2400]);
-      }
-
       window.MM_GENERATOR = {
         code: 'MM-166',
         category: 'FLEXI // DRESS UP',
@@ -1272,30 +1374,20 @@
           hold: 'Held item', holdTrim: 'Held item trim', holdStick: 'Stick', shoesL: 'Left shoe', shoesLTrim: 'Left shoe trim', shoesR: 'Right shoe', shoesRTrim: 'Right shoe trim'
         },
         parameters: [
-          dial('Body', 'size', 'Size', 80, 180), dial('Body', 'headSize', 'Head size', 80, 125), dial('Body', 'chub', 'Chubbiness', 85, 125), dial('Body', 'cheeks', 'Cheeks', 0, 100), dial('Body', 'fluff', 'Fluff', 0, 100),
-          select('Body', 'belly', 'Belly patch', ['Off', 'On']),
-          select('Face', 'eyes', 'Eyes', EYES), dial('Face', 'eyeSize', 'Eye size', 70, 135), dial('Face', 'eyeGap', 'Eye spacing', 80, 125), select('Face', 'beak', 'Beak', ['Closed', 'Chirping']), dial('Face', 'beakSize', 'Beak size', 70, 140), select('Face', 'blush', 'Blush', ['Off', 'On']),
-          select('Comb', 'tuft', 'Comb or tuft', TUFTS), dial('Comb', 'tuftSize', 'Comb size', 70, 140, { showIf: function (p) { return p.tuft > 0; } }),
-          dial('Wings and feet', 'wingSize', 'Wing size', 80, 130), dial('Wings and feet', 'footSize', 'Foot size', 80, 125, { showIf: function (p) { return !p.shoes; } }),
-          select('Joints', 'waist', 'Wiggly body', ['Off', 'On']), { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 },
-          dial('Fit', 'hatSize', 'Hat size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hat > 0; } }),
-          { group: 'Fit', tab: 'dress', key: 'hatTilt', label: 'Hat tilt', unit: '°', min: -25, max: 25, step: 1, value: 0, showIf: function (p) { return p.hat > 0 && p.hat !== 9; } },
-          dial('Fit', 'holdSize', 'Held item size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hold > 0; } })
-        ].concat(hidden),
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 80, 125), dial(FACE, 'Body', 'chub', 'Chubbiness', 85, 125), dial(FACE, 'Body', 'cheeks', 'Cheeks', 0, 100), dial(FACE, 'Body', 'fluff', 'Fluff', 0, 100),
+          select(FACE, 'Body', 'belly', 'Belly patch', ['Off', 'On']),
+          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 70, 135), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 80, 125), select(FACE, 'Face', 'beak', 'Beak', ['Closed', 'Chirping']), dial(FACE, 'Face', 'beakSize', 'Beak size', 70, 140), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
+          select(FACE, 'Comb', 'tuft', 'Comb or tuft', TUFTS), dial(FACE, 'Comb', 'tuftSize', 'Comb size', 70, 140, { showIf: function (p) { return p.tuft > 0; } }),
+          dial(FACE, 'Wings and feet', 'wingSize', 'Wing size', 80, 130), dial(FACE, 'Wings and feet', 'footSize', 'Foot size', 80, 125, { showIf: function (p) { return !p.shoes; } }),
+          select(FACE, 'Joints', 'waist', 'Wiggly body', ['Off', 'On']), { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
+        ].concat(page.fit, page.hidden),
         presets: PRESETS,
-        tabs: [dress.tab],
-        build: function (p, api) {
-          if (!state && document.addEventListener) watchSliders(api);
-          react(p);
-          cache = assemble(p);
-          Pet.setRig(view);
-          dress.sync();
-          return cache;
-        },
+        tabs: [page.tab],
+        build: page.build,
         // Printed standing up, in four pieces side by side: the body with its wings (all joints in place), the head and the two
         // legs, which click in afterwards. Nothing needs supports.
         printMeshes: function (p, api, built) {
-          var list = cache || built, gap = 6, groups = { head: null, body: null, footL: null, footR: null };
+          var list = page.meshes() || built, view = page.view(), gap = 6, groups = { head: null, body: null, footL: null, footR: null };
           function group(e) { var b = view.parts[e.name].bone; return b === 'head' || b === 'footL' || b === 'footR' ? b : 'body'; }
           list.forEach(function (e) {
             var n = group(e), b = groups[n] || (groups[n] = { lo: [BIG, BIG, BIG], hi: [-BIG, -BIG, -BIG] });
@@ -1316,10 +1408,9 @@
         },
         onStage: Pet.start,
         onFrame: Pet.frame,
-        onPaint: function (part) { var i = view && view.parts[part.kind]; Pet.play('fluffUp'); Pet.burst(['spark', 'heart'], i ? i.bone : 'chest', 7); Pet.chirp([2000, 2500]); },
-        onPick: function (hit) { boop(hit, false); }
+        onPaint: page.onPaint,
+        onPick: page.onPick
       };
-      dress.tab.onPick = function (hit) { boop(hit, true); };
 
     })();
   </script>

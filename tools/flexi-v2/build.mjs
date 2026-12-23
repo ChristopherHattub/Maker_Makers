@@ -30,9 +30,11 @@ ${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
       'use strict';
 
 ${read('kit.js')}
+${read('wardrobe.js')}
 ${read(src + '.js')}
 ${read('stage.js')}
 ${read('dress-tab.js')}
+${read('page-kit.js')}
 ${read(src + '-page.js')}
     })();
   </script>

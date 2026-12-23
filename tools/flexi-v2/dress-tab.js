@@ -21,7 +21,7 @@
             shooter.r.setSize(168, 168);
           }
           var s = new T.Scene(), l = new T.DirectionalLight(0xffffff, 0.4);
-          l.position.set(-40, 80, 90); s.add(l); s.add(new T.HemisphereLight(0xffffff, 0xf2cfe0, 0.78));
+          l.position.set(-40, 80, 90); s.add(l); s.add(new T.HemisphereLight(0xffffff, 0xcfe0f2, 0.78));
           o.picture(params).forEach(function (e) {
             var g = new T.BufferGeometry(), p = e.tris, ids = new Map(), idx = [], pos = [];
             for (var i = 0; i < p.length; i += 3) { // weld, for smooth shading
