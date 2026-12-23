@@ -1176,6 +1176,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/item-clicker.svg',
     programUrl: 'programs/item-clicker.html',
     description: 'A keyboard-switch clicker shaped like an item: ice cream cone, soft serve, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom or fried egg. A base holds one MX-style switch (fixed MX dimensions) and the item-shaped cap presses onto the stem through a cross socket. Each item has its own design sliders (toppings, shapes, counts and sizes), an assembled preview, and paintable parts. Defaults print flat with no supports. Unprinted: the switch fit is estimated.'
+  },
+  {
+    slot: 166,
+    title: 'Flexi Baby Chick',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-chick.svg',
+    programUrl: 'programs/flexi-baby-chick.html',
+    description: 'A plump baby chick with a jointed head, waist, wings and feet, and a wardrobe to play with. Pick from 37 pieces in the Dress Up tab: hats, glasses, scarves and bow ties, outfits, things to hold and shoes, each with its own colours, or press Surprise me. The chick hops, twirls and flaps as you edit. Prints in place lying on its back. Unprinted so far.'
   }
 ];
 
@@ -1240,8 +1249,8 @@ const BUNDLES = [
   { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],
     description: 'Planters, markers and plant stands.' },
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
-    description: 'Print-in-place articulated animals: a dragon, gecko, crocodile, octopus, scorpion, centipede, turtle, shark, seahorse and caterpillar.',
-    generators: ['SLOT-91', 'SLOT-92', 'SLOT-93', 'SLOT-94', 'SLOT-95', 'SLOT-96', 'SLOT-97', 'SLOT-98', 'SLOT-99', 'SLOT-100'] },
+    description: 'Print-in-place articulated animals: a dragon, gecko, crocodile, octopus, scorpion, centipede, turtle, shark, seahorse and caterpillar, plus a baby chick to dress up.',
+    generators: ['SLOT-91', 'SLOT-92', 'SLOT-93', 'SLOT-94', 'SLOT-95', 'SLOT-96', 'SLOT-97', 'SLOT-98', 'SLOT-99', 'SLOT-100', 'SLOT-166'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],

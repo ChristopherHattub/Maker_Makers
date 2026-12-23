@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// Builds the dress-up flexi pages: programs/<name>.html = page shell + kit.js + stage.js + dress-tab.js + the animal's two files.
+// Usage: node tools/flexi-v2/build.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Baby Chick']];
+const read = (f) => readFileSync(join(here, f), 'utf8');
+for (const [name, src, code, title] of PETS) {
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${code} ${title} // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+  <style>
+${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
+</head>
+<body class="mm-gen mm-soft petshop">
+  <script>
+    // ${title}: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, stage.js, dress-tab.js,
+    // ${src}.js, ${src}-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
+    // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
+    (function () {
+      'use strict';
+
+${read('kit.js')}
+${read(src + '.js')}
+${read('stage.js')}
+${read('dress-tab.js')}
+${read(src + '-page.js')}
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>
+`;
+  writeFileSync(join(here, '..', '..', 'programs', name + '.html'), html);
+  console.log('wrote programs/' + name + '.html');
+}

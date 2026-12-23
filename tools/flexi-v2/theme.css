@@ -1,0 +1,17 @@
+/* Pet shop theme: candy panels and a sky-to-pink stage for the dress-up flexi animals. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.petshop {
+  --s-bg: #ffe6f0; --s-panel: #fffafc; --s-panel-a: rgba(255, 250, 252, 0.97); --s-accent: #c2316f; --s-accent-dim: rgba(226, 92, 148, 0.4);
+  --s-text: #54283f; --s-muted: #8a5a72; --s-amber: #a8620a; --s-green: #1f7f5c; --s-edge: #f7b7d2;
+  --s-card: #fff1f7; --s-card-a: rgba(255, 250, 252, 0.92);
+  --s-stage: radial-gradient(circle at 18% 20%, #fff 0 5%, transparent 5.3%), radial-gradient(circle at 23% 17%, #fff 0 7%, transparent 7.3%), radial-gradient(circle at 29% 20%, #fff 0 5%, transparent 5.3%),
+    radial-gradient(circle at 76% 31%, #fff 0 4%, transparent 4.3%), radial-gradient(circle at 80% 28%, #fff 0 6%, transparent 6.3%), radial-gradient(circle at 85% 31%, #fff 0 4%, transparent 4.3%), linear-gradient(180deg, #bfe6ff 0%, #e3ecff 45%, #ffdbe9 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(#ffd0e2 12%, transparent 13%), radial-gradient(#ffd0e2 12%, transparent 13%);
+  background-size: 44px 44px; background-position: 0 0, 22px 22px;
+}
+.petshop .mm-tab, .petshop .mm-btn, .petshop .mm-acc-title, .petshop .mm-gen-title { letter-spacing: 0.02em; }
+.petshop .mm-tab[aria-selected="true"] { background: #c2316f; color: #fff; }
+.petshop .mm-stage canvas { cursor: pointer !important; }
+.petshop .mm-swatch { background: #fff1f7; border-radius: 12px; }
+.petshop .mm-printchip, .petshop .mm-printlist, .petshop .mm-toast, .petshop .mm-viewport .mm-btn { background: rgba(255, 250, 252, 0.94); color: #54283f; }
