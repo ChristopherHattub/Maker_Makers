@@ -179,7 +179,7 @@
           key('hold', 'holdSize', 'curl', 'rings', 'tipSize');
           R.bone('arm1_' + last, 0, [[function (x, y, z) { // keeps clear of the link before
             var c = Math.cos(end.turn), s = Math.sin(end.turn); x -= end.x; z -= end.z;
-            return L.tipFront(x * c - z * s, y, x * s + z * c);
+            return Math.min(L.tipFront(x * c - z * s, y, x * s + z * c), L.rings[last - 1].h + 3 - y);
           }, 0]]);
           carry(p, R, { bone: 'arm1_' + last, bed: 0, x: end.x + reachOut * Math.sin(end.turn), z: end.z + reachOut * Math.cos(end.turn), lean: 0, grip: 4.5, avoid: [] }, o);
         }
