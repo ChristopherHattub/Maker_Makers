@@ -87,6 +87,8 @@
         presets: PRESETS,
         tabs: [page.tab],
         build: page.build,
+        buildLater: page.buildLater,
+        easyDraw: true,
         // Printed standing up, in four pieces side by side: the body with its wings (all joints in place), the head and the two
         // legs, which click in afterwards. Nothing needs supports.
         printMeshes: function (p, api, built) {

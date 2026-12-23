@@ -890,6 +890,7 @@
   // back by placeOffset, setPreview geometry is moved forward). Copies are made: a generator may reuse its arrays.
   var placeOffset = [0, 0, 0];
   function placed(entries, offset) {
+    if (entries.standing && !offset) return { entries: entries, offset: [0, 0, 0] }; // already on the ground and centred
     var min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
     entries.forEach(function (e) {
       var p = e.positions;
@@ -914,37 +915,87 @@
     return h;
   }
 
-  function rebuild() {
+  // cfg.buildLater(params, api, done): optional, for a generator that builds in the background. It returns false when build() can
+  // answer at once, else true and calls done(entries, finished) when there is something to show: maybe a rough model first, then the
+  // finished one. Until then the old model stays on screen, the print check waits, and exports call settleBuild() so that they
+  // never save a rough or outdated model.
+  var pendingBuild = false, heldBuild = null, stageHeld = false, framed = true;
+  function rebuild(now) {
     applyShowIf();
+    if (cfg.buildLater && now !== 'now' && cfg.buildLater(params, api, buildArrived)) {
+      if (!modelData.length) framed = false;
+      pendingBuild = true;
+      $('mm-stats').textContent = 'Building the model...';
+      schedulePrintCheck();
+      return;
+    }
+    pendingBuild = false;
+    showModel(cfg.build(params, api) || []);
+  }
+  function buildArrived(entries, finished) {
+    if (stageHeld && cfg.sculpt && activeTab === 'sculpt') { heldBuild = [entries, finished]; return; } // not under a brush stroke
+    pendingBuild = !finished;
+    showModel(entries);
+    if (!framed) { framed = true; centerCamera(activeTab === 'print' ? 'iso' : 'front'); }
+  }
+  function settleBuild() { if (pendingBuild) { heldBuild = null; rebuild('now'); } }
+  if (cfg.buildLater) {
+    container.addEventListener('pointerdown', function () { stageHeld = true; }, true);
+    ['pointerup', 'pointercancel'].forEach(function (n) {
+      window.addEventListener(n, function () {
+        stageHeld = false;
+        if (heldBuild) setTimeout(function () { var h = heldBuild; heldBuild = null; if (h) buildArrived(h[0], h[1]); }, 0);
+      });
+    });
+  }
+
+  // An entry may come with `mesh`: { position, normal, index, lo, hi, mid }, its welded surface ready to draw, next to `positions`, which
+  // can then be a getter. Such an entry is one paintable part. While it is only looked at, the engine never asks for `positions`.
+  function lightGeometry(m) {
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(m.position, 3));
+    g.setAttribute('normal', new T.BufferAttribute(m.normal, 3));
+    g.setAttribute('color', new T.BufferAttribute(new Float32Array(m.position.length), 3));
+    g.setIndex(new T.BufferAttribute(m.index, 1));
+    g.computeBoundingSphere();
+    return g;
+  }
+
+  function showModel(built) {
+    wake();
     // Once the model is sculpted it stays where it is on the plate, so it does not jump under the cursor.
-    var place = placed(cfg.build(params, api) || [], cfg.sculpt && SC.edited() ? placeOffset : null);
+    var place = placed(built, cfg.sculpt && SC.edited() ? placeOffset : null);
     placeOffset = place.offset;
     var output = place.entries;
-    if (cfg.sculpt) {
+    if (cfg.sculpt && (activeTab === 'sculpt' || SC.edited() || !output.length || !output[0].mesh)) {
       // Work on copies: a generator may keep and reuse its arrays between builds.
-      output = output.map(function (e) { var c = Object.assign({}, e); c.positions = e.positions.slice(); return c; });
+      output = output.map(function (e) { var c = Object.assign({}, e); c.positions = e.positions.slice(); delete c.mesh; return c; });
       if (cfg.sculpt.apply) output = cfg.sculpt.apply(output);
       SC.applyStrokes(output);
       output = SC.split(output);
     }
+    var drawn = new Map(); // welded meshes already on the graphics card
+    modelData.forEach(function (e, i) { if (e.mesh) drawn.set(e.mesh, modelMeshes[i].geometry); });
     modelData = output;
     printCache = null;
 
-    modelMeshes.forEach(function (m) { modelGroup.remove(m); m.geometry.dispose(); });
-    var normalsFor = groupedNormals(output);
-    modelMeshes = output.map(function (entry, entryIndex) {
+    var heavy = output.filter(function (e) { return !e.mesh; }), heavyNormals = groupedNormals(heavy), heavyAt = 0, kept = new Set(), old = modelMeshes;
+    old.forEach(function (m) { modelGroup.remove(m); });
+    modelMeshes = output.map(function (entry) {
+      if (entry.mesh) {
+        var g = drawn.get(entry.mesh);
+        if (!g || kept.has(g)) g = lightGeometry(entry.mesh);
+        kept.add(g);
+        return addModelMesh(entry, g);
+      }
       var geometry = new T.BufferGeometry();
       geometry.setAttribute('position', new T.BufferAttribute(entry.positions, 3));
-      geometry.setAttribute('normal', new T.BufferAttribute(normalsFor[entryIndex], 3));
+      geometry.setAttribute('normal', new T.BufferAttribute(heavyNormals[heavyAt++], 3));
       geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(entry.positions.length), 3));
       geometry.computeBoundingSphere();
-      var mesh = new T.Mesh(geometry, currentModelMaterial(entry.name || 'body'));
-      mesh.name = entry.name || 'body';
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      modelGroup.add(mesh);
-      return mesh;
+      return addModelMesh(entry, geometry);
     });
+    old.forEach(function (m) { if (!kept.has(m.geometry)) m.geometry.dispose(); });
 
     parts = null;
     if (paints.length) ensureParts();
@@ -957,6 +1008,14 @@
     postEmbedModel();
     schedulePrintCheck();
     if (cfg.sculpt) SC.refresh();
+  }
+  function addModelMesh(entry, geometry) {
+    var mesh = new T.Mesh(geometry, currentModelMaterial(entry.name || 'body'));
+    mesh.name = entry.name || 'body';
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    modelGroup.add(mesh);
+    return mesh;
   }
 
   // ---------------------------------------------------------------------------
@@ -1014,6 +1073,7 @@
     if (printWorkerBusy && printWorker) { printWorker.terminate(); printWorker = null; printWorkerBusy = false; } // its answer is out of date
     if (cfg.sculpt && activeTab === 'sculpt') { if (box) box.hidden = true; return; } // checked once, on leaving the tab
     if (box) { box.hidden = false; $('mm-printchip').className = 'mm-printchip is-busy'; $('mm-printchip').textContent = 'Print check...'; }
+    if (pendingBuild) return; // the finished model is still on its way
     printCheckTimer = setTimeout(function () {
       withPrintChecker(function (PC) {
         if (seq !== printCheckSeq) return;
@@ -1037,6 +1097,7 @@
   function showPrintResult(res) {
     var chip = $('mm-printchip'), list = $('mm-printlist'), box = $('mm-printcheck');
     printResult = res;
+    wake();
     if (!res || res.skipped) { box.hidden = true; return; }
     var errors = res.issues.filter(function (i) { return i.severity === 'error'; }).length;
     chip.className = 'mm-printchip ' + (errors ? 'is-bad' : res.issues.length ? 'is-warn' : 'is-ok');
@@ -1073,7 +1134,7 @@
   var EMBED = /[?&]embed=workshop\b/.test(location.search);
   if (EMBED) document.body.classList.add('mm-embed');
   function postEmbedModel() {
-    if (!EMBED || window.parent === window) return;
+    if (!EMBED || window.parent === window || pendingBuild) return; // the Workshop only gets finished models
     window.parent.postMessage({ type: 'mm-model', params: JSON.parse(JSON.stringify(params)),
       state: cfg.embedState ? JSON.parse(JSON.stringify(cfg.embedState.get())) : null,
       parts: modelData.map(function (e) { return { name: e.name || 'body', positions: e.positions.slice() }; }) }, '*');
@@ -1323,7 +1384,7 @@
       // Flat lighting: outline the creases so the form still reads without shading.
       if (lightMode === 'flat' && activeTab !== 'print' && !showcaseOn()) {
         var tris = 0;
-        modelMeshes.forEach(function (mesh) { tris += mesh.geometry.attributes.position.count / 3; });
+        modelMeshes.forEach(function (mesh) { tris += (mesh.geometry.index || mesh.geometry.attributes.position).count / 3; });
         if (tris <= EDGE_MAX_TRIS) modelMeshes.forEach(function (mesh) {
           wireGroup.add(new T.LineSegments(new T.EdgesGeometry(mesh.geometry, EDGE_CREASE_DEG), edgeMaterial));
         });
@@ -1444,6 +1505,13 @@
     partIdsByMesh = [];
     partBaseByMesh = [];
     modelData.forEach(function (entry, meshIndex) {
+      if (entry.mesh) { // known to be one part
+        var tris = entry.mesh.index.length / 3, name = entry.name || 'body';
+        partIdsByMesh[meshIndex] = new Int32Array(tris);
+        partBaseByMesh[meshIndex] = parts.length;
+        parts.push({ kind: name, mesh: meshIndex, centroid: entry.mesh.mid.slice(), color: null, def: entry.color || null, label: labelFor(name, 0, tris) });
+        return;
+      }
       var pos = entry.positions;
       var triCount = pos.length / 9;
       var ids = weldIds(pos);
@@ -1607,6 +1675,15 @@
       var data = colorAttr.array;
       var shade = modelData[meshIndex].shade;
       var triCount = data.length / 9;
+      if (modelData[meshIndex].mesh) { // one part, one colour
+        var whole = !colorTab ? NEUTRAL_MODEL_COLOR : quick ? modelData[meshIndex].color || DEFAULT_COLOR : parts[partBaseByMesh[meshIndex]].color || parts[partBaseByMesh[meshIndex]].def || DEFAULT_COLOR;
+        if (mesh.geometry.userData.fill === whole) return;
+        mesh.geometry.userData.fill = whole;
+        var one = new T.Color(whole);
+        for (var w = 0; w < data.length; w += 3) { data[w] = one.r; data[w + 1] = one.g; data[w + 2] = one.b; }
+        colorAttr.needsUpdate = true;
+        return;
+      }
       var base = new T.Color(NEUTRAL_MODEL_COLOR);
       var quickColor = quick ? new T.Color(modelData[meshIndex].color || DEFAULT_COLOR) : null;
       for (var t = 0; t < triCount; t++) {
@@ -1639,6 +1716,11 @@
     var min = [Infinity, Infinity, Infinity];
     var max = [-Infinity, -Infinity, -Infinity];
     modelData.forEach(function (entry) {
+      if (entry.mesh) {
+        tris += entry.mesh.index.length / 3;
+        for (var a = 0; a < 3; a++) { min[a] = Math.min(min[a], entry.mesh.lo[a]); max[a] = Math.max(max[a], entry.mesh.hi[a]); }
+        return;
+      }
       var p = entry.positions;
       tris += p.length / 9;
       for (var i = 0; i < p.length; i += 3) {
@@ -1789,6 +1871,7 @@
     if (tab !== 'model' && typeof cfg.onHover === 'function') cfg.onHover(null, api);
     dom.extraTabs.forEach(function (t) { if (t.id !== tab && typeof t.cfg.onHover === 'function') t.cfg.onHover(null, api); });
     if (cfg.sculpt) {
+      if (tab === 'sculpt' && modelData.length && modelData[0].mesh) showModel(modelData); // the brushes work on plain triangles
       if (tab !== 'sculpt') SC.brushAt(null);
       if (tab === 'sculpt' || wasSculpt) schedulePrintCheck();
       SC.refresh();
@@ -1815,6 +1898,7 @@
 
   // Binary STL in Z-up print coordinates, sitting on the bed (z = 0).
   function collectTriangles() {
+    settleBuild();
     ensureParts();
     var triangles = [];
     printEntries().forEach(function (entry) {
@@ -1860,6 +1944,7 @@
   // Bambu Studio / OrcaSlicer / PrusaSlicer offer to map to filaments. Only the Color-tab colors are written,
   // never slicer print settings.
   function exportObj() {
+    settleBuild();
     ensureParts();
     // Same Y-up -> Z-up mapping and bed offset as the STL export.
     var minY = Infinity;
@@ -1945,7 +2030,7 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     }).then(function (html) {
-      var shared = ['export-utils.js', 'mesh-utils.js', 'generator-core.js'];
+      var shared = ['export-utils.js', 'mesh-utils.js', 'sculpt.js', 'generator-core.js'];
       var vendor = ['three.min.js', 'OrbitControls.js'];
       function text(url) { return fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); }
       return Promise.all([
@@ -1960,7 +2045,7 @@
           .replace(/<script src="\.\.\/vendor\/three\/(three\.min|OrbitControls)\.js"><\/script>/g, function (m, name) {
             return '<script>\n' + sources[3][name === 'three.min' ? 0 : 1] + '\n<\/script>';
           })
-          .replace(/<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*<script src="shared\/generator-core\.js"><\/script>/, function () {
+          .replace(/<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*(?:<script src="shared\/sculpt\.js"><\/script>\s*)?<script src="shared\/generator-core\.js"><\/script>/, function () {
             return '<script>\n' + sources[1] + '\n' + sources[2].join('\n') + '\n<\/script>';
           });
         saveBlob(new Blob([inlined], { type: 'text/html' }), slug(cfg.title) + '-generator.html');
@@ -2000,6 +2085,7 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, true);
+    wake();
   }
 
   if (typeof ResizeObserver !== 'undefined') {
@@ -2007,10 +2093,41 @@
   }
   window.addEventListener('resize', handleResize);
 
-  function animate() {
+  // cfg.easyDraw: spare a slow computer. A frame is skipped while nothing can have changed (onFrame returned false, the camera rests and
+  // nobody touched the page for a moment). When frames take too long the picture gets fewer pixels, a step at a time, as long as that
+  // helps; on such a computer an idle animation also runs at half the rate.
+  var easy = !cfg.easyDraw ? null : { until: 0, last: 0, sum: 0, count: 0, before: 0, slow: false, done: false,
+    ratios: [1, 0.7, 0.5].map(function (q) { return Math.max(renderer.getPixelRatio() * q, 0.75); }).filter(function (q, i, all) { return all.indexOf(q) === i; }), step: 0, odd: false };
+  function wake() { if (easy) easy.until = performance.now() + 700; }
+  if (easy) ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'click', 'keydown', 'input', 'change', 'message', 'resize', 'focus'].forEach(function (n) { window.addEventListener(n, wake, { capture: true, passive: true }); });
+  function setRatio(step) { easy.step = step; renderer.setPixelRatio(easy.ratios[step]); handleResize(); }
+  function timeFrames(now) {
+    var ms = now - easy.last;
+    if (pendingBuild) { easy.sum = easy.count = 0; return; }
+    if (easy.done || ms > 250) return; // a tab switch or some other pause
+    easy.sum += ms;
+    if (++easy.count < 40) return;
+    var mean = easy.sum / easy.count;
+    easy.sum = easy.count = 0;
+    if (easy.before && mean > easy.before * 0.92) { easy.done = true; setRatio(easy.step - 1); return; } // fewer pixels did not help: it is not the graphics
+    easy.before = 0;
+    if (mean < 26) return; // 38 frames a second or better
+    easy.slow = true;
+    if (easy.step < easy.ratios.length - 1) { easy.before = mean; setRatio(easy.step + 1); } else easy.done = true;
+  }
+
+  function animate(now) {
     requestAnimationFrame(animate);
-    controls.update();
-    if (typeof cfg.onFrame === 'function') cfg.onFrame();
+    if (easy) {
+      now = performance.now();
+      easy.odd = !easy.odd;
+      if (easy.slow && easy.odd && now > easy.until + 2500) { easy.last = now; return; }
+      if (now < easy.until + 2500) timeFrames(now);
+      easy.last = now;
+    }
+    var moved = controls.update();
+    var still = typeof cfg.onFrame === 'function' && cfg.onFrame() === false;
+    if (easy && still && !moved && now > easy.until) return;
     renderer.render(scene, camera);
   }
 
@@ -2023,8 +2140,9 @@
     rebuild();
     centerCamera('front');
     if (cfg.hideModelTab || cfg.tabsFirst) setTab(activeTab);
-    window.MM_STAGE = { THREE: T, modelGroup: modelGroup, getModelData: function () { return modelData; },
+    window.MM_STAGE = { THREE: T, modelGroup: modelGroup, getModelData: function () { return pendingBuild ? [] : modelData; },   // empty while a model is being built
       getEmbed: function () {   // read by the site's "Send to Workshop" button
+        settleBuild();
         return { params: JSON.parse(JSON.stringify(params)), state: cfg.embedState ? JSON.parse(JSON.stringify(cfg.embedState.get())) : null,
           parts: modelData.map(function (e) { return { name: e.name || 'body', positions: e.positions.slice() }; }) };
       } };   // read by tools/hologram.html

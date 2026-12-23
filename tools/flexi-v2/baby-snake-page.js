@@ -108,6 +108,8 @@
         presets: PRESETS,
         tabs: [page.tab],
         build: page.build,
+        buildLater: page.buildLater,
+        easyDraw: true,
         onStage: Pet.start,
         onFrame: Pet.frame,
         onPaint: page.onPaint,

@@ -27,15 +27,19 @@ ${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
 </head>
 <body class="mm-gen mm-soft petshop">
   <script>
-    // ${title}: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, stage.js, dress-tab.js, page-kit.js,
+    // ${title}: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
     // ${src}.js, ${src}-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
       'use strict';
+      var SOURCE = document.currentScript && document.currentScript.text, PAGE = '${name}';
 
+      //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
 ${read('kit.js')}
 ${read('wardrobe.js')}
 ${read(src + '.js')}
+${read('mesher.js')}
+      //#end
 ${read('stage.js')}
 ${read('dress-tab.js')}
 ${read('page-kit.js')}

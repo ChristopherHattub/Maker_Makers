@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dress Up card pictures</title>
+  <style>body { font: 15px sans-serif; margin: 2rem; } img { max-width: 100%; background: #edf6ff; display: block; margin: 0.5rem 0 2rem; }</style>
+</head>
+<body>
+  <h1>Dress Up card pictures</h1>
+  <p>Draws the picture sheets for the Dress Up tab of the flexi animals and posts them to scripts/receive-render.mjs. See docs/flexi-v2.md.<br>
+    ?pets=chick,snake for some of them, &amp;port=5190 for the receiver.</p>
+  <div id="out"></div>
+  <script>
+    (function () {
+      'use strict';
+      var ask = new URLSearchParams(location.search), out = document.getElementById('out');
+      var pets = (ask.get('pets') || 'chick,octopus,penguin,dragon,scorpion,snake,cat,crocodile').split(','), port = ask.get('port') || '5190';
+      function say(text) { var p = document.createElement('p'); p.textContent = text; out.appendChild(p); }
+      function next() {
+        var pet = pets.shift();
+        if (!pet) { say('Done.'); document.title = 'done'; return; }
+        var name = 'flexi-baby-' + pet, frame = document.createElement('iframe');
+        frame.style.cssText = 'width:900px;height:600px;position:absolute;left:-2000px';
+        frame.onload = function () {
+          var w = frame.contentWindow;
+          w.MM_DRESS_CARDS(w.THREE).toBlob(function (blob) {
+            var img = document.createElement('img');
+            img.src = URL.createObjectURL(blob); say(name + ': ' + Math.round(blob.size / 1024) + ' KB'); out.appendChild(img);
+            fetch('http://localhost:' + port + '/save?name=' + name + '.webp', { method: 'POST', body: blob }).catch(function () { say('Could not reach the receiver on port ' + port + '.'); }).then(function () { frame.remove(); next(); });
+          }, 'image/webp', 0.88);
+        };
+        frame.src = '../../programs/' + name + '.html';
+        document.body.appendChild(frame);
+      }
+      next();
+    })();
+  </script>
+</body>
+</html>

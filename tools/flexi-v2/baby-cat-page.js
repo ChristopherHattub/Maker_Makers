@@ -108,6 +108,8 @@
         presets: PRESETS,
         tabs: [page.tab],
         build: page.build,
+        buildLater: page.buildLater,
+        easyDraw: true,
         // Printed in two pieces: the body with its legs and tail, all joints in place, and the head, which clicks in afterwards.
         printMeshes: function (p, api, built) {
           var view = page.view();

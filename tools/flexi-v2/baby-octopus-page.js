@@ -113,6 +113,8 @@
         presets: PRESETS,
         tabs: [page.tab],
         build: page.build, // shown as it prints: flat on the bed, all in one go
+        buildLater: page.buildLater,
+        easyDraw: true,
         onStage: Pet.start,
         onFrame: Pet.frame,
         onPaint: page.onPaint,

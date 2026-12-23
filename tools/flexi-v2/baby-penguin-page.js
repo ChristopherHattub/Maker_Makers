@@ -97,6 +97,8 @@
         presets: PRESETS,
         tabs: [page.tab],
         build: page.build,
+        buildLater: page.buildLater,
+        easyDraw: true,
         // Printed in four pieces: the body with its flippers lying on its back (all joints in place), the head and the two feet
         // standing up. Head and feet click in afterwards.
         printMeshes: function (p, api, built) {

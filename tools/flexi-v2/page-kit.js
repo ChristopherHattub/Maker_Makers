@@ -48,38 +48,76 @@
           Pet.bump(1.5);
         }
 
-        // The mesh list, standing up: scaled, feet on the ground, centred.
-        function assemble(p) {
-          var made = o.build(p, dragging && Pet.live()), k = p.size / 100, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], i, c;
-          var list = made.rig.entries;
-          list.forEach(function (e) { for (i = 0; i < e.tris.length; i++) { c = i % 3; if (e.tris[i] < lo[c]) lo[c] = e.tris[i]; if (e.tris[i] > hi[c]) hi[c] = e.tris[i]; } });
-          var off = [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k], parts = {}, mid = {}, slotMid = {}, bodies = window.MM_FLEXI_BODIES = {}, L = made.L, box = {};
-          function note(key, q) { var b = box[key] || (box[key] = [BIG, BIG, BIG, -BIG, -BIG, -BIG]); for (var a = 0; a < 3; a++) { if (q[a] < b[a]) b[a] = q[a]; if (q[a] > b[a + 3]) b[a + 3] = q[a]; } }
-          var out = list.map(function (e) {
-            var t = new Float32Array(e.tris.length), slot = o.slotOf(e.name);
-            for (i = 0; i < t.length; i += 3) { t[i] = e.tris[i] * k + off[0]; t[i + 1] = e.tris[i + 1] * k + off[1]; t[i + 2] = e.tris[i + 2] * k + off[2]; }
-            for (i = 0; i < t.length; i += 90) { var q = [t[i], t[i + 1], t[i + 2]]; note('b' + e.bone, q); if (slot) note('s' + slot + (e.bone === 'footL' ? 'L' : ''), q); }
-            if (o.inPlace.test(e.bone)) (bodies[e.bone] = bodies[e.bone] || []).push(t);
+        // Takes a packed model (see pack in mesher.js) as the shown one and returns the engine's mesh list.
+        function adopt(r) {
+          var parts = {}, mid = {}, slotMid = {}, box = {}, L = r.L;
+          function note(key, q) { var b = box[key] || (box[key] = [BIG, BIG, BIG, -BIG, -BIG, -BIG]); for (var a = 0; a < 3; a++) { if (q[a] < b[a]) b[a] = q[a]; if (q[a + 3] > b[a + 3]) b[a + 3] = q[a + 3]; } }
+          var out = r.entries.map(function (e) {
+            var slot = o.slotOf(e.name), n = { name: e.name, color: e.color, singlePart: true, bone: e.bone };
+            note('b' + e.bone, e.box); if (slot) note('s' + slot + (e.bone === 'footL' ? 'L' : ''), e.box);
             parts[e.name] = { bone: e.bone, slot: slot };
-            return { name: e.name, positions: t, color: e.color, singlePart: true, bone: e.bone };
+            if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); }
+            return n;
           });
-          // MM_FLEXI_BODIES (above) lists the pieces that print in place, for tools/flexi/check-flexi.mjs
+          out.standing = true; // on the ground and centred already
           Object.keys(box).forEach(function (n) { var b = box[n]; (n[0] === 'b' ? mid : slotMid)[n.slice(1)] = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, n[0] === 'b' ? b[5] : (b[2] + b[5]) / 2]; });
-          function piv(j) { return [j.c[0] * k + off[0], j.c[1] * k + off[1], j.c[2] * k + off[2]]; }
-          view = Object.assign({ off: off, k: k, parts: parts, mid: mid, slotMid: slotMid, eyeY: L.eye[1] * k + off[1] }, o.skeleton(L, piv, p));
-          return out;
+          function piv(j) { return [j.c[0] * r.k + r.off[0], j.c[1] * r.k + r.off[1], j.c[2] * r.k + r.off[2]]; }
+          view = Object.assign({ off: r.off, k: r.k, parts: parts, mid: mid, slotMid: slotMid, eyeY: L.eye[1] * r.k + r.off[1] }, o.skeleton(L, piv, r.p));
+          react(r.p);
+          Pet.setRig(view);
+          return cache = out;
+        }
+        // On the page itself, for the check scripts, for browsers without workers and for an export that cannot wait.
+        function buildHere(p, draft) {
+          var r = pack(o.build(p, draft), p, false), bodies = window.MM_FLEXI_BODIES = {};
+          r.p = Object.assign({}, p);
+          r.entries.forEach(function (e) { if (o.inPlace.test(e.bone)) (bodies[e.bone] = bodies[e.bone] || []).push(e.positions); }); // the pieces that print in place, for tools/flexi/check-flexi.mjs
+          return adopt(r);
         }
 
-        // While a slider is held the chick is built coarsely so it keeps up; letting go builds the real one.
+        // In the browser two background builders do the work: one makes the finished model, the other quick rough ones to look at meanwhile.
+        var fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true };
+        function got(r) {
+          if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return; // something newer or better is on screen
+          shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
+          var list = adopt(r);
+          later(list, r.seq === seq && !r.draft);
+        }
+        function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
+        // The engine's cfg.buildLater: true when the model for p will arrive through done(entries, finished), false to call build() at once.
+        var started = null;
+        function buildLater(p, api, done) {
+          if (!started) { started = api; watchSliders(api); fine = builder(o.build, got, failed); rough = fine && builder(o.build, got, failed); }
+          later = done;
+          var key = JSON.stringify(p), old = state;
+          if (!fine || !rough || (key === shown.key && !shown.draft)) return false;
+          var q = { seq: ++seq, p: JSON.parse(key), draft: false }, live = Pet.live() && old;
+          if (live) { dress.sync(); Pet.bump(1); }
+          // Clothes and colours take a moment. For anything that changes the body a rough model comes first.
+          var body = !old || Object.keys(q.p).some(function (k) { return q.p[k] !== old[k] && !o.wear[k.replace(/(Color|Trim)$/, '')] && o.paints.indexOf(k) < 0; });
+          if (!dragging) fine.ask(q);
+          if (dragging || body) rough.ask(Object.assign({}, q, { draft: true }));
+          return true;
+        }
+
+        // While a slider is held only rough models are built, so it keeps up; letting go builds the real one.
         var dragging = false;
         function watchSliders(api) {
           document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') dragging = true; }, true);
           ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (dragging) { dragging = false; api.rebuild(); } }, true); });
         }
 
+        var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         dress = dressTab({
           pet: o.pet, wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, colorIndex: hue, extras: o.extras, shot: o.shot,
-          picture: function (p) { return o.build(p, true).rig.entries; },
+          sheet: '../assets/dress-cards/' + PAGE + '.webp',
+          picture: function (p, got) { // without got: at once and in full detail, for the sheet
+            var here = function (draft) { var r = pack(o.build(p, draft), p, true); r.entries.forEach(function (e) { e.mesh = weldedMesh(e.tris, r.k, r.off); }); return r; };
+            if (!got) return here(false);
+            asked = { n: asked ? asked.n + 1 : 1, got: got, here: here };
+            if (drawer === null) drawer = builder(o.build, function (r) { if (r.seq === asked.n) asked.got(r); }, function () { drawer = false; asked.got(asked.here(true)); }) || false;
+            if (drawer) drawer.ask({ seq: asked.n, p: p, draft: true }); else got(here(true));
+          },
           base: function () { return Object.assign({}, o.face, o.wearLook({})); },
           bare: function () { return o.wearLook({}); },
           surprise: function () {
@@ -105,17 +143,19 @@
           Pet.play(o.boop(info.bone));
           Pet.burst(['heart'], info.bone, 5); Pet.bump(2); Pet.chirp([1800, 2400]);
         }
+        window.MM_DRESS_CARDS = dress.cards; // for tools/flexi-v2/cards.html
         dress.tab.onPick = function (hit) { boop(hit, true); };
         return {
           hidden: hidden, tab: dress.tab, view: function () { return view; }, meshes: function () { return cache; },
           fit: [dial(o.face, 'Fit', 'hatSize', 'Hat size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hat > 0; } }),
             { group: 'Fit', tab: 'dress', key: 'hatTilt', label: 'Hat tilt', unit: '°', min: -25, max: 25, step: 1, value: 0, showIf: function (p) { return p.hat > 0 && p.hat !== 9; } },
             dial(o.face, 'Fit', 'holdSize', 'Held item size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hold > 0; } })],
-          build: function (p, api) {
-            if (!state && document.addEventListener) watchSliders(api);
-            react(p);
-            cache = assemble(p);
-            Pet.setRig(view);
+          buildLater: buildLater,
+          build: function (p) {
+            var key = JSON.stringify(p), draft = dragging && !fine && Pet.live();
+            if (cache && !draft && key === shown.key && !shown.draft) return cache;
+            shown = { seq: ++seq, key: key, draft: draft }; // answers still on their way are out of date
+            buildHere(p, draft);
             dress.sync();
             return cache;
           },

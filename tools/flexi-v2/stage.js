@@ -89,8 +89,8 @@
           M.b.makeTranslation(p[0], p[1], p[2]); out.multiply(M.b).multiply(M.a); M.b.makeTranslation(-p[0], -p[1], -p[2]); out.multiply(M.b);
           return out;
         }
-        function frame() {
-          if (!env || !rig) return;
+        function frame() { // false when nothing moves, so the engine can skip drawing
+          if (!env || !rig) return false;
           var t = now(), dt = Math.min(0.05, t - last), i;
           last = t;
           var printing = !env.modelGroup.visible || (document.getElementById('mm-tab-print') || { getAttribute: function () {} }).getAttribute('aria-selected') === 'true';
@@ -122,6 +122,7 @@
             b.s.position.x += b.v[0] * dt; b.s.position.y += b.v[1] * dt; b.s.position.z += b.v[2] * dt;
             b.s.scale.setScalar(b.size * back(q * 5)); b.s.material.opacity = 1 - ease(q * 2.2 - 1.2); b.s.material.rotation += b.spin * dt;
           }
+          return !still && (dancing || Math.abs(sq) + Math.abs(sqV) > 1e-3) || bits.length > 0;
         }
         function pose(o, t) {
           var B = {}, kids = env.modelGroup.children, x0 = rig.off[0], z0 = rig.stand;

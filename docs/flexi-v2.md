@@ -10,10 +10,12 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | --- | --- |
 | `kit.js` | Shapes as signed distance functions, grid sampling, marching cubes, the joints (`hitch` prints in place, `snap` clicks together), and `Rig` (bones, paintable entries, joint cuts, cache). |
 | `wardrobe.js` | Shared by all animals: `COLORS`, `RACK` (hats, glasses, neckwear, held items) and the code that fits them on a head, neck or hand; eye styles. |
+| `mesher.js` | Packs `build()`'s pieces into welded meshes, and runs that in background workers (see [Speed](#speed)). |
 | `page-kit.js` | Shared page logic: looks, reactions to edits, display list, hidden wardrobe parameters (`petPage`). |
 | `baby-chick.js` | The chick's proportions, body, face and `WARDROBE` (item names, default colours, its own outfits and shoes). |
 | `stage.js` | The sky-blue stage, idle life, reactions, sprites and optional chirps (`Pet`). |
-| `dress-tab.js` | The Dress Up tab: pills, picture cards rendered from the real pieces, colour dots. |
+| `dress-tab.js` | The Dress Up tab: pills, picture cards, colour dots. |
+| `cards.html` | Draws the picture sheets for those cards, see [Speed](#speed). |
 | `baby-chick-page.js` | Sliders, looks, which reaction each setting plays, display and print poses. |
 | `baby-octopus.js`, `baby-octopus-page.js` | The same two files for the octopus. |
 | `baby-penguin.js`, `baby-penguin-page.js` | The same for the penguin. |
@@ -22,6 +24,19 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
+
+## Speed
+
+A finished model takes one to several seconds to build on a slow computer, so none of that happens on the page itself:
+
+- **Background building.** Two workers run the text between `//#shapes` and `//#end` in the page's own script (kit, wardrobe, the animal's shape file, `mesher.js`). Nothing in there may touch `document` or `window`. One worker builds the finished model, the other a rough one to look at while a slider is held or the body changes. Only the newest request counts. Results reach the engine through `cfg.buildLater`; `build()` still works on the spot for the check scripts, for browsers without workers and for an export that cannot wait.
+- **Exports never use a rough model.** The engine finishes the model first (`settleBuild`).
+- **Only changed meshes travel.** A mesh that did not change keeps its `id`, is not sent again and stays on the graphics card. This works because `Rig.memo` and `placeRing` hand back the same array for the same input, so never edit a `tris` array in place.
+- **`skeleton()` and `slotOf()` run on the page** with a copy of `L` that has no functions in it.
+- **`easyDraw`** (engine option): fewer pixels when frames are slow, no drawing while nothing moves.
+- **Card pictures** ship as one sheet per animal in `assets/dress-cards/`, drawn from the default animal. **Redraw them after changing a shape, a look, a wardrobe item or a default:** run `node scripts/receive-render.mjs --out assets/dress-cards`, then open `tools/flexi-v2/cards.html` through the dev server (`?pets=chick` for one). A sheet of the wrong size, or none (the standalone download), makes the tab draw the pictures live; a sheet that is merely out of date is not noticed.
+
+Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (the workers themselves are not slowed by that test): the longest freeze while loading went from 2.2-8.1 s to 0.5-0.8 s, letting go of a slider from 2.0-7.2 s to 0.1-0.3 s, and opening Dress Up from 9.5-14.2 s to under 0.5 s.
 
 ## How the chick prints
 

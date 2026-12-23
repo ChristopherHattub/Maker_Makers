@@ -79,7 +79,8 @@ iframe { position: absolute; left: -9999px; top: 0; width: 1100px; height: 800px
       setTimeout(function () {
         var parts = meshes.map(function (m, k) {
           m.updateMatrixWorld(true);
-          return { name: meshes.length === names.length ? names[k] : null, pos: m.geometry.attributes.position.array.slice(), col: m.geometry.attributes.color.array.slice(), mat: m.matrixWorld.clone() };
+          var g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; // the flexi animals share their corners
+          return { name: meshes.length === names.length ? names[k] : null, pos: g.attributes.position.array.slice(), col: g.attributes.color.array.slice(), mat: m.matrixWorld.clone() };
         });
         resolve({ T: T, parts: parts });
       }, 400);

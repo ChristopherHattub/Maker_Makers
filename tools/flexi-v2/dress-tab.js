@@ -1,10 +1,10 @@
       // =======================================================================
-      // Dress Up tab (source: tools/flexi-v2/dress-tab.js): category pills, picture cards rendered from the real pieces, colours.
+      // Dress Up tab (source: tools/flexi-v2/dress-tab.js): category pills, picture cards, colours.
       // Everything it changes is a normal parameter, so presets, the Workshop and the print check all see it.
       // =======================================================================
-      // o: { wardrobe, colors, looks, extras: colour-only categories, shot(slot): camera frame, picture(params): entries, base(): params, surprise(), bare() }
+      // o: { wardrobe, colors, looks, extras: colour-only categories, shot(slot): camera frame, sheet: url of the ready-made pictures, picture(params, got): packed model for a picture, base(): params, surprise(), bare() }
       function dressTab(o) {
-        var api = null, open = 'looks', nodes = {}, pics = {}, queue = [], shooter = null, sync = function () {};
+        var api = null, open = 'looks', nodes = {}, pics = {}, queue = [], waiting = [], shooter = null, sync = function () {};
         function el(tag, cls, text, on) {
           var n = document.createElement(tag);
           if (cls) n.className = cls;
@@ -14,53 +14,76 @@
           return n;
         }
         // ---- pictures ----
-        function shoot(params, f) {
-          var T = api.THREE;
+        // They always show the default animal, so they ship as one sheet (tools/flexi-v2/cards.html draws it with cards() below). Without the
+        // sheet, as in the standalone download, each picture is drawn from the real pieces when its card is shown.
+        var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
+        function every() { // [key, params, camera frame] in the order of the sheet
+          if (list) return list;
+          list = o.looks.map(function (l) { return ['look-' + l.label, Object.assign(o.base(), l.values), o.shot('looks')]; });
+          o.wardrobe.forEach(function (w) { w.items.forEach(function (it, i) { var v = o.base(); v[w.id] = i; list.push([w.id + i, v, o.shot(w.id)]); }); });
+          list.forEach(function (c) { c[1].size = 100; });
+          return list;
+        }
+        function shoot(r, f, T) { // r: a packed model with welded meshes
           if (!shooter) {
             shooter = { r: new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), c: new T.OrthographicCamera(-1, 1, 1, -1, 1, 900) };
-            shooter.r.setSize(168, 168);
+            shooter.r.setSize(SIDE, SIDE);
           }
           var s = new T.Scene(), l = new T.DirectionalLight(0xffffff, 0.4);
           l.position.set(-40, 80, 90); s.add(l); s.add(new T.HemisphereLight(0xffffff, 0xcfe0f2, 0.78));
-          o.picture(params).forEach(function (e) {
-            var g = new T.BufferGeometry(), p = e.tris, ids = new Map(), idx = [], pos = [];
-            for (var i = 0; i < p.length; i += 3) { // weld, for smooth shading
-              var k = Math.round(p[i] * 500) + ',' + Math.round(p[i + 1] * 500) + ',' + Math.round(p[i + 2] * 500), id = ids.get(k);
-              if (id === undefined) { id = pos.length / 3; ids.set(k, id); pos.push(p[i], p[i + 1], p[i + 2]); }
-              idx.push(id);
-            }
-            g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-            s.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
+          r.entries.forEach(function (e) {
+            var g = new T.BufferGeometry(), m;
+            g.setAttribute('position', new T.BufferAttribute(e.mesh.position, 3)); g.setAttribute('normal', new T.BufferAttribute(e.mesh.normal, 3)); g.setIndex(new T.BufferAttribute(e.mesh.index, 1));
+            m = new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 }));
+            m.position.set(-r.off[0], -r.off[1], -r.off[2]); s.add(m);
           });
           var c = shooter.c, h = f[2] / 2;
           c.left = -h; c.right = h; c.top = h; c.bottom = -h; c.updateProjectionMatrix();
           var z = f[3] === undefined ? 10 : f[3], v = f[4] || [60, 40, 260 - z]; // f: x and y of the middle, height, then optionally its z and the way to the camera
           c.position.set(f[0] + v[0], f[1] + v[1], z + v[2]); c.lookAt(f[0], f[1], z);
           shooter.r.render(s, c);
-          var url = shooter.r.domElement.toDataURL('image/png');
           s.traverse(function (m) { if (m.geometry) { m.geometry.dispose(); m.material.dispose(); } });
-          return url;
+          return shooter.r.domElement;
         }
-        function want(key, img, params, f) {
-          if (pics[key]) { img.src = pics[key]; return; }
-          queue.push({ key: key, img: img, params: params, f: f });
-          if (queue.length === 1) setTimeout(work, 60);
+        function cards(T) { // the whole sheet, in full detail
+          var all = every(), n = document.createElement('canvas'), x = n.getContext('2d');
+          n.width = COLS * SIDE; n.height = Math.ceil(all.length / COLS) * SIDE;
+          all.forEach(function (q, i) { x.drawImage(shoot(o.picture(q[1]), q[2], T), i % COLS * SIDE, Math.floor(i / COLS) * SIDE, SIDE, SIDE); });
+          return n;
+        }
+        function paint(c) {
+          var i = every().map(function (q) { return q[0]; }).indexOf(c.key), rows = Math.ceil(every().length / COLS);
+          if (pics[c.key]) c.pic.style.backgroundImage = 'url(' + pics[c.key] + ')';
+          else if (sheet && sheet.src) {
+            c.pic.style.backgroundImage = 'url("' + sheet.src + '")'; c.pic.style.backgroundSize = COLS * 100 + '% ' + rows * 100 + '%';
+            c.pic.style.backgroundPosition = i % COLS / (COLS - 1) * 100 + '% ' + (rows > 1 ? Math.floor(i / COLS) / (rows - 1) * 100 : 0) + '%';
+          } else if (sheet === false) { queue.push({ key: c.key, pic: c.pic, params: every()[i][1], f: every()[i][2] }); if (queue.length === 1) setTimeout(work, 60); }
+          else waiting.push(c);
+        }
+        function want(key, pic) {
+          if (sheet === null) {
+            var img = new Image(), done = function (ok) { sheet = ok ? img : false; waiting.splice(0).forEach(paint); };
+            sheet = 'wait';
+            img.onload = function () { done(img.naturalWidth === COLS * SIDE && img.naturalHeight === Math.ceil(every().length / COLS) * SIDE); }; // another size: an old sheet
+            img.onerror = function () { done(false); };
+            img.src = o.sheet;
+          }
+          paint({ key: key, pic: pic });
         }
         function work() {
           var q = queue[0];
           if (!q) return;
-          if (!pics[q.key]) { try { pics[q.key] = shoot(q.params, q.f); } catch (e) { pics[q.key] = 'data:,'; } }
-          q.img.src = pics[q.key];
-          queue.shift();
-          if (queue.length) setTimeout(work, 12);
+          function next() { q.pic.style.backgroundImage = 'url(' + pics[q.key] + ')'; if (queue[0] !== q) return; queue.shift(); if (queue.length) setTimeout(work, 12); }
+          if (pics[q.key]) { next(); return; }
+          o.picture(q.params, function (r) { try { pics[q.key] = shoot(r, q.f, api.THREE).toDataURL('image/png'); } catch (e) { pics[q.key] = 'data:,'; } next(); });
         }
         // ---- pieces of the panel ----
-        function card(label, key, params, f, on, pressed) {
-          var b = el('button', 'mm-dress-card', '', on), img = el('img');
-          img.alt = ''; b.appendChild(img); b.appendChild(el('span', '', label));
+        function card(label, key, on, pressed) {
+          var b = el('button', 'mm-dress-card', '', on), pic = el('i', 'mm-dress-pic');
+          b.appendChild(pic); b.appendChild(el('span', '', label));
           b.setAttribute('aria-pressed', 'false');
           b.sync = function () { b.setAttribute('aria-pressed', String(pressed())); };
-          want(key, img, params, f);
+          want(key, pic);
           return b;
         }
         function dots(title, key, own) {
@@ -78,19 +101,18 @@
         function each(root, fn) { Array.prototype.forEach.call(root.querySelectorAll('button'), fn); }
         function draw() {
           var box = nodes.box, w = o.wardrobe.filter(function (x) { return x.id === open; })[0];
-          queue = []; box.innerHTML = '';
+          queue = []; waiting = []; box.innerHTML = '';
           var grid = el('div', 'mm-dress-grid');
           if (open === 'looks') {
             grid.className += ' mm-dress-grid--big';
             o.looks.forEach(function (l) {
-              grid.appendChild(card(l.label, 'look-' + l.label, Object.assign(o.base(), l.values), o.shot('looks'), function () { api.setParams(l.values); },
+              grid.appendChild(card(l.label, 'look-' + l.label, function () { api.setParams(l.values); },
                 function () { return Object.keys(l.values).every(function (k) { return api.params[k] === l.values[k]; }); }));
             });
             box.appendChild(grid);
           } else if (w) {
             w.items.forEach(function (it, i) {
-              var v = o.base(); v[w.id] = i;
-              grid.appendChild(card(it[0], w.id + i, v, o.shot(w.id), function () {
+              grid.appendChild(card(it[0], w.id + i, function () {
                 var n = {}; n[w.id] = i; if (api.params[w.id] !== i) n[w.id + 'Color'] = n[w.id + 'Trim'] = -1; // a new item starts in its own colours
                 api.setParams(n);
               }, function () { return Math.round(api.params[w.id]) === i; }));
@@ -137,7 +159,7 @@
               if (btn) btn.addEventListener('click', function () { if (first) { first = false; draw(); } });
               sync();
             } },
-          sync: function () { sync(); },
+          sync: function () { sync(); }, cards: cards,
           show: function (slot) { if (slot !== open && o.wardrobe.some(function (x) { return x.id === slot; })) { open = slot; draw(); } }
         };
       }

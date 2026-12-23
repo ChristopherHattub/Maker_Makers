@@ -184,7 +184,7 @@
         // ---- wings ----
         if (wingKind) dragonWings(p, F, L, wingKind, { paint: paint, hot: hot, base: base });
         F.entries.forEach(function (e) {
-          var w = L.wingFrames[/L$/.test(e.bone) ? 0 : 1], t = new Float32Array(e.tris.length);
+          var w = L.wingFrames[/L$/.test(e.bone) ? 0 : 1], t = new Float32Array(e.tris.length); t.idx = e.tris.idx;
           for (var i = 0; i < t.length; i += 3) for (var c = 0; c < 3; c++) t[i + c] = w.c[c] + (/L$/.test(e.bone) ? -1 : 1) * e.tris[i] * w.U[c] - e.tris[i + 2] * w.V[c] + (e.tris[i + 1] - WING_H) * w.N[c];
           R.entries.push({ bone: e.bone, name: e.name, tris: t, color: e.color });
         });

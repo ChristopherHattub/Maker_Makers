@@ -234,28 +234,36 @@
         var e = row(p), f = row(p + L);
         return (e + (row(q) - e) * b) * (1 - d) + (f + (row(q + L) - f) * b) * d;
       };
+      // The triangles, three corners each. `idx` on the result says which corners are the same point, for smooth shading.
       Grid.prototype.mesh = function () {
-        var n = this.n, c = this.c, o = this.o, v = this.v, L = n[0] * n[1], off = [0, 1, 1 + n[0], n[0], L, L + 1, L + 1 + n[0], L + n[0]];
-        var ids = new Map(), pos = [], out = [], i, j, k, e;
+        var n = this.n, c = this.c, o = this.o, v = this.v, w = n[0], L = w * n[1], off = [0, 1, 1 + w, w, L, L + 1, L + 1 + w, L + w];
+        var here = new Int32Array(L * 3).fill(-1), next = new Int32Array(L * 3).fill(-1), pos = [], out = [], i, j, k, e; // the points on the edges of this layer and the next
         function vert(p, i, j, k, e) {
-          var a = EDGE[e][0], b = EDGE[e][1], pa = p + off[a], axis = e >= 8 ? 2 : (e % 4 === 1 || e % 4 === 3) ? 1 : 0, key = pa * 3 + axis, id = ids.get(key);
-          if (id !== undefined) return id;
+          var a = EDGE[e][0], b = EDGE[e][1], pa = p + off[a], axis = e >= 8 ? 2 : (e % 4 === 1 || e % 4 === 3) ? 1 : 0, up = pa - k * L >= L, ids = up ? next : here, key = (pa - (up ? k + 1 : k) * L) * 3 + axis, id = ids[key];
+          if (id >= 0) return id;
           var va = v[pa], vb = v[p + off[b]], t = clamp(va / (va - vb), 0.03, 0.97), A = CORNER[a], q = [i + A[0], j + A[1], k + A[2]];
           q[axis] += t;
-          id = pos.length / 3; ids.set(key, id);
+          id = ids[key] = pos.length / 3;
           var z = o[2] + q[2] * c;
           pos.push(o[0] + q[0] * c, o[1] + q[1] * c, z < 0.2 * c ? 0 : z);
           return id;
         }
-        for (k = 0; k < n[2] - 1; k++) for (j = 0; j < n[1] - 1; j++) for (i = 0; i < n[0] - 1; i++) {
-          var p = i + n[0] * (j + n[1] * k), m = 0;
-          for (e = 0; e < 8; e++) if (v[p + off[e]] < 0) m |= 1 << e;
-          if (m === 0 || m === 255) continue;
-          var t = MC[m];
-          for (e = 0; e < t.length; e++) out.push(vert(p, i, j, k, t[e]));
+        for (k = 0; k < n[2] - 1; k++) {
+          for (j = 0; j < n[1] - 1; j++) {
+            var p = w * (j + n[1] * k), m, r = (v[p] < 0 ? 1 : 0) | (v[p + w] < 0 ? 8 : 0) | (v[p + L] < 0 ? 16 : 0) | (v[p + L + w] < 0 ? 128 : 0); // the four corners shared with the cell before
+            for (i = 0; i < w - 1; i++, p++) {
+              m = r | (v[p + 1] < 0 ? 2 : 0) | (v[p + 1 + w] < 0 ? 4 : 0) | (v[p + 1 + L] < 0 ? 32 : 0) | (v[p + 1 + L + w] < 0 ? 64 : 0);
+              r = (m & 2) >> 1 | (m & 4) << 1 | (m & 32) >> 1 | (m & 64) << 1;
+              if (m === 0 || m === 255) continue;
+              var t = MC[m];
+              for (e = 0; e < t.length; e++) out.push(vert(p, i, j, k, t[e]));
+            }
+          }
+          var was = here; here = next; next = was.fill(-1);
         }
         var tri = new Float32Array(out.length * 3);
         for (i = 0; i < out.length; i++) { tri[i * 3] = pos[out[i] * 3]; tri[i * 3 + 1] = pos[out[i] * 3 + 1]; tri[i * 3 + 2] = pos[out[i] * 3 + 2]; }
+        tri.idx = Uint32Array.from(out);
         return tri;
       };
 
@@ -399,9 +407,14 @@
       // A link is drawn on its own with the middle of its inner ball at the origin and the chain running along +z.
       // Its sizes: { r: ball radius, w, h: half width and height, from: the gap in front, to: the gap at the far end, next: where the next ball sits }.
       // Moves a shape or a triangle list from a link's own frame to its place in the chain.
+      // The result is kept with the list, so a link that did not change stays the same array from build to build.
       function placeRing(tris, at) {
+        var put = tris.put || (tris.put = new Map()), id = at.x + ',' + at.z + ',' + at.turn;
+        if (put.has(id)) return put.get(id);
+        if (put.size > 60) put.clear();
         var c = Math.cos(at.turn), s = Math.sin(at.turn), out = new Float32Array(tris.length);
         for (var i = 0; i < tris.length; i += 3) { out[i] = tris[i] * c + tris[i + 2] * s + at.x; out[i + 1] = tris[i + 1]; out[i + 2] = tris[i + 2] * c - tris[i] * s + at.z; }
+        out.idx = tris.idx; put.set(id, out);
         return out;
       }
       function around(f, turn, r) { // a function drawn along +z, turned to face a chain and moved r mm out
