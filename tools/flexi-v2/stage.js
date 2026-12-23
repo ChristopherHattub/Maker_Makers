@@ -5,6 +5,7 @@
       var Pet = (function () {
         var env = null, T = null, rig = null, acts = [], bits = [], slotFx = {}, sq = 0, sqV = 0, blinkAt = 1.5, last = 0, gaze = [0, 0], look = [0, 0];
         var podium = null, tex = {}, dancing = true, sound = false, audio = null, still = false;
+        var TURN = 0.35; // it stands a little sideways, so its body and tail show
         var calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (calm) dancing = false;
         function now() { return performance.now() / 1000; }
@@ -60,7 +61,7 @@
         var MOVES = {
           nod: [0.7, function (o, t) { o.nod += 0.2 * Math.sin(t * TAU * 1.5) * (1 - t); }],
           shake: [0.8, function (o, t) { o.yawHead += 0.38 * Math.sin(t * TAU * 2.5) * (1 - t); }],
-          shimmy: [1, function (o, t) { var s = Math.sin(t * TAU * 3) * hump(t); o.waist += 0.13 * s; o.head -= 0.16 * s; o.wing += 0.3 * hump(t); }],
+          shimmy: [1, function (o, t) { var s = Math.sin(t * TAU * 3) * hump(t); o.waist += 0.2 * s; o.head -= 0.16 * s; o.wing += 0.3 * hump(t); }],
           twirl: [0.95, function (o, t) { o.yaw += TAU * ease(t); o.y += 9 * hump(t); o.wing += 0.7 * hump(t); }],
           flap: [0.9, function (o, t) { o.wing += (0.45 + 0.45 * Math.sin(t * TAU * 4)) * hump(t); o.y += 5 * hump(t); }],
           tap: [0.9, function (o, t) { o.footL += 0.35 * Math.max(0, Math.sin(t * TAU * 2)); o.footR += 0.35 * Math.max(0, -Math.sin(t * TAU * 2)); o.roll += 0.05 * Math.sin(t * TAU * 2); }],
@@ -95,7 +96,7 @@
           last = t;
           var printing = !env.modelGroup.visible || (document.getElementById('mm-tab-print') || { getAttribute: function () {} }).getAttribute('aria-selected') === 'true';
           podium.visible = !printing; env.plateMesh.parent.visible = printing;
-          env.modelGroup.position.set(-rig.off[0], 0, -rig.pivots.footL[2] - 3); // feet on the middle of the cake
+          env.modelGroup.position.set(-rig.off[0], 0, -rig.pivots.footL[2] - (printing ? 0 : 5)); // feet on the middle of the cake
           env.hemi.groundColor.set(printing ? '#1e293b' : '#e8c4d6');
           var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
           still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
@@ -103,7 +104,7 @@
           var o = { y: 0, yaw: 0, roll: 0, head: 0, yawHead: 0, nod: 0, waist: 0, wing: 0, wingL: 0, wingR: 0, footL: 0, footR: 0, blink: 0, puff: 0 };
           if (dancing) {
             var idle = document.getElementById('mm-tab-color') && document.getElementById('mm-tab-color').getAttribute('aria-selected') === 'true' ? 0.3 : 1; // calmer while painting
-            o.head += 0.035 * Math.sin(t * 1.3) * idle; o.waist += 0.018 * Math.sin(t * 1.3 + 1) * idle; o.wing += 0.05 * (1 + Math.sin(t * 2.1)) * idle; o.puff += 0.009 * Math.sin(t * 2.6);
+            o.head += 0.035 * Math.sin(t * 1.3) * idle; o.waist += 0.03 * Math.sin(t * 1.3 + 1) * idle; o.wing += 0.05 * (1 + Math.sin(t * 2.1)) * idle; o.puff += 0.009 * Math.sin(t * 2.6);
             look[0] += (gaze[0] - look[0]) * Math.min(1, dt * 5); look[1] += (gaze[1] - look[1]) * Math.min(1, dt * 5);
             o.yawHead += look[0] * 0.3 * idle; o.nod += look[1] * 0.14 * idle;
             if (t > blinkAt) { if (t > blinkAt + 0.14) blinkAt = t + 1.8 + Math.random() * 3.2; else o.blink = 1; }
@@ -122,15 +123,16 @@
           }
         }
         function pose(o, t) {
-          var P = rig.pivots, B = {}, kids = env.modelGroup.children;
+          var P = rig.pivots, B = {}, kids = env.modelGroup.children, bend = P.waist ? clamp(o ? o.waist : 0, -0.12, 0.12) : 0;
           if (o) {
             var root = new T.Matrix4(), sy = 1 + sq + o.puff * 0.4, sx = 1 - sq * 0.55 + o.puff * 0.6;
             root.makeTranslation(0, o.y, 0);
-            about(root, rig.off[0], 0, 0, 0, o.yaw, o.roll);
-            M.b.makeTranslation(rig.off[0], 0, 0); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-rig.off[0], 0, 0); root.multiply(M.b);
-            B.tummy = root;
-            B.chest = P.waist ? about(root.clone(), P.waist[0], P.waist[1], P.waist[2], 0, 0, o.waist) : root;
-            B.head = about(B.chest.clone(), P.neck[0], P.neck[1], P.neck[2], o.nod, o.yawHead, o.head);
+            about(root, rig.off[0], 0, P.footL[2], 0, o.yaw + TURN, o.roll);
+            M.b.makeTranslation(rig.off[0], 0, P.footL[2]); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-rig.off[0], 0, -P.footL[2]); root.multiply(M.b);
+            B.chest = root;
+            B.tummy = P.waist ? about(root.clone(), P.waist[0], P.waist[1], P.waist[2], 0, bend, 0) : root;
+            B.tail = P.tail ? about(B.tummy.clone(), P.tail[0], P.tail[1], P.tail[2], 0, bend * 1.2, 0) : root;
+            B.head = about(B.chest.clone(), P.neck[0], P.neck[1], P.neck[2], o.nod, o.yawHead, o.head - 0.1);
             B.wingL = about(B.chest.clone(), P.wingL[0], P.wingL[1], P.wingL[2], 0, 0, -(o.wing + o.wingL));
             B.wingR = about(B.chest.clone(), P.wingR[0], P.wingR[1], P.wingR[2], 0, 0, o.wing * (rig.holding ? 0.4 : 1) + o.wingR);
             B.footL = about(root.clone(), P.footL[0], P.footL[1], P.footL[2], 0, 0, -o.footL);
@@ -141,7 +143,7 @@
             if (!info || !m.isMesh) return;
             m.matrixAutoUpdate = false;
             if (!o) { m.matrix.identity(); return; }
-            m.matrix.copy(B[info.bone] || B.tummy);
+            m.matrix.copy(B[info.bone] || B.chest);
             if (o.blink && (m.name === 'eyes' || m.name === 'shine') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
             var fx = info.slot && slotFx[info.slot];
             if (!fx) return;

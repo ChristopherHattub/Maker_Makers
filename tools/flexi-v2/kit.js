@@ -1,8 +1,9 @@
       // =======================================================================
       // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
-      // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up the animal, z out of its
-      // tummy. It prints lying on its back, so z = 0 is the bed and z is the print height. Every moving piece is a "bone" that
-      // rests on the bed; `Rig` samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
+      // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
+      // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
+      // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
+      // Inside a Grid the axes are the printer's: (x, -z, y - bed), so its third axis is always the print height.
       // =======================================================================
       var TAU = Math.PI * 2, BIG = 1e3;
       function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
@@ -52,6 +53,12 @@
           return Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - e;
         };
       }
+      function pillow(g, h0, h1) { // a flat outline puffed up from h0 half thickness at the rim by h1 in the middle
+        return function (x, y, z) {
+          var d = g(x, y), t = clamp(-d / 5, 0, 1), a = d + h0, b = Math.abs(z) - h1 * t * (2 - t);
+          return (Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - h0) * 0.85;
+        };
+      }
       // ---- 2D outlines ----
       function disc2(r) { return function (x, y) { return Math.sqrt(x * x + y * y) - r; }; }
       function box2(w, h, e) { return function (x, y) { var a = Math.abs(x) - w + e, b = Math.abs(y) - h + e; return Math.min(Math.max(a, b), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0)) - e; }; }
@@ -80,6 +87,11 @@
           p.push([s * q * q * q, s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 16]);
         }
         return poly2(p);
+      }
+      function ell2(c, r) { return function (x, y) { x = (x - c[0]) / r[0]; y = (y - c[1]) / r[1]; var k = Math.sqrt(x * x + y * y), q = Math.hypot(x / r[0], y / r[1]); return q < 1e-6 ? -Math.min(r[0], r[1]) : k * (k - 1) / q; }; }
+      function rod2(a, b, ra, rb) { // tapering round-ended stroke
+        var dx = b[0] - a[0], dy = b[1] - a[1], q = 1 / (dx * dx + dy * dy);
+        return function (x, y) { x -= a[0]; y -= a[1]; var t = clamp((x * dx + y * dy) * q, 0, 1); return Math.hypot(x - dx * t, y - dy * t) - ra - (rb - ra) * t; };
       }
       function flower2(n, R, dip) { return function (x, y) { return (Math.sqrt(x * x + y * y) - R + dip * (1 - Math.abs(Math.cos(Math.atan2(y, x) * n / 2)))) * 0.8; }; }
 
@@ -153,13 +165,13 @@
         this.n = [Math.ceil((hi[0] - this.o[0]) / c) + 3, Math.ceil((hi[1] - this.o[1]) / c) + 3, Math.ceil(hi[2] / c) + 4];
         this.v = new Float32Array(this.n[0] * this.n[1] * this.n[2]);
       }
-      // Fills the grid with f, or joins f to what is there. Blocks of nodes far from the surface take the value at their centre.
+      // Fills the grid with f, or joins f to what is there. Blocks of nodes far outside take the value at their centre.
       Grid.prototype.sample = function (f, join) {
         var n = this.n, o = this.o, c = this.c, v = this.v, B = 5, far = c * 6.5;
         for (var k0 = 0; k0 < n[2]; k0 += B) for (var j0 = 0; j0 < n[1]; j0 += B) for (var i0 = 0; i0 < n[0]; i0 += B) {
           var i1 = Math.min(i0 + B, n[0]), j1 = Math.min(j0 + B, n[1]), k1 = Math.min(k0 + B, n[2]);
-          var m = f(o[0] + (i0 + 2) * c, o[1] + (j0 + 2) * c, o[2] + (k0 + 2) * c), skip = m > far || m < -far;
-          if (skip && join && m > 0) continue;
+          var m = f(o[0] + (i0 + 2) * c, o[1] + (j0 + 2) * c, o[2] + (k0 + 2) * c), skip = m > far;
+          if (skip && join) continue;
           for (var k = k0; k < k1; k++) for (var j = j0; j < j1; j++) for (var i = i0, p = i0 + n[0] * (j + n[1] * k); i < i1; i++, p++) {
             var d = skip ? m : f(o[0] + i * c, o[1] + j * c, o[2] + k * c);
             if (!join || d < v[p]) v[p] = d;
@@ -192,9 +204,15 @@
         return this;
       };
       // Props everything up from the bed: a layer has to cover the one above it, less `reach` mm of overhang per mm of height.
+      // Each layer is the one above pulled in sideways by that much, looking at the eight nodes around.
       Grid.prototype.prop = function (reach) {
-        var L = this.n[0] * this.n[1], v = this.v, d = reach * this.c;
-        for (var i = v.length - L - 1; i >= 0; i--) if (v[i + L] + d < v[i]) v[i] = v[i + L] + d;
+        var w = this.n[0], L = w * this.n[1], v = this.v, d = 0.2 * reach * this.c, s = Math.min(reach, 1), t = Math.min(reach / Math.SQRT2, 1), near = [1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w];
+        for (var i = v.length - L - 1; i >= 0; i--) {
+          var u = v[i + L], old = v[i], q = u + d;
+          if (q >= old) continue;
+          for (var j = 0; j < 8 && q < old; j++) { var e = u + (v[i + L + near[j]] - u) * (j < 4 ? s : t); if (e > q) q = e; }
+          if (q < old) v[i] = q;
+        }
         return this;
       };
       Grid.prototype.at = function (x, y, z) {
@@ -233,26 +251,49 @@
         return tri;
       };
 
-      // ---- Print-in-place ball joint, lying on the bed ----
-      // c: ball centre [x, y], R: ball radius, dir: unit [x, y] from the socket's host toward the ball's host, g: clearance.
-      // The ball centre is 0.7 R up, so ball and stem print straight off the bed; the cavity closes with a 45 degree roof.
-      function joint(c, R, dir, g) {
-        var h = 0.7 * R, stem = 0.46 * R, Rs = R + g, ca = Math.cos(0.87), sa = Math.sin(0.87);
+      // ---- Print-in-place ball joint between two body pieces standing on the bed ----
+      // z0: the gap plane, R: ball radius, g: clearance, bed: bed height. The piece in front (z > z0) carries the ball. Its centre is
+      // 0.7 R up, so ball and stem print straight off the bed; the cavity in the piece behind closes with a 45 degree roof.
+      function hitch(z0, R, g, bed) {
+        var cz = z0 - R - 0.9, h = bed + 0.7 * R, stem = 0.46 * R, Rs = R + g, ca = Math.cos(0.87), sa = Math.sin(0.87);
         return {
-          c: c, R: R, h: h,
-          peg: function (len) {          // the ball and its stem, reaching len mm into its host
+          c: [0, h, cz], R: R,
+          peg: function (len) {          // the ball and its stem, reaching len mm forward into its host
             return function (x, y, z) {
-              var a = (x - c[0]) * dir[0] + (y - c[1]) * dir[1], b = (x - c[0]) * dir[1] - (y - c[1]) * dir[0], w = z - h, wu = Math.max(w, 0);
-              var t = clamp(a, 0, len), s = Math.sqrt((a - t) * (a - t) + b * b + wu * wu) - stem;
-              return smin(Math.sqrt(a * a + b * b + w * w) - R, s, 0.8);
+              var a = z - cz, w = y - h, wu = Math.max(w, 0), t = clamp(a, 0, len);
+              return smin(Math.sqrt(a * a + x * x + w * w) - R, Math.sqrt((a - t) * (a - t) + x * x + wu * wu) - stem, 0.8);
             };
           },
           cut: function (x, y, z) {      // cavity and flared mouth, as a bone cut (positive inside)
-            var a = (x - c[0]) * dir[0] + (y - c[1]) * dir[1], b = (x - c[0]) * dir[1] - (y - c[1]) * dir[0], w = z - h;
-            var d = Math.sqrt(a * a + b * b + w * w) - Rs, r = Math.sqrt(a * a + b * b);
+            var a = z - cz, w = y - h, d = Math.sqrt(a * a + x * x + w * w) - Rs, r = Math.sqrt(a * a + x * x);
             if (w > 0) d = Math.min(d, Math.max((r + w) * 0.7071 - Rs, w - Rs * 1.36));    // roof
-            var q = Math.sqrt(b * b + (w > 0 ? w * w : 0));
+            var q = Math.sqrt(x * x + (w > 0 ? w * w : 0));
             return -Math.min(d, Math.max(q * ca - a * sa, -a));                            // mouth
+          }
+        };
+      }
+
+      // ---- Click-in ball joint for a piece printed on its own ----
+      // c: ball centre, R: ball radius. The ball stands on an upright post and is split, so it squeezes through the socket's lip,
+      // which is `bite` mm tighter all round. down: how far the split runs below the centre (longer bends easier).
+      function snap(c, R, stem, down, flare) {
+        var bite = 0.09 * R, lip = R - bite, drop = Math.sqrt(R * R - lip * lip), Rs = R + 0.12, fc = Math.cos(flare), fs = Math.sin(flare);
+        return {
+          c: c, R: R,
+          post: function (foot, r1) {    // from height foot (radius r1) up to the ball
+            return function (x, y, z) {
+              x -= c[0]; y -= c[1]; z -= c[2];
+              var r = Math.sqrt(x * x + z * z), t = clamp((c[1] - 0.55 * R - (y + c[1])) / Math.max(c[1] - 0.55 * R - foot, 0.1), 0, 1);
+              var d = smin(Math.sqrt(r * r + y * y) - R, Math.max(r - lerp(stem, r1, t * t), y, foot - c[1] - y), 1.2);
+              d = Math.max(d, Math.abs(z) - R + bite + 0.1);
+              return Math.max(d, -Math.max(Math.abs(x) - 0.14 * R, -down - y)); // the split
+            };
+          },
+          cut: function (x, y, z) {      // positive inside the socket, which opens downward
+            x -= c[0]; y -= c[1]; z -= c[2];
+            var r = Math.sqrt(x * x + z * z), d = Math.sqrt(r * r + y * y) - Rs;
+            if (y > 0) d = Math.min(d, Math.max((r + y) * 0.7071 - Rs, y - Rs * 1.36));
+            return -Math.min(d, Math.max((r - lip) * fc + (y + drop + 1.4) * fs, y + drop + 1.4), Math.max(r - lip, y)); // flare, then a 1.4 mm deep lip
           }
         };
       }
@@ -261,48 +302,52 @@
       // Finished pieces are kept in Rig.memo under `key`, the settings they depend on, so an edit only rebuilds what it touches.
       function Rig(cell) { this.cell = cell; this.bones = {}; this.entries = []; this.key = ''; }
       Rig.memo = new Map();
+      // bed: the height this bone stands on when printed.
       // cuts: [f, bias, ...]: f is positive where this bone may not be. The bias is added for wearables: below zero the body stops
       // short and the wearable forms the face (joint gaps), above zero the wearable stops short (sockets), so no two faces coincide.
-      Rig.prototype.bone = function (id, cuts) { this.bones[id] = { id: id, cuts: cuts || [], skin: null }; return this; };
-      // Adds a paintable piece to a bone. o: { box: [lo, hi], reach, cell, add: shape joined after the cuts, avoid: [[bone, mm], ...],
-      // under: extra mm cut back at the joint faces, for a layer worn beneath another }
+      Rig.prototype.bone = function (id, bed, cuts) { this.bones[id] = { id: id, bed: bed, cuts: cuts || [], skin: null, at: null }; return this; };
+      // Adds a paintable piece to a bone. o: { box: [lo, hi], reach, cell, add: shape joined after the cuts, avoid: [[bone, mm or
+      // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another }
       Rig.prototype.add = function (bone, name, f, color, o) {
-        var B = this.bones[bone], self = this, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
+        var B = this.bones[bone], self = this, bed = B.bed, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
+        function print(f) { return function (a, b, c) { return f(a, c + bed, -b); }; }
+        function own(g) { B.skin = g; B.at = function (x, y, z) { var v = g.at(x, -z, Math.max(y, bed) - bed); return y < bed ? Math.hypot(Math.max(v, 0), bed - y) : v; }; }
         if (old) {
           Rig.memo.delete(id); Rig.memo.set(id, old); // most recently used last
-          if (!worn) B.skin = old.g;
+          if (!worn) own(old.g);
           if (old.tris.length) this.entries.push({ bone: bone, name: name, tris: old.tris, color: color });
           return;
         }
-        var g = new Grid(o.box[0], o.box[1], o.cell || this.cell);
+        var lo = o.box[0], hi = o.box[1], g = new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
         var cuts = B.cuts.map(function (c) { var b = worn ? Math.max(c[1], 0) : Math.max(-c[1], 0); return function (x, y, z) { return c[0](x, y, z) + b + (o.under || 0); }; });
-        g.sample(f);
+        g.sample(print(f));
         g.prop(o.reach || 0.9);
         (o.avoid || []).forEach(function (a) {
-          var skin = self.bones[a[0]].skin;
-          if (skin) cuts = cuts.concat(function (x, y, z) { return a[1] - skin.at(x, y, z); });
+          var at = self.bones[a[0]] && self.bones[a[0]].at;
+          if (at) cuts.push(function (x, y, z) { return (typeof a[1] === 'function' ? a[1](x, y, z) : a[1]) - at(x, y, z); });
         });
-        g.trim(cuts);
-        if (o.add) g.sample(o.add, true);
+        g.trim(cuts.map(print));
+        if (o.add) g.sample(print(o.add), true);
         g.close();
-        if (!B.skin) B.skin = g;
+        if (!worn) own(g);
         var tris = g.mesh();
+        for (var i = 0; i < tris.length; i += 3) { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; }
         if (tris.length) this.entries.push({ bone: bone, name: name, tris: tris, color: color });
         Rig.memo.set(id, { g: worn ? null : g, tris: tris });
         if (Rig.memo.size > 120) Rig.memo.delete(Rig.memo.keys().next().value);
       };
-      // Height of a bone's skin in front of (x, y), and the outward normal there.
+      // The bone's skin seen from the front at (x, y): the point there and the outward normal.
       Rig.prototype.front = function (bone, x, y) {
-        var g = this.bones[bone].skin, c = g.c, z = g.o[2] + (g.n[2] - 2) * c, v;
-        while (z > 0 && (v = g.at(x, y, z)) > 0) z -= Math.max(v * 0.6, 0.05);
-        var e = 0.8, n = [g.at(x + e, y, z) - g.at(x - e, y, z), g.at(x, y + e, z) - g.at(x, y - e, z), g.at(x, y, z + e) - g.at(x, y, z - e)];
+        var at = this.bones[bone].at, z = 45, v, e = 0.8;
+        while (z > -45 && (v = at(x, y, z)) > 0) z -= Math.max(Math.min(v, 6) * 0.6, 0.05);
+        var n = [at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)];
         var l = Math.hypot(n[0], n[1], n[2]) || 1;
-        return { p: [x, y, Math.max(z, 0)], n: [n[0] / l, n[1] / l, n[2] / l] };
+        return { p: [x, y, z], n: [n[0] / l, n[1] / l, n[2] / l] };
       };
-      // Point on a bone's skin at angle th around its y axis (0 = front), at height y.
+      // Point on a bone's skin at angle th around the upright line through z = zc (0 = front), at height y.
       Rig.prototype.around = function (bone, y, th, zc) {
-        var g = this.bones[bone].skin, r = 40, v, s = Math.sin(th), c = Math.cos(th);
-        while (r > 1 && (v = g.at(r * s, y, zc + r * c)) > 0) r -= Math.max(v * 0.6, 0.05);
+        var at = this.bones[bone].at, r = 40, v, s = Math.sin(th), c = Math.cos(th);
+        while (r > 1 && (v = at(r * s, y, zc + r * c)) > 0) r -= Math.max(Math.min(v, 6) * 0.6, 0.05);
         return { p: [r * s, y, zc + r * c], r: r };
       };
       // Lays a shape (drawn in x/y, thickness z) on the skin at (x, y), turned rz degrees and facing outward.

@@ -1184,7 +1184,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-chick.svg',
     programUrl: 'programs/flexi-baby-chick.html',
-    description: 'A plump baby chick with a jointed head, waist, wings and feet, and a wardrobe to play with. Pick from 37 pieces in the Dress Up tab: hats, glasses, scarves and bow ties, outfits, things to hold and shoes, each with its own colours, or press Surprise me. The chick hops, twirls and flaps as you edit. Prints in place lying on its back. Unprinted so far.'
+    description: 'A plump baby chick with a tilting head, a three-piece wiggly body, hinged wings and little three-toed feet, and a wardrobe to play with. Pick from 37 pieces in the Dress Up tab: hats, glasses, scarves and bow ties, outfits, things to hold and shoes, each with its own colours, or press Surprise me. The chick hops, twirls and flaps as you edit. The body and wings print in place; the head and legs click in afterwards. Unprinted so far.'
   }
 ];
 
