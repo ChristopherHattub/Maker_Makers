@@ -92,8 +92,8 @@
       window.MM_GENERATOR = {
         code: 'MM-173',
         category: 'FLEXI // DRESS UP',
-        title: 'Flexi Baby Crocodile',
-        fileName: 'flexi-baby-crocodile',
+        title: 'Flexi Crocodile',
+        fileName: 'flexi-crocodile',
         customStage: true,
         minFrame: 170,
         coloredTabs: ['dress'],

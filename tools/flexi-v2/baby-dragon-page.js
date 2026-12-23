@@ -109,8 +109,8 @@
       window.MM_GENERATOR = {
         code: 'MM-169',
         category: 'FLEXI // DRESS UP',
-        title: 'Flexi Baby Dragon',
-        fileName: 'flexi-baby-dragon',
+        title: 'Flexi Dragon',
+        fileName: 'flexi-dragon',
         customStage: true,
         minFrame: 178,
         coloredTabs: ['dress'],

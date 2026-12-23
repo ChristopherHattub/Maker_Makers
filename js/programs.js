@@ -656,96 +656,6 @@ const GENERATORS = [
     description: 'A toy that shuffles down a gentle ramp with no motor or batteries. The body has one fixed foot and two rear legs on print-in-place hinge pins that swing between stops, so it rocks from foot to foot; the ramp, with side rails at the slope you pick, prints in the same file. Choose a duck, robot or cat head, the leg length and the clearance. The legs and ramp print with no supports, but the round soles are shallow arcs, which a slicer lays down like any cylinder lying flat. The walk is checked in a simulation only and nothing has been printed: expect to tune the ramp slope (about 7 to 10 degrees). Paint parts in the Color tool and export .STL.'
   },
   {
-    slot: 91,
-    title: 'Flexi Dragon',
-    bundle: 'flexi',
-    category: 'FLEXI // DRAGONS',
-    thumbnailUrl: 'assets/thumbnails/flexi-dragon.svg',
-    programUrl: 'programs/flexi-dragon.html',
-    description: 'A print-in-place articulated dragon: a head with horns, a chain of ball-jointed beads for neck, body and tail, back spikes, bat wings, paws and a tail spade. Set segment count and thickness, wiggle, horns, spikes, wing span and joint clearance. Joints are printed in place, nothing to assemble. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 92,
-    title: 'Flexi Gecko',
-    bundle: 'flexi',
-    category: 'FLEXI // REPTILES',
-    thumbnailUrl: 'assets/thumbnails/flexi-gecko.svg',
-    programUrl: 'programs/flexi-gecko.html',
-    description: 'A print-in-place gecko with big eyes, a jointed body and tail, and four jointed legs ending in toes. Set body and tail segments, thickness, wiggle, leg length and sweep, toes and joint clearance. Everything lies flat so it prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 93,
-    title: 'Flexi Crocodile',
-    bundle: 'flexi',
-    category: 'FLEXI // REPTILES',
-    thumbnailUrl: 'assets/thumbnails/flexi-crocodile.svg',
-    programUrl: 'programs/flexi-crocodile.html',
-    description: 'A print-in-place crocodile with a long snout, back plates, a jointed body and tail and four stubby jointed legs. Set snout length, body and tail segments, thickness, back plates, legs and joint clearance. Everything lies flat so it prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 94,
-    title: 'Flexi Octopus',
-    bundle: 'flexi',
-    category: 'FLEXI // SEA CREATURES',
-    thumbnailUrl: 'assets/thumbnails/flexi-octopus.svg',
-    programUrl: 'programs/flexi-octopus.html',
-    description: 'A print-in-place octopus: a domed head with eyes and up to eight ball-jointed arms that curl across the bed. Set head size, number of arms, segments per arm, arm thickness, curl and joint clearance. Everything lies flat so it prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 95,
-    title: 'Flexi Scorpion',
-    bundle: 'flexi',
-    category: 'FLEXI // BUGS',
-    thumbnailUrl: 'assets/thumbnails/flexi-scorpion.svg',
-    programUrl: 'programs/flexi-scorpion.html',
-    description: 'A print-in-place scorpion with jointed claw arms and pincers, eight walking legs and a long jointed tail with a stinger. Set tail length, body size, claw size and reach, leg fan, tail lift and joint clearance. Prints flat with no supports unless you lift the tail. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 96,
-    title: 'Flexi Centipede',
-    bundle: 'flexi',
-    category: 'FLEXI // BUGS',
-    thumbnailUrl: 'assets/thumbnails/flexi-centipede.svg',
-    programUrl: 'programs/flexi-centipede.html',
-    description: 'A print-in-place centipede: a long chain of ball-jointed beads with a pair of legs on every bead, feelers and tail prongs. Set 8 to 22 segments, thickness, wiggle, leg length and sweep, feelers and joint clearance. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 97,
-    title: 'Flexi Turtle',
-    bundle: 'flexi',
-    category: 'FLEXI // SEA CREATURES',
-    thumbnailUrl: 'assets/thumbnails/flexi-turtle.svg',
-    programUrl: 'programs/flexi-turtle.html',
-    description: 'A print-in-place turtle with a domed shell and plates, a jointed neck and head, four jointed flippers and a jointed tail. Set shell size and height, neck length, flipper length and sweep, paddle size and joint clearance. Everything rests on the bed so it prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 98,
-    title: 'Flexi Shark',
-    bundle: 'flexi',
-    category: 'FLEXI // SEA CREATURES',
-    thumbnailUrl: 'assets/thumbnails/flexi-shark.svg',
-    programUrl: 'programs/flexi-shark.html',
-    description: 'A print-in-place shark: a pointed snout, a chain of ball-jointed beads, an upright dorsal fin, flat side fins and a tail fin. Set segment count, body thickness, snout, swim wiggle, fin sizes and joint clearance. Prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 99,
-    title: 'Flexi Seahorse',
-    bundle: 'flexi',
-    category: 'FLEXI // SEA CREATURES',
-    thumbnailUrl: 'assets/thumbnails/flexi-seahorse.svg',
-    programUrl: 'programs/flexi-seahorse.html',
-    description: 'A print-in-place seahorse lying on its side: a snout and crown, an arched neck, a round belly and a curling tail of ball-jointed beads, with back ridges and a fin. Set segments, belly size, neck arch, tail curl, snout and joint clearance. Prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
-    slot: 100,
-    title: 'Flexi Caterpillar',
-    bundle: 'flexi',
-    category: 'FLEXI // BUGS',
-    thumbnailUrl: 'assets/thumbnails/flexi-caterpillar.svg',
-    programUrl: 'programs/flexi-caterpillar.html',
-    description: 'A print-in-place caterpillar: big round ball-jointed beads with little feet, a head with eyes and two antennae. Set segment count, bead size and fullness, taper, wiggle, feet, antennae and joint clearance. The easiest flexi to print, with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
     slot: 101,
     title: 'Text Generator',
     bundle: 'personal',
@@ -1179,7 +1089,7 @@ const GENERATORS = [
   },
   {
     slot: 166,
-    title: 'Flexi Baby Chick',
+    title: 'Flexi Chick',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-chick.svg',
@@ -1188,7 +1098,7 @@ const GENERATORS = [
   },
   {
     slot: 167,
-    title: 'Flexi Baby Octopus',
+    title: 'Flexi Octopus',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-octopus.svg',
@@ -1197,7 +1107,7 @@ const GENERATORS = [
   },
   {
     slot: 168,
-    title: 'Flexi Baby Penguin',
+    title: 'Flexi Penguin',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-penguin.svg',
@@ -1206,7 +1116,7 @@ const GENERATORS = [
   },
   {
     slot: 169,
-    title: 'Flexi Baby Dragon',
+    title: 'Flexi Dragon',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-dragon.svg',
@@ -1215,7 +1125,7 @@ const GENERATORS = [
   },
   {
     slot: 170,
-    title: 'Flexi Baby Scorpion',
+    title: 'Flexi Scorpion',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-scorpion.svg',
@@ -1224,7 +1134,7 @@ const GENERATORS = [
   },
   {
     slot: 171,
-    title: 'Flexi Baby Snake',
+    title: 'Flexi Snake',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-snake.svg',
@@ -1233,7 +1143,7 @@ const GENERATORS = [
   },
   {
     slot: 172,
-    title: 'Flexi Baby Cat',
+    title: 'Flexi Cat',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-cat.svg',
@@ -1242,7 +1152,7 @@ const GENERATORS = [
   },
   {
     slot: 173,
-    title: 'Flexi Baby Crocodile',
+    title: 'Flexi Crocodile',
     bundle: 'flexi',
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
@@ -1312,8 +1222,8 @@ const BUNDLES = [
   { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],
     description: 'Planters, markers and plant stands.' },
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
-    description: 'Print-in-place articulated animals: a dragon, gecko, crocodile, octopus, scorpion, centipede, turtle, shark, seahorse and caterpillar, plus eight big-eyed baby animals to dress up.',
-    generators: ['SLOT-91', 'SLOT-92', 'SLOT-93', 'SLOT-94', 'SLOT-95', 'SLOT-96', 'SLOT-97', 'SLOT-98', 'SLOT-99', 'SLOT-100', 'SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173'] },
+    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat and crocodile.',
+    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],

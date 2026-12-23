@@ -1,12 +1,13 @@
-# Flexi creatures (slots 91-100)
+# Flexi joint kit
 
-Print-in-place articulated animals: a dragon, gecko, crocodile, octopus, scorpion, centipede, turtle, shark, seahorse
-and caterpillar. Each prints as one piece (no assembly) and every joint moves straight off the bed.
+The kit behind the first ten flexi creatures (slots 91-100). Those were removed on 2026-12-23 and replaced by the
+dress-up flexis ([flexi-v2.md](flexi-v2.md)); their pages and sources are in git history before that date. The kit stays
+because every generator in `tools/animals/` is built on it, and Articulated Snake (80) and Flexi Fish (81) use its joints.
 
 ## How the joints work
 
 Every segment is one closed lathe shell with a **ball on its front** and a **socket on its rear**. The socket cavity is a
-sphere larger than the ball by the **joint clearance** (default 0.45 mm, a slider on every flexi page). The socket opening
+sphere larger than the ball by the **joint clearance** (default 0.45 mm, a slider on those pages). The socket opening
 is narrower than the ball, so a segment cannot pull out. A joint flexes about 15 to 30 degrees, more on thick beads
 and less on the thin tail tip.
 
@@ -17,8 +18,7 @@ Rules the kit follows so the joints never fuse:
 - Legs, arms and flippers are short chains hung off a ball on the body (`limb`). The first segment is pushed out far
   enough that its rim clears a slanted flank.
 - Everything rests on the bed: beads are flattened at the bed plane and the chain follows the taper, so the defaults print
-  with **no supports** apart from the usual tiny bridges over the 0.45 mm gaps. The only support-needing pose is the
-  scorpion's lifted tail (labelled in its slider).
+  with **no supports** apart from the usual tiny bridges over the 0.45 mm gaps.
 - Rest-pose bends (wiggle, curl) stay small so the neck of each ball keeps its clearance from the socket rim.
 
 ## Files
@@ -26,18 +26,15 @@ Rules the kit follows so the joints never fuse:
 | File | Role |
 | --- | --- |
 | `tools/flexi/flexi-lib.js` | The shared kit: lathe shells, ball and socket maths (`jointDims`, `chain`), flat slabs, limbs, heads. |
-| `tools/flexi/flexi-<name>.js` | One creature: parameters, presets and `build()`. |
-| `tools/flexi/build.mjs` | Builds `programs/flexi-<name>.html` (page shell + kit + creature). The generated pages are committed; **edit the sources, then run `node tools/flexi/build.mjs`**. |
 | `tools/flexi/check-flexi.mjs` | The print-in-place check (below). |
-| `tools/flexi/make-thumbs.py` | Writes the ten `assets/thumbnails/flexi-*.svg`. |
 
 ## Checking a creature before shipping
 
 ```
-node tools/flexi/build.mjs
-node .claude/skills/makermakers-generator/check-mesh.mjs programs/flexi-dragon.html "Wyvern"   # watertight
-node tools/flexi/check-flexi.mjs programs/flexi-dragon.html "Wyvern"                           # joint clearance
-node tools/flexi/check-flexi.mjs programs/flexi-dragon.html --set wiggle=0 --set gap=0.35      # any slider extreme
+node tools/animals/build.mjs
+node .claude/skills/makermakers-generator/check-mesh.mjs programs/flexi-snake.html   # watertight
+node tools/flexi/check-flexi.mjs programs/flexi-snake.html                           # joint clearance
+node tools/flexi/check-flexi.mjs programs/flexi-snake.html --set wiggle=0 --set gap=0.35      # any slider extreme
 ```
 
 `check-flexi.mjs` measures the gap between every pair of separate moving bodies (bead to bead, limb to body, and so on) and

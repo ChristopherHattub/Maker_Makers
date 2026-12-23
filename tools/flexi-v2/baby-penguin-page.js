@@ -74,8 +74,8 @@
       window.MM_GENERATOR = {
         code: 'MM-168',
         category: 'FLEXI // DRESS UP',
-        title: 'Flexi Baby Penguin',
-        fileName: 'flexi-baby-penguin',
+        title: 'Flexi Penguin',
+        fileName: 'flexi-penguin',
         customStage: true,
         minFrame: 172,
         coloredTabs: ['dress'],

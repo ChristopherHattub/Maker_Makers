@@ -105,8 +105,8 @@
       window.MM_GENERATOR = {
         code: 'MM-170',
         category: 'FLEXI // DRESS UP',
-        title: 'Flexi Baby Scorpion',
-        fileName: 'flexi-baby-scorpion',
+        title: 'Flexi Scorpion',
+        fileName: 'flexi-scorpion',
         customStage: true,
         minFrame: 170,
         coloredTabs: ['dress'],

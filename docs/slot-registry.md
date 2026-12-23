@@ -8,7 +8,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | --- | --- |
 | 1-75 | Built, except **slots 4, 9, 14 and 39, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed). 71 generators. |
 | 76-90 | Built: the fifteen animal generators ([animals.md](animals.md)). |
-| 91-100 | Built: the ten Flexi Creatures. |
+| 91-100 | Retired: the first ten flexi creatures, removed 2026-12-23 in favour of the dress-up flexis (166-173). Don't reuse. |
 | 101 | Built: Text Generator. |
 | 102 | Built: Fancy Ring. |
 | 103 | Built: Pin Maker. |
@@ -37,14 +37,14 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 132 | Built: Crab & Lobster (print-in-place pincers, no supports). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
-| 166 | Built: Flexi Baby Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf and 165 Trophy Maker are built but not merged). |
-| 167 | Built: Flexi Baby Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 168 | Built: Flexi Baby Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 169 | Built: Flexi Baby Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 170 | Built: Flexi Baby Scorpion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 171 | Built: Flexi Baby Snake (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 172 | Built: Flexi Baby Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 173 | Built: Flexi Baby Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf and 165 Trophy Maker are built but not merged). |
+| 167 | Built: Flexi Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 168 | Built: Flexi Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 169 | Built: Flexi Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 170 | Built: Flexi Scorpion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 171 | Built: Flexi Snake (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 172 | Built: Flexi Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 173 | Built: Flexi Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -139,16 +139,6 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 88 | Elephant Builder | animals | `elephant-builder.html` |
 | 89 | Alien & Monster Maker | animals | `monster-maker.html` |
 | 90 | Horse Builder | animals | `horse-builder.html` |
-| 91 | Flexi Dragon | flexi | `flexi-dragon.html` |
-| 92 | Flexi Gecko | flexi | `flexi-gecko.html` |
-| 93 | Flexi Crocodile | flexi | `flexi-crocodile.html` |
-| 94 | Flexi Octopus | flexi | `flexi-octopus.html` |
-| 95 | Flexi Scorpion | flexi | `flexi-scorpion.html` |
-| 96 | Flexi Centipede | flexi | `flexi-centipede.html` |
-| 97 | Flexi Turtle | flexi | `flexi-turtle.html` |
-| 98 | Flexi Shark | flexi | `flexi-shark.html` |
-| 99 | Flexi Seahorse | flexi | `flexi-seahorse.html` |
-| 100 | Flexi Caterpillar | flexi | `flexi-caterpillar.html` |
 | 101 | Text Generator | personal | `text-generator.html` |
 | 102 | Fancy Ring | jewelry | `fancy-ring.html` |
 | 103 | Pin Maker | jewelry | `pin-maker.html` |
@@ -184,14 +174,14 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (eleven item-shaped clickers for an MX-style switch with per-item design sliders: base plus cap; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
-| 166 | Flexi Baby Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
-| 167 | Flexi Baby Octopus | flexi | `flexi-baby-octopus.html` (dress-up flexi octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |
-| 168 | Flexi Baby Penguin | flexi | `flexi-baby-penguin.html` (dress-up flexi penguin: 38 wearables, banded body, click-in head and feet; built from `tools/flexi-v2`; unprinted) |
-| 169 | Flexi Baby Dragon | flexi | `flexi-baby-dragon.html` (dress-up flexi dragon: horns, ears, wings, spikes and tail options, click-in head and wings; built from `tools/flexi-v2`; unprinted) |
-| 170 | Flexi Baby Scorpion | flexi | `flexi-baby-scorpion.html` (dress-up flexi scorpion: head, body bands, tail, eight four-link legs and two arms with pincers. Prints flat in one piece. On screen the tail curls up, which the loose print may not hold; built from `tools/flexi-v2`; unprinted) |
-| 171 | Flexi Baby Snake | flexi | `flexi-baby-snake.html` (dress-up flexi snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
-| 172 | Flexi Baby Cat | flexi | `flexi-baby-cat.html` (dress-up flexi cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
-| 173 | Flexi Baby Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
+| 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
+| 167 | Flexi Octopus | flexi | `flexi-baby-octopus.html` (dress-up flexi octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |
+| 168 | Flexi Penguin | flexi | `flexi-baby-penguin.html` (dress-up flexi penguin: 38 wearables, banded body, click-in head and feet; built from `tools/flexi-v2`; unprinted) |
+| 169 | Flexi Dragon | flexi | `flexi-baby-dragon.html` (dress-up flexi dragon: horns, ears, wings, spikes and tail options, click-in head and wings; built from `tools/flexi-v2`; unprinted) |
+| 170 | Flexi Scorpion | flexi | `flexi-baby-scorpion.html` (dress-up flexi scorpion: head, body bands, tail, eight four-link legs and two arms with pincers. Prints flat in one piece. On screen the tail curls up, which the loose print may not hold; built from `tools/flexi-v2`; unprinted) |
+| 171 | Flexi Snake | flexi | `flexi-baby-snake.html` (dress-up flexi snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
+| 172 | Flexi Cat | flexi | `flexi-baby-cat.html` (dress-up flexi cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
+| 173 | Flexi Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 
@@ -218,7 +208,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | toys | Toys & Games | 3 |
 | toys | Toys & Games | 2 |
 | garden | Garden | planned (empty) |
-| flexi | Flexi Creatures | 10 |
+| flexi | Flexi Creatures | 8 |
 | animals | Animals & Creatures | 16 |
 | jewelry | Jewellery & Wearables | 1 |
 | tabletop | Tabletop & Gaming | 10 |

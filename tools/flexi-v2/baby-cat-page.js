@@ -89,8 +89,8 @@
       window.MM_GENERATOR = {
         code: 'MM-172',
         category: 'FLEXI // DRESS UP',
-        title: 'Flexi Baby Cat',
-        fileName: 'flexi-baby-cat',
+        title: 'Flexi Cat',
+        fileName: 'flexi-cat',
         customStage: true,
         minFrame: 160,
         coloredTabs: ['dress'],

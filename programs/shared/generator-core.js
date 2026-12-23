@@ -689,7 +689,7 @@
     refreshColors();
     renderPartList();
     toast('Painted ' + part.label);
-    if (typeof cfg.onPaint === 'function') cfg.onPaint(part, color); // lets a generator react (Flexi Baby Chick)
+    if (typeof cfg.onPaint === 'function') cfg.onPaint(part, color); // lets a generator react (Flexi Chick)
   }
 
   function distance(a, b) {

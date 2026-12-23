@@ -90,8 +90,8 @@
       window.MM_GENERATOR = {
         code: 'MM-171',
         category: 'FLEXI // DRESS UP',
-        title: 'Flexi Baby Snake',
-        fileName: 'flexi-baby-snake',
+        title: 'Flexi Snake',
+        fileName: 'flexi-snake',
         customStage: true,
         minFrame: 150,
         coloredTabs: ['dress'],
