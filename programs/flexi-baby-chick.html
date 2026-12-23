@@ -127,6 +127,7 @@
       }
       function ell2(c, r) { return function (x, y) { x = (x - c[0]) / r[0]; y = (y - c[1]) / r[1]; var k = Math.sqrt(x * x + y * y), q = Math.hypot(x / r[0], y / r[1]); return q < 1e-6 ? -Math.min(r[0], r[1]) : k * (k - 1) / q; }; }
       function rod2(a, b, ra, rb) { // tapering round-ended stroke
+        if (rb === undefined) rb = ra;
         var dx = b[0] - a[0], dy = b[1] - a[1], q = 1 / (dx * dx + dy * dy);
         return function (x, y) { x -= a[0]; y -= a[1]; var t = clamp((x * dx + y * dy) * q, 0, 1); return Math.hypot(x - dx * t, y - dy * t) - ra - (rb - ra) * t; };
       }
@@ -393,7 +394,7 @@
         else tris = skinOf(g);
         emit(tris, sole);
         Rig.memo.set(id, { g: worn ? null : g, tris: tris, sole: sole });
-        if (Rig.memo.size > 260) Rig.memo.delete(Rig.memo.keys().next().value);
+        if (Rig.memo.size > 600) Rig.memo.delete(Rig.memo.keys().next().value);
       };
       // The bone's skin seen from the front at (x, y): the point there and the outward normal.
       Rig.prototype.front = function (bone, x, y) {
@@ -447,7 +448,7 @@
       // The socket for the ball of the ring that follows: cavity, mouth, and a slot on top so the chain can curl up, wider towards the mouth for the sideways curl.
       function socket(J, r, g, closed) { // closed: no slot, just the roofed cavity
         var half = 0.46 * r + g + 0.1, c = J.c;
-        if (closed) return function (x, y, z) { var ease = 0.35 * clamp(1.6 - y, 0, 1); return Math.max(J.cut(x, y, z), J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9); };
+        if (closed) return function (x, y, z) { var ease = 0.35 * clamp(1.6 - y, 0, 1); return Math.max(J.cut(x, y, z) + 0.4 * ease, J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9); };
         return function (x, y, z) {
           var ease = 0.2 + 0.4 * clamp(1.6 - y, 0, 1); // more room at the first layers, which print wide
           return Math.max(J.cut(x, y, z), J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9, Math.min(y - c[1], half + 0.3 * Math.max(z - c[2], 0) - Math.hypot(x, Math.min(z - c[2], 0))));
@@ -461,13 +462,104 @@
       // The cuts and the hook of link a, with link b after it (none for the tip). slotted: the sockets are open on top.
       function linkJoint(a, b, g, slotted) {
         var own = hitch(a.from, a.r, g, 0), peg = own.peg(a.from + 1.5 - 0.46 * a.r); // ends inside the wall before the next ball
-        var front = function (x, y, z) { return (a.from + g / 2 + 0.33 * Math.hypot(x, 0.4 * (y - a.r)) - z) * 0.94; };
+        var sl = a.slope || 0.33, lift = a.lift || 0, fk = 0.94 / Math.sqrt(1 + Math.max(0, sl * sl + lift * lift - 0.11)); // slope: how far it can curl sideways, lift: how far it can curl up
+        var front = function (x, y, z) { return (a.from + g / 2 + sl * Math.hypot(x, 0.4 * (y - a.r)) + lift * Math.max(y - a.r, 0) - z) * fk; };
         var fin = function (x, y, z) { // fills the slot above the stem, sloping so the chain can still curl up
           return Math.max(Math.abs(x) - 0.44 * a.r, (y - a.r * 1.25 - (z + 0.2 * a.r) * 1.05) * 0.69, y - a.h * 0.86, -z - 0.2 * a.r, z - a.from - 1.4);
         };
         var cuts = [[front, 0]];
         if (b) cuts.push([socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g), 0], [function (x, y, z) { return z - a.to + g / 2; }, 0]);
         return { front: front, cuts: cuts, hook: slotted ? any([peg, fin], 0.6) : peg };
+      }
+
+      // A leg's axle: a stem that flares at 45 degrees into a double cone, so it prints lying down and cannot pull out. a: distance
+      // from the middle of the body, rad: distance from the axle line, x0: the face of the body.
+      function axle(a, rad, x0) {
+        var am = x0 - 3.2, lim = a < am ? 4.7 - (am - a) : Math.max(2.7, 4.7 - (a - am));
+        return Math.max((rad - lim) * 0.7071, am - 3.7 - a);
+      }
+
+      // One spike of the back, standing at point o. half: half length of a sail piece.
+      function spike(kind, o, k, half) {
+        if (kind === 1) return cap([o[0], o[1], o[2]], [o[0], o[1] + 5.6 * k, o[2] - 1 * k], 3.1 * k, 0.9 * k);
+        if (kind === 2) return put(slab(poly2([[-4, -1], [4, -1], [5, 3], [0, 9], [-5, 3]]), 1.3, 0.7), o, 0, k, 0, 90);
+        if (kind === 3) return ell([o[0], o[1] + 0.6 * k, o[2]], [3.2 * k, 3.4 * k, 3.6 * k]);
+        if (kind === 4) return put(slab(heart2(4.6), 1.5, 0.8), [o[0], o[1] + 3.2 * k, o[2]], 0, k, 0, 90);
+        return function (x, y, z) { // a sail: a thin wavy-topped fin
+          var u = clamp((z - o[2]) / half, -1, 1);
+          return Math.max(Math.abs(x - o[0]) - 1.1, Math.abs(z - o[2]) - half, y - o[1] - (5 + 2.4 * Math.cos(u * Math.PI / 2)) * k, o[1] - 2 - y) * 0.9;
+        };
+      }
+
+      // ---- Whole chains ----
+      // Fills in from, next and to. wall: solid length between a link's own ball and the next socket, len: length of the last link.
+      function sizeLinks(links, g) {
+        links.forEach(function (a, i) {
+          var b = links[i + 1];
+          a.from = a.r + 0.9; a.next = b ? a.from + (a.wall || 2.4) + b.r + g : 0; a.to = b ? a.next + b.r + 0.9 : a.from + a.len;
+        });
+        return links;
+      }
+      // Where each link sits, starting at (x, z) and heading turn. bend(i) is the turn at link i's joint.
+      function runLinks(links, x, z, turn, bend) {
+        return links.map(function (a, i) {
+          if (i) turn += bend(i);
+          var at = { x: x, z: z, turn: turn, bend: i ? bend(i) : 0 };
+          x += a.next * Math.sin(turn); z += a.next * Math.cos(turn);
+          return at;
+        });
+      }
+      function openLink(a, b, g) { return a.h * 0.9 < 0.7 * b.r + 1.36 * (b.r + g) + 1.3; } // too low to roof over the next ball: the socket gets a slot on top
+      // The plain body of a link: round on top, flat below, a little narrower where it hooks in. pinch: 0..1.
+      function linkBody(a, tip, pinch) {
+        var len = a.to - a.from, q = pinch === undefined ? 0.2 : pinch;
+        return function (x, y, z) {
+          var u = clamp((z - a.from) / len, 0, 1), e = tip ? Math.sqrt(Math.max(1 - Math.pow(clamp((u - 0.2) / 0.8, 0, 1), 2), 0.02)) : 1 - 0.35 * q * u, s = (1 - q + q * Math.sin(clamp(u / 0.4, 0, 1) * Math.PI / 2)) * e, w = a.w * s, h = a.h * (tip ? 0.35 + 0.65 * s : s) * 0.56;
+          return (Math.hypot(x / w, (y - h * 0.78) / h) - 1) * Math.min(w, h) * 0.9;
+        };
+      }
+      // Builds every link in its own frame in rig S. o: { g, id: bone name before the number, color(i), key(i), shape(a, i, tip), cuts(a, i), sole(a, i), first: true when the piece in front has a slotted socket,
+      // deco(a, i, c) adds what sits on a link; c: { id, tip, at, mid, top(z): height of the skin, box } }
+      // same(i): optional; links with the same sizes and the same answer are built once and copied, so whatever o draws has to follow from it.
+      function buildLinks(S, links, o) {
+        var g = o.g, seen = {};
+        links.forEach(function (a, i) {
+          var b = links[i + 1], prev = links[i - 1], tip = !b, id = o.id + i, J = linkJoint(a, b, g, prev ? openLink(prev, a, g) : !!o.first), k = tip ? 0.3 : a.round || 1.4;
+          if (b && !openLink(a, b, g)) J.cuts[1] = [socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, true), 0];
+          var shape = o.shape && o.shape(a, i, tip) || linkBody(a, tip), top = function (z, x) { var y = a.h + 4; while (y > 0 && S.bones[id].at(x || 0, y, z) > 0) y -= 0.1; return y; };
+          var f = function (x, y, z) { return smax(smax(shape(x, y, z), J.front(x, y, z) + 0.1, 1.4), z - a.to + g / 2 + 0.1, k); };
+          var box = { box: [[-a.w - 9, 0, -a.r - 2], [a.w + 9, a.h + 14, a.to + 18]], cell: o.fine };
+          a.front = J.front;
+          var sig = o.same && [a.r, a.w, a.h, a.next, a.to, a.slope, a.lift, b ? b.r : 0, prev ? openLink(prev, a, g) : '', o.key(i), o.same(i)].join('|'), twin = sig && seen[sig];
+          if (twin) {
+            S.bones[id] = twin.bone;
+            twin.list.forEach(function (e) { S.entries.push({ bone: id, name: e.name === twin.id ? id : e.name.replace(/\d+/, i + 1), tris: e.tris, color: e.color }); });
+            return;
+          }
+          var first = S.entries.length;
+          S.key = o.key(i);
+          S.bone(id, 0, J.cuts.concat(o.cuts ? o.cuts(a, i) : []));
+          S.add(id, id, f, o.color(i), { add: J.hook, box: [[-a.w - 3, 0, -a.r - 2], [a.w + 3, a.h + 3, a.to + (tip ? 3 : 1)]], sole: o.sole && o.sole(a, i) });
+          if (o.deco) o.deco(a, i, { id: id, tip: tip, at: S.bones[id].at, mid: lerp(a.from, a.to, tip ? 0.3 : 0.56), top: top, box: box });
+          if (sig) seen[sig] = { id: id, bone: S.bones[id], list: S.entries.slice(first) };
+        });
+      }
+      // Copies the finished links into rig R at their places in the chain.
+      function placeLinks(R, S, id, chain, rename) {
+        S.entries.forEach(function (e) {
+          if (e.bone.indexOf(id) !== 0 || isNaN(e.bone.slice(id.length))) return;
+          R.entries.push({ bone: rename ? rename(e.bone) : e.bone, name: rename ? rename(e.name) : e.name, tris: placeRing(e.tris, chain[+e.bone.slice(id.length)]), color: e.color });
+        });
+      }
+      // For something bigger than its link (a saddle, wings): it may reach past the ends of link a once it is above height y0.
+      function above(a, y0, g) { return function (x, y, z) { var past = Math.max(a.front(x, y, z), z - a.to + g / 2); return Math.min(past, y0 + Math.max(past, 0) - y); }; } // the reach slopes up at 45°
+      // A shallow groove all round a shape at the surface where h(x, y, z) = 0.
+      function groove(f, h, half, deep) { return function (x, y, z) { var d = f(x, y, z); return Math.max(d, Math.min(half - Math.abs(h(x, y, z)), d + deep)); }; }
+      // Makes a placed link known to rig R as well, so that legs can keep clear of it and things can be put on it in the animal's own axes.
+      function shareLink(R, S, id, at) {
+        var B = S.bones[id], c = Math.cos(at.turn), s = Math.sin(at.turn);
+        function own(f) { return function (x, y, z) { x -= at.x; z -= at.z; return f(x * c - z * s, y, x * s + z * c); }; }
+        R.bones[id] = { id: id, bed: B.bed, lying: false, skin: B.skin, at: own(B.at), cuts: B.cuts.map(function (q) { return [own(q[0]), q[1]]; }) };
       }
 
       // =======================================================================
@@ -478,7 +570,7 @@
         ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
         ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
         ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
-        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c']
+        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f']
       ];
       function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
 
@@ -495,7 +587,13 @@
           ['Bell collar', 'Cherry', 'Gold'], ['Flower lei', 'Bubblegum', 'Butter']] },
         hold: { id: 'hold', label: 'Holding', items: [
           ['Empty wings'], ['Flower', 'Bubblegum', 'Butter'], ['Lollipop', 'Cherry', 'Cream'], ['Balloon', 'Sky', 'Cream'], ['Star wand', 'Gold', 'Lilac'],
-          ['Ice cream', 'Blush', 'Peach'], ['Painted egg', 'Lilac', 'Butter']] }
+          ['Ice cream', 'Blush', 'Peach'], ['Painted egg', 'Lilac', 'Butter']] },
+        saddle: { id: 'saddle', label: 'Back', items: [
+          ['Bare back'], ['Saddle', 'Cocoa', 'Gold'], ['Cosy blanket', 'Blueberry', 'Cream'], ['Backpack', 'Cherry', 'Butter'], ['Big bow', 'Bubblegum', 'Cherry'], ['Flower garland', 'Blush', 'Butter']] },
+        paws: { id: 'paws', label: 'Paws', items: [
+          ['Bare paws'], ['Striped socks', 'Mint', 'Cream'], ['Rain boots', 'Sky', 'Butter'], ['Bangles', 'Gold', 'Cherry']] },
+        tailwear: { id: 'tailwear', label: 'Tail', items: [
+          ['Bare tail'], ['Bow', 'Cherry', 'Cream'], ['Rings', 'Gold', 'Sky'], ['Tail warmer', 'Lilac', 'Cream'], ['Bells', 'Cherry', 'Gold']] }
       };
       // The colour of the item worn in a slot (trim: its second colour), as picked or the item's own.
       function itemColor(wardrobe, p, slot, trim) {
@@ -559,6 +657,9 @@
           } else if (hat === 8) {
             main = [-1, 1].map(function (s) { return put(ell([0, 13, 0], [5.4, 15.5, 4.6]), [s * 8, 0, -2], s * -12); });
             trim = [-1, 1].map(function (s) { return put(ell([0, 13, 4.2], [3, 11.6, 1.4]), [s * 8, 0, -2], s * -12); }); sit = 5;
+          } else if (hat === 9 && L.wreath) { // eyes on the sides: the flowers lie in a ring on top instead
+            main = [put(torus(11.6, 1.3), [0, 0.6, 0])].concat(ring(8, 0, 0, function (t, q) { return put(flat(slab(flower2(5, q % 2 ? 4.2 : 5.2, 1.8), 1.5, 0.9)), [11.6 * Math.sin(t), 1.8, 11.6 * Math.cos(t)]); }));
+            trim = ring(8, 0, 0, function (t) { return ell([11.6 * Math.sin(t), 3, 11.6 * Math.cos(t)], [1.8, 1.5, 1.8]); }); sit = 3.4;
           } else if (hat === 9) {
             var blooms = [];
             for (i = -3; i <= 3; i++) { // seven flowers across the brow
@@ -703,6 +804,156 @@
         R.add(f0.bone, f0.name, set(main), c1, { box: f0.box, add: f0.leg, cell: o.fine });
         R.add(f0.bone, f0.name + 'Trim', set(trim), c2, { box: f0.box, cell: o.fine });
         function laces(z0) { return both(grow(main, 0.7), function (x, y, z) { return Math.max(Math.abs(z - z0) - 0.7, Math.abs(x - X) - 3.4, -5 - y); }); }
+      }
+
+      // ---- For animals on four legs with a linked tail ----
+      function pawWear(p, R, id, s, o) {
+        var it = Math.round(p.paws), at = R.bones[id].at, c1 = o.col('paws'), c2 = o.col('paws', 1), top = o.top || (o.hind ? 8.4 : 11.5), nm = 'paw' + id.slice(3);
+        if (!it) return;
+        R.key += '|' + it;
+        var bx = Object.assign({}, o.box, { cell: o.fine, avoid: o.avoid || [['chest', 1], ['rump', 1]].concat(o.hind ? [[id.replace('H', 'F'), 2.6]] : []) });
+        function shell(t, y0, y1) { return function (x, y, z) { return smax(at(x, y, z) - t, Math.max(y0 - y, y - y1, o.hind ? o.pz - 10 - z : -9), 0.8); }; }
+        if (it === 1) {
+          R.add(id, nm, shell(0.7, -1, top), c1, bx);
+          R.add(id, nm + 'Trim', function (x, y, z) { return Math.max(shell(1.05, -1, top)(x, y, z), Math.abs(((y + 0.3) / 4 % 1 + 1) % 1 - 0.5) * 4 - 0.95); }, c2, bx);
+        } else if (it === 2) {
+          var boot = any([ell([o.px, 2.6, o.pz + 2.4], [8 * o.fk, 6.4 * o.fk, 10 * o.fk])]);
+          R.add(id, nm, any([function (x, y, z) { return Math.max(boot(s * x, y, z), -y); }, shell(1.4, -1, top)], 1.5), c1, bx);
+          R.add(id, nm + 'Trim', any([shell(2, top - 2.4, top), function (x, y, z) { return Math.max(boot(s * x, y, z) - 0.8, y - 1.8); }]), c2, bx);
+        } else {
+          R.add(id, nm, shell(1.3, top - 3.4, top - 0.6), c1, bx);
+          R.add(id, nm + 'Trim', both(shell(1.8, top - 2.6, top - 1.4), function (x, y, z) { return Math.abs(((x + z) / 3 % 1 + 1) % 1 - 0.5) * 3 - 0.8; }), c2, bx);
+        }
+      }
+      function tailWear(p, S, id, i, a, last, o) {
+        var it = Math.round(p.tailwear), at = S.bones[id].at, c1 = o.col('tailwear'), c2 = o.col('tailwear', 1), here = Math.max(last - 2, 0), nm = 'tailwear' + (i + 1), k = a.w / 7;
+        if (!it) return;
+        S.key += '|' + it + (i === here);
+        var bx = { box: [[-a.w - 10, 0, a.from - 1], [a.w + 10, a.h + 16, a.to + 2]], cell: o.fine, under: 0.12 };
+        function shell(t, z0, z1) { return function (x, y, z) { return smax(at(x, y, z) - t, Math.max(z0 - z, z - z1), 0.8); }; }
+        if (it === 1 && i === here) {
+          S.add(id, nm, any([shell(1, o.mid - 1.6, o.mid + 1.6), put(pillow(poly2([[0, 1.6], [6, 6], [8.6, 5], [9, 0], [8.6, -5], [6, -6], [0, -1.6], [-6, -6], [-8.6, -5], [-9, 0], [-8.6, 5], [-6, 6]]), 1, 1.8), [0, o.top + 3.4 * k, o.mid], 0, k)]), c1, bx);
+          S.add(id, nm + 'Trim', ell([0, o.top + 3.4 * k, o.mid], [2.4 * k, 2.8 * k, 3.4 * k]), c2, bx);
+        } else if (it === 2 && i > 0 && i < last) {
+          S.add(id, nm + (i % 2 ? '' : 'Trim'), shell(1, o.mid - 1.2, o.mid + 1.2), i % 2 ? c1 : c2, bx);
+        } else if (it === 3 && i >= last - 3 && i < last) {
+          S.add(id, nm, shell(0.7, a.from - 1, a.to + 2), c1, bx);
+          S.add(id, nm + 'Trim', shell(1.05, o.mid - 1.3, o.mid + 1.3), c2, Object.assign({}, bx, { under: 0.24 }));
+        } else if (it === 4 && (i === here || i === here - 2)) {
+          S.add(id, nm, shell(0.9, o.mid - 1.4, o.mid + 1.4), c1, bx);
+          S.add(id, nm + 'Trim', any([-1, 1].map(function (s) { return ball([s * a.w * 0.8, a.h * 0.72, o.mid], 2.7 * k); })), c2, bx);
+        }
+      }
+      // Saddles and packs, drawn for a back whose middle is at z = -18. o.seat moves them: { bone, z: its middle, flip: -1 when the bone's front is towards -z,
+      // drop: how much lower this back is, box, avoid }. Without it they go on the rump of an animal that sits like the dragon.
+      function backWear(p, R, L, o) {
+        var it = Math.round(p.saddle), c1 = o.col('saddle'), c2 = o.col('saddle', 1), ck = L.ck, g = L.g, seat = o.seat || { z: -18 }, B = seat.bone || 'rump', fl = seat.flip || 1, z0 = seat.z, dn = seat.drop || 0, legs = ['legFL', 'legFR', 'legHL', 'legHR'].map(function (b) { return [b, g + 0.5]; });
+        if (!it) return;
+        var bx = { box: seat.box || [[-26 * ck, 6, -L.end - 4], [26 * ck, 60, 4]], cell: o.fine + 0.1, avoid: seat.avoid || legs.concat([['head', 1.4]]) }, ty = o.onTop(B, z0 + fl), rAt = skinAt(0);
+        function skinAt(t) { var at = R.bones[B].at; return function (x, y, z) { return at(x, y, z0 + fl * (z + 18)) - t; }; }
+        function add(name, f, color) { R.add(B, name, function (x, y, z) { return f(x, y, fl * (z - z0) - 18); }, color, bx); }
+        function cloth(t, f) { var at = skinAt(t); return function (x, y, z) { return smax(at(x, y, z), f(x, y, z), 0.8); }; }
+        if (it === 1) {
+          add('saddle', any([cloth(1.6, function (x, y, z) { return Math.max(Math.abs(z + 18) - 7.4, 17 - dn - y); }), function (x, y, z) { // the seat, dipped in the middle
+            var q = (z + 18) / 9; return Math.max(ell([0, ty + 0.6, -18], [8.6, 6.4, 9.4])(x, y, z), y - ty - 1.6 - 3.6 * q * q, ty - 4 - y);
+          }], 1), c1);
+          add('saddleTrim', any([cloth(1.9, function (x, y, z) { return Math.max(Math.abs(Math.abs(z + 18) - 6.6) - 0.8, 17 - dn - y); }), ball([0, ty + 3.9, -12.2], 2.4)]), c2);
+        } else if (it === 2) {
+          add('saddle', cloth(1.1, function (x, y, z) { return Math.max(-30 - z, 13 - dn - y); }), c1);
+          add('saddleTrim', cloth(1.5, function (x, y, z) { return Math.max(-30 - z, 13 - dn - y, Math.min(Math.abs(y - 15 + dn) - 1.2, Math.abs(z + 28) - 1.2, Math.max(Math.abs(Math.abs(x) - 5) - 1, 20 - dn - y))); }), c2);
+        } else if (it === 3) { // rests on the rump behind the wings
+          var bag = put(slab(box2(8, 7.6, 3), 5.4, 2.4), [0, ty + 6, -20]);
+          add('saddle', any([bag, cloth(1.2, function (x, y, z) { return Math.max(Math.abs(Math.abs(x) - 5.6) - 1.6, -27 - z, 17 - dn - y); })]), c1);
+          add('saddleTrim', any([put(slab(box2(5.6, 3.4, 1.6), 1.4, 0.7), [0, ty + 4.4, -26]), put(slab(box2(8.4, 1.4, 0.8), 6, 1), [0, ty + 11.4, -20]), put(slab(disc2(1.4), 1, 0.4), [0, ty + 4.4, -27.6])]), c2);
+        } else if (it === 4) {
+          add('saddle', any([put(pillow(poly2([[0, 3], [9, 8.4], [13.6, 7.4], [14.4, 0], [13.6, -7.4], [9, -8.4], [0, -3], [-9, -8.4], [-13.6, -7.4], [-14.4, 0], [-13.6, 7.4], [-9, 8.4]]), 1.8, 2.6), [0, ty + 6.4, -20]), cloth(1, function (x, y, z) { return Math.max(Math.abs(z + 20) - 2.6, 12 - dn - y); })]), c1);
+          add('saddleTrim', ell([0, ty + 6.4, -20], [3.4, 4.2, 5]), c2);
+        } else {
+          var buds = [], eyes = [];
+          for (var i = -4; i <= 4; i++) { // flowers over the back, side to side
+            var a = i * 0.33, r = 34, x, y;
+            while (r > 2 && rAt(x = r * Math.sin(a), y = 14 - dn + r * Math.cos(a), -19) > 0) r -= 0.1;
+            x = r * Math.sin(a); y = 14 - dn + r * Math.cos(a);
+            buds.push(standOn((function (f) { return function (x, y, z) { return f(x, z, y); }; })(slab(flower2(5, i % 2 ? 3.4 : 4.4, 1.4), 1.3, 0.8)), [x, y, -19], [Math.sin(a), Math.cos(a), 0]));
+            eyes.push(ball([x + 1.2 * Math.sin(a), y + 1.2 * Math.cos(a), -19], i % 2 ? 1.3 : 1.7));
+          }
+          add('saddle', any(buds), c1); add('saddleTrim', any(eyes), c2);
+        }
+      }
+
+      // Something held by the link at the end of a tail, out mm along it.
+      function tailHold(p, R, L, n, out, o) {
+        var at = L.chain[n], a = L.links[n], c = Math.cos(at.turn), s = Math.sin(at.turn);
+        R.bone('link' + n, 0, [[function (x, y, z) { // keeps clear of the link before
+          x -= at.x; z -= at.z;
+          return Math.min(a.front(x * c - z * s, y, x * s + z * c), (n ? L.links[n - 1].h : 0) + 3 - y);
+        }, 0]]);
+        carry(p, R, { bone: 'link' + n, bed: 0, x: at.x + out * s, z: at.z + out * c, lean: 0, grip: 5, avoid: [] }, o);
+      }
+
+      // ---- For long low animals made of links: things worn round one link or along the back, drawn in the link's own frame ----
+      // The collar items of RACK.neck. a: the link, c: what buildLinks passes to deco.
+      function collar(p, S, a, c, o) {
+        var it = Math.round(p.neck), at = c.at, c1 = o.col('neck'), c2 = o.col('neck', 1), k = a.w / 11, m = c.mid, ty = c.top(m), bx = Object.assign({}, c.box, { under: 0.12 });
+        if (!it) return;
+        S.key += '|n' + it;
+        function shell(t, h) { return function (x, y, z) { var q = (z - m) / h; return Math.max(at(x, y, z) - t * Math.sqrt(Math.max(0, 1 - q * q * 0.8)), Math.abs(z - m) - h); }; }
+        function round(n, lo, f) { var l = []; for (var i = -n; i <= n; i++) { var t = i / n * lo, r = a.h + a.w, x, y; while (r > 1 && at(x = r * Math.sin(t), y = a.h * 0.35 + r * Math.cos(t), m) > 0) r -= 0.1; l.push(f([x, y, m], [Math.sin(t), Math.cos(t), 0], i)); } return l; }
+        if (it === 1) {
+          var ends = [-1, 0.4].map(function (d) { return cap([a.w * 0.62, ty * 0.86, m + d], [a.w * 1.05 + 1, ty * 0.3, m + d * 3.4], 2.3 * k, 2 * k); });
+          S.add(c.id, 'neck', any([shell(2, 3), any(ends)], 0.6), c1, bx);
+          S.add(c.id, 'neckTrim', both(any([shell(2.5, 3.1)].concat(ends.map(function (f) { return grow(f, 0.5); }))), function (x, y, z) { return Math.abs(((Math.atan2(x, y - a.h * 0.35) / 0.42) % 1 + 1) % 1 - 0.5) * 4 - 0.8; }), c2, bx);
+        } else if (it === 2) {
+          var bow = poly2([[0, 1.2], [8.6, 4.8], [9.6, 3.6], [9.6, -3.6], [8.6, -4.8], [0, -1.2], [-8.6, -4.8], [-9.6, -3.6], [-9.6, 3.6], [-8.6, 4.8]]);
+          S.add(c.id, 'neck', any([shell(0.9, 1.6), put(pillow(bow, 1.2, 2), [0, ty + 4.4 * k, m], 0, k)]), c1, bx);
+          S.add(c.id, 'neckTrim', ell([0, ty + 4.2 * k, m], [2.4 * k, 2.8 * k, 3.2 * k]), c2, bx);
+        } else if (it === 3) {
+          S.add(c.id, 'neck', function (x, y, z) { return Math.max(at(x, y, z) - 1.3, m - 2.6 - z, z - m - 3.2 + Math.abs(x) * 0.45); }, c1, bx);
+          S.add(c.id, 'neckTrim', any(round(3, 1.1, function (q, n) { return ball([q[0] + n[0] * 0.9, q[1] + n[1] * 0.9, q[2] - 0.6], 1.15); })), c2, bx);
+        } else if (it === 4 || it === 6) {
+          if (it === 4) { S.add(c.id, 'neck', any(round(6, 1.75, function (q) { return ball(q, 1.9 * Math.sqrt(k)); })), c1, bx); S.add(c.id, 'neckTrim', ball([0, ty + 0.8, m + 0.2], 2.5 * Math.sqrt(k)), c2, bx); }
+          else {
+            S.add(c.id, 'neck', any(round(3, 1.45, function (q, n, i) { return standOn(flat(slab(flower2(5, (i % 2 ? 3.6 : 4.4) * k, 1.4 * k), 1.3, 0.8)), q, [n[0], n[1] + 1e-4, 0]); })), c1, bx);
+            S.add(c.id, 'neckTrim', any(round(3, 1.45, function (q, n) { return ball([q[0] + n[0] * 1.1, q[1] + n[1] * 1.1, q[2]], 1.5 * k); })), c2, bx);
+          }
+        } else {
+          S.add(c.id, 'neck', shell(1.2, 1.7), c1, bx);
+          S.add(c.id, 'neckTrim', less(ball([0, ty + 2.4 * k, m], 3.3 * k), any([box3(2.4 * k, 9, 0.4, 0, ty + 7 * k, m)])), c2, bx);
+        }
+      }
+      // A striped jumper on a body link.
+      function jumper(S, a, c, o) {
+        var at = c.at, c1 = o.col('saddle'), c2 = o.col('saddle', 1), i = +c.id.replace(/\D/g, '') + 1, low = Math.min(2.4, a.h * 0.16);
+        S.key += '|j';
+        S.add(c.id, 'saddleL' + i, function (x, y, z) { return Math.max(at(x, y, z) - 0.8, low - y); }, c1, Object.assign({}, c.box, { under: 0.14 }));
+        S.add(c.id, 'saddleL' + i + 'Trim', function (x, y, z) { return Math.max(at(x, y, z) - 1.15, low - y, Math.abs(z - c.mid) - 1.6); }, c2, Object.assign({}, c.box, { under: 0.24 }));
+      }
+      var LONG_BACK = { id: 'saddle', label: 'Back', items: RACK.saddle.items.concat([['Striped jumper', 'Cherry', 'Cream'], ['Butterfly wings', 'Lilac', 'Bubblegum']]) };
+      // Butterfly wings standing on the back: seat as for backWear, k: size.
+      function backWings(p, R, seat, o, k, up) { // up: mm to raise them, the web below fills itself in
+        k = k || 1; up = up || 0;
+        var y = o.onTop(seat.bone, seat.z) + up, bx = { box: [[-26 * k, 2, seat.z - 9 * k], [26 * k, y + 34 * k, seat.z + 9 * k]], cell: o.fine }, at = [0, y - 0.4, seat.z], wing = any([ell2([11, 14], [9.6, 9]), ell2([8.6, 4], [7, 6]), rod2([1, 2], [9, 9], 3, 4)], 1.6);
+        R.add(seat.bone, 'saddle', any([put(function (x, y, z) { return slab(function (a, b) { return wing(Math.abs(a), b); }, 1.6, 1)(x, y, z + Math.abs(x) * 0.22); }, at, 0, k), cap([0, y - up, seat.z], [0, y + 1, seat.z], 2.4 * k)], 0.8), o.col('saddle'), bx);
+        R.add(seat.bone, 'saddleTrim', put(function (x, y, z) { x = Math.abs(x); return Math.max(Math.min(Math.hypot(x - 11.4, y - 15) - 5, Math.hypot(x - 9.4, y - 4) - 2.8), Math.abs(z + x * 0.22) - 2.3); }, at, 0, k), o.col('saddle', 1), bx);
+      }
+      function flat(f) { return function (x, y, z) { return f(x, z, y); }; } // an outline shape laid down
+      // Things worn along a slim body: a jumper, wings, bows, a string of lights, flowers.
+      var SLIM_BACK = { id: 'saddle', label: 'Body', items: [['Bare'], ['Striped jumper', 'Cherry', 'Cream'], ['Butterfly wings', 'Lilac', 'Bubblegum'], ['Row of bows', 'Bubblegum', 'Cherry'], ['Party lights', 'Cherry', 'Butter'], ['Flower garland', 'Blush', 'Butter']] };
+      // n: how far along the outfit this link is.
+      function slimWear(p, S, a, c, n, o) {
+        var it = Math.round(p.saddle), k = a.w / 8, m = c.mid, y = c.top(m), i = +c.id.replace(/\D/g, '') + 1, bx = Object.assign({}, c.box, { under: 0.12 }), c1 = o.col('saddle'), c2 = o.col('saddle', 1), at = c.at;
+        if (it === 1) return jumper(S, a, c, o);
+        S.key += '|b' + it;
+        if (it === 3 && n % 3 === 0) {
+          S.add(c.id, 'saddleL' + i, any([function (x, y, z) { return Math.max(at(x, y, z) - 0.8, Math.abs(z - m) - 1.3); }, put(pillow(poly2([[0, 1.4], [5.4, 5.4], [7.8, 4.6], [8.2, 0], [7.8, -4.6], [5.4, -5.4], [0, -1.4], [-5.4, -5.4], [-7.8, -4.6], [-8.2, 0], [-7.8, 4.6], [-5.4, 5.4]]), 1, 1.7), [0, y + 3 * k, m], 0, k)]), c1, bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', ell([0, y + 3 * k, m], [2.2 * k, 2.5 * k, 3 * k]), c2, bx);
+        } else if (it === 4) {
+          S.add(c.id, 'saddleL' + i, function (x, y, z) { return Math.max(at(x, y, z) - 0.5, Math.abs(z - m) - 0.8); }, '#4fb86a', bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', any([-1, 1].map(function (s) { return ell([s * a.w * 0.62, y - 0.5 * k, m], [1.7 * k, 2.2 * k, 1.7 * k]); })), n % 2 ? c1 : c2, bx);
+        } else if (it === 5 && n % 2 === 0) {
+          S.add(c.id, 'saddleL' + i, put(flat(slab(flower2(5, 5.4, 2), 1.3, 0.8)), [0, y + 0.7, m], 0, k), c1, bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', ell([0, y + 1.6 * k, m], [1.9 * k, 1.5 * k, 1.9 * k]), c2, bx);
+        }
       }
 
       // -----------------------------------------------------------------------
@@ -995,11 +1246,12 @@
           last = t;
           var printing = !env.modelGroup.visible || (document.getElementById('mm-tab-print') || { getAttribute: function () {} }).getAttribute('aria-selected') === 'true';
           podium.visible = !printing; env.plateMesh.parent.visible = printing;
-          env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
           podium.scale.setScalar(rig.podium || 1);
           env.hemi.groundColor.set(printing ? '#1e293b' : '#c3d8ee');
           var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
           still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
+          if (still && rig.chain) env.modelGroup.position.set(0, 0, 0); // a chain is only curled up while it plays
+          else env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
           sqV += (-170 * sq - 11 * sqV) * dt; sq = clamp(sq + sqV * dt, -0.2, 0.2);
           var o = { y: 0, yaw: 0, roll: 0, head: 0, yawHead: 0, nod: 0, waist: 0, wing: 0, wingL: 0, wingR: 0, footL: 0, footR: 0, blink: 0, puff: 0 };
           if (dancing) {
@@ -1111,7 +1363,8 @@
           });
           var c = shooter.c, h = f[2] / 2;
           c.left = -h; c.right = h; c.top = h; c.bottom = -h; c.updateProjectionMatrix();
-          c.position.set(f[0] + 60, f[1] + 40, 260); c.lookAt(f[0], f[1], 10);
+          var z = f[3] === undefined ? 10 : f[3], v = f[4] || [60, 40, 260 - z]; // f: x and y of the middle, height, then optionally its z and the way to the camera
+          c.position.set(f[0] + v[0], f[1] + v[1], z + v[2]); c.lookAt(f[0], f[1], z);
           shooter.r.render(s, c);
           var url = shooter.r.domElement.toDataURL('image/png');
           s.traverse(function (m) { if (m.geometry) { m.geometry.dispose(); m.material.dispose(); } });
@@ -1368,6 +1621,79 @@
           var at = e.group.at, t = e.positions;
           for (i = 0; i < t.length; i += 3) { t[i] += at[0] - wide / 2; t[i + 1] += at[1]; t[i + 2] += at[2] - (z + deep) / 2; }
           return { name: e.name, positions: t };
+        });
+      }
+
+      // Names for the Color tab that several animals share.
+      var WORN = {
+        hat: 'Hat', hatTrim: 'Hat trim', glasses: 'Glasses', glassesLens: 'Lenses', neck: 'Neckwear', neckTrim: 'Neckwear trim', saddle: 'Back item', saddleTrim: 'Back item trim', hold: 'Held item', holdTrim: 'Held item trim', holdStick: 'Stick'
+      };
+      function legParts(extra) { // extra: { name ending: label }
+        var o = {};
+        [['L', 'Left'], ['R', 'Right']].forEach(function (s) {
+          [['F', ' front'], ['H', ' hind']].forEach(function (h) {
+            var id = h[0] + s[0], name = s[1] + h[1];
+            o['leg' + id] = name + ' leg'; o['paw' + id] = name + ' pawwear'; o['paw' + id + 'Trim'] = name + ' pawwear trim';
+            Object.keys(extra).forEach(function (k) { o['leg' + id + k] = name + ' ' + extra[k]; });
+          });
+        });
+        return o;
+      }
+      function tailParts(n) {
+        var o = {};
+        for (var i = 1; i <= n; i++) { o['link' + (i - 1)] = 'Tail link ' + i; o['marks' + i] = 'Tail marking ' + i; o['tailwear' + i] = 'Tailwear ' + i; o['tailwear' + i + 'Trim'] = 'Tailwear trim ' + i; }
+        return o;
+      }
+
+      // ---- Posing a chain of links on the stage ----
+      // list: [{ x, z, turn, bend, r }], one per joint, each link hooked to the piece before it. root: the link that stays put.
+      function chainJoints(piv, chain, links) { return chain.map(function (c, i) { return { p: piv({ c: [c.x, 0.7 * links[i].r, c.z] }), turn: c.turn, bend: c.bend }; }); }
+      // Matrices for the links and for the piece in front of link 0 (key -1). yaw(i): the bend wanted at joint i, lift(i): how far it curls up.
+      function poseChain(joints, root, m0, about, yaw, lift) {
+        var B = {}, i, m, j, y, l;
+        B[root] = m = m0;
+        for (i = root + 1; i < joints.length; i++) {
+          j = joints[i]; y = yaw(i) - j.bend; l = lift ? lift(i) : 0;
+          m = about(m.clone(), j.p, 0, y, 0);
+          if (l) { about(m, j.p, 0, j.turn, 0); about(m, j.p, -l, 0, 0); about(m, j.p, 0, -j.turn, 0); }
+          B[i] = m;
+        }
+        for (i = root, m = m0; i >= 0; i--) { // the other way: the piece in front turns against the link behind it
+          j = joints[i]; y = yaw(i) - j.bend; l = lift ? lift(i) : 0; m = m.clone();
+          if (l) { about(m, j.p, 0, j.turn, 0); about(m, j.p, l, 0, 0); about(m, j.p, 0, -j.turn, 0); }
+          B[i - 1] = m = about(m, j.p, 0, -y, 0);
+        }
+        return B;
+      }
+      // Where to stand a posed chain on the stage, seen from above. yaw and lift as above, pad: from joint 0 to the front of the head,
+      // look: which way the head should face, fwd: mm to bring it towards the viewer.
+      function chainSpan(joints, root, yaw, pad, look, fwd, lift) {
+        var lo = [BIG, BIG], hi = [-BIG, -BIG], n = joints.length, i, q, t, up = 0;
+        function see(q) { for (var a = 0; a < 2; a++) { lo[a] = Math.min(lo[a], q[a]); hi[a] = Math.max(hi[a], q[a]); } }
+        function gap(i) { return Math.hypot(joints[i + 1].p[0] - joints[i].p[0], joints[i + 1].p[2] - joints[i].p[2]); }
+        q = [joints[root].p[0], joints[root].p[2]]; t = joints[root].turn; see(q);
+        for (i = root; i < n - 1; i++) { if (i > root) t += yaw(i); q = [q[0] + gap(i) * Math.sin(t), q[1] + gap(i) * Math.cos(t)]; see(q); }
+        q = [joints[root].p[0], joints[root].p[2]]; t = joints[root].turn;
+        for (i = root; i >= 0; i--) {
+          t -= yaw(i); up += lift ? lift(i) : 0;
+          var g = (i ? gap(i - 1) : pad) * Math.cos(up);
+          q = [q[0] - g * Math.sin(t), q[1] - g * Math.cos(t)]; see(q);
+        }
+        var turn = look + Math.PI - t;
+        return { x: (lo[0] + hi[0]) / 2 + fwd * Math.sin(turn), z: (lo[1] + hi[1]) / 2 - fwd * Math.cos(turn), turn: turn, reach: Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2 };
+      }
+      function linkParts(n, names) { // names: { mesh name before the number: label }
+        var o = {};
+        for (var i = 1; i <= n; i++) { o['link' + (i - 1)] = 'Link ' + i; Object.keys(names).forEach(function (k) { o[k + i] = names[k] + ' ' + i; }); ['tailwear', 'saddleL'].forEach(function (k) { var t = k === 'tailwear' ? 'Tailwear ' : 'Jumper '; o[k + i] = t + i; o[k + i + 'Trim'] = t + 'trim ' + i; }); }
+        return o;
+      }
+      // The same for a limb that hangs from a piece with matrix m0: yaw and lift are what each joint adds to the printed pose.
+      function poseLimb(joints, m0, about, yaw, lift) {
+        var m = m0;
+        return joints.map(function (j, i) {
+          m = about(m.clone(), j.p, 0, yaw(i) + j.turn, 0);
+          about(m, j.p, -lift(i), 0, 0); about(m, j.p, 0, -j.turn, 0);
+          return m;
         });
       }
 

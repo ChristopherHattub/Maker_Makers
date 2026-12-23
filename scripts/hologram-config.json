@@ -538,5 +538,32 @@
     "hue": 38,
     "sat": 85,
     "light": 72
+  },
+  "flexi-baby-chick": {
+    "hue": 48
+  },
+  "flexi-baby-octopus": {
+    "hue": 285
+  },
+  "flexi-baby-penguin": {
+    "hue": 205
+  },
+  "flexi-baby-dragon": {
+    "hue": 40
+  },
+  "flexi-baby-scorpion": {
+    "hue": 28,
+    "stand": true
+  },
+  "flexi-baby-snake": {
+    "hue": 52,
+    "stand": true
+  },
+  "flexi-baby-cat": {
+    "hue": 36
+  },
+  "flexi-baby-crocodile": {
+    "hue": 135,
+    "stand": true
   }
 }

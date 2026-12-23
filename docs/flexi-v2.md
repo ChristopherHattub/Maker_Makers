@@ -1,8 +1,8 @@
 # Flexi v2: dress-up flexi animals
 
-The second generation of flexi animals, the **Flexi Baby Chick** (slot 166, `programs/flexi-baby-chick.html`), the **Flexi Baby Octopus** (slot 167, `programs/flexi-baby-octopus.html`), the **Flexi Baby Penguin** (slot 168, `programs/flexi-baby-penguin.html`) and the **Flexi Baby Dragon** (slot 169, `programs/flexi-baby-dragon.html`). The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures ([flexi-creatures.md](flexi-creatures.md)) are unchanged.
+The second generation of flexi animals, the **Flexi Baby Chick** (slot 166, `programs/flexi-baby-chick.html`), the **Flexi Baby Octopus** (slot 167, `programs/flexi-baby-octopus.html`), the **Flexi Baby Penguin** (slot 168, `programs/flexi-baby-penguin.html`), the **Flexi Baby Dragon** (slot 169, `programs/flexi-baby-dragon.html`), and the **Scorpion** (170), **Snake** (171), **Cat** (172) and **Crocodile** (173), same file naming. The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures ([flexi-creatures.md](flexi-creatures.md)) are unchanged.
 
-**Status:** all unprinted. The chick's shape follows Chris's reference photo (2026-12-23): bell-shaped head with a two-lobe comb, egg body in three pieces, scalloped breast, hinged wings, three tail feathers, three-toed feet. The octopus follows a second photo: round head leaning back, beaded topknot, skirt with eight sockets, arms of hooked links. Hologram tiles and side-panel renders are not made yet.
+**Status:** all unprinted. The chick's shape follows Chris's reference photo (2026-12-23): bell-shaped head with a two-lobe comb, egg body in three pieces, scalloped breast, hinged wings, three tail feathers, three-toed feet. The octopus follows a second photo: round head leaning back, beaded topknot, skirt with eight sockets, arms of hooked links.
 
 ## Files (edit these, then `node tools/flexi-v2/build.mjs`)
 
@@ -18,6 +18,7 @@ The second generation of flexi animals, the **Flexi Baby Chick** (slot 166, `pro
 | `baby-octopus.js`, `baby-octopus-page.js` | The same two files for the octopus. |
 | `baby-penguin.js`, `baby-penguin-page.js` | The same for the penguin. |
 | `baby-dragon.js`, `baby-dragon-page.js` | The same for the dragon. |
+| `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
@@ -55,6 +56,14 @@ A new animal needs its own version of the two `baby-chick*` files and a line in 
 - Wings are built flat in rig `F` (u outwards, v up) and stood up by `L.wingFrames`; `printMeshes` turns them back. The outer wing turns on a disc with a V rim. The click-in ball lies on its side, on a foot.
 - The tail prints nearly straight. On the stage each joint is bent to at most 0.32 rad in total, which is what the link faces allow.
 
+## How the chain animals print (scorpion, snake, crocodile, and the cat's tail)
+
+- `kit.js` builds chains: `sizeLinks` (sizes), `runLinks` (positions with a bend per joint), `buildLinks` (shape, joint and decoration of every link) and `placeLinks`. `same(i)` marks identical links, which are built once and copied; without it the snake takes 24 s instead of about 4.
+- Everything prints flat, in one piece except the cat, whose head clicks on. The snake prints as a spiral; its middle is sized so that no joint bends over 0.23 rad. More bend makes neighbours touch.
+- `above(link, y0, g)` lets a saddle, bow or pair of wings reach over the neighbouring links once it is above them. The reach slopes up at 45 degrees so it needs no supports. Keep the link's socket cut when replacing its cuts.
+- The page poses the chain with `chainJoints` and `poseChain`. The raised snake neck and scorpion tail are a screen pose; the loose print may not hold them.
+- `shot` in a page file frames the Dress Up cards: x, y, height, z and the way to the camera.
+
 ## Editing notes
 
 - Every choice is a parameter (hidden ones for the wardrobe, colours as `COLORS` indexes, -1 = the item's own colour), so presets and the Workshop see them.
@@ -70,3 +79,5 @@ Octopus: 85 variants (all presets, every item, slider extremes) are watertight w
 Penguin: 97 variants (every preset, look, option and slider extreme) are watertight. Gaps are 0.30 mm or more at 0.4 mm over 14 mixed variants plus every held item with the bulky outfits (0.24 mm at the 0.3 mm setting). The print check marks about 36 mm² of overhang on the default.
 
 Dragon: 148 variants are watertight. Gaps are 0.31 mm or more at 0.4 mm over 16 mixed variants (0.25 mm at the 0.3 mm setting). The print check marks about 10 mm² of overhang on the default, at most 31 mm² at 100% size. The default needs about 140 x 175 mm of bed; big wings, special tail tips or 9 or more links need up to 260 mm in one direction, or print the pieces separately.
+
+Scorpion, snake, cat and crocodile: every preset, option and slider extreme (about 100 variants each) is watertight. Gaps are about 0.3 mm or more at 0.4 mm over 10 to 16 mixed variants each. The print check marks small overhangs on some glasses, socks and held items.

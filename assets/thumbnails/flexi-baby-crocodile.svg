@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#14407f"/><stop offset="0.6" stop-color="#0d2b59"/><stop offset="1" stop-color="#06152d"/></radialGradient>
+    <radialGradient id="plate" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#1b4c92"/><stop offset="1" stop-color="#081c3b"/></radialGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mat" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#e3ecf9"/><stop offset="0.7" stop-color="#a9bcdc"/><stop offset="1" stop-color="#667fa8"/></radialGradient>
+    <radialGradient id="warm" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffe9cc"/><stop offset="0.3" stop-color="#fdba74"/><stop offset="0.7" stop-color="#e08a33"/><stop offset="1" stop-color="#9c5412"/></radialGradient>
+    <radialGradient id="green" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#e6ffef"/><stop offset="0.3" stop-color="#bbf7d0"/><stop offset="0.7" stop-color="#6fd39a"/><stop offset="1" stop-color="#2f8a5c"/></radialGradient>
+    <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#00e5ff" stroke-opacity="0.05"/></pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#00e5ff" stroke-opacity="0.12"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#gridMinor)"/>
+  <rect width="400" height="300" fill="url(#gridMajor)"/>
+  <ellipse cx="200" cy="248" rx="128" ry="19" fill="url(#plate)" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <ellipse cx="200" cy="248" rx="104" ry="14" fill="none" stroke="#00e5ff" stroke-opacity="0.18"/>
+  <ellipse cx="200" cy="249" rx="82" ry="11" fill="url(#shadow)"/>
+  <g stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="339.8" cy="95.0" rx="13" ry="7.799999999999997" fill="#4cb56a"/><path d="M332.8 90.2l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="331.2" cy="105.0" rx="13" ry="11" fill="#4cb56a"/><path d="M324.2 97l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="320.2" cy="115.0" rx="13" ry="14.2" fill="#4cb56a"/><path d="M313.2 103.8l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="306.8" cy="125.0" rx="13" ry="17.4" fill="#4cb56a"/><path d="M299.8 110.6l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="291.0" cy="135.0" rx="13" ry="20.6" fill="#4cb56a"/><path d="M284 117.4l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="274.0" cy="142.0" rx="13" ry="23.8" fill="#4cb56a"/><path d="M267 121.2l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="276.0" cy="146.0" rx="3.5" ry="4" fill="#5aa9ff"/><ellipse cx="257.0" cy="149.0" rx="13" ry="27" fill="#4cb56a"/><path d="M250 125l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="259.0" cy="153.0" rx="3.5" ry="4" fill="#5aa9ff"/><ellipse cx="240.0" cy="156.0" rx="13" ry="27" fill="#4cb56a"/><path d="M233 132l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="242.0" cy="160.0" rx="3.5" ry="4" fill="#5aa9ff"/><ellipse cx="223.0" cy="163.0" rx="13" ry="27" fill="#4cb56a"/><path d="M216 139l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="225.0" cy="167.0" rx="3.5" ry="4" fill="#5aa9ff"/><ellipse cx="206.0" cy="170.0" rx="13" ry="27" fill="#4cb56a"/><path d="M199 146l7-14 7 14z" fill="#ff8a1f"/><ellipse cx="208.0" cy="174.0" rx="3.5" ry="4" fill="#5aa9ff"/><ellipse cx="214.0" cy="208.0" rx="14" ry="18" fill="#4cb56a"/><ellipse cx="206.0" cy="224.0" rx="18" ry="8" fill="#4cb56a"/><ellipse cx="276.0" cy="186.0" rx="12" ry="16" fill="#4cb56a"/><ellipse cx="272.0" cy="202.0" rx="16" ry="7" fill="#4cb56a"/><path d="M198 146c10 22 4 52-18 62-40 18-104 26-124 14-10-8-6-20 6-24l64-20c4-26 20-44 42-44 16 0 26 4 30 12z" fill="#4cb56a"/><path d="M58 214c30 4 84-4 126-22l-4 16c-40 18-104 26-122 14z" fill="#f2c22e"/><path d="M76 215l5 9 5-9M98 212l5 9 5-9M120 207l5 9 5-9M142 201l5 9 5-9" fill="#fff"/><ellipse cx="150.0" cy="140.0" rx="15" ry="15" fill="#4cb56a"/><ellipse cx="184.0" cy="140.0" rx="15" ry="15" fill="#4cb56a"/></g>
+<g fill="#24222c"><ellipse cx="150" cy="142" rx="8" ry="9.2"/><ellipse cx="184" cy="142" rx="8" ry="9.2"/></g><g fill="#fff"><circle cx="153" cy="138" r="2.6666666666666665"/><circle cx="187" cy="138" r="2.6666666666666665"/></g>
+  <g fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="square">
+    <path d="M16 36V16H36M364 16H384V36M16 264V284H36M384 264V284H364"/>
+  </g>
+  <rect x="30" y="26" width="52" height="16" rx="3" fill="#06152d" fill-opacity="0.7" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <text x="56" y="38" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#00e5ff" letter-spacing="1.5">MM-173</text>
+  <text x="200" y="285" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#eef7ff" fill-opacity="0.9" letter-spacing="3">FLEXI BABY CROCODILE</text>
+</svg>

@@ -41,6 +41,10 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 167 | Built: Flexi Baby Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 168 | Built: Flexi Baby Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 169 | Built: Flexi Baby Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 170 | Built: Flexi Baby Scorpion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 171 | Built: Flexi Baby Snake (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 172 | Built: Flexi Baby Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 173 | Built: Flexi Baby Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -184,6 +188,10 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 167 | Flexi Baby Octopus | flexi | `flexi-baby-octopus.html` (dress-up flexi octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |
 | 168 | Flexi Baby Penguin | flexi | `flexi-baby-penguin.html` (dress-up flexi penguin: 38 wearables, banded body, click-in head and feet; built from `tools/flexi-v2`; unprinted) |
 | 169 | Flexi Baby Dragon | flexi | `flexi-baby-dragon.html` (dress-up flexi dragon: horns, ears, wings, spikes and tail options, click-in head and wings; built from `tools/flexi-v2`; unprinted) |
+| 170 | Flexi Baby Scorpion | flexi | `flexi-baby-scorpion.html` (dress-up flexi scorpion: head, body bands, tail, eight four-link legs and two arms with pincers. Prints flat in one piece. On screen the tail curls up, which the loose print may not hold; built from `tools/flexi-v2`; unprinted) |
+| 171 | Flexi Baby Snake | flexi | `flexi-baby-snake.html` (dress-up flexi snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
+| 172 | Flexi Baby Cat | flexi | `flexi-baby-cat.html` (dress-up flexi cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
+| 173 | Flexi Baby Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 

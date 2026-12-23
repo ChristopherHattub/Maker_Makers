@@ -150,3 +150,76 @@
           return { name: e.name, positions: t };
         });
       }
+
+      // Names for the Color tab that several animals share.
+      var WORN = {
+        hat: 'Hat', hatTrim: 'Hat trim', glasses: 'Glasses', glassesLens: 'Lenses', neck: 'Neckwear', neckTrim: 'Neckwear trim', saddle: 'Back item', saddleTrim: 'Back item trim', hold: 'Held item', holdTrim: 'Held item trim', holdStick: 'Stick'
+      };
+      function legParts(extra) { // extra: { name ending: label }
+        var o = {};
+        [['L', 'Left'], ['R', 'Right']].forEach(function (s) {
+          [['F', ' front'], ['H', ' hind']].forEach(function (h) {
+            var id = h[0] + s[0], name = s[1] + h[1];
+            o['leg' + id] = name + ' leg'; o['paw' + id] = name + ' pawwear'; o['paw' + id + 'Trim'] = name + ' pawwear trim';
+            Object.keys(extra).forEach(function (k) { o['leg' + id + k] = name + ' ' + extra[k]; });
+          });
+        });
+        return o;
+      }
+      function tailParts(n) {
+        var o = {};
+        for (var i = 1; i <= n; i++) { o['link' + (i - 1)] = 'Tail link ' + i; o['marks' + i] = 'Tail marking ' + i; o['tailwear' + i] = 'Tailwear ' + i; o['tailwear' + i + 'Trim'] = 'Tailwear trim ' + i; }
+        return o;
+      }
+
+      // ---- Posing a chain of links on the stage ----
+      // list: [{ x, z, turn, bend, r }], one per joint, each link hooked to the piece before it. root: the link that stays put.
+      function chainJoints(piv, chain, links) { return chain.map(function (c, i) { return { p: piv({ c: [c.x, 0.7 * links[i].r, c.z] }), turn: c.turn, bend: c.bend }; }); }
+      // Matrices for the links and for the piece in front of link 0 (key -1). yaw(i): the bend wanted at joint i, lift(i): how far it curls up.
+      function poseChain(joints, root, m0, about, yaw, lift) {
+        var B = {}, i, m, j, y, l;
+        B[root] = m = m0;
+        for (i = root + 1; i < joints.length; i++) {
+          j = joints[i]; y = yaw(i) - j.bend; l = lift ? lift(i) : 0;
+          m = about(m.clone(), j.p, 0, y, 0);
+          if (l) { about(m, j.p, 0, j.turn, 0); about(m, j.p, -l, 0, 0); about(m, j.p, 0, -j.turn, 0); }
+          B[i] = m;
+        }
+        for (i = root, m = m0; i >= 0; i--) { // the other way: the piece in front turns against the link behind it
+          j = joints[i]; y = yaw(i) - j.bend; l = lift ? lift(i) : 0; m = m.clone();
+          if (l) { about(m, j.p, 0, j.turn, 0); about(m, j.p, l, 0, 0); about(m, j.p, 0, -j.turn, 0); }
+          B[i - 1] = m = about(m, j.p, 0, -y, 0);
+        }
+        return B;
+      }
+      // Where to stand a posed chain on the stage, seen from above. yaw and lift as above, pad: from joint 0 to the front of the head,
+      // look: which way the head should face, fwd: mm to bring it towards the viewer.
+      function chainSpan(joints, root, yaw, pad, look, fwd, lift) {
+        var lo = [BIG, BIG], hi = [-BIG, -BIG], n = joints.length, i, q, t, up = 0;
+        function see(q) { for (var a = 0; a < 2; a++) { lo[a] = Math.min(lo[a], q[a]); hi[a] = Math.max(hi[a], q[a]); } }
+        function gap(i) { return Math.hypot(joints[i + 1].p[0] - joints[i].p[0], joints[i + 1].p[2] - joints[i].p[2]); }
+        q = [joints[root].p[0], joints[root].p[2]]; t = joints[root].turn; see(q);
+        for (i = root; i < n - 1; i++) { if (i > root) t += yaw(i); q = [q[0] + gap(i) * Math.sin(t), q[1] + gap(i) * Math.cos(t)]; see(q); }
+        q = [joints[root].p[0], joints[root].p[2]]; t = joints[root].turn;
+        for (i = root; i >= 0; i--) {
+          t -= yaw(i); up += lift ? lift(i) : 0;
+          var g = (i ? gap(i - 1) : pad) * Math.cos(up);
+          q = [q[0] - g * Math.sin(t), q[1] - g * Math.cos(t)]; see(q);
+        }
+        var turn = look + Math.PI - t;
+        return { x: (lo[0] + hi[0]) / 2 + fwd * Math.sin(turn), z: (lo[1] + hi[1]) / 2 - fwd * Math.cos(turn), turn: turn, reach: Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2 };
+      }
+      function linkParts(n, names) { // names: { mesh name before the number: label }
+        var o = {};
+        for (var i = 1; i <= n; i++) { o['link' + (i - 1)] = 'Link ' + i; Object.keys(names).forEach(function (k) { o[k + i] = names[k] + ' ' + i; }); ['tailwear', 'saddleL'].forEach(function (k) { var t = k === 'tailwear' ? 'Tailwear ' : 'Jumper '; o[k + i] = t + i; o[k + i + 'Trim'] = t + 'trim ' + i; }); }
+        return o;
+      }
+      // The same for a limb that hangs from a piece with matrix m0: yaw and lift are what each joint adds to the printed pose.
+      function poseLimb(joints, m0, about, yaw, lift) {
+        var m = m0;
+        return joints.map(function (j, i) {
+          m = about(m.clone(), j.p, 0, yaw(i) + j.turn, 0);
+          about(m, j.p, -lift(i), 0, 0); about(m, j.p, 0, -j.turn, 0);
+          return m;
+        });
+      }

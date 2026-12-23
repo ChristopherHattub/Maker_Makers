@@ -34,7 +34,8 @@
           });
           var c = shooter.c, h = f[2] / 2;
           c.left = -h; c.right = h; c.top = h; c.bottom = -h; c.updateProjectionMatrix();
-          c.position.set(f[0] + 60, f[1] + 40, 260); c.lookAt(f[0], f[1], 10);
+          var z = f[3] === undefined ? 10 : f[3], v = f[4] || [60, 40, 260 - z]; // f: x and y of the middle, height, then optionally its z and the way to the camera
+          c.position.set(f[0] + v[0], f[1] + v[1], z + v[2]); c.lookAt(f[0], f[1], z);
           shooter.r.render(s, c);
           var url = shooter.r.domElement.toDataURL('image/png');
           s.traverse(function (m) { if (m.geometry) { m.geometry.dispose(); m.material.dispose(); } });

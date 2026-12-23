@@ -6,8 +6,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
+// node tools/flexi-v2/build.mjs [animal] writes every page, or just one
 const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Baby Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Flexi Baby Octopus'],
-  ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Flexi Baby Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Flexi Baby Dragon']];
+  ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Flexi Baby Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Flexi Baby Dragon'],
+  ['flexi-baby-scorpion', 'baby-scorpion', 'MM-170', 'Flexi Baby Scorpion'], ['flexi-baby-snake', 'baby-snake', 'MM-171', 'Flexi Baby Snake'],
+  ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Baby Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Baby Crocodile']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const html = `<!doctype html>

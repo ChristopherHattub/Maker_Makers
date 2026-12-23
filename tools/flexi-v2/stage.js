@@ -95,11 +95,12 @@
           last = t;
           var printing = !env.modelGroup.visible || (document.getElementById('mm-tab-print') || { getAttribute: function () {} }).getAttribute('aria-selected') === 'true';
           podium.visible = !printing; env.plateMesh.parent.visible = printing;
-          env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
           podium.scale.setScalar(rig.podium || 1);
           env.hemi.groundColor.set(printing ? '#1e293b' : '#c3d8ee');
           var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
           still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
+          if (still && rig.chain) env.modelGroup.position.set(0, 0, 0); // a chain is only curled up while it plays
+          else env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
           sqV += (-170 * sq - 11 * sqV) * dt; sq = clamp(sq + sqV * dt, -0.2, 0.2);
           var o = { y: 0, yaw: 0, roll: 0, head: 0, yawHead: 0, nod: 0, waist: 0, wing: 0, wingL: 0, wingR: 0, footL: 0, footR: 0, blink: 0, puff: 0 };
           if (dancing) {

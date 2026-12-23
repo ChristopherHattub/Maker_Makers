@@ -6,7 +6,7 @@
         ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
         ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
         ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
-        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c']
+        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f']
       ];
       function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
 
@@ -23,7 +23,13 @@
           ['Bell collar', 'Cherry', 'Gold'], ['Flower lei', 'Bubblegum', 'Butter']] },
         hold: { id: 'hold', label: 'Holding', items: [
           ['Empty wings'], ['Flower', 'Bubblegum', 'Butter'], ['Lollipop', 'Cherry', 'Cream'], ['Balloon', 'Sky', 'Cream'], ['Star wand', 'Gold', 'Lilac'],
-          ['Ice cream', 'Blush', 'Peach'], ['Painted egg', 'Lilac', 'Butter']] }
+          ['Ice cream', 'Blush', 'Peach'], ['Painted egg', 'Lilac', 'Butter']] },
+        saddle: { id: 'saddle', label: 'Back', items: [
+          ['Bare back'], ['Saddle', 'Cocoa', 'Gold'], ['Cosy blanket', 'Blueberry', 'Cream'], ['Backpack', 'Cherry', 'Butter'], ['Big bow', 'Bubblegum', 'Cherry'], ['Flower garland', 'Blush', 'Butter']] },
+        paws: { id: 'paws', label: 'Paws', items: [
+          ['Bare paws'], ['Striped socks', 'Mint', 'Cream'], ['Rain boots', 'Sky', 'Butter'], ['Bangles', 'Gold', 'Cherry']] },
+        tailwear: { id: 'tailwear', label: 'Tail', items: [
+          ['Bare tail'], ['Bow', 'Cherry', 'Cream'], ['Rings', 'Gold', 'Sky'], ['Tail warmer', 'Lilac', 'Cream'], ['Bells', 'Cherry', 'Gold']] }
       };
       // The colour of the item worn in a slot (trim: its second colour), as picked or the item's own.
       function itemColor(wardrobe, p, slot, trim) {
@@ -87,6 +93,9 @@
           } else if (hat === 8) {
             main = [-1, 1].map(function (s) { return put(ell([0, 13, 0], [5.4, 15.5, 4.6]), [s * 8, 0, -2], s * -12); });
             trim = [-1, 1].map(function (s) { return put(ell([0, 13, 4.2], [3, 11.6, 1.4]), [s * 8, 0, -2], s * -12); }); sit = 5;
+          } else if (hat === 9 && L.wreath) { // eyes on the sides: the flowers lie in a ring on top instead
+            main = [put(torus(11.6, 1.3), [0, 0.6, 0])].concat(ring(8, 0, 0, function (t, q) { return put(flat(slab(flower2(5, q % 2 ? 4.2 : 5.2, 1.8), 1.5, 0.9)), [11.6 * Math.sin(t), 1.8, 11.6 * Math.cos(t)]); }));
+            trim = ring(8, 0, 0, function (t) { return ell([11.6 * Math.sin(t), 3, 11.6 * Math.cos(t)], [1.8, 1.5, 1.8]); }); sit = 3.4;
           } else if (hat === 9) {
             var blooms = [];
             for (i = -3; i <= 3; i++) { // seven flowers across the brow
@@ -231,4 +240,154 @@
         R.add(f0.bone, f0.name, set(main), c1, { box: f0.box, add: f0.leg, cell: o.fine });
         R.add(f0.bone, f0.name + 'Trim', set(trim), c2, { box: f0.box, cell: o.fine });
         function laces(z0) { return both(grow(main, 0.7), function (x, y, z) { return Math.max(Math.abs(z - z0) - 0.7, Math.abs(x - X) - 3.4, -5 - y); }); }
+      }
+
+      // ---- For animals on four legs with a linked tail ----
+      function pawWear(p, R, id, s, o) {
+        var it = Math.round(p.paws), at = R.bones[id].at, c1 = o.col('paws'), c2 = o.col('paws', 1), top = o.top || (o.hind ? 8.4 : 11.5), nm = 'paw' + id.slice(3);
+        if (!it) return;
+        R.key += '|' + it;
+        var bx = Object.assign({}, o.box, { cell: o.fine, avoid: o.avoid || [['chest', 1], ['rump', 1]].concat(o.hind ? [[id.replace('H', 'F'), 2.6]] : []) });
+        function shell(t, y0, y1) { return function (x, y, z) { return smax(at(x, y, z) - t, Math.max(y0 - y, y - y1, o.hind ? o.pz - 10 - z : -9), 0.8); }; }
+        if (it === 1) {
+          R.add(id, nm, shell(0.7, -1, top), c1, bx);
+          R.add(id, nm + 'Trim', function (x, y, z) { return Math.max(shell(1.05, -1, top)(x, y, z), Math.abs(((y + 0.3) / 4 % 1 + 1) % 1 - 0.5) * 4 - 0.95); }, c2, bx);
+        } else if (it === 2) {
+          var boot = any([ell([o.px, 2.6, o.pz + 2.4], [8 * o.fk, 6.4 * o.fk, 10 * o.fk])]);
+          R.add(id, nm, any([function (x, y, z) { return Math.max(boot(s * x, y, z), -y); }, shell(1.4, -1, top)], 1.5), c1, bx);
+          R.add(id, nm + 'Trim', any([shell(2, top - 2.4, top), function (x, y, z) { return Math.max(boot(s * x, y, z) - 0.8, y - 1.8); }]), c2, bx);
+        } else {
+          R.add(id, nm, shell(1.3, top - 3.4, top - 0.6), c1, bx);
+          R.add(id, nm + 'Trim', both(shell(1.8, top - 2.6, top - 1.4), function (x, y, z) { return Math.abs(((x + z) / 3 % 1 + 1) % 1 - 0.5) * 3 - 0.8; }), c2, bx);
+        }
+      }
+      function tailWear(p, S, id, i, a, last, o) {
+        var it = Math.round(p.tailwear), at = S.bones[id].at, c1 = o.col('tailwear'), c2 = o.col('tailwear', 1), here = Math.max(last - 2, 0), nm = 'tailwear' + (i + 1), k = a.w / 7;
+        if (!it) return;
+        S.key += '|' + it + (i === here);
+        var bx = { box: [[-a.w - 10, 0, a.from - 1], [a.w + 10, a.h + 16, a.to + 2]], cell: o.fine, under: 0.12 };
+        function shell(t, z0, z1) { return function (x, y, z) { return smax(at(x, y, z) - t, Math.max(z0 - z, z - z1), 0.8); }; }
+        if (it === 1 && i === here) {
+          S.add(id, nm, any([shell(1, o.mid - 1.6, o.mid + 1.6), put(pillow(poly2([[0, 1.6], [6, 6], [8.6, 5], [9, 0], [8.6, -5], [6, -6], [0, -1.6], [-6, -6], [-8.6, -5], [-9, 0], [-8.6, 5], [-6, 6]]), 1, 1.8), [0, o.top + 3.4 * k, o.mid], 0, k)]), c1, bx);
+          S.add(id, nm + 'Trim', ell([0, o.top + 3.4 * k, o.mid], [2.4 * k, 2.8 * k, 3.4 * k]), c2, bx);
+        } else if (it === 2 && i > 0 && i < last) {
+          S.add(id, nm + (i % 2 ? '' : 'Trim'), shell(1, o.mid - 1.2, o.mid + 1.2), i % 2 ? c1 : c2, bx);
+        } else if (it === 3 && i >= last - 3 && i < last) {
+          S.add(id, nm, shell(0.7, a.from - 1, a.to + 2), c1, bx);
+          S.add(id, nm + 'Trim', shell(1.05, o.mid - 1.3, o.mid + 1.3), c2, Object.assign({}, bx, { under: 0.24 }));
+        } else if (it === 4 && (i === here || i === here - 2)) {
+          S.add(id, nm, shell(0.9, o.mid - 1.4, o.mid + 1.4), c1, bx);
+          S.add(id, nm + 'Trim', any([-1, 1].map(function (s) { return ball([s * a.w * 0.8, a.h * 0.72, o.mid], 2.7 * k); })), c2, bx);
+        }
+      }
+      // Saddles and packs, drawn for a back whose middle is at z = -18. o.seat moves them: { bone, z: its middle, flip: -1 when the bone's front is towards -z,
+      // drop: how much lower this back is, box, avoid }. Without it they go on the rump of an animal that sits like the dragon.
+      function backWear(p, R, L, o) {
+        var it = Math.round(p.saddle), c1 = o.col('saddle'), c2 = o.col('saddle', 1), ck = L.ck, g = L.g, seat = o.seat || { z: -18 }, B = seat.bone || 'rump', fl = seat.flip || 1, z0 = seat.z, dn = seat.drop || 0, legs = ['legFL', 'legFR', 'legHL', 'legHR'].map(function (b) { return [b, g + 0.5]; });
+        if (!it) return;
+        var bx = { box: seat.box || [[-26 * ck, 6, -L.end - 4], [26 * ck, 60, 4]], cell: o.fine + 0.1, avoid: seat.avoid || legs.concat([['head', 1.4]]) }, ty = o.onTop(B, z0 + fl), rAt = skinAt(0);
+        function skinAt(t) { var at = R.bones[B].at; return function (x, y, z) { return at(x, y, z0 + fl * (z + 18)) - t; }; }
+        function add(name, f, color) { R.add(B, name, function (x, y, z) { return f(x, y, fl * (z - z0) - 18); }, color, bx); }
+        function cloth(t, f) { var at = skinAt(t); return function (x, y, z) { return smax(at(x, y, z), f(x, y, z), 0.8); }; }
+        if (it === 1) {
+          add('saddle', any([cloth(1.6, function (x, y, z) { return Math.max(Math.abs(z + 18) - 7.4, 17 - dn - y); }), function (x, y, z) { // the seat, dipped in the middle
+            var q = (z + 18) / 9; return Math.max(ell([0, ty + 0.6, -18], [8.6, 6.4, 9.4])(x, y, z), y - ty - 1.6 - 3.6 * q * q, ty - 4 - y);
+          }], 1), c1);
+          add('saddleTrim', any([cloth(1.9, function (x, y, z) { return Math.max(Math.abs(Math.abs(z + 18) - 6.6) - 0.8, 17 - dn - y); }), ball([0, ty + 3.9, -12.2], 2.4)]), c2);
+        } else if (it === 2) {
+          add('saddle', cloth(1.1, function (x, y, z) { return Math.max(-30 - z, 13 - dn - y); }), c1);
+          add('saddleTrim', cloth(1.5, function (x, y, z) { return Math.max(-30 - z, 13 - dn - y, Math.min(Math.abs(y - 15 + dn) - 1.2, Math.abs(z + 28) - 1.2, Math.max(Math.abs(Math.abs(x) - 5) - 1, 20 - dn - y))); }), c2);
+        } else if (it === 3) { // rests on the rump behind the wings
+          var bag = put(slab(box2(8, 7.6, 3), 5.4, 2.4), [0, ty + 6, -20]);
+          add('saddle', any([bag, cloth(1.2, function (x, y, z) { return Math.max(Math.abs(Math.abs(x) - 5.6) - 1.6, -27 - z, 17 - dn - y); })]), c1);
+          add('saddleTrim', any([put(slab(box2(5.6, 3.4, 1.6), 1.4, 0.7), [0, ty + 4.4, -26]), put(slab(box2(8.4, 1.4, 0.8), 6, 1), [0, ty + 11.4, -20]), put(slab(disc2(1.4), 1, 0.4), [0, ty + 4.4, -27.6])]), c2);
+        } else if (it === 4) {
+          add('saddle', any([put(pillow(poly2([[0, 3], [9, 8.4], [13.6, 7.4], [14.4, 0], [13.6, -7.4], [9, -8.4], [0, -3], [-9, -8.4], [-13.6, -7.4], [-14.4, 0], [-13.6, 7.4], [-9, 8.4]]), 1.8, 2.6), [0, ty + 6.4, -20]), cloth(1, function (x, y, z) { return Math.max(Math.abs(z + 20) - 2.6, 12 - dn - y); })]), c1);
+          add('saddleTrim', ell([0, ty + 6.4, -20], [3.4, 4.2, 5]), c2);
+        } else {
+          var buds = [], eyes = [];
+          for (var i = -4; i <= 4; i++) { // flowers over the back, side to side
+            var a = i * 0.33, r = 34, x, y;
+            while (r > 2 && rAt(x = r * Math.sin(a), y = 14 - dn + r * Math.cos(a), -19) > 0) r -= 0.1;
+            x = r * Math.sin(a); y = 14 - dn + r * Math.cos(a);
+            buds.push(standOn((function (f) { return function (x, y, z) { return f(x, z, y); }; })(slab(flower2(5, i % 2 ? 3.4 : 4.4, 1.4), 1.3, 0.8)), [x, y, -19], [Math.sin(a), Math.cos(a), 0]));
+            eyes.push(ball([x + 1.2 * Math.sin(a), y + 1.2 * Math.cos(a), -19], i % 2 ? 1.3 : 1.7));
+          }
+          add('saddle', any(buds), c1); add('saddleTrim', any(eyes), c2);
+        }
+      }
+
+      // Something held by the link at the end of a tail, out mm along it.
+      function tailHold(p, R, L, n, out, o) {
+        var at = L.chain[n], a = L.links[n], c = Math.cos(at.turn), s = Math.sin(at.turn);
+        R.bone('link' + n, 0, [[function (x, y, z) { // keeps clear of the link before
+          x -= at.x; z -= at.z;
+          return Math.min(a.front(x * c - z * s, y, x * s + z * c), (n ? L.links[n - 1].h : 0) + 3 - y);
+        }, 0]]);
+        carry(p, R, { bone: 'link' + n, bed: 0, x: at.x + out * s, z: at.z + out * c, lean: 0, grip: 5, avoid: [] }, o);
+      }
+
+      // ---- For long low animals made of links: things worn round one link or along the back, drawn in the link's own frame ----
+      // The collar items of RACK.neck. a: the link, c: what buildLinks passes to deco.
+      function collar(p, S, a, c, o) {
+        var it = Math.round(p.neck), at = c.at, c1 = o.col('neck'), c2 = o.col('neck', 1), k = a.w / 11, m = c.mid, ty = c.top(m), bx = Object.assign({}, c.box, { under: 0.12 });
+        if (!it) return;
+        S.key += '|n' + it;
+        function shell(t, h) { return function (x, y, z) { var q = (z - m) / h; return Math.max(at(x, y, z) - t * Math.sqrt(Math.max(0, 1 - q * q * 0.8)), Math.abs(z - m) - h); }; }
+        function round(n, lo, f) { var l = []; for (var i = -n; i <= n; i++) { var t = i / n * lo, r = a.h + a.w, x, y; while (r > 1 && at(x = r * Math.sin(t), y = a.h * 0.35 + r * Math.cos(t), m) > 0) r -= 0.1; l.push(f([x, y, m], [Math.sin(t), Math.cos(t), 0], i)); } return l; }
+        if (it === 1) {
+          var ends = [-1, 0.4].map(function (d) { return cap([a.w * 0.62, ty * 0.86, m + d], [a.w * 1.05 + 1, ty * 0.3, m + d * 3.4], 2.3 * k, 2 * k); });
+          S.add(c.id, 'neck', any([shell(2, 3), any(ends)], 0.6), c1, bx);
+          S.add(c.id, 'neckTrim', both(any([shell(2.5, 3.1)].concat(ends.map(function (f) { return grow(f, 0.5); }))), function (x, y, z) { return Math.abs(((Math.atan2(x, y - a.h * 0.35) / 0.42) % 1 + 1) % 1 - 0.5) * 4 - 0.8; }), c2, bx);
+        } else if (it === 2) {
+          var bow = poly2([[0, 1.2], [8.6, 4.8], [9.6, 3.6], [9.6, -3.6], [8.6, -4.8], [0, -1.2], [-8.6, -4.8], [-9.6, -3.6], [-9.6, 3.6], [-8.6, 4.8]]);
+          S.add(c.id, 'neck', any([shell(0.9, 1.6), put(pillow(bow, 1.2, 2), [0, ty + 4.4 * k, m], 0, k)]), c1, bx);
+          S.add(c.id, 'neckTrim', ell([0, ty + 4.2 * k, m], [2.4 * k, 2.8 * k, 3.2 * k]), c2, bx);
+        } else if (it === 3) {
+          S.add(c.id, 'neck', function (x, y, z) { return Math.max(at(x, y, z) - 1.3, m - 2.6 - z, z - m - 3.2 + Math.abs(x) * 0.45); }, c1, bx);
+          S.add(c.id, 'neckTrim', any(round(3, 1.1, function (q, n) { return ball([q[0] + n[0] * 0.9, q[1] + n[1] * 0.9, q[2] - 0.6], 1.15); })), c2, bx);
+        } else if (it === 4 || it === 6) {
+          if (it === 4) { S.add(c.id, 'neck', any(round(6, 1.75, function (q) { return ball(q, 1.9 * Math.sqrt(k)); })), c1, bx); S.add(c.id, 'neckTrim', ball([0, ty + 0.8, m + 0.2], 2.5 * Math.sqrt(k)), c2, bx); }
+          else {
+            S.add(c.id, 'neck', any(round(3, 1.45, function (q, n, i) { return standOn(flat(slab(flower2(5, (i % 2 ? 3.6 : 4.4) * k, 1.4 * k), 1.3, 0.8)), q, [n[0], n[1] + 1e-4, 0]); })), c1, bx);
+            S.add(c.id, 'neckTrim', any(round(3, 1.45, function (q, n) { return ball([q[0] + n[0] * 1.1, q[1] + n[1] * 1.1, q[2]], 1.5 * k); })), c2, bx);
+          }
+        } else {
+          S.add(c.id, 'neck', shell(1.2, 1.7), c1, bx);
+          S.add(c.id, 'neckTrim', less(ball([0, ty + 2.4 * k, m], 3.3 * k), any([box3(2.4 * k, 9, 0.4, 0, ty + 7 * k, m)])), c2, bx);
+        }
+      }
+      // A striped jumper on a body link.
+      function jumper(S, a, c, o) {
+        var at = c.at, c1 = o.col('saddle'), c2 = o.col('saddle', 1), i = +c.id.replace(/\D/g, '') + 1, low = Math.min(2.4, a.h * 0.16);
+        S.key += '|j';
+        S.add(c.id, 'saddleL' + i, function (x, y, z) { return Math.max(at(x, y, z) - 0.8, low - y); }, c1, Object.assign({}, c.box, { under: 0.14 }));
+        S.add(c.id, 'saddleL' + i + 'Trim', function (x, y, z) { return Math.max(at(x, y, z) - 1.15, low - y, Math.abs(z - c.mid) - 1.6); }, c2, Object.assign({}, c.box, { under: 0.24 }));
+      }
+      var LONG_BACK = { id: 'saddle', label: 'Back', items: RACK.saddle.items.concat([['Striped jumper', 'Cherry', 'Cream'], ['Butterfly wings', 'Lilac', 'Bubblegum']]) };
+      // Butterfly wings standing on the back: seat as for backWear, k: size.
+      function backWings(p, R, seat, o, k, up) { // up: mm to raise them, the web below fills itself in
+        k = k || 1; up = up || 0;
+        var y = o.onTop(seat.bone, seat.z) + up, bx = { box: [[-26 * k, 2, seat.z - 9 * k], [26 * k, y + 34 * k, seat.z + 9 * k]], cell: o.fine }, at = [0, y - 0.4, seat.z], wing = any([ell2([11, 14], [9.6, 9]), ell2([8.6, 4], [7, 6]), rod2([1, 2], [9, 9], 3, 4)], 1.6);
+        R.add(seat.bone, 'saddle', any([put(function (x, y, z) { return slab(function (a, b) { return wing(Math.abs(a), b); }, 1.6, 1)(x, y, z + Math.abs(x) * 0.22); }, at, 0, k), cap([0, y - up, seat.z], [0, y + 1, seat.z], 2.4 * k)], 0.8), o.col('saddle'), bx);
+        R.add(seat.bone, 'saddleTrim', put(function (x, y, z) { x = Math.abs(x); return Math.max(Math.min(Math.hypot(x - 11.4, y - 15) - 5, Math.hypot(x - 9.4, y - 4) - 2.8), Math.abs(z + x * 0.22) - 2.3); }, at, 0, k), o.col('saddle', 1), bx);
+      }
+      function flat(f) { return function (x, y, z) { return f(x, z, y); }; } // an outline shape laid down
+      // Things worn along a slim body: a jumper, wings, bows, a string of lights, flowers.
+      var SLIM_BACK = { id: 'saddle', label: 'Body', items: [['Bare'], ['Striped jumper', 'Cherry', 'Cream'], ['Butterfly wings', 'Lilac', 'Bubblegum'], ['Row of bows', 'Bubblegum', 'Cherry'], ['Party lights', 'Cherry', 'Butter'], ['Flower garland', 'Blush', 'Butter']] };
+      // n: how far along the outfit this link is.
+      function slimWear(p, S, a, c, n, o) {
+        var it = Math.round(p.saddle), k = a.w / 8, m = c.mid, y = c.top(m), i = +c.id.replace(/\D/g, '') + 1, bx = Object.assign({}, c.box, { under: 0.12 }), c1 = o.col('saddle'), c2 = o.col('saddle', 1), at = c.at;
+        if (it === 1) return jumper(S, a, c, o);
+        S.key += '|b' + it;
+        if (it === 3 && n % 3 === 0) {
+          S.add(c.id, 'saddleL' + i, any([function (x, y, z) { return Math.max(at(x, y, z) - 0.8, Math.abs(z - m) - 1.3); }, put(pillow(poly2([[0, 1.4], [5.4, 5.4], [7.8, 4.6], [8.2, 0], [7.8, -4.6], [5.4, -5.4], [0, -1.4], [-5.4, -5.4], [-7.8, -4.6], [-8.2, 0], [-7.8, 4.6], [-5.4, 5.4]]), 1, 1.7), [0, y + 3 * k, m], 0, k)]), c1, bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', ell([0, y + 3 * k, m], [2.2 * k, 2.5 * k, 3 * k]), c2, bx);
+        } else if (it === 4) {
+          S.add(c.id, 'saddleL' + i, function (x, y, z) { return Math.max(at(x, y, z) - 0.5, Math.abs(z - m) - 0.8); }, '#4fb86a', bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', any([-1, 1].map(function (s) { return ell([s * a.w * 0.62, y - 0.5 * k, m], [1.7 * k, 2.2 * k, 1.7 * k]); })), n % 2 ? c1 : c2, bx);
+        } else if (it === 5 && n % 2 === 0) {
+          S.add(c.id, 'saddleL' + i, put(flat(slab(flower2(5, 5.4, 2), 1.3, 0.8)), [0, y + 0.7, m], 0, k), c1, bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', ell([0, y + 1.6 * k, m], [1.9 * k, 1.5 * k, 1.9 * k]), c2, bx);
+        }
       }

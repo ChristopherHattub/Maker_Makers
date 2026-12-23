@@ -1212,6 +1212,42 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-dragon.svg',
     programUrl: 'programs/flexi-baby-dragon.html',
     description: 'A big-eyed baby dragon with turning legs, folding wings and a long jointed tail. Mix eight horns, six ears, crests, snouts, five kinds of wings, back spikes and tail tips, then dress it up with hats, glasses, a saddle or backpack, boots, tail bows and bells, each with its own colours, or press Surprise me. It flaps, waves and shimmies as you edit. The body prints in one go with its legs and tail in place; the head and wings click in afterwards. Unprinted so far.'
+  },
+  {
+    slot: 170,
+    title: 'Flexi Baby Scorpion',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-scorpion.svg',
+    programUrl: 'programs/flexi-baby-scorpion.html',
+    description: 'A round-headed baby scorpion with big soft pincers, eight bendy legs and a beaded tail that curls over its back on screen. Pick hats, glasses, scarves, saddles, jumpers, wings, socks and things to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the pincers, tail tip, markings and number of links. It snaps, scuttles and wiggles as you edit. Prints flat in one go. Unprinted so far.'
+  },
+  {
+    slot: 171,
+    title: 'Flexi Baby Snake',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-snake.svg',
+    programUrl: 'programs/flexi-baby-snake.html',
+    description: 'A smiling baby snake with a long chain of rounded links that prints as a flat spiral in one go. Pick hats, glasses, scarves, a full-length striped jumper, party lights, garlands, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the length from 18 to 54 links, the pattern, tail tip, tongue and face. It slithers and bobs as you edit. Unprinted so far.'
+  },
+  {
+    slot: 172,
+    title: 'Flexi Baby Cat',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-cat.svg',
+    programUrl: 'programs/flexi-baby-cat.html',
+    description: 'A big-eyed sitting baby kitten with turning legs and a jointed tail. Choose the coat, from tuxedo to calico, ears, whiskers and tail tip, then dress it up with hats, glasses, collars, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It purrs, nods and swishes as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
+  },
+  {
+    slot: 173,
+    title: 'Flexi Baby Crocodile',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
+    programUrl: 'programs/flexi-baby-crocodile.html',
+    description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go. Unprinted so far.'
   }
 ];
 
@@ -1276,8 +1312,8 @@ const BUNDLES = [
   { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],
     description: 'Planters, markers and plant stands.' },
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
-    description: 'Print-in-place articulated animals: a dragon, gecko, crocodile, octopus, scorpion, centipede, turtle, shark, seahorse and caterpillar, plus a baby chick to dress up.',
-    generators: ['SLOT-91', 'SLOT-92', 'SLOT-93', 'SLOT-94', 'SLOT-95', 'SLOT-96', 'SLOT-97', 'SLOT-98', 'SLOT-99', 'SLOT-100', 'SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169'] },
+    description: 'Print-in-place articulated animals: a dragon, gecko, crocodile, octopus, scorpion, centipede, turtle, shark, seahorse and caterpillar, plus eight big-eyed baby animals to dress up.',
+    generators: ['SLOT-91', 'SLOT-92', 'SLOT-93', 'SLOT-94', 'SLOT-95', 'SLOT-96', 'SLOT-97', 'SLOT-98', 'SLOT-99', 'SLOT-100', 'SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],

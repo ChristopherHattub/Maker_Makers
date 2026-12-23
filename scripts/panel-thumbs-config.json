@@ -956,5 +956,37 @@
  "audio-box-figure": {
   "yaw": 24,
   "elev": 16
+ },
+ "flexi-baby-chick": {
+  "yaw": 22,
+  "elev": 12
+ },
+ "flexi-baby-octopus": {
+  "yaw": 0,
+  "elev": 24
+ },
+ "flexi-baby-penguin": {
+  "yaw": -4,
+  "elev": 10
+ },
+ "flexi-baby-dragon": {
+  "yaw": 26,
+  "elev": 14
+ },
+ "flexi-baby-scorpion": {
+  "yaw": 14,
+  "elev": 38
+ },
+ "flexi-baby-snake": {
+  "yaw": 8,
+  "elev": 38
+ },
+ "flexi-baby-cat": {
+  "yaw": 12,
+  "elev": 12
+ },
+ "flexi-baby-crocodile": {
+  "yaw": -2,
+  "elev": 34
  }
 }

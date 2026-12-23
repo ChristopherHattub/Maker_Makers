@@ -210,7 +210,7 @@
         key('neck', 'outfit', 'wingSize');
         wearNeck(p, R, { bone: 'chest', y: CHIN - 5.4, z: 3.5, lift: outfit && outfit !== 7 ? 1 : 0.4, box: Object.assign({ reach: 0.9, avoid: wings.concat([['head', g + 1]]) }, o.boxes.chest, { cell: o.fine + 0.1 }) }, o);
         key('hold', 'holdSize', 'wingSize');
-        var egg = Math.round(p.hold) === 6, clear = g + (egg && outfit ? (outfit === 7 ? 9 : 3) : 1.2); // the egg is wide: it keeps clear of the clothes too
+        var egg = Math.round(p.hold) === 6, clear = g + (outfit === 7 ? (egg ? 12 : 9) : egg && outfit ? (outfit === 3 ? 9 : 3) : 1.2); // the egg is wide: it keeps clear of the clothes too
         R.key += '|' + outfit;
-        carry(p, R, { bone: 'wingR', bed: L.tip[1] - 3, x: L.tip[0] + (egg ? (outfit === 7 ? 5 : 3) : 1), z: BACK + 7, lean: 0.12, grip: 3, avoid: [['chest', clear], ['middle', clear], ['rump', clear], ['head', g + 1.8]] }, o);
+        carry(p, R, { bone: 'wingR', bed: L.tip[1] - 3, x: L.tip[0] + (outfit === 7 || egg && outfit === 3 ? 5 : egg ? 3 : 1), z: BACK + 7, lean: 0.12, grip: 3, avoid: [['chest', clear], ['middle', clear], ['rump', clear], ['head', g + 1.8]] }, o);
       }
