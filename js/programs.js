@@ -1194,6 +1194,24 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-octopus.svg',
     programUrl: 'programs/flexi-baby-octopus.html',
     description: 'A big-eyed baby octopus with a beaded topknot and eight bendy arms that prints in place in one go, and a wardrobe to play with. Pick from 35 pieces in the Dress Up tab: hats, glasses, scarves, a swim ring or a tutu, socks and rain boots for the arms and things to hold, each with its own colours, or press Surprise me. Choose the number of arms and links, the top of the head and the face. The octopus waves and twirls as you edit. Unprinted so far.'
+  },
+  {
+    slot: 168,
+    title: 'Flexi Baby Penguin',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-penguin.svg',
+    programUrl: 'programs/flexi-baby-penguin.html',
+    description: 'A round-eyed baby penguin with a banded body that bends at the waist and flippers that flap, and a wardrobe to play with. Pick from 38 pieces in the Dress Up tab: hats, glasses, scarves, outfits from a striped sweater to a raincoat, shoes and things to hold, each with its own colours, or press Surprise me. Choose the face markings, from king to rockhopper, the crest and the beak. The body prints lying on its back with its joints in place; the head and feet click in afterwards. Unprinted so far.'
+  },
+  {
+    slot: 169,
+    title: 'Flexi Baby Dragon',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-dragon.svg',
+    programUrl: 'programs/flexi-baby-dragon.html',
+    description: 'A big-eyed baby dragon with turning legs, folding wings and a long jointed tail. Mix eight horns, six ears, crests, snouts, five kinds of wings, back spikes and tail tips, then dress it up with hats, glasses, a saddle or backpack, boots, tail bows and bells, each with its own colours, or press Surprise me. It flaps, waves and shimmies as you edit. The body prints in one go with its legs and tail in place; the head and wings click in afterwards. Unprinted so far.'
   }
 ];
 
@@ -1259,7 +1277,7 @@ const BUNDLES = [
     description: 'Planters, markers and plant stands.' },
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
     description: 'Print-in-place articulated animals: a dragon, gecko, crocodile, octopus, scorpion, centipede, turtle, shark, seahorse and caterpillar, plus a baby chick to dress up.',
-    generators: ['SLOT-91', 'SLOT-92', 'SLOT-93', 'SLOT-94', 'SLOT-95', 'SLOT-96', 'SLOT-97', 'SLOT-98', 'SLOT-99', 'SLOT-100', 'SLOT-166', 'SLOT-167'] },
+    generators: ['SLOT-91', 'SLOT-92', 'SLOT-93', 'SLOT-94', 'SLOT-95', 'SLOT-96', 'SLOT-97', 'SLOT-98', 'SLOT-99', 'SLOT-100', 'SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],

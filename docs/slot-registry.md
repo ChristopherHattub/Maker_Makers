@@ -39,6 +39,8 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
 | 166 | Built: Flexi Baby Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf and 165 Trophy Maker are built but not merged). |
 | 167 | Built: Flexi Baby Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 168 | Built: Flexi Baby Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 169 | Built: Flexi Baby Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -180,6 +182,8 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 166 | Flexi Baby Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
 | 167 | Flexi Baby Octopus | flexi | `flexi-baby-octopus.html` (dress-up flexi octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |
+| 168 | Flexi Baby Penguin | flexi | `flexi-baby-penguin.html` (dress-up flexi penguin: 38 wearables, banded body, click-in head and feet; built from `tools/flexi-v2`; unprinted) |
+| 169 | Flexi Baby Dragon | flexi | `flexi-baby-dragon.html` (dress-up flexi dragon: horns, ears, wings, spikes and tail options, click-in head and wings; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 

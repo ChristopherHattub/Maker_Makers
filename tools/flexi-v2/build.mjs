@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Baby Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Flexi Baby Octopus']];
+const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Baby Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Flexi Baby Octopus'],
+  ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Flexi Baby Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Flexi Baby Dragon']];
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const html = `<!doctype html>

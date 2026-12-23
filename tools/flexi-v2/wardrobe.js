@@ -212,3 +212,23 @@
           R.add(h0.bone, 'holdTrim', tip(ht), col('hold', 1), hbx);
         }
       }
+
+      // A shoe on a foot that prints standing. f0: { bone, name, x, z: middle of the ankle, leg: the click-in post, box, drop: height of the ankle opening }. Set the key first.
+      function wearShoe(p, R, f0, o) {
+        var shoes = Math.round(p.shoes);
+        var c1 = o.col('shoes'), c2 = o.col('shoes', 1), X = f0.x, Z = f0.z, main, trim;
+        var set = function (f) { return function (x, y, z) { return f(x, y - (f0.drop || 11.6), z + 5 - Z); }; }; // shoes are drawn with the opening at y = 0
+        if (shoes === 1) {
+          main = any([ell([X, -5.4, 7], [7.6, 6.8, 9]), both(ell([X, -2, 5], [6.8, 9, 7]), function (x, y) { return y + 0.6; })], 2);
+          trim = any([both(ell([X, -5.8, 7], [8.4, 8, 9.8]), function (x, y) { return y + 9.4; }), both(ell([X, -2, 5], [7.8, 10, 8]), function (x, y) { return Math.abs(y + 1.7) - 1.1; })]);
+        } else if (shoes === 2) {
+          main = both(ell([X, -6, 7], [7.4, 6.4, 9.4]), function (x, y) { return y + 1; });
+          trim = any([both(ell([X, -6, 7], [8.3, 7.6, 10.2]), function (x, y) { return y + 9; }), laces(10), laces(12.4), laces(7.6)]);
+        } else {
+          main = any([ell([X, -6.6, 7], [7.8, 5.4, 9.4]), path([[X - 3, -5, 11, 2.4], [X - 4.6, 0.6, 9, 1.9]]), path([[X + 3, -5, 11, 2.4], [X + 4.6, 0.6, 9, 1.9]])], 1);
+          trim = any([ball([X, -7, 16], 1.5), ball([X - 3.2, -5.4, 14.8], 0.9), ball([X + 3.2, -5.4, 14.8], 0.9)]);
+        }
+        R.add(f0.bone, f0.name, set(main), c1, { box: f0.box, add: f0.leg, cell: o.fine });
+        R.add(f0.bone, f0.name + 'Trim', set(trim), c2, { box: f0.box, cell: o.fine });
+        function laces(z0) { return both(grow(main, 0.7), function (x, y, z) { return Math.max(Math.abs(z - z0) - 0.7, Math.abs(x - X) - 3.4, -5 - y); }); }
+      }

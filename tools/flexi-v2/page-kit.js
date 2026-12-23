@@ -123,3 +123,30 @@
           onPick: function (hit) { boop(hit, false); }
         };
       }
+
+      // Lays the printed pieces side by side on the bed. list: the display meshes, groupOf(entry): which piece it belongs to,
+      // lying(group): true for a piece that prints on its back, or a function that turns a point [x, y, z] into its print pose. Rows fill from the back of the bed, wide enough for a 180 mm one.
+      function plateUp(list, groupOf, lying) {
+        var groups = {}, order = [], gap = 6, x = 0, z = 0, deep = 0, wide = 0, i, c;
+        list = list.map(function (e) {
+          var n = groupOf(e), flat = lying(n), t = new Float32Array(e.positions.length), b = groups[n];
+          if (!b) { b = groups[n] = { lo: [BIG, BIG, BIG], hi: [-BIG, -BIG, -BIG] }; order.push(b); }
+          if (typeof flat === 'function') for (i = 0; i < t.length; i += 3) t.set(flat([e.positions[i], e.positions[i + 1], e.positions[i + 2]]), i);
+          else for (i = 0; i < t.length; i += 3) { t[i] = e.positions[i]; t[i + 1] = e.positions[i + (flat ? 2 : 1)]; t[i + 2] = flat ? -e.positions[i + 1] : e.positions[i + 2]; }
+          for (i = 0; i < t.length; i++) { c = i % 3; if (t[i] < b.lo[c]) b.lo[c] = t[i]; if (t[i] > b.hi[c]) b.hi[c] = t[i]; }
+          return { name: e.name, positions: t, group: b };
+        });
+        order.sort(function (a, b) { return (b.hi[2] - b.lo[2]) - (a.hi[2] - a.lo[2]); });
+        var limit = Math.max(150, order[0].hi[0] - order[0].lo[0]);
+        order.forEach(function (b) {
+          var w = b.hi[0] - b.lo[0];
+          if (x && x + w > limit) { x = 0; z += deep + gap; deep = 0; }
+          b.at = [x - b.lo[0], -b.lo[1], z - b.lo[2]];
+          x += w + gap; wide = Math.max(wide, x - gap); deep = Math.max(deep, b.hi[2] - b.lo[2]);
+        });
+        return list.map(function (e) {
+          var at = e.group.at, t = e.positions;
+          for (i = 0; i < t.length; i += 3) { t[i] += at[0] - wide / 2; t[i + 1] += at[1]; t[i + 2] += at[2] - (z + deep) / 2; }
+          return { name: e.name, positions: t };
+        });
+      }

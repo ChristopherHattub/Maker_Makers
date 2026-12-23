@@ -43,30 +43,6 @@
         }
         return L;
       }
-      // Moves a shape or a triangle list from a ring's own frame to its place in an arm.
-      function placeRing(tris, at) {
-        var c = Math.cos(at.turn), s = Math.sin(at.turn), out = new Float32Array(tris.length);
-        for (var i = 0; i < tris.length; i += 3) { out[i] = tris[i] * c + tris[i + 2] * s + at.x; out[i + 1] = tris[i + 1]; out[i + 2] = tris[i + 2] * c - tris[i] * s + at.z; }
-        return out;
-      }
-      function around(f, turn, r) { // a function drawn along +z, turned to face an arm and moved r mm out
-        var c = Math.cos(turn), s = Math.sin(turn);
-        return function (x, y, z) { return f(x * c - z * s, y, x * s + z * c - r); };
-      }
-      // The socket for the ball of the ring that follows: cavity, mouth, and a slot on top so the arm can curl up, wider towards the mouth for the sideways curl.
-      function socket(J, r, g) {
-        var half = 0.46 * r + g + 0.1, c = J.c;
-        return function (x, y, z) {
-          var ease = 0.2 + 0.4 * clamp(1.6 - y, 0, 1); // more room at the first layers, which print wide
-          return Math.max(J.cut(x, y, z), J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9, Math.min(y - c[1], half + 0.3 * Math.max(z - c[2], 0) - Math.hypot(x, Math.min(z - c[2], 0))));
-        };
-      }
-      function mix(a, b, t) { // two '#rrggbb' colours
-        var o = '#';
-        for (var i = 1; i < 7; i += 2) o += ('0' + Math.round(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16)).slice(-2);
-        return o;
-      }
-
       // Builds the octopus as it prints. draft: a coarse one for the wardrobe pictures and for while a slider is held.
       function buildOctopus(p, draft) {
         var L = layout(p), g = L.g, R = new Rig(draft ? 1.5 : 0.8), S = new Rig(draft ? 1.1 : 0.6), fine = draft ? 1.1 : 0.6, hk = p.headSize / 100, i;
@@ -117,7 +93,7 @@
         // ---- arms: every arm uses the same rings, so each ring is made once and copied ----
         var last = L.rings.length - 1;
         L.rings.forEach(function (a, i) {
-          var b = L.rings[i + 1], id = 'ring' + i, tip = i === last, t = last ? i / last : 1, own = hitch(a.from, a.r, g, 0), len = a.to - a.from;
+          var b = L.rings[i + 1], id = 'ring' + i, tip = i === last, t = last ? i / last : 1, len = a.to - a.from;
           var tint = t < 0.75 ? mix(paint('armColor'), paint('midColor'), t / 0.75) : mix(paint('midColor'), paint('tipColor'), (t - 0.75) / 0.25);
           var shape = function (x, y, z) { // narrow where it hooks into the ring before, full in the middle
             var u = clamp((z - a.from) / len, 0, 1), e = tip ? Math.sqrt(Math.max(1 - Math.pow(clamp((u - 0.32) / 0.68, 0, 1), 2.2), 0.02)) : 1 - 0.1 * Math.pow(clamp((u - 0.5) * 2, 0, 1), 2);
@@ -125,19 +101,14 @@
             var q = Math.hypot(x / w, (y - h * 0.8) / h);
             return Math.max((q - 1) * Math.min(w, h) * 0.9, (Math.abs(x) - 0.6 * a.w * e - y) * 0.7); // the sides slope in to the sucker at 45 degrees
           };
-          var front = function (x, y, z) { return (a.from + g / 2 + 0.33 * Math.hypot(x, 0.4 * (y - a.r)) - z) * 0.94; };
+          var J = linkJoint(a, b, g, true), front = J.front;
           var f = function (x, y, z) { return smax(smax(shape(x, y, z), front(x, y, z) + 0.1, 1.6), z - a.to + g / 2 + 0.1, tip ? 0.3 : 1.2); };
           var foot = function (x, y, z) { var m = lerp(a.from, a.to, tip ? 0.42 : 0.56); return Math.max(Math.hypot(x, z - m) - a.w * (0.7 - 0.05 * y), y - 1.6); };
-          var fin = function (x, y, z) { // fills the slot above the stem, sloping so the arm can still curl up
-            return Math.max(Math.abs(x) - 0.44 * a.r, (y - a.r * 1.25 - (z + 0.2 * a.r) * 1.05) * 0.69, y - a.h * 0.86, -z - 0.2 * a.r, z - a.from - 1.4);
-          }, peg = own.peg(a.from + 1.5 - 0.46 * a.r); // both end inside the wall before the next ball
-          var bone = [[front, 0]];
-          if (b) bone.push([socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g), 0], [function (x, y, z) { return z - a.to + g / 2; }, 0]);
           if (tip) L.tipFront = front;
           S.key = [base, p.rings, tip ? p.tipSize : 0].join(',');
-          S.bone(id, 0, bone);
+          S.bone(id, 0, J.cuts);
           var bx = { box: [[-a.w - 3, 0, -a.r - 2], [a.w + 3, a.h + 5, a.to + 3]] };
-          S.add(id, id, any([f, foot]), tint, Object.assign({ add: any([peg, fin], 0.6), sole: { y: 1.3, name: id + 'cup', color: paint('cupColor') } }, bx));
+          S.add(id, id, any([f, foot]), tint, Object.assign({ add: J.hook, sole: { y: 1.3, name: id + 'cup', color: paint('cupColor') } }, bx));
           sleeve(p, S, id, i, a, last, { col: col, fine: fine });
         });
         L.arms.forEach(function (arm, k) {

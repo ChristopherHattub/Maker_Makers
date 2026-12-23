@@ -115,23 +115,9 @@
           var leg = jf.post(2, 3.5);
           if (!shoes) R.add(fid, fid, any([toe(0, 11.5, 3), toe(-40, 9.5, 2.8), toe(40, 9.5, 2.8), ell([X, 2.6, Z - 0.6], [4 * fk, 3.6, 4 * fk])], 1.2), feetC, { box: fb, cell: fine + 0.05, add: leg });
           else {
-            var c1 = col('shoes'), c2 = col('shoes', 1), sn = fid === 'footL' ? 'shoesL' : 'shoesR', main, trim, X0 = X;
-            var set = function (f) { return function (x, y, z) { return f(x, y - 11.6, z + 5 - Z); }; }; // shoes are drawn with the opening at y = 0
-            if (shoes === 1) {
-              main = any([ell([X, -5.4, 7], [7.6, 6.8, 9]), both(ell([X, -2, 5], [6.8, 9, 7]), function (x, y) { return y + 0.6; })], 2);
-              trim = any([both(ell([X, -5.8, 7], [8.4, 8, 9.8]), function (x, y) { return y + 9.4; }), both(ell([X, -2, 5], [7.8, 10, 8]), function (x, y) { return Math.abs(y + 1.7) - 1.1; })]);
-            } else if (shoes === 2) {
-              main = both(ell([X, -6, 7], [7.4, 6.4, 9.4]), function (x, y) { return y + 1; });
-              trim = any([both(ell([X, -6, 7], [8.3, 7.6, 10.2]), function (x, y) { return y + 9; }), R0(main, X, 10), R0(main, X, 12.4), R0(main, X, 7.6)]);
-            } else {
-              main = any([ell([X, -6.6, 7], [7.8, 5.4, 9.4]), path([[X - 3, -5, 11, 2.4], [X - 4.6, 0.6, 9, 1.9]]), path([[X + 3, -5, 11, 2.4], [X + 4.6, 0.6, 9, 1.9]])], 1);
-              trim = any([ball([X, -7, 16], 1.5), ball([X - 3.2, -5.4, 14.8], 0.9), ball([X + 3.2, -5.4, 14.8], 0.9)]);
-            }
-            R.add(fid, sn, set(main), c1, { box: fb, add: leg, cell: fine });
-            R.add(fid, sn + 'Trim', set(trim), c2, { box: fb, cell: fine });
+            wearShoe(p, R, { bone: fid, name: fid === 'footL' ? 'shoesL' : 'shoesR', x: X, z: Z, leg: leg, box: fb }, { col: col, fine: fine });
           }
         });
-        function R0(main, X, z0) { return both(grow(main, 0.7), function (x, y, z) { return Math.max(Math.abs(z - z0) - 0.7, Math.abs(x - X) - 3.4, -5 - y); }); } // laces
         // ---- face: round wide-set eyes with one glint each, and a broad soft bill ----
         var ex = 10.4 * hk * p.eyeGap / 100, ey = CHIN + 17.4 * hk, es = p.eyeSize / 100 * hk, st = Math.round(p.eyes);
         var fo = function (y0, y1, x) { return { box: [[-(x || W), y0, 2], [x || W, y1, 42]], cell: draft ? 0.8 : 0.45, reach: 1.4 }; };

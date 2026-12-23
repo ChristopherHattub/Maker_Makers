@@ -137,7 +137,7 @@
             m.matrixAutoUpdate = false;
             if (!o) { m.matrix.identity(); return; }
             m.matrix.copy(B[info.bone]);
-            if (o.blink && (m.name === 'eyes' || m.name === 'shine') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
+            if (o.blink && (m.name === 'eyes' || m.name === 'shine' || m.name === 'eyeWhites') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
             var fx = info.slot && slotFx[info.slot];
             if (!fx) return;
             var u = (t - fx.t) / (fx.how === 'drop' ? 0.75 : 0.55), c = rig.slotMid[info.slot + (info.bone === 'footL' ? 'L' : '')] || rig.slotMid[info.slot];

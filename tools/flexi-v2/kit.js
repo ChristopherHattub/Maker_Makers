@@ -312,21 +312,25 @@
       // bed: the height this bone stands on when printed.
       // cuts: [f, bias, ...]: f is positive where this bone may not be. The bias is added for wearables: below zero the body stops
       // short and the wearable forms the face (joint gaps), above zero the wearable stops short (sockets), so no two faces coincide.
-      Rig.prototype.bone = function (id, bed, cuts) { this.bones[id] = { id: id, bed: bed, cuts: cuts || [], skin: null, at: null }; return this; };
+      // lying: the piece prints on its back, so its height is z and `bed` is the z of its back.
+      Rig.prototype.bone = function (id, bed, cuts, lying) { this.bones[id] = { id: id, bed: bed, cuts: cuts || [], lying: !!lying, skin: null, at: null }; return this; };
       // Adds a paintable piece to a bone. o: { box: [lo, hi], reach, cell, add: shape joined after the cuts, avoid: [[bone, mm or
       // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another,
       // sole: { y, name, color } makes the part below height y a second paintable piece }
       Rig.prototype.add = function (bone, name, f, color, o) {
-        var B = this.bones[bone], self = this, bed = B.bed, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
-        function print(f) { return function (a, b, c) { return f(a, c + bed, -b); }; }
-        function own(g) { B.skin = g; B.at = function (x, y, z) { var v = g.at(x, -z, Math.max(y, bed) - bed); return y < bed ? Math.hypot(Math.max(v, 0), bed - y) : v; }; }
+        var B = this.bones[bone], self = this, bed = B.bed, lying = B.lying, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
+        function print(f) { return lying ? function (a, b, c) { return f(a, b, c + bed); } : function (a, b, c) { return f(a, c + bed, -b); }; }
+        function own(g) {
+          B.skin = g;
+          B.at = lying ? function (x, y, z) { var v = g.at(x, y, Math.max(z, bed) - bed); return z < bed ? Math.hypot(Math.max(v, 0), bed - z) : v; } : function (x, y, z) { var v = g.at(x, -z, Math.max(y, bed) - bed); return y < bed ? Math.hypot(Math.max(v, 0), bed - y) : v; };
+        }
         function emit(tris, sole) {
           if (tris.length) self.entries.push({ bone: bone, name: name, tris: tris, color: color });
           if (sole && sole.length) self.entries.push({ bone: bone, name: o.sole.name, tris: sole, color: o.sole.color });
         }
         function skinOf(g) {
           var tris = g.mesh();
-          for (var i = 0; i < tris.length; i += 3) { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; }
+          for (var i = 0; i < tris.length; i += 3) { if (lying) tris[i + 2] += bed; else { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; } }
           return tris;
         }
         if (old) {
@@ -335,7 +339,7 @@
           emit(old.tris, old.sole);
           return;
         }
-        var lo = o.box[0], hi = o.box[1], g = new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
+        var lo = o.box[0], hi = o.box[1], g = lying ? new Grid([lo[0], lo[1], 0], [hi[0], hi[1], hi[2] - bed], o.cell || this.cell) : new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
         var cuts = B.cuts.map(function (c) { var b = worn ? Math.max(c[1], 0) : Math.max(-c[1], 0); return function (x, y, z) { return c[0](x, y, z) + b + (o.under || 0); }; });
         g.sample(print(f));
         g.prop(o.reach || 0.9);
@@ -352,7 +356,7 @@
         else tris = skinOf(g);
         emit(tris, sole);
         Rig.memo.set(id, { g: worn ? null : g, tris: tris, sole: sole });
-        if (Rig.memo.size > 160) Rig.memo.delete(Rig.memo.keys().next().value);
+        if (Rig.memo.size > 260) Rig.memo.delete(Rig.memo.keys().next().value);
       };
       // The bone's skin seen from the front at (x, y): the point there and the outward normal.
       Rig.prototype.front = function (bone, x, y) {
@@ -389,3 +393,42 @@
           return f((c * a + q * b) / k, (c * b - q * a) / k, w / k) * k;
         };
       };
+
+      // ---- Chains of links (arms, tails), printed in place ----
+      // A link is drawn on its own with the middle of its inner ball at the origin and the chain running along +z.
+      // Its sizes: { r: ball radius, w, h: half width and height, from: the gap in front, to: the gap at the far end, next: where the next ball sits }.
+      // Moves a shape or a triangle list from a link's own frame to its place in the chain.
+      function placeRing(tris, at) {
+        var c = Math.cos(at.turn), s = Math.sin(at.turn), out = new Float32Array(tris.length);
+        for (var i = 0; i < tris.length; i += 3) { out[i] = tris[i] * c + tris[i + 2] * s + at.x; out[i + 1] = tris[i + 1]; out[i + 2] = tris[i + 2] * c - tris[i] * s + at.z; }
+        return out;
+      }
+      function around(f, turn, r) { // a function drawn along +z, turned to face a chain and moved r mm out
+        var c = Math.cos(turn), s = Math.sin(turn);
+        return function (x, y, z) { return f(x * c - z * s, y, x * s + z * c - r); };
+      }
+      // The socket for the ball of the ring that follows: cavity, mouth, and a slot on top so the chain can curl up, wider towards the mouth for the sideways curl.
+      function socket(J, r, g, closed) { // closed: no slot, just the roofed cavity
+        var half = 0.46 * r + g + 0.1, c = J.c;
+        if (closed) return function (x, y, z) { var ease = 0.35 * clamp(1.6 - y, 0, 1); return Math.max(J.cut(x, y, z), J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9); };
+        return function (x, y, z) {
+          var ease = 0.2 + 0.4 * clamp(1.6 - y, 0, 1); // more room at the first layers, which print wide
+          return Math.max(J.cut(x, y, z), J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9, Math.min(y - c[1], half + 0.3 * Math.max(z - c[2], 0) - Math.hypot(x, Math.min(z - c[2], 0))));
+        };
+      }
+      function mix(a, b, t) { // two '#rrggbb' colours
+        var o = '#';
+        for (var i = 1; i < 7; i += 2) o += ('0' + Math.round(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16)).slice(-2);
+        return o;
+      }
+      // The cuts and the hook of link a, with link b after it (none for the tip). slotted: the sockets are open on top.
+      function linkJoint(a, b, g, slotted) {
+        var own = hitch(a.from, a.r, g, 0), peg = own.peg(a.from + 1.5 - 0.46 * a.r); // ends inside the wall before the next ball
+        var front = function (x, y, z) { return (a.from + g / 2 + 0.33 * Math.hypot(x, 0.4 * (y - a.r)) - z) * 0.94; };
+        var fin = function (x, y, z) { // fills the slot above the stem, sloping so the chain can still curl up
+          return Math.max(Math.abs(x) - 0.44 * a.r, (y - a.r * 1.25 - (z + 0.2 * a.r) * 1.05) * 0.69, y - a.h * 0.86, -z - 0.2 * a.r, z - a.from - 1.4);
+        };
+        var cuts = [[front, 0]];
+        if (b) cuts.push([socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g), 0], [function (x, y, z) { return z - a.to + g / 2; }, 0]);
+        return { front: front, cuts: cuts, hook: slotted ? any([peg, fin], 0.6) : peg };
+      }
