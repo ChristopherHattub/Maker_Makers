@@ -175,7 +175,7 @@
       function carry(p, R, h0, o) {
         var hold = Math.round(p.hold), col = o.col;
         if (hold) {
-          var BED = h0.bed, hx = h0.x, hz = h0.z, hy = BED + 11, S = p.holdSize / 100, hm, ht, stick = '#fffaf0', up;
+          var BED = h0.bed, hx = h0.x, hz = h0.z, hy = BED + (h0.grip || 11), S = p.holdSize / 100, hm, ht, stick = '#fffaf0', up;
           var rod = function (y0, y1, r) { return cap([hx, Math.max(y0, BED), hz], [hx, y1, hz], r); };
           var hbx = { box: [[hx - 19 * S, BED, hz - 15 * S], [hx + 14 + 20 * S, hy + 30 + 28 * S, hz + 15 * S]], cell: o.fine + 0.1, reach: 0.9, avoid: h0.avoid };
           var tip = function (f) { return function (x, y, z) { return f(x - (y - BED) * h0.lean, y, z); }; };

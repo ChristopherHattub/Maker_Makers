@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Builds the dress-up flexi pages: programs/<name>.html = page shell + kit.js + stage.js + dress-tab.js + the animal's two files.
+// Builds the dress-up flexi pages: programs/<name>.html = page shell + the shared kit files + the animal's two files.
 // Usage: node tools/flexi-v2/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Baby Chick']];
+const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Baby Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Flexi Baby Octopus']];
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const html = `<!doctype html>
@@ -23,7 +23,7 @@ ${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
 </head>
 <body class="mm-gen mm-soft petshop">
   <script>
-    // ${title}: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, stage.js, dress-tab.js,
+    // ${title}: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, stage.js, dress-tab.js, page-kit.js,
     // ${src}.js, ${src}-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {

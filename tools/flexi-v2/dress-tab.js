@@ -110,7 +110,7 @@
           if (nodes.colors) nodes.colors.hidden = o.wardrobe.some(function (x) { return x.id === open; }) && !Math.round(api.params[open]);
         };
         return {
-          tab: { id: 'dress', label: 'Dress Up', hint: 'Tap an outfit piece to change it, tap the chick to say hi',
+          tab: { id: 'dress', label: 'Dress Up', hint: 'Tap an outfit piece to change it, tap your ' + (o.pet || 'pet') + ' to say hi',
             mount: function (container, a) {
               api = a;
               var top = el('div', 'mm-dress-actions');

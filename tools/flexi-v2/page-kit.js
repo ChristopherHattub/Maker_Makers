@@ -13,7 +13,7 @@
       function never() { return false; }
       function dial(face, group, key, label, min, max, extra) { return Object.assign({ group: group, key: key, label: label, unit: '%', min: min, max: max, step: 5, value: face[key] === undefined ? 100 : face[key] }, extra); }
       function select(face, group, key, label, options, extra) { return Object.assign({ group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: face[key] || 0, options: options }, extra); }
-      // o: { wardrobe, wearLook, looks, face: default settings, paints: colour-only settings, extras, shot, chest: bone sparkles come from,
+      // o: { pet: what to call it, wardrobe, wearLook, looks, face: default settings, paints: colour-only settings, extras, shot, chest: bone sparkles come from,
       //   build(p, draft): { rig, L }, slotOf(meshName), inPlace: RegExp of the bones that print joined together,
       //   skeleton(L, piv, p): { stand: z of the feet, pose(o, root, about), ... } for the stage,
       //   react: { setting: move }, wear: { slot: [how it arrives, move, sprites, bone] }, boop: { bone: move }, surprise(v), often: { slot: chance } }
@@ -78,7 +78,7 @@
         }
 
         dress = dressTab({
-          wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, colorIndex: hue, extras: o.extras, shot: o.shot,
+          pet: o.pet, wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, colorIndex: hue, extras: o.extras, shot: o.shot,
           picture: function (p) { return o.build(p, true).rig.entries; },
           base: function () { return Object.assign({}, o.face, o.wearLook({})); },
           bare: function () { return o.wearLook({}); },

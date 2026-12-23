@@ -1,23 +1,26 @@
 # Flexi v2: dress-up flexi animals
 
-The second generation of flexi animals, starting with the **Flexi Baby Chick** (slot 166, `programs/flexi-baby-chick.html`). The page plays like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures ([flexi-creatures.md](flexi-creatures.md)) are unchanged.
+The second generation of flexi animals, the **Flexi Baby Chick** (slot 166, `programs/flexi-baby-chick.html`) and the **Flexi Baby Octopus** (slot 167, `programs/flexi-baby-octopus.html`). The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures ([flexi-creatures.md](flexi-creatures.md)) are unchanged.
 
-**Status:** unprinted. The shape follows Chris's reference photo (2026-12-23): bell-shaped head with a two-lobe comb, egg body in three pieces, scalloped breast, hinged wings, three tail feathers, three-toed feet. Hologram tile and side-panel render are not made yet.
+**Status:** both unprinted. The chick's shape follows Chris's reference photo (2026-12-23): bell-shaped head with a two-lobe comb, egg body in three pieces, scalloped breast, hinged wings, three tail feathers, three-toed feet. The octopus follows a second photo: round head leaning back, beaded topknot, skirt with eight sockets, arms of hooked links. Hologram tiles and side-panel renders are not made yet.
 
 ## Files (edit these, then `node tools/flexi-v2/build.mjs`)
 
 | File in `tools/flexi-v2/` | Role |
 | --- | --- |
 | `kit.js` | Shapes as signed distance functions, grid sampling, marching cubes, the joints (`hitch` prints in place, `snap` clicks together), and `Rig` (bones, paintable entries, joint cuts, cache). |
-| `baby-chick.js` | The chick's proportions, body, face and `WARDROBE` (item names, default colours, shapes in `dressChick`). |
-| `stage.js` | The pastel stage, idle life, reactions, sprites and optional chirps (`Pet`). |
+| `wardrobe.js` | Shared by all animals: `COLORS`, `RACK` (hats, glasses, neckwear, held items) and the code that fits them on a head, neck or hand; eye styles. |
+| `page-kit.js` | Shared page logic: looks, reactions to edits, display list, hidden wardrobe parameters (`petPage`). |
+| `baby-chick.js` | The chick's proportions, body, face and `WARDROBE` (item names, default colours, its own outfits and shoes). |
+| `stage.js` | The sky-blue stage, idle life, reactions, sprites and optional chirps (`Pet`). |
 | `dress-tab.js` | The Dress Up tab: pills, picture cards rendered from the real pieces, colour dots. |
 | `baby-chick-page.js` | Sliders, looks, which reaction each setting plays, display and print poses. |
+| `baby-octopus.js`, `baby-octopus-page.js` | The same two files for the octopus. |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
 
-## How it prints
+## How the chick prints
 
 - Four pieces, standing up as shown, laid out by `printMeshes`: the body with its wings (one piece, joints in place), the head, and two legs. Each bone has its own bed height (`BED` for the body, `CHIN` for the head, 0 for the feet).
 - `Grid.prop` props each piece from the top layer down: a layer must cover the one above it, less `reach` mm per mm of height (0.9 is about 42 degrees from vertical).
@@ -27,6 +30,15 @@ A new animal needs its own version of the two `baby-chick*` files and a line in 
 - Wearables belong to one bone. They get the same joint cuts as the bone, and `avoid` keeps them off other bones. An outfit is cut into `top`, `middle` and `bottoms`, one per body piece. Held items are part of the wing, with the stick standing on the bed.
 - Each wearable is its own closed shell overlapping the body, with its own colour for the OBJ export.
 
+## How the octopus prints
+
+- One piece, flat on the bed, in the pose it is shown in with dancing off. No assembly.
+- Each arm is a chain of links joined by `hitch` balls. The sockets have a slot on top, so an arm curls up as well as sideways. The first links sit in sockets in the skirt.
+- Every arm uses the same links: a link is built once in its own frame (rig `S` in `buildOctopus`) and copied into place, bent a little more link by link (Curl on the bed, at most 0.21 rad a joint; more makes neighbours touch).
+- A link's ball stem and slot fin must end inside the wall before the next socket (`a.from + 1.5`), or two links fuse.
+- `sole` in `Rig.add` splits off the bottom 1.3 mm as a second colour, the suckers.
+- The two lifted arms on the stage are animation only.
+
 ## Editing notes
 
 - Every choice is a parameter (hidden ones for the wardrobe, colours as `COLORS` indexes, -1 = the item's own colour), so presets and the Workshop see them.
@@ -35,4 +47,6 @@ A new animal needs its own version of the two `baby-chick*` files and a line in 
 
 ## Checks (2026-12-23)
 
-All presets, every item and the slider extremes are watertight, with no floating parts. The print check flags overhangs on all of them, about 37 mm² on the default: the short bridges over the wing notches, the wing undersides and the leg socket rims; 180% size is the worst. Gaps between the print-in-place pieces at the default 0.4 mm are 0.32 mm or more over 22 mixed outfits and extremes (0.27 mm at the 0.3 mm setting). The snap balls clear their sockets by 0.1 mm when seated.
+Chick: all presets, every item and the slider extremes are watertight, with no floating parts. The print check flags overhangs on all of them, about 37 mm² on the default: the short bridges over the wing notches, the wing undersides and the leg socket rims; 180% size is the worst. Gaps between the print-in-place pieces at the default 0.4 mm are 0.32 mm or more over 22 mixed outfits and extremes (0.27 mm at the 0.3 mm setting). The snap balls clear their sockets by 0.1 mm when seated.
+
+Octopus: 85 variants (all presets, every item, slider extremes) are watertight with nothing floating. Gaps between all links are 0.34 mm or more at the default 0.4 mm over 18 mixed variants (0.24 mm at the 0.3 mm setting). The print check gives the default a small warning (about 8 mm² under the cheeks); neckwear adds more, the swim ring and tutu the most (about 120 mm²). At 100% it is about 150 mm across; larger sizes or 8 links may need a bed over 180 mm.

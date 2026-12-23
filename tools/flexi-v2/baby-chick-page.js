@@ -54,7 +54,7 @@
         };
       }
       var page = petPage({
-        wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'beakColor', 'feetColor'], chest: 'chest', build: buildChick, slotOf: slotOf, inPlace: /^(chest|tummy|tail|wing)/, skeleton: skeleton, react: REACT, wear: WEAR,
+        pet: 'chick', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'beakColor', 'feetColor'], chest: 'chest', build: buildChick, slotOf: slotOf, inPlace: /^(chest|tummy|tail|wing)/, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'feathers', label: 'Feathers', colors: [['Feathers', 'fur'], ['Beak and comb', 'beakColor'], ['Feet', 'feetColor']] }],
         shot: function (s) { return { looks: [0, 54, 122], hat: [0, 84, 64], eyewear: [0, 61, 50], neck: [0, 38, 50], outfit: [0, 28, 66], hold: [27, 42, 72], shoes: [0, 9, 44] }[s]; }, // centre x, y and height
         surprise: function () { return { fur: pick([0, 0, 0, 1, 2, 3, 7, 8, 10, 12]) }; },
