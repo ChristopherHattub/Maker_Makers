@@ -7,543 +7,497 @@
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
+  <script src="shared/fonts-text.js"></script>
 </head>
 <body class="mm-gen">
   <script>
+    // Gratitude Place Cards. Generated from tools/holiday/gratitude-place-cards.js and the holiday kit: edit those and run node tools/holiday/build.mjs gratitude-place-cards.
+    // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js. See docs/holiday-kit.md.
     (function () {
       'use strict';
-      // Gratitude Place Cards: a name card for the Thanksgiving table with a fall motif, raised stroke-font
-      // lettering and a built-in easel foot. The page layout, viewport, Color tool and exports come from shared/generator-core.js.
+      // =======================================================================
+      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
+      // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
+      // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
+      // Inside a Grid the axes are the printer's: (x, -z, y - bed), so its third axis is always the print height.
+      // =======================================================================
+      var TAU = Math.PI * 2, BIG = 1e3;
+      function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smax(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? Math.max(a, b) + h * h / (4 * k) : Math.max(a, b); }
+      function smin(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? Math.min(a, b) - h * h / (4 * k) : Math.min(a, b); }
 
-      var DEG = Math.PI / 180;
-      var CAP_STEPS = 5;     // Segments per round stroke end
-      var EMBED = 0.4;       // mm that raised parts sink into the plate so slicers union them
-      // -----------------------------------------------------------------------
-      // Stroke font. Each glyph is a width plus polylines on a grid: cap height 6,
-      // x-height 4, descender -2. Strokes are thickened into capsules at build time.
-      // -----------------------------------------------------------------------
-      function arc(cx, cy, rx, ry, a0, a1) {
-        var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 24));
-        var pts = [];
-        for (var i = 0; i <= n; i++) {
-          var a = (a0 + (a1 - a0) * i / n) * DEG;
-          pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
-        }
-        return pts;
+      // ---- Primitives ----
+      function ell(c, r) {
+        var ax = 1 / r[0], ay = 1 / r[1], az = 1 / r[2];
+        return function (x, y, z) {
+          var a = (x - c[0]) * ax, b = (y - c[1]) * ay, d = (z - c[2]) * az, k0 = Math.sqrt(a * a + b * b + d * d);
+          if (k0 < 1e-6) return -Math.min(r[0], r[1], r[2]);
+          a *= ax; b *= ay; d *= az;
+          return k0 * (k0 - 1) / Math.sqrt(a * a + b * b + d * d);
+        };
       }
-      function join() { return Array.prototype.concat.apply([], arguments); }
-      function glyph(w) { return { w: w, s: Array.prototype.slice.call(arguments, 1) }; }
-      var DOT = function (x, y) { return [[x, y], [x, y + 0.01]]; };
-
-      var heartPts = [];
-      for (var hi = 360; hi >= 0; hi -= 15) {
-        var ht = hi * DEG;
-        var hx = 16 * Math.pow(Math.sin(ht), 3);
-        var hy = 13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht);
-        heartPts.push([(hx + 16) / 32 * 5.2, (hy + 17) / 29 * 5.4 + 0.3]);
+      function ball(c, r) { return function (x, y, z) { x -= c[0]; y -= c[1]; z -= c[2]; return Math.sqrt(x * x + y * y + z * z) - r; }; }
+      function cap(a, b, ra, rb) { // round-ended rod, tapering from ra to rb
+        if (rb === undefined) rb = ra;
+        var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], q = 1 / (dx * dx + dy * dy + dz * dz || 1);
+        return function (x, y, z) {
+          x -= a[0]; y -= a[1]; z -= a[2];
+          var t = clamp((x * dx + y * dy + z * dz) * q, 0, 1), u = x - dx * t, v = y - dy * t, w = z - dz * t;
+          return Math.sqrt(u * u + v * v + w * w) - (ra + (rb - ra) * t);
+        };
       }
-
-      var GLYPHS = {
-        ' ': glyph(2.5),
-        'A': glyph(4, [[0, 0], [2, 6], [4, 0]], [[0.9, 2.2], [3.1, 2.2]]),
-        'B': glyph(4, [[0, 0], [0, 6]], join([[0, 6], [2.4, 6]], arc(2.4, 4.5, 1.4, 1.5, 90, -90), [[0, 3]]), join([[0, 3], [2.6, 3]], arc(2.6, 1.5, 1.5, 1.5, 90, -90), [[0, 0]])),
-        'C': glyph(4.4, arc(2.2, 3, 2.2, 3, 45, 315)),
-        'D': glyph(4.4, [[0, 0], [0, 6]], join([[0, 6], [1.8, 6]], arc(1.8, 3, 2.6, 3, 90, -90), [[0, 0]])),
-        'E': glyph(4, [[4, 6], [0, 6], [0, 0], [4, 0]], [[0, 3], [3, 3]]),
-        'F': glyph(4, [[4, 6], [0, 6], [0, 0]], [[0, 3], [3, 3]]),
-        'G': glyph(4.4, join(arc(2.2, 3, 2.2, 3, 45, 360), [[2.4, 3]])),
-        'H': glyph(4, [[0, 0], [0, 6]], [[4, 0], [4, 6]], [[0, 3], [4, 3]]),
-        'I': glyph(0, [[0, 0], [0, 6]]),
-        'J': glyph(3, join([[3, 6]], arc(1.5, 1.5, 1.5, 1.5, 0, -180))),
-        'K': glyph(4, [[0, 0], [0, 6]], [[4, 6], [0, 2.5]], [[1.2, 3.5], [4, 0]]),
-        'L': glyph(3.6, [[0, 6], [0, 0], [3.6, 0]]),
-        'M': glyph(4.4, [[0, 0], [0, 6], [2.2, 2.2], [4.4, 6], [4.4, 0]]),
-        'N': glyph(4, [[0, 0], [0, 6], [4, 0], [4, 6]]),
-        'O': glyph(4.4, arc(2.2, 3, 2.2, 3, 0, 360)),
-        'P': glyph(4, [[0, 0], [0, 6]], join([[0, 6], [2.4, 6]], arc(2.4, 4.5, 1.6, 1.5, 90, -90), [[0, 3]])),
-        'Q': glyph(4.4, arc(2.2, 3, 2.2, 3, 0, 360), [[2.6, 1.6], [4.4, -0.6]]),
-        'R': glyph(4, [[0, 0], [0, 6]], join([[0, 6], [2.4, 6]], arc(2.4, 4.5, 1.6, 1.5, 90, -90), [[0, 3]]), [[1.6, 3], [4, 0]]),
-        'S': glyph(4, join(arc(2, 4.5, 1.9, 1.5, 20, 270), arc(2, 1.5, 2, 1.5, 90, -160))),
-        'T': glyph(4, [[0, 6], [4, 6]], [[2, 6], [2, 0]]),
-        'U': glyph(4, join([[0, 6]], arc(2, 2.2, 2, 2.2, 180, 360), [[4, 6]])),
-        'V': glyph(4, [[0, 6], [2, 0], [4, 6]]),
-        'W': glyph(5, [[0, 6], [1.1, 0], [2.5, 4], [3.9, 0], [5, 6]]),
-        'X': glyph(4, [[0, 6], [4, 0]], [[4, 6], [0, 0]]),
-        'Y': glyph(4, [[0, 6], [2, 3], [4, 6]], [[2, 3], [2, 0]]),
-        'Z': glyph(4, [[0, 6], [4, 6], [0, 0], [4, 0]]),
-        '0': glyph(3.8, arc(1.9, 3, 1.9, 3, 0, 360)),
-        '1': glyph(2, [[0.2, 4.8], [2, 6], [2, 0]]),
-        '2': glyph(4, join(arc(2, 4.3, 1.9, 1.7, 160, -20), [[0, 0], [4, 0]])),
-        '3': glyph(4, join(arc(2, 4.5, 1.8, 1.5, 150, -90), arc(2, 1.6, 2, 1.6, 90, -150))),
-        '4': glyph(4, [[3, 0], [3, 6], [0, 2], [4, 2]]),
-        '5': glyph(4, join([[3.6, 6], [0.4, 6], [0.7, 3.2]], arc(2, 1.8, 2, 1.8, 130, -150))),
-        '6': glyph(4, [[3.2, 6], [0.1, 2.2]], arc(2, 1.9, 1.9, 1.9, 0, 360)),
-        '7': glyph(4, [[0, 6], [4, 6], [1.4, 0]]),
-        '8': glyph(4, arc(2, 4.6, 1.6, 1.4, 0, 360), arc(2, 1.6, 1.9, 1.6, 0, 360)),
-        '9': glyph(4, arc(2, 4.1, 1.9, 1.9, 0, 360), [[0.8, 0], [3.9, 3.8]]),
-        '-': glyph(2.8, [[0.2, 3], [2.6, 3]]),
-        '+': glyph(3, [[0, 3], [3, 3]], [[1.5, 1.5], [1.5, 4.5]]),
-        '.': glyph(0, DOT(0, 0)),
-        '!': glyph(0, [[0, 6], [0, 1.8]], DOT(0, 0)),
-        '\'': glyph(0, [[0, 6], [0, 4.5]]),
-        '♥': glyph(5.2, heartPts),
-        'a': glyph(3.8, arc(1.9, 2, 1.9, 2, 0, 360), [[3.8, 4], [3.8, 0]]),
-        'b': glyph(3.8, [[0, 6], [0, 0]], arc(1.9, 2, 1.9, 2, 0, 360)),
-        'c': glyph(3.8, arc(1.9, 2, 1.9, 2, 40, 320)),
-        'd': glyph(3.8, [[3.8, 6], [3.8, 0]], arc(1.9, 2, 1.9, 2, 0, 360)),
-        'e': glyph(3.8, join([[0, 2], [3.8, 2]], arc(1.9, 2, 1.9, 2, 0, 320))),
-        'f': glyph(2.8, join([[1.2, 0], [1.2, 5]], arc(2.4, 5, 1.2, 1, 180, 60)), [[0, 3.8], [2.6, 3.8]]),
-        'g': glyph(3.8, arc(1.9, 2, 1.9, 2, 0, 360), join([[3.8, 4], [3.8, -0.5]], arc(1.9, -0.5, 1.9, 1.4, 0, -150))),
-        'h': glyph(3.6, [[0, 6], [0, 0]], join(arc(1.8, 2.2, 1.8, 1.8, 180, 0), [[3.6, 0]])),
-        'i': glyph(0, [[0, 0], [0, 4]], DOT(0, 5.6)),
-        'j': glyph(1.3, join([[1.3, 4], [1.3, -0.6]], arc(0.1, -0.6, 1.2, 1.2, 0, -100)), DOT(1.3, 5.6)),
-        'k': glyph(3.4, [[0, 6], [0, 0]], [[3.2, 4], [0, 1.6]], [[1, 2.4], [3.4, 0]]),
-        'l': glyph(0, [[0, 6], [0, 0]]),
-        'm': glyph(6, [[0, 4], [0, 0]], join(arc(1.5, 2.2, 1.5, 1.8, 180, 0), arc(4.5, 2.2, 1.5, 1.8, 180, 0), [[6, 0]]), [[3, 2.2], [3, 0]]),
-        'n': glyph(3.6, [[0, 4], [0, 0]], join(arc(1.8, 2.2, 1.8, 1.8, 180, 0), [[3.6, 0]])),
-        'o': glyph(3.8, arc(1.9, 2, 1.9, 2, 0, 360)),
-        'p': glyph(3.8, [[0, 4], [0, -2]], arc(1.9, 2, 1.9, 2, 0, 360)),
-        'q': glyph(3.8, [[3.8, 4], [3.8, -2]], arc(1.9, 2, 1.9, 2, 0, 360)),
-        'r': glyph(2.8, [[0, 4], [0, 0]], arc(1.6, 2.2, 1.6, 1.8, 180, 50)),
-        's': glyph(3.4, join(arc(1.7, 3.1, 1.5, 0.9, 20, 270), arc(1.7, 1.1, 1.7, 1.1, 90, -160))),
-        't': glyph(2.8, join([[1.2, 5.6], [1.2, 0.8]], arc(2.4, 0.8, 1.2, 0.8, 180, 270)), [[0, 4], [2.8, 4]]),
-        'u': glyph(3.6, join([[0, 4], [0, 1.8]], arc(1.8, 1.8, 1.8, 1.8, 180, 360)), [[3.6, 4], [3.6, 0]]),
-        'v': glyph(3.6, [[0, 4], [1.8, 0], [3.6, 4]]),
-        'w': glyph(4.8, [[0, 4], [1, 0], [2.4, 3], [3.8, 0], [4.8, 4]]),
-        'x': glyph(3.4, [[0, 4], [3.4, 0]], [[3.4, 4], [0, 0]]),
-        'y': glyph(3.6, [[0, 4], [1.8, 0.4]], [[3.6, 4], [1, -2]]),
-        'z': glyph(3.4, [[0, 4], [3.4, 4], [0, 0], [3.4, 0]])
-      };
-
-      // Lettering styles (a select in the Name tab): stroke caps, slant, width and weight.
-      var FONTS = {
-        rounded: { label: 'Rounded', cap: 'round', shear: 0, xs: 1, tmul: 1 },
-        block: { label: 'Block', cap: 'square', shear: 0, xs: 1, tmul: 1 },
-        slanted: { label: 'Slanted', cap: 'round', shear: 0.26, xs: 1, tmul: 1 },
-        wide: { label: 'Wide', cap: 'round', shear: 0, xs: 1.3, tmul: 1 },
-        narrow: { label: 'Narrow', cap: 'square', shear: 0, xs: 0.75, tmul: 1 },
-        bubble: { label: 'Bubble', cap: 'round', shear: 0, xs: 1.15, tmul: 1.6 }
-      };
-      // -----------------------------------------------------------------------
-      // Geometry helpers (2D x / gy -> 3D x / y / -z, Y up)
-      // -----------------------------------------------------------------------
-      function v3(p, y) { return [p[0], y, -p[1]]; }
-      function tri(out, a, b, c) {
-        out.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      function path(pts) { // chain of rods: [[x, y, z, r], ...]
+        var l = [];
+        for (var i = 1; i < pts.length; i++) l.push(cap(pts[i - 1], pts[i], pts[i - 1][3], pts[i][3]));
+        return any(l);
       }
-      function quad(out, a0, b0, b1, a1) { tri(out, a0, b0, b1); tri(out, a0, b1, a1); }
-
-      // Closed prism from a CCW polygon. center = fan point for star-shaped outlines (default: vertex 0, convex only).
-      function prism(out, poly, y0, y1, center) {
-        var n = poly.length, i, a, b;
-        for (i = 0; i < n; i++) {
-          a = poly[i]; b = poly[(i + 1) % n];
-          quad(out, v3(a, y0), v3(b, y0), v3(b, y1), v3(a, y1));
-          if (center) {
-            tri(out, v3(center, y1), v3(a, y1), v3(b, y1));
-            tri(out, v3(center, y0), v3(b, y0), v3(a, y0));
-          } else if (i > 0 && i < n - 1) {
-            tri(out, v3(poly[0], y1), v3(a, y1), v3(b, y1));
-            tri(out, v3(poly[0], y0), v3(b, y0), v3(a, y0));
+      // Solid of revolution about the y axis: r(v) is the radius at height v (0..h), rounded by e.
+      function turned(rf, h, e) {
+        e = e === undefined ? 0.8 : e;
+        return function (x, y, z) {
+          var r = Math.sqrt(x * x + z * z), a = (r - rf(clamp(y, 0, h))) * 0.9 + e, b = Math.max(-y, y - h) + e;
+          return Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - e;
+        };
+      }
+      function torus(R, r) { return function (x, y, z) { var q = Math.sqrt(x * x + z * z) - R; return Math.sqrt(q * q + y * y) - r; }; } // around y
+      // A flat outline g(x, y) (2D distance) given thickness along z, with rounded edges.
+      function slab(g, half, e) {
+        e = Math.min(e === undefined ? 0.7 : e, half);
+        return function (x, y, z) {
+          var a = g(x, y) + e, b = Math.abs(z) - half + e;
+          return Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - e;
+        };
+      }
+      function pillow(g, h0, h1) { // a flat outline puffed up from h0 half thickness at the rim by h1 in the middle
+        return function (x, y, z) {
+          var d = g(x, y), t = clamp(-d / 5, 0, 1), a = d + h0, b = Math.abs(z) - h1 * t * (2 - t);
+          return (Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - h0) * 0.85;
+        };
+      }
+      // ---- 2D outlines ----
+      function disc2(r) { return function (x, y) { return Math.sqrt(x * x + y * y) - r; }; }
+      function box2(w, h, e) { return function (x, y) { var a = Math.abs(x) - w + e, b = Math.abs(y) - h + e; return Math.min(Math.max(a, b), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0)) - e; }; }
+      function poly2(p) {
+        return function (x, y) {
+          var d = Infinity, s = 1, n = p.length;
+          for (var i = 0, j = n - 1; i < n; j = i++) {
+            var ex = p[j][0] - p[i][0], ey = p[j][1] - p[i][1], wx = x - p[i][0], wy = y - p[i][1];
+            var t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey), 0, 1), bx = wx - ex * t, by = wy - ey * t;
+            d = Math.min(d, bx * bx + by * by);
+            var c1 = y >= p[i][1], c2 = y < p[j][1], c3 = ex * wy > ey * wx;
+            if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) s = -s;
           }
-        }
+          return s * Math.sqrt(d);
+        };
       }
-
-      // Closed ring prism between two CCW loops with the same vertex count.
-      function ringPrism(out, outer, inner, y0, y1) {
-        var n = outer.length, i, a, b, c, d;
-        for (i = 0; i < n; i++) {
-          a = outer[i]; b = outer[(i + 1) % n]; c = inner[(i + 1) % n]; d = inner[i];
-          quad(out, v3(a, y0), v3(b, y0), v3(b, y1), v3(a, y1));
-          quad(out, v3(d, y0), v3(d, y1), v3(c, y1), v3(c, y0));
-          tri(out, v3(a, y1), v3(b, y1), v3(c, y1));
-          tri(out, v3(a, y1), v3(c, y1), v3(d, y1));
-          tri(out, v3(a, y0), v3(c, y0), v3(b, y0));
-          tri(out, v3(a, y0), v3(d, y0), v3(c, y0));
-        }
+      function star2(n, R, r) {
+        var p = [];
+        for (var i = 0; i < n * 2; i++) { var a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; p.push([q * Math.cos(a), q * Math.sin(a)]); }
+        return poly2(p);
       }
-
-      // Convex capsule (round) or box (square) polygon around a segment.
-      function strokePoly(x0, y0, x1, y1, t, cap) {
-        var h = t / 2, dx = x1 - x0, dy = y1 - y0, len = Math.sqrt(dx * dx + dy * dy);
-        if (len < 1e-6) { dx = 1; dy = 0; len = 1; }
-        dx /= len; dy /= len;
-        var nx = -dy, ny = dx, pts = [], i, ang, c, s;
-        if (cap === 'square') {
-          var ax = x0 - dx * h * 0.97, ay = y0 - dy * h * 0.97, bx = x1 + dx * h * 1.03, by = y1 + dy * h * 1.03; // uneven so overlapping boxes never share an exact edge
-          return [[ax - nx * h, ay - ny * h], [bx - nx * h, by - ny * h], [bx + nx * h, by + ny * h], [ax + nx * h, ay + ny * h]];
+      function heart2(s) {
+        var p = [];
+        for (var i = 0; i < 36; i++) {
+          var t = i / 36 * TAU, q = Math.sin(t);
+          p.push([s * q * q * q, s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 16]);
         }
-        for (i = 0; i <= CAP_STEPS; i++) {
-          ang = (-90 + 180 * i / CAP_STEPS) * DEG; c = Math.cos(ang); s = Math.sin(ang);
-          pts.push([x1 + h * (dx * c + nx * s), y1 + h * (dy * c + ny * s)]);
-        }
-        for (i = 0; i <= CAP_STEPS; i++) {
-          ang = (90 + 180 * i / CAP_STEPS) * DEG; c = Math.cos(ang); s = Math.sin(ang);
-          pts.push([x0 + h * (dx * c + nx * s), y0 + h * (dy * c + ny * s)]);
-        }
-        return pts;
+        return poly2(p);
       }
+      function ell2(c, r) { return function (x, y) { x = (x - c[0]) / r[0]; y = (y - c[1]) / r[1]; var k = Math.sqrt(x * x + y * y), q = Math.hypot(x / r[0], y / r[1]); return q < 1e-6 ? -Math.min(r[0], r[1]) : k * (k - 1) / q; }; }
+      function rod2(a, b, ra, rb) { // tapering round-ended stroke
+        if (rb === undefined) rb = ra;
+        var dx = b[0] - a[0], dy = b[1] - a[1], q = 1 / (dx * dx + dy * dy);
+        return function (x, y) { x -= a[0]; y -= a[1]; var t = clamp((x * dx + y * dy) * q, 0, 1); return Math.hypot(x - dx * t, y - dy * t) - ra - (rb - ra) * t; };
+      }
+      function flower2(n, R, dip) { return function (x, y) { return (Math.sqrt(x * x + y * y) - R + dip * (1 - Math.abs(Math.cos(Math.atan2(y, x) * n / 2)))) * 0.8; }; }
 
-      // Drop repeated points and split long edges so rim offsets stay even.
-      function densify(pts, maxLen) {
-        var clean = [], i, a, b, d, k, steps, out = [];
-        for (i = 0; i < pts.length; i++) {
-          a = pts[i]; b = clean[clean.length - 1];
-          if (!b || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 1e-4) clean.push(a);
+      // ---- Placing and combining ----
+      // Rotate (degrees, about z then x then y in the shape's own axes), scale and move a shape.
+      function put(f, at, rz, k, rx, ry) {
+        k = k || 1;
+        var c = Math.cos((rz || 0) * TAU / 360), s = Math.sin((rz || 0) * TAU / 360);
+        var cx = Math.cos((rx || 0) * TAU / 360), sx = Math.sin((rx || 0) * TAU / 360), cy = Math.cos((ry || 0) * TAU / 360), sy = Math.sin((ry || 0) * TAU / 360);
+        return function (x, y, z) {
+          x = (x - at[0]) / k; y = (y - at[1]) / k; z = (z - at[2]) / k;
+          var a = c * x + s * y, b = c * y - s * x, t;
+          t = cx * b + sx * z; z = cx * z - sx * b; b = t;
+          t = cy * a - sy * z; z = cy * z + sy * a;
+          return f(t, b, z) * k;
+        };
+      }
+      function any(l, k) { // union, melted together by k mm
+        return function (x, y, z) {
+          var d = l[0](x, y, z);
+          for (var i = 1; i < l.length; i++) d = k ? smin(d, l[i](x, y, z), k) : Math.min(d, l[i](x, y, z));
+          return d;
+        };
+      }
+      function both() { var l = arguments; return function (x, y, z) { var d = -BIG; for (var i = 0; i < l.length; i++) d = Math.max(d, l[i](x, y, z)); return d; }; }
+      function less(f, g) { return function (x, y, z) { return Math.max(f(x, y, z), -g(x, y, z)); }; }
+      function grow(f, t) { return function (x, y, z) { return f(x, y, z) - t; }; }
+
+
+      // Holiday kit, used by both solid and flat models (source: tools/holiday/common.js).
+      // A 2D outline worked out once on a grid and read back smoothly: makes detailed outlines cheap.
+      function baked(g, x0, y0, x1, y1, c) {
+        var w = Math.ceil((x1 - x0) / c) + 2, h = Math.ceil((y1 - y0) / c) + 2, v = new Float32Array(w * h), i, j;
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) v[j * w + i] = g(x0 + i * c, y0 + j * c);
+        return function (x, y) {
+          var a = (x - x0) / c, b = (y - y0) / c, out = 0, u, t;
+          if (a < 0) { out += a * a; a = 0; } else if (a > w - 1.001) { u = a - w + 1.001; out += u * u; a = w - 1.001; }
+          if (b < 0) { out += b * b; b = 0; } else if (b > h - 1.001) { u = b - h + 1.001; out += u * u; b = h - 1.001; }
+          var i = a | 0, j = b | 0, p = j * w + i; a -= i; b -= j;
+          t = (v[p] * (1 - a) + v[p + 1] * a) * (1 - b) + (v[p + w] * (1 - a) + v[p + w + 1] * a) * b;
+          return out ? Math.max(t, 0) + Math.sqrt(out) * c : t;
+        };
+      }
+      // Smooth curve through points (any number of coordinates), n steps between neighbours.
+      function curve(pts, n, closed) {
+        var out = [], m = pts.length, last = closed ? m : m - 1;
+        function P(i) { return closed ? pts[(i + m) % m] : pts[clamp(i, 0, m - 1)]; }
+        for (var i = 0; i < last; i++) for (var s = 0; s < n; s++) {
+          var t = s / n, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+          out.push(b.map(function (q, k) { return 0.5 * (2 * q + (c[k] - a[k]) * t + (2 * a[k] - 5 * q + 4 * c[k] - d[k]) * t * t + (3 * q - a[k] - 3 * c[k] + d[k]) * t * t * t); }));
         }
-        var f = clean[0], l = clean[clean.length - 1];
-        if (clean.length > 1 && Math.abs(f[0] - l[0]) + Math.abs(f[1] - l[1]) <= 1e-4) clean.pop();
-        for (i = 0; i < clean.length; i++) {
-          a = clean[i]; b = clean[(i + 1) % clean.length];
-          d = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
-          steps = Math.max(1, Math.ceil(d / maxLen));
-          for (k = 0; k < steps; k++) out.push([a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps]);
-        }
+        if (!closed) out.push(pts[m - 1].slice());
         return out;
       }
+      function mix(a, b, t) { var o = '#'; for (var i = 1; i < 7; i += 2) o += ('0' + Math.round(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16)).slice(-2); return o; } // two colours
+      function clover2(n, R) { // n heart-shaped leaves and a stem-free centre
+        var h = heart2(R * 0.66), g = function (x, y) {
+          var w = TAU / n, a = Math.atan2(x, y), r = Math.sqrt(x * x + y * y);
+          a -= Math.round(a / w) * w;
+          return Math.min(h(r * Math.sin(a), r * Math.cos(a) - R * 0.6), r - R * 0.2);
+        };
+        return baked(g, -R * 1.4, -R * 1.4, R * 1.4, R * 1.4, R / 60);
+      }
+      function cloverStem(R, w) { return any([rod2([0, 0], [R * 0.12, -R * 0.65], w * 0.7, w), rod2([R * 0.12, -R * 0.65], [R * 0.42, -R * 1.12], w, w * 1.2)]); }
+      // =======================================================================
+      // Holiday kit, flat models (source: tools/holiday/flat.js): outlines g(x, y) (2D distance in mm, negative inside) cut into crisp plates,
+      // with real font lettering from shared/fonts-text.js. Plates lie on the bed: x right, y of the outline points away from the viewer.
+      // =======================================================================
+      function union2() { var l = arguments; return function (x, y) { var d = l[0](x, y); for (var i = 1; i < l.length; i++) d = Math.min(d, l[i](x, y)); return d; }; }
+      function minus2(a, b) { return function (x, y) { return Math.max(a(x, y), -b(x, y)); }; }
+      function meet2(a, b) { return function (x, y) { return Math.max(a(x, y), b(x, y)); }; }
+      function off2(g, d) { return function (x, y) { return g(x, y) - d; }; }
+      function move2(g, dx, dy, deg, k) {
+        var c = Math.cos((deg || 0) * TAU / 360), s = Math.sin((deg || 0) * TAU / 360); k = k || 1;
+        return function (x, y) { x = (x - dx) / k; y = (y - dy) / k; return g(c * x + s * y, c * y - s * x) * k; };
+      }
+      function line2(pts) { var l = []; for (var i = 1; i < pts.length; i++) l.push(rod2(pts[i - 1], pts[i], pts[i - 1][2], pts[i][2])); return function (x, y) { var d = BIG; for (var i = 0; i < l.length; i++) d = Math.min(d, l[i](x, y)); return d; }; }
+      function ring2(r, w) { return function (x, y) { return Math.abs(Math.sqrt(x * x + y * y) - r) - w / 2; }; }
 
-      function offsetInward(pts, w) {
-        var n = pts.length, out = [], i, p, a, b, e1x, e1y, e2x, e2y, l1, l2, n1x, n1y, n2x, n2y, mx, my, ml, dot;
-        for (i = 0; i < n; i++) {
-          p = pts[i]; a = pts[(i + n - 1) % n]; b = pts[(i + 1) % n];
-          e1x = p[0] - a[0]; e1y = p[1] - a[1]; l1 = Math.sqrt(e1x * e1x + e1y * e1y) || 1;
-          e2x = b[0] - p[0]; e2y = b[1] - p[1]; l2 = Math.sqrt(e2x * e2x + e2y * e2y) || 1;
-          n1x = e1y / l1; n1y = -e1x / l1; n2x = e2y / l2; n2y = -e2x / l2; // outward for CCW
-          mx = n1x + n2x; my = n1y + n2y; ml = Math.sqrt(mx * mx + my * my) || 1;
-          mx /= ml; my /= ml;
-          dot = Math.max(0.35, mx * n1x + my * n1y);
-          out.push([p[0] - mx * w / dot, p[1] - my * w / dot]);
+      // Closed loops of g = 0 inside a box, solid on the left (outer loops run counter-clockwise, holes clockwise), without needless points.
+      function outline(g, box, c) {
+        var x0 = box[0] - 0.0137, y0 = box[1] - 0.0193, w = Math.ceil((box[2] - x0) / c) + 1, h = Math.ceil((box[3] - y0) / c) + 1, v = new Float32Array(w * h), i, j, next = {}, at = {};
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) { var d = i && j && i < w - 1 && j < h - 1 ? g(x0 + i * c, y0 + j * c) : 1; v[j * w + i] = Math.abs(d) < 1e-4 ? 1e-4 : d; }
+        function pt(i, j, up) { // crossing on the edge from node (i, j) to the right or up
+          var k = (j * w + i) * 2 + (up ? 1 : 0);
+          if (!at[k]) { var a = v[j * w + i], b = v[(up ? j + 1 : j) * w + (up ? i : i + 1)], t = clamp(a / (a - b), 0.02, 0.98); at[k] = [x0 + (i + (up ? 0 : t)) * c, y0 + (j + (up ? t : 0)) * c]; }
+          return k;
         }
-        return out;
+        for (j = 0; j < h - 1; j++) for (i = 0; i < w - 1; i++) {
+          var s = [v[j * w + i] < 0, v[j * w + i + 1] < 0, v[(j + 1) * w + i + 1] < 0, v[(j + 1) * w + i] < 0], m = s[0] + s[1] + s[2] + s[3];
+          if (m === 0 || m === 4) continue;
+          var e = [pt.bind(null, i, j, false), pt.bind(null, i + 1, j, true), pt.bind(null, i, j + 1, false), pt.bind(null, i, j, true)];
+          for (var k = 0; k < 4; k++) if (!s[(k + 3) % 4] && s[k]) { var q = k; while (s[(q + 1) % 4]) q++; next[e[q % 4]()] = e[(k + 3) % 4](); } // a run of inside corners k..q
+        }
+        var loops = [], seen = {};
+        Object.keys(next).forEach(function (a) {
+          if (seen[a]) return;
+          var l = [], b = a;
+          while (!seen[b]) { seen[b] = 1; l.push(at[b]); b = next[b]; }
+          l = thin(l, 0.018);
+          if (l.length > 2 && Math.abs(area2(l)) > 0.05) loops.push(l);
+        });
+        return loops;
       }
-
-      // -----------------------------------------------------------------------
-      // Lettering layout: returns stroke segments centred on the origin plus the ink box.
-      // -----------------------------------------------------------------------
-      function prepText() {
-        var l1 = state.line1, l2 = state.line2;
-        if (state.caps === 'upper') { l1 = l1.toUpperCase(); l2 = l2.toUpperCase(); }
-        if (state.caps === 'lower') { l1 = l1.toLowerCase(); l2 = l2.toLowerCase(); }
-        l1 = l1.replace(/<3/g, '♥'); l2 = l2.replace(/<3/g, '♥');
-        var lines = [];
-        if (l1.trim()) lines.push(l1);
-        if (l2.trim()) lines.push(l2);
-        if (!lines.length) lines.push('Name');
-        return lines;
+      function area2(l) { var s = 0; for (var i = 0, j = l.length - 1; i < l.length; j = i++) s += l[j][0] * l[i][1] - l[i][0] * l[j][1]; return s / 2; }
+      function thin(l, tol) { // Douglas-Peucker on a closed loop
+        var n = l.length, far = 0, best = -1, i;
+        for (i = 1; i < n; i++) { var d = Math.hypot(l[i][0] - l[0][0], l[i][1] - l[0][1]); if (d > best) { best = d; far = i; } }
+        function run(a, b) {
+          var A = l[a], B = l[b % n], dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1, m = tol, k = -1;
+          for (var i = a + 1; i < b; i++) { var d = Math.abs((l[i][0] - A[0]) * dy - (l[i][1] - A[1]) * dx) / len; if (d > m) { m = d; k = i; } }
+          return k < 0 ? [A] : run(a, k).concat(run(k, b));
+        }
+        return n < 4 ? l : run(0, far).concat(run(far, n));
       }
+      function inside(q, l) { var s = false; for (var i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > q[1]) !== (l[j][1] > q[1]) && q[0] < (l[j][0] - l[i][0]) * (q[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) s = !s; return s; }
 
-      function layout(p) {
-        var sty = FONTS[state.font] || FONTS.rounded;
-        var t = p.stroke * sty.tmul;
-        var lines = prepText(), segs = [], infos = [], baseline = 0, prevCap = 0, prevDesc = false;
-        lines.forEach(function (text, li) {
-          var u = p.textHeight * (li === 0 ? 1 : p.line2Size / 100) / 6;
-          if (li > 0) baseline -= prevCap + (prevDesc ? 2 * prevCap / 6 : 0) + t + p.lineGap;
-          var x = 0, mine = [], desc = false, minX = Infinity, maxX = -Infinity;
-          for (var ci = 0; ci < text.length; ci++) {
-            var ch = text.charAt(ci), g = GLYPHS[ch] || GLYPHS[' '];
-            if (/[gjpqy]/.test(ch)) desc = true;
-            g.s.forEach(function (poly) {
-              for (var k = 0; k < poly.length - 1; k++) {
-                var a = poly[k], b = poly[k + 1];
-                var ay = a[1] * u, by = b[1] * u;
-                var ax = x + a[0] * u * sty.xs + ay * sty.shear, bx = x + b[0] * u * sty.xs + by * sty.shear;
-                mine.push([ax, ay + baseline, bx, by + baseline]);
-                minX = Math.min(minX, ax, bx); maxX = Math.max(maxX, ax, bx);
+      // One flat model: a list of coloured plates.
+      function Flat(T) { this.T = T; this.list = {}; this.order = []; }
+      // g cut from height y0 to y1. o: { box: [x0, y0, x1, y1], cell, soft: mm the top edge is rounded over, foot: mm the bottom edge is chamfered, turn: function (x, y, z) placing the points }
+      Flat.prototype.plate = function (name, g, y0, y1, color, o) {
+        var self = this, steps = o.soft ? Math.max(2, Math.round(o.soft / 0.3)) : 1, k;
+        for (k = 0; k < steps; k++) { // nested plates, each a printed layer or so taller and a little smaller
+          var u = o.soft ? k / steps : 0, inset = o.soft ? o.soft * (1 - Math.sqrt(1 - u * u)) : 0, top = o.soft ? y1 - o.soft + o.soft * (k + 1) / steps : y1;
+          self.prism(name, inset ? off2(g, -inset) : g, y0 + (k ? 0.01 * k : 0), top, color, o);
+        }
+        return this;
+      };
+      Flat.prototype.prism = function (name, g, y0, y1, color, o) {
+        var loops = outline(g, o.box, o.cell || 0.3), outer = loops.filter(function (l) { return area2(l) > 0; }).map(function (l) { return { l: l, holes: [], a: area2(l) }; }).sort(function (a, b) { return a.a - b.a; });
+        loops.forEach(function (l) { if (area2(l) < 0) for (var i = 0; i < outer.length; i++) if (inside(l[0], outer[i].l)) { outer[i].holes.push(l); break; } });
+        var V = this.T.Vector2, out = [], turn = o.turn;
+        function p(q, y) { var r = turn ? turn(q[0], y, -q[1]) : [q[0], y, -q[1]]; out.push(r[0], r[1], r[2]); }
+        outer.forEach(function (s) {
+          var v = function (l) { return l.map(function (q) { return new V(q[0], q[1]); }); }, all = [s.l].concat(s.holes), pts = [].concat.apply([], all);
+          this.T.ShapeUtils.triangulateShape(v(s.l), s.holes.map(v)).forEach(function (t) {
+            var a = pts[t[0]], b = pts[t[1]], c = pts[t[2]];
+            if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) { var q = b; b = c; c = q; }
+            p(a, y1); p(b, y1); p(c, y1); p(a, y0); p(c, y0); p(b, y0);
+          });
+          all.forEach(function (l) { for (var i = 0; i < l.length; i++) { var a = l[i], b = l[(i + 1) % l.length]; p(a, y0); p(b, y0); p(b, y1); p(a, y0); p(b, y1); p(a, y1); } });
+        }, this);
+        if (out.length) this.push(name, out, color);
+        return this;
+      };
+      Flat.prototype.push = function (name, tris, color) { if (!this.list[name]) { this.list[name] = { t: [], c: color }; this.order.push(name); } var t = this.list[name].t; for (var i = 0; i < tris.length; i++) t.push(tris[i]); return this; };
+      // A solid of revolution standing at (x, z): profile [[radius, height], ...] from the bottom up.
+      Flat.prototype.turned = function (name, prof, x, z, color, seg) {
+        var out = [], n = seg || 48, i, k;
+        function q(r, y, a) { return [x + r * Math.sin(a), y, z + r * Math.cos(a)]; }
+        prof = [[0, prof[0][1]]].concat(prof, [[0, prof[prof.length - 1][1]]]);
+        for (k = 1; k < prof.length; k++) for (i = 0; i < n; i++) {
+          var a = i / n * TAU, b = (i + 1) % n / n * TAU, A = prof[k - 1], B = prof[k], p1 = q(A[0], A[1], a), p2 = q(A[0], A[1], b), p3 = q(B[0], B[1], b), p4 = q(B[0], B[1], a);
+          if (A[0] > 0) out.push.apply(out, p1.concat(p2, p3)); if (B[0] > 0) out.push.apply(out, p1.concat(p3, p4));
+        }
+        return this.push(name, out, color);
+      };
+      Flat.prototype.done = function () { var self = this; return this.order.map(function (n) { return { name: n, positions: new Float32Array(self.list[n].t), color: self.list[n].c, singlePart: true }; }); };
+
+      // ---- Lettering ----
+      var FONTS = [['round', 'Rounded'], ['bubble', 'Bubble'], ['script', 'Script'], ['slab', 'Slab'], ['comic', 'Comic'], ['tall', 'Tall'], ['block', 'Block']].filter(function (f) { return typeof FONTDATA !== 'undefined' && FONTDATA[f[0]]; });
+      var FONT_NAMES = FONTS.map(function (f) { return f[1]; });
+      function glyphLoops(font, ch) { // outline loops in font units (250 to the em), curves cut into short lines
+        var F = FONTDATA[font], d = F.g[ch], h, i;
+        if (!F.loops) F.loops = {};
+        if (F.loops[ch]) return F.loops[ch];
+        if (ch === '♥') { // drawn, no font has it
+          for (h = [], i = 0; i < 40; i++) { var a = i / 40 * TAU, z = Math.sin(a); h.push([(16 * z * z * z + 17) * F.cap / 30, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a) + 17) * F.cap / 30]); }
+          return F.loops[ch] = { adv: F.cap * 1.2, loops: [h.reverse()] };
+        }
+        if (!d) return null;
+        var t = d[1].match(/[a-zA-Z]|-?[\d.]+/g) || []; i = 0; var x = 0, y = 0, cmd = '', l = null, all = [];
+        function n() { return parseFloat(t[i++]); }
+        while (i < t.length) {
+          if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
+          if (cmd === 'm') { x += n(); y += n(); l = [[x, y]]; all.push(l); cmd = 'l'; }
+          else if (cmd === 'M') { x = n(); y = n(); l = [[x, y]]; all.push(l); cmd = 'L'; }
+          else if (cmd === 'l') { x += n(); y += n(); l.push([x, y]); } else if (cmd === 'L') { x = n(); y = n(); l.push([x, y]); }
+          else if (cmd === 'h') { x += n(); l.push([x, y]); } else if (cmd === 'H') { x = n(); l.push([x, y]); }
+          else if (cmd === 'v') { y += n(); l.push([x, y]); } else if (cmd === 'V') { y = n(); l.push([x, y]); }
+          else if (cmd === 'q' || cmd === 'Q') {
+            var r = cmd === 'q', cx = (r ? x : 0) + n(), cy = (r ? y : 0) + n(), ex = (r ? x : 0) + n(), ey = (r ? y : 0) + n();
+            for (var s = 1; s <= 5; s++) { var u = s / 5, w = 1 - u; l.push([w * w * x + 2 * w * u * cx + u * u * ex, w * w * y + 2 * w * u * cy + u * u * ey]); }
+            x = ex; y = ey;
+          } else if (cmd === 'z' || cmd === 'Z') { if (l && l.length) { x = l[0][0]; y = l[0][1]; } } else i++;
+        }
+        return F.loops[ch] = { adv: d[0], loops: all };
+      }
+      // Lines of text centred on (0, 0), letters `cap` mm tall. Returns { g, w, h } with g the outline, or null when there is nothing to write.
+      function text2(font, lines, cap, o) {
+        o = o || {};
+        var F = FONTDATA[font], k = cap / F.cap, glyphs = [], rows = [], x0 = BIG, x1 = -BIG, y0 = BIG, y1 = -BIG, step = cap * (o.lead || 1.42);
+        lines.forEach(function (s, li) {
+          var x = 0, row = [];
+          s.split('').forEach(function (ch) {
+            var G = glyphLoops(font, ch) || glyphLoops(font, ch.toUpperCase());
+            if (!G) { x += ch === ' ' ? cap * 0.42 : 0; return; }
+            if (ch !== ' ') row.push({ x: x, G: G });
+            x += G.adv * k + (o.space || 0) * cap;
+          });
+          var R = [BIG, BIG, -BIG, -BIG]; rows.push(R);
+          row.forEach(function (r) {
+            var e = [], b = [BIG, BIG, -BIG, -BIG];
+            r.G.loops.forEach(function (l) {
+              for (var i = 0, j = l.length - 1; i < l.length; j = i++) {
+                var A = [l[j][0] * k + r.x - x / 2, l[j][1] * k - li * step], B = [l[i][0] * k + r.x - x / 2, l[i][1] * k - li * step];
+                if (A[0] === B[0] && A[1] === B[1]) continue;
+                e.push([A[0], A[1], B[0] - A[0], B[1] - A[1]]);
+                b[0] = Math.min(b[0], B[0]); b[1] = Math.min(b[1], B[1]); b[2] = Math.max(b[2], B[0]); b[3] = Math.max(b[3], B[1]);
               }
             });
-            x += g.w * u * sty.xs + (state.shape === 'none' ? t * (1 - p.join / 100) : t + p.spacing);
-          }
-          if (!isFinite(minX)) { minX = 0; maxX = 0; }
-          var cx = (minX + maxX) / 2;
-          mine.forEach(function (s) { segs.push([s[0] - cx, s[1], s[2] - cx, s[3]]); });
-          infos.push({ x0: minX - cx - t / 2, x1: maxX - cx + t / 2, base: baseline });
-          prevCap = 6 * u; prevDesc = desc;
-        });
-        var bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
-        segs.forEach(function (s) {
-          bx0 = Math.min(bx0, s[0], s[2]); bx1 = Math.max(bx1, s[0], s[2]);
-          by0 = Math.min(by0, s[1], s[3]); by1 = Math.max(by1, s[1], s[3]);
-        });
-        if (!isFinite(bx0)) { bx0 = -5; bx1 = 5; by0 = 0; by1 = 6; }
-        bx0 -= t / 2; bx1 += t / 2; by0 -= t / 2; by1 += t / 2;
-        var cxm = (bx0 + bx1) / 2, cym = (by0 + by1) / 2;
-        segs = segs.map(function (s) { return [s[0] - cxm, s[1] - cym, s[2] - cxm, s[3] - cym]; });
-        infos.forEach(function (li) { li.x0 -= cxm; li.x1 -= cxm; li.base -= cym; });
-        return { segs: segs, lines: infos, t: t, cap: sty.cap, W: bx1 - bx0, H: by1 - by0 };
-      }
-
-      function roundedRect(a, b, r) {
-        var pts = [], corners = [[a - r, -(b - r), -90], [a - r, b - r, 0], [-(a - r), b - r, 90], [-(a - r), -(b - r), 180]];
-        var steps = r > 0.01 ? 12 : 1;
-        corners.forEach(function (c) {
-          for (var i = 0; i <= steps; i++) {
-            var ang = (c[2] + 90 * i / steps) * DEG;
-            pts.push([c[0] + r * Math.cos(ang), c[1] + r * Math.sin(ang)]);
-          }
-        });
-        return pts;
-      }
-
-      function ellipsePts(A, B, n, wobble, lobes) {
-        var pts = [];
-        for (var i = 0; i < n; i++) {
-          var a = i / n * Math.PI * 2, k = 1 + (wobble ? wobble * Math.cos(lobes * a) : 0);
-          pts.push([A * k * Math.cos(a), B * k * Math.sin(a)]);
-        }
-        return pts;
-      }
-
-      function plateOutline(shape, W, H, p) {
-        var pad = p.pad + p.rimWidth, a = W / 2 + pad, b = H / 2 + pad, pts, i;
-        if (shape === 'rounded') pts = roundedRect(a, b, Math.min(p.corner, a, b));
-        else if (shape === 'pill') pts = roundedRect(a + b * 0.45, b, b);
-        else if (shape === 'oval' || shape === 'scallop') {
-          var k = 1.22, A = k * W / 2 + pad, B = (H / 2) / Math.sqrt(1 - 1 / (k * k)) + pad;
-          pts = shape === 'oval' ? ellipsePts(A, B, 96, 0, 0) : ellipsePts(A * 1.04, B * 1.04, 192, 0.04, 14);
-        } else if (shape === 'hex') {
-          var c = b * 0.58, ax = W / 2 + pad + c;
-          pts = [[ax, 0], [ax - c, b], [-(ax - c), b], [-ax, 0], [-(ax - c), -b], [ax - c, -b]];
-        } else { // heart
-          var s = Math.max((W / 2 + pad) / 10, (H / 2 + pad) / 5, 0.9);
-          pts = [];
-          for (i = 0; i < 360; i += 3) {
-            var th = i * DEG;
-            var hx = 16 * Math.pow(Math.sin(th), 3);
-            var hy = 13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th);
-            pts.push([hx * s, (hy - 3) * s]);
-          }
-          pts.reverse(); // the curve runs clockwise
-        }
-        return densify(pts, 3);
-      }
-
-      // -----------------------------------------------------------------------
-      // Card-specific parts
-      // -----------------------------------------------------------------------
-      var FONT_KEYS = Object.keys(FONTS);
-      var FONT_NAMES = FONT_KEYS.map(function (k) { return FONTS[k].label; });
-      var SHAPE_KEYS = ['rounded', 'pill', 'oval', 'hex', 'scallop'];
-      var SHAPE_NAMES = ['Rounded rectangle', 'Pill', 'Oval', 'Hexagon', 'Scalloped badge'];
-      var MOTIF_KEYS = ['leaf', 'acorn', 'pumpkin', 'turkey', 'none'];
-      var MOTIF_NAMES = ['Maple leaf', 'Acorn', 'Pumpkin', 'Turkey fan', 'No motif'];
-      var CASE_KEYS = ['typed', 'upper', 'lower'];
-      var CASE_NAMES = ['As typed', 'Uppercase', 'Lowercase'];
-      // Only the typed text lives outside the parameters; font, case, shape and motif are choice parameters.
-      var state = { line1: 'TEXT', line2: '', font: 'rounded', shape: 'rounded', motif: 'leaf', caps: 'typed' };
-      function choice(group, tab, key, label, names, value) {
-        return { group: group, tab: tab, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
-          format: function (v) { return names[Math.round(v)]; } };
-      }
-      function syncState(p) {
-        state.font = FONT_KEYS[Math.round(p.font)]; state.shape = SHAPE_KEYS[Math.round(p.shape)];
-        state.motif = MOTIF_KEYS[Math.round(p.motif)]; state.caps = CASE_KEYS[Math.round(p.caps)];
-      }
-
-      function orient(pos) {
-        var v = 0, i, t;
-        for (i = 0; i < pos.length; i += 9) {
-          v += pos[i] * (pos[i + 4] * pos[i + 8] - pos[i + 5] * pos[i + 7])
-             - pos[i + 1] * (pos[i + 3] * pos[i + 8] - pos[i + 5] * pos[i + 6])
-             + pos[i + 2] * (pos[i + 3] * pos[i + 7] - pos[i + 4] * pos[i + 6]);
-        }
-        if (v < 0) {
-          for (i = 0; i < pos.length; i += 9) {
-            for (t = 0; t < 3; t++) { var s = pos[i + 3 + t]; pos[i + 3 + t] = pos[i + 6 + t]; pos[i + 6 + t] = s; }
-          }
-        }
-        return pos;
-      }
-
-      // Rotate about X, then move (the card stands up and leans back).
-      function lean(arr, rx, t) {
-        var pos = new Float32Array(arr), c = Math.cos(rx), s = Math.sin(rx), i, y, z;
-        for (i = 0; i < pos.length; i += 3) {
-          y = pos[i + 1]; z = pos[i + 2];
-          pos[i + 1] = y * c - z * s + t[1]; pos[i + 2] = y * s + z * c + t[2];
-        }
-        return pos;
-      }
-
-      // Triangular prism along X: tri = three [z, y] points.
-      function wedgeSolid(x0, x1, t) {
-        var o = [], a0 = [x0, t[0][1], t[0][0]], b0 = [x0, t[1][1], t[1][0]], c0 = [x0, t[2][1], t[2][0]];
-        var a1 = [x1, t[0][1], t[0][0]], b1 = [x1, t[1][1], t[1][0]], c1 = [x1, t[2][1], t[2][0]];
-        tri(o, a0, b0, c0); tri(o, a1, c1, b1);
-        quad(o, a0, a1, b1, b0); quad(o, b0, b1, c1, c0); quad(o, c0, c1, a1, a0);
-        return orient(new Float32Array(o));
-      }
-
-      // Motif outlines: arrays of { poly, center, layer } in card coordinates, scaled to size m around (cx, cy).
-      function maple(phi) {
-        var a = Math.abs(Math.atan2(Math.sin(phi), Math.cos(phi))), r = 0.4;
-        [[0, 1.0, 34], [55, 0.92, 33], [112, 0.6, 32], [160, 0.34, 30]].forEach(function (l) {
-          r = Math.max(r, l[1] * Math.max(0, 1 - Math.pow(Math.abs(a / DEG - l[0]) / l[2], 1.5)));
-        });
-        return r;
-      }
-      function polar(n, f, m, cx, cy) {
-        var pts = [], i, a, r;
-        for (i = 0; i < n; i++) { a = (i / n) * Math.PI * 2; r = f(a) * m; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
-        return pts;
-      }
-      function motifShapes(kind, m, cx, cy) {
-        var out = [], r = m / 2;
-        if (kind === 'leaf') {
-          // phi from +y, so convert the polar angle
-          out.push({ poly: polar(180, function (a) { return maple(Math.PI / 2 - a) * 0.5; }, m, cx, cy - m * 0.04), center: [cx, cy - m * 0.04], layer: 0 });
-          out.push({ strokes: [[cx, cy - m * 0.4, cx, cy + m * 0.42], [cx, cy, cx + m * 0.28, cy + m * 0.16], [cx, cy, cx - m * 0.28, cy + m * 0.16]], layer: 1 });
-        } else if (kind === 'acorn') {
-          out.push({ poly: polar(96, function (a) { return 0.33 * (1 + 0.08 * Math.sin(a)) * (Math.sin(a) < 0 ? 1.05 : 0.85); }, m, cx, cy - m * 0.12), center: [cx, cy - m * 0.12], layer: 0 });
-          out.push({ poly: polar(96, function (a) { return 0.28 + 0.13 * Math.abs(Math.cos(a)); }, m, cx, cy + m * 0.16).map(function (q) { return [q[0], Math.max(q[1], cy + m * 0.1)]; }), center: [cx, cy + m * 0.2], layer: 1 });
-          out.push({ strokes: [[cx, cy + m * 0.3, cx, cy + m * 0.46]], layer: 1 });
-        } else if (kind === 'pumpkin') {
-          out.push({ poly: polar(140, function (a) { return 0.5 * (1 + 0.05 * Math.cos(7 * a)) * 1; }, m, cx, cy).map(function (q) { return [cx + (q[0] - cx), cy + (q[1] - cy) * 0.82]; }), center: [cx, cy], layer: 0 });
-          out.push({ strokes: [[cx, cy + m * 0.32, cx, cy + m * 0.48]], layer: 1 });
-        } else if (kind === 'turkey') {
-          out.push({ poly: polar(160, function (a) {
-            var d = Math.abs(a - Math.PI / 2);
-            return a > 0 && a < Math.PI ? 0.3 + 0.2 * Math.pow(Math.max(0, Math.cos(d * 5)), 0.6) * (d < 1.6 ? 1 : 0) + 0.0 : 0.3;
-          }, m, cx, cy - m * 0.1), center: [cx, cy - m * 0.1], layer: 0 });
-          out.push({ poly: polar(40, function () { return 0.2; }, m, cx, cy - m * 0.18), center: [cx, cy - m * 0.18], layer: 1 });
-        }
-        return out;
-      }
-
-      function buildCard(p) {
-        syncState(p);
-        var lay = layout(p), t = lay.t, mSize = state.motif === 'none' ? 0 : p.motifSize, gap = mSize ? p.motifGap : 0;
-        var W = Math.max(lay.W, mSize * 1.2), H = lay.H + mSize + gap;
-        var outline = plateOutline(state.shape, W, H, p);
-        var base = [], rim = [], text = [], mot1 = [], mot2 = [], plinth = [];
-        var plateT = p.plateThick, tY0 = plateT - EMBED, tY1 = plateT + p.raise, mY1 = plateT + p.motifRaise;
-        prism(base, outline, 0, plateT, [0, 0]);
-        if (p.rimWidth >= 0.2) ringPrism(rim, outline, offsetInward(outline, p.rimWidth), plateT - EMBED, plateT + p.rimHeight);
-        var dy = -(mSize + gap) / 2;
-        lay.segs.forEach(function (s) { prism(text, strokePoly(s[0], s[1] + dy, s[2], s[3] + dy, t, lay.cap), tY0, tY1); });
-        if (mSize) {
-          motifShapes(state.motif, mSize, 0, H / 2 - mSize / 2).forEach(function (sh) {
-            var dst = sh.layer ? mot2 : mot1;
-            if (sh.poly) prism(dst, sh.poly, tY0, mY1, sh.center);
-            else sh.strokes.forEach(function (s) { prism(dst, strokePoly(s[0], s[1], s[2], s[3], Math.max(1.2, mSize * 0.07), 'square'), tY0, mY1 + 0.0); });
+            if (!e.length) return;
+            glyphs.push({ e: e, b: b });
+            R[0] = Math.min(R[0], b[0]); R[1] = Math.min(R[1], b[1]); R[2] = Math.max(R[2], b[2]); R[3] = Math.max(R[3], b[3]);
+            x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]);
           });
-        }
-
-        // Stand the card up, lean it back and give it a plinth and a back leg.
-        var ymin = Infinity, ymax = -Infinity, xmax = 0;
-        outline.forEach(function (q) { ymin = Math.min(ymin, q[1]); ymax = Math.max(ymax, q[1]); xmax = Math.max(xmax, Math.abs(q[0])); });
-        var rx = Math.PI / 2 - p.lean * DEG, pt = p.plinthT, shiftY = pt * 0.6 - ymin * Math.sin(rx);
-        var T = [0, shiftY, 0];
-        function backZ(gy) { return -gy * Math.cos(rx); }
-        function backY(gy) { return gy * Math.sin(rx) + shiftY; }
-        var zFront = -ymin * Math.cos(rx) + 5;
-        var legH = (ymax - ymin) * Math.sin(rx) * 0.6;
-        var gyTop = ymin + legH / Math.sin(rx), gyLow = ymin + (pt * 0.4) / Math.sin(rx);
-        var embed = 1.4, zBack = backZ(gyLow) - legH;
-        var halfW = xmax * 0.92;
-        prism(plinth, [[-halfW, -zFront], [halfW, -zFront], [halfW, -zBack + 2], [-halfW, -zBack + 2]], 0, pt, [0, (-zFront - zBack + 2) / 2]);
-        var leg = wedgeSolid(-xmax * 0.4, xmax * 0.4, [[backZ(gyTop) + embed, backY(gyTop)], [backZ(gyLow) + embed, backY(gyLow)], [zBack, backY(gyLow)]]);
-
-        var out = [];
-        function add(name, arr) { if (arr.length) out.push({ name: name, positions: lean(arr, rx, T) }); }
-        add('card', base); add('border', rim); add('lettering', text); add('motif', mot1); add('motifTrim', mot2);
-        out.push({ name: 'stand', positions: concat2(new Float32Array(plinth), leg) });
-        return out;
-      }
-      function concat2(a, b) { var o = new Float32Array(a.length + b.length); o.set(a, 0); o.set(b, a.length); return o; }
-
-      var refreshUI = null;
-      var DEFAULTS = {
-        font: 0, caps: 0, shape: 0, motif: 0,
-        textHeight: 12, stroke: 2.2, spacing: 1, join: 12, lineGap: 2, line2Size: 60,
-        plateThick: 3, pad: 6, corner: 6, rimWidth: 1.4, rimHeight: 1, raise: 1.4,
-        motifSize: 18, motifGap: 3, motifRaise: 1.4, lean: 18, plinthT: 3
-      };
-
-      window.MM_GENERATOR = {
-        code: 'MM-023',
-        category: 'FALL // TABLE',
-        title: 'Gratitude Place Cards',
-        fileName: 'Place_Card',
-        palette: [
-          { name: 'Cream', color: '#fff4dc' },
-          { name: 'Maple Red', color: '#e5503a' },
-          { name: 'Harvest Orange', color: '#fdba74' },
-          { name: 'Corn Gold', color: '#fde047' },
-          { name: 'Acorn Brown', color: '#b4783c' },
-          { name: 'Moss Green', color: '#86efac' },
-          { name: 'Cocoa', color: '#5b3a24' },
-          { name: 'Plum', color: '#9d6bd6' }
-        ],
-        defaultColor: '#fff4dc',
-        partNames: { card: 'Card', border: 'Border', lettering: 'Name', motif: 'Motif', motifTrim: 'Motif trim', stand: 'Stand' },
-        openGroups: ['Style'],
-        parameters: [
-          choice('Style', 'name', 'font', 'Lettering style', FONT_NAMES, DEFAULTS.font),
-          choice('Style', 'name', 'caps', 'Capitals', CASE_NAMES, DEFAULTS.caps),
-          choice('Style', 'name', 'shape', 'Card shape', SHAPE_NAMES, DEFAULTS.shape),
-          choice('Style', 'name', 'motif', 'Fall motif', MOTIF_NAMES, DEFAULTS.motif),
-          { group: 'Lettering', tab: 'name', key: 'textHeight', label: 'Letter height', unit: ' mm', min: 7, max: 26, step: 0.5, value: DEFAULTS.textHeight },
-          { group: 'Lettering', tab: 'name', key: 'stroke', label: 'Stroke thickness', unit: ' mm', min: 1.2, max: 5, step: 0.1, value: DEFAULTS.stroke },
-          { group: 'Lettering', tab: 'name', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: 0, max: 6, step: 0.1, value: DEFAULTS.spacing },
-          { group: 'Lettering', tab: 'name', key: 'lineGap', label: 'Line gap (2 lines)', unit: ' mm', min: 0, max: 10, step: 0.5, value: DEFAULTS.lineGap },
-          { group: 'Lettering', tab: 'name', key: 'line2Size', label: 'Line 2 size', unit: '%', min: 40, max: 100, step: 5, value: DEFAULTS.line2Size },
-          { group: 'Card', key: 'plateThick', label: 'Card thickness', unit: ' mm', min: 2, max: 6, step: 0.2, value: DEFAULTS.plateThick },
-          { group: 'Card', key: 'pad', label: 'Space around the name', unit: ' mm', min: 3, max: 16, step: 0.5, value: DEFAULTS.pad },
-          { group: 'Card', key: 'corner', label: 'Corner rounding (rectangle)', unit: ' mm', min: 0, max: 20, step: 0.5, value: DEFAULTS.corner },
-          { group: 'Card', key: 'raise', label: 'Letters stand up', unit: ' mm', min: 0.8, max: 3.5, step: 0.2, value: DEFAULTS.raise },
-          { group: 'Card', key: 'rimWidth', label: 'Border width (0 = none)', unit: ' mm', min: 0, max: 4, step: 0.2, value: DEFAULTS.rimWidth },
-          { group: 'Card', key: 'rimHeight', label: 'Border height', unit: ' mm', min: 0.4, max: 3, step: 0.2, value: DEFAULTS.rimHeight },
-          { group: 'Motif', key: 'motifSize', label: 'Motif size', unit: ' mm', min: 8, max: 30, step: 0.5, value: DEFAULTS.motifSize },
-          { group: 'Motif', key: 'motifGap', label: 'Gap above the name', unit: ' mm', min: 1, max: 10, step: 0.5, value: DEFAULTS.motifGap },
-          { group: 'Motif', key: 'motifRaise', label: 'Motif height', unit: ' mm', min: 0.8, max: 2.5, step: 0.1, value: DEFAULTS.motifRaise },
-          { group: 'Stand', key: 'lean', label: 'Lean back (more = easier print)', unit: '°', min: 8, max: 30, step: 1, value: DEFAULTS.lean },
-          { group: 'Stand', key: 'plinthT', label: 'Plinth thickness', unit: ' mm', min: 2, max: 6, step: 0.5, value: DEFAULTS.plinthT }
-        ],
-        presets: [
-          { label: 'Turkey day', values: DEFAULTS },
-          { label: 'Pumpkin patch', values: { font: 5, shape: 4, motif: 2, textHeight: 11, motifSize: 15, pad: 4 } },
-          { label: 'Acorn tag', values: { font: 5, shape: 1, motif: 1, textHeight: 11, pad: 5 } },
-          { label: 'Gobble gobble', values: { font: 3, shape: 3, motif: 3, textHeight: 10, stroke: 2.4, motifSize: 18, pad: 5 } },
-          { label: 'Simple name', values: { font: 2, shape: 2, motif: 4, textHeight: 14, stroke: 2.4, pad: 5 } },
-          { label: 'Chunky letters', values: { textHeight: 15, stroke: 3.4, raise: 2, plateThick: 3.6 } }
-        ],
-        tabs: [{
-          id: 'name',
-          label: 'Name',
-          hint: 'Type a name, then pick the style and fall motif below',
-          mount: function (container, api) {
-            var h = function (tag, attrs, text) {
-              var node = document.createElement(tag);
-              Object.keys(attrs || {}).forEach(function (k) {
-                if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]); else node.setAttribute(k, attrs[k]);
-              });
-              if (text) node.textContent = text;
-              return node;
-            };
-            var field = function (label, control) {
-              var wrap = h('div', { class: 'mm-slider' }), head = h('div', { class: 'mm-slider-head' });
-              head.appendChild(h('label', {}, label)); wrap.appendChild(head); wrap.appendChild(control);
-              return wrap;
-            };
-            var textInput = function (key, ph) {
-              var input = h('input', { type: 'text', maxlength: '20', placeholder: ph, autocomplete: 'off', spellcheck: 'false' });
-              input.value = state[key];
-              input.addEventListener('input', function () { state[key] = input.value; api.rebuild(); });
-              return input;
-            };
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Guest name'));
-            var in1 = textInput('line1', 'Name (e.g. Sam)'), in2 = textInput('line2', 'Line 2 (optional)');
-            container.appendChild(field('Line 1', in1));
-            container.appendChild(field('Line 2 (optional)', in2));
-            container.appendChild(h('p', { class: 'mm-note' }, 'Letters, numbers, - + . ! \' and <3 for a heart. Up to 20 characters per line.'));
-            refreshUI = function () { in1.value = state.line1; in2.value = state.line2; };
-            setTimeout(function () { api.centerCamera('iso'); }, 60);
+        });
+        if (!glyphs.length) return null;
+        var mx = (x0 + x1) / 2, my = (y0 + y1) / 2, bold = o.bold || 0;
+        return { rows: rows.filter(function (r) { return r[2] > r[0]; }).map(function (r) { return [r[0] - mx - bold, r[1] - my - bold, r[2] - mx + bold, r[3] - my + bold]; }), w: x1 - x0 + 2 * bold, h: y1 - y0 + 2 * bold, g: function (x, y) {
+          x += mx; y += my;
+          var best = BIG;
+          for (var n = 0; n < glyphs.length; n++) {
+            var G = glyphs[n], b = G.b, dx = Math.max(b[0] - x, x - b[2], 0), dy = Math.max(b[1] - y, y - b[3], 0), out = Math.sqrt(dx * dx + dy * dy);
+            if (out >= best || (out > 4 && best < BIG && out > best)) continue;
+            if (out > 5) { best = out; continue; }
+            var d = BIG, wn = 0, e = G.e;
+            for (var i = 0; i < e.length; i++) {
+              var s = e[i], ax = x - s[0], ay = y - s[1], t = clamp((ax * s[2] + ay * s[3]) / (s[2] * s[2] + s[3] * s[3]), 0, 1), ux = ax - s[2] * t, uy = ay - s[3] * t, q = ux * ux + uy * uy;
+              if (q < d) d = q;
+              var c = s[2] * ay - s[3] * ax;
+              if (ay >= 0 ? (ay < s[3] && c > 0) : (ay >= s[3] && c < 0)) wn += ay >= 0 ? 1 : -1; // winding number, so overlapping strokes stay solid
+            }
+            d = Math.sqrt(d) * (wn ? -1 : 1);
+            if (d < best) best = d;
           }
-        }],
-        build: buildCard
-      };
-
+          return best - bold;
+        } };
+      }
+      // Writes a message as large as it fits inside the outline `shape` with `gap` mm to spare: tries every way to break it into up to
+      // `most` lines and a few heights. o: { most, max (letter height), y: [lowest, highest] middle, bold, lead }. Returns { g, cap } or null.
+      function write2(font, message, shape, gap, o) {
+        o = o || {};
+        var words = String(message || '').replace(/<3/g, '♥').trim().split(/\s+/).filter(Boolean).slice(0, 9), best = null, ys = o.y || [0, 0];
+        if (!words.length) return null;
+        (function split(i, lines) {
+          if (i === words.length) return tryIt(lines);
+          if (lines.length && lines.length + 0 <= (o.most || 3)) split(i + 1, lines.slice(0, -1).concat(lines[lines.length - 1] + ' ' + words[i]));
+          if (lines.length < (o.most || 3)) split(i + 1, lines.concat(words[i]));
+        })(0, []);
+        function tryIt(lines) {
+          var t = text2(font, lines, 10, o); if (!t) return;
+          for (var k = 0; k <= 6; k++) {
+            var cy = lerp(ys[0], ys[1], k / 6), lo = 0, hi = (o.max || 40) / 10;
+            for (var n = 0; n < 11; n++) { var s = (lo + hi) / 2; if (fits(t.rows, s, cy)) lo = s; else hi = s; }
+            if (!best || lo > best.s * 1.02 || (lo > best.s * 0.98 && Math.abs(cy - (ys[0] + ys[1]) / 2) < Math.abs(best.y - (ys[0] + ys[1]) / 2))) best = { s: lo, y: cy, lines: lines };
+          }
+        }
+        function fits(rows, s, cy) { return rows.every(function (r) { for (var a = 0; a <= 4; a++) { var x = lerp(r[0], r[2], a / 4) * s; if (shape(x, r[1] * s + cy) > -gap || shape(x, r[3] * s + cy) > -gap) return false; } return true; }); }
+        if (!best || best.s < 0.12) return null;
+        var r = text2(font, best.lines, best.s * 10, o);
+        return { g: move2(r.g, 0, best.y), cap: best.s * 10, w: r.w, h: r.h, y: best.y };
+      }
+      var TABLE = [['#fdf1d6', '#c9582b', '#6b4226'], ['#6b4226', '#f3dfb0', '#fdf1d6'], ['#c9582b', '#fdf1d6', '#ffffff'], ['#4f7a35', '#fdf1d6', '#ffffff'], ['#20242e', '#ffc93f', '#ffc93f'], ['#ffffff', '#b8bec9', '#2f5bd8']], MAPLE = [[0, 1], [0.075, 0.82], [0.18, 0.84], [0.15, 0.68], [0.26, 0.67], [0.16, 0.36], [0.35, 0.47], [0.38, 0.62], [0.49, 0.56], [0.6, 0.67], [0.63, 0.52], [0.87, 0.52], [0.76, 0.38], [0.83, 0.25], [0.6, 0.17], [0.35, 0.05], [0.52, 0.03], [0.6, -0.06], [0.76, -0.09], [0.6, -0.2], [0.57, -0.32], [0.35, -0.3], [0.12, -0.36], [0.03, -0.42]];
+      function motif2(kind, s) { // coloured layers [name, outline, colour, extra height], about s mm tall
+        var r = s / 2, o = [];
+        if (kind === 0) { var m = MAPLE.concat(MAPLE.slice(1).reverse().map(function (q) { return [-q[0], q[1]]; })).map(function (q) { return [q[0] * r * 1.1, (q[1] - 0.18) * r * 1.1]; }), v = [], w = s * 0.022; [[0, 0.72], [0.6, 0.22], [-0.6, 0.22], [0.44, -0.28], [-0.44, -0.28]].forEach(function (q) { v.push(rod2([0, -r * 0.62], [q[0] * r * 1.1, q[1] * r * 1.1], w * 1.2, w * 0.7)); }); o.push(['leaf', union2(poly2(m), rod2([0, -r * 0.55], [r * 0.1, -r * 1.05], w * 1.5, w * 1.9)), '#e0601f', 0], ['leafVeins', union2.apply(null, v), '#ffd27a', 0.6]); }
+        if (kind === 1) o.push(['nut', union2(ell2([0, -r * 0.16], [r * 0.56, r * 0.66]), rod2([0, -r * 0.6], [0, -r * 0.94], r * 0.12, r * 0.04)), '#c98a45', 0], ['nutCap', union2(meet2(ell2([0, r * 0.2], [r * 0.74, r * 0.48]), function (x, y) { return r * 0.14 - y; }), line2([[0, r * 0.6, r * 0.08], [r * 0.1, r * 0.92, r * 0.1]])), '#6b4226', 0.5], ['nutLeaf', move2(ell2([0, 0], [r * 0.46, r * 0.17]), -r * 0.52, r * 0.78, 28), '#6cae4a', 0.2]);
+        if (kind === 2) o.push(['pumpkin', union2(ell2([-r * 0.52, -r * 0.18], [r * 0.46, r * 0.62]), ell2([r * 0.52, -r * 0.18], [r * 0.46, r * 0.62])), '#e0741c', 0], ['pumpkin2', union2(ell2([0, -r * 0.18], [r * 0.4, r * 0.68])), '#ff9a35', 0.5], ['pumpkinStem', union2(line2([[0, r * 0.46, r * 0.12], [r * 0.12, r * 0.86, r * 0.1]]), move2(ell2([0, 0], [r * 0.34, r * 0.15]), -r * 0.4, r * 0.68, -20)), '#4f8a3a', 0.8]);
+        if (kind === 3) { var F1 = [], F2 = []; for (var i = 0; i < 9; i++) { var a = (-80 + i * 20) * TAU / 360; (i % 2 ? F1 : F2).push(move2(ell2([0, r * 0.68], [r * 0.2, r * 0.42]), 0, -r * 0.24, -a * 360 / TAU)); } o.push(['feathers', union2.apply(null, F2), '#d7431f', 0], ['feathers2', union2.apply(null, F1), '#f2b01e', 0.3], ['turkey', union2(ell2([0, -r * 0.42], [r * 0.46, r * 0.46]), move2(disc2(r * 0.25), 0, r * 0.12)), '#7a4a2a', 0.7], ['turkeyFace', union2(poly2([[-r * 0.08, r * 0.08], [r * 0.08, r * 0.08], [0, -r * 0.1]]), move2(disc2(r * 0.05), -r * 0.11, r * 0.17), move2(disc2(r * 0.05), r * 0.11, r * 0.17)), '#ffd23f', 1.2]); }
+        if (kind === 4) o.push(['heart', move2(heart2(r * 0.86), 0, 0), '#d7263d', 0]);
+        if (kind === 5) { var L = [], c = '#c9a227', b; for (b = 0; b < 7; b++) [1, -1].forEach(function (q) { var y = lerp(-r * 0.8, r * 0.6, b / 6); L.push(move2(ell2([0, 0], [r * 0.12, r * 0.25]), q * r * 0.17, y + r * 0.1, -q * 32)); }); L.push(rod2([0, -r], [0, r * 0.8], r * 0.05, r * 0.04), move2(ell2([0, 0], [r * 0.12, r * 0.25]), 0, r * 0.86)); o.push(['wheat', union2.apply(null, L), c, 0]); }
+        return o;
+      }
+      function buildPlace(p, F) {
+        var C = TABLE[p.scheme], W = p.w, H = p.h, t = p.thick, font = FONTS[p.font][0], shape, B = [-W / 2 - 8, -H / 2 - 8, W / 2 + 8, H / 2 + 8], up = t - 0.5, hi = t + p.raise;
+        if (p.shape === 0) shape = box2(W / 2, H / 2, 5); else if (p.shape === 1) shape = box2(W / 2, H / 2, H / 2 - 0.1); else if (p.shape === 2) shape = function (x, y) { var k = Math.hypot(x / (W / 2), y / (H / 2)), q = Math.hypot(x / (W * W / 4), y / (H * H / 4)); return q < 1e-6 ? -H / 2 : k * (k - 1) / q; };
+        else if (p.shape === 3) shape = function (x, y) { return Math.max(Math.abs(y) - H / 2, (Math.abs(x) + Math.abs(y) * 0.42 - W / 2) * 0.92); }; else { var r = 7; shape = minus2(box2(W / 2, H / 2, 0.6), union2(move2(disc2(r), W / 2, H / 2), move2(disc2(r), -W / 2, H / 2), move2(disc2(r), W / 2, -H / 2), move2(disc2(r), -W / 2, -H / 2))); }
+        shape = baked(shape, B[0], B[1], B[2], B[3], 0.4);
+        F.plate('card', shape, 0, t, C[0], { box: B, cell: 0.35, soft: 0.5 });
+        if (p.rim) F.plate('rim', minus2(off2(shape, p.rim === 2 ? -2 : -0.3), off2(shape, p.rim === 2 ? -3.2 : -2)), up, hi, C[1], { box: B, cell: 0.28 });
+        var mw = p.motif < 6 ? Math.min(p.motifSize, H - 9) : 0, both = p.sides, side = mw ? mw * (p.motif === 0 || p.motif === 3 ? 1.05 : p.motif === 5 ? 0.62 : 0.95) + 4 : 0, room = off2(shape, p.rim ? -3.4 : -2), edge = p.shape === 2 || p.shape === 3 ? H * 0.3 : p.shape === 1 ? H * 0.18 : 5;
+        if (mw) motif2(p.motif, mw).forEach(function (m) { [-1, 1].slice(0, both ? 2 : 1).forEach(function (s) { F.plate(m[0], move2(m[1], s * (W / 2 - edge - side / 2 + 1), 0, m[0] === 'wheat' ? -s * 8 : 0), up, hi + m[3], m[2], { box: B, cell: 0.2 }); }); });
+        // Name and an optional second line in the space that is left
+        var x0 = -W / 2 + edge + side - (mw ? 1 : 2), x1 = both ? -x0 : W / 2 - edge + 1, cx = (x0 + x1) / 2, two = String(p.line2 || '').trim(), hh = H - (p.rim ? 9 : 6), h1 = two ? hh * 0.6 : hh;
+        function area(y, h) { return function (x, yy) { return Math.max(x + cx - x1, x0 - x - cx, Math.abs(yy) - h / 2, room(x + cx, yy + y)); }; }
+        var y1 = two ? hh * 0.18 : 0, a = write2(font, p.line1, area(y1, h1), 0.2, { most: 2, max: H * 0.5, bold: 0.12, lead: 1.25 });
+        if (a) F.plate('name', move2(a.g, cx, y1), up, hi, C[2], { box: B, cell: Math.min(0.22, a.cap / 32) });
+        if (two) { var y2 = -hh * 0.32, b = write2(font, two, area(y2, hh * 0.26), 0.1, { most: 1, max: H * 0.17, bold: 0.08 }); if (b) F.plate('words', move2(b.g, cx, y2), up, hi, C[1] === C[0] ? C[2] : C[1], { box: B, cell: 0.16 }); }
+        // Stand: a bar with a leaning slot, printed flat in front of the card
+        if (p.stand) {
+          var slot = t + p.fit / 100, lean = Math.tan(p.lean / 360 * TAU), fw = W * 0.6, fh = 11, z0 = H / 2 + 17, cut = function (x, y) { return Math.max(Math.abs((x - (y - 3) * lean) * Math.cos(p.lean / 360 * TAU)) - slot / 2, 2.6 - y); };
+          F.plate('stand', minus2(poly2([[-10, 0], [13, 0], [12.4, 3], [8.6, fh], [-5.6, fh], [-9.4, 3]]), cut), -fw / 2, fw / 2, C[1], { box: [-14, -1, 16, fh + 2], cell: 0.22, turn: function (a, b, c) { return [b, -c, z0 - a]; } });
+        }
+      }
+      // =======================================================================
+      // Holiday kit, page side (source: tools/holiday/page.js): fills in the generator config and builds in the background (see mesher.js).
+      // =======================================================================
+      function sizeParam(v) { return { group: 'Size', key: 'size', label: 'Size', unit: '%', min: 50, max: 200, step: 5, value: v || 100 }; }
+      function opt(group, key, label, options, value, showIf) { var q = { group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: value || 0, options: options }; if (showIf) q.showIf = showIf; return q; }
+      function num(group, key, label, min, max, value, unit, step, showIf) { var q = { group: group, key: key, label: label, unit: unit === undefined ? '%' : unit, min: min, max: max, step: step || (unit === undefined ? 5 : 1), value: value }; if (showIf) q.showIf = showIf; return q; }
+      // Presets name only what differs from the defaults.
+      function looks(params, list) {
+        return list.map(function (l) { var v = {}; params.forEach(function (q) { v[q.key] = q.value; }); return { label: l[0], values: Object.assign(v, l[1]) }; });
+      }
+      var HOLIDAY_COLORS = [['Snow White', '#ffffff'], ['Cream', '#fdf1d6'], ['Sunny Yellow', '#ffd23f'], ['Pumpkin', '#f28c28'], ['Berry Red', '#d7263d'], ['Candy Pink', '#ff8fc0'], ['Lavender', '#b79cf0'], ['Grape', '#6d3fb0'],
+        ['Sky Blue', '#7cc7f5'], ['Royal Blue', '#2f5bd8'], ['Mint', '#8fe0c0'], ['Leaf Green', '#3f9b4e'], ['Caramel', '#c98a45'], ['Chocolate', '#6b4226'], ['Silver', '#b8bec9'], ['Midnight', '#20242e']];
+      function holidayPage(cfg, build) {
+        cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
+        cfg.presets = looks(cfg.parameters, cfg.presets);
+        cfg.easyDraw = true;
+        function show(r) {
+          var out = r.entries.map(function (e) { var n = { name: e.name, color: e.color, singlePart: true }; if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); } return n; });
+          out.standing = true;
+          return out;
+        }
+        cfg.build = function (p) { return show(pack(build(p, false), p, false)); };
+        var fine = null, rough = null, later = null, api0 = null, seq = 0, shown = { seq: 0, key: '', draft: true }, dragging = false;
+        function got(r) {
+          if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return;
+          shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
+          later(show(r), r.seq === seq && !r.draft);
+        }
+        function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; api0.rebuild(); } }
+        cfg.buildLater = function (p, api, done) {
+          if (!api0) {
+            api0 = api; fine = builder(build, got, failed); rough = fine && builder(build, got, failed);
+            document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') dragging = true; }, true);
+            ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (dragging) { dragging = false; api.rebuild(); } }, true); });
+          }
+          later = done;
+          var key = JSON.stringify(p);
+          if (!fine || !rough || (key === shown.key && !shown.draft)) return false;
+          var q = { seq: ++seq, p: JSON.parse(key), draft: false };
+          if (!dragging) fine.ask(q);
+          rough.ask(Object.assign({}, q, { draft: true }));
+          return true;
+        };
+        window.MM_GENERATOR = cfg;
+      }
+      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes on a Text tab and
+      // live in the parameters, so presets and the Workshop carry them; cfg.phrases are one-tap messages for the box last used.
+      function flatPage(cfg, build) {
+        cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
+        cfg.presets = looks(cfg.parameters, cfg.presets);
+        var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
+        cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
+        cfg.build = function (p, api) {
+          texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; var b = boxes[t.key]; if (b && b !== document.activeElement) b.value = p[t.key]; });
+          var F = new Flat(api.THREE);
+          build(p, F);
+          return F.done();
+        };
+        function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+        if (texts.length) cfg.tabs = [{ id: 'text', label: 'Text', hint: 'Type your own words', mount: function (box, api) {
+          box.appendChild(el('h3', 'mm-group-title', 'Your words'));
+          texts.forEach(function (t) {
+            var input = el('input'), wrap = el('div', 'mm-slider'), head = el('div', 'mm-slider-head'), label = el('label', '', t.label);
+            input.type = 'text'; input.maxLength = t.max || 30; input.autocomplete = 'off'; input.spellcheck = false; input.id = 'mm-text-' + t.key; label.htmlFor = input.id;
+            if (api.params[t.key] === undefined) api.params[t.key] = t.value;
+            input.value = api.params[t.key]; input.placeholder = t.hint || '';
+            input.addEventListener('input', function () { api.params[t.key] = input.value; api.rebuild(); });
+            input.addEventListener('focus', function () { last = t.key; });
+            head.appendChild(label); wrap.appendChild(head); wrap.appendChild(input); box.appendChild(wrap); boxes[t.key] = input;
+          });
+          box.appendChild(el('p', 'mm-note', 'Type <3 for a heart. The words shrink and wrap to fit.'));
+          if (cfg.phrases) {
+            box.appendChild(el('h3', 'mm-group-title', 'Quick words'));
+            var row = el('div', 'mm-chips');
+            cfg.phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { api.params[last] = q; boxes[last].value = q; api.rebuild(); }); row.appendChild(b); });
+            box.appendChild(row);
+          }
+        } }];
+        window.MM_GENERATOR = cfg;
+      }
+      function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }
+      flatPage({
+        code: 'MM-023', category: 'FALL // TABLE', title: 'Gratitude Place Cards', fileName: 'Place_Card', minFrame: 85,
+        partNames: { card: 'Card', rim: 'Border', leaf: 'Maple leaf', leafVeins: 'Leaf veins', nut: 'Acorn', nutCap: 'Acorn cap', nutLeaf: 'Acorn leaf', pumpkin: 'Pumpkin', pumpkin2: 'Pumpkin middle', pumpkinStem: 'Pumpkin stem', feathers: 'Feathers', feathers2: 'Feathers, second color', turkey: 'Turkey', turkeyFace: 'Turkey face', heart: 'Heart', wheat: 'Wheat', name: 'Name', words: 'Second line', stand: 'Stand' },
+        texts: [{ key: 'line1', label: 'Name', value: 'Grandma', max: 24, hint: 'Name' }, { key: 'line2', label: 'Second line (optional)', value: 'so thankful for you', max: 34, hint: 'What you are thankful for' }],
+        phrases: ['so thankful for you', 'grateful', 'give thanks', 'eat, drink, be thankful', 'best cook ever', 'family <3', 'reserved for pie'],
+        parameters: [
+          opt('Style', 'motif', 'Picture', ['Maple leaf', 'Acorn', 'Pumpkin', 'Turkey', 'Heart', 'Wheat', 'No picture'], 0), num('Style', 'motifSize', 'Picture size', 14, 40, 26, 'mm', 1, function (p) { return p.motif < 6; }), opt('Style', 'sides', 'Picture on', ['The left', 'Both sides'], 0, function (p) { return p.motif < 6; }), opt('Style', 'shape', 'Card shape', ['Rounded', 'Pill', 'Oval', 'Hexagon', 'Ticket'], 0), opt('Style', 'scheme', 'Colors', ['Cream', 'Walnut', 'Pumpkin', 'Olive', 'Black and gold', 'Winter white'], 0), opt('Style', 'rim', 'Border', ['None', 'Edge', 'Inner line'], 2), fontParam(2),
+          num('Card', 'w', 'Width', 65, 140, 100, 'mm', 1), num('Card', 'h', 'Height', 26, 60, 38, 'mm', 1), num('Card', 'thick', 'Thickness', 2, 5, 2.6, 'mm', 0.2), num('Card', 'raise', 'Raised height', 0.6, 2.5, 1.2, 'mm', 0.1),
+          opt('Stand', 'stand', 'Stand', ['None', 'Slotted bar'], 1), num('Stand', 'lean', 'Lean back', 4, 20, 12, '°', 1, function (p) { return p.stand; }), num('Stand', 'fit', 'Slot gap (hundredths of a mm)', 10, 60, 30, '', 5, function (p) { return p.stand; })
+        ],
+        presets: [['Maple cream', {}], ['Little acorn', { motif: 1, scheme: 3, shape: 1, line1: 'Oliver', line2: 'give thanks' }], ['Pumpkin patch', { motif: 2, shape: 2, h: 48, w: 116, scheme: 0, line1: 'Emma', line2: 'pumpkin pie fan', font: 0 }], ['Turkey table', { motif: 3, scheme: 1, line1: 'Dad', line2: 'chief turkey carver', font: 4 }], ['Golden wheat', { motif: 5, sides: 1, scheme: 4, shape: 4, line1: 'Isabella', line2: '' }], ['Simple hexagon', { motif: 6, shape: 3, rim: 2, scheme: 2, line1: 'Mia', line2: 'grateful' }], ['Any holiday', { motif: 4, sides: 1, shape: 0, scheme: 5, rim: 1, line1: 'Table 4', line2: '' }]]
+      }, buildPlace);
     })();
   </script>
   <script src="shared/export-utils.js"></script>
