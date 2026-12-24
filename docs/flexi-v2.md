@@ -127,14 +127,14 @@ Birds, checked by calculation (not printed): every preset is watertight; the fou
 
 Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
 
-- It prints sitting up as shown, in one piece with every joint in place. One pear-shaped torso stands on the bed; there is no waist joint. The print check marks only about 110 mm² of overhang (chin and the undersides of the ears), so a small tree support "on build plate only" under each is enough, and many printers will manage without.
+- It prints sitting up as shown, in one piece with every joint in place. One pear-shaped torso stands on the bed; there is no waist joint. The print check marks only about 100 mm² of overhang (chin and the undersides of the ears), so a small tree support "on build plate only" under each is enough, and many printers will manage without.
 - **Head:** turns on an upright `ballPin()` in a dish on top of the torso. The underside of the head is a 45 degree cone (`headCone`) and the dish is shallower, so the head turns all the way round and nods about 15 degrees each way.
 - **Arms:** the upper arm turns on an `axle()` at the shoulder. Elbow and wrist are `perch()` joints: the piece below has a socket that opens upward and the piece above ends in a 45 degree cone with a ball on a stem. A slot in the socket (front of the elbow, back of the wrist) lets them bend about 50 degrees. In the print the hands lie flat and point outward, clear of the legs; on screen they are turned forward over the thighs.
 - **Legs:** a thigh, a shin and a foot that stands up and shows its sole, a chain on the bed straight from the body (`foreLeg` in `kit.js`). The body is cut back only as wide as each leg needs (`lanes`), so the belly stays round between them.
 - **Face:** the outline of the face patch is measured along the head (`faceO`), not straight from the front, so its edge stands square on the surface.
 - The tail is the cat's chain (4 to 10 links, curl slider). **Banana** is the monkey's own held item (index 7 of `hold`, drawn by `bananaHold` in `baby-monkey.js`, standing on the bed at the tail tip and leaning the way the tail points); the shared `carry()` draws the other six.
 - Styles (presets): default orange, capuchin, spider monkey, snow monkey, golden tamarin, sock monkey, candy monkey, chunky baby, then 13 outfits. Each style is a set of colours plus coat, face patch, belly patch, ears, hair tuft, mouth and tail tip.
-- Checks: all 21 presets and 12 slider extremes are watertight with nothing floating, 50 to 415 mm² of overhang (most with the biggest head). `check-joints.mjs`: all 20 joints move and hold on the default, four outfits and 11 extremes; smallest gap 0.33 mm at the 0.4 mm setting (0.28 at 0.35), weakest hold 0.46 mm (0.36 at 0.5). All by calculation. Test first: the elbow and wrist balls, which start printing 0.4 mm above the floor of their sockets.
+- Checks: all 21 presets and 12 slider extremes are watertight with nothing floating, 40 to 430 mm² of overhang (most with the biggest head). `check-joints.mjs`: all 20 joints move and hold on the default, four outfits and 11 extremes; smallest gap 0.33 mm at the 0.4 mm setting (0.28 at 0.35), weakest hold 0.42 mm (0.36 at 0.5). All by calculation. Test first: the elbow and wrist balls, which start printing 0.4 mm above the floor of their sockets.
 
 ## Checking joints
 
@@ -203,7 +203,7 @@ Scorpion, snake, cat and crocodile: every preset, option and slider extreme (abo
 | --- | --- | --- | --- |
 | Dog | 11 | 0.43 | 0.33 |
 | Lion | 23 | 0.35 | 0.36 |
-| Monkey | 20 | 0.46 | 0.33 |
+| Monkey | 20 | 0.42 | 0.33 |
 | Seahorse | 30 | 0.39 | 0.36 |
 | Fish (clownfish) | 3 | 0.48 | 0.36 |
 | Crow | 4 | 0.51 | 0.38 |

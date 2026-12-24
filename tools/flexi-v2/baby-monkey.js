@@ -24,7 +24,7 @@
         L.arm = { x: X, elbow: [X + 3.4, 16.8, -5], wrist: [X + 6.2, 4.7, -6], turn: 1.2 };
         L.limbs = {}; // legs: a short thigh, a shin and a foot that stands up and shows its sole
         [['HL', -1], ['HR', 1]].forEach(function (q) {
-          L.limbs[q[0]] = foreLeg([{ r: 3.6, w: 6.2, h: 12, wall: 3.6, slope: 0.4, round: 2.4 }, { r: 3.6, w: 6.2, h: 12, wall: 7, slope: 0.4, round: 2.4 }, { r: 3.3, w: 6, h: 11, len: 8, slope: 0.4 }], g, { x: q[1] * 12 * ck, z: 2.4, turn: q[1] * 0.56 });
+          L.limbs[q[0]] = foreLeg([{ r: 3.6, w: 6.2, h: 12, wall: 3.6, slope: 0.4, round: 2.4 }, { r: 3.6, w: 6.2, h: 12, wall: 7, slope: 0.4, round: 2.4 }, { r: 3.3 + 3 * Math.max(g - 0.4, 0), w: 6, h: 11, len: 8, slope: 0.4 }], g, { x: q[1] * 13 * ck, z: 1.2, turn: q[1] * 0.76 });
         });
         L.r0 = 17.4 + 1.6 * (ck - 1) * 10; L.end = L.r0 + L.links[0].from; L.joint0 = hitch(L.links[0].from, L.links[0].r, g, 0);
         L.chain = runLinks(L.links, 0, -L.r0, Math.PI, function (i) { return -0.2 * p.curl / 100 * Math.min(0.5 + i * 0.25, 1); });
@@ -99,7 +99,7 @@
           R.add(id + '_1', id + '_1', own(hand), mark, Object.assign({ reach: 1.2 }, hb));
           key('pawSize', 'paws');
           // gloves and boots, in the hand's own frame
-          var V = { bones: {}, get key() { return R.key; }, set key(v) { R.key = v; }, add: function (b, n, f, c, o) { R.add(id + '_1', n, own(f), c, { box: hb.box, cell: o.cell, avoid: [[id + '_0', g + 0.4]], reach: 1.2 }); } }, hAt = R.bones[id + '_1'].at;
+          var V = { bones: {}, get key() { return R.key; }, set key(v) { R.key = v; }, add: function (b, n, f, c, o) { R.add(id + '_1', n, own(f), c, { box: hb.box, cell: o.cell, avoid: [[id + '_0', g + 0.4], ['chest', 1.2]], reach: 1.2 }); } }, hAt = R.bones[id + '_1'].at;
           V.bones[id + '_1'] = { at: function (x, y, z) { return hAt(x * cs + s * z * sn + Wr[0], y, z * cs - s * x * sn + Wr[2]); } };
           pawWear(p, V, id + '_1', s, { px: 0, pz: 9 * fk, hind: 0, fk: fk * 1.06, top: 7.4, box: hb, col: col, fine: fine, avoid: [] });
         });
@@ -182,7 +182,7 @@
           } else layer('head', 'headMarks', H1(function (x, y, z) { return Math.max(9.4 + 0.16 * z - y, faceO ? 0.9 - faceO(x, y, z) : -9); }), HB);
         }
         var bibF = null;
-        if (bib === 1) bibF = table2(curve([[0, 33.6], [5, 32.4], [7.8, 28.4], [7.6, 23.6], [9, 18.4], [10.8, 12.6], [10, 6.6], [6.4, 3], [0, 2], [-6.4, 3], [-10, 6.6], [-10.8, 12.6], [-9, 18.4], [-7.6, 23.6], [-7.8, 28.4], [-5, 32.4]].map(function (q) { return [q[0], q[1] - 18]; })), 24);
+        if (bib === 1) bibF = table2(curve([[0, 33.6], [5, 32.4], [7.8, 28.4], [7.6, 23.6], [9.4, 18.4], [10.6, 12.8], [9.4, 7.4], [5.6, 3.8], [0, 2.8], [-5.6, 3.8], [-9.4, 7.4], [-10.6, 12.8], [-9.4, 18.4], [-7.6, 23.6], [-7.8, 28.4], [-5, 32.4]].map(function (q) { return [q[0], q[1] - 18]; })), 24);
         else if (bib === 2) bibF = heart2(9.6);
         else if (bib === 3) bibF = ell2([0, -1], [11.4, 14.6]);
         if (bibF) { key('belly', 'tailSize'); layer('chest', 'belly', function (x, y, z) { return Math.max(bibF(x / ck / 1.14, y - 18), 2 - z, lanes[0](x, y, z) + 0.5, lanes[1](x, y, z) + 0.5); }, { box: [[-bw, 0, 0], [bw, CHIN, 22]], cell: draft ? 1 : 0.5, avoid: [['legFL', 1], ['legFR', 1]] }, mark, 0.7); }

@@ -59,16 +59,16 @@
         var arms = [['FL', -1], ['FR', 1]].map(function (q) { return [q[0], q[1], at(q[1], [L.side, SHOULDER[0], SHOULDER[1]]), at(q[1], A.elbow), at(q[1], A.wrist)]; });
         var legs = [['HL', -1], ['HR', 1]].map(function (q) { return [q[0], q[1], L.limbs[q[0]].chain.map(function (c) { return piv({ c: [c.x, 2.5, c.z] }); })]; });
         return {
-          stand: piv({ c: [0, 0, 4] })[2], turn: -0.36,
+          stand: piv({ c: [0, 0, 4] })[2], turn: -0.46,
           pose: function (o, root, about, t) {
             var B = { chest: root }, sway = clamp(o.waist + o.yawHead * 0.4, -0.5, 0.5), live = Pet.dancing() ? 1 : 0, m = root;
-            B.head = about(root.clone(), neck, o.nod * 0.5, o.yawHead + 0.3, clamp(o.head * 0.7 - 0.1, -0.16, 0.16));
+            B.head = about(root.clone(), neck, o.nod * 0.5, o.yawHead + 0.4, clamp(o.head * 0.7 - 0.1, -0.16, 0.16));
             tail.forEach(function (c, i) { m = about(m.clone(), c, 0, (i ? -0.42 * p.curl / 100 - c.bend : -0.5) + sway * 0.1 + live * 0.05 * Math.sin(t * 1.6 - i * 0.7) + o.wing * 0.08, 0); B['link' + i] = m; });
             arms.forEach(function (q) { // the hands come up in front of the belly
               var lift = Math.max(q[1] > 0 ? Math.max(o.footR, o.wingR * 1.6) : o.footL, 0) + o.wing * 0.3, e;
               B['leg' + q[0]] = about(root.clone(), q[2], -0.85 - lift * 0.9, 0, 0);
               e = B['leg' + q[0] + '_0'] = about(B['leg' + q[0]].clone(), q[3], -0.5 - lift * 0.2, 0, -q[1] * 0.3);
-              B['leg' + q[0] + '_1'] = about(e.clone(), q[4], 1.1 + live * 0.1 * Math.sin(t * 3 + q[1]), -q[1] * (A.turn - 0.25), 0); // printed pointing outward, turned forward here
+              B['leg' + q[0] + '_1'] = about(e.clone(), q[4], 1.25 + live * 0.1 * Math.sin(t * 3 + q[1]), -q[1] * (A.turn - 0.5), 0); // printed pointing outward, turned forward here
             });
             legs.forEach(function (q) {
               var up = Math.max(q[1] > 0 ? o.footL : o.footR, 0), e = root;
