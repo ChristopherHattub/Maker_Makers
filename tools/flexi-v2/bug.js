@@ -112,8 +112,8 @@
           a.front = own(k, k - 1 === hinged ? pivot(pet.clear) : cut.front(k));
           var c = { id: id, tip: tip, at: at, mid: lerp(a.from, a.to, tip ? 0.3 : 0.5), top: top, box: { box: [[-a.w - 9, 0, a.from - 1], [a.w + 9, a.h + 14, a.to + 1]], cell: fine } }, thin = Object.assign({}, c.box, { reach: 1.4, under: 0.1 }), band = i < L.bands, bare = band && back && (i === seatLink || back === 6), waist = B.waist === k;
           S.key = [base, p.links, p.tailSize, p.legLength, p.headSize, marks, p.ridges, bare, p.seam, p.wings, back, p.abdomen, tip ? p.tailTip : 0].join(',');
-          // a layer of colour: d is negative where it goes, in the body's own (x, y, s)
-          function coat(name, t, d, color, under) { var where = own(k, d); S.add(id, name + n1, function (x, y, z) { return Math.max(at(x, y, z) - t, where(x, y, z), a.front(x, y, z) + 0.4); }, paint(color), Object.assign({}, thin, { under: under || 0.1 })); }
+          // a layer of colour, 3 mm deep: d is negative where it goes, in the body's own (x, y, s)
+          function coat(name, t, d, color, under) { var where = own(k, d); S.add(id, name + n1, function (x, y, z) { var v = at(x, y, z) - t; v = Math.max(v, -3 - v); return v > 1.5 ? v : Math.max(v, where(x, y, z), a.front(x, y, z) + 0.4); }, paint(color), Object.assign({}, thin, { under: under || 0.1 })); }
           if (BUG.deco) BUG.deco({ p: p, L: L, a: a, i: i, k: k, c: c, coat: coat, back: back, bare: bare, body: body });
           if (!tip && !waist && marks && marks < 6 && !bare && !(i === 0 && p.neck)) {
             var f = flatShape(marks), q = a.w / 17, m = c.mid;
@@ -185,14 +185,14 @@
         });
 
         // ---- head ----
-        var H = BUG.head, ex = H.eye[0] * hk * p.eyeGap / 100, ey = H.eye[1] * hk, es = p.eyeSize / 100 * hk * H.eye[2], W = 24 * hk, wall = L.end - g / 2, chk = p.cheeks / 100, push = L.push;
+        var H = BUG.head, ex = H.eye[0] * hk * p.eyeGap / 100, ey = H.eye[1] * hk, es = p.eyeSize / 100 * hk * H.eye[2], W = 24 * hk, wall = L.end - g / 2, chk = p.cheeks / 100, push = L.push, tall = Math.max(34 * hk, L.top + 4);
         R.bone('head', 0, [[cut.own(0, cut.rear(0)), 0]]);
         key('cheeks');
         var skull = any([H.shape(L, hk, chk), cap([0, L.mid[0], 0], [0, L.mid[0], -L.end - 1], L.R[0] + 2.4)], 3);
-        R.add('head', 'head', function (x, y, z) { return smax(skull(x, y, z), -z - wall + 0.1, 1.4); }, BUG.headColor ? paint(BUG.headColor) : hide, { box: [[-W, 0, -L.J[0] - L.R[0] - 1], [W, 34 * hk, 27 * hk]], add: cut.pin(0) });
+        R.add('head', 'head', function (x, y, z) { return smax(skull(x, y, z), -z - wall + 0.1, 1.4); }, BUG.headColor ? paint(BUG.headColor) : hide, { box: [[-W, 0, -L.J[0] - L.R[0] - 1], [W, tall, 27 * hk]], add: cut.pin(0) });
         var tone = parseInt(paint(BUG.headColor || 'skin').slice(1), 16), dark = (tone >> 16) + (tone >> 8 & 255) + (tone & 255) < 260; // the smile turns white on a dark face
-        var at = R.bones.head.at, thin = { box: [[-W, 0, -L.end], [W, 34 * hk, 30 * hk]], cell: draft ? 0.8 : 0.45, reach: 1.4 }, mouth = Math.round(p.mouth);
-        if (mouth === 0 || mouth === 2) { var fz = R.front('head', H.jaw[0] * hk, 3.4 * hk).p[2]; R.add('head', 'fangs', any([-1, 1].map(function (s) { return path(H.jaws(s, hk, fz)); }), 0.6), BUG.jawColor ? paint(BUG.jawColor) : hot, thin); }
+        var at = R.bones.head.at, thin = { box: [[-W, 0, -L.end], [W, tall, 30 * hk]], cell: draft ? 0.8 : 0.45, reach: 1.4 }, mouth = Math.round(p.mouth);
+        if (mouth === 0 || mouth === 2) { var fz = R.front('head', H.jaw[0] * hk, (H.jaw[1] || 3.4) * hk).p[2]; R.add('head', 'fangs', any([-1, 1].map(function (s) { return path(H.jaws(s, hk, fz)); }), 0.6), BUG.jawColor ? paint(BUG.jawColor) : hot, thin); }
         if (mouth === 1 || mouth === 2) { var arc = [], my = H.mouth * hk; for (var i = -5; i <= 5; i++) { var x = i * 0.86 * hk, y = my + 0.07 * i * i * hk; arc.push([x, y, R.front('head', x, y).p[2], 0.62]); } arc = path(arc); R.add('head', 'mouth', function (x, y, z) { return Math.max(arc(x, y, z), at(x, y, z) - 0.35); }, dark ? '#ffffff' : mix(paint(BUG.headColor || 'skin'), '#2a1014', 0.45), thin); }
         if (mouth === 3) R.add('head', 'mouth', R.onFront('head', ell([0, 0, 0], [1.7 * hk, 2 * hk, 0.8]), 0, H.mouth * hk), '#8a3b2e', thin);
         if (marks && marks !== 1 && marks < 6 && !(p.hat && p.hat !== 9)) { key('cheeks', 'marks'); var f = flatShape(marks); R.add('head', 'headMark', function (x, y, z) { return Math.max(at(x, y, z) - 0.45, marks === 2 ? Math.min(Math.hypot(x, z + 5) - 2.8, Math.hypot(Math.abs(x) - 6.6, z + 3) - 2) : f(x, -5 - z), 14 * hk - y); }, paint('mark'), thin); }
@@ -209,7 +209,7 @@
         [-1, 1].forEach(function (s) {
           var P = way.map(function (q) { return [s * q[0], q[1], q[2], q[3]]; }), e = P[P.length - 1], d = P[P.length - 2], n, u;
           stem[0].push(path(P));
-          for (n = 0; n < P.length - 1; n++) for (u = 0; u < 2; u++) { var t = (u + 0.5) / 2, c = [0, 1, 2, 3].map(function (k) { return lerp(P[n][k], P[n + 1][k], t); }), v = [0, 1, 2].map(function (k) { return P[n + 1][k] - P[n][k]; }), vl = Math.hypot(v[0], v[1], v[2]) / 0.7; if (n >= (H.beads || 0)) stem[BUG.band ? BUG.band((n - (H.beads || 0)) * 2 + u) : 0].push(cap(c.slice(0, 3).map(function (q, k) { return q - v[k] / vl; }), c.slice(0, 3).map(function (q, k) { return q + v[k] / vl; }), c[3] + 0.75)); }
+          for (n = 0; n < P.length - 1; n++) for (u = 0; u < 2; u++) { var t = (u + 0.5) / 2, c = [0, 1, 2, 3].map(function (k) { return lerp(P[n][k], P[n + 1][k], t); }), v = [0, 1, 2].map(function (k) { return P[n + 1][k] - P[n][k]; }), vl = Math.hypot(v[0], v[1], v[2]) / (H.bump || 0.7); if (n >= (H.beads || 0)) stem[BUG.band ? BUG.band((n - (H.beads || 0)) * 2 + u) : 0].push(cap(c.slice(0, 3).map(function (q, k) { return q - v[k] / vl; }), c.slice(0, 3).map(function (q, k) { return q + v[k] / vl; }), c[3] + (H.bump ? 1 : 0.75))); }
           var out = [e[0] - d[0], e[1] - d[1], e[2] - d[2]], ol = Math.hypot(out[0], out[1], out[2]); out = out.map(function (q) { return q / ol; });
           if (tips === 0) stem[3].push(ball([e[0], e[1] + 1, e[2]], 3.2 * hk));
           if (tips === 1) stem[3].push(cap([e[0] - out[0], e[1] - out[1], e[2] - out[2]], [e[0] + out[0] * 5, e[1] + out[1] * 5, e[2] + out[2] * 5], 2.6 * hk, 2.2 * hk));

@@ -56,9 +56,9 @@
               var swing = BUG_PAGE.swing[q.k - 1] * q.s; // forwards is positive
               m = about(m, j[0].p, 0, -swing + sway * 0.1 + wob * 0.5, 0); B[q.id + '_0'] = m;
               m = lift(m, about, j[1], BUG_PAGE.thigh[q.k - 1] + wob); B[q.id + '_1'] = m;
-              m = reach(m, about, j[2], j[3].p, AX + tap, -1.75, 0.3); B[q.id + '_2'] = m;
-              var a = j[3].p, far = [a[0] + 9 * Math.sin(j[3].turn), a[1], a[2] + 9 * Math.cos(j[3].turn)];
-              B[q.id + '_3'] = reach(m, about, j[3], far, AX + tap, -0.3, 1.75); // and the foot lies flat
+              m = reach(m, about, j[2], j[3].p, AX + (BUG_PAGE.ankle || 0) * k + tap, -1.75, 0.3); B[q.id + '_2'] = m;
+              var a = j[3].p, far = [a[0] + 13 * k * Math.sin(j[3].turn), a[1] - 1.2 * k, a[2] + 13 * k * Math.cos(j[3].turn)];
+              B[q.id + '_3'] = reach(m, about, j[3], far, AX - 1.2 * k + tap, -0.15, 1.75); // and the toes touch the ground
             });
             return B;
           }

@@ -379,8 +379,8 @@
         if (p.hold) {
           var tipB = last >= 0 ? 'link' + last : 'rump', e2 = last >= 0 ? L.links[last] : null, tipAt = e2 ? [0, e2.c[1] + e2.u[1] * e2.len * 0.8, e2.c[2] + e2.u[2] * e2.len * 0.8] : [0, T0[1] + [3.4, 9, 14][tail] * tk, T0[2] - [5, 7, 4][tail] * tk];
           key('hold', 'holdSize', 'curl', 'links', 'tailSize', 'tail');
-          R.bones['held'] = R.bones[tipB]; var keep = R.bones[tipB].bed; R.bones[tipB].bed = tipAt[1] - 1;
-          carry(p, R, { bone: tipB, bed: tipAt[1] - 1, x: 0, z: tipAt[2], lean: 0, grip: 4, avoid: [] }, o);
+          R.bones['held'] = R.bones[tipB]; var keep = R.bones[tipB].bed, foot = tipAt[1] - (Math.round(p.hold) === 5 ? 6.5 : 1); R.bones[tipB].bed = foot; // the ice cream has no stick, so its cone goes into the tail
+          carry(p, R, { bone: tipB, bed: foot, x: 0, z: tipAt[2], lean: 0, grip: 4, avoid: [] }, o);
           R.bones[tipB].bed = keep; delete R.bones.held;
         }
         return { rig: R, L: L };

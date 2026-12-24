@@ -23,14 +23,14 @@
         deco: function (o) {
           var p = o.p, L = o.L, k = o.k, w = Math.round(p.wings);
           if (k === 1 && !o.bare && !p.neck) { // the shield round the neck: a yellow rim with green patches in it
-            var plate = curve([[8, 40], [8.6, 18], [11.4, 12], [17, 9.8], [22.4, 12], [25.4, 18], [26, 40]]), left = curve([[11.6, 28], [15.6, 29], [18.4, 26.4], [18, 18.4], [16.6, 13.4], [14, 14], [13.4, 20], [11.6, 24]]), right = curve([[19.8, 28.4], [23.6, 28.4], [23.6, 23], [21.6, 21.4], [21, 24.6]]);
+            var plate = table2(curve([[8, 40], [8.6, 18], [11.4, 12], [17, 9.8], [22.4, 12], [25.4, 18], [26, 40]]), 42), left = table2(curve([[11.6, 28], [15.6, 29], [18.4, 26.4], [18, 18.4], [16.6, 13.4], [14, 14], [13.4, 20], [11.6, 24]]), 36), right = table2(curve([[19.8, 28.4], [23.6, 28.4], [23.6, 23], [21.6, 21.4], [21, 24.6]]), 36);
             o.coat('seam', 1.2, function (x, y, s) { return plate(s, y); }, 'skin');
             o.coat('shield', 1.55, function (x, y, s) { return right(s, y) < 0 || y > 30 && s > 12.6 && s < 23.4 && Math.abs(x) > 1.4 ? -1 : Math.max(left(s, y), 23 - y); }, 'mark', 0.2);
             o.coat('mark', 1.55, function (x, y, s) { return Math.max(left(s, y), y - 23); }, 'vein', 0.2);
           }
           if (!w || o.back || k < 2) return;
           // one leaf on each side of the back, drawn over all the pieces it passes
-          var s0 = L.face[1] + 0.8, len = w === 1 ? Math.min(60, L.body.end - s0 - 12) : 34, leaf = curve(LEAF.map(function (q) { return [q[0] * len, q[1]]; }));
+          var s0 = L.face[1] + 0.8, len = w === 1 ? Math.min(60, L.body.end - s0 - 12) : 34, leaf = L.leaf = L.leaf || table2(curve(LEAF.map(function (q) { return [q[0] * len, q[1]]; })), len + 4);
           if (L.face[k - 1] > s0 + len - 2) return;
           function on(f) { return function (x, y, s) { var hi = L.hi(s), v = Math.atan2(Math.abs(x) / L.w(s), Math.max(y - 6, 0.01) / (hi - 6)) * (L.w(s) + hi - 6) / 2; return f(s - s0, v); }; }
           o.coat('wing', 1.2, on(leaf), 'vein');
@@ -42,7 +42,7 @@
         },
         leg: function (k, lk) {
           if (k < 3) return { id: 'leg', thigh: 20 * lk, shin: 20 * lk, foot: 14, deco: function (i, add) { if (i === 3) add('band', 0.45, function (x, y, z) { return Math.abs(z - 7.6) - 1.5; }); } };
-          var T = 44 * lk, H = 50 * lk, side = curve([[4, 1], [8, -1.6], [20, -1.6], [T - 6, -1], [T - 2, 0], [T - 2, 7.6], [T - 8, 8.2], [T * 0.62, 10], [T * 0.4, 13.4], [T * 0.24, 14.4], [9, 11.6], [5, 8]]), inner = curve([[8, 3], [12, 1.8], [T * 0.5, 2.2], [T - 11, 4], [T * 0.62, 7.4], [T * 0.4, 10.8], [T * 0.24, 11.8], [10.6, 9]]);
+          var T = 44 * lk, H = 50 * lk, side = table2(curve([[4, 1], [8, -1.6], [20, -1.6], [T - 6, -1], [T - 2, 0], [T - 2, 7.6], [T - 8, 8.2], [T * 0.62, 10], [T * 0.4, 13.4], [T * 0.24, 14.4], [9, 11.6], [5, 8]]), T + 4), inner = table2(curve([[8, 3], [12, 1.8], [T * 0.5, 2.2], [T - 11, 4], [T * 0.62, 7.4], [T * 0.4, 10.8], [T * 0.24, 11.8], [10.6, 9]]), T + 4);
           return {
             id: 'hind', thigh: T, shin: H, foot: 16, high: 18,
             thighShape: function (x, y, z) { return smax(side(z, y), Math.abs(x) - lerp(4.6, 3.6, clamp(z / T, 0, 1)), 2.4); },
