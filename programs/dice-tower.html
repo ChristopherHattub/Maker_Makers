@@ -320,18 +320,26 @@
         K.map(out, from, function (a, b, c) { return [x0 + b, c, a]; });
       }
 
+      // The same for a polygon given in (x, y) front-view coordinates, across z0..z1.
+      function prismZ(out, polyXY, z0, z1) {
+        var from = out.length;
+        K.extrude(out, polyXY.map(function (q) { return [-q[0], q[1]]; }), null, 0, z1 - z0);
+        K.map(out, from, function (a, b, c) { return [-a, c, z0 + b]; });
+      }
+
       // -----------------------------------------------------------------------
       // Themes: decoration around one shared tower body (square or round). The dice path is the same in all of them.
       // Built before the final turn: the exit faces -z, the tray lies in front of it.
       // -----------------------------------------------------------------------
-      var THEMES = ['Classic', 'Medieval', 'Pagoda', 'Tavern', 'Sci-fi'];
+      var THEMES = ['Classic', 'Medieval', 'Pagoda', 'Tavern', 'Sci-fi', 'Showcase'];
       // Default colours per theme and part.
       var THEME_COLORS = [
         { tower: '#f1f5f9', baffles: '#f1f5f9', tray: '#f1f5f9', trim: '#334155', accent: '#fde047', floor: '#334155' },
         { tower: '#a8a090', baffles: '#a8a090', tray: '#a8a090', trim: '#a8a090', accent: '#414b59', floor: '#a8a090' },
         { tower: '#f1f5f9', baffles: '#f1f5f9', tray: '#b45309', trim: '#b91c1c', accent: '#fde047', roof: '#334155', floor: '#b45309' },
         { tower: '#f1f5f9', baffles: '#b45309', tray: '#b45309', trim: '#7c4a21', accent: '#94a3b8', roof: '#b91c1c', floor: '#b45309' },
-        { tower: '#334155', baffles: '#334155', tray: '#334155', trim: '#94a3b8', accent: '#22d3ee', floor: '#94a3b8' }
+        { tower: '#334155', baffles: '#334155', tray: '#334155', trim: '#94a3b8', accent: '#22d3ee', floor: '#94a3b8' },
+        { tower: '#334155', baffles: '#f1f5f9', tray: '#334155', trim: '#fde047', accent: '#fde047', floor: '#f1f5f9' }
       ];
       var FRONT = -Math.PI / 2;
 
@@ -508,6 +516,11 @@
         }
         var F = towerFaces(c.W, c.D);
         return [F.front, F.left, F.back, F.right].map(function (f, i) {
+          if (c.bow && i % 2) {
+            var A0 = i === 1 ? Math.PI : 0, L = 2 * c.R * Math.asin(c.D / 2 / c.R);
+            return { len: L, u0: -L / 2, u1: L / 2, curved: true, step: 5,
+              map: function (u, y, w) { var A = A0 - u / c.R; return [(c.R + w) * Math.cos(A), y, (c.R + w) * Math.sin(A)]; } };
+          }
           return { len: f.len, u0: -f.len / 2, u1: f.len / 2, front: i === 0,
             map: function (u, y, w) { return [f.o[0] + f.u[0] * u + f.n[0] * w, y, f.o[2] + f.u[2] * u + f.n[2] * w]; } };
         });
@@ -616,6 +629,22 @@
             pts.push({ x: c.R * Math.cos(A), z: c.R * Math.sin(A), nx: Math.cos(A), nz: Math.sin(A), u: i / n * K.TAU * c.R, cw: Math.pow(Math.abs(Math.cos(4 * i / n * Math.PI)), 5) });
           }
           pts.len = K.TAU * c.R;
+          return pts;
+        }
+        if (c.bow) {
+          var hw = c.W / 2, hd = c.D / 2, lean = (c.R - hd) / hw, aw = Math.asin(hd / c.R), m2 = 14, uu = 0;
+          var add = function (x, z, nx, nz) {
+            var b = pts[pts.length - 1];
+            if (b) uu += Math.sqrt((b.x - x) * (b.x - x) + (b.z - z) * (b.z - z));
+            pts.push({ x: x, z: z, nx: nx, nz: nz, u: uu, cw: 0, lean: 0 });
+          };
+          add(0, -hd, 0, -1);
+          [-1, 1].forEach(function (s) {
+            add(s * hw, s * hd, s * lean, s);
+            for (i = 1; i < m2; i++) { var A2 = (s < 0 ? Math.PI : 0) + aw - 2 * aw * i / m2; add(c.R * Math.cos(A2), c.R * Math.sin(A2), Math.cos(A2), Math.sin(A2)); }
+            add(s * hw, -s * hd, s * lean, -s);
+          });
+          pts.len = uu + hw;
           return pts;
         }
         var F = towerFaces(c.W, c.D), order = [F.front, F.left, F.back, F.right], u = 0;
@@ -735,7 +764,7 @@
 
       // Stand-out of the theme's wall detail, so a stamp always rises clear of it.
       function themeRelief(style, p) {
-        return [p.classicWalls ? 1.3 : 0, p.castleRelief + 0.1, 1.1, 1.4, p.sciRelief + 0.9][style] || 0;
+        return [p.classicWalls ? 1.3 : 0, p.castleRelief + 0.1, 1.1, 1.4, p.sciRelief + 0.9, 1.6][style] || 0;
       }
       // Turret centre pushed outwards until it clears the dice channel and the exit.
       function clearCentre(c, x, z, r) {
@@ -1235,7 +1264,101 @@
         if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 8.4, 7.275, 0, null), 0.9, false);
       }
 
-      var DECOR = [decorClassic, decorCastle, decorPagoda, decorTavern, decorSci];
+      // -----------------------------------------------------------------------
+      // Showcase: an art deco cabinet with openings along the dice path. Its ramps run side to side, so the front shows
+      // the whole zigzag. A slit must stay narrower than the smallest die, and only ever runs downhill so no corner rests in it.
+      // -----------------------------------------------------------------------
+      // A strip of half width h along a downhill path of [x, y] points, with a 45 degree point at both ends.
+      function strip(path, h) {
+        var a = [], b = [], n = path.length, i, dir = [];
+        for (i = 0; i + 1 < n; i++) { var dx = path[i + 1][0] - path[i][0], dy = path[i + 1][1] - path[i][1], l = Math.sqrt(dx * dx + dy * dy); dir.push([dx / l, dy / l]); }
+        for (i = 0; i < n; i++) {
+          var p = dir[Math.max(0, i - 1)], q = dir[Math.min(n - 2, i)], nx = -p[1] - q[1], ny = p[0] + q[0], k = h * 2 / (nx * nx + ny * ny);
+          a.push([path[i][0] + nx * k, path[i][1] + ny * k]);
+          b.push([path[i][0] - nx * k, path[i][1] - ny * k]);
+        }
+        return [[path[0][0], path[0][1] + h]].concat(a, [[path[n - 1][0], path[n - 1][1] - h]], b.reverse());
+      }
+      // The openings: paths in front-view [x, y] plus their half width, between yLo and yHi. ramps = upper ramps, top one first.
+      function slitPaths(c, ramps, tan, yHi) {
+        var p = c.p, h = Math.min(p.showSlit, c.die * 0.6) / 2, xi = c.iw / 2, out = [], g = 7, i;
+        var low = function (x) { return Math.max(c.springY, c.doorTop + g - Math.abs(x)); };
+        if (Math.round(p.showOpen) === 1) {
+          var bar = 3.2, n = Math.max(1, Math.floor((2 * xi - 2 + bar) / (2 * h + bar))), pitch = Math.min((2 * xi - 1 + bar) / n, 2 * h + 5.5);
+          for (i = 0; i < n; i++) {
+            var x = (i - (n - 1) / 2) * pitch, a = low(x) + 2 * h + 1, b = yHi - h - Math.abs(x) * 0.3;
+            if (b - a > 6) out.push([[x, b], [x, a]]);
+          }
+          return { h: h, paths: out };
+        }
+        // follow the middle of the chute: parallel to each ramp, turning where the die meets the next one
+        var off = 0.78 * c.die * Math.sqrt(1 + tan * tan), lim = xi - h - 2.6, path = [], last;
+        var stub = (h + 2) * Math.tan((Math.PI / 2 - Math.atan(tan)) / 2) + 0.05;   // shortest upright end that still mitres cleanly
+        if (!ramps.length) return { h: h, paths: [[[0, yHi - h], [0, low(0) + h + 1]]] };
+        var line = function (r, x) { return r.y - Math.abs(x - r.s * xi) * tan + off; };
+        var r0 = ramps[0], xs = r0.s * Math.min(lim, xi * 0.55);
+        while (line(r0, xs) > yHi - h - stub && r0.s * xs > -xi * 0.5) xs -= r0.s * 0.5;
+        var yTop = line(r0, xs) + stub;
+        path.push([xs, yHi - h - yTop > 1 ? yHi - h : yTop], [xs, line(r0, xs)]);
+        for (i = 0; i + 1 < ramps.length; i++) {
+          var A = ramps[i], B = ramps[i + 1], x1 = A.s * (xi - (A.y - B.y + 2 * xi * tan) / (2 * tan));
+          if (Math.abs(x1) > lim) { x1 = -A.s * lim; path.push([x1, line(A, x1)], [x1, line(B, x1)]); }
+          else path.push([x1, line(A, x1)]);
+          // too short a drop for the strip to turn twice: turn once, half way
+          var q = path.length;
+          if (q > 1 && path[q - 1][0] === path[q - 2][0] && path[q - 2][1] - path[q - 1][1] < (h + 2) * 0.9 && q > 2) { path[q - 2] = [x1, (path[q - 1][1] + path[q - 2][1]) / 2]; path.pop(); }
+        }
+        last = ramps[ramps.length - 1];
+        // past the last ramp it carries on as far as the exit surround allows
+        var x0 = path[path.length - 1][0], xe = x0, clear = Math.max((h + 2) * 1.5, h + 5.5) + 6;
+        while (-last.s * xe < lim && line(last, xe - last.s * 0.5) > Math.max(c.springY + 2, c.doorTop - Math.abs(xe - last.s * 0.5)) + clear) xe -= last.s * 0.5;
+        if (Math.abs(xe - x0) > 1) path.push([xe, line(last, xe)]);
+        path.push([xe, path[path.length - 1][1] - stub]);
+        return { h: h, paths: [path] };
+      }
+      function decorShow(c, m) {
+        var p = c.p, S = c.walls, g = 3.4, yT = c.yc, e = c.cb;
+        band(m.trim, c, [[-0.4, 0], [2.4, 0], [2.4, 2.6], [1.6, 3.4], [1.6, 5.2], [0.8, 6], [0.8, 7.4], [-0.4, 8.2]], Math.min(doorHalf(c, 0, g), c.W / 2 - 0.3));
+        doorSurround(c, m.trim, m.trim, g, 1.5, 1, 1, { bev: 0.5, gap: 0 }, null);
+        // a raised frame round every opening; the front face runs the other way round than the drawing
+        var faces = [[S[0], -1]].concat(p.showBack ? [[S[2], 1]] : []);
+        faces.forEach(function (f) {
+          var at = function (l) { return l.map(function (q) { return [q[0] * f[1], q[1]]; }); };
+          c.slits.paths.forEach(function (path) {
+            var many = c.slits.paths.length > 1;
+            shapeOn(m.trim, f[0], at(strip(path, c.slits.h + (many ? 1.1 : 2))), -0.4, 1.3, [at(strip(path, c.slits.h + 0.02))]);
+          });
+        });
+        // fluted sides: ribs that step up towards the middle
+        var n = Math.round(p.showRibs);
+        [S[1], S[3]].forEach(function (f) {
+          var w = (f.len - 3) / Math.max(1, n);
+          for (var i = 0; i < n; i++) {
+            var u = (i - (n - 1) / 2) * w, k = n > 1 ? Math.abs(i - (n - 1) / 2) / ((n - 1) / 2) : 0, y1 = yT - 4 - k * c.H * 0.16, b = Math.min(w * 0.28, 1.6);
+            block(m.trim, f, rectQ(u - b, 7, u + b, y1), -0.4, 1.4, { bev: 0.7 });
+            block(m.trim, f, [[u - b, y1 - 0.4], [u + b, y1 - 0.4], [u + 0.3, y1 + b * 1.6], [u - 0.3, y1 + b * 1.6]], -0.4, 1.1);
+          }
+        });
+        band(m.trim, c, mould(1, yT - 0.6, 1.4), 0);
+        band(m.trim, c, [[e - 0.6, yT + e], [e + 0.8, yT + e + 1.2], [e + 0.8, yT + e + 3], [e + 0.2, yT + e + 3.6], [e - 0.6, yT + e + 3.6]], 0);
+        // stepped crown on the rim
+        S.forEach(function (f, i) {
+          var o = outset(f, e), half = f.len / 2 + (i % 2 ? 0 : e * 0.4), cnt = 7, w = 2 * half / cnt;
+          for (var j = 0; j < cnt; j++) {
+            var d = Math.abs(j - 3), hgt = [11, 8, 4.5, 2][d] * p.showCrown / 100, u = (j - 3) * w;
+            if (hgt > 0.5) block(j % 2 ? m.trim : m.tower, o, rectQ(u - w / 2 + 0.15, c.H - 0.8, u + w / 2 - 0.15, c.H + hgt), 0.25 - c.t, j % 2 ? 0.3 : -0.1, { bev: 0.5 });
+          }
+        });
+        c.rimRuns.forEach(function (R) {
+          var t = c.floorT + c.rimH;
+          block(m.trim, R, rectQ(R.u0 - (R.curved ? 0 : 0.6), t - 0.6, R.u1 + (R.curved ? 0 : 0.6), t + 1), -c.rim - 0.4, 0.7, { bev: 0.5 });
+          var cntR = Math.max(1, Math.round(R.len / 9)), wr = R.len / cntR;
+          for (var q = 0; q < cntR; q++) block(m.trim, R, rectQ(R.u0 + (q + 0.5) * wr - 1, 0, R.u0 + (q + 0.5) * wr + 1, t - 0.4), -0.4, 0.8, { bev: 0.4 });
+        });
+        if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 9, 9, 0, null), 0.7, false);
+      }
+
+      var DECOR = [decorClassic, decorCastle, decorPagoda, decorTavern, decorSci, decorShow];
 
       // -----------------------------------------------------------------------
       // Stamps: raised shapes and text on the tower wall. A stamp keeps its angle around the tower and its height,
@@ -1337,8 +1460,12 @@
         var maxU = 0, maxY = 0;
         shapes.forEach(function (s) { xf(s.outer, 1).forEach(function (q) { maxU = Math.max(maxU, Math.abs(q[0])); maxY = Math.max(maxY, Math.abs(q[1])); }); });
         var A = FRONT + st.rel, wallU, face = null, centreU = 0, room;
+        // Showcase: only the side walls take stamps, the front and back are open
+        if (c.show && Math.abs(Math.sin(A)) > Math.sin(Math.atan2(c.D, c.W)) + 1e-6) return [];
         if (c.round) {
           room = K.TAU * c.R - 2 * c.wa * c.R - 4;
+        } else if (c.bow) {
+          room = c.walls[1].len - 2;
         } else {
           var dx = Math.cos(A), dz = Math.sin(A), tx = c.W / 2 / Math.max(1e-6, Math.abs(dx)), tz = c.D / 2 / Math.max(1e-6, Math.abs(dz));
           var F = towerFaces(c.W, c.D);
@@ -1353,17 +1480,25 @@
         // keep it on the wall, and lift it clear if it would cover the exit
         var winTop = c.floorT + c.winH, y = Math.max(c.floorT + maxY + 0.5, Math.min(c.yc - maxY - 1, st.y));
         var rel = Math.atan2(Math.sin(st.rel), Math.cos(st.rel));
-        var overExit = c.round ? Math.abs(rel) - maxU / c.R < c.wa : face.n[2] < 0 && Math.abs(centreU) - maxU < c.iw / 2;
+        var overExit = c.show ? false : c.round ? Math.abs(rel) - maxU / c.R < c.wa : face.n[2] < 0 && Math.abs(centreU) - maxU < c.iw / 2;
         if (overExit && y - maxY < winTop + 1) y = winTop + 1 + maxY;
         return shapes.map(function (s) {
           var mv = function (l) { return xf(l, fit).map(function (q) { return [q[0] + centreU, q[1] + y]; }); };
           return { outer: mv(s.outer), holes: s.holes.map(mv), face: face };
         });
       }
+      // On the bowed sides of the showcase a stamp slides back until it fits between the corners.
+      function bowRel(c, rel, loop) {
+        if (!c.bow) return rel;
+        var maxU = 0, mid = Math.sin(rel) < 0 ? -Math.PI / 2 : Math.PI / 2;
+        loop.forEach(function (q) { maxU = Math.max(maxU, Math.abs(q[0])); });
+        var room = Math.max(0, (c.walls[1].len / 2 - 1 - maxU) / c.R), d = Math.atan2(Math.sin(rel - mid), Math.cos(rel - mid));
+        return mid + Math.max(-room, Math.min(room, d));
+      }
       function stampPositions(st, c) {
         var out = [], w1 = themeRelief(c.style, c.p) + (st.raise || 1.5);
         stampLocal(st, c).forEach(function (s) {
-          if (c.round) onCurve(out, c, st.rel, s.outer, -0.5, w1, s.holes, 3);
+          if (c.round || c.bow) onCurve(out, c, bowRel(c, st.rel, s.outer), s.outer, -0.5, w1, s.holes, 3);
           else onFace(out, s.face, s.outer, -0.5, w1, s.holes);
         });
         K.move(out, 0, 0, 0, -lastZMid);
@@ -1376,7 +1511,8 @@
         if (!hit || !c || (hit.meshName !== 'tower' && hit.meshName !== 'trim' && hit.meshName !== 'accent' && hit.meshName !== 'stamp')) return null;
         if (Math.abs(hit.normal.y) > 0.7) return null;
         var x = -hit.point.x, z = lastZMid - hit.point.z;
-        var onWall = c.round ? Math.sqrt(x * x + z * z) > c.R - 0.6 : Math.abs(x) > c.W / 2 - 0.6 || Math.abs(z) > c.D / 2 - 0.6;
+        if (c.show && Math.abs(x) < c.W / 2 - 0.6) return null;
+        var onWall = c.round || c.bow ? Math.sqrt(x * x + z * z) > c.R - 0.6 : Math.abs(x) > c.W / 2 - 0.6 || Math.abs(z) > c.D / 2 - 0.6;
         if (!onWall || hit.point.y < c.floorT || hit.point.y > c.H) return null;
         if (!c.round && z < -c.D / 2 - 4) return null;
         return { rel: Math.atan2(z, x) - FRONT, y: hit.point.y };
@@ -1397,11 +1533,19 @@
           return pts;
         }
         var w = c.W / 2 + off, d = c.D / 2 + off, k = c.chamfer;
+        if (c.bow) {
+          var Rb = c.R + off, aw = Math.asin(d / Rb);
+          pts.push([-h, -d]);
+          for (i = 0; i <= 14; i++) pts.push([-Rb * Math.cos(aw - 2 * aw * i / 14), -Rb * Math.sin(aw - 2 * aw * i / 14)]);
+          for (i = 0; i <= 14; i++) pts.push([Rb * Math.cos(aw - 2 * aw * i / 14), Rb * Math.sin(aw - 2 * aw * i / 14)]);
+          pts.push([h, -d]);
+          return pts;
+        }
         return [[-h, -d], [-w + k, -d], [-w, -d + k], [-w, d - k], [-w + k, d], [w - k, d], [w, d - k], [w, -d + k], [w - k, -d], [h, -d]];
       }
       function outlineLoop(c, off) {
         if (c.round) return K.circle(0, 0, c.R + off, 72);
-        return outlineFrom(c, 0.01, off, 1).slice(1, 9);
+        return outlineFrom(c, 0.01, off, 1).slice(1, -1);
       }
       // A ring that may change its outside and inside from level to level. Both start and end at the same heights.
       function shell(out, outer, inner) {
@@ -1429,22 +1573,25 @@
       }
 
       // How each theme ends at the top: cb = how far the wall flares out to carry the hopper mouth, over = height above that flare.
-      var TOPS = [{ cb: 3, over: 4.5 }, { cb: 3, over: 9.5 }, { cb: 2, over: 0, tuck: true }, { cb: 2.5, over: 0, tuck: true }, { cb: 3, over: 7.5 }];
+      var TOPS = [{ cb: 3, over: 4.5 }, { cb: 3, over: 9.5 }, { cb: 2, over: 0, tuck: true }, { cb: 2.5, over: 0, tuck: true }, { cb: 3, over: 7.5 }, { cb: 3, over: 5 }];
 
       function buildTower(p) {
         blockNo = 0;
         var t = p.wall, die = p.dieSize, style = Math.round(p.style || 0), top = TOPS[style];
         // The dice channel. Sized by a rigid-body simulation: a die's diagonal is 1.41 times its width, and gaps near that wedge it.
-        var iw = die * 1.9, idp = die * 2.8, gap = die * 2;
-        var round = Math.round(p.shape || 0) === 1;
+        var show = style === 5, iw = die * (show ? 2.8 : 1.9), idp = die * (show ? 1.9 : 2.8), gap = die * 2;
+        // The showcase turns the channel a quarter, so its ramps zigzag across the front. Its round version only bows the sides.
+        var bow = show && Math.round(p.shape || 0) === 1, round = !show && Math.round(p.shape || 0) === 1;
         // Round: the same rectangular dice channel inside a cylinder, thinnest (the wall setting) at its corners.
         var R = Math.sqrt(iw * iw + idp * idp) / 2 + t;
+        if (bow) R = Math.sqrt((iw / 2 + t) * (iw / 2 + t) + (idp / 2 + t) * (idp / 2 + t));
         var W = round ? 2 * R : iw + 2 * t, D = round ? 2 * R : idp + 2 * t, H = p.height;
         var floorT = 3, cb = top.cb;
-        var c = { p: p, style: style, W: W, D: D, H: H, t: t, die: die, iw: iw, idp: idp, floorT: floorT, round: round, R: R, cb: cb,
-          yc: H - cb - top.over, chamfer: style === 4 ? 2.4 : 0.6, door: style === 2 || style === 4 ? 'gable' : 'arch', wa: round ? Math.asin(iw / 2 / R) + 0.03 : 0 };
+        var c = { p: p, style: style, W: W, D: D, H: H, t: t, die: die, iw: iw, idp: idp, floorT: floorT, round: round, show: show, bow: bow, R: R, cb: cb,
+          yc: H - cb - top.over, chamfer: style === 4 ? 2.4 : 0.6, door: style === 2 || style === 4 || show ? 'gable' : 'arch', wa: round ? Math.asin(iw / 2 / R) + 0.03 : 0 };
         // Straight jambs, then a pointed arch: the top of the opening never lies flat, so it needs no supports.
-        c.springY = floorT + die * (c.door === 'gable' ? 1.15 : 0.95);
+        // The showcase exit is wide, so its sides must be tall enough for a die that rolls through on its edge.
+        c.springY = floorT + die * (show ? 1.65 : c.door === 'gable' ? 1.15 : 0.95);
         c.doorTop = c.springY + archRise(c.door, iw / 2);
         c.winH = c.doorTop - floorT;
         c.walls = wallSurfaces(c);
@@ -1454,7 +1601,8 @@
         K.extrude(tower, outlineLoop(c, 0), null, 0, floorT);
         var zin = -idp / 2, xi = iw / 2, levels = [], cut = function (y) { return Math.max(0.04, Math.min(xi - 0.02, archHalf(c.door, xi, c.springY, y))); };
         var ys = [floorT * 0.5, c.springY];
-        for (i = 1; i <= 10; i++) ys.push(archPoint(c.door, xi, c.springY, i / 10)[1]);
+        if (show) ys[1] += 0.4;
+        else for (i = 1; i <= 10; i++) ys.push(archPoint(c.door, xi, c.springY, i / 10)[1]);
         ys.forEach(function (y) {
           var h = cut(y);
           levels.push({ y: y, p: outlineFrom(c, h, 0, xi).concat([[h, zin], [xi, zin], [xi, idp / 2], [-xi, idp / 2], [-xi, zin], [-h, zin]]) });
@@ -1470,14 +1618,16 @@
             return [x * (rr + (rt - rr) * f), z * (rr + (rt - rr) * f)];
           });
         };
-        var outer = [{ p: outlineLoop(c, 0), y: c.doorTop - 0.4 }];
+        // the showcase leaves its front and back to separate walls with openings, built once the ramps are known
+        var yRing = show ? c.yc - 2.4 : c.doorTop - 0.4;
+        var outer = [{ p: outlineLoop(c, 0), y: yRing }];
         if (top.tuck) {
           // the roof sits on this wall: flare inside the roof, then lean back in under its slope
           outer.push({ p: outlineLoop(c, 0), y: H - 2 * cb - 1.2 }, { p: outlineLoop(c, cb - t + 1.2), y: H - 0.3 });
           if (cb - t + 1.2 < 0) outer.splice(1, 1, { p: outlineLoop(c, 0), y: H - 1.6 });
         } else outer.push({ p: outlineLoop(c, 0), y: c.yc }, { p: outlineLoop(c, cb), y: c.yc + cb }, { p: outlineLoop(c, cb), y: H });
         var hTop = outer[outer.length - 1].y;
-        shell(tower, outer, [{ p: hole(0), y: c.doorTop - 0.4 }, { p: hole(0), y: hTop - fr }, { p: hole(top.tuck ? 0.88 : 1), y: hTop }]);
+        shell(tower, outer, [{ p: hole(0), y: yRing }, { p: hole(0), y: hTop - fr }, { p: hole(top.tuck ? 0.88 : 1), y: hTop }]);
 
         // ---- ramps, alternating back and front
         var ang = p.angle * Math.PI / 180, tan = Math.tan(ang), zBack = idp / 2, zFront = -idp / 2;
@@ -1495,19 +1645,42 @@
         prismX(m.baffles, prof, -xi - 0.9, xi + 0.9);
         // Each upper ramp is a wedge: its underside climbs away from the wall at 45 degrees, so it prints without supports.
         // Wedge and ramp below then form a zigzag chute that is wider than a die's diagonal everywhere.
-        var run = idp - gap, nose = 1.6, under = Math.tan(46 * Math.PI / 180), chute = 1.8 * die / Math.cos(ang);
-        var pitchMin = chute + nose - (idp - 2 * run) * tan, hopper = H - (round ? 0.75 : 0.55) * die - 0.85 * die;
-        var first = Math.max(c.doorTop + 1 + run * under + nose + run * tan, yA0 - idp * tan + run * tan + chute + nose), span = hopper - first;
+        // They step along the longer side of the channel: front to back, or side to side in the showcase.
+        var len = show ? iw : idp, half = len / 2, across = (show ? idp / 2 : xi), prism = show ? prismZ : prismX;
+        var run = len - gap, nose = 1.6, under = Math.tan(46 * Math.PI / 180), chute = 1.8 * die / Math.cos(ang);
+        var pitchMin = chute + nose - (len - 2 * run) * tan, hopper = H - (round ? 0.75 : 0.55) * die - 0.85 * die;
+        // the lowest ramp clears the exit arch; in the showcase it stands beside the arch and only has to clear the exit ramp
+        var first = show ? Math.max(c.springY, yA0) + 2 + run * under + nose + run * tan : Math.max(c.doorTop + 1 + run * under + nose + run * tan, yA0 - len * tan + run * tan + chute + nose), span = hopper - first;
         var n = 1 + (Math.round(p.baffles) < 2 ? 0 : Math.max(1, Math.min(Math.round(p.baffles) - 1, 1 + Math.floor(span / pitchMin + 1e-6))));
+        // The top ramp reaches past the middle when there is height to spare, or a small die dropped in the centre misses every ramp.
+        var reach = n > 2 ? Math.max(0, Math.min(0.6 * die, (span - (n - 2) * pitchMin) / (2 * tan))) : n === 2 ? 0.6 * die : 0;
+        var step = n > 3 ? (span - 2 * reach * tan) / (n - 2) : 0;
+        var upper = [], full = run;
         for (k = 1; k < n; k++) {
-          var s = k % 2 === 0 ? 1 : -1, zw = s > 0 ? zBack : zFront, ya = first + (n > 2 ? (k - 1) * span / (n - 2) : Math.max(0, span) * 0.5);
+          var s = k % 2 === 0 ? 1 : -1, zw = s * half, ya = k === n - 1 && n > 2 ? hopper : first + (n > 2 ? (k - 1) * step : Math.max(0, span) * 0.5);
+          run = k === n - 1 ? full + reach : full;
           var zf = zw - s * run, yf = ya - run * tan, back = Math.min(1.4, t - 0.6);
-          prismX(m.baffles, [[zw + s * back, ya], [zw, ya], [zf + s * 0.6, yf + 0.6 * tan], [zf, yf - 0.4], [zf, yf - nose], [zw, yf - nose - run * under], [zw + s * back, yf - nose - run * under]], -xi - 0.9, xi + 0.9);
+          upper.unshift({ s: s, y: ya });
+          prism(m.baffles, [[zw + s * back, ya], [zw, ya], [zf + s * 0.6, yf + 0.6 * tan], [zf, yf - 0.4], [zf, yf - nose], [zw, yf - nose - run * under], [zw + s * back, yf - nose - run * under]], -across - 0.9, across + 0.9);
           // low ribs across the ramp trip a sliding die into a tumble
           if (p.ridges) for (i = 1; i <= 2; i++) {
             var f = i / 3, zr = zw - s * run * f, yr = ya - run * f * tan, e = Math.max(0.8, die * 0.055), ux = -s * Math.cos(ang), uy = -Math.sin(ang), nx = -s * Math.sin(ang), ny = Math.cos(ang);
-            prismX(m.baffles, [[zr - ux * e * 2.6 - nx * 0.6, yr - uy * e * 2.6 - ny * 0.6], [zr + nx * e, yr + ny * e], [zr + ux * e * 1.1 - nx * 0.6, yr + uy * e * 1.1 - ny * 0.6]], -xi - 0.5, xi + 0.5);
+            prism(m.baffles, [[zr - ux * e * 2.6 - nx * 0.6, yr - uy * e * 2.6 - ny * 0.6], [zr + nx * e, yr + ny * e], [zr + ux * e * 1.1 - nx * 0.6, yr + uy * e * 1.1 - ny * 0.6]], -across - 0.5, across + 0.5);
           }
+        }
+        if (show) {
+          c.slits = slitPaths(c, upper, tan, c.yc - 5);
+          var y0s = c.springY, y1s = yRing + 0.4, holes = c.slits.paths.map(function (q) { return strip(q, c.slits.h); });
+          var loop = outlineLoop(c, 0), wall = [[xi + 0.5, y0s], [xi + 0.5, y1s], [-xi - 0.5, y1s], [-xi - 0.5, y0s]];
+          [-1, 1].forEach(function (sd) {
+            var pts = loop.filter(function (q) { return q[0] * sd > 0; }), f = pts[0], l = pts[pts.length - 1];
+            K.extrude(tower, [[sd * xi, f[1]]].concat(pts, [[sd * xi, l[1]]]), null, y0s, y1s);
+          });
+          c.wall = wall.concat([[-xi, y0s], [0, c.doorTop], [xi, y0s]]); c.holes = holes;
+          var flat = { map: function (u, y, w) { return [-u, y, -D / 2 - w]; } }, rear = { map: function (u, y, w) { return [u, y, D / 2 + w]; } };
+          var flipX = function (l) { return l.map(function (q) { return [-q[0], q[1]]; }); };
+          shapeOn(tower, flat, flipX(c.wall), -t, 0, holes.map(flipX));
+          shapeOn(tower, rear, wall, -t, 0, p.showBack ? holes : []);
         }
         c.ramps = n;
 
@@ -1585,9 +1758,9 @@
           { name: 'Neon Cyan', color: '#22d3ee' }
         ],
         partNames: { tower: 'Tower walls', baffles: 'Ramps', tray: 'Landing tray', floor: 'Tray tiles', trim: 'Theme trim', roof: 'Roofs', accent: 'Theme accents', stamp: 'Stamp' },
-        openGroups: ['Style', 'Classic details', 'Medieval details', 'Pagoda details', 'Tavern details', 'Sci-fi details', 'Tower'],
+        openGroups: ['Style', 'Classic details', 'Medieval details', 'Pagoda details', 'Tavern details', 'Sci-fi details', 'Showcase details', 'Tower'],
         parameters: [
-          { group: 'Style', key: 'style', label: 'Theme', unit: '', min: 0, max: 4, step: 1, value: 1, options: THEMES },
+          { group: 'Style', key: 'style', label: 'Theme', unit: '', min: 0, max: 5, step: 1, value: 1, options: THEMES },
           { group: 'Style', key: 'shape', label: 'Tower shape', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Square', 'Round'] },
           { group: 'Classic details', key: 'classicWalls', label: 'Walls', unit: '', min: 0, max: 2, step: 1, value: 1, options: ['Plain', 'Framed panels', 'Fluted'], showIf: theme(0) },
           { group: 'Classic details', key: 'classicMedal', label: 'D20 medallions', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: function (p) { return Math.round(p.style) === 0 && Math.round(p.classicWalls) !== 2; } },
@@ -1620,6 +1793,11 @@
           { group: 'Sci-fi details', key: 'sciVents', label: 'Vent slats', unit: '', min: 0, max: 10, step: 1, value: 4, showIf: theme(4) },
           { group: 'Sci-fi details', key: 'sciStrips', label: 'Light strips', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(4) },
           { group: 'Sci-fi details', key: 'sciAntenna', label: 'Antenna height (0 = none)', unit: ' mm', min: 0, max: 40, step: 1, value: 16, showIf: theme(4) },
+          { group: 'Showcase details', key: 'showOpen', label: 'Opening', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Zigzag slit', 'Tall slits'], showIf: theme(5) },
+          { group: 'Showcase details', key: 'showSlit', label: 'Slit width (keep it under your smallest die)', unit: ' mm', min: 5, max: 14, step: 0.5, value: 9, showIf: theme(5) },
+          { group: 'Showcase details', key: 'showBack', label: 'Back wall', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Closed', 'Open too'], showIf: theme(5) },
+          { group: 'Showcase details', key: 'showRibs', label: 'Ribs on each side', unit: '', min: 0, max: 7, step: 1, value: 5, showIf: theme(5) },
+          { group: 'Showcase details', key: 'showCrown', label: 'Stepped crown (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(5) },
           { group: 'Tower', key: 'dieSize', label: 'Largest die (width)', unit: ' mm', min: 12, max: 26, step: 1, value: 17 },
           { group: 'Tower', key: 'height', label: 'Tower height', unit: ' mm', min: 100, max: 220, step: 5, value: 160 },
           { group: 'Tower', key: 'baffles', label: 'Ramps (as many as fit)', unit: ' ramps', min: 1, max: 6, step: 1, value: 4 },
@@ -1646,6 +1824,8 @@
           { label: 'Round inn', values: Object.assign({}, BASE, { style: 3, shape: 1 }) },
           { label: 'Sci-fi pylon', values: Object.assign({}, BASE, { style: 4, shape: 0 }) },
           { label: 'Reactor core', values: Object.assign({}, BASE, { style: 4, shape: 1 }) },
+          { label: 'Showcase', values: Object.assign({}, BASE, { style: 5, shape: 0, height: 165, showOpen: 1, showSlit: 9, showBack: 1 }) },
+          { label: 'Round showcase', values: Object.assign({}, BASE, { style: 5, shape: 1, height: 165, showOpen: 0, showSlit: 9, showBack: 1 }) },
           { label: 'Pocket keep', values: Object.assign({}, BASE, { style: 1, shape: 1, dieSize: 13, height: 125, baffles: 4, trayLen: 50, rimH: 7 }) },
           { label: 'Tall tower', values: Object.assign({}, BASE, { height: 210, baffles: 5, trayLen: 85, rimH: 11 }) },
           { label: 'Big dice keep', values: Object.assign({}, BASE, { style: 1, shape: 1, dieSize: 24, height: 210, wall: 3, trayLen: 100, rimH: 13 }) }

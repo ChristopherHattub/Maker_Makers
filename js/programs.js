@@ -563,7 +563,7 @@ const GENERATORS = [
     category: 'TABLETOP // DICE',
     thumbnailUrl: 'assets/thumbnails/dice-tower.svg',
     programUrl: 'programs/dice-tower.html',
-    description: 'A dice tower in five detailed styles: a weathered medieval keep with turrets, a classic cabinet, a tiled pagoda, a timbered tavern and a sci-fi reactor, each square or round. Dice drop through a flared mouth, tumble down zigzag ramps and roll out into a themed tray. Set the largest die, tower height, ramps, tray shape and width, and the details of each style, then add stamps. Prints upright in one piece, designed to need no supports.'
+    description: 'A dice tower in six detailed styles: a weathered medieval keep with turrets, a classic cabinet, a tiled pagoda, a timbered tavern, a sci-fi reactor and a showcase with slits that let you watch the dice fall, each square or round. Dice drop through a flared mouth, tumble down zigzag ramps and roll out into a themed tray. Set the largest die, tower height, ramps, tray shape and width, and the details of each style, then add stamps. Prints upright in one piece, designed to need no supports.'
   },
   {
     slot: 67,
