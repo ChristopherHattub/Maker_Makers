@@ -14,7 +14,7 @@
     (function () {
       'use strict';
       var ask = new URLSearchParams(location.search), out = document.getElementById('out');
-      var pets = (ask.get('pets') || 'chick,octopus,penguin,dragon,scorpion,snake,cat,crocodile').split(','), port = ask.get('port') || '5190';
+      var pets = (ask.get('pets') || 'chick,octopus,penguin,dragon,scorpion,snake,cat,crocodile,monkey').split(','), port = ask.get('port') || '5190';
       function say(text) { var p = document.createElement('p'); p.textContent = text; out.appendChild(p); }
       function next() {
         var pet = pets.shift();

@@ -1266,6 +1266,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-pigeon.svg',
     programUrl: 'programs/flexi-pigeon.html',
     description: 'A plump baby pigeon with swinging wings and a fanned tail. Pick a style (pigeon, street pigeon, white dove, fantail or pouter), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+  },
+  {
+    slot: 176,
+    title: 'Flexi Monkey',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-monkey.svg',
+    programUrl: 'programs/flexi-baby-monkey.html',
+    description: 'A big-eyed sitting baby monkey with round ears, a face patch, a curly tail and arms and legs that turn. Choose the fur, face patch, ears, hair tuft, belly patch and tail tip, from capuchin to snow monkey to sock monkey, then dress it up with hats, glasses, scarves, a backpack, socks, boots, tail bows and a banana to hold, each with its own colours, or press Surprise me. It nods, waves and swishes its tail as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
   }
 ];
 
@@ -1336,6 +1345,10 @@ const BUNDLES = [
   {
     description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, grasshopper, beetle, caterpillar and ant.',
     generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-185', 'SLOT-186', 'SLOT-187', 'SLOT-188'] },
+  },
+  {
+    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile and monkey.',
+    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-176'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],

@@ -51,6 +51,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 181 | Built: Flexi Chicken (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
 | 182 | Built: Flexi Falcon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
 | 183 | Built: Flexi Pigeon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 176 | Built: Flexi Monkey (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 129 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -200,6 +201,7 @@ Total built: 129 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 181 | Flexi Chicken | flexi | `flexi-chicken.html` (dress-up flexi bird, styles: hen, rooster, silkie, speckled hen; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
 | 182 | Flexi Falcon | flexi | `flexi-falcon.html` (dress-up flexi bird, styles: falcon, kestrel, bald eagle, owl; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
 | 183 | Flexi Pigeon | flexi | `flexi-pigeon.html` (dress-up flexi bird, styles: pigeon, street pigeon, white dove, fantail, pouter; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 176 | Flexi Monkey | flexi | `flexi-baby-monkey.html` (dress-up flexi monkey: a sitting baby monkey with round ears, face patch, hair tuft, banana to hold; chest, waist, rump, four turning limbs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 
