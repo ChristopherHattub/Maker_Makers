@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Function test for the organizers: puts the real things in. For every look and a set of random settings it checks, with exact solids, that
 //   - each example item (phone, remote, battery, roll, bowl, cable ...) sits in the print without cutting into it, and can leave along its path,
+//   - pieces that come apart (L.parts) do not cut into each other, and hold where they should: L.hold = [[bone, other bone, [dx, dy, dz]]] must be blocked,
 //   - the loaded organizer does not tip over at 8 degrees, and what else the generator lists in L.checks ([text, ok, value]).
 // Usage: node tools/organize-v2/fit.mjs <name> [--random 40] [--only text] [--shard 1/4] [-v]     Needs: npm install --no-save manifold-3d@3
 import { readFileSync } from 'node:fs';
@@ -45,7 +46,13 @@ for (const [label, v] of jobs.filter((j, i) => (!only || j[0].includes(only)) &&
   try { parts = win.MM_PIECES(p).map((e) => { try { return solid(e.tris); } catch (x) { throw new Error((e.name || e.part || '?') + ' ' + x.message); } }); print = Manifold.union(parts); } catch (e) { msg.push('not a solid: ' + e.message); }
   if (print) {
     if (print.status() !== 'NoError') msg.push('solid: ' + print.status());
+    if (win.MM_THINGS && L.parts) {
+      const by = {}; win.MM_PIECES(p).forEach((e, i) => (by[e.bone] = by[e.bone] || []).push(parts[i])); const S = Object.fromEntries(Object.entries(by).map(([k, l]) => [k, Manifold.union(l)])), K = Object.keys(S);
+      K.forEach((a, i) => K.slice(i + 1).forEach((b) => { const q = S[a].intersect(S[b]); if (q.volume() > 0.5) { const x = q.boundingBox(); msg.push(a + ' cuts into ' + b + ' by ' + q.volume().toFixed(1) + ' mm3 at ' + [0, 1, 2].map((c) => x.min[c].toFixed(1) + '..' + x.max[c].toFixed(1)).join(' ')); } }));
+      for (const [a, b, d] of L.hold || []) { const q = S[a].translate([...d]).intersect(S[b]).volume(); if (q < 15) msg.push(a + ' comes out of ' + b + ' (' + q.toFixed(1) + ' mm3 in the way)'); }
+    }
     const load = [{ w: Math.abs(print.volume()) * 1.24e-3 * 0.45, c: centre(print).c }];
+    for (const m of L.mass || []) load.push({ w: m.w, c: m.c });
     for (const t of L.things || []) {
       if (t.deco) continue;
       items++;

@@ -5,9 +5,6 @@
       var PALS = ['Block', 'Hill', 'Cloud', 'Cat', 'Sausage dog', 'Whale', 'Dino', 'Caterpillar', 'Skyline', 'Crown', 'Books'];
       var GRIDS = ['Solid', 'Honeycomb', 'Slats', 'Diamonds', 'Leaves', 'Raindrops'], ENDS = ['Closed ends', 'Open for plugs'], MOUNTS = ['Screws', 'Sticky tape'];
       var FEET = ['Circle', 'Square', 'Hexagon', 'Flower', 'Heart', 'Cloud', 'Star'], WINDERS = ['Dog bone', 'Flowers', 'Hearts', 'Stars', 'Hexagons', 'Candy', 'Fish'];
-      function union2(l) { return function (u, v) { var d = 1e9; for (var i = 0; i < l.length; i++) d = Math.min(d, l[i](u, v)); return d; }; }
-      function flower2(r) { return union2([disc2(r * 0.6)].concat([0, 1, 2, 3, 4, 5].map(function (i) { return at2(disc2(r * 0.36), r * 0.64 * Math.cos(i / 6 * TAU), r * 0.64 * Math.sin(i / 6 * TAU)); }))); }
-      function star5(r) { var V = []; for (var i = 0; i < 10; i++) { var q = i % 2 ? r * 0.52 : r * 0.9; V.push([q * Math.cos(i / 10 * TAU + TAU / 4), q * Math.sin(i / 10 * TAU + TAU / 4)]); } var f = poly2(V); return function (u, v) { return f(u, v) - r * 0.1; }; }
       function footShape(i, r) {
         return i === 1 ? box2(r * 0.92, r * 0.92, 3) : i === 2 ? poly2(ngon(6, r * 1.06, 0)) : i === 3 ? flower2(r * 1.05) : i === 4 ? at2(heart2(r * 1.05), 0, 0) : i === 5 ? union2([at2(disc2(r * 0.62), -r * 0.5, -r * 0.1), at2(disc2(r * 0.72), r * 0.1, r * 0.25), at2(disc2(r * 0.55), r * 0.62, -r * 0.15), at2(box2(r * 0.7, r * 0.35, 2), 0, -r * 0.35)]) : i === 6 ? star5(r * 1.2) : disc2(r);
       }

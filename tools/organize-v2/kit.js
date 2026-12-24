@@ -198,6 +198,11 @@
         return rings;
       }
 
+      // ---- Flat figures ---- distance functions, next to those of the flexi kit and emblems.js
+      function union2(l) { return function (u, v) { var d = 1e9; for (var i = 0; i < l.length; i++) d = Math.min(d, l[i](u, v)); return d; }; }
+      function flower2(r) { return union2([disc2(r * 0.6)].concat([0, 1, 2, 3, 4, 5].map(function (i) { return at2(disc2(r * 0.36), r * 0.64 * Math.cos(i / 6 * TAU), r * 0.64 * Math.sin(i / 6 * TAU)); }))); }
+      function star5(r) { var V = []; for (var i = 0; i < 10; i++) { var q = i % 2 ? r * 0.52 : r * 0.9; V.push([q * Math.cos(i / 10 * TAU + TAU / 4), q * Math.sin(i / 10 * TAU + TAU / 4)]); } var f = poly2(V); return function (u, v) { return f(u, v) - r * 0.1; }; }
+
       // ---- Cut-outs ----
       // The zero line of a 2D distance function as closed loops: outsides counter-clockwise, holes clockwise.
       function trace(f, lo, hi, c) {
@@ -217,7 +222,7 @@
           if (to[k] === undefined) return;
           var l = [], q = k;
           while (to[q] !== undefined) { l.push(pts[q]); var w = to[q]; to[q] = undefined; q = w; }
-          l = thin(l, Math.min(0.02, c * 0.05));
+          l = tidy(thin(l, Math.min(0.02, c * 0.05)), 0.03);
           if (l.length > 2 && Math.abs(area2(l)) > c * c) loops.push(l);
         });
         return loops;
@@ -262,16 +267,15 @@
 
       // ---- Screw threads ---- Radius at angle a and height y; 45 degree flanks, so both sides print standing up.
       function screw(r, pitch, deep, a, y) { var t = ((y / pitch - a / TAU) % 1 + 1) % 1, w = (pitch - 2 * deep) / 2 / pitch, k = deep / pitch; return r + deep * (t < k ? t / k : t < k + w ? 1 : t < 2 * k + w ? 1 - (t - k - w) / k : 0); }
+      // Both threads are rings of the round outline O, so they join other rings of it. r: core radius, y = at: where the thread's turn starts, the same for both halves.
+      function threadRing(O, y, r) { return O.push(y, function (i) { return r(Math.atan2(O.N[i][1], O.N[i][0])) - O.r; }); }
       function threadRows(y0, y1, pitch) { var o = [], m = Math.max(2, Math.ceil((y1 - y0) / (pitch / 10))); for (var i = 0; i <= m; i++) o.push(lerp(y0, y1, i / m)); return o; }
-      function turnedRing(y, r, n) { var o = []; for (var i = 0; i < n; i++) { var a = i / n * TAU, q = typeof r === 'function' ? r(a) : r; o.push([q * Math.cos(a), typeof y === 'function' ? y(a) : y, -q * Math.sin(a)]); } return o; }
-      // Rings of a male thread (core radius r) from y0 up, with a tapered tip. phase turns it.
-      function threadUp(r, pitch, deep, y0, y1, n) {
-        return threadRows(y0, y1, pitch).map(function (y) { return turnedRing(y, function (a) { var top = r + Math.max(0, Math.min(deep, y1 - y - 0.4)), foot = r + Math.max(0, Math.min(deep, (y - y0) * 1)); return Math.min(screw(r, pitch, deep, a, y), top, foot); }, n); });
+      function threadUp(O, r, pitch, deep, y0, y1, at) { // the male thread from y0 up, with a tapered tip
+        return threadRows(y0, y1, pitch).map(function (y) { return threadRing(O, y, function (a) { return Math.min(screw(r, pitch, deep, a, y - at), r + Math.max(0, Math.min(deep, y1 - y - 0.4)), r + Math.max(0, Math.min(deep, y - y0))); }); });
       }
-      // Rings of the matching hole seen from below: from the opening at y0 up to y1, where a 45 degree cone closes it.
-      function threadHole(r, pitch, deep, y0, y1, gap, n) {
-        var R = r + gap, l = threadRows(y0, y1, pitch).map(function (y) { return turnedRing(y, function (a) { return Math.max(screw(R, pitch, deep, a, y), R + deep + 0.5 - (y - y0)); }, n); });
-        l.push(turnedRing(y1 + R - 1, 1, n));
+      function threadHole(O, r, pitch, deep, y0, y1, gap, at) { // the hole for it, open below at y0, closed above y1 by a 45 degree cone. From the opening up
+        var R = r + gap, l = threadRows(y0, y1, pitch).map(function (y) { return threadRing(O, y, function (a) { return Math.max(screw(R, pitch, deep, a, y - at), R + deep + 0.5 - (y - y0)); }); });
+        l.push(threadRing(O, y1 + R - 1, function () { return 1; }));
         return l;
       }
 

@@ -149,6 +149,24 @@
         return out;
       }
 
+      // Lays the pieces out on the print bed in rows. turn[bone]: [rx, ry, rz] for the ones that do not print the way they stand; only: these bones and nothing else
+      function plateUp(M, turn, only, wide) {
+        var B = {}, order = [], P = {}, x = 0, z = 0, deep = 0, rows = [[]], gap = 5;
+        M.entries.forEach(function (e) {
+          var t = turn[e.bone] ? shift(e.tris, [0, 0, 0], turn[e.bone][0], turn[e.bone][1], turn[e.bone][2]) : e.tris, b = B[e.bone];
+          if (!b) { b = B[e.bone] = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; order.push(e.bone); }
+          for (var i = 0; i < t.length; i++) { var c = i % 3; if (t[i] < b[c]) b[c] = t[i]; if (t[i] > b[c + 3]) b[c + 3] = t[i]; }
+        });
+        order.forEach(function (k) {
+          if (only && only.indexOf(k) < 0) { P[k] = null; return; }
+          var b = B[k], w = b[3] - b[0], d = b[5] - b[2], t = turn[k] || [0, 0, 0];
+          if (x && x + w > (wide || 245)) { rows.push([]); z += deep + gap; x = deep = 0; }
+          P[k] = [[x - b[0], -b[1], z - b[2]], t[0], t[1], t[2]]; rows[rows.length - 1].push(k); x += w + gap; deep = Math.max(deep, d);
+        });
+        rows.forEach(function (r) { var l = 1e9, h = -1e9; r.forEach(function (k) { l = Math.min(l, P[k][0][0] + B[k][0]); h = Math.max(h, P[k][0][0] + B[k][3]); }); r.forEach(function (k) { P[k][0][0] -= (l + h) / 2; P[k][0][2] -= (z + deep) / 2; }); });
+        M.L.print = P;
+      }
+
       // ---- Things that are only there for show, and that the fit test (fit.mjs) really puts in ----
       // tris: the object where it sits in use; out: the way it leaves, mm; press: mm it may push into the print (snap fits)
       function thing(name, color, tris, out, extra) { return Object.assign({ name: name, color: color, tris: tris, out: out || null }, extra); }

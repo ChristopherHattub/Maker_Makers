@@ -669,7 +669,7 @@
         return rounded(tidy(V), 0.9, step); // 0.9: the top edge is bevelled by 0.6
       }
       function held(o, test) { // pushing hardly moves the points where test(u, v) holds: for a side that is buried in another body
-        o.N = o.N.map(function (n, i) { return test(o.P[i][0], o.P[i][1]) ? [n[0] * 0.1, n[1] * 0.1] : n; });
+        o.N = o.N.map(function (n, i) { return test(o.P[i][0], o.P[i][1]) ? [n[0] * 0.02, n[1] * 0.02] : n; });
         return o;
       }
       function spun(o, a) { // the same outline turned by a (radians)
@@ -784,6 +784,11 @@
         return rings;
       }
 
+      // ---- Flat figures ---- distance functions, next to those of the flexi kit and emblems.js
+      function union2(l) { return function (u, v) { var d = 1e9; for (var i = 0; i < l.length; i++) d = Math.min(d, l[i](u, v)); return d; }; }
+      function flower2(r) { return union2([disc2(r * 0.6)].concat([0, 1, 2, 3, 4, 5].map(function (i) { return at2(disc2(r * 0.36), r * 0.64 * Math.cos(i / 6 * TAU), r * 0.64 * Math.sin(i / 6 * TAU)); }))); }
+      function star5(r) { var V = []; for (var i = 0; i < 10; i++) { var q = i % 2 ? r * 0.52 : r * 0.9; V.push([q * Math.cos(i / 10 * TAU + TAU / 4), q * Math.sin(i / 10 * TAU + TAU / 4)]); } var f = poly2(V); return function (u, v) { return f(u, v) - r * 0.1; }; }
+
       // ---- Cut-outs ----
       // The zero line of a 2D distance function as closed loops: outsides counter-clockwise, holes clockwise.
       function trace(f, lo, hi, c) {
@@ -803,7 +808,7 @@
           if (to[k] === undefined) return;
           var l = [], q = k;
           while (to[q] !== undefined) { l.push(pts[q]); var w = to[q]; to[q] = undefined; q = w; }
-          l = thin(l, Math.min(0.02, c * 0.05));
+          l = tidy(thin(l, Math.min(0.02, c * 0.05)), 0.03);
           if (l.length > 2 && Math.abs(area2(l)) > c * c) loops.push(l);
         });
         return loops;
@@ -828,7 +833,8 @@
         var holes = loops.filter(function (l) { return area2(l) < 0; });
         function rings(l) {
           var N = l.map(function (p) { var e = c * 0.6, x = f(p[0] + e, p[1]) - f(p[0] - e, p[1]), y = f(p[0], p[1] + e) - f(p[0], p[1] - e), q = Math.hypot(x, y) || 1; return [x / q, y / q]; }), r = [];
-          function at(y, b) { r.push(l.map(function (p, i) { return [p[0] - N[i][0] * b, y, -p[1] + N[i][1] * b]; })); }
+          function fit2(b) { var a = Math.abs(area2(l)); while (b > 0.05 && area2(l) * area2(l.map(function (p, i) { return [p[0] - N[i][0] * b, p[1] - N[i][1] * b]; })) < a * a * 0.12) b *= 0.7; return b; } // a bevel never eats a small shape
+          function at(y, b) { b = fit2(b); r.push(l.map(function (p, i) { return [p[0] - N[i][0] * b, y, -p[1] + N[i][1] * b]; })); }
           if (low) at(y0, low);
           at(y0 + low, 0); at(y1 - high, 0);
           if (high) at(y1, high);
@@ -847,16 +853,15 @@
 
       // ---- Screw threads ---- Radius at angle a and height y; 45 degree flanks, so both sides print standing up.
       function screw(r, pitch, deep, a, y) { var t = ((y / pitch - a / TAU) % 1 + 1) % 1, w = (pitch - 2 * deep) / 2 / pitch, k = deep / pitch; return r + deep * (t < k ? t / k : t < k + w ? 1 : t < 2 * k + w ? 1 - (t - k - w) / k : 0); }
+      // Both threads are rings of the round outline O, so they join other rings of it. r: core radius, y = at: where the thread's turn starts, the same for both halves.
+      function threadRing(O, y, r) { return O.push(y, function (i) { return r(Math.atan2(O.N[i][1], O.N[i][0])) - O.r; }); }
       function threadRows(y0, y1, pitch) { var o = [], m = Math.max(2, Math.ceil((y1 - y0) / (pitch / 10))); for (var i = 0; i <= m; i++) o.push(lerp(y0, y1, i / m)); return o; }
-      function turnedRing(y, r, n) { var o = []; for (var i = 0; i < n; i++) { var a = i / n * TAU, q = typeof r === 'function' ? r(a) : r; o.push([q * Math.cos(a), typeof y === 'function' ? y(a) : y, -q * Math.sin(a)]); } return o; }
-      // Rings of a male thread (core radius r) from y0 up, with a tapered tip. phase turns it.
-      function threadUp(r, pitch, deep, y0, y1, n) {
-        return threadRows(y0, y1, pitch).map(function (y) { return turnedRing(y, function (a) { var top = r + Math.max(0, Math.min(deep, y1 - y - 0.4)), foot = r + Math.max(0, Math.min(deep, (y - y0) * 1)); return Math.min(screw(r, pitch, deep, a, y), top, foot); }, n); });
+      function threadUp(O, r, pitch, deep, y0, y1, at) { // the male thread from y0 up, with a tapered tip
+        return threadRows(y0, y1, pitch).map(function (y) { return threadRing(O, y, function (a) { return Math.min(screw(r, pitch, deep, a, y - at), r + Math.max(0, Math.min(deep, y1 - y - 0.4)), r + Math.max(0, Math.min(deep, y - y0))); }); });
       }
-      // Rings of the matching hole seen from below: from the opening at y0 up to y1, where a 45 degree cone closes it.
-      function threadHole(r, pitch, deep, y0, y1, gap, n) {
-        var R = r + gap, l = threadRows(y0, y1, pitch).map(function (y) { return turnedRing(y, function (a) { return Math.max(screw(R, pitch, deep, a, y), R + deep + 0.5 - (y - y0)); }, n); });
-        l.push(turnedRing(y1 + R - 1, 1, n));
+      function threadHole(O, r, pitch, deep, y0, y1, gap, at) { // the hole for it, open below at y0, closed above y1 by a 45 degree cone. From the opening up
+        var R = r + gap, l = threadRows(y0, y1, pitch).map(function (y) { return threadRing(O, y, function (a) { return Math.max(screw(R, pitch, deep, a, y - at), R + deep + 0.5 - (y - y0)); }); });
+        l.push(threadRing(O, y1 + R - 1, function () { return 1; }));
         return l;
       }
 
@@ -1009,16 +1014,34 @@
       // Returns { plate, text }: lists of shells. Sloping edges, so it prints standing up.
       function signOn(o) {
         var out = { plate: [], text: [], w: 0, h: 0 };
-        if (!o.kind || !o.text || o.room[0] < 20 || o.room[1] < 9) return out;
-        var w = words(o.text, o.font, Math.min(o.h, o.room[1] - 6), o.room[0] - 12), a, b, f, c = o.draft ? 0.6 : 0.3;
+        if (!o.kind || !o.text || o.room[0] < 20 || o.room[1] < 14) return out;
+        var w = words(o.text, o.font, Math.min(o.h, o.room[1] - 9), o.room[0] - 12), a, b, f, c = o.draft ? 0.6 : 0.3;
         if (!w) return out;
         a = w.w / 2 + 6; b = w.h / 2 + 4.5; out.w = a * 2; out.h = b * 2;
         if (o.kind < 5) {
           f = o.kind === 2 ? box2(a, b, b - 0.1) : o.kind === 3 ? cut2(box2(a, b, 0.6), sym2(at2(disc2(2.4), a, 0))) : o.kind === 4 ? cut2(box2(a + 5, b, 0.4), sym2(poly2([[a + 5.1, -b * 0.7], [a + 5.1, b * 0.7], [a + 1.5, 0]]))) : box2(a, b, 2.5);
-          out.plate.push(shift(prism(f, [-a - 6, -b], [a + 6, b], -1.6, 1.4, { cell: o.draft ? 1 : 0.5, low: 0, high: 1.1 }), o.at, 90, 0, 0));
+          out.plate.push(shift(prism(f, [-a - 6, -b], [a + 6, b], -1.6, 1.4, { cell: o.draft ? 1 : 0.5, low: 0, high: 1.4 }), o.at, 90, 0, 0));
         }
         out.text.push(shift(prism(w.f, [-w.w / 2, -w.h * 0.8], [w.w / 2, w.h * 0.9], o.kind < 5 ? 0.9 : -0.8, o.kind < 5 ? 2.3 : 1, { cell: c, low: 0, high: 0.35 }), o.at, 90, 0, 0));
         return out;
+      }
+
+      // Lays the pieces out on the print bed in rows. turn[bone]: [rx, ry, rz] for the ones that do not print the way they stand; only: these bones and nothing else
+      function plateUp(M, turn, only, wide) {
+        var B = {}, order = [], P = {}, x = 0, z = 0, deep = 0, rows = [[]], gap = 5;
+        M.entries.forEach(function (e) {
+          var t = turn[e.bone] ? shift(e.tris, [0, 0, 0], turn[e.bone][0], turn[e.bone][1], turn[e.bone][2]) : e.tris, b = B[e.bone];
+          if (!b) { b = B[e.bone] = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; order.push(e.bone); }
+          for (var i = 0; i < t.length; i++) { var c = i % 3; if (t[i] < b[c]) b[c] = t[i]; if (t[i] > b[c + 3]) b[c + 3] = t[i]; }
+        });
+        order.forEach(function (k) {
+          if (only && only.indexOf(k) < 0) { P[k] = null; return; }
+          var b = B[k], w = b[3] - b[0], d = b[5] - b[2], t = turn[k] || [0, 0, 0];
+          if (x && x + w > (wide || 245)) { rows.push([]); z += deep + gap; x = deep = 0; }
+          P[k] = [[x - b[0], -b[1], z - b[2]], t[0], t[1], t[2]]; rows[rows.length - 1].push(k); x += w + gap; deep = Math.max(deep, d);
+        });
+        rows.forEach(function (r) { var l = 1e9, h = -1e9; r.forEach(function (k) { l = Math.min(l, P[k][0][0] + B[k][0]); h = Math.max(h, P[k][0][0] + B[k][3]); }); r.forEach(function (k) { P[k][0][0] -= (l + h) / 2; P[k][0][2] -= (z + deep) / 2; }); });
+        M.L.print = P;
       }
 
       // ---- Things that are only there for show, and that the fit test (fit.mjs) really puts in ----
@@ -1698,7 +1721,7 @@
         if (!cfg.openGroups.length) cfg.openGroups = groups.slice(0, 1);
         if (o.plate) cfg.printMeshes = function (p, api, built) { // every piece the way it lies on the bed
           var list = cache || built, to = view.L.print, off = view.off;
-          return list.map(function (e) {
+          return list.filter(function (e) { return to[e.bone] !== null; }).map(function (e) { // null: left out of this print
             var m = to[e.bone] || [[0, 0, 0]], t = e.positions.slice();
             for (var i = 0; i < t.length; i += 3) { t[i] -= off[0]; t[i + 1] -= off[1]; t[i + 2] -= off[2]; } // back to build() coordinates
             return { name: e.name, positions: shift(t, m[0], m[1], m[2], m[3]) };
