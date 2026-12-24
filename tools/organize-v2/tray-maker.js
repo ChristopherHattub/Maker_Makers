@@ -72,13 +72,17 @@
         M.add('plate', 'tray', trim, sign.plate).add('text', 'tray', p.sign < 5 ? body : trim, sign.text);
         M.add('inside', 'tray', inner, (single ? [{ o: I, b: bw }] : cells.map(function (c, i) { return { o: c, b: holes[i].bowl }; })).map(function (q) { var a = q.o.inset(q.b + 0.25); return loft([a.push(floor - 0.5, 0), a.push(floor + 0.35, 0), a.push(floor + 0.6, -0.25)]); }));
         M.L.room = cells.map(function (c) { return [c.lo[0], c.lo[1], c.hi[0], c.hi[1]]; }); M.L.floor = floor + 0.6;
-        M.L.things = trayThings(M.L.room, floor + 0.62, p.bowl);
+        M.L.things = trayThings(cells.map(function (c, i) { return { o: c, b: single ? bw : holes[i].bowl }; }), floor + 0.62);
         return M;
       }
-      function trayThings(rooms, y, bowl) { // a pen, coins or a rubber in each compartment, whatever fits
+      function trayThings(rooms, y) { // a pen, coins or a rubber in each compartment, whatever fits
         var l = [];
-        rooms.forEach(function (r, i) {
-          var w = r[2] - r[0] - 2 * bowl - 3, d = r[3] - r[1] - 2 * bowl - 3, x = (r[0] + r[2]) / 2, z = -(r[1] + r[3]) / 2, long = Math.max(w, d), slim = Math.min(w, d);
+        rooms.forEach(function (c, i) {
+          var x = 0, z = 0, k = 1, O = c.o.inset(c.b + 1.5).P;
+          O.forEach(function (q) { x += q[0] / O.length; z -= q[1] / O.length; });
+          function clear(a, b) { return [[a, b], [a, -b], [-a, b], [-a, -b]].every(function (q) { return inside2([x + q[0], -z + q[1]], O); }); }
+          while (k > 0.05 && !clear((c.o.hi[0] - c.o.lo[0]) / 2 * k, (c.o.hi[1] - c.o.lo[1]) / 2 * k)) k -= 0.04; // the biggest box of the same proportions that lies flat
+          var w = (c.o.hi[0] - c.o.lo[0]) * k, d = (c.o.hi[1] - c.o.lo[1]) * k, long = Math.max(w, d), slim = Math.min(w, d);
           if (long > 142 && slim > 9) for (var k = 0; k < Math.min(3, Math.floor(slim / 11)); k++) l.push(thing('Pen', [COLORS[C.denim][1], COLORS[C.coral][1], COLORS[C.graphite][1]][k], shift(merge([shift(can(4.5, 118), [0, 0, 0]), shift(lathe([[4.4, 0], [1, 14], [0.4, 18]], 24), [0, 117.9, 0])]), w > d ? [x + 68, y + 4.5, z + (k - 1) * 10.4] : [x + (k - 1) * 10.4, y + 4.5, z + 68], w > d ? 0 : -90, 0, w > d ? 90 : 0), [0, 80, 0]));
           else if (slim > 25 && i % 3 === 0) for (k = 0; k < 4; k++) l.push(thing('Coin', COLORS[C.brass][1], shift(can(11.6, 2, 0.3), [x + (k % 2) * 0.8, y + k * 2.02, z]), [0, 80, 0]));
           else if (slim > 20 && long > 40 && i % 3 === 1) l.push(thing('Rubber', COLORS[C.coral][1], shift(brickOf(36, 11, 16, 2.5), [x, y, z], 0, w > d ? 0 : 90, 0), [0, 80, 0]));

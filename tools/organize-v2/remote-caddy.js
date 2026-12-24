@@ -5,7 +5,7 @@
       var PHONE = { w: 78, h: 156, t: 11, lean: 18 }; // a big phone in a thin case
       function buildCaddy(p, draft) {
         var M = new Model(), w = p.wall, n = p.slots, sw = p.sw, sd = p.sd, fl = p.floorT, step = draft ? 2 : 0.8, deep = p.skin ? p.deep : 0, things = [], body = tint(p.cBody, C.chalk), trim = tint(p.cTrim, C.oak), inner = tint(p.cIn, C.oat), pads = [];
-        var pr = Math.min(p.corner * 0.6, sw / 2 - 1, sd / 2 - 1), bowl = Math.min(p.bowl, pr - 0.9), wheel = p.holder === 2, sign = null;
+        var wheel = p.holder === 2, cr = wheel ? p.corner : Math.min(p.corner, sw / 2 - 1 + w, sd / 2 - 1 + w), pr = Math.min(Math.max(cr * 0.6, cr - w), sw / 2 - 1, sd / 2 - 1), bowl = Math.min(p.bowl, pr - 0.9), sign = null; // a pocket corner is never sharper than the wall around it allows
         function cell(x, v, a, b, r, y, floor, turn) { // one pocket; its coloured floor goes on the pads
           var o = rounded(rect(a, b), r, draft ? 8 : 4, 0.3), k = Math.max(0, Math.min(bowl, r - 0.9));
           if (turn) o = spun(o, turn);
@@ -18,7 +18,7 @@
           if (p.rim) M.add('rim', bone, trim, rimOf(p.rim, O, H, deep, w));
           if (p.base === 1) M.add('base', bone, trim, plinth(foot || O, 6, deep));
         }
-        function remote(x, z, a, b, y, turn, i) { var g = i % 3; remoteAt(things, Math.min(a - 3, 48), Math.min([168, 146, 184][g], p.hgt * 1.75), Math.min(b - 3, 22), x, y, z, turn, COLORS[[C.graphite, C.denim, C.berry][g]][1]); }
+        function remote(x, z, a, b, y, turn, i) { var g = i % 3; var q = sit(a, b, pr, Math.max(0, bowl), 48, 22); remoteAt(things, q.w, Math.min([168, 146, 184][g], p.hgt * 1.75), q.d, x, y + q.up, z, turn, COLORS[[C.graphite, C.denim, C.berry][g]][1]); }
         var W, D, front = 0, fh = Math.min(p.front, p.hgt);
         if (wheel) {
           n = Math.max(3, n); var hub = Math.max(p.hub / 2, (sw / 2 + w * 0.6) / Math.tan(TAU / 2 / n) - w), R = Math.hypot(hub + w + sd, sw / 2) + w, O = soft([[0, 0]], R, step), k = [], drop = p.hgt - fh, H = function (u, v) { return p.hgt - drop * Math.max(0, Math.hypot(u, v) - hub - w / 2) / (R - hub - w / 2); };
@@ -27,23 +27,23 @@
           add('caddy', O, H, k); W = D = 2 * R;
         } else {
           var rows = p.holder === 1 ? 2 : 1; W = n * sw + (n + 1) * w; D = rows * (sd + w) + w;
-          var joined = p.extra && p.extra !== 4, bodyOf = function (st) { return joined ? boxed(W, D, 0, Math.min(p.corner, D / 2 - 1), st) : rounded(rect(W, D), Math.min(p.corner, D / 2 - 1), st); }, Oa = bodyOf(step), ks = [], Ha = function (u, v) { return lerp(fh, p.hgt, clamp((v + D / 2) / D, 0, 1)); };
+          var joined = p.extra && p.extra !== 4, bodyOf = function (st) { return joined ? boxed(W, D, 0, cr, st) : rounded(rect(W, D), cr, st); }, Oa = bodyOf(step), ks = [], Ha = function (u, v) { return lerp(fh, p.hgt, clamp((v + D / 2) / D, 0, 1)); };
           for (var j = 0; j < rows; j++) for (i = 0; i < n; i++) { var x = -W / 2 + w + sw / 2 + i * (sw + w), v = -D / 2 + w + sd / 2 + j * (sd + w); ks.push(cell(x, v, sw, sd, pr, Ha, fl)); remote(x, -v, sw, sd, fl + 0.7, 0, i + j); }
           front = p.extra; var zf = D / 2, sp = null, low = Math.max(fl + 10, Math.min(p.extraH, fh - (front === 4 ? 0 : 3)));
           if (!front) sp = { h: fh, z: zf, w: W };
           else if (front !== 4) sp = { h: low, z: zf + p.extraD + w, w: W };
-          if (sp && p.sign) sign = signOn({ kind: p.sign, text: readName(p), font: p.font, h: p.signH, room: [sp.w - 2 * p.corner, sp.h - 5 - (p.rim ? 6 : 0)], at: [0, sp.h / 2 - (p.rim ? 2 : 0), sp.z], draft: draft });
+          if (sp && p.sign) sign = signOn({ kind: p.sign, text: readName(p), font: p.font, h: p.signH, room: [sp.w - 2 * cr, sp.h - 5 - (p.rim ? 6 : 0)], at: [0, sp.h / 2 - (p.rim ? 2 : 0), sp.z], draft: draft });
           var calmOf = function (O, c0) { return function (i, y) { var P = O.P[i]; return sign && sign.w && Math.abs(-P[1] - (sp.z - c0)) < 1 ? smooth(0, 1.2, Math.max(Math.abs(P[0]) - sign.w / 2 - (p.sign === 4 ? 6 : 0), Math.abs(y - sp.h / 2 + (p.rim ? 2 : 0)) - sign.h / 2)) : 1; }; };
           add('caddy', Oa, Ha, ks, joined ? function (i, y) { return -Oa.P[i][1] > zf - 0.3 ? smooth(low + 0.5, low + 2.5, y) : 1; } : calmOf(Oa, 0), joined ? held(bodyOf(step), function (u, v) { return -v > zf - 0.3; }) : null);
           if (front && front !== 4) {
-            var Db = p.extraD + 2 * w, cz = zf + p.extraD / 2, Ob = held(moved(boxed(W, p.extraD + w + 0.8, Math.min(p.corner, Db / 2 - 1), 0, step), 0, -(zf - 0.8 + (p.extraD + w + 0.8) / 2)), function (u, v) { return -v < zf - 0.5; }), kb = [], ew = W - 2 * w, ed = p.extraD, hb = low;
+            var Db = p.extraD + 2 * w, cz = zf + p.extraD / 2, Ob = held(moved(boxed(W, p.extraD + w + 0.8, Math.min(cr, Db / 2 - 1, front === 3 ? 8 : 99), 0, step), 0, -(zf - 0.8 + (p.extraD + w + 0.8) / 2)), function (u, v) { return -v < zf - 0.5; }), kb = [], ew = W - 2 * w, ed = p.extraD, hb = low;
             // the two bodies meet with square corners and overlap by 0.8 mm inside the wall between them, clear of the pockets behind
             if (front === 1) kb.push(cell(0, -cz, ew, ed, Math.min(pr + 4, ed / 2 - 1), hb, fl));
             if (front === 2) for (i = 0; i < 3; i++) kb.push(cell(-ew / 2 + (i + 0.5) * ew / 3, -cz, ew / 3 - w * 0.67, ed, Math.min(pr + 3, ed / 2 - 1), hb, fl));
-            if (front === 3) { var m = Math.max(2, Math.floor((ew + w) / 17)), rowsP = ed > 34 ? 2 : 1; for (j = 0; j < rowsP; j++) for (i = 0; i < m; i++) { var px = -ew / 2 + (i + 0.5) * ew / m, pv = -cz + (rowsP - 1) * (j - 0.5) * ed / 2; kb.push(cell(px, pv, 12.5, 12.5, 6.2, hb, fl)); if ((i + j) % 2 === 0) things.push(pen(px, -pv, fl + 0.7, i)); } }
+            if (front === 3) { var m = Math.max(2, Math.floor((ew + w) / 17)), rowsP = ed > 34 ? 2 : 1; for (j = 0; j < rowsP; j++) for (i = 0; i < m; i++) { var px = -ew / 2 + (i + 0.5) * ew / m, pv = -cz + (rowsP - 1) * (j - 0.5) * ed / 2; kb.push(cell(px, pv, 12.5, 12.5, 6.2, hb, fl)); if ((i + j) % 2 === 0) things.push(pen(px, -pv, fl + 0.7 + Math.max(0, bowl) * 0.45, i)); } }
             if (front === 5) { kb.push(cell(0, -cz, ew, ed, Math.min(ed / 2 - 0.6, 18), hb, fl)); }
             add('front', Ob, hb, kb, calmOf(Ob, 0));
-            if (front === 1) things.push(thing('Coin', COLORS[C.brass][1], shift(can(11.6, 2, 0.3), [-ew / 4, fl + 0.7, cz]), [0, 80, 0]), thing('Rubber', COLORS[C.coral][1], shift(brickOf(Math.min(36, ew - 8), 11, Math.min(16, ed - 6), 2.5), [ew * 0.12, fl + 0.7, cz], 0, 0, 0), [0, 80, 0]));
+            if (front === 1 && ed > 30 && ew > 60) things.push(thing('Coin', COLORS[C.brass][1], shift(can(11.6, 2, 0.3), [-ew / 4, fl + 0.7 + (ed < 26 + 2 * bowl ? bowl * 0.4 : 0), cz]), [0, 80, 0]), thing('Rubber', COLORS[C.coral][1], shift(brickOf(Math.min(36, ew - 8), 11, Math.min(16, ed - 6), 2.5), [ew * 0.12, fl + 0.7, cz], 0, 0, 0), [0, 80, 0]));
           }
           if (front === 4) { // two blocks with a slanted slot; the gap between them lets a charging cable through
             var t = PHONE.t + p.slack, lean = PHONE.lean * TAU / 360, depth = 66, hh = 34, z0 = zf - 1.2, seat = 9, sx = z0 + depth - 17, gap = 15, half = Math.max(16, (Math.min(W, PHONE.w + 10) - gap) / 2), slot = at2(box2(t / 2, 40, 0.6), -(sx - 40 * Math.sin(lean)), seat + 40 * Math.cos(lean), -PHONE.lean);
@@ -60,7 +60,7 @@
         if (p.base === 2) { var Of = wheel ? soft([[0, 0]], W / 2, 2) : held(bodyOf(3), function (u, v) { return joined && -v > zf - 0.3; }), e = p.ext + deep; M.add('base', 'caddy', trim, hoop(Of, 0, [[-1.2, 0], [e - 0.6, 0], [e, 0.6], [e, 2.4], [deep + 0.2, Math.min(2.4 + p.ext * 0.35, 9)], [-1.2, Math.min(2.4 + p.ext * 0.35, 9)]])); }
         if (p.comb) { // a standing comb beside the body: cables snap in from the top
           var cd = p.cableD, cn = p.combN, pitch = cd + 4.5, ch = Math.max(p.combH, cd * 2 + 10), cw = cn * pitch + 4, seatY = ch - cd * 1.9 - 1.5;
-          var full = snapSlot(cd + 0.4, cd * 0.78, ch - seatY), X0 = W / 2 - 1.4, g = function (u, v) { var q = clamp(Math.round((u - 4 - pitch / 2) / pitch), 0, cn - 1) * pitch + 4 + pitch / 2; return Math.max(box2(cw / 2, ch / 2, 2.5)(u - cw / 2, v - ch / 2), -full(u - q, v - seatY)); };
+          var full = snapSlot(cd + 0.4, cd * 0.78, ch - seatY), X0 = W / 2 + 2 - Math.min(3.4, w - 0.5), g = function (u, v) { var q = clamp(Math.round((u - 4 - pitch / 2) / pitch), 0, cn - 1) * pitch + 4 + pitch / 2; return Math.max(box2(cw / 2, ch / 2, 2.5)(u - cw / 2, v - ch / 2), -full(u - q, v - seatY)); };
           var plate = prism(function (u, v) { return Math.min(g(u, v), u < 6 ? box2(5, ch / 2, 0.3)(u, v - ch / 2) : 99); }, [-5, 0], [cw, ch], -7, 7, { cell: draft ? 0.8 : 0.35, low: 0.5, high: 0.5 });
           var zc = wheel ? 0 : -D / 2 + Math.min(D / 2, 16);
           M.add('comb', 'caddy', trim, (p.comb === 2 ? [1, -1] : [1]).map(function (s) { var q = upright(plate, 0); return shift(q, [s * (X0 + 3), 0, zc], 0, s < 0 ? 180 : 0, 0); }));

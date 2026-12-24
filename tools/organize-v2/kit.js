@@ -80,7 +80,7 @@
           if (!m) V.push([c[0] * a, c[1] * b]);
           else for (var i = 0; i <= m; i++) { var t = TAU / 4 * (k + 2 + i / m); V.push([c[0] * (a - r) + r * Math.cos(t), c[1] * (b - r) + r * Math.sin(t)]); }
         });
-        return rounded(tidy(V), 0.4, step);
+        return rounded(tidy(V), 0.9, step); // 0.9: the top edge is bevelled by 0.6
       }
       function held(o, test) { // pushing hardly moves the points where test(u, v) holds: for a side that is buried in another body
         o.N = o.N.map(function (n, i) { return test(o.P[i][0], o.P[i][1]) ? [n[0] * 0.1, n[1] * 0.1] : n; });
@@ -172,6 +172,7 @@
       }
       function band(rings) { // walls between rings of equally many points, going up the outside (or down a hole)
         var n = rings[0].length, o = [], i, j;
+        function same3(a, b) { return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; } // exactly the same: a thin triangle that is left out would leave a slit
         function tri(a, b, c) { if (!same3(a, b) && !same3(b, c) && !same3(a, c)) o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
         for (j = 0; j < rings.length - 1; j++) for (i = 0; i < n; i++) { var a = rings[j], b = rings[j + 1], k = (i + 1) % n; if ((i + j) % 2) { tri(a[i], a[k], b[k]); tri(a[i], b[k], b[i]); } else { tri(a[i], a[k], b[i]); tri(a[k], b[k], b[i]); } }
         return new Float32Array(o);

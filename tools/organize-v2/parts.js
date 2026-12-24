@@ -29,7 +29,7 @@
         var n = O.P.length, T = O.P.map(function (p) { return typeof top === 'function' ? top(p[0], p[1]) : top; }), hi = Math.max.apply(null, T), m = Math.max(1, Math.ceil((hi - y0) / step)), rows = [], i, j;
         for (j = 0; j <= m; j++) {
           var r = [new Float32Array(n), new Float32Array(n)], was = rows[j - 1];
-          for (i = 0; i < n; i++) { var y = y0 + (hi - y0) * j / m; if (y > T[i] - 0.03) y = T[i]; var v = d(i, y); if (was) v = Math.min(v, was[0][i] + (y - was[1][i]) * 0.8); r[0][i] = v; r[1][i] = y; }
+          for (i = 0; i < n; i++) { var y = y0 + (hi - y0) * j / m; if (y > T[i] - 0.03) y = T[i]; var v = d(i, y); if (was) v = Math.min(v, was[0][i] + (y - was[1][i]) * 0.8); if (was && y === was[1][i]) v = was[0][i]; r[0][i] = v; r[1][i] = y; } // past the top the point stays where it is
           rows.push(r);
         }
         var out = [], last = 0;
@@ -154,6 +154,18 @@
       function thing(name, color, tris, out, extra) { return Object.assign({ name: name, color: color, tris: tris, out: out || null }, extra); }
       function can(r, h, bevel) { var b = bevel || 0.8; return lathe([[r - b, 0], [r, b], [r, h - b], [r - b, h]], 40); } // standing on y = 0
       function brickOf(w, h, d, r) { var o = rounded(rect(w, d), Math.min(r || 3, w / 2 - 0.1, d / 2 - 0.1), 20, 0.3); return loft([o.push(0, -1), o.push(1, 0), o.push(h - 1, 0), o.push(h, -1)]); }
+
+      // The biggest box up to w x d that stands in a pocket a x b with corner radius r and a floor rounded by k: { w, d, r, up: how high the round floor holds it }
+      function sit(a, b, r, k, w, d) {
+        w = Math.min(w, a - 3); d = Math.min(d, b - 3);
+        for (var q = 0; q < 40; q++) {
+          var e = Math.max(1, Math.min(5, w / 2 - 0.2, d / 2 - 0.2)), x = Math.max(0, r - (a - w) / 2 - e), y = Math.max(0, r - (b - d) / 2 - e), g = Math.min((a - w) / 2, (b - d) / 2, r - Math.hypot(x, y) - e);
+          if (r < e || g > 0.6 || w < 8 || d < 5) break;
+          w -= 0.5; d -= 0.5;
+        }
+        g = Math.max(0.4, Math.min(g, (a - w) / 2, (b - d) / 2));
+        return { w: w, d: d, r: e, up: g < k ? k - Math.sqrt(k * k - (k - g) * (k - g)) : 0 };
+      }
 
       // A remote control standing on y = 0 at (x, z), turned by a degrees, with its buttons
       function remoteAt(list, w, h, d, x, y, z, a, color) {

@@ -666,7 +666,7 @@
           if (!m) V.push([c[0] * a, c[1] * b]);
           else for (var i = 0; i <= m; i++) { var t = TAU / 4 * (k + 2 + i / m); V.push([c[0] * (a - r) + r * Math.cos(t), c[1] * (b - r) + r * Math.sin(t)]); }
         });
-        return rounded(tidy(V), 0.4, step);
+        return rounded(tidy(V), 0.9, step); // 0.9: the top edge is bevelled by 0.6
       }
       function held(o, test) { // pushing hardly moves the points where test(u, v) holds: for a side that is buried in another body
         o.N = o.N.map(function (n, i) { return test(o.P[i][0], o.P[i][1]) ? [n[0] * 0.1, n[1] * 0.1] : n; });
@@ -758,6 +758,7 @@
       }
       function band(rings) { // walls between rings of equally many points, going up the outside (or down a hole)
         var n = rings[0].length, o = [], i, j;
+        function same3(a, b) { return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; } // exactly the same: a thin triangle that is left out would leave a slit
         function tri(a, b, c) { if (!same3(a, b) && !same3(b, c) && !same3(a, c)) o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
         for (j = 0; j < rings.length - 1; j++) for (i = 0; i < n; i++) { var a = rings[j], b = rings[j + 1], k = (i + 1) % n; if ((i + j) % 2) { tri(a[i], a[k], b[k]); tri(a[i], b[k], b[i]); } else { tri(a[i], a[k], b[i]); tri(a[k], b[k], b[i]); } }
         return new Float32Array(o);
@@ -900,7 +901,7 @@
         var n = O.P.length, T = O.P.map(function (p) { return typeof top === 'function' ? top(p[0], p[1]) : top; }), hi = Math.max.apply(null, T), m = Math.max(1, Math.ceil((hi - y0) / step)), rows = [], i, j;
         for (j = 0; j <= m; j++) {
           var r = [new Float32Array(n), new Float32Array(n)], was = rows[j - 1];
-          for (i = 0; i < n; i++) { var y = y0 + (hi - y0) * j / m; if (y > T[i] - 0.03) y = T[i]; var v = d(i, y); if (was) v = Math.min(v, was[0][i] + (y - was[1][i]) * 0.8); r[0][i] = v; r[1][i] = y; }
+          for (i = 0; i < n; i++) { var y = y0 + (hi - y0) * j / m; if (y > T[i] - 0.03) y = T[i]; var v = d(i, y); if (was) v = Math.min(v, was[0][i] + (y - was[1][i]) * 0.8); if (was && y === was[1][i]) v = was[0][i]; r[0][i] = v; r[1][i] = y; } // past the top the point stays where it is
           rows.push(r);
         }
         var out = [], last = 0;
@@ -1026,6 +1027,18 @@
       function can(r, h, bevel) { var b = bevel || 0.8; return lathe([[r - b, 0], [r, b], [r, h - b], [r - b, h]], 40); } // standing on y = 0
       function brickOf(w, h, d, r) { var o = rounded(rect(w, d), Math.min(r || 3, w / 2 - 0.1, d / 2 - 0.1), 20, 0.3); return loft([o.push(0, -1), o.push(1, 0), o.push(h - 1, 0), o.push(h, -1)]); }
 
+      // The biggest box up to w x d that stands in a pocket a x b with corner radius r and a floor rounded by k: { w, d, r, up: how high the round floor holds it }
+      function sit(a, b, r, k, w, d) {
+        w = Math.min(w, a - 3); d = Math.min(d, b - 3);
+        for (var q = 0; q < 40; q++) {
+          var e = Math.max(1, Math.min(5, w / 2 - 0.2, d / 2 - 0.2)), x = Math.max(0, r - (a - w) / 2 - e), y = Math.max(0, r - (b - d) / 2 - e), g = Math.min((a - w) / 2, (b - d) / 2, r - Math.hypot(x, y) - e);
+          if (r < e || g > 0.6 || w < 8 || d < 5) break;
+          w -= 0.5; d -= 0.5;
+        }
+        g = Math.max(0.4, Math.min(g, (a - w) / 2, (b - d) / 2));
+        return { w: w, d: d, r: e, up: g < k ? k - Math.sqrt(k * k - (k - g) * (k - g)) : 0 };
+      }
+
       // A remote control standing on y = 0 at (x, z), turned by a degrees, with its buttons
       function remoteAt(list, w, h, d, x, y, z, a, color) {
         list.push(thing('Remote', color, shift(brickOf(w, h, d, Math.min(5, d / 2 - 0.2)), [x, y, z], 0, a || 0, 0), [0, h + 20, 0], { g: 110 }));
@@ -1112,13 +1125,17 @@
         M.add('plate', 'tray', trim, sign.plate).add('text', 'tray', p.sign < 5 ? body : trim, sign.text);
         M.add('inside', 'tray', inner, (single ? [{ o: I, b: bw }] : cells.map(function (c, i) { return { o: c, b: holes[i].bowl }; })).map(function (q) { var a = q.o.inset(q.b + 0.25); return loft([a.push(floor - 0.5, 0), a.push(floor + 0.35, 0), a.push(floor + 0.6, -0.25)]); }));
         M.L.room = cells.map(function (c) { return [c.lo[0], c.lo[1], c.hi[0], c.hi[1]]; }); M.L.floor = floor + 0.6;
-        M.L.things = trayThings(M.L.room, floor + 0.62, p.bowl);
+        M.L.things = trayThings(cells.map(function (c, i) { return { o: c, b: single ? bw : holes[i].bowl }; }), floor + 0.62);
         return M;
       }
-      function trayThings(rooms, y, bowl) { // a pen, coins or a rubber in each compartment, whatever fits
+      function trayThings(rooms, y) { // a pen, coins or a rubber in each compartment, whatever fits
         var l = [];
-        rooms.forEach(function (r, i) {
-          var w = r[2] - r[0] - 2 * bowl - 3, d = r[3] - r[1] - 2 * bowl - 3, x = (r[0] + r[2]) / 2, z = -(r[1] + r[3]) / 2, long = Math.max(w, d), slim = Math.min(w, d);
+        rooms.forEach(function (c, i) {
+          var x = 0, z = 0, k = 1, O = c.o.inset(c.b + 1.5).P;
+          O.forEach(function (q) { x += q[0] / O.length; z -= q[1] / O.length; });
+          function clear(a, b) { return [[a, b], [a, -b], [-a, b], [-a, -b]].every(function (q) { return inside2([x + q[0], -z + q[1]], O); }); }
+          while (k > 0.05 && !clear((c.o.hi[0] - c.o.lo[0]) / 2 * k, (c.o.hi[1] - c.o.lo[1]) / 2 * k)) k -= 0.04; // the biggest box of the same proportions that lies flat
+          var w = (c.o.hi[0] - c.o.lo[0]) * k, d = (c.o.hi[1] - c.o.lo[1]) * k, long = Math.max(w, d), slim = Math.min(w, d);
           if (long > 142 && slim > 9) for (var k = 0; k < Math.min(3, Math.floor(slim / 11)); k++) l.push(thing('Pen', [COLORS[C.denim][1], COLORS[C.coral][1], COLORS[C.graphite][1]][k], shift(merge([shift(can(4.5, 118), [0, 0, 0]), shift(lathe([[4.4, 0], [1, 14], [0.4, 18]], 24), [0, 117.9, 0])]), w > d ? [x + 68, y + 4.5, z + (k - 1) * 10.4] : [x + (k - 1) * 10.4, y + 4.5, z + 68], w > d ? 0 : -90, 0, w > d ? 90 : 0), [0, 80, 0]));
           else if (slim > 25 && i % 3 === 0) for (k = 0; k < 4; k++) l.push(thing('Coin', COLORS[C.brass][1], shift(can(11.6, 2, 0.3), [x + (k % 2) * 0.8, y + k * 2.02, z]), [0, 80, 0]));
           else if (slim > 20 && long > 40 && i % 3 === 1) l.push(thing('Rubber', COLORS[C.coral][1], shift(brickOf(36, 11, 16, 2.5), [x, y, z], 0, w > d ? 0 : 90, 0), [0, 80, 0]));
