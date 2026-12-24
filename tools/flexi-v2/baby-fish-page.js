@@ -19,14 +19,14 @@
       var FACE = {
         kind: 0, size: 100, headSize: 100, chub: 100, tall: 100, links: 0, tailSize: 100, dorsal: 0, tail: 0, pectoral: 0, pattern: 0,
         cheeks: 50, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0, gap: 0.4,
-        skin: hue('Tangerine'), mark: hue('Cream'), mark2: hue('Blueberry'), fin: hue('Tangerine'), tailHue: hue('Tangerine'), edge: hue('Blueberry')
+        skin: hue('Tangerine'), mark: hue('Cream'), mark2: hue('Navy'), fin: hue('Tangerine'), tailHue: hue('Tangerine'), edge: hue('Navy')
       };
       function dye(skin, mark, mark2, fin, tail, edge) { return { skin: hue(skin), mark: hue(mark), mark2: hue(mark2), fin: hue(fin), tailHue: hue(tail), edge: hue(edge) }; }
       // One preset for each species: its colours, and nothing else, so the sliders keep whatever they were set to.
       var DYES = [
-        dye('Tangerine', 'Cream', 'Blueberry', 'Tangerine', 'Tangerine', 'Blueberry'), dye('Blueberry', 'Teal', 'Chick Yellow', 'Teal', 'Chick Yellow', 'Blueberry'), dye('Violet', 'Bubblegum', 'Cherry', 'Bubblegum', 'Violet', 'Tangerine'),
-        dye('Chick Yellow', 'Tangerine', 'Cream', 'Tangerine', 'Tangerine', 'Chick Yellow'), dye('Chick Yellow', 'Teal', 'Tangerine', 'Tangerine', 'Teal', 'Chick Yellow'), dye('Cream', 'Tangerine', 'Cherry', 'Tangerine', 'Tangerine', 'Cream'),
-        dye('Blueberry', 'Chick Yellow', 'Sky', 'Blueberry', 'Blueberry', 'Chick Yellow'), dye('Chick Yellow', 'Tangerine', 'Gold', 'Chick Yellow', 'Tangerine', 'Tangerine'), dye('Chick Yellow', 'Tangerine', 'Cream', 'Teal', 'Teal', 'Tangerine')
+        dye('Tangerine', 'Cream', 'Navy', 'Tangerine', 'Tangerine', 'Navy'), dye('Ocean', 'Navy', 'Teal', 'Teal', 'Chick Yellow', 'Navy'), dye('Violet', 'Orchid', 'Cherry', 'Violet', 'Violet', 'Carrot'),
+        dye('Chick Yellow', 'Tangerine', 'Cream', 'Tangerine', 'Tangerine', 'Chick Yellow'), dye('Chick Yellow', 'Teal', 'Tangerine', 'Chick Yellow', 'Chick Yellow', 'Tangerine'), dye('Cream', 'Tangerine', 'Gold', 'Cream', 'Cream', 'Tangerine'),
+        dye('Ocean', 'Chick Yellow', 'Sky', 'Ocean', 'Ocean', 'Chick Yellow'), dye('Chick Yellow', 'Tangerine', 'Gold', 'Chick Yellow', 'Carrot', 'Carrot'), dye('Chick Yellow', 'Carrot', 'Cream', 'Teal', 'Teal', 'Carrot')
       ];
       function species(i, values) { return { label: KIND_NAMES[i], values: Object.assign({}, FACE, DYES[i], { kind: i }, values) }; }
       var PRESETS = [
@@ -54,15 +54,15 @@
       function skeleton(L, piv, p) {
         var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, root = Math.floor(n / 2);
         var wingJoints = (L.wings || []).map(function (q) { return chainJoints(piv, q.chain, L.wing); });
-        function rest() { return 0; }
-        var span = chainSpan(J, root, rest, (L.end + 14 * L.hk) * k, 0.75, 4 * k, null);
+        function rest(i) { return L.wings ? 0 : -0.34 / n; } // the tail swings a little towards the viewer
+        var span = chainSpan(J, root, rest, L.reach * k, -0.8, 4 * k, null);
         return {
           chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 10 * k) / 60, 0.7),
           pose: function (o, root0, about, t) {
             var live = Pet.dancing() ? 1 : 0, sway = clamp(o.waist, -0.4, 0.4), flick = Math.max(o.wingR, 0) + Math.max(o.wing, 0) * 0.5, B = {};
             var M = poseChain(J, root, root0, about, function (i) {
               var u = i / n;
-              return live * 0.07 * Math.sin(t * 2.2 - i * 0.9) * (0.4 + u) + sway * 0.1 * Math.sin(i * 0.7) + (i === 0 ? -o.yawHead * 0.4 - o.head * 0.4 : 0) + (i > n - 3 ? 0.35 * flick * Math.sin(t * 18) : 0);
+              return rest(i) + live * 0.07 * Math.sin(t * 2.2 - i * 0.9) * (0.4 + u) + sway * 0.1 * Math.sin(i * 0.7) + (i === 0 ? -o.yawHead * 0.4 - o.head * 0.4 : 0) + (i > n - 3 ? 0.35 * flick * Math.sin(t * 18) : 0);
             }, null);
             for (var i = 0; i < n; i++) B['link' + i] = M[i];
             B.head = M[-1].clone(); about(B.head, J[0].p, 0, 0, o.head * 0.5);
