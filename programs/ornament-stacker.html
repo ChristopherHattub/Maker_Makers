@@ -583,6 +583,29 @@
         return surfacePoint(on, elev, az);
       }
 
+      // Ready-made looks, one per preset, so the snowman never starts bare. Picking a preset puts its look on.
+      var OUTFITS = [
+        ['tophat', 'coaleyes', 'carrot', 'smile', 'cheeks', 'scarf', 'button', 'button', 'arms', 'mittens'],
+        ['beanie', 'bigeyes', 'carrot', 'smile', 'cheeks', 'arms'],
+        ['elf', 'happyeyes', 'carrot', 'grin', 'stripescarf', 'button', 'button', 'candyarms'],
+        ['santa', 'coaleyes', 'buttonnose', 'mustache', 'scarf', 'bigbutton', 'bigbutton', 'arms', 'stripemitts'],
+        ['cowboy', 'coaleyes', 'carrot', 'pipe', 'bowtie', 'starpin', 'arms', 'gloves'],
+        ['party', 'stareyes', 'carrot', 'grin', 'cheeks', 'bowtie', 'heartbutton', 'snowarms'],
+        []
+      ];
+      var worn = -1;
+      function wearOutfit(n, p) {
+        var balls = computeBalls(p);
+        worn = n; items = []; sel = -1;
+        (OUTFITS[n] || []).forEach(function (id) {
+          var def = ITEM_BY_ID[id], pl = defaultPlace(def, p), it = { id: id, p: pl.p, n: pl.n, size: 1, twist: 0, anchor: { p: pl.p.slice(), balls: balls } };
+          if (def.mitten) {
+            items.forEach(function (o) { if (ITEM_BY_ID[o.id].arm) it.onArm = { arm: o, side: 1 }; });
+          }
+          items.push(it);
+        });
+      }
+
       function basisFor(n) {
         var ref = Math.abs(n[1]) > 0.95 ? [0, 0, -1] : [0, 1, 0];
         var X = vnorm(vcross(ref, n)), Y = n, Z = vcross(X, Y);
@@ -988,9 +1011,13 @@
         ],
         parameters: PARAMS,
         presets: [
-          { label: 'Classic trio', values: { bodyIdx: 2, baseR: 22, taper: 72, mound: 1 } },
-          { label: 'Tiny buddy', values: { bodyIdx: 1, baseR: 20, taper: 72, mound: 1 } },
-          { label: 'Tall stack', values: { bodyIdx: 3, baseR: 22, taper: 78, mound: 1 } }
+          { label: 'Classic trio', values: { bodyIdx: 2, baseR: 22, taper: 72, mound: 1, outfit: 0 } },
+          { label: 'Tiny buddy', values: { bodyIdx: 1, baseR: 20, taper: 72, mound: 1, outfit: 1 } },
+          { label: 'Tall stack', values: { bodyIdx: 3, baseR: 22, taper: 78, mound: 1, outfit: 2 } },
+          { label: 'Santa snowman', values: { bodyIdx: 2, baseR: 22, taper: 72, mound: 1, outfit: 3 } },
+          { label: 'Cowboy snowman', values: { bodyIdx: 2, baseR: 22, taper: 74, mound: 1, outfit: 4 } },
+          { label: 'Party snowman', values: { bodyIdx: 2, baseR: 21, taper: 76, mound: 1, outfit: 5 } },
+          { label: 'Plain (dress it yourself)', values: { bodyIdx: 2, baseR: 22, taper: 72, mound: 1, outfit: 6 } }
         ],
 
         tabs: [{
@@ -1046,17 +1073,12 @@
 
         build: function (p, api) {
           lastParams = p;
+          var look = p.outfit === undefined ? 0 : p.outfit;
+          if (look !== worn) { wearOutfit(look, p); refreshBuild(); }
           if (sel >= 0 && items[sel]) { items[sel].size = p.itemSize / 100; items[sel].twist = p.itemTwist; }
           var out = build(p);
           if (api && api.setPreview) api.setPreview(sel >= 0 ? outlineFor(sel) : null);
           return out;
-        },
-        testSetup: function () {
-          items = [];
-          [['tophat'], ['coaleyes'], ['carrot'], ['smile'], ['scarf'], ['button'], ['button'], ['arms']].forEach(function (e) {
-            var pl = defaultPlace(ITEM_BY_ID[e[0]], { bodyIdx: 2, baseR: 22, taper: 72, mound: 1 });
-            items.push({ id: e[0], p: pl.p, n: pl.n, size: 1, twist: 0, anchor: { p: pl.p.slice(), balls: computeBalls({ bodyIdx: 2, baseR: 22, taper: 72, mound: 1 }) } });
-          });
         }
       };
     })();
