@@ -43,13 +43,20 @@
         };
         window.MM_GENERATOR = cfg;
       }
-      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes on a Text tab and
+      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes in the Parametric tab and
       // live in the parameters, so presets and the Workshop carry them; cfg.phrases are one-tap messages for the box last used.
       function flatPage(cfg, build) {
         cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
         cfg.presets = looks(cfg.parameters, cfg.presets);
         var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
         cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
+        cfg.creaseShading = 40; // flat faces stay flat
+        cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
+          var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
+          s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);
+          s.camera.lookAt(t);
+          s.controls.update();
+        };
         cfg.build = function (p, api) {
           texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; var b = boxes[t.key]; if (b && b !== document.activeElement) b.value = p[t.key]; });
           var F = new Flat(api.THREE);
@@ -57,8 +64,10 @@
           return F.done();
         };
         function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
-        if (texts.length) cfg.tabs = [{ id: 'text', label: 'Text', hint: 'Type your own words', mount: function (box, api) {
-          box.appendChild(el('h3', 'mm-group-title', 'Your words'));
+        if (!texts.length) return void (window.MM_GENERATOR = cfg);
+        cfg.extrasTitle = 'Your words';
+        cfg.openGroups = ['Your words'];
+        cfg.mount = function (box, api) {
           texts.forEach(function (t) {
             var input = el('input'), wrap = el('div', 'mm-slider'), head = el('div', 'mm-slider-head'), label = el('label', '', t.label);
             input.type = 'text'; input.maxLength = t.max || 30; input.autocomplete = 'off'; input.spellcheck = false; input.id = 'mm-text-' + t.key; label.htmlFor = input.id;
@@ -75,7 +84,7 @@
             cfg.phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { api.params[last] = q; boxes[last].value = q; api.rebuild(); }); row.appendChild(b); });
             box.appendChild(row);
           }
-        } }];
+        };
         window.MM_GENERATOR = cfg;
       }
       function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }

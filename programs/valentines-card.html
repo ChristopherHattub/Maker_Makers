@@ -272,7 +272,7 @@
       // ---- Lettering ----
       var FONTS = [['round', 'Rounded'], ['bubble', 'Bubble'], ['script', 'Script'], ['slab', 'Slab'], ['comic', 'Comic'], ['tall', 'Tall'], ['block', 'Block']].filter(function (f) { return typeof FONTDATA !== 'undefined' && FONTDATA[f[0]]; });
       var FONT_NAMES = FONTS.map(function (f) { return f[1]; });
-      function glyphLoops(font, ch) { // outline loops in font units (250 to the em), curves cut into short lines
+      function glyphLoops(font, ch) { // outline loops in font units (250 to the em), curves cut into short lines. In this data m is absolute, the rest relative
         var F = FONTDATA[font], d = F.g[ch], h, i;
         if (!F.loops) F.loops = {};
         if (F.loops[ch]) return F.loops[ch];
@@ -285,7 +285,7 @@
         function n() { return parseFloat(t[i++]); }
         while (i < t.length) {
           if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
-          if (cmd === 'm') { x += n(); y += n(); l = [[x, y]]; all.push(l); cmd = 'l'; }
+          if (cmd === 'm') { x = n(); y = n(); l = [[x, y]]; all.push(l); cmd = 'l'; }
           else if (cmd === 'M') { x = n(); y = n(); l = [[x, y]]; all.push(l); cmd = 'L'; }
           else if (cmd === 'l') { x += n(); y += n(); l.push([x, y]); } else if (cmd === 'L') { x = n(); y = n(); l.push([x, y]); }
           else if (cmd === 'h') { x += n(); l.push([x, y]); } else if (cmd === 'H') { x = n(); l.push([x, y]); }
@@ -294,7 +294,7 @@
             var r = cmd === 'q', cx = (r ? x : 0) + n(), cy = (r ? y : 0) + n(), ex = (r ? x : 0) + n(), ey = (r ? y : 0) + n();
             for (var s = 1; s <= 5; s++) { var u = s / 5, w = 1 - u; l.push([w * w * x + 2 * w * u * cx + u * u * ex, w * w * y + 2 * w * u * cy + u * u * ey]); }
             x = ex; y = ey;
-          } else if (cmd === 'z' || cmd === 'Z') { if (l && l.length) { x = l[0][0]; y = l[0][1]; } } else i++;
+          } else if (cmd !== 'z' && cmd !== 'Z') i++;
         }
         return F.loops[ch] = { adv: d[0], loops: all };
       }
@@ -450,13 +450,20 @@
         };
         window.MM_GENERATOR = cfg;
       }
-      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes on a Text tab and
+      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes in the Parametric tab and
       // live in the parameters, so presets and the Workshop carry them; cfg.phrases are one-tap messages for the box last used.
       function flatPage(cfg, build) {
         cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
         cfg.presets = looks(cfg.parameters, cfg.presets);
         var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
         cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
+        cfg.creaseShading = 40; // flat faces stay flat
+        cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
+          var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
+          s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);
+          s.camera.lookAt(t);
+          s.controls.update();
+        };
         cfg.build = function (p, api) {
           texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; var b = boxes[t.key]; if (b && b !== document.activeElement) b.value = p[t.key]; });
           var F = new Flat(api.THREE);
@@ -464,8 +471,10 @@
           return F.done();
         };
         function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
-        if (texts.length) cfg.tabs = [{ id: 'text', label: 'Text', hint: 'Type your own words', mount: function (box, api) {
-          box.appendChild(el('h3', 'mm-group-title', 'Your words'));
+        if (!texts.length) return void (window.MM_GENERATOR = cfg);
+        cfg.extrasTitle = 'Your words';
+        cfg.openGroups = ['Your words'];
+        cfg.mount = function (box, api) {
           texts.forEach(function (t) {
             var input = el('input'), wrap = el('div', 'mm-slider'), head = el('div', 'mm-slider-head'), label = el('label', '', t.label);
             input.type = 'text'; input.maxLength = t.max || 30; input.autocomplete = 'off'; input.spellcheck = false; input.id = 'mm-text-' + t.key; label.htmlFor = input.id;
@@ -482,7 +491,7 @@
             cfg.phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { api.params[last] = q; boxes[last].value = q; api.rebuild(); }); row.appendChild(b); });
             box.appendChild(row);
           }
-        } }];
+        };
         window.MM_GENERATOR = cfg;
       }
       function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }

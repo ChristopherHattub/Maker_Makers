@@ -96,7 +96,7 @@
       // ---- Lettering ----
       var FONTS = [['round', 'Rounded'], ['bubble', 'Bubble'], ['script', 'Script'], ['slab', 'Slab'], ['comic', 'Comic'], ['tall', 'Tall'], ['block', 'Block']].filter(function (f) { return typeof FONTDATA !== 'undefined' && FONTDATA[f[0]]; });
       var FONT_NAMES = FONTS.map(function (f) { return f[1]; });
-      function glyphLoops(font, ch) { // outline loops in font units (250 to the em), curves cut into short lines
+      function glyphLoops(font, ch) { // outline loops in font units (250 to the em), curves cut into short lines. In this data m is absolute, the rest relative
         var F = FONTDATA[font], d = F.g[ch], h, i;
         if (!F.loops) F.loops = {};
         if (F.loops[ch]) return F.loops[ch];
@@ -109,7 +109,7 @@
         function n() { return parseFloat(t[i++]); }
         while (i < t.length) {
           if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
-          if (cmd === 'm') { x += n(); y += n(); l = [[x, y]]; all.push(l); cmd = 'l'; }
+          if (cmd === 'm') { x = n(); y = n(); l = [[x, y]]; all.push(l); cmd = 'l'; }
           else if (cmd === 'M') { x = n(); y = n(); l = [[x, y]]; all.push(l); cmd = 'L'; }
           else if (cmd === 'l') { x += n(); y += n(); l.push([x, y]); } else if (cmd === 'L') { x = n(); y = n(); l.push([x, y]); }
           else if (cmd === 'h') { x += n(); l.push([x, y]); } else if (cmd === 'H') { x = n(); l.push([x, y]); }
@@ -118,7 +118,7 @@
             var r = cmd === 'q', cx = (r ? x : 0) + n(), cy = (r ? y : 0) + n(), ex = (r ? x : 0) + n(), ey = (r ? y : 0) + n();
             for (var s = 1; s <= 5; s++) { var u = s / 5, w = 1 - u; l.push([w * w * x + 2 * w * u * cx + u * u * ex, w * w * y + 2 * w * u * cy + u * u * ey]); }
             x = ex; y = ey;
-          } else if (cmd === 'z' || cmd === 'Z') { if (l && l.length) { x = l[0][0]; y = l[0][1]; } } else i++;
+          } else if (cmd !== 'z' && cmd !== 'Z') i++;
         }
         return F.loops[ch] = { adv: d[0], loops: all };
       }

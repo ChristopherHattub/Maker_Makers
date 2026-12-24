@@ -35,7 +35,7 @@
         if (p.top === 1) { F.on('ears').add('ears', both2(put(ell([0, 9, 0], [4.4, 14, 3]), [W * 0.3, cy + H * 0.93, 0], -12)), C[0], { fine: 0.45 }); F.add('earsInner', both2(put(ell([0, 9.4, 2], [2.4, 10, 1.7]), [W * 0.3, cy + H * 0.93, 0], -12)), '#ffb3cf', { fine: 0.4 }); }
         if (p.top === 2) F.on('bow').add('bow', put(any([both2(cap([2, 0, 0], [7.4, 0.5, 0], 1.8, 4)), ball([0, 0, 0.6], 2.7)], 0.6), [0, cy + H * 0.99, 0]), C[1], { fine: 0.4 });
         if (p.top === 3) F.on('loop').add('loop', function (x, y, z) { return Math.hypot(Math.hypot(x, y - cy - H - 2.8) - 3.9, z) - 1.45; }, C[1], { fine: 0.4 });
-        if (p.stand === 1) F.on('stand').add('stand', function (x, y, z) { var a = Math.atan2(x, z), r = Math.hypot(x, z); return Math.max(Math.abs(r - W * 0.62 - Math.abs(y - 5) * 0.35) - 2.2, -y, y - 9.5 - 0.8 * Math.cos(a * 10)) * 0.85; }, C[2]);
+        if (p.stand === 1) F.on('stand').add('stand', function (x, y, z) { var a = Math.atan2(x, z), r = Math.hypot(x, z); var w = r - W * 0.62 - Math.abs(y - 5) * 0.35; return Math.max(y < 7 ? w - 2.2 : Math.abs(w) - 2.2, -y, y - 9.5 - 0.8 * Math.cos(a * 10)) * 0.85; }, C[2]);
         if (p.stand === 2) { F.on('stand').add('grass', function (x, y, z) { var a = Math.atan2(x, z), r = Math.hypot(x, z), t = Math.abs(cell(a / TAU, 22)) * 2; return Math.max(r - W * 0.86 - y * 0.16, y - 13 + 8.5 * t, -y) * 0.6; }, '#6cbf5a', { fine: 0.45 }); F.add('grassFlowers', spin(ell([0, 9.5, W * 0.86 + 1.6], [2.2, 2.2, 1.6]), 5, 0.3), C[1], { fine: 0.4 }); }
         return F.done();
       }

@@ -376,6 +376,41 @@
       };
 
 
+      // Holiday kit, used by both solid and flat models (source: tools/holiday/common.js).
+      // A 2D outline worked out once on a grid and read back smoothly: makes detailed outlines cheap.
+      function baked(g, x0, y0, x1, y1, c) {
+        var w = Math.ceil((x1 - x0) / c) + 2, h = Math.ceil((y1 - y0) / c) + 2, v = new Float32Array(w * h), i, j;
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) v[j * w + i] = g(x0 + i * c, y0 + j * c);
+        return function (x, y) {
+          var a = (x - x0) / c, b = (y - y0) / c, out = 0, u, t;
+          if (a < 0) { out += a * a; a = 0; } else if (a > w - 1.001) { u = a - w + 1.001; out += u * u; a = w - 1.001; }
+          if (b < 0) { out += b * b; b = 0; } else if (b > h - 1.001) { u = b - h + 1.001; out += u * u; b = h - 1.001; }
+          var i = a | 0, j = b | 0, p = j * w + i; a -= i; b -= j;
+          t = (v[p] * (1 - a) + v[p + 1] * a) * (1 - b) + (v[p + w] * (1 - a) + v[p + w + 1] * a) * b;
+          return out ? Math.max(t, 0) + Math.sqrt(out) * c : t;
+        };
+      }
+      // Smooth curve through points (any number of coordinates), n steps between neighbours.
+      function curve(pts, n, closed) {
+        var out = [], m = pts.length, last = closed ? m : m - 1;
+        function P(i) { return closed ? pts[(i + m) % m] : pts[clamp(i, 0, m - 1)]; }
+        for (var i = 0; i < last; i++) for (var s = 0; s < n; s++) {
+          var t = s / n, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+          out.push(b.map(function (q, k) { return 0.5 * (2 * q + (c[k] - a[k]) * t + (2 * a[k] - 5 * q + 4 * c[k] - d[k]) * t * t + (3 * q - a[k] - 3 * c[k] + d[k]) * t * t * t); }));
+        }
+        if (!closed) out.push(pts[m - 1].slice());
+        return out;
+      }
+      function mix(a, b, t) { var o = '#'; for (var i = 1; i < 7; i += 2) o += ('0' + Math.round(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16)).slice(-2); return o; } // two colours
+      function clover2(n, R) { // n heart-shaped leaves and a stem-free centre
+        var h = heart2(R * 0.66), g = function (x, y) {
+          var w = TAU / n, a = Math.atan2(x, y), r = Math.sqrt(x * x + y * y);
+          a -= Math.round(a / w) * w;
+          return Math.min(h(r * Math.sin(a), r * Math.cos(a) - R * 0.6), r - R * 0.2);
+        };
+        return baked(g, -R * 1.4, -R * 1.4, R * 1.4, R * 1.4, R / 60);
+      }
+      function cloverStem(R, w) { return any([rod2([0, 0], [R * 0.12, -R * 0.65], w * 0.7, w), rod2([R * 0.12, -R * 0.65], [R * 0.42, -R * 1.12], w, w * 1.2)]); }
       // =======================================================================
       // Holiday kit, solid models (source: tools/holiday/solids.js). Sits on the shape kit of the flexi animals (tools/flexi-v2/kit.js):
       // shapes are distance functions f(x, y, z) in mm, y up, z towards the viewer. Every piece is propped up from the bed at 42 degrees
@@ -395,19 +430,6 @@
         }
         return this;
       };
-      // A 2D outline worked out once on a grid and read back smoothly: makes detailed outlines cheap.
-      function baked(g, x0, y0, x1, y1, c) {
-        var w = Math.ceil((x1 - x0) / c) + 2, h = Math.ceil((y1 - y0) / c) + 2, v = new Float32Array(w * h), i, j;
-        for (j = 0; j < h; j++) for (i = 0; i < w; i++) v[j * w + i] = g(x0 + i * c, y0 + j * c);
-        return function (x, y) {
-          var a = (x - x0) / c, b = (y - y0) / c, out = 0, u, t;
-          if (a < 0) { out += a * a; a = 0; } else if (a > w - 1.001) { u = a - w + 1.001; out += u * u; a = w - 1.001; }
-          if (b < 0) { out += b * b; b = 0; } else if (b > h - 1.001) { u = b - h + 1.001; out += u * u; b = h - 1.001; }
-          var i = a | 0, j = b | 0, p = j * w + i; a -= i; b -= j;
-          t = (v[p] * (1 - a) + v[p + 1] * a) * (1 - b) + (v[p + w] * (1 - a) + v[p + w + 1] * a) * b;
-          return out ? Math.max(t, 0) + Math.sqrt(out) * c : t;
-        };
-      }
       // The same for a solid that many pieces are measured against: worked out once on a coarse grid, exact enough near its skin.
       function baked3(f, b, c) {
         var w = Math.ceil((b[1] - b[0]) / c) + 2, h = Math.ceil((b[3] - b[2]) / c) + 2, t = Math.ceil((b[5] - b[4]) / c) + 2, v = new Float32Array(w * h * t), i, j, k, p = 0, L = w * h;
@@ -420,17 +442,6 @@
           return a * (1 - z) + ((v[p] * (1 - x) + v[p + 1] * x) * (1 - y) + (v[p + w] * (1 - x) + v[p + w + 1] * x) * y) * z;
         };
       }
-      // Smooth curve through points (any number of coordinates), n steps between neighbours.
-      function curve(pts, n, closed) {
-        var out = [], m = pts.length, last = closed ? m : m - 1;
-        function P(i) { return closed ? pts[(i + m) % m] : pts[clamp(i, 0, m - 1)]; }
-        for (var i = 0; i < last; i++) for (var s = 0; s < n; s++) {
-          var t = s / n, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
-          out.push(b.map(function (q, k) { return 0.5 * (2 * q + (c[k] - a[k]) * t + (2 * a[k] - 5 * q + 4 * c[k] - d[k]) * t * t + (3 * q - a[k] - 3 * c[k] + d[k]) * t * t * t); }));
-        }
-        if (!closed) out.push(pts[m - 1].slice());
-        return out;
-      }
       // Solid of revolution from a profile [[radius, height], ...] going up, closed on the axis. soft: draw a smooth curve through the points.
       function lathe(prof, soft) {
         var p = soft ? curve(prof, 6) : prof, R = 0, lo = BIG, hi = -BIG, poly = [];
@@ -439,7 +450,6 @@
         var g = baked(poly2(poly), 0, lo - 6, R + 6, hi + 6, Math.max(0.25, R / 160));
         return function (x, y, z) { return g(Math.sqrt(x * x + z * z), y); };
       }
-      function mix(a, b, t) { var o = '#'; for (var i = 1; i < 7; i += 2) o += ('0' + Math.round(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16)).slice(-2); return o; } // two colours
       // Many small shapes at once: [[shape, [x, y, z], radius], ...]; those out of reach are skipped, so a crowd stays cheap.
       function crowd(list) {
         return function (x, y, z) {
@@ -457,15 +467,6 @@
         var w = TAU / n;
         return function (x, y, z) { var a = Math.atan2(x, z) - (turn || 0), r = Math.sqrt(x * x + z * z); a -= Math.round(a / w) * w; return f(r * Math.sin(a), y, r * Math.cos(a)); };
       }
-      function clover2(n, R) { // n heart-shaped leaves and a stem-free centre
-        var h = heart2(R * 0.56), g = function (x, y) {
-          var w = TAU / n, a = Math.atan2(x, y), r = Math.sqrt(x * x + y * y);
-          a -= Math.round(a / w) * w;
-          return Math.min(h(r * Math.sin(a), r * Math.cos(a) - R * 0.62), r - R * 0.16);
-        };
-        return baked(g, -R * 1.4, -R * 1.4, R * 1.4, R * 1.4, R / 60);
-      }
-      function cloverStem(R, w) { return any([rod2([0, 0], [R * 0.12, -R * 0.65], w * 0.7, w), rod2([R * 0.12, -R * 0.65], [R * 0.42, -R * 1.12], w, w * 1.2)]); }
 
       // One figure: named, coloured pieces. The first piece added to a place ('body', 'head', ...) is its skin, for putting things on.
       function Fig(p, draft, box, cell) {
@@ -721,6 +722,51 @@
         };
         window.MM_GENERATOR = cfg;
       }
+      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes in the Parametric tab and
+      // live in the parameters, so presets and the Workshop carry them; cfg.phrases are one-tap messages for the box last used.
+      function flatPage(cfg, build) {
+        cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
+        cfg.presets = looks(cfg.parameters, cfg.presets);
+        var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
+        cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
+        cfg.creaseShading = 40; // flat faces stay flat
+        cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
+          var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
+          s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);
+          s.camera.lookAt(t);
+          s.controls.update();
+        };
+        cfg.build = function (p, api) {
+          texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; var b = boxes[t.key]; if (b && b !== document.activeElement) b.value = p[t.key]; });
+          var F = new Flat(api.THREE);
+          build(p, F);
+          return F.done();
+        };
+        function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+        if (!texts.length) return void (window.MM_GENERATOR = cfg);
+        cfg.extrasTitle = 'Your words';
+        cfg.openGroups = ['Your words'];
+        cfg.mount = function (box, api) {
+          texts.forEach(function (t) {
+            var input = el('input'), wrap = el('div', 'mm-slider'), head = el('div', 'mm-slider-head'), label = el('label', '', t.label);
+            input.type = 'text'; input.maxLength = t.max || 30; input.autocomplete = 'off'; input.spellcheck = false; input.id = 'mm-text-' + t.key; label.htmlFor = input.id;
+            if (api.params[t.key] === undefined) api.params[t.key] = t.value;
+            input.value = api.params[t.key]; input.placeholder = t.hint || '';
+            input.addEventListener('input', function () { api.params[t.key] = input.value; api.rebuild(); });
+            input.addEventListener('focus', function () { last = t.key; });
+            head.appendChild(label); wrap.appendChild(head); wrap.appendChild(input); box.appendChild(wrap); boxes[t.key] = input;
+          });
+          box.appendChild(el('p', 'mm-note', 'Type <3 for a heart. The words shrink and wrap to fit.'));
+          if (cfg.phrases) {
+            box.appendChild(el('h3', 'mm-group-title', 'Quick words'));
+            var row = el('div', 'mm-chips');
+            cfg.phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { api.params[last] = q; boxes[last].value = q; api.rebuild(); }); row.appendChild(b); });
+            box.appendChild(row);
+          }
+        };
+        window.MM_GENERATOR = cfg;
+      }
+      function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }
       holidayPage({
         code: 'MM-022', category: 'FALL // FIGURES', title: 'Scarecrow Stacker', fileName: 'Scarecrow_Stacker', minFrame: 110,
         partNames: { hay: 'Hay bale', twine: 'Twine', ground: 'Ground', sprouts: 'Sprouts', pants: 'Trousers', cuffStraw: 'Straw feet', shirt: 'Shirt', sleeves: 'Sleeves', hands: 'Straw hands', cuffs: 'Cuffs', bib: 'Bib', straps: 'Straps', buttons: 'Buttons', vest: 'Vest', patches: 'Patches', ruffle: 'Straw collar', head: 'Head', eyes: 'Eyes', shine: 'Eye sparkle', nose: 'Nose', blush: 'Cheeks', mouth: 'Smile', stitches: 'Stitches', hair: 'Straw hair', hat: 'Hat', hatBand: 'Hat band', flower: 'Flower', crow: 'Crow', crowBeak: 'Crow beak', crowEyes: 'Crow eyes' },

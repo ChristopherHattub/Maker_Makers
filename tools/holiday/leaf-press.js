@@ -29,7 +29,7 @@
         var vein = union2.apply(null, veins), stem = line2([[0, L.base + S * 0.1, w * 0.7], [S * 0.03, L.base - S * 0.16, w * 0.75], [S * 0.1, L.base - S * 0.34, w * 0.95]]);
         if (p.mode === 0) { // ornament
           var hole = [0, S + 1.6 + (p.leaf === 3 ? -S * 0.32 : 0)], tab = move2(disc2(p.loopR), hole[0], hole[1]), ho = move2(disc2(p.loopR - 2.1), hole[0], hole[1]);
-          if (p.leaf === 3) { tab = move2(disc2(p.loopR), 0, S * 0.66); ho = move2(disc2(p.loopR - 2.1), 0, S * 0.66); }
+          if (p.leaf === 3) { tab = move2(disc2(p.loopR), 0, S * 0.6); ho = move2(disc2(p.loopR - 2.1), 0, S * 0.6); }
           F.plate('leaf', minus2(union2(g, stem, p.loop ? tab : g), p.loop ? ho : function () { return 9; }), 0, t, C[0], { box: box, cell: c, soft: 0.8 });
           var glow = off2(g, -S * 0.085), dots = p.loop ? minus2(glow, off2(ho, 1.6)) : glow;
           if (p.glow) F.plate('glow', dots, t - 0.6, t + 0.5, C[1], { box: box, cell: c });

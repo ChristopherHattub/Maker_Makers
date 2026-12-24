@@ -272,7 +272,7 @@
       // ---- Lettering ----
       var FONTS = [['round', 'Rounded'], ['bubble', 'Bubble'], ['script', 'Script'], ['slab', 'Slab'], ['comic', 'Comic'], ['tall', 'Tall'], ['block', 'Block']].filter(function (f) { return typeof FONTDATA !== 'undefined' && FONTDATA[f[0]]; });
       var FONT_NAMES = FONTS.map(function (f) { return f[1]; });
-      function glyphLoops(font, ch) { // outline loops in font units (250 to the em), curves cut into short lines
+      function glyphLoops(font, ch) { // outline loops in font units (250 to the em), curves cut into short lines. In this data m is absolute, the rest relative
         var F = FONTDATA[font], d = F.g[ch], h, i;
         if (!F.loops) F.loops = {};
         if (F.loops[ch]) return F.loops[ch];
@@ -285,7 +285,7 @@
         function n() { return parseFloat(t[i++]); }
         while (i < t.length) {
           if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
-          if (cmd === 'm') { x += n(); y += n(); l = [[x, y]]; all.push(l); cmd = 'l'; }
+          if (cmd === 'm') { x = n(); y = n(); l = [[x, y]]; all.push(l); cmd = 'l'; }
           else if (cmd === 'M') { x = n(); y = n(); l = [[x, y]]; all.push(l); cmd = 'L'; }
           else if (cmd === 'l') { x += n(); y += n(); l.push([x, y]); } else if (cmd === 'L') { x = n(); y = n(); l.push([x, y]); }
           else if (cmd === 'h') { x += n(); l.push([x, y]); } else if (cmd === 'H') { x = n(); l.push([x, y]); }
@@ -294,7 +294,7 @@
             var r = cmd === 'q', cx = (r ? x : 0) + n(), cy = (r ? y : 0) + n(), ex = (r ? x : 0) + n(), ey = (r ? y : 0) + n();
             for (var s = 1; s <= 5; s++) { var u = s / 5, w = 1 - u; l.push([w * w * x + 2 * w * u * cx + u * u * ex, w * w * y + 2 * w * u * cy + u * u * ey]); }
             x = ex; y = ey;
-          } else if (cmd === 'z' || cmd === 'Z') { if (l && l.length) { x = l[0][0]; y = l[0][1]; } } else i++;
+          } else if (cmd !== 'z' && cmd !== 'Z') i++;
         }
         return F.loops[ch] = { adv: d[0], loops: all };
       }
@@ -375,7 +375,7 @@
       }
       var GREENS = [['#3f9b4e', '#7cd96a', '#ffd23f'], ['#2f7d43', '#4fbf5f', '#ffffff'], ['#8fd86a', '#3f9b4e', '#ffd23f'], ['#ffc93f', '#fff0a8', '#3f9b4e'], ['#3f9b4e', '#ffffff', '#ff9f1c']];
       function buildChain(p, F) {
-        var C = GREENS[p.scheme], n = p.links, s = p.leaf, t = p.thick, step = s * 2.1 + p.bridge, cell = Math.max(0.22, s / 90), rows = p.fold ? Math.ceil(n * step / 200) : 1, per = Math.ceil(n / rows), i, last = null;
+        var C = GREENS[p.scheme], n = p.links, s = p.leaf, t = p.thick, step = s * 2.1 + p.bridge, cell = Math.max(0.22, s / 90), rows = p.fold ? Math.ceil((n * step + 16) / 180) : 1, per = Math.ceil(n / rows), i, last = null, strips = [], far = [BIG, BIG, -BIG, -BIG];
         for (i = 0; i < n; i++) {
           var row = Math.floor(i / per), k = i % per, m = Math.min(per, n - row * per), x = ((row % 2 ? m - 1 - k : k) - (per - 1) / 2) * step, y = -row * step, leaves = p.leaves === 2 ? (i % 2 ? 4 : 3) : p.leaves + 3, turn = leaves === 4 ? 45 + p.twist : p.twist + (p.wiggle ? (i % 2 ? 180 : 0) : 0), B = [x - s * 1.5, y - s * 1.5, x + s * 1.5, y + s * 1.5];
           var g = clover2(leaves, s), light = p.wiggle && i % 2 && p.scheme !== 4 ? 1 : 0, a = light ? C[1] : C[0], b = light ? C[0] : C[1], id = light ? 'cloverB' : 'clover';
@@ -385,10 +385,12 @@
           if (p.veins === 2) F.plate(light || id === 'cloverB' ? 'veinsB' : 'veins', move2(clover2(leaves, s * 0.7), x, y, turn), t - 0.6, t + 0.6, b, { box: B, cell: cell });
           if (p.middle) F.plate('middles', move2(disc2(s * 0.15), x, y), t - 0.6, t + 1.4, C[2], { box: B, cell: 0.22, soft: 0.6 });
           // Thin strips that bend, reaching right into both clovers
-          if (last) { var A = last, Z = [x, y]; F.plate('bridges', rod2(A, Z, p.bridgeW / 2, p.bridgeW / 2), 0, p.bridgeT, a === '#ffffff' ? C[0] : C[0], { box: [Math.min(A[0], x) - 4, Math.min(A[1], y) - 4, Math.max(A[0], x) + 4, Math.max(A[1], y) + 4], cell: 0.3 }); }
+          if (last) strips.push(rod2(last, [x, y], p.bridgeW / 2, p.bridgeW / 2));
           if (p.rings && (i === 0 || (i === n - 1 && p.rings === 2))) { var side = (i === 0 ? -1 : 1) * (row % 2 ? -1 : 1), R = p.ringR, cx = x + side * (s * 1.02 + R + 2.2); F.plate('rings', union2(move2(ring2(R + 1.1, 2.2), cx, y), rod2([x + side * s * 0.4, y], [cx - side * (R + 1.2), y], p.bridgeW / 2, p.bridgeW / 2)), 0, Math.max(p.bridgeT, t * 0.75), C[0], { box: [Math.min(cx, x) - R - 5, y - R - 5, Math.max(cx, x) + R + 5, y + R + 5], cell: 0.25 }); }
           last = [x, y];
+          far = [Math.min(far[0], x - 5), Math.min(far[1], y - 5), Math.max(far[2], x + 5), Math.max(far[3], y + 5)];
         }
+        if (strips.length) F.plate('bridges', union2.apply(null, strips), 0, p.bridgeT, C[0], { box: far, cell: 0.35 });
         function rodD(X, Y, y0, x1, y1) { var dx = x1, dy = y1 - y0, q = clamp((X * dx + (Y - y0) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(X - dx * q, Y - y0 - dy * q) - s * 0.024; }
       }
       // =======================================================================
@@ -436,13 +438,20 @@
         };
         window.MM_GENERATOR = cfg;
       }
-      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes on a Text tab and
+      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes in the Parametric tab and
       // live in the parameters, so presets and the Workshop carry them; cfg.phrases are one-tap messages for the box last used.
       function flatPage(cfg, build) {
         cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
         cfg.presets = looks(cfg.parameters, cfg.presets);
         var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
         cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
+        cfg.creaseShading = 40; // flat faces stay flat
+        cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
+          var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
+          s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);
+          s.camera.lookAt(t);
+          s.controls.update();
+        };
         cfg.build = function (p, api) {
           texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; var b = boxes[t.key]; if (b && b !== document.activeElement) b.value = p[t.key]; });
           var F = new Flat(api.THREE);
@@ -450,8 +459,10 @@
           return F.done();
         };
         function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
-        if (texts.length) cfg.tabs = [{ id: 'text', label: 'Text', hint: 'Type your own words', mount: function (box, api) {
-          box.appendChild(el('h3', 'mm-group-title', 'Your words'));
+        if (!texts.length) return void (window.MM_GENERATOR = cfg);
+        cfg.extrasTitle = 'Your words';
+        cfg.openGroups = ['Your words'];
+        cfg.mount = function (box, api) {
           texts.forEach(function (t) {
             var input = el('input'), wrap = el('div', 'mm-slider'), head = el('div', 'mm-slider-head'), label = el('label', '', t.label);
             input.type = 'text'; input.maxLength = t.max || 30; input.autocomplete = 'off'; input.spellcheck = false; input.id = 'mm-text-' + t.key; label.htmlFor = input.id;
@@ -468,7 +479,7 @@
             cfg.phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { api.params[last] = q; boxes[last].value = q; api.rebuild(); }); row.appendChild(b); });
             box.appendChild(row);
           }
-        } }];
+        };
         window.MM_GENERATOR = cfg;
       }
       function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }
@@ -476,7 +487,7 @@
         code: 'MM-054', category: "ST PATRICK'S // LUCKY CHARMS", title: 'Clover Chain', fileName: 'Clover_Chain', minFrame: 90,
         partNames: { clover: 'Clovers', cloverB: 'Clovers, second color', cloverC: 'Clovers, third color', veins: 'Leaf veins', veinsB: 'Leaf veins, second color', middles: 'Middles', bridges: 'Bendy strips', rings: 'Rings' },
         parameters: [
-          num('Chain', 'links', 'Clovers', 1, 12, 4, '', 1), opt('Clover', 'leaves', 'Leaves', ['Three', 'Four', 'Taking turns'], 0), opt('Clover', 'scheme', 'Colors', ['Clover green', 'Deep green', 'Spring', 'Gold', 'Irish flag'], 0), opt('Clover', 'wiggle', 'Every other one', ['The same', 'Flipped, second color'], 1), num('Clover', 'leaf', 'Clover size', 10, 40, 20, 'mm', 1), num('Clover', 'thick', 'Thickness', 2, 6, 3.4, 'mm', 0.2), num('Clover', 'twist', 'Turn', 0, 60, 0, '°', 5), opt('Clover', 'veins', 'Leaf detail', ['Off', 'Veins', 'Two-tone leaves'], 1), opt('Clover', 'middle', 'Golden middle', ['Off', 'On'], 0), opt('Clover', 'stem', 'Stems', ['Off', 'On'], 0, function (p) { return !p.wiggle && p.leaves !== 1; }),
+          num('Chain', 'links', 'Clovers', 1, 12, 4, '', 1), opt('Clover', 'leaves', 'Leaves', ['Three', 'Four', 'Taking turns'], 0), opt('Clover', 'scheme', 'Colors', ['Clover green', 'Deep green', 'Spring', 'Gold', 'Irish flag'], 0), opt('Clover', 'wiggle', 'Every other one', ['The same', 'Flipped, second color'], 1), num('Clover', 'leaf', 'Clover size', 10, 40, 17, 'mm', 1), num('Clover', 'thick', 'Thickness', 2, 6, 3.4, 'mm', 0.2), num('Clover', 'twist', 'Turn', 0, 60, 0, '°', 5), opt('Clover', 'veins', 'Leaf detail', ['Off', 'Veins', 'Two-tone leaves'], 1), opt('Clover', 'middle', 'Golden middle', ['Off', 'On'], 0), opt('Clover', 'stem', 'Stems', ['Off', 'On'], 0, function (p) { return !p.wiggle && p.leaves !== 1; }),
           num('Chain', 'bridge', 'Gap between clovers', 2, 24, 4, 'mm', 1), num('Chain', 'bridgeW', 'Strip width', 2, 8, 4, 'mm', 0.5), num('Chain', 'bridgeT', 'Strip thickness', 0.6, 3, 1, 'mm', 0.2), opt('Chain', 'fold', 'Long chains', ['One straight line', 'Fold back to fit the bed'], 1), opt('Chain', 'rings', 'Rings', ['None', 'One end', 'Both ends'], 2), num('Chain', 'ringR', 'Ring size', 2, 8, 3.5, 'mm', 0.5, function (p) { return p.rings; })
         ],
         presets: [['Lucky garland', {}], ['Four-leaf charm', { links: 1, leaves: 1, rings: 1, leaf: 26, veins: 2, thick: 3 }], ['Shamrock keychain', { links: 1, rings: 1, stem: 1, wiggle: 0, leaf: 24, scheme: 1 }], ['Irish flag chain', { links: 3, scheme: 4, wiggle: 0, veins: 2 }], ['Gold and green', { scheme: 3, leaves: 1, middle: 1, links: 4 }], ['Long party garland', { links: 10, leaf: 17, scheme: 2, leaves: 2 }]]

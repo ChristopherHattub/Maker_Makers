@@ -1,11 +1,10 @@
-      var CANDY = ['#ffb3cf', '#fff0a8', '#b9ecd2', '#d6c2fa', '#bfe3fb', '#ffd0a8'], INKS = ['#d7263d', '#ffffff', '#6d3fb0', '#ff4f8a'];
+      var CANDY = ['#ff9cc2', '#ffe27a', '#8fe0b8', '#c3a6f7', '#92d0f7', '#ffb878'], INKS = ['#d7263d', '#ffffff', '#6d3fb0', '#ff4f8a'];
       function candyShape(kind, s) {
         if (kind === 1) return box2(s * 0.47, s * 0.47, s * 0.16);
         if (kind === 2) return disc2(s * 0.5);
         if (kind === 3) return function (x, y) { return (Math.hypot(x / (s * 0.58), y / (s * 0.42)) - 1) * s * 0.42; };
         if (kind === 4) return off2(star2(5, s * 0.6, s * 0.36), s * 0.03);
-        var pts = []; for (var i = 0; i < 90; i++) { var a = i / 90 * TAU, z = Math.sin(a); pts.push([16.5 * z * z * z * s / 33, (12.6 * Math.cos(a) - 4.4 * Math.cos(2 * a) - 1.6 * Math.cos(3 * a) - 0.6 * Math.cos(4 * a) + 2) * s / 33]); }
-        return off2(poly2(pts), s * 0.02);
+        return poly2(outline(union2(rod2([0, -s * 0.43], [-s * 0.225, s * 0.17], s * 0.05, s * 0.275), rod2([0, -s * 0.43], [s * 0.225, s * 0.17], s * 0.05, s * 0.275)), [-s, -s, s, s], 0.4)[0]);
       }
       function buildCandy(p, F) {
         var s = p.size, g = baked(candyShape(p.shape, s), -s * 0.75, -s * 0.75, s * 0.75, s * 0.75, 0.3), n = p.candies, B = s * 0.72, box0 = [-B, -B, B, B], font = FONTS[p.font][0], t = p.thick, ink = INKS[p.ink], cols = p.layout ? n : Math.ceil(Math.sqrt(n * 1.4)), rows = Math.ceil(n / cols), step = p.layout ? s * 0.8 : s * (p.shape === 3 ? 1.22 : p.shape === 4 ? 1.16 : 1.08) + 1.5, words = [p.t1, p.t2, p.t3, p.t4, p.t5, p.t6];

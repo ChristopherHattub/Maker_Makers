@@ -19,8 +19,8 @@
         function clover(x, y, s, deg, y0) { var g = clover2(p.leaves + 3, s), st = cloverStem(s, s * 0.13), whole = move2(union2(g, st), x, y, deg), inner = move2(baked(function (a, b) { return clover2l(a, b, s); }, -s * 1.4, -s * 1.4, s * 1.4, s * 1.4, 0.3), x, y, deg); F.plate('clover', off2(whole, 0.2), y0, t + 2.6, C[2], { box: B, cell: 0.22, soft: 0.6 }); F.plate('veins', inner, t + 2, t + 3.2, mix(C[2], '#ffffff', 0.4), { box: B, cell: 0.2 }); }
         function clover2l(a, b, s) { var n = p.leaves + 3, w = TAU / n, g = Math.atan2(a, b), q = Math.hypot(a, b); g -= Math.round(g / w) * w; return Math.max(Math.hypot(q * Math.sin(g), Math.min(q * Math.cos(g) - s * 0.2, 0) + Math.max(q * Math.cos(g) - s * 0.74, 0)) - s * 0.045, 0 - 9); }
         var toe = sgn * -r * 1.08;
-        if (p.clover === 1) clover(0, toe + sgn * w * 0.1, w * 0.86 * p.cloverSize / 100, 0, t);
-        if (p.clover === 2) { clover(0, toe, w * 0.8 * p.cloverSize / 100, 0, t); [-1, 1].forEach(function (s) { var q = mid(s * 0.98); clover(q[0], sgn * (q[1] - w * 0.25), w * 0.62 * p.cloverSize / 100, s * 20, t); }); }
+        if (p.clover === 1) clover(0, toe + sgn * w * 0.1, w * 0.86 * p.cloverSize / 100, 0, 0);
+        if (p.clover === 2) { clover(0, toe, w * 0.8 * p.cloverSize / 100, 0, 0); [-1, 1].forEach(function (s) { var q = mid(s * 0.98); clover(q[0], sgn * (q[1] - w * 0.25), w * 0.62 * p.cloverSize / 100, s * 20, 0); }); }
         if (p.clover === 3) { var s0 = r * 0.52 * p.cloverSize / 100; F.plate('bridge', minus2(rod2([0, toe], [0, sgn * r * 0.02], 2.6, 2.2), off2(shoe, -1)), 0, t * 0.7, C[0], { box: B, cell: 0.28 }); clover(0, sgn * r * 0.04, s0, 0, 0); }
         // Words on a ribbon across the shoe
         if (String(p.words || '').trim()) {

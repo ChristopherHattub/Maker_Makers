@@ -9,7 +9,7 @@
         if (p.handles) F.add('handles', both2(put(function (x, y, z) { var q = Math.hypot(x, y) - 5.2; return Math.hypot(q, z) - 1.9; }, [R * 1.0, H * 0.66, 0])), mix(C[0], '#ffffff', 0.14));
         if (p.front === 1 || p.front === 3) {
           var by = H * 0.4, bh = 3.4;
-          F.add('belt', function (x, y, z) { var d = body(x, y, z); return Math.max(Math.abs(y - by) - bh, d - 1, -d - 1) * 0.9; }, p.scheme === 1 ? '#20242e' : '#2f7d43', { fine: 0.45 });
+          F.add('belt', function (x, y, z) { var d = body(x, y, z); return Math.max(Math.abs(y - by) - bh, d - clamp((y - by + bh) / 1.4, 0, 1), -d - 1) * 0.9; }, p.scheme === 1 ? '#20242e' : '#2f7d43', { fine: 0.45 });
           F.R.bones.pot.at = (function (f) { return function (x, y, z) { return f(x, y, z) - 1; }; })(body);
         }
         if (p.front === 1) F.add('buckle', F.lay(slab(function (x, y) { var a = Math.max(Math.abs(x) - 6.4, Math.abs(y) - 5.4); return Math.max(a, -a - 2.2); }, 1.3, 0.5), 0, H * 0.4), gold, { fine: 0.35 });
