@@ -380,7 +380,7 @@
           wearNeck(p, R, { bone: 'collar', y: fit.neck.y, z: fit.neck.z, lift: fit.neck.lift || 0, box: { reach: 0.9 } }, o);
         }
         if (p.saddle) { key('saddle');
-          if (fit.seat) (function (skin, own) { R.ghost('seat', 'body', function (x, y, z) { var v = skin(x, y, z); if (v > 8) return v; for (var i = 0; i < own.length; i++) if (own[i](x, y, z) < 0) return Math.max(v, fit.trunk ? fit.trunk(x, y, z) : 9); return v; }); })(R.skin, Object.keys(R.own).filter(function (n) { return !/^(body|leg|tail)/.test(n); }).map(function (n) { return R.own[n]; })); if (fit.trunk && !fit.seat) R.ghost('collarX', 'body', fit.trunk);
+          if (fit.seat) (function (skin, own) { R.ghost('seat', 'body', function (x, y, z) { var v = skin(x, y, z); if (v > 8) return v; for (var i = 0; i < own.length; i++) if (own[i](x, y, z) < 0) return Math.max(v, fit.trunk ? fit.trunk(x, y, z) : 9); return v; }); })(R.skin, Object.keys(R.own).filter(function (n) { return !/^(body|leg|tail|shell|rim)/.test(n); }).map(function (n) { return R.own[n]; })); if (fit.trunk && !fit.seat) R.ghost('collarX', 'body', fit.trunk);
           var up = wsaddle(W) === UP_BACK;
           if (!fit.seat) upright(up ? p : Object.assign({}, p, { saddle: [0, 4, 1, 2, 6, 7][Math.round(p.saddle)] }), R, fit, o);
           else if (up && Math.round(p.saddle) === 3) { R.ghost('wingSkin', 'body', R.bones.seat.at); backWings(p, R, { bone: 'wingSkin', z: fit.seat.z + 2 }, o, 1); }

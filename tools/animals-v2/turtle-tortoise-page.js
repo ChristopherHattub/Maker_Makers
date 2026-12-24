@@ -1,7 +1,7 @@
       figurePage({
         code: 'MM-082', title: 'Turtle & Tortoise', fileName: 'turtle-tortoise', pet: 'turtle', category: 'ANIMALS // WILDLIFE', build: buildTurtle, wardrobe: WARDROBE, paints: PAINTS, kinds: 'kind', face: { brows: 0 },
         params: [
-          select({}, 'Turtle', 'kind', 'Kind', ['Turtle', 'Tortoise', 'Sea turtle'], { first: true }), select({}, 'Shell', 'dish', 'Shell', ['Solid', 'Open trinket dish'], { first: true }),
+          select({}, 'Turtle', 'kind', 'Kind', ['Turtle', 'Tortoise', 'Sea turtle'], { first: true }), select({}, 'Shell', 'dish', 'Shell', ['Solid', 'Open trinket dish (no back wear)'], { first: true }),
           dial({}, 'Shell', 'shellL', 'Shell length', 80, 130), dial({}, 'Shell', 'shellW', 'Shell width', 85, 130), dial({}, 'Shell', 'shellH', 'Shell height', 70, 140), select({ pattern: 1 }, 'Shell', 'pattern', 'Shell pattern', ['Plain', 'Plates', 'Dots', 'Hearts', 'Swirl']),
           { group: 'Head', key: 'neckUp', label: 'Neck height', unit: ' mm', min: 0, max: 16, step: 1, value: 6 }, select({}, 'Body', 'spots', 'Skin spots', ['Off', 'On']), dial({}, 'Tail', 'tail', 'Tail length', 60, 170)
         ],

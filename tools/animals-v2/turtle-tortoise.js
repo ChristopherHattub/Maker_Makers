@@ -4,6 +4,7 @@
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, RACK.paws, RACK.hold];
       var PAINTS = { fur: ['Skin', ['Lime', 'Butter', 'Teal']], shell: ['Shell', ['Teal', 'Cocoa', 'Blueberry']], mark: ['Shell pattern', ['Leaf', 'Peach', 'Sky']], rim: ['Shell rim', ['Butter', 'Peach', 'Cream']], spot: ['Skin spots', ['Leaf', 'Peach', 'Sky']], nail: ['Toenails', 'Cream'], iris: ['Eye rims', 'Cream'] };
       function buildTurtle(p, draft) {
+        if (p.dish >= 1 && p.saddle) p = Object.assign({}, p, { saddle: 0 }); // nothing to sit on
         return figure(p, draft, PAINTS, p.kind, WARDROBE, function (c) {
           var k = c.k, w = c.w * p.shellW / 100, kind = Math.round(p.kind), sea = kind === 2, dish = p.dish >= 1, a = 25 * w, b = 29 * p.shellL / 100, h = [22, 30, 17][kind] * p.shellH / 100, y0 = 9, zc = -14, up = (sea ? 2 : 8) + p.neckUp, Y = y0 + 2 + up, Z = zc + b + 7, ey = Y + 14 * k, i;
           var dome = function (x, y, z) { return y < y0 ? ell2([0, 0], [a, b])(x, z - zc) + (y0 - y) * 0.9 : ell([0, y0, zc], [a, h, b])(x, y, z); }, rimF = function (x, y, z) { var d = ell2([0, 0], [a + 1.6, b + 1.6])(x, z - zc), v = y - y0 - 0.4, u = Math.max(Math.abs(d + 1.4) - 2.8, 0); return Math.hypot(u, v) - 2.8 + (Math.abs(d + 1.4) < 2.8 ? 0 : 0); };

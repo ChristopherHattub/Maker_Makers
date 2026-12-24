@@ -7,5 +7,6 @@
         dyes: [{}, { cap: 'Grape', spot: 'Lilac' }, { cap: 'Teal', spot: 'Butter' }, { cap: 'Tangerine', spot: 'Cream' }, { cap: 'Bubblegum', spot: 'Cream' }, { cap: 'Leaf', spot: 'Lime' }],
         presets: [['Default mushroom gnome', {}], ['Tiny toadstool', { size: 70, headSize: 112, capTall: 140, spots: 12, cap: 'Bubblegum', eyeSize: 114 }], ['Frog', { species: 1 }], ['Toadstool frog', { species: 1, capOn: 1, mouth: 2 }], ['Snail', { species: 2 }], ['Berry snail', { species: 2, cap: 'Bubblegum', spot: 'Cherry', fur: 'Cream', mouth: 3 }], ['Hedgehog', { species: 3 }], ['Night mushroom', { eyes: 2, fur: 'Lilac', cap: 'Blueberry', spot: 'Sky', belly: 'Cream', limb: 'Lilac' }]],
         surprise: function (pick) { return { species: pick([0, 0, 1, 2, 3]), capOn: pick([0, 1]), spots: pick([6, 9, 12]), capTall: pick([80, 100, 130]) }; },
-        parts: { cap: 'Mushroom cap', shell: 'Shell', coat: 'Spines', legFL: 'Left hand', legFR: 'Right hand', feet: 'Feet', marks: 'Spots', leaf: 'Leaf' }
+        parts: { cap: 'Mushroom cap', shell: 'Shell', coat: 'Spines', legFL: 'Left hand', legFR: 'Right hand', feet: 'Feet', marks: 'Spots', leaf: 'Leaf' },
+        shots: { looks: [0, 38, 104], hat: [0, 58, 84], eyewear: [0, 38, 60], neck: [0, 28, 60] }
       });

@@ -1,5 +1,5 @@
       figurePage({
-        code: 'MM-076', title: 'Dinosaur Builder', fileName: 'dino-builder', pet: 'dinosaur', category: 'ANIMALS // PREHISTORIC', build: buildDino, wardrobe: WARDROBE, paints: PAINTS, kinds: 'species', face: { brows: 0 },
+        code: 'MM-076', title: 'Dino Builder', fileName: 'dino-builder', pet: 'dinosaur', category: 'ANIMALS // PREHISTORIC', build: buildDino, wardrobe: WARDROBE, paints: PAINTS, kinds: 'species', face: { brows: 0 },
         params: [
           select({}, 'Dinosaur', 'species', 'Dinosaur', ['T-rex', 'Stegosaurus', 'Triceratops', 'Long-neck'], { first: true }),
           dial({}, 'Head', 'snout', 'Snout size', 80, 118), select({ teeth: 1 }, 'Head', 'teeth', 'Fangs (T-rex)', ['Off', 'On']), dial({}, 'Horns and frill', 'hornLen', 'Horn length (Triceratops)', 50, 130), dial({}, 'Horns and frill', 'frillSize', 'Frill size (Triceratops)', 88, 115),
@@ -10,5 +10,6 @@
         dyes: [{}, { fur: 'Bubblegum', belly: 'Cream', plate: 'Violet', mark: 'Cherry', frill: 'Violet' }, { fur: 'Tangerine', belly: 'Butter', plate: 'Cherry', mark: 'Cherry', frill: 'Cherry' }, { fur: 'Teal', belly: 'Mint', plate: 'Butter', mark: 'Blueberry', frill: 'Butter' }, { fur: 'Violet', belly: 'Lilac', plate: 'Mint', mark: 'Grape', frill: 'Mint' }, { fur: 'Lime', belly: 'Cream', plate: 'Leaf', mark: 'Leaf', frill: 'Leaf' }],
         presets: [['Default T-rex', {}], ['Big-head T-rex', { headSize: 114, arms: 80, marks: 2, fur: 'Tangerine', belly: 'Butter', plate: 'Cherry', mark: 'Cherry' }], ['Stegosaurus', { species: 1, plates: 7, tailSpikes: 1 }], ['Spiky Stegosaurus', { species: 1, plates: 11, plateSize: 90, tailSpikes: 1, marks: 1, fur: 'Lime', plate: 'Leaf', mark: 'Leaf' }], ['Triceratops', { species: 2, plates: 0 }], ['Baby Triceratops', { species: 2, plates: 0, size: 72, headSize: 112, hornLen: 60, eyeSize: 114, fur: 'Bubblegum', frill: 'Violet', mark: 'Cream' }], ['Long-neck', { species: 3, plates: 0, marks: 1 }], ['Sleepy T-rex', { eyes: 2, plateShape: 1, fur: 'Sky', plate: 'Blueberry', belly: 'Cream' }]],
         surprise: function (pick) { return { species: pick([0, 1, 2, 3]), marks: pick([0, 0, 1, 2]), plates: pick([0, 6, 8]), plateShape: pick([0, 1]), tailSpikes: pick([0, 1]) }; },
-        parts: { plates: 'Back plates', tailSpikes: 'Tail spikes', frill: 'Frill', marksFrill: 'Frill dots', horn: 'Nose horn', hornL: 'Left horn', hornR: 'Right horn', fang: 'Fangs' }
+        parts: { plates: 'Back plates', tailSpikes: 'Tail spikes', frill: 'Frill', marksFrill: 'Frill dots', horn: 'Nose horn', hornL: 'Left horn', hornR: 'Right horn', fang: 'Fangs' },
+        shots: { looks: [0, 38, 102], hat: [0, 62, 74], eyewear: [0, 49, 58] }
       });

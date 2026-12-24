@@ -1353,7 +1353,7 @@
           wearNeck(p, R, { bone: 'collar', y: fit.neck.y, z: fit.neck.z, lift: fit.neck.lift || 0, box: { reach: 0.9 } }, o);
         }
         if (p.saddle) { key('saddle');
-          if (fit.seat) (function (skin, own) { R.ghost('seat', 'body', function (x, y, z) { var v = skin(x, y, z); if (v > 8) return v; for (var i = 0; i < own.length; i++) if (own[i](x, y, z) < 0) return Math.max(v, fit.trunk ? fit.trunk(x, y, z) : 9); return v; }); })(R.skin, Object.keys(R.own).filter(function (n) { return !/^(body|leg|tail)/.test(n); }).map(function (n) { return R.own[n]; })); if (fit.trunk && !fit.seat) R.ghost('collarX', 'body', fit.trunk);
+          if (fit.seat) (function (skin, own) { R.ghost('seat', 'body', function (x, y, z) { var v = skin(x, y, z); if (v > 8) return v; for (var i = 0; i < own.length; i++) if (own[i](x, y, z) < 0) return Math.max(v, fit.trunk ? fit.trunk(x, y, z) : 9); return v; }); })(R.skin, Object.keys(R.own).filter(function (n) { return !/^(body|leg|tail|shell|rim)/.test(n); }).map(function (n) { return R.own[n]; })); if (fit.trunk && !fit.seat) R.ghost('collarX', 'body', fit.trunk);
           var up = wsaddle(W) === UP_BACK;
           if (!fit.seat) upright(up ? p : Object.assign({}, p, { saddle: [0, 4, 1, 2, 6, 7][Math.round(p.saddle)] }), R, fit, o);
           else if (up && Math.round(p.saddle) === 3) { R.ghost('wingSkin', 'body', R.bones.seat.at); backWings(p, R, { bone: 'wingSkin', z: fit.seat.z + 2 }, o, 1); }
@@ -2277,7 +2277,8 @@
         dyes: [{}, { fur: 'Cocoa', mane: 'Liquorice', mane2: 'Liquorice' }, { fur: 'Sky', mane: 'Blueberry', mane2: 'Lilac', muzzle: 'Cream', hoof: 'Blueberry' }, { fur: 'Blush', mane: 'Bubblegum', mane2: 'Butter', muzzle: 'Cream', hoof: 'Cherry' }, { fur: 'Mint', mane: 'Teal', mane2: 'Lime', muzzle: 'Cream', hoof: 'Teal' }, { fur: 'Lilac', mane: 'Violet', mane2: 'Bubblegum', muzzle: 'Cream', hoof: 'Violet' }],
         presets: [['Default horse', {}], ['Rearing horse', { pose: 2, fur: 'Cocoa', mane: 'Liquorice', mane2: 'Liquorice' }], ['Resting horse', { pose: 1, fur: 'Butter', mane: 'Cream', mane2: 'Cream' }], ['Pony', { kind: 1, marks: 2, chub: 110 }], ['Unicorn', { kind: 2, marks: 4 }], ['Rainbow unicorn', { kind: 2, pose: 3, marks: 4, maneStyle: 1, fur: 'Sky', mane: 'Bubblegum', mane2: 'Butter', mark: 'Butter', hoof: 'Grape' }], ['Zebra', { kind: 3, marks: 3, maneStyle: 2 }], ['Long-maned horse', { maneSize: 125, tail: 120, maneStyle: 1, fur: 'Liquorice', mane: 'Silver', mane2: 'Silver', muzzle: 'Silver', hoof: 'Silver', marks: 0 }]],
         surprise: function (pick) { var k = pick([0, 1, 2, 2, 3]); return { kind: k, pose: pick([0, 0, 1, 2, 3]), marks: k === 3 ? 3 : pick([0, 1, 2, 4]), maneStyle: k === 3 ? 2 : pick([0, 0, 1]) }; },
-        parts: { ears: 'Ears', mane: 'Mane', mane2: 'Mane, second colour', horn: 'Horn', muzzle: 'Muzzle', toesLegFL: 'Hoof' }
+        parts: { ears: 'Ears', mane: 'Mane', mane2: 'Mane, second colour', horn: 'Horn', muzzle: 'Muzzle', toesLegFL: 'Hoof' },
+        shots: { looks: [0, 52, 130], hat: [0, 88, 80] }
       });
 
     })();

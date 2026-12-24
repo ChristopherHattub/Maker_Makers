@@ -1,5 +1,5 @@
       figurePage({
-        code: 'MM-087', title: 'Shark Trophy', fileName: 'shark-trophy', pet: 'shark', category: 'ANIMALS // SEA LIFE', build: buildShark, wardrobe: WARDROBE, paints: PAINTS, kinds: 'species', face: { brows: 0 },
+        code: 'MM-087', title: 'Shark Fin Trophy', fileName: 'shark-trophy', pet: 'shark', category: 'ANIMALS // SEA LIFE', build: buildShark, wardrobe: WARDROBE, paints: PAINTS, kinds: 'species', face: { brows: 0 },
         params: [
           select({}, 'Shark', 'species', 'Shark', ['Reef shark', 'Great white', 'Hammerhead', 'Whale shark'], { first: true }), select({}, 'Shark', 'scene', 'Scene', ['Leaping trophy', 'Peeking trophy', 'Swimming, no base'], { first: true }),
           select({ fangs: 1 }, 'Face', 'fangs', 'Teeth', ['Off', 'On']), select({ marks: 1 }, 'Body', 'marks', 'Markings', ['None', 'As in nature', 'Spots', 'Stripes']),

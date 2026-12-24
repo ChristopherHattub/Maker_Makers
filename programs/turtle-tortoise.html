@@ -1353,7 +1353,7 @@
           wearNeck(p, R, { bone: 'collar', y: fit.neck.y, z: fit.neck.z, lift: fit.neck.lift || 0, box: { reach: 0.9 } }, o);
         }
         if (p.saddle) { key('saddle');
-          if (fit.seat) (function (skin, own) { R.ghost('seat', 'body', function (x, y, z) { var v = skin(x, y, z); if (v > 8) return v; for (var i = 0; i < own.length; i++) if (own[i](x, y, z) < 0) return Math.max(v, fit.trunk ? fit.trunk(x, y, z) : 9); return v; }); })(R.skin, Object.keys(R.own).filter(function (n) { return !/^(body|leg|tail)/.test(n); }).map(function (n) { return R.own[n]; })); if (fit.trunk && !fit.seat) R.ghost('collarX', 'body', fit.trunk);
+          if (fit.seat) (function (skin, own) { R.ghost('seat', 'body', function (x, y, z) { var v = skin(x, y, z); if (v > 8) return v; for (var i = 0; i < own.length; i++) if (own[i](x, y, z) < 0) return Math.max(v, fit.trunk ? fit.trunk(x, y, z) : 9); return v; }); })(R.skin, Object.keys(R.own).filter(function (n) { return !/^(body|leg|tail|shell|rim)/.test(n); }).map(function (n) { return R.own[n]; })); if (fit.trunk && !fit.seat) R.ghost('collarX', 'body', fit.trunk);
           var up = wsaddle(W) === UP_BACK;
           if (!fit.seat) upright(up ? p : Object.assign({}, p, { saddle: [0, 4, 1, 2, 6, 7][Math.round(p.saddle)] }), R, fit, o);
           else if (up && Math.round(p.saddle) === 3) { R.ghost('wingSkin', 'body', R.bones.seat.at); backWings(p, R, { bone: 'wingSkin', z: fit.seat.z + 2 }, o, 1); }
@@ -1433,6 +1433,7 @@
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, RACK.paws, RACK.hold];
       var PAINTS = { fur: ['Skin', ['Lime', 'Butter', 'Teal']], shell: ['Shell', ['Teal', 'Cocoa', 'Blueberry']], mark: ['Shell pattern', ['Leaf', 'Peach', 'Sky']], rim: ['Shell rim', ['Butter', 'Peach', 'Cream']], spot: ['Skin spots', ['Leaf', 'Peach', 'Sky']], nail: ['Toenails', 'Cream'], iris: ['Eye rims', 'Cream'] };
       function buildTurtle(p, draft) {
+        if (p.dish >= 1 && p.saddle) p = Object.assign({}, p, { saddle: 0 }); // nothing to sit on
         return figure(p, draft, PAINTS, p.kind, WARDROBE, function (c) {
           var k = c.k, w = c.w * p.shellW / 100, kind = Math.round(p.kind), sea = kind === 2, dish = p.dish >= 1, a = 25 * w, b = 29 * p.shellL / 100, h = [22, 30, 17][kind] * p.shellH / 100, y0 = 9, zc = -14, up = (sea ? 2 : 8) + p.neckUp, Y = y0 + 2 + up, Z = zc + b + 7, ey = Y + 14 * k, i;
           var dome = function (x, y, z) { return y < y0 ? ell2([0, 0], [a, b])(x, z - zc) + (y0 - y) * 0.9 : ell([0, y0, zc], [a, h, b])(x, y, z); }, rimF = function (x, y, z) { var d = ell2([0, 0], [a + 1.6, b + 1.6])(x, z - zc), v = y - y0 - 0.4, u = Math.max(Math.abs(d + 1.4) - 2.8, 0); return Math.hypot(u, v) - 2.8 + (Math.abs(d + 1.4) < 2.8 ? 0 : 0); };
@@ -2271,7 +2272,7 @@
       figurePage({
         code: 'MM-082', title: 'Turtle & Tortoise', fileName: 'turtle-tortoise', pet: 'turtle', category: 'ANIMALS // WILDLIFE', build: buildTurtle, wardrobe: WARDROBE, paints: PAINTS, kinds: 'kind', face: { brows: 0 },
         params: [
-          select({}, 'Turtle', 'kind', 'Kind', ['Turtle', 'Tortoise', 'Sea turtle'], { first: true }), select({}, 'Shell', 'dish', 'Shell', ['Solid', 'Open trinket dish'], { first: true }),
+          select({}, 'Turtle', 'kind', 'Kind', ['Turtle', 'Tortoise', 'Sea turtle'], { first: true }), select({}, 'Shell', 'dish', 'Shell', ['Solid', 'Open trinket dish (no back wear)'], { first: true }),
           dial({}, 'Shell', 'shellL', 'Shell length', 80, 130), dial({}, 'Shell', 'shellW', 'Shell width', 85, 130), dial({}, 'Shell', 'shellH', 'Shell height', 70, 140), select({ pattern: 1 }, 'Shell', 'pattern', 'Shell pattern', ['Plain', 'Plates', 'Dots', 'Hearts', 'Swirl']),
           { group: 'Head', key: 'neckUp', label: 'Neck height', unit: ' mm', min: 0, max: 16, step: 1, value: 6 }, select({}, 'Body', 'spots', 'Skin spots', ['Off', 'On']), dial({}, 'Tail', 'tail', 'Tail length', 60, 170)
         ],
