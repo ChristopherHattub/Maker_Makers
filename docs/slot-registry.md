@@ -182,6 +182,10 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 171 | Flexi Snake | flexi | `flexi-baby-snake.html` (dress-up flexi snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
 | 172 | Flexi Cat | flexi | `flexi-baby-cat.html` (dress-up flexi cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
 | 173 | Flexi Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
+| 185 | Flexi Grasshopper | flexi | `flexi-grasshopper.html` (dress-up flexi grasshopper: long antennae, folded wing plates, tapering abdomen, big hind legs; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 186 | Flexi Beetle | flexi | `flexi-beetle.html` (dress-up flexi beetle: domed segmented shell, clubbed antennae, optional rhino horn or stag jaws; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 187 | Flexi Caterpillar | flexi | `flexi-caterpillar.html` (dress-up flexi caterpillar: plump links with stubby feet, antennae; prints as a flat spiral; built from `tools/flexi-v2`; unprinted) |
+| 188 | Flexi Ant | flexi | `flexi-ant.html` (dress-up flexi ant: elbowed antennae, six legs, thin waist, round abdomen; prints flat in place; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 

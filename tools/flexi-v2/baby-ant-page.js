@@ -54,7 +54,7 @@
         var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, up = p.rear / 100, B0 = L.bands;
         var legs = L.legs.map(function (q) { return { id: q.id, k: q.k, s: q.s, joints: chainJoints(piv, q.chain, L.leg) }; });
         var arms = L.arms.map(function (q) { return { id: q.id, s: q.s, joints: chainJoints(piv, q.chain, L.arm) }; });
-        var bow = [0.5, -0.72, -0.22, 0.3], high = 1.1 * k; // how the knees stand on the stage
+        var bow = [0.45, -1.7, 0.7, 0.3], high = 1.1 * k; // how the knees stand on the stage
         var mid = piv({ c: [0, 0, L.chain[1].z] });
         return {
           chain: true, off: [mid[0], 0, 0], stand: mid[2] + 8 * k, turn: 0.62, podium: Math.max(1.02 * k * (0.5 + 0.5 * p.legLength / 100), 0.7),
@@ -71,7 +71,7 @@
               poseLimb(q.joints, q.k ? M[q.k - 1] : B.head, about, function (i) { return i === 0 ? sway * 0.1 + wob * 0.5 : 0; }, function (i) { return bow[i] + (i === 0 ? tap * 0.8 : i === 1 ? -tap * 0.3 : 0); }).forEach(function (m, i) { B[q.id + '_' + i] = m; });
             });
             arms.forEach(function (q) {
-              var raise = q.s > 0 ? Math.max(o.wingR, 0) : Math.max(o.wingL, 0), m = poseLimb(q.joints, B.head, about, function (i) { return (i === 0 ? q.s * 0.1 : -q.s * 0.05) + live * 0.03 * Math.sin(t * 1.3 + q.s + i); }, function (i) { return i === 0 ? 0.03 + raise * 0.7 + wag * 0.15 : i === 1 ? raise * 0.3 - 0.03 : 0; });
+              var raise = q.s > 0 ? Math.max(o.wingR, 0) : Math.max(o.wingL, 0), m = poseLimb(q.joints, B.head, about, function (i) { return (i === 0 ? q.s * 0.1 : -q.s * 0.05) + live * 0.03 * Math.sin(t * 1.3 + q.s + i); }, function (i) { return i === 0 ? 0.62 + raise * 0.5 + wag * 0.15 : i === 1 ? raise * 0.2 - 0.12 : 0.18; });
               m.forEach(function (x, i) { B[q.id + '_' + i] = x; });
             });
             return B;

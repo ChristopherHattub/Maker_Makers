@@ -79,6 +79,14 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - The page poses the chain with `chainJoints` and `poseChain`. The raised snake neck and scorpion tail are a screen pose; the loose print may not hold them.
 - `shot` in a page file frames the Dress Up cards: x, y, height, z and the way to the camera.
 
+## How the bugs print (grasshopper 185, beetle 186, caterpillar 187, ant 188)
+
+- Files `baby-grasshopper*.js`, `baby-beetle*.js`, `baby-caterpillar*.js`, `baby-ant*.js`; pages `programs/flexi-<name>.html` (no `baby-` prefix). The caterpillar is the snake's chain with fatter links, stubby feet and antennae (a spiral print); the other three are the scorpion's layout: a head, three thorax bands carrying six three-joint legs, and an abdomen chain that takes the place of the tail. The two antennae are small limbs on the head.
+- Everything prints flat in one piece, nothing to assemble. Legs and antennae are `hitch` chains, so each leg and antenna bends at every joint, as do the body links.
+- Grasshopper: the hind legs are a second, bigger chain (`L.hind`, bones `hind0`-`hind3`, named `legL3`/`legR3` on the page) at 116 degrees. Folded wing plates are a coloured layer on the links. Beetle: shield and two shell bands, optional rhino horn (leans 20 degrees from upright) and stag jaws (lie on the bed). Ant: a thin waist link, then a round abdomen.
+- Held items sit on the front left leg's tip (the caterpillar holds with its tail like the snake).
+- On screen the legs stand on tiptoe with raised antennae (`bow` in each page's `skeleton`). The poses are tuned by eye, not by physics.
+
 ## Editing notes
 
 - Every choice is a parameter (hidden ones for the wardrobe, colours as `COLORS` indexes, -1 = the item's own colour), so presets and the Workshop see them.

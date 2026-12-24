@@ -11,7 +11,7 @@ const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Chick'], ['fle
   ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Flexi Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Flexi Dragon'],
   ['flexi-baby-scorpion', 'baby-scorpion', 'MM-170', 'Flexi Scorpion'], ['flexi-baby-snake', 'baby-snake', 'MM-171', 'Flexi Snake'],
   ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Crocodile'],
-  ['flexi-ant', 'baby-ant', 'MM-188', 'Flexi Ant']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
+  ['flexi-ant', 'baby-ant', 'MM-188', 'Flexi Ant'], ['flexi-caterpillar', 'baby-caterpillar', 'MM-187', 'Flexi Caterpillar'], ['flexi-grasshopper', 'baby-grasshopper', 'MM-185', 'Flexi Grasshopper'], ['flexi-beetle', 'baby-beetle', 'MM-186', 'Flexi Beetle']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const html = `<!doctype html>

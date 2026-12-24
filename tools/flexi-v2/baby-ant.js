@@ -147,7 +147,7 @@
         });
 
         // ---- head ----
-        var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 23 * hk, ex = 6.6 * hk * eg, ey = 12.4 * hk, es = p.eyeSize / 100 * hk * 0.78, wall = L.end - g / 2;
+        var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 23 * hk, ex = 6.6 * hk * eg, ey = 11.2 * hk, es = p.eyeSize / 100 * hk * 0.78, wall = L.end - g / 2;
         var headF = any([ell(L.hc, L.hr), ell([0, 6 * hk, 4 * hk], [12 * hk, 6.4 * hk, 10 * hk])].concat([-1, 1].map(function (s) { return ell([s * 7.4 * hk, 6.4 * hk, 4.6 * hk], [(4.4 + 2 * chk) * hk, 6 * hk, 8.6 * hk]); })), 4);
         var hips = [], cuts = [[around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0), 0.3], [function (x, y, z) { return -z - wall; }, 0]];
         L.arms.forEach(function (q) { hips.push(hip(L.arm[0], 0, 0, q.a, L.armR, 4.4)); cuts = cuts.concat(hipCuts(L.armJoint, L.arm[0], 0, 0, q.a, L.armR)); });
@@ -183,8 +183,8 @@
         if (p.hold) {
           key('hold', 'holdSize', 'legLength');
           var P = L.legs[0].chain[3], out = L.leg[3].from + 5;
-          R.bone('legL1_3', 0, [[function (x, y, z) { return 3 - y; }, 0]]);
-          carry(p, R, { bone: 'legL1_3', bed: 0, x: P.x + out * Math.sin(P.turn), z: P.z + out * Math.cos(P.turn), lean: 0, grip: 10, avoid: [] }, o);
+          R.bone('legL1_3', 0, []);
+          carry(p, R, { bone: 'legL1_3', bed: 0, x: P.x + out * Math.sin(P.turn), z: P.z + out * Math.cos(P.turn), lean: 0, grip: 5, avoid: [] }, o);
         }
         return { rig: R, L: L };
       }
