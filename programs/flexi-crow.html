@@ -1493,10 +1493,40 @@
         var wingMap = heightMap(WF.all, WF.top), reach = WG.len * wk + 4;
         var hold = [9 * cT, 9 * sT + 2]; // where the wing holds things: on the shoulder, a little below the pin
         L.wingAt = [wy - hold[1], wz - hold[0]]; L.wingX = WX + wingMap(hold[0] * cT + hold[1] * sT, hold[0] * sT - hold[1] * cT)[0] - 0.4;
+        function wingBase(a, b) { return WX - IN * Math.max(a, 0) - (a < 0 ? 0.034 : 0.0004) * a * a - 0.0012 * b * b; } // where the wing's front face starts, a mm behind and b mm below its middle
+        // The space to keep free round a wing: its shape grown by r mm on every side. The height map alone reads too far from the wing next to
+        // its steep outline, so clothes measured with it ended up touching the shoulder.
+        function wingRoom(r) {
+          var U0 = -17, V0 = -21, CS = 0.5, W = 176, H = 84, n = Math.ceil(r / CS) + 2, lo = new Float32Array(W * H).fill(99), hi = new Float32Array(W * H).fill(-99), i, j, di, dj;
+          for (j = 0; j < H; j++) for (i = 0; i < W; i++) {
+            var u = U0 + i * CS, v = V0 + j * CS, q = wingMap(u, v), b = wingBase(u * cT + v * sT, u * sT - v * cT);
+            if (q[1] > 0) continue;
+            for (dj = -n; dj <= n; dj++) for (di = -n; di <= n; di++) {
+              var k = i + di + (j + dj) * W, e = Math.sqrt(Math.max(r * r - (di * di + dj * dj) * CS * CS, 0));
+              if (i + di < 0 || i + di >= W || j + dj < 0 || j + dj >= H) continue;
+              if (b + q[0] + e > hi[k]) hi[k] = b + q[0] + e;
+              if (b - 1.7 - e < lo[k]) lo[k] = b - 1.7 - e;
+            }
+          }
+          return function (x1, y, z) { // mm outside that space
+            var a = wz - z, b = wy - y, u = a * cT + b * sT, v = a * sT - b * cT, out = wingMap(u, v)[1] - r;
+            if (out > 3) return out;
+            var k = clamp(Math.round((u - U0) / CS), 0, W - 1) + clamp(Math.round((v - V0) / CS), 0, H - 1) * W;
+            return Math.max(out, x1 - hi[k], lo[k] - x1);
+          };
+        }
+        // For the avoid list of what the body wears: stay r mm away from both wings.
+        L.offWings = function (r) {
+          var room = null;
+          return [-1, 1].map(function (s) {
+            var id = s < 0 ? 'wingL' : 'wingR';
+            return [id, function (x, y, z) { room = room || wingRoom(r); return r + Math.max(0, R.bones[id].at(x, y, z) - r - room(s * x, y, z)); }];
+          });
+        };
         // A layer of the wing from a height map, extra mm further out than the map says.
         function sheetOf(map, s, extra, back) { // back: mm behind the front face where the layer ends
           return function (x, y, z) {
-            var a = wz - z, b = wy - y, u = a * cT + b * sT, v = a * sT - b * cT, q = map(u, v), xp = WX - IN * Math.max(a, 0) - (a < 0 ? 0.034 : 0.0004) * a * a - 0.0012 * b * b, x1 = s * x;
+            var a = wz - z, b = wy - y, u = a * cT + b * sT, v = a * sT - b * cT, q = map(u, v), xp = wingBase(a, b), x1 = s * x;
             return smax(smax((x1 - xp - q[0] - extra) * 0.72, q[1], 0.7), xp - back - x1, 0.7);
           };
         }
@@ -1565,10 +1595,10 @@
         if (p.blush >= 1) R.add('head', 'blush', any([-1, 1].map(function (s) { return R.onFront('head', ell([0, 0, 0], [2 * hk, 1.4 * hk, 0.75]), s * EX * 0.86 * hk, ey - 5.6 * hk, 0); })), '#ff9fb4', eyeBox);
 
         // ---- markings: patches of a second colour laid on the skin ----
-        key('hat', 'crest', 'crestSize', 'cheeks', 'eyeGap', 'beakSize', 'bib', 'outfit'); R.key += 'm';
+        key('hat', 'crest', 'crestSize', 'cheeks', 'eyeGap', 'beakSize', 'bib', 'outfit', 'wingSize'); R.key += 'm';
         function patch(bone, name, region, color, o, t) { // on the chest it stays clear of the shoulder joints, and of the hips when clothes end there
           var at = R.bones[bone].at, clear = bone === 'chest', dressed = p.outfit > 0, hollows = [hollow(-1), hollow(1)];
-          R.add(bone, name, function (x, y, z) { var d = at(x, y, z) - (t || 0.4); return d > 2 ? d : Math.max(d, region(x, y, z), clear ? Math.max(Math.min(6.4 - Math.hypot(y - S.y, z - S.z), Math.abs(x) - notch + 1.5), dressed ? hollows[x < 0 ? 0 : 1](x, y, z) + 0.7 : -9) : d); }, color, o);
+          R.add(bone, name, function (x, y, z) { var d = at(x, y, z) - (t || 0.4); return d > 2 ? d : Math.max(d, region(x, y, z), clear ? Math.max(Math.min(6.4 - Math.hypot(y - S.y, z - S.z), Math.abs(x) - notch + 1.5), dressed ? hollows[x < 0 ? 0 : 1](x, y, z) + 0.7 : -9) : d); }, color, clear ? Object.assign({ avoid: L.offWings(g + 0.15) }, o) : o);
         }
         function onHead(f) { return H1(function (x, y, z) { return f((x) / HR3[0], (y - HC[1]) / HR3[1], (z - HC[2]) / HR3[2], x, y, z) * 6; }); } // a region in head radii
         var hp = Object.assign({}, hb, { cell: draft ? 1 : 0.42 }), mk = K.marks.join(' ') + ' ';
@@ -1643,7 +1673,7 @@
         var key = o.key, g = L.g, outfit = Math.round(p.outfit), hold = Math.round(p.hold), col = o.col, skin = o.skin, K = L.K, N = L.N, low = L.bottom;
         wearHead(p, R, L, o);
         key('outfit', 'wingSize', 'tailSize'); R.key += hold ? 1 : 0;
-        var T = 0.7, wings = [['wingL', g + 1.6], ['wingR', g + 1.6], ['footL', g + 0.6], ['footR', g + 0.6]], names = { chest: 'top', tummy: 'middle', tail: 'bottoms' }, hem = 15.5, ck = L.trunk[1][2] * K.wide / 19.5;
+        var T = 0.7, wings = L.offWings(g + 1.6).concat([['footL', g + 0.6], ['footR', g + 0.6]]), names = { chest: 'top', tummy: 'middle', tail: 'bottoms' }, hem = 15.5, ck = L.trunk[1][2] * K.wide / 19.5;
         function up(y) { return 12.5 + (y - low) / (N.y - low) * 32.5; } // clothes are drawn on a body from 12.5 to 45 mm high
         function real(y) { return low + (y - 12.5) / 32.5 * (N.y - low); }
         function wearOn(b, trim, f, c, extra) { R.add(b, names[b] + (trim ? 'Trim' : ''), f, c, Object.assign({ avoid: wings.concat(b === 'chest' ? [['head', g + 0.8]] : []) }, o.boxes[b], extra)); }
@@ -1681,7 +1711,7 @@
           sheet(T + 0.6, function (x, y, z) { return Math.max(shirt(x, y, z), hem - y + Math.max(0, -z - 6) * 0.35, y - 43, -29 - z); });
         }
         key('neck', 'outfit', 'wingSize'); R.key += hold ? 1 : 0;
-        wearNeck(p, R, { bone: 'chest', y: N.y - 5, z: N.z, lift: outfit ? 0.5 : 0, box: Object.assign({}, o.boxes.chest, { avoid: wings.map(function (w) { return [w[0], w[1] + 0.8]; }).concat([['head', g + 0.9]]), cell: o.fine }) }, o);
+        wearNeck(p, R, { bone: 'chest', y: N.y - 5, z: N.z, lift: outfit ? 0.5 : 0, box: Object.assign({}, o.boxes.chest, { avoid: L.offWings(g + 1.8).concat([['footL', g + 1.4], ['footR', g + 1.4], ['head', g + 0.9]]), cell: o.fine }) }, o);
         key('hold', 'holdSize', 'wingSize');
         var bed = hold === 6 ? Math.max(4, L.wingAt[0] - 9.3 * p.holdSize / 100 - 8) : 4; // an egg has no stick, so it goes up against the wing
         carry(p, R, { bone: 'wingR', bed: bed, grip: L.wingAt[0] - bed, x: L.wingX + 0.7, z: L.wingAt[1], lean: 0.05, avoid: [['head', g + 1.8], ['chest', g + 1.2]] }, o);

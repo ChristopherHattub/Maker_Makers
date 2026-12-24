@@ -177,7 +177,7 @@ All 40 variants tried (defaults, every preset and look, 20 slider extremes and o
 Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
 
 - A lion cub lying down, printed as shown in one piece: chest, waist and rump join with `hitch` balls, the legs turn on axles, the tail is a chain of links, and the head with its mane turns on a leaning `ballPin()` (30 degrees). It needs a small tree support, "on build plate only", under the beard tip and the chin (about 250 mm² of overhang on the default).
-- The chest is kept inside a ball round the neck joint (`L.reach`) and the beard outside it, so the head turns freely.
+- The chest is kept inside a ball round the neck joint (`L.reach`) and the beard outside it, so the head turns freely. Neckwear takes the place of the beard, which would hide it.
 - Legs: the front legs have an elbow and a wrist, the hind legs a knee and an ankle, all balls that lie on the bed (`foreLeg`). `Joint pins` shows the joints as coloured dots, as in the photo.
 - **Mane** (`Lion locks`, `Wild`, `Cub fluff`, `Mohawk`, `None (lioness)`): rows of leaf-shaped locks (`lock()` in `kit.js`, laid out by `maneLocks` on `maneForm`), joined with `crowd()`. `hairline` cuts a clean edge round the face. Under a hat the locks are cut flat (`hatRoom`), as far out as the hat goes.
 - **Jointed segments:** two or three slices of the mane on each cheek, each on a ball on the one below, with the head and beard as the anchor. Four segments fused, so the slider stops at three; below 94% mane size the balls no longer fit, so the mane stays at 94%. Cheek fluff is left off with this mane, because it filled the gap behind the segments.
@@ -217,25 +217,29 @@ Scorpion, snake, cat and crocodile: every preset, option and slider extreme (abo
 
 **New animals after the rework (2026-12-24), all by calculation, nothing printed.** `check-joints.mjs` on the defaults, weakest hold and smallest gap in mm at the 0.4 mm clearance:
 
-| Animal | Joints | Weakest hold | Smallest gap |
-| --- | --- | --- | --- |
-| Dog | 11 | 0.43 | 0.33 |
-| Lion | 23 | 0.35 | 0.36 |
-| Monkey | 20 | 0.42 | 0.33 |
-| Seahorse | 20 | 0.33 | 0.33 |
-| Fish (clownfish) | 3 | 0.48 | 0.36 |
-| Crow | 7 | 0.50 | 0.31 |
-| Seagull | 7 | 0.50 | 0.33 |
-| Chicken | 7 | 0.52 | 0.31 |
-| Falcon | 7 | 0.51 | 0.32 |
-| Pigeon | 7 | 0.49 | 0.33 |
-| Whale (humpback) | 6 | 0.70 | 0.38 |
-| Grasshopper | 32 | 0.31 | 0.34 |
-| Beetle | 29 | 0.31 | 0.32 |
-| Caterpillar | 47 | 0.31 | 0.36 |
-| Ant | 32 | 0.36 | 0.34 |
+| Animal | Joints | Weakest hold | Smallest gap | Weakest hold, all its presets |
+| --- | --- | --- | --- | --- |
+| Dog (French bulldog) | 7 | 0.78 | 0.36 | 0.56 |
+| Lion | 23 | 0.35 | 0.36 | 0.35 |
+| Monkey | 20 | 0.43 | 0.33 | 0.42 |
+| Seahorse | 21 | 0.44 | 0.33 | 0.31 |
+| Fish (clownfish) | 2 | 0.45 | 0.34 | 0.36 |
+| Crow | 7 | 0.50 | 0.31 | 0.42 |
+| Seagull | 7 | 0.50 | 0.33 | 0.50 |
+| Chicken | 7 | 0.52 | 0.31 | 0.49 |
+| Falcon | 7 | 0.51 | 0.32 | 0.49 |
+| Pigeon | 7 | 0.49 | 0.33 | 0.49 |
+| Whale (humpback) | 6 | 0.70 | 0.38 | 0.43 |
+| Grasshopper | 32 | 0.47 | 0.32 | 0.47 |
+| Beetle | 28 | 0.48 | 0.32 | 0.47 |
+| Caterpillar | 53 | 0.46 | 0.18 * | 0.46 |
+| Ant | 31 | 0.45 | 0.25 * | 0.45 |
 
-Every preset is watertight. Most defaults print without supports in the check; the dog, lion, monkey, seahorse and birds, which stand up in one piece, need small ones. Dressed presets show small overhangs, mostly under glasses, listed in `ci/printability-baseline.json`. A wider clearance weakens the hold, so the slider stops at 0.5 mm on most of them: there the weakest joints are the leg tips of the bugs (about 0.2 mm).
+\* The tester reads a 0.3 mm grid, which makes the gap in thin hinges look smaller than it is. Measured between the triangles, those two are 0.40 mm (caterpillar) and 0.36 mm (ant).
+
+All 306 presets (styles and dressed looks) were run through `check-joints.mjs`: every joint moves and holds. All 578 single wardrobe items, and every held item at its smallest and largest size, were run through the print check: nothing floats.
+
+Every preset is watertight. Most defaults print without supports in the check; the dog, lion, monkey, seahorse and birds, which stand up in one piece, need small ones. Dressed presets show small overhangs, mostly under glasses, listed in `ci/printability-baseline.json`. A wider clearance weakens the hold, so the slider stops at 0.5 mm on most of them: at 80% size and 0.5 mm the bugs still hold by 0.35 mm or more, and the weakest is a goldfish's body joint (0.31 mm).
 
 ## How the seahorse prints
 

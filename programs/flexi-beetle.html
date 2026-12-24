@@ -1424,8 +1424,8 @@
         var o = { col: col, skin: skin, fine: fine, draft: draft, key: key, onTop: onTop }, seat = L.links[seatLink], bone = 'link' + seatLink, sz = L.chain[seatLink].z - lerp(seat.from, seat.to, 0.5), roomy = above(seat, Math.max(seat.h, L.links[seatLink - 1].h) + 1.2, g);
         L.eye = [ex, ey]; L.temple = L.hr[0]; L.eyeLift = 1;
         wearHead(p, R, L, o);
-        key('saddle', 'links', 'bands');
-        o.seat = { bone: bone, z: sz, drop: 1, box: [[-24, 2, sz - 16], [24, 52, sz + 16]], avoid: [] };
+        key('saddle', 'links', 'bands', 'seam');
+        o.seat = { bone: bone, z: sz, drop: 1, box: [[-24, 2, sz - 16], [24, 52, sz + 16]], avoid: Math.round(p.seam || 0) ? ['link' + (seatLink - 1), 'link' + (seatLink + 1)].map(function (b) { return [b, g + 1.3]; }) : [] }; // clear of the raised trim on the next slices
         R.bones[bone].cuts = R.bones[bone].cuts.slice(1, 2).concat(R.bones[bone].cuts.slice(3), [[function (x, y, z) { return roomy(x, y, L.chain[seatLink].z - z); }, 0]]); // its own pin and hips stay clear, the seams only below the back
         if (back && back < 6) backWear(p, R, L, o); else if (back === 7) backWings(p, R, o.seat, o);
         if (p.hold) {

@@ -1309,7 +1309,7 @@
               var B = S.bones[c.id], was = B.cuts;
               B.cuts = [was[1], [above(a, a.h + 2, g), 0]];
               S.key += '|fin' + finKind;
-              S.add(c.id, 'fin' + n, function (x, y, z) { var up = clamp((y - b) / top, 0, 1), d = o2(z, y), half = lerp(2.6, 1.2, up) + 2.8 * Math.exp(-Math.max(y - b, 0) / 2.6); return smax(d, (Math.abs(x) - half * clamp(0.55 - d / 6, 0.55, 1)) * 0.85, 1.2); }, paint('finPaint'), { box: [[-8, 0, m - 16], [8, b + top + 3, m + 18]], cell: fine, reach: 0.9, under: 0.1 });
+              S.add(c.id, 'fin' + n, L.fin = function (x, y, z) { var up = clamp((y - b) / top, 0, 1), d = o2(z, y), half = lerp(2.6, 1.2, up) + 2.8 * Math.exp(-Math.max(y - b, 0) / 2.6); return smax(d, (Math.abs(x) - half * clamp(0.55 - d / 6, 0.55, 1)) * 0.85, 1.2); }, paint('finPaint'), { box: [[-8, 0, m - 16], [8, b + top + 3, m + 18]], cell: fine, reach: 0.9, under: 0.1 });
               if (tall && sp === 1) S.add(c.id, 'finTrim' + n, function (x, y, z) { return Math.max(o2(z, y) - 0.4, Math.abs(x) - lerp(2, 0.9, clamp((y - b) / top, 0, 1)), -1.2 - o2(z, y), fm + 9 - z, b + 4 - y); }, paint('flukeEdge'), { box: [[-8, 0, m - 16], [8, b + top + 3, m + 18]], cell: fine, reach: 0.9, under: 0.1 });
               B.cuts = was;
             }
@@ -1453,9 +1453,9 @@
         L.top = crown(zh); L.hc = [0, L.top - L.hr[1], zh];
         wearHead(Object.assign({}, p, { eyewear: 0 }), R, L, o);
         goggles(p, R, { skin: headF, ey: ey, ez: ez, k: (sp ? 0.92 : 0.78) * hk, hk: hk, W: W, top: L.top }, o);
-        key('saddle');
+        key('saddle', 'fin');
         var sz = L.chain[seatLink].z - lerp(L.links[seatLink].from, L.links[seatLink].to, 0.38), sl = L.links[seatLink];
-        o.seat = { bone: 'link' + seatLink, z: sz, drop: 17 - 0.5 * sl.h, box: [[-26, 2, sz - 16], [26, sl.h + 32, sz + 16]], avoid: [] };
+        o.seat = { bone: 'link' + seatLink, z: sz, drop: 17 - 0.5 * sl.h, box: [[-26, 2, sz - 16], [26, sl.h + 32, sz + 16]], avoid: L.fin ? [['link' + finLink, function (x, y, z) { return g + 0.8 + Math.max(0, R.bones['link' + finLink].at(x, y, z) - L.fin(x, y, L.chain[finLink].z - z)); }]] : [] }; // the fin leans over this link
         var roomy = above(sl, sl.h + 1.2, g);
         R.bones[o.seat.bone].cuts = [R.bones[o.seat.bone].cuts[1], [function (x, y, z) { return roomy(x, y, L.chain[seatLink].z - z); }, 0]];
         if (back && back < 6) backWear(p, R, L, o); else if (back === 7) backWings(p, R, o.seat, o);
