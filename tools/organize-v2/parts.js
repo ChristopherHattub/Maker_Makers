@@ -76,6 +76,27 @@
       }
       function plinth(O, h, deep) { return hoop(O, 0, [[-1.2, 0], [deep + 0.5, 0], [deep + 1.1, 0.6], [deep + 1.1, h - 1], [deep + 0.3, h], [-1.2, h]]); }
 
+      // Cut-outs for a field of half size w x h around 0: the distance to the nearest hole. Whole holes only, every edge 45 degrees or steeper, so they also print in a standing wall.
+      function gridOf(kind, a, w, h) {
+        var hole, tall, row, r = a / 2 - 1;
+        if (kind === 1) { tall = (a / 2 - 0.77) / 0.495; row = a * 1.516; hole = function (x, y) { return Math.max(x - a / 2 + 1.1, (x * 0.5 + Math.abs(y) * 0.495 - a / 2) / 0.704 + 1.1); }; } // a honeycomb, stretched
+        else if (kind === 2) { var l = a * 1.06 - 1.1, t = a * 0.3535 - 1.1; tall = (l + t) * Math.SQRT1_2; row = a * 1.5; hole = function (x, y, s) { return Math.max(Math.abs(s + y) * Math.SQRT1_2 - l, Math.abs(s - y) * Math.SQRT1_2 - t); }; }
+        else if (kind === 3) { tall = a / 2 - 1.5; row = a / 2; hole = function (x, y) { return (x + Math.abs(y) - tall) * Math.SQRT1_2; }; }
+        else if (kind === 4) { tall = r * 2.4; row = a * 1.6; hole = function (x, y) { return Math.hypot(x + r * 2.4, y) - r * 3.4; }; }
+        else if (kind === 5) { tall = r * 1.2; row = a * 1.25; hole = function (x, y) { return teardrop(r * 0.92)(x, y + r * 0.25); }; }
+        else return null;
+        var rows = Math.floor((h - tall) * 2 / row) + 1, reach = kind === 2 ? tall : a / 2;
+        if (rows < 1 || w < reach) return a > 7 ? gridOf(kind, a * 0.85, w, h) : null;
+        return function (u, v) {
+          var y0 = (rows - 1) / 2, m = 9, at = v / row + y0;
+          for (var j = Math.max(0, Math.floor(at)); j <= Math.min(rows - 1, Math.floor(at) + 1); j++) {
+            var o = (j & 1) * a / 2, q = Math.floor((u + o) / a);
+            for (var k = q; k <= q + 1; k++) { var c = k * a - o; if (Math.abs(c) + reach > w + 0.01) continue; m = Math.min(m, hole(Math.abs(u - c), v - (j - y0) * row, u - c)); }
+          }
+          return m;
+        };
+      }
+
       // ---- Outlines to choose from ---- all convex, so they can be cut into cells
       var SHAPES = ['Rectangle', 'Soft square', 'Oval', 'Pill', 'Hexagon', 'Octagon', 'Half moon', 'Leaf'];
       function shapeOf(kind, w, d, r, step) {

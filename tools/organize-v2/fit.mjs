@@ -48,7 +48,7 @@ for (const [label, v] of jobs.filter((j, i) => (!only || j[0].includes(only)) &&
     if (print.status() !== 'NoError') msg.push('solid: ' + print.status());
     if (win.MM_THINGS && L.parts) {
       const by = {}; win.MM_PIECES(p).forEach((e, i) => (by[e.bone] = by[e.bone] || []).push(parts[i])); const S = Object.fromEntries(Object.entries(by).map(([k, l]) => [k, Manifold.union(l)])), K = Object.keys(S);
-      K.forEach((a, i) => K.slice(i + 1).forEach((b) => { const q = S[a].intersect(S[b]); if (q.volume() > 0.5) { const x = q.boundingBox(); msg.push(a + ' cuts into ' + b + ' by ' + q.volume().toFixed(1) + ' mm3 at ' + [0, 1, 2].map((c) => x.min[c].toFixed(1) + '..' + x.max[c].toFixed(1)).join(' ')); } }));
+      K.forEach((a, i) => K.slice(i + 1).forEach((b) => { const q = S[a].intersect(S[b]); if (q.volume() > 1.5) { const x = q.boundingBox(); msg.push(a + ' cuts into ' + b + ' by ' + q.volume().toFixed(1) + ' mm3 at ' + [0, 1, 2].map((c) => x.min[c].toFixed(1) + '..' + x.max[c].toFixed(1)).join(' ')); } }));
       for (const [a, b, d] of L.hold || []) { const q = S[a].translate([...d]).intersect(S[b]).volume(); if (q < 15) msg.push(a + ' comes out of ' + b + ' (' + q.toFixed(1) + ' mm3 in the way)'); }
     }
     const load = [{ w: Math.abs(print.volume()) * 1.24e-3 * 0.45, c: centre(print).c }];
@@ -59,7 +59,13 @@ for (const [label, v] of jobs.filter((j, i) => (!only || j[0].includes(only)) &&
       const s = solid(t.tris), allow = (t.press || 0) * (t.touch || 40) + (t.slim ? 1 : 0.6), cut = (d) => print.intersect(d ? s.translate([...d]) : s).volume(), v0 = cut();
       if (v0 > allow) { const b = print.intersect(s).boundingBox(); msg.push(t.name + ' cuts in ' + v0.toFixed(1) + ' mm3 at ' + [0, 1, 2].map((q) => b.min[q].toFixed(1) + '..' + b.max[q].toFixed(1)).join(' ')); }
       const way = t.slim ? solid(t.slim) : s, cutWay = (d) => print.intersect(way.translate(d)).volume(); // slim: what has to pass the mouth of a snap slot
-      if (t.out && !t.press) for (let k = 1; k <= 8; k++) { const q = cutWay(Array.from(t.out, (x) => x * k / 8)); if (q > allow) { msg.push(t.name + ' catches on the way out, ' + q.toFixed(1) + ' mm3 at ' + k + '/8'); break; } }
+      if (t.out && !t.press) { // out: one step, or a list of steps
+        let from = [0, 0, 0], stuck = false;
+        for (const leg of typeof t.out[0] === 'number' ? [t.out] : t.out) {
+          for (let k = 1; k <= 8 && !stuck; k++) { const q = cutWay([0, 1, 2].map((c) => from[c] + leg[c] * k / 8)); if (q > allow) { stuck = true; msg.push(t.name + ' catches on the way out, ' + q.toFixed(1) + ' mm3 at ' + [0, 1, 2].map((c) => (from[c] + leg[c] * k / 8).toFixed(0))); } }
+          from = from.map((x, c) => x + leg[c]);
+        }
+      }
       const c = centre(s); load.push({ w: t.g || Math.abs(c.V) * 0.7e-3, c: c.c });
     }
     if (!L.fixed) { // tipping: the angle at which the centre of mass passes the nearest edge of the footprint

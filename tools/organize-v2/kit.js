@@ -94,7 +94,15 @@
       // ---- Flat faces ----
       // Fills loops[0] minus the other loops with triangles that use every point, so a face always closes against its walls.
       function fill(loops) {
-        var P = [], R = [], seen = {}, co = Math.cos(0.3217), si = Math.sin(0.3217);
+        for (var k = 0; k < 5; k++) { // now and then a bridge and a triangle edge fall on the same line: looking from another side avoids it
+          var t = fillFrom(loops, 0.3217 + k * 0.83), used = {}, ok = true;
+          for (var i = 0; i < t.length && ok; i++) { var e = t[i] * 65536 + t[i - i % 3 + (i + 1) % 3]; if (used[e]) ok = false; used[e] = 1; }
+          if (ok) break;
+        }
+        return t;
+      }
+      function fillFrom(loops, turn) {
+        var P = [], R = [], seen = {}, co = Math.cos(turn), si = Math.sin(turn);
         loops.forEach(function (l, k) {
           var ids = [], a = 0;
           l.forEach(function (p, i) {
@@ -239,6 +247,22 @@
         }
         return l.filter(function (p, i) { return keepIt[i]; });
       }
+      function untwist(l, b) { // a bevel makes the outline cross itself in tight corners: pull each little loop together to the crossing
+        if (!b) return l;
+        var n = l.length;
+        for (var pass = 0; pass < 3; pass++) for (var i = 0; i < n; i++) for (var s = Math.min(8, n - 3); s > 1; s--) {
+          var a = l[i], q = l[(i + 1) % n], c = l[(i + s) % n], d = l[(i + s + 1) % n], ux = q[0] - a[0], uy = q[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], w = ux * vy - uy * vx;
+          if (Math.abs(w) < 1e-12) continue;
+          var t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / w, k = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / w;
+          if (t <= 0 || t >= 1 || k <= 0 || k >= 1) continue;
+          var X = [a[0] + t * ux, a[1] + t * uy], far = 0, j;
+          for (j = 1; j <= s; j++) far = Math.max(far, Math.hypot(l[(i + j) % n][0] - X[0], l[(i + j) % n][1] - X[1]));
+          if (far > b * 5) continue;
+          for (j = 1; j <= s; j++) l[(i + j) % n] = X;
+          break;
+        }
+        return l;
+      }
       function inside2(p, l) { for (var i = 0, j = l.length - 1, c = false; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }
       // Cut f(u, v) < 0 out of a plate lying from y0 to y1. o: { cell, low, high: bevel at the lower and upper edge }
       function prism(f, lo, hi, y0, y1, o) {
@@ -248,7 +272,7 @@
         function rings(l) {
           var N = l.map(function (p) { var e = c * 0.6, x = f(p[0] + e, p[1]) - f(p[0] - e, p[1]), y = f(p[0], p[1] + e) - f(p[0], p[1] - e), q = Math.hypot(x, y) || 1; return [x / q, y / q]; }), r = [];
           function fit2(b) { var a = Math.abs(area2(l)); while (b > 0.05 && area2(l) * area2(l.map(function (p, i) { return [p[0] - N[i][0] * b, p[1] - N[i][1] * b]; })) < a * a * 0.12) b *= 0.7; return b; } // a bevel never eats a small shape
-          function at(y, b) { b = fit2(b); r.push(l.map(function (p, i) { return [p[0] - N[i][0] * b, y, -p[1] + N[i][1] * b]; })); }
+          function at(y, b) { b = fit2(b); r.push(untwist(l.map(function (p, i) { return [p[0] - N[i][0] * b, p[1] - N[i][1] * b]; }), b).map(function (p) { return [p[0], y, -p[1]]; })); }
           if (low) at(y0, low);
           at(y0 + low, 0); at(y1 - high, 0);
           if (high) at(y1, high);
@@ -285,4 +309,4 @@
         var tear = poly2([[-r * Math.SQRT1_2, r + r * Math.SQRT1_2], [-mouth / 2, h], [-mouth / 2, top - lead], [-mouth / 2 - lead, top + 0.01], [-mouth / 2 - lead, top + 40], [mouth / 2 + lead, top + 40], [mouth / 2 + lead, top + 0.01], [mouth / 2, top - lead], [mouth / 2, h], [r * Math.SQRT1_2, r + r * Math.SQRT1_2], [0, r]].reverse());
         return function (u, v) { return Math.min(Math.hypot(u, v - r) - r, tear(u, v)); };
       }
-      function teardrop(r) { return function (u, v) { return Math.min(Math.hypot(u, v) - r, Math.max((Math.abs(u) + v) * Math.SQRT1_2 - r, -v)); }; } // a hole through a standing wall, pointed at the top
+      function teardrop(r) { return function (u, v) { return Math.min(Math.hypot(u, v) - r, Math.max(Math.abs(u) * 0.8 + v * 0.6 - r, -v)); }; } // a hole through a standing wall, pointed at the top
