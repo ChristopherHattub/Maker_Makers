@@ -51,31 +51,6 @@
       "overhang"
     ]
   },
-  "bookend-builder": {
-    "defaults": [
-      "floating",
-      "overhang"
-    ],
-    "Default book stack pair": [
-      "floating",
-      "overhang"
-    ],
-    "Mountain range": [
-      "overhang"
-    ],
-    "City skyline": [
-      "overhang"
-    ],
-    "Rolling waves": [
-      "overhang"
-    ],
-    "Arch window": [
-      "overhang"
-    ],
-    "Pointed arch": [
-      "overhang"
-    ]
-  },
   "bunny-builder": {
     "Chocolate bunny": [
       "overhang"
@@ -909,32 +884,6 @@
       "overhang"
     ]
   },
-  "photo-frame": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default 4x6 frame": [
-      "overhang"
-    ],
-    "Square gallery": [
-      "overhang"
-    ],
-    "Oval portrait": [
-      "overhang"
-    ],
-    "Cut corner cove": [
-      "overhang"
-    ],
-    "Ogee gallery": [
-      "overhang"
-    ],
-    "Double bead square": [
-      "overhang"
-    ],
-    "Slim desk frame": [
-      "overhang"
-    ]
-  },
   "pinata": {
     "defaults": [
       "overhang"
@@ -1061,32 +1010,6 @@
       "overhang"
     ],
     "Tall square twist": [
-      "overhang"
-    ]
-  },
-  "tealight-lantern": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default hexagon lantern": [
-      "overhang"
-    ],
-    "Starry square": [
-      "overhang"
-    ],
-    "Slotted tower": [
-      "overhang"
-    ],
-    "Leafy garden": [
-      "overhang"
-    ],
-    "Tapered tower": [
-      "overhang"
-    ],
-    "Flared bowl": [
-      "overhang"
-    ],
-    "Hearts and a lid": [
       "overhang"
     ]
   },

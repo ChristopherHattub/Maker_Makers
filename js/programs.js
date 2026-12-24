@@ -473,7 +473,7 @@ const GENERATORS = [
     category: 'HOME // VASES',
     thumbnailUrl: 'assets/thumbnails/geo-vase.svg',
     programUrl: 'programs/geo-vase.html',
-    description: 'A hollow vase with a smooth, fluted, twisted or low-poly faceted body. Set height, base, belly and neck width, belly height, lip flare, flute count and depth, twist, facets, wall and floor thickness and an optional foot ring. Keep the base wide and the twist gentle and it prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A hollow vase to dress up. Pick a finished look, then mix body shapes, surfaces, rims, feet and colours from picture cards, or press Surprise me. Fine tune height, widths, twist and wall thickness in the Parametric tab. The defaults and looks print with no supports. Unprinted so far.'
   },
   {
     slot: 58,
@@ -482,7 +482,7 @@ const GENERATORS = [
     category: 'HOME // LIGHTING',
     thumbnailUrl: 'assets/thumbnails/tealight-lantern.svg',
     programUrl: 'programs/tealight-lantern.html',
-    description: 'A lantern made for battery powered LED tea lights only, never a real flame. Pick 3 to 12 sides, height, the tea light width you measured, and a pierced pattern of stars, diamonds, circles, slots, leaves or hearts. Open, rim ring or lid top. The panel shows fire safety guidelines. Prints with no supports unless you add the lid. Paint parts in the Color tool and export .STL.'
+    description: 'A lantern made for battery powered LED tea lights only, never a real flame. Pick a finished look or mix 18 cut-out patterns, body shapes, tops and colours from picture cards, and tap a wall to stamp words or symbols on it. Tap the lantern to light it on screen. The panel shows fire safety guidelines. The defaults and looks print with no supports. Unprinted so far.'
   },
   {
     slot: 59,
@@ -491,7 +491,7 @@ const GENERATORS = [
     category: 'HOME // TABLEWARE',
     thumbnailUrl: 'assets/thumbnails/coaster-set.svg',
     programUrl: 'programs/coaster-set.html',
-    description: 'A fully customisable coaster set with a matching holder. Pick round, square, hexagon, octagon, triangle, scallop or flower outlines, corner softness, thickness, rim, and a raised pattern of rings, dots, honeycomb or spokes. Choose 1 to 8 coasters and a stacking holder with a finger notch. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Coasters with a matching holder. Choose from 12 outlines, 22 raised patterns, 18 emblems and your own words, make every coaster the same or give each its own colour or pattern, and pick a cup, fence, posts or castle holder. Prints flat with no supports. Unprinted so far.'
   },
   {
     slot: 60,
@@ -500,7 +500,7 @@ const GENERATORS = [
     category: 'HOME // PICTURE FRAMES',
     thumbnailUrl: 'assets/thumbnails/photo-frame.svg',
     programUrl: 'programs/photo-frame.html',
-    description: 'A picture frame sized to your photo, with a pocket in the back for the photo and glass. Choose square, rounded, oval or cut corners, five edge styles (flat, bevel, bead, stepped, cove), border width and depth, and a hang loop or a separate easel leg. Prints face up with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A picture frame sized to your photo, with a pocket in the back. Mix 6 shapes, 15 mouldings, outer edges, line work, corner decorations and your own words from picture cards. Stands on a slot-in desk stand or hangs on a loop. The defaults and looks print with no supports. Unprinted so far.'
   },
   {
     slot: 61,
@@ -518,7 +518,7 @@ const GENERATORS = [
     category: 'HOME // BOOKENDS',
     thumbnailUrl: 'assets/thumbnails/bookend-builder.svg',
     programUrl: 'programs/bookend-builder.html',
-    description: 'A bookend with a cut-out silhouette: a book stack, mountains, a city skyline, rolling waves or an arch window. Set width, height, panel and foot size, gussets, detail and variation, as a single bookend or a mirrored pair. Prints upright on its foot with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Bookends with a picture: 12 panel scenes, or a dachshund, cats, a long-neck dinosaur, a steam train or an elephant split around your books. Pick the panel top, border, initials and colours from picture cards, as a pair or a single. The defaults and looks print with no supports. Unprinted so far.'
   },
   {
     slot: 64,
@@ -743,7 +743,7 @@ const GENERATORS = [
     category: 'WALL // DECOR',
     thumbnailUrl: 'assets/thumbnails/wall-panel.svg',
     programUrl: 'programs/wall-panel.html',
-    description: 'A flat typography panel to hang on the wall, with real moving parts for to-do lists and progress tracking. Set the panel size, corners, border and hanging holes, then drag elements onto it from the Elements tab: text in seven fonts, sliding checkboxes, sliders, progress bars with scale marks, turning dials, dividers and icons. Move them freely on the panel, or start from a to-do list, habit tracker, goals board or dial dashboard. The moving parts print in place, flat on the bed, with no supports; the clearances are untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'A flat typography panel to hang on the wall, with real moving parts for to-do lists and progress tracking. Pick a finished look or layout from the picture cards, such as a week plan, shopping list, mood meter or welcome sign, then drag elements onto it from the Elements tab: text in seven fonts, sliding checkboxes, sliders, progress bars, turning dials, dividers and icons. The moving parts print in place, flat on the bed, with no supports; the clearances are untested on a real printer. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 115,
@@ -1004,7 +1004,7 @@ const GENERATORS = [
     category: 'HOME // LIGHTING',
     thumbnailUrl: 'assets/thumbnails/accordion-lampshade.svg',
     programUrl: 'programs/accordion-lampshade.html',
-    description: 'A diamond-pleated drum lampshade printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
+    description: 'A diamond-pleated drum lampshade with 12 looks to pick from picture cards, printed in spiral vase mode, a three-arm spider that hangs it on a lamp harp, and a finial that screws onto the harp stud. Set the width, height, pleat count and depth, rows of diamonds, waist, empire taper and twist; the spider pegs size themselves to the rim pockets, for a US 1/4-27 or M10 stud. Pick a faceted gem, pleated orb, teardrop or spire finial with a plain or printed thread. The Print tab exports the shade and the small parts as two plates, each with recommended slicer settings. The default shade and spider are print-tested; the finials are not. Export .STL.'
   },
   {
     slot: 155,

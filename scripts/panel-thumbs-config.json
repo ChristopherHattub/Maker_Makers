@@ -245,43 +245,11 @@
    ]
   }
  },
- "geo-vase": {
-  "colors": {
-   "vase": "#2ec4b6"
-  }
- },
- "tealight-lantern": {
-  "colors": {
-   "base": "#7a4b26",
-   "walls": "#ffb347",
-   "top": "#7a4b26"
-  }
- },
- "coaster-set": {
-  "colors": {
-   "coaster": "#3b82f6",
-   "rim": "#1d4ed8",
-   "pattern": "#93c5fd",
-   "holder": "#2f3a52"
-  }
- },
- "photo-frame": {
-  "colors": {
-   "frame": "#7a4b26",
-   "hanger": "#cbd5e1"
-  }
- },
  "wall-hook-rack": {
   "colors": {
    "plate": "#7a4b26",
    "pegs": "#cbd5e1",
    "shelf": "#a56a28"
-  }
- },
- "bookend-builder": {
-  "colors": {
-   "panel": "#3b82f6",
-   "foot": "#1d4ed8"
   }
  },
  "cable-organizer": {
@@ -507,17 +475,6 @@
   "elev": 30
  },
  "wall-panel": {
-  "colors": {
-   "plate": "#2f4a73",
-   "rim": "#7ab3ff",
-   "text": "#f1ece1",
-   "deco": "#ff9a4d",
-   "rails": "#7ab3ff",
-   "chips": "#7be0b0",
-   "pins": "#7ab3ff",
-   "knobs": "#ff8fb1",
-   "marks": "#f1ece1"
-  },
   "yaw": 0,
   "elev": 55
  },

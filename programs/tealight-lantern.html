@@ -599,6 +599,7 @@
       function inside2(l, x, y) { for (var c = false, i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > y) !== (l[j][1] > y) && x < (l[j][0] - l[i][0]) * (y - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }
       // o.prop: the piece will stand up, so every part is widened downward until it rests on something (mm sideways per mm of height).
       // o.carve: the same, but for openings: they are cut on upward to a point where a flat top would sag. o.tol: how closely the edge is followed. o.min: smallest island or hole kept, mm2.
+      // o.trim: another outline to cut away after that, such as the wall that a piece leans on.
       function cutout(g, lo, hi, cell, o) {
         o = o || {};
         var nx = Math.ceil((hi[0] - lo[0]) / cell) + 3, ny = Math.ceil((hi[1] - lo[1]) / cell) + 3, x0 = lo[0] - cell, y0 = lo[1] - cell, v = new Float32Array(nx * ny), i, j, p, B = 4, far = cell * 5;
@@ -615,6 +616,7 @@
         }
         rim(0);
         if (o.carve) for (j = 2; j < ny - 1; j++) for (i = 1, p = j * nx + 1; i < nx - 1; i++, p++) { var z = v[p - nx], y = Math.min(z, z + (v[p - nx - 1] - z) * Math.min(1, o.carve), z + (v[p - nx + 1] - z) * Math.min(1, o.carve)) - 0.03 * cell * o.carve; if (o.carve > 1) y = Math.min(y, z + (v[p - nx - 2 + (i < 2 ? 1 : 0)] - z) * (o.carve - 1), z + (v[p - nx + 2 - (i > nx - 3 ? 1 : 0)] - z) * (o.carve - 1)); if (j > 2 && y > v[p]) v[p] = y; }
+        if (o.trim) { for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v[j * nx + i] = Math.max(v[j * nx + i], o.trim(x0 + i * cell, y0 + j * cell)); }
         for (i = 0; i < v.length; i++) if (Math.abs(v[i]) < 1e-6) v[i] = 1e-6;
         // Marching squares: links from one crossed grid edge to the next, solid on the left. Edge ids: 2p along x, 2p + 1 along y.
         var next = new Map();
@@ -884,11 +886,31 @@
         }));
         // Panels
         var f = p.frame, zw = D.U - f * (p.round ? 0.55 : 1), z0 = b + 1.2 + f * 0.6, z1 = H - f - (p.top === 2 ? 8 : p.top ? 5 : 1), teeth = p.top === 2, holes = openings(p.pattern, Math.max(zw, 3), Math.max(z1 - z0, 8), Math.round(p.cols), Math.round(p.rows), p.fill / 100);
+        // Every opening a stamp touches is closed completely: half an opening would leave a flat roof that sags.
+        function underStamps(mine) {
+          var c = 0.5, nu = Math.ceil(2 * D.U / c) + 1, nv = Math.ceil(H / c) + 1, seen = new Uint8Array(nu * nv), todo = [], i, j, k;
+          for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
+            var u = i * c - D.U, v = j * c;
+            if (holes(u, v - z0) < 0 && mine.some(function (q) { return Math.abs(u - q.u) < q.w + 1.9 && Math.abs(v - q.y) < q.h + 1.9; })) { seen[j * nu + i] = 1; todo.push(j * nu + i); }
+          }
+          while (todo.length) {
+            k = todo.pop(); i = k % nu; j = (k - i) / nu;
+            [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]].forEach(function (n) {
+              var m = n[1] * nu + n[0];
+              if (n[0] >= 0 && n[0] < nu && n[1] >= 0 && n[1] < nv && !seen[m] && holes(n[0] * c - D.U, n[1] * c - z0) < 0) { seen[m] = 1; todo.push(m); }
+            });
+          }
+          return function (u, v) {
+            var a = Math.round((u + D.U) / c), b = Math.round(v / c), x, y;
+            for (y = Math.max(0, b - 1); y <= Math.min(nv - 1, b + 1); y++) for (x = Math.max(0, a - 1); x <= Math.min(nu - 1, a + 1); x++) if (seen[y * nu + x]) return true;
+            return false;
+          };
+        }
         function panel(mine) {
-          var U = D.U + (p.round ? 0.06 : 0);
+          var U = D.U + (p.round ? 0.06 : 0), closed = mine.length ? underStamps(mine) : null;
           return bendable(p, upright(prism(cutout(function (u, v) {
             var hole = holes(u, v - z0);
-            mine.forEach(function (q) { hole = Math.max(hole, 1.3 - box2(q.w + 0.6, q.h + 0.6, 1)(u - q.u, v - q.y)); });
+            if (closed && closed(u, v)) hole = Math.max(hole, 1.3);
             var top = teeth && Math.abs(((u + D.U) / (D.U * 2 / 3) % 1 + 1) % 1 - 0.5) > 0.27 ? H - 5 : H;
             return Math.max(Math.abs(u) - U, b - 0.4 - v, v - top, -hole);
           }, [-U, b - 0.4], [U, H], draft ? 0.9 : 0.5, { carve: 0.78, exact: true, tol: 0.035 }), 0, w), -w));
@@ -1582,7 +1604,12 @@
       function setStamps(api, l) { api.setParams({ stamps: l.length ? JSON.stringify(l) : '' }); if (countStamps) countStamps(); }
       function wallSpot(hit, p) { // which panel was tapped, and where on it
         if (!hit || !now || !/^(wall|stamp|posts)/.test(hit.meshName || '')) return null;
-        var D = lanternDims(p), x = hit.point.x - now.off[0], z = hit.point.z - now.off[2], y = hit.point.y, a = Math.atan2(x, z), side = Math.round(a / (2 * D.half)), d = a - side * 2 * D.half;
+        var D = lanternDims(p), c = Stage.env().camera.position, x, y, z, a, side, d;
+        for (var i = 0; i <= 400; i++) { // from the eye towards the tap, up to the outside: a tap can go through an opening and land on the far wall
+          var q = i / 400; x = lerp(c.x, hit.point.x, q) - now.off[0]; y = lerp(c.y, hit.point.y, q); z = lerp(c.z, hit.point.z, q) - now.off[2];
+          a = Math.atan2(x, z); side = Math.round(a / (2 * D.half)); d = a - side * 2 * D.half;
+          if (y < D.H && Math.hypot(x, z) * (p.round ? 1 : Math.cos(d)) <= D.at(y) + 0.6) break;
+        }
         if (y < p.base) return null;
         return { side: ((side % D.N) + D.N) % D.N, u: p.round ? d * D.ap : Math.tan(d) * D.ap, y: y };
       }
@@ -1606,7 +1633,7 @@
           input.type = 'text'; input.maxLength = 12; input.value = stampWords; input.setAttribute('aria-label', 'Stamp words'); input.addEventListener('input', function () { stampWords = input.value; }); container.appendChild(input);
           container.appendChild(note);
           acts.appendChild(el('button', 'mm-btn', 'Undo last stamp', function () { setStamps(api, stampList(api).slice(0, -1)); })); acts.appendChild(el('button', 'mm-btn', 'Clear stamps', function () { setStamps(api, []); })); container.appendChild(acts);
-          countStamps = function () { var n = stampList(api).length; note.textContent = (n === 1 ? '1 stamp' : n + ' stamps') + ' placed. The cut-outs under a stamp are filled in, and long words shrink to fit the wall.'; };
+          countStamps = function () { var n = stampList(api).length; note.textContent = (n === 1 ? '1 stamp' : n + ' stamps') + ' placed. Cut-outs that a stamp touches are closed, and long words shrink to fit the wall.'; };
           countStamps();
         },
         onPick: function (hit, api) {
@@ -1626,7 +1653,7 @@
           choice('Body', 'shape', 'Body', BODIES), choice('Body', 'round', 'Sides', ROUND), slider('Body', 'sides', 'Number of panels', '', 3, 12, 1, 6), slider('Body', 'height', 'Height', ' mm', 50, 160, 1, 90), slider('Body', 'lean', 'How strongly the body is shaped', '%', 10, 100, 5, 50, { showIf: function (p) { return p.shape > 0; } }), slider('Body', 'tealD', 'Tea light width (measure yours)', ' mm', 30, 50, 0.5, 38), slider('Body', 'gap', 'Space around the tea light', ' mm', 3, 20, 1, 7), slider('Body', 'wall', 'Wall thickness', ' mm', 1.6, 4, 0.2, 2.4), slider('Body', 'base', 'Base thickness', ' mm', 2, 6, 0.5, 3),
           choice('Cut-outs', 'pattern', 'Cut-outs', PIERCED), slider('Cut-outs', 'cols', 'Columns on each panel', '', 1, 4, 1, 1, { showIf: lattice }), slider('Cut-outs', 'rows', 'Rows', '', 1, 8, 1, 3, { showIf: lattice }), slider('Cut-outs', 'fill', 'Opening size', '%', 40, 95, 1, 86), slider('Cut-outs', 'frame', 'Solid frame around the cut-outs', ' mm', 3, 12, 0.5, 4),
           choice('Top', 'top', 'Top', TOPS, 1), choice('Top', 'handle', 'Knob on the roof', KNOBS, 0, { showIf: roofed }), slider('Top', 'fit', 'Roof clearance', ' mm', 0.2, 1, 0.05, 0.4, { showIf: roofed }),
-          slider('Stamp', 'stampSize', 'Stamp height', ' mm', 6, 50, 1, 14, { tab: 'stamp' }), slider('Stamp', 'stampRaise', 'Stands out from the wall by', ' mm', 0.8, 3, 0.1, 1, { tab: 'stamp' })
+          slider('Stamp', 'stampSize', 'Stamp height', ' mm', 6, 50, 1, 14, { tab: 'stamp' }), slider('Stamp', 'stampRaise', 'Stands out from the wall by (over 1 mm may sag)', ' mm', 0.6, 3, 0.1, 0.8, { tab: 'stamp' })
         ],
         looks: [
           look('Starry hexagon', { cFrame: C.navy }), look('Moroccan palace', { shape: 0, sides: 8, height: 110, pattern: 8, cols: 1, rows: 5, top: 5, cWall: C.brass, cFrame: C.teal, cRoof: C.teal, handle: 1 }), look('Pine cabin', { sides: 4, pattern: 12, height: 80, gap: 10, top: 3, cWall: C.oak, cFrame: C.walnut, cRoof: C.fern, handle: 2 }), look('Japanese andon', { sides: 4, pattern: 7, cols: 2, rows: 4, height: 110, top: 1, cWall: C.linen, cFrame: C.charcoal }),
