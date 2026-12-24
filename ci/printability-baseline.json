@@ -1,21 +1,9 @@
 {
   "acorn-pinecone-set": {
-    "defaults": [
-      "overhang"
-    ],
-    "Forest trio": [
-      "overhang"
-    ],
-    "Pair of acorns": [
-      "overhang"
-    ],
-    "Big pinecone": [
+    "Frosty pinecones": [
       "overhang"
     ],
     "Tree ornaments": [
-      "overhang"
-    ],
-    "Default set": [
       "overhang"
     ]
   },
@@ -63,11 +51,6 @@
       "overhang"
     ]
   },
-  "banner-letters": {
-    "Big pennants": [
-      "overhang"
-    ]
-  },
   "bookend-builder": {
     "defaults": [
       "floating",
@@ -94,25 +77,7 @@
     ]
   },
   "bunny-builder": {
-    "defaults": [
-      "overhang"
-    ],
-    "Classic bunny": [
-      "overhang"
-    ],
-    "Floppy ears": [
-      "overhang"
-    ],
-    "Tiny and round": [
-      "overhang"
-    ],
-    "Carrot snack": [
-      "overhang"
-    ],
-    "Tall ears": [
-      "overhang"
-    ],
-    "Curious tilt": [
+    "Chocolate bunny": [
       "overhang"
     ]
   },
@@ -159,21 +124,6 @@
       "floating"
     ]
   },
-  "candle-number": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default number": [
-      "overhang"
-    ],
-    "Big bubble 30": [
-      "floating",
-      "overhang"
-    ],
-    "Slim 1st": [
-      "overhang"
-    ]
-  },
   "character-standee": {
     "defaults": [
       "overhang"
@@ -198,52 +148,27 @@
     ]
   },
   "chick-hatcher": {
-    "defaults": [
-      "floating",
+    "Baby dino": [
       "overhang"
     ],
-    "Closed egg": [
-      "floating",
-      "overhang"
-    ],
-    "Peeking out": [
-      "floating",
-      "overhang"
-    ],
-    "Wide open": [
-      "floating",
-      "overhang"
-    ],
-    "Tiny egg": [
-      "floating",
-      "overhang"
-    ],
-    "Big beak chick": [
-      "floating",
+    "Baby turtle": [
       "overhang"
     ]
   },
-  "conversation-hearts": {
+  "confetti-cannon": {
     "defaults": [
       "overhang"
     ],
-    "Candy pair": [
+    "New Year's Eve": [
       "overhang"
     ],
-    "Single heart": [
+    "Birthday popper": [
       "overhang"
     ],
-    "Big stack of three": [
-      "floating",
+    "Star shower": [
       "overhang"
     ],
-    "Key ring heart": [
-      "overhang"
-    ],
-    "Square candies": [
-      "overhang"
-    ],
-    "Round candies": [
+    "Fourth of July": [
       "overhang"
     ]
   },
@@ -251,22 +176,22 @@
     "defaults": [
       "overhang"
     ],
-    "Classic horn": [
+    "Full harvest": [
       "overhang"
     ],
-    "Big harvest": [
+    "Rope horn": [
       "overhang"
     ],
-    "Tiny favor": [
+    "Long and curly": [
       "overhang"
     ],
-    "Tight curl": [
+    "Small favor": [
       "overhang"
     ],
-    "Plain empty horn": [
+    "Terracotta": [
       "overhang"
     ],
-    "Default cornucopia": [
+    "Empty horn": [
       "overhang"
     ]
   },
@@ -354,40 +279,27 @@
     "defaults": [
       "overhang"
     ],
-    "Classic basket": [
+    "Easter morning": [
       "overhang"
     ],
-    "Wide and shallow": [
+    "Empty hunt basket": [
       "overhang"
     ],
-    "Tall tote": [
-      "overhang"
-    ],
-    "No handle bowl": [
-      "overhang"
-    ],
-    "Standing eggs": [
+    "Mint picnic": [
       "overhang"
     ]
   },
   "egg-decorator": {
-    "defaults": [
+    "Wavy lemon": [
       "overhang"
     ],
-    "Classic egg": [
-      "overhang"
-    ],
-    "Big goose egg": [
-      "overhang"
-    ],
-    "Tiny chick egg": [
+    "Lattice": [
       "overhang"
     ],
     "Hollow ornament": [
       "overhang"
     ],
-    "Round bauble": [
-      "floating",
+    "Candy stripes": [
       "overhang"
     ]
   },
@@ -696,27 +608,10 @@
     ]
   },
   "flower-pot": {
-    "defaults": [
-      "floating",
+    "Sunny sunflower": [
       "overhang"
     ],
-    "Classic pot": [
-      "floating",
-      "overhang"
-    ],
-    "Round bowl": [
-      "overhang"
-    ],
-    "Tall planter": [
-      "floating",
-      "overhang"
-    ],
-    "Ridged pot": [
-      "floating",
-      "overhang"
-    ],
-    "Tiny desk pot": [
-      "floating",
+    "Cherry blossoms": [
       "overhang"
     ]
   },
@@ -777,29 +672,6 @@
       "overhang"
     ]
   },
-  "gratitude-place-cards": {
-    "defaults": [
-      "overhang"
-    ],
-    "Turkey day": [
-      "overhang"
-    ],
-    "Pumpkin patch": [
-      "overhang"
-    ],
-    "Acorn tag": [
-      "overhang"
-    ],
-    "Gobble gobble": [
-      "overhang"
-    ],
-    "Simple name": [
-      "overhang"
-    ],
-    "Chunky letters": [
-      "overhang"
-    ]
-  },
   "gravity-walker": {
     "defaults": [
       "overhang"
@@ -836,11 +708,9 @@
       "overhang"
     ],
     "Slim spruce": [
-      "floating",
       "overhang"
     ],
     "Fat pine": [
-      "floating",
       "overhang"
     ],
     "Frosty": [
@@ -850,7 +720,6 @@
       "overhang"
     ],
     "Mini 3-tier": [
-      "floating",
       "overhang"
     ]
   },
@@ -917,43 +786,14 @@
       "overhang"
     ]
   },
-  "leaf-press": {
-    "Oak cookie stamp": [
-      "overhang"
-    ]
-  },
   "leprechaun-hat": {
-    "defaults": [
+    "Leprechaun gnome": [
       "overhang"
     ],
-    "Default hat": [
+    "Four-leaf topper": [
       "overhang"
     ],
-    "Tall and wide": [
-      "floating",
-      "overhang"
-    ],
-    "Round buckle": [
-      "overhang"
-    ],
-    "Clover hat": [
-      "overhang"
-    ],
-    "Mini hat": [
-      "overhang"
-    ]
-  },
-  "lucky-horseshoe": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default horseshoe": [
-      "overhang"
-    ],
-    "Ornament": [
-      "overhang"
-    ],
-    "Four-leaf clover": [
+    "White-bearded gnome": [
       "overhang"
     ]
   },
@@ -996,6 +836,15 @@
       "overhang"
     ],
     "Tall stack": [
+      "overhang"
+    ],
+    "Santa snowman": [
+      "overhang"
+    ],
+    "Cowboy snowman": [
+      "overhang"
+    ],
+    "Party snowman": [
       "overhang"
     ]
   },
@@ -1092,51 +941,12 @@
     ]
   },
   "pot-of-gold": {
-    "defaults": [
-      "floating",
-      "overhang"
-    ],
-    "Default pot": [
-      "floating",
-      "overhang"
-    ],
-    "Overflowing": [
-      "floating",
-      "overhang"
-    ],
-    "Small pot": [
-      "overhang"
-    ],
-    "Plain pot, no coins": [
-      "floating",
+    "Just the gold": [
       "overhang"
     ]
   },
   "pottery-wheel": {
     "Thrown rings": [
-      "overhang"
-    ]
-  },
-  "pumpkin-pie-slice": {
-    "defaults": [
-      "overhang"
-    ],
-    "Classic slice": [
-      "overhang"
-    ],
-    "Big wedge": [
-      "overhang"
-    ],
-    "Skinny slice": [
-      "overhang"
-    ],
-    "Mini favor": [
-      "overhang"
-    ],
-    "Plain, no cream": [
-      "overhang"
-    ],
-    "Default pie box": [
       "overhang"
     ]
   },
@@ -1177,22 +987,22 @@
     "defaults": [
       "overhang"
     ],
-    "Farmer scarecrow": [
+    "Farm friend": [
       "overhang"
     ],
-    "Floppy-hat scarecrow": [
+    "Pumpkin head": [
       "overhang"
     ],
     "Top hat gent": [
       "overhang"
     ],
-    "Bare head": [
+    "Pastel cutie": [
       "overhang"
     ],
-    "Tiny desk guy": [
+    "Tall and skinny": [
       "overhang"
     ],
-    "Default scarecrow": [
+    "Bare head with crow": [
       "overhang"
     ]
   },
@@ -1221,58 +1031,6 @@
   },
   "shelf-bracket": {
     "Lattice": [
-      "overhang"
-    ]
-  },
-  "skull-sculptor": {
-    "defaults": [
-      "floating",
-      "overhang"
-    ],
-    "Classic skull": [
-      "floating",
-      "overhang"
-    ],
-    "Angry skull": [
-      "floating",
-      "overhang"
-    ],
-    "Cute skull": [
-      "floating",
-      "overhang"
-    ],
-    "Long skull": [
-      "overhang"
-    ],
-    "Wonky skull": [
-      "floating",
-      "overhang"
-    ],
-    "Default skull": [
-      "floating",
-      "overhang"
-    ]
-  },
-  "spider": {
-    "defaults": [
-      "overhang"
-    ],
-    "House spider": [
-      "overhang"
-    ],
-    "Tarantula": [
-      "overhang"
-    ],
-    "Daddy long legs": [
-      "overhang"
-    ],
-    "Black widow": [
-      "overhang"
-    ],
-    "Chibi spider": [
-      "overhang"
-    ],
-    "Default spider": [
       "overhang"
     ]
   },
@@ -1323,19 +1081,25 @@
     "defaults": [
       "overhang"
     ],
-    "Classic tom": [
+    "Pilgrim tom": [
       "overhang"
     ],
-    "Big fan": [
+    "Cozy turkey": [
       "overhang"
     ],
-    "Plump hen": [
+    "Fancy bird": [
       "overhang"
     ],
-    "Tiny desk turkey": [
+    "Candy turkey": [
       "overhang"
     ],
-    "Default turkey": [
+    "Wild turkey": [
+      "overhang"
+    ],
+    "Sleepy after dinner": [
+      "overhang"
+    ],
+    "Parade float": [
       "overhang"
     ]
   },

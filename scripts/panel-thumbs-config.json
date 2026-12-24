@@ -756,5 +756,11 @@
  "flexi-baby-crocodile": {
   "yaw": -2,
   "elev": 34
+ },
+ "skull-sculptor": {
+  "yaw": 18
+ },
+ "spider": {
+  "yaw": -12
  }
 }
