@@ -100,6 +100,15 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - Reactions only move the meshes on screen, never the exported geometry. They stop in the Print tab, in Flat lighting and in the wireframe views. `prefers-reduced-motion` starts with dancing off; the tab has Dancing and Chirps switches (chirps start off).
 - While a slider is held the chick is built coarsely; letting go builds the real one. Finished pieces are cached by the settings they depend on (`Rig.key`): **a new dependency must be added to the key**.
 
+## Joints that hold (2026-12-24)
+
+`node tools/flexi/check-joints.mjs programs/<page>.html [preset]` turns every joint until it touches and pulls it in 26 directions. A joint that can leave with less than 0.3 mm of plastic in the way is reported as LOOSE. Run it next to `check-flexi.mjs`, which only measures clearance: a joint that is not locked at all passes that one. It found two faults:
+
+- **Legs on `axle`** (cat, dragon, crocodile) had no locking cone: the leg's sampling box began 1 mm inside the body, so the cone was cut off and the legs slid out. The box has to reach `x0 - 8`.
+- **Balls under about 3.5 mm** could drop out through the bottom of the socket. Below 4.5 mm the ball and its cavity now taper at 45 degrees underneath, and the mouth is a little narrower. Clearances did not change (0.34 mm or more at the 0.4 mm setting).
+
+Still weak on the defaults, held by less than 0.3 mm: the outer octopus arm links, the scorpion's legs and body bands, the first joints of the snake and the crocodile's head, the first tail joint of the cat. Bigger balls would fix them. None of this has been printed.
+
 ## Checks (2026-12-23)
 
 Chick: all presets, every item and the slider extremes are watertight, with no floating parts. The print check flags overhangs on all of them, about 37 mm² on the default: the short bridges over the wing notches, the wing undersides and the leg socket rims; 180% size is the worst. Gaps between the print-in-place pieces at the default 0.4 mm are 0.32 mm or more over 22 mixed outfits and extremes (0.27 mm at the 0.3 mm setting). The snap balls clear their sockets by 0.1 mm when seated.

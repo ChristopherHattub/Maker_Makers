@@ -63,7 +63,7 @@
             tips.push(ell([tx, 1.5 * fk, tz + 1.6 * fk], [1.35 * fk, 1.4 * fk, 1.25 * fk]));
           });
           var paw = any([ell([px, 3.4, pz - 1], [5.6 * fk, 4.6 * fk, 6.2 * fk])].concat(toes), 0.8), leg = any([limb, paw], 0.8), f = function (x, y, z) { return leg(s * x, y, z); };
-          var box = { box: [[Math.min(s * (x0 - 1), s * (X + 14)), 0, hind ? -43 : -8], [Math.max(s * (x0 - 1), s * (X + 14)), hind ? 31 : 35, hind ? 2 : 22]], cell: draft ? 1.2 : 0.65 };
+          var box = { box: [[Math.min(s * (x0 - 8), s * (X + 14)), 0, hind ? -43 : -8], [Math.max(s * (x0 - 8), s * (X + 14)), hind ? 31 : 35, hind ? 2 : 22]], cell: draft ? 1.2 : 0.65 };
           R.bone(id, 0, [[function (x) { return x0 + g - s * x; }, 0]]);
           key('pawSize');
           R.add(id, id, f, fur, Object.assign({ avoid: [['chest', g + 0.2], ['waist', g + 0.2], ['rump', g + 0.2]].concat(hind ? [[id.replace('H', 'F'), 1]] : []), add: function (x, y, z) { return Math.max(axle(s * x, Math.hypot(y - c[0], z - c[1]), x0), s * x - x0 - 3); } }, box));
