@@ -1,0 +1,16 @@
+/* Harvest theme: warm cream panels, maple red and pumpkin for the Thanksgiving generators. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.harvest {
+  --s-bg: #f6e6c8; --s-panel: #fff8ea; --s-panel-a: rgba(255, 248, 234, 0.97); --s-accent: #b4411f; --s-accent-dim: rgba(180, 65, 31, 0.38);
+  --s-text: #442a18; --s-muted: #7d5d43; --s-amber: #94540a; --s-green: #4d6b25; --s-edge: #e3c795;
+  --s-card: #fbeed4; --s-card-a: rgba(255, 248, 234, 0.92);
+  --s-stage: radial-gradient(circle at 12% 18%, rgba(224, 102, 42, 0.38) 0 3%, transparent 8%), radial-gradient(circle at 88% 14%, rgba(201, 138, 69, 0.4) 0 2.6%, transparent 7%), radial-gradient(circle at 80% 82%, rgba(180, 65, 31, 0.3) 0 2%, transparent 6%),
+    radial-gradient(ellipse at 50% 34%, #fbe3b0 0%, #e8b26a 42%, #b5683a 80%, #7a3f26 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: linear-gradient(45deg, #f0dab2 25%, transparent 25% 75%, #f0dab2 75%), linear-gradient(45deg, #f0dab2 25%, transparent 25% 75%, #f0dab2 75%);
+  background-size: 48px 48px; background-position: 0 0, 24px 24px;
+}
+.harvest .mm-tab, .harvest .mm-btn, .harvest .mm-acc-title, .harvest .mm-gen-title { letter-spacing: 0.02em; }
+.harvest .mm-tab[aria-selected="true"] { background: #b4411f; color: #fff; }
+.harvest .mm-swatch { background: #fbeed4; border-radius: 12px; }
+.harvest .mm-printchip, .harvest .mm-printlist, .harvest .mm-toast, .harvest .mm-viewport .mm-btn { background: rgba(255, 248, 234, 0.94); color: #442a18; }

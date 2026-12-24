@@ -14,6 +14,7 @@
         cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
         cfg.presets = looks(cfg.parameters, cfg.presets);
         cfg.easyDraw = true;
+        if (cfg.styles) holidayStyles(cfg, build, false);
         function show(r) {
           var out = r.entries.map(function (e) { var n = { name: e.name, color: e.color, singlePart: true }; if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); } return n; });
           out.standing = true;
@@ -51,6 +52,7 @@
         var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
         cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
         cfg.creaseShading = 40; // flat faces stay flat
+        if (cfg.styles) holidayStyles(cfg, build, true, texts);
         cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
           var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
           s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);

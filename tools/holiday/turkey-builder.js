@@ -44,6 +44,7 @@
       holidayPage({
         code: 'MM-017', category: 'FALL // FIGURES', title: 'Turkey Builder', fileName: 'Turkey_Builder', minFrame: 100,
         partNames: { body: 'Body', fanRoot: 'Tail root', belly: 'Belly feathers', head: 'Head', feathers: 'Tail feathers', featherMid: 'Middle feather row', featherInner: 'Inner feather row', wings: 'Wings', feet: 'Feet', beak: 'Beak', snood: 'Wattle', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Cheeks', hat: 'Hat', hatBand: 'Hat trim', buckle: 'Hat buckle', leafCrown: 'Leaf crown', scarf: 'Scarf', bow: 'Bow' },
+        styles: { cats: [{ key: 'scheme', label: 'Colors' }, { key: 'hat', label: 'Hats', view: [14, 12] }, { key: 'neckwear', label: 'Neckwear', view: [14, 12] }, { key: 'eyes', label: 'Eyes', view: [8, 6] }] },
         parameters: [
           opt('Style', 'scheme', 'Colors', ['Harvest', 'Teal and plum', 'Candy', 'Wild turkey', 'Red, white and blue'], 0), opt('Style', 'hat', 'Hat', ['None', 'Pilgrim hat', 'Knit beanie', 'Leaf crown'], 1), opt('Style', 'neckwear', 'Neckwear', ['None', 'Scarf', 'Bow tie'], 0), sizeParam(),
           num('Body', 'plump', 'Plumpness', 85, 120, 100), opt('Body', 'belly', 'Belly feathers', ['Off', 'On'], 1), num('Body', 'head', 'Head size', 80, 140, 115), num('Body', 'neck', 'Neck length', 0, 14, 4, ' mm'), opt('Body', 'eyes', 'Eyes', EYE_STYLES, 0),
