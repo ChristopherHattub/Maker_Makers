@@ -1111,6 +1111,7 @@
     if (res.issues.length) list.appendChild(el('p', { class: 'mm-printnote', text: 'Red dots in the 3D view show where. Turn on supports in your slicer, or change the settings until the check is green.' }));
     if (res.issues.length) {
       printMarks = new T.Group();
+      printMarks.name = 'print-marks';   // a page may hide them in a tab of its own
       (res.spots || []).slice(0, 40).forEach(function (sp) {
         var m = new T.Mesh(new T.SphereGeometry(Math.max(1.2, Math.min(4, Math.sqrt(sp.area) / 2.2)), 12, 8), new T.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.55, depthTest: false }));
         m.position.set(sp.x, sp.y, sp.z);
@@ -2037,9 +2038,11 @@
         text(new URL('shared/generator.css', pageUrl)),
         text(new URL('shared/print-check.js', pageUrl)),
         Promise.all(shared.map(function (f) { return text(new URL('shared/' + f, pageUrl)); })),
-        Promise.all(vendor.map(function (f) { return text(new URL('../vendor/three/' + f, pageUrl)); }))
+        Promise.all(vendor.map(function (f) { return text(new URL('../vendor/three/' + f, pageUrl)); })),
+        Promise.all((cfg.vendorScripts || []).map(function (f) { return text(new URL(f, pageUrl)); }))   // libraries the page loads on demand
       ]).then(function (sources) {
         var inlined = html
+          .replace('</head>', function () { return sources[4].map(function (js) { return '<script>\n' + js.replace(/<\/script/gi, '<\\/script') + '\n<\/script>\n'; }).join('') + '</head>'; })
           .replace(/<link rel="stylesheet" href="shared\/generator\.css"\s*\/?>/, function () { return '<style>\n' + sources[0] + '\n</style>'; })
           .replace(/<link rel="stylesheet" href="\.\.\/vendor\/fonts\/fonts\.css">\s*/, '')
           .replace(/<script src="\.\.\/vendor\/three\/(three\.min|OrbitControls)\.js"><\/script>/g, function (m, name) {

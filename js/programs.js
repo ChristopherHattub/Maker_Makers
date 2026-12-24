@@ -728,6 +728,15 @@ const GENERATORS = [
     description: 'A zigzag marble tower: balls roll down sloped tracks, drop through a gap onto the next track and collect in a ramp at the base. Set the marble size (steel or glass), the number of tracks, the width, the slope and the front lip, then open the Simulate tab to drop balls and watch the run work, or click a track to drop one there. Every track has a 45 degree underside, so the tower prints upright with no supports; the rolling is only simulated and untested on a real printer. Paint each track in the Color tool and export .STL.'
   },
   {
+    slot: 200,
+    title: 'Food Tower',
+    bundle: 'toys',
+    category: 'GAMES // STACKING',
+    thumbnailUrl: 'assets/thumbnails/food-tower.svg',
+    programUrl: 'programs/food-tower.html',
+    description: 'A stacking game that ends in a 3D print. A chef hat swings burgers, donuts, fruit, sushi and thirty more foods over a plate; let go at the right moment and pile them as high as you can. Real physics makes them tumble, lean and squash together, and size, toppings and colors change every time, so every tower is different. When you are done, download your own tower as .STL or a colored .OBJ. Syrup drips are added under everything that hangs over so it can print with few or no supports, and you can pick the size, the base and a name plaque.'
+  },
+  {
     slot: 106,
     title: 'Console Faceplate',
     bundle: 'toys',

@@ -535,5 +535,8 @@
   "flexi-baby-crocodile": {
     "hue": 135,
     "stand": true
+  },
+  "food-tower": {
+    "hue": 30
   }
 }
