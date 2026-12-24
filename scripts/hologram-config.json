@@ -7,8 +7,9 @@
     "hue": 28
   },
   "spider": {
-    "dark": true,
-    "hue": 200
+    "hue": 275,
+    "sat": 85,
+    "light": 70
   },
   "witch-hat": {
     "dark": true,
@@ -92,7 +93,8 @@
   "pumpkin-pie-slice": {
     "hue": 32,
     "sat": 85,
-    "light": 62
+    "light": 62,
+    "fill": 1.0
   },
   "acorn-pinecone-set": {
     "hue": 30,
@@ -330,9 +332,9 @@
     "light": 68
   },
   "miniature-base": {
-    "hue": 215,
-    "sat": 25,
-    "light": 72
+    "hue": 150,
+    "sat": 55,
+    "light": 58
   },
   "hex-terrain-tile": {
     "hue": 128,

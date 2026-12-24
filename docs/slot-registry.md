@@ -124,15 +124,15 @@ Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 64 | Cable and Remote Caddy | organization | `remote-caddy.html` (finger scoop, foot corners) |
 | 65 | Tray Maker | organization | `tray-maker.html` (first column and row size) |
 | 66 | Dice Tower | tabletop | `dice-tower.html` |
-| 67 | Dice Vault | tabletop | `dice-vault.html` |
-| 68 | Custom Dice Maker | tabletop | `custom-dice.html` |
-| 69 | Miniature Base | tabletop | `miniature-base.html` |
-| 70 | Hex Terrain Tile | tabletop | `hex-terrain-tile.html` |
-| 71 | Card Deck Box | tabletop | `card-deck-box.html` |
-| 72 | Game Piece Pawn | tabletop | `game-pawn.html` |
-| 73 | Spinner Dial | tabletop | `spinner-dial.html` |
-| 74 | Chess Piece Set | tabletop | `chess-set.html` |
-| 75 | Character Standee | tabletop | `character-standee.html` |
+| 67 | Dice Vault | tabletop | `dice-vault.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 68 | Custom Dice Maker | tabletop | `custom-dice.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 69 | Miniature Base | tabletop | `miniature-base.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 70 | Hex Terrain Tile | tabletop | `hex-terrain-tile.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 71 | Card Deck Box | tabletop | `card-deck-box.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 72 | Game Piece Pawn | tabletop | `game-pawn.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 73 | Spinner Dial | tabletop | `spinner-dial.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 74 | Chess Piece Set | tabletop | `chess-set.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 75 | Character Standee | tabletop | `character-standee.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
 | 76 | Dino Builder | animals | `dino-builder.html` |
 | 77 | Dragon Maker | animals | `dragon-maker.html` |
 | 78 | Cat Sculptor | animals | `cat-sculptor.html` |

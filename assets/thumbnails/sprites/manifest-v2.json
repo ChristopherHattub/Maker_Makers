@@ -185,6 +185,7 @@
         23
       ],
       "source": "holo",
+      "poster": "poster-spider.webp",
       "gemini": {
         "slot": 3,
         "file": "obj-spider.webp",
@@ -211,8 +212,7 @@
         "rowsPerBlock": 4,
         "block": 0,
         "mirror": true
-      },
-      "poster": "poster-spider.webp"
+      }
     },
     "witch-hat": {
       "slot": 5,

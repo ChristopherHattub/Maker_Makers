@@ -8,6 +8,10 @@
 - A mitten dropped on the end of an arm is tied to that arm (`onArm`) and follows it through moves, resizing and turning. If the arm is removed, the mitten drops onto the body.
 - Hats stack on the head and scale with it.
 
+## Ready-made looks
+
+Each preset has an `outfit` number into `OUTFITS`. When it changes, `wearOutfit()` replaces the pieces with that look, so the snowman starts dressed. The last preset is a bare snowman.
+
 ## New pieces
 
 Surface pieces are authored with +Y out of the snowball, -Z up the snowman. Give a variant `like: '<id>'` to share another piece's default spot, `arm: true` for something mittens can snap to (21 mm long along `[0, 0.86, -0.5]`), and `mitten: true` for something that snaps.
