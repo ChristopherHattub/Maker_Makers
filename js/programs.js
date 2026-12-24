@@ -1175,7 +1175,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-fish-v2.svg',
     programUrl: 'programs/flexi-fish-v2.html',
-    description: 'A big-eyed print-in-place flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body shape, fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side; the head, links and tail print in one go with no supports. Unprinted so far.'
+    description: 'A big-eyed print-in-place flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body shape, fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side; the manta flaps its jointed wings. Prints in one go. Unprinted so far.'
   },
   {
     slot: 177,
@@ -1184,7 +1184,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-seahorse.svg',
     programUrl: 'programs/flexi-baby-seahorse.html',
-    description: 'A big-eyed seahorse with a long snout, a ringed torso of chunky plates and a slim tail that curls up into a coil. Prints flat in one go as a chain of free-moving links. Pick the body style (smooth, ringed, spiny or knobbly), crest, dorsal fin, snout length, tail tip and markings, from the pygmy to the spiky seahorse. Dress it up with hats, glasses, scarves, body wear and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Unprinted so far.'
+    description: 'A big-eyed seahorse with a flared snout, a round belly of chunky plates and a slim tail that curls up into a coil. Prints flat in one go as a chain of free-moving links. Pick the body style (smooth, ringed, spiny or knobbly), crest, dorsal fin, snout length, tail tip and markings, from the pygmy to the spiky seahorse. Dress it up with hats, glasses, scarves, body wear and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Unprinted so far.'
   },
   {
     slot: 185,
@@ -1193,7 +1193,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-grasshopper.svg',
     programUrl: 'programs/flexi-grasshopper.html',
-    description: 'A big-eyed grasshopper with long antennae, folded wings, a tapering abdomen and strong hind legs, all printed in place so every leg and antenna bends. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colours, or press Surprise me. Prints flat in one go. Unprinted so far.'
+    description: 'A big-eyed grasshopper with long antennae, folded wings, a tapering abdomen and strong hind legs, printed in place so every leg bends at three joints. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colours, or press Surprise me. Prints flat in one go. Unprinted so far.'
   },
   {
     slot: 186,
@@ -1202,7 +1202,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-beetle.svg',
     programUrl: 'programs/flexi-beetle.html',
-    description: 'A chunky beetle with a domed shell in segments, clubbed antennae and six bendy legs, printed in place. Choose a rhino horn or stag jaws, shell markings and seam, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
+    description: 'A chunky beetle with a domed shell in segments, standing antennae and six jointed legs, printed in place. Choose a rhino horn or stag jaws, shell markings and seam, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
   },
   {
     slot: 187,
@@ -1211,7 +1211,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-caterpillar.svg',
     programUrl: 'programs/flexi-caterpillar.html',
-    description: 'A plump caterpillar made of bendy links with stubby feet, a big-eyed head and little antennae. Pick the stripes, spots, antenna tips and tail, then dress it up with hats, scarves, saddles and things to hold, or press Surprise me. Prints as a flat spiral in one go. Unprinted so far.'
+    description: 'A plump caterpillar with a smiling round head, two little arms and a pair of jointed legs on every ring. Pick the stripes, spots, antenna tips and tail, then dress it up with hats, scarves, saddles and things to hold, or press Surprise me. Prints flat in one go. Unprinted so far.'
   },
   {
     slot: 188,
@@ -1220,7 +1220,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-ant.svg',
     programUrl: 'programs/flexi-ant.html',
-    description: 'A cute ant with elbowed antennae, six bendy legs, a thin waist and a round abdomen, printed in place. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
+    description: 'A cute ant with elbowed antennae, six jointed legs, a thin waist and a round abdomen, printed in place. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
   },
   {
     slot: 179,
@@ -1274,7 +1274,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-monkey.svg',
     programUrl: 'programs/flexi-baby-monkey.html',
-    description: 'A big-eyed sitting baby monkey with round ears, a face patch, a curly tail and arms and legs that turn. Choose the fur, face patch, ears, hair tuft, belly patch and tail tip, from capuchin to snow monkey to sock monkey, then dress it up with hats, glasses, scarves, a backpack, socks, boots, tail bows and a banana to hold, each with its own colours, or press Surprise me. It nods, waves and swishes its tail as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
+    description: 'A big-eyed sitting baby monkey with round ears, a face patch, a curly tail and arms and legs that bend at the elbows, wrists, knees and ankles. Choose the fur, face patch, ears, hair tuft, belly patch and tail tip, from capuchin to snow monkey to sock monkey, then dress it up with hats, glasses, scarves, a backpack, socks, boots, tail bows and a banana to hold, each with its own colours, or press Surprise me. It nods, waves and swishes its tail as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
   },
   {
     slot: 174,
@@ -1292,7 +1292,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-lion.svg',
     programUrl: 'programs/flexi-baby-lion.html',
-    description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, turning legs and a jointed tail with a tuft. Choose the mane style (full, wild, cub fluff, mohawk or lioness), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It nods and swishes its tail as you edit. The body prints in one go; the head with its mane clicks on afterwards. Unprinted so far.'
+    description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, legs that bend at the elbows, wrists and ankles, and a jointed tail with a tuft. Choose the mane style (full, wild, cub fluff, mohawk or lioness), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It nods and swishes its tail as you edit. The body prints in one go; the head with its mane clicks on afterwards. Unprinted so far.'
   }
 ];
 

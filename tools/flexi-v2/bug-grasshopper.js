@@ -32,6 +32,6 @@
         thigh: function (S, a, c, bx, paint) { // the feather pattern on the outside of the big thighs
           S.add(c.id, 'chevron', function (x, y, z) { var u = z - a.from - 4, half = 3.4 * (1 - 0.55 * clamp(u / (a.next - 12), 0, 1)); return Math.max(c.at(x, y, z) - 0.6, a.h * 0.5 - y, Math.abs(x) - half, -u, u - (a.next - 13), 0.45 - Math.abs(((u + Math.abs(x) * 0.9) / 3.4 % 1 + 1) % 1 - 0.5) * 3.4); }, paint('wing'), bx);
         },
-        leg: function (lk) { return [{ r: 3.05, w: 5.1, h: 9.6, wall: 7.4 * lk, slope: 0.3, lift: 0.4 }, { r: 3.05, w: 5.1, h: 9.6, wall: 8.4 * lk, slope: 0.3 }, { r: 3.05, w: 5, h: 9.4, wall: 3 * lk, slope: 0.3 }, { r: 3.05, w: 4.3, h: 7.8, slope: 0.3, len: 10.5 }]; },
+        leg: function (lk) { return [{ r: 3.05, w: 5.1, h: 9.6, wall: 7.4 * lk, slope: 0.3, lift: 0.4 }, { r: 3.05, w: 5.1, h: 9.6, wall: 8.4 * lk, slope: 0.3 }, { r: 3.05, w: 5.2, h: 9.6, wall: 3 * lk, slope: 0.3 }, { r: 3.15, w: 4.3, h: 7.8, slope: 0.3, len: 10.5 }]; },
         hind: function (lk) { return [{ r: 3.4, w: 5.6, h: 11, wall: 25 * lk, slope: 0.3, lift: 0.4, thigh: 7.2 }, { r: 3.05, w: 5.1, h: 9.6, wall: 25 * lk, slope: 0.3 }, { r: 3.05, w: 5, h: 9.4, wall: 4 * lk, slope: 0.3 }, { r: 3.05, w: 4.3, h: 7.8, slope: 0.3, len: 11 }]; }
       };

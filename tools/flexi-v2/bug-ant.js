@@ -21,5 +21,5 @@
           jaws: function (s, k, z) { return [[s * 5.6 * k, 3.6 * k, z - 1.6, 2.6 * k], [s * 7 * k, 2.2 * k, z + 2.6 * k, 2.6 * k], [s * 4.8 * k, 1.8 * k, z + 6 * k, 2.2 * k], [s * 2.8 * k, 1.3 * k, z + 7 * k, 1.7 * k]]; },
           antenna: [[5.6, 24, 5, 2.4], [8.6, 35, 6.4, 2.2], [13, 39.6, 8.4, 2.3], [17.6, 44.2, 10.4, 2.2]], beads: 1
         },
-        leg: function (lk) { return [{ r: 3.05, w: 5.1, h: 9.6, wall: 9.4 * lk, slope: 0.3, lift: 0.4 }, { r: 3.05, w: 5.1, h: 9.6, wall: 9.4 * lk, slope: 0.3 }, { r: 3.05, w: 5, h: 9.4, wall: 4 * lk, slope: 0.3 }, { r: 3.05, w: 4.3, h: 7.8, slope: 0.3, len: 10.5 }]; }
+        leg: function (lk) { return [{ r: 3.05, w: 5.1, h: 9.6, wall: 9.4 * lk, slope: 0.3, lift: 0.4 }, { r: 3.05, w: 5.1, h: 9.6, wall: 9.4 * lk, slope: 0.3 }, { r: 3.05, w: 5.2, h: 9.6, wall: 4 * lk, slope: 0.3 }, { r: 3.15, w: 4.3, h: 7.8, slope: 0.3, len: 10.5 }]; }
       };
