@@ -1302,7 +1302,7 @@
           var c = { id: id, tip: tip, at: at, mid: lerp(a.from, a.to, tip ? 0.3 : 0.5), top: top, box: { box: [[-a.w - 9, 0, a.from - 1], [a.w + 9, a.h + 14, a.to + 1]], cell: fine } }, thin = Object.assign({}, c.box, { reach: 1.4, under: 0.1 }), band = i < L.bands, bare = band && back && (i === seatLink || back === 6), waist = B.waist === k;
           S.key = [base, p.links, p.tailSize, p.legLength, p.headSize, marks, p.ridges, bare, p.seam, p.wings, back, p.abdomen, tip ? p.tailTip : 0].join(',');
           // a layer of colour, 3 mm deep: d is negative where it goes, in the body's own (x, y, s)
-          function coat(name, t, d, color, under) { var where = own(k, d); S.add(id, name + n1, function (x, y, z) { var v = at(x, y, z) - t; if (v < -4) v = -3 - v; return v > 1.5 ? v : Math.max(v, -3 - v, where(x, y, z), a.front(x, y, z) + 0.4); }, paint(color), Object.assign({}, thin, { under: under || 0.1 })); }
+          function coat(name, t, d, color, under) { var where = own(k, d); S.add(id, name + n1, function (x, y, z) { var v = at(x, y, z) - t; v = Math.max(v, -3 - v); return v > 1.5 ? v : Math.max(v, where(x, y, z), a.front(x, y, z) + 0.4); }, paint(color), Object.assign({}, thin, { under: under || 0.1 })); }
           if (BUG.deco) BUG.deco({ p: p, L: L, a: a, i: i, k: k, c: c, coat: coat, back: back, bare: bare, body: body });
           if (!tip && !waist && marks && marks < 6 && !bare && !(i === 0 && p.neck)) {
             var f = flatShape(marks), q = a.w / 17, m = c.mid;
@@ -2208,7 +2208,7 @@
       ];
       var BUG_PAGE = {
         pet: 'ant', code: 'MM-188', title: 'Flexi Ant', file: 'flexi-ant', podium: 1.35, turn: 0.62,
-        high: 21, ankle: 7, tilt: 0.3, droop: -0.12, thigh: [0.16, 0.42, 0.85], swing: [0, 0, 0], // how it stands on the stage: mm off the ground, how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
+        high: 21, ankle: 7, tilt: 0.3, droop: -0.12, thigh: [0.16, 0.42, 0.85], swing: [0, 0, 0], // how it stands on the stage: mm off the ground (the hip, then the ankle), how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
         view: [156, -34, -66], // for the Dress Up pictures: how much to show, its middle and the middle of the abdomen along the body
         colors: [['Body', 'skin'], ['Mandibles and antenna rings', 'accent'], ['Stripes and first antenna ring', 'mark'], ['Knees, front pair', 'pinA'], ['Knees, middle pair', 'pinB'], ['Knees, back pair', 'pinC']],
         sliders: [{ group: 'Abdomen', key: 'links', label: 'Abdomen rings', unit: '', min: 2, max: 4, step: 1, value: 3 }, dial(FACE, 'Abdomen', 'tailSize', 'Abdomen size', 90, 118), select(FACE, 'Abdomen', 'tailTip', 'Abdomen tip', TAILS), select(FACE, 'Abdomen', 'abdomen', 'Abdomen colours', ['Two-tone', 'Stripes', 'Plain']), select(FACE, 'Abdomen', 'ridges', 'Abdomen bumps', ['Off', 'On'])]

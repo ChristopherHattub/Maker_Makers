@@ -23,7 +23,7 @@
       ];
       var BUG_PAGE = {
         pet: 'ant', code: 'MM-188', title: 'Flexi Ant', file: 'flexi-ant', podium: 1.35, turn: 0.62,
-        high: 21, ankle: 7, tilt: 0.3, droop: -0.12, thigh: [0.16, 0.42, 0.85], swing: [0, 0, 0], // how it stands on the stage: mm off the ground, how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
+        high: 21, ankle: 7, tilt: 0.3, droop: -0.12, thigh: [0.16, 0.42, 0.85], swing: [0, 0, 0], // how it stands on the stage: mm off the ground (the hip, then the ankle), how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
         view: [156, -34, -66], // for the Dress Up pictures: how much to show, its middle and the middle of the abdomen along the body
         colors: [['Body', 'skin'], ['Mandibles and antenna rings', 'accent'], ['Stripes and first antenna ring', 'mark'], ['Knees, front pair', 'pinA'], ['Knees, middle pair', 'pinB'], ['Knees, back pair', 'pinC']],
         sliders: [{ group: 'Abdomen', key: 'links', label: 'Abdomen rings', unit: '', min: 2, max: 4, step: 1, value: 3 }, dial(FACE, 'Abdomen', 'tailSize', 'Abdomen size', 90, 118), select(FACE, 'Abdomen', 'tailTip', 'Abdomen tip', TAILS), select(FACE, 'Abdomen', 'abdomen', 'Abdomen colours', ['Two-tone', 'Stripes', 'Plain']), select(FACE, 'Abdomen', 'ridges', 'Abdomen bumps', ['Off', 'On'])]
