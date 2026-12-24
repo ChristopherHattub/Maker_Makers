@@ -1,0 +1,17 @@
+/* Game night theme: parchment panels and a warm lamp-lit room for the tabletop generators. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.gamenight {
+  --s-bg: #efe2c8; --s-panel: #fffaf0; --s-panel-a: rgba(255, 250, 240, 0.97); --s-accent: #8c2f3f; --s-accent-dim: rgba(140, 47, 63, 0.38);
+  --s-text: #3d2a20; --s-muted: #7a6150; --s-amber: #96560a; --s-green: #22694a; --s-edge: #dcc7a0;
+  --s-card: #f8eeda; --s-card-a: rgba(255, 250, 240, 0.92);
+  --s-stage: radial-gradient(circle at 14% 16%, rgba(255, 226, 150, 0.55) 0 3%, transparent 9%), radial-gradient(circle at 86% 12%, rgba(255, 226, 150, 0.45) 0 2.4%, transparent 8%), radial-gradient(circle at 72% 24%, rgba(255, 226, 150, 0.3) 0 1.4%, transparent 5%),
+    radial-gradient(ellipse at 50% 34%, #f3dcae 0%, #d9a878 42%, #9c6050 78%, #6d3f46 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: linear-gradient(45deg, #ead9b8 25%, transparent 25% 75%, #ead9b8 75%), linear-gradient(45deg, #ead9b8 25%, transparent 25% 75%, #ead9b8 75%);
+  background-size: 48px 48px; background-position: 0 0, 24px 24px;
+}
+.gamenight .mm-tab, .gamenight .mm-btn, .gamenight .mm-acc-title, .gamenight .mm-gen-title { letter-spacing: 0.02em; }
+.gamenight .mm-tab[aria-selected="true"] { background: #8c2f3f; color: #fff; }
+.gamenight .mm-stage canvas { cursor: pointer !important; }
+.gamenight .mm-swatch { background: #f8eeda; border-radius: 12px; }
+.gamenight .mm-printchip, .gamenight .mm-printlist, .gamenight .mm-toast, .gamenight .mm-viewport .mm-btn { background: rgba(255, 250, 240, 0.94); color: #3d2a20; }
