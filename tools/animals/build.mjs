@@ -8,24 +8,11 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
+// Only these two are still built here. The other animals moved to tools/animals-v2 (dress-up version);
+// their first-version sources are kept in this folder for reference and are not built.
 const ANIMALS = [
-  ['dino-builder', 'MM-076', 'Dino Builder'],
-  ['dragon-maker', 'MM-077', 'Dragon Maker'],
-  ['cat-sculptor', 'MM-078', 'Cat Sculptor'],
-  ['dog-builder', 'MM-079', 'Dog Builder'],
   ['flexi-snake', 'MM-080', 'Articulated Snake'],
-  ['flexi-fish', 'MM-081', 'Flexi Fish'],
-  ['turtle-tortoise', 'MM-082', 'Turtle & Tortoise'],
-  ['owl-stacker', 'MM-083', 'Owl Stacker'],
-  ['penguin-pals', 'MM-084', 'Penguin Pals'],
-  ['octopus-squid', 'MM-085', 'Octopus & Squid'],
-  ['mushroom-critters', 'MM-086', 'Mushroom Critters'],
-  ['shark-trophy', 'MM-087', 'Shark Fin Trophy'],
-  ['elephant-builder', 'MM-088', 'Elephant Builder'],
-  ['monster-maker', 'MM-089', 'Alien & Monster Maker'],
-  ['horse-builder', 'MM-090', 'Horse Builder'],
-  ['crab-lobster', 'MM-132', 'Crab & Lobster'],
-  ['bear-builder', 'MM-124', 'Bear Builder']
+  ['flexi-fish', 'MM-081', 'Flexi Fish']
 ];
 const lib = readFileSync(join(here, '..', 'flexi', 'flexi-lib.js'), 'utf8');
 const kit = readFileSync(join(here, 'animal-kit.js'), 'utf8');

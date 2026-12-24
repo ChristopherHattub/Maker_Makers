@@ -17,6 +17,7 @@
 │   └── osm-candidates.json  Unverified OSM makerspace candidates (dimmed, toggled)
 ├── assets/
 │   ├── dress-cards/         Picture sheets for the flexi animals' Dress Up tab (tools/flexi-v2/cards.html)
+│   ├── style-cards/         Picture sheets for the tabletop generators' Styles tab (tools/tabletop-v2/cards.mjs)
 │   └── thumbnails/          Slot thumbnails, one <id>.svg per generator
 │       ├── panel/           Full-colour side-panel previews, <id>.webp (640 x 480)
 │       ├── pro/             Optional PNG tile art, only seen on a homepage tile that has no hologram yet
@@ -29,6 +30,7 @@
 │   ├── hologram.html        Renders a generator's real model as a 24-frame hologram atlas
 │   ├── panel-thumbs.html    Renders the full-colour side-panel previews (assets/thumbnails/panel/)
 │   ├── animals/             Sources, shared kit, builder, thumbnails and print check for the animals (slots 76-90)
+│   ├── holiday/             Sources and build script of 25 holiday generators (docs/holiday-kit.md)
 │   ├── flexi/               Shape and joint kit used by tools/animals, and the clearance check
 │   ├── gravity-walker/      walk-sim.mjs: the ramp-walking simulation for the Gravity Walker (slot 122)
 │   ├── text-fonts/          Builds the packed OFL font data for the Text Generator (slot 101)

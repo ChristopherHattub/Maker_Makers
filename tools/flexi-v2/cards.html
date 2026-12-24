@@ -7,19 +7,21 @@
 </head>
 <body>
   <h1>Dress Up card pictures</h1>
-  <p>Draws the picture sheets for the Dress Up tab of the flexi animals and posts them to scripts/receive-render.mjs. See docs/flexi-v2.md.<br>
-    ?pets=chick,snake for some of them, &amp;port=5190 for the receiver.</p>
+  <p>Draws the picture sheets for the Dress Up tab of the dress-up animals and posts them to scripts/receive-render.mjs. See docs/flexi-v2.md.<br>
+    ?pets=chick,snake,cat-sculptor for some of them (flexis by animal, solid animals by page name), &amp;port=5190 for the receiver.</p>
   <div id="out"></div>
   <script>
     (function () {
       'use strict';
       var ask = new URLSearchParams(location.search), out = document.getElementById('out');
-      var pets = (ask.get('pets') || 'chick,octopus,penguin,dragon,scorpion,snake,cat,crocodile').split(','), port = ask.get('port') || '5190';
+      var FLEXI = 'chick,octopus,penguin,dragon,scorpion,snake,cat,crocodile'.split(',');
+      var SOLID = 'cat-sculptor,bear-builder,dog-builder,elephant-builder,horse-builder,dragon-maker,owl-stacker,penguin-pals,turtle-tortoise,octopus-squid,mushroom-critters,dino-builder,shark-trophy,monster-maker,crab-lobster,bee-beetle-bugs'.split(',');
+      var pets = ask.get('pets') ? ask.get('pets').split(',') : FLEXI.concat(SOLID), port = ask.get('port') || '5190';
       function say(text) { var p = document.createElement('p'); p.textContent = text; out.appendChild(p); }
       function next() {
         var pet = pets.shift();
         if (!pet) { say('Done.'); document.title = 'done'; return; }
-        var name = 'flexi-baby-' + pet, frame = document.createElement('iframe');
+        var name = (FLEXI.indexOf(pet) >= 0 ? 'flexi-baby-' : '') + pet, frame = document.createElement('iframe');
         frame.style.cssText = 'width:900px;height:600px;position:absolute;left:-2000px';
         frame.onload = function () {
           var w = frame.contentWindow;

@@ -306,13 +306,33 @@
         return far.concat(near.reverse());
       }
 
-      function domeLobe(cx, cz, ang, a, b, hgt, y0, seg) {
-        var prof = [[0, y0], [1, y0]], k, ph;
-        for (k = 1; k <= 8; k++) {
-          ph = (k / 8) * (Math.PI / 2);
-          prof.push([k === 8 ? 0 : Math.cos(ph), y0 + hgt * Math.sin(ph)]);
+      // A ribbon loop lying on the lid: a teardrop that starts at the knot, with a raised rim, a sunken middle and a taller outer end.
+      var LOOP_PROFILE = [[1, 0], [1, 0.45], [0.94, 0.78], [0.82, 0.97], [0.68, 1], [0.52, 0.8], [0.38, 0.62], [0.2, 0.55]];
+      function ribbonLoop(ang, len, half, hgt, y0, start) {
+        var N = 44, fx = len * 0.62, ca = Math.cos(ang), sa = Math.sin(ang), rings = [{ pole: [ca * fx, y0, sa * fx] }], line = [], i, a;
+        for (i = 0; i < N; i++) {
+          a = (i / N) * TAU; // start: a hair of offset, so loops never share the same corner at the knot
+          line.push([start + (len - start) * (1 - Math.cos(a)) / 2, half * Math.sin(a) * (0.32 + 0.78 * Math.abs(Math.sin(a / 2)))]);
         }
-        return lathe(prof, seg, { cx: cx, cz: cz, sx: a, sz: b, rot: ang });
+        LOOP_PROFILE.forEach(function (k) {
+          rings.push(line.map(function (q) {
+            var u = fx + (q[0] - fx) * k[0], v = q[1] * k[0];
+            return [ca * u - sa * v, y0 + k[1] * hgt * (0.6 + 0.4 * u / len), sa * u + ca * v];
+          }));
+        });
+        rings.push({ pole: [ca * fx, y0 + 0.53 * hgt * 0.85, sa * fx] });
+        return shell(rings, false);
+      }
+      // A ribbon tail: a flat strip that widens and ends in a swallow-tail notch.
+      function ribbonTail(ang, len, half, thick, y0) {
+        var ca = Math.cos(ang), sa = Math.sin(ang);
+        function ring(g, y) {
+          return [[0, -half * 0.45], [len, -half], [len - half * 0.8, 0], [len, half], [0, half * 0.45]].map(function (q) {
+            var u = q[0] - (q[0] > 0 ? g : 0), v = q[1] * (1 - g / half);
+            return [ca * u - sa * v, y, sa * u + ca * v];
+          });
+        }
+        return loftCapped([ring(0, y0), ring(0, y0 + thick - 0.5), ring(0.5, y0 + thick)]);
       }
 
       // One ring across a ribbon plate on one side of the box (side +1 or -1): thin, so the box stays hollow.
@@ -366,21 +386,20 @@
         // Bow on the lid: soft loops (classic four, pom-pom eight, or a flat pair), a knot and two tails.
         if (p.bow >= 1) {
           var yTop = Lh + (p.ribbon >= 1 ? pr : 0), y0 = yTop - 1, S = Math.min(p.bowSize, Math.min(W, D) * 1.9 + go);
-          var a = S * 0.32, b = S * 0.2, off = a * 0.8, hg = p.bowHeight, sp = rad(p.bowSpread), lobes = [], angs;
-          if (p.bow >= 3) { angs = [0, Math.PI]; a = S * 0.34; b = S * 0.22; off = a * 0.85; }
+          var hg = p.bowHeight, sp = rad(p.bowSpread), lobes = [], angs, q;
+          var len = Math.min(S * 0.78, Math.min(W, D) * 0.94), half = len * (p.bow >= 3 ? 0.42 : 0.34);
+          if (p.bow >= 3) angs = [0, Math.PI];
           else if (p.bow >= 2) {
-            angs = []; for (var q = 0; q < 8; q++) angs.push((q * Math.PI) / 4 + Math.PI / 8);
-            a = S * 0.27; b = S * 0.13; off = a * 0.78;
+            angs = []; for (q = 0; q < 8; q++) angs.push((q * Math.PI) / 4 + Math.PI / 8);
+            half = len * 0.27; len *= 0.86;
           } else angs = [-sp, sp, Math.PI - sp, Math.PI + sp];
-          angs.forEach(function (th) { lobes.push(domeLobe(Math.cos(th) * off, Math.sin(th) * off, th, a, b, hg, y0, 40)); });
+          angs.forEach(function (th, k) { lobes.push(ribbonLoop(th, len, half, hg, y0, 0.3 + k * 0.07)); });
+          if (p.bow === 2) for (q = 0; q < 6; q++) lobes.push(ribbonLoop((q * Math.PI) / 3, len * 0.62, half * 0.78, hg * 1.35, y0, 0.33 + q * 0.07)); // a second, taller row
           if (p.tails >= 1 && p.bow !== 2) {
-            [Math.PI / 2 - 0.42, Math.PI / 2 + 0.42].forEach(function (th) {
-              var ta = S * 0.2, tb = S * 0.075;
-              lobes.push(domeLobe(Math.cos(th) * ta * 0.85, Math.sin(th) * ta * 0.85, th, ta, tb, Math.min(3, hg * 0.4), y0, 32));
-            });
+            [Math.PI / 2 - 0.36, Math.PI / 2 + 0.36].forEach(function (th) { lobes.push(ribbonTail(th, len * 0.98, len * 0.17, 1 + Math.min(1.6, hg * 0.25), y0)); });
           }
           out.push({ name: 'bow', positions: move(cat(lobes), lay.lidOff), singlePart: true });
-          var kr = S * 0.13;
+          var kr = len * 0.2;
           out.push({ name: 'knot', positions: move(ball(0, y0 + hg * 0.55, 0, kr, hg * 0.62, kr, 36, 14), lay.lidOff), singlePart: true });
           hookBase = y0 + hg * 1.17;
         }

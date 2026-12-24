@@ -7,8 +7,9 @@
     "hue": 28
   },
   "spider": {
-    "dark": true,
-    "hue": 200
+    "hue": 275,
+    "sat": 85,
+    "light": 70
   },
   "witch-hat": {
     "dark": true,
@@ -92,7 +93,8 @@
   "pumpkin-pie-slice": {
     "hue": 32,
     "sat": 85,
-    "light": 62
+    "light": 62,
+    "fill": 1.0
   },
   "acorn-pinecone-set": {
     "hue": 30,
@@ -333,9 +335,9 @@
     "light": 68
   },
   "miniature-base": {
-    "hue": 215,
-    "sat": 25,
-    "light": 72
+    "hue": 150,
+    "sat": 55,
+    "light": 58
   },
   "hex-terrain-tile": {
     "hue": 128,
@@ -368,9 +370,8 @@
     "light": 70
   },
   "dino-builder": {
-    "hue": 140,
-    "sat": 70,
-    "light": 60
+    "hue": 135,
+    "yaw0": 40
   },
   "dragon-maker": {
     "hue": 270,
@@ -404,8 +405,7 @@
   },
   "turtle-tortoise": {
     "hue": 130,
-    "sat": 70,
-    "light": 62
+    "yaw0": 48
   },
   "owl-stacker": {
     "hue": 30,
@@ -418,9 +418,7 @@
     "light": 70
   },
   "octopus-squid": {
-    "hue": 280,
-    "sat": 70,
-    "light": 72
+    "hue": 10
   },
   "mushroom-critters": {
     "hue": 350,
@@ -428,24 +426,19 @@
     "light": 65
   },
   "shark-trophy": {
-    "hue": 205,
-    "sat": 80,
-    "light": 70
+    "hue": 200,
+    "yaw0": 24
   },
   "elephant-builder": {
-    "hue": 215,
-    "sat": 20,
-    "light": 75
+    "hue": 205,
+    "yaw0": 42
   },
   "monster-maker": {
-    "hue": 130,
-    "sat": 85,
-    "light": 62
+    "hue": 268
   },
   "horse-builder": {
-    "hue": 285,
-    "sat": 55,
-    "light": 82
+    "hue": 28,
+    "yaw0": 48
   },
   "pin-maker": {
     "hue": 320,
@@ -496,16 +489,11 @@
     "stand": true
   },
   "bee-beetle-bugs": {
-    "hue": 48,
-    "sat": 80,
-    "light": 76
+    "hue": 46,
+    "yaw0": 44
   },
   "crab-lobster": {
-    "hue": 8,
-    "sat": 75,
-    "light": 74,
-    "stand": false,
-    "fill": 1.2
+    "hue": 12
   },
   "accordion-lampshade": {
     "hue": 38,

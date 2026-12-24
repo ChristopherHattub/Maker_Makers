@@ -10,529 +10,762 @@
 </head>
 <body class="mm-gen">
   <script>
+    // Egg Hunt Basket. Generated from tools/holiday/egg-basket.js and the holiday kit: edit those and run node tools/holiday/build.mjs egg-basket.
+    // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js. See docs/holiday-kit.md.
     (function () {
       'use strict';
-      // Egg Hunt Basket: a woven Easter basket with a handle and mini eggs you place, drag and remove on a top-down plan.
-      // -----------------------------------------------------------------------
-      // Geometry helpers. Y up, millimetres. Every solid is a closed shell.
-      // -----------------------------------------------------------------------
-      var TAU = Math.PI * 2, DEG = Math.PI / 180;
-      function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
-      function smoothstep(e0, e1, x) { var t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
-      function tri(o, a, b, c) { o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
+      var SOURCE = document.currentScript && document.currentScript.text;
 
-      function concat(list) {
-        var n = 0, i, out, at = 0;
-        for (i = 0; i < list.length; i++) n += list[i].length;
-        out = new Float32Array(n);
-        for (i = 0; i < list.length; i++) { out.set(list[i], at); at += list[i].length; }
-        return out;
-      }
+      //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
+      // =======================================================================
+      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
+      // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
+      // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
+      // Inside a Grid the axes are the printer's: (x, -z, y - bed), so its third axis is always the print height.
+      // =======================================================================
+      var TAU = Math.PI * 2, BIG = 1e3;
+      function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smax(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? Math.max(a, b) + h * h / (4 * k) : Math.max(a, b); }
+      function smin(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? Math.min(a, b) - h * h / (4 * k) : Math.min(a, b); }
 
-      // Flip a closed shell inside out when its signed volume is negative.
-      function orient(pos) {
-        var v = 0, i, t;
-        for (i = 0; i < pos.length; i += 9) {
-          v += pos[i] * (pos[i + 4] * pos[i + 8] - pos[i + 5] * pos[i + 7])
-             - pos[i + 1] * (pos[i + 3] * pos[i + 8] - pos[i + 5] * pos[i + 6])
-             + pos[i + 2] * (pos[i + 3] * pos[i + 7] - pos[i + 4] * pos[i + 6]);
-        }
-        if (v < 0) {
-          for (i = 0; i < pos.length; i += 9) {
-            for (t = 0; t < 3; t++) { var s = pos[i + 3 + t]; pos[i + 3 + t] = pos[i + 6 + t]; pos[i + 6 + t] = s; }
-          }
-        }
-        return pos;
-      }
-
-      // Scale, then rotate about X, Z and Y (radians), then move. o = { s, rx, ry, rz, t }.
-      function xform(pos, o) {
-        var s = o.s == null ? [1, 1, 1] : (typeof o.s === 'number' ? [o.s, o.s, o.s] : o.s);
-        var rx = o.rx || 0, ry = o.ry || 0, rz = o.rz || 0, t = o.t || [0, 0, 0];
-        var cx = Math.cos(rx), sx = Math.sin(rx), cz = Math.cos(rz), sz = Math.sin(rz), cy = Math.cos(ry), sy = Math.sin(ry);
-        var out = new Float32Array(pos.length), i, x, y, z, nx, ny, nz;
-        for (i = 0; i < pos.length; i += 3) {
-          x = pos[i] * s[0]; y = pos[i + 1] * s[1]; z = pos[i + 2] * s[2];
-          ny = y * cx - z * sx; nz = y * sx + z * cx; y = ny; z = nz;
-          nx = x * cz - y * sz; ny = x * sz + y * cz; x = nx; y = ny;
-          nx = x * cy + z * sy; nz = -x * sy + z * cy; x = nx; z = nz;
-          out[i] = x + t[0]; out[i + 1] = y + t[1]; out[i + 2] = z + t[2];
-        }
-        if (s[0] * s[1] * s[2] < 0) {
-          for (i = 0; i < out.length; i += 9) {
-            for (var k = 0; k < 3; k++) { var q = out[i + 3 + k]; out[i + 3 + k] = out[i + 6 + k]; out[i + 6 + k] = q; }
-          }
-        }
-        return out;
-      }
-
-      // Grid surface: prof = [[r, ...]] rings; pt(i, j, theta) -> [x,y,z]. Rings with r ~ 0 are poles.
-      function surface(prof, seg, pt, wrap) {
-        var R = prof.length, P = [], i, j, o = [], row;
-        for (i = 0; i < R; i++) {
-          row = [];
-          for (j = 0; j < seg; j++) row.push(pt(i, j, (j / seg) * TAU));
-          P.push(row);
-        }
-        var last = wrap ? R : R - 1;
-        for (i = 0; i < last; i++) {
-          var i2 = (i + 1) % R, d0 = prof[i][0] < 1e-6, d1 = prof[i2][0] < 1e-6;
-          if (d0 && d1) continue;
-          for (j = 0; j < seg; j++) {
-            var k = (j + 1) % seg, a = P[i][j], b = P[i][k], c = P[i2][k], d = P[i2][j];
-            if (d0) tri(o, a, d, c);
-            else if (d1) tri(o, a, c, b);
-            else { tri(o, a, d, c); tri(o, a, c, b); }
-          }
-        }
-        return orient(new Float32Array(o));
-      }
-
-      // Solid of revolution about Y. prof = [[r, y], ...] running up the outside; post(p, r, y, theta, i) may nudge a point.
-      function lathe(prof, seg, post, wrap) {
-        return surface(prof, seg, function (i, j, th) {
-          var r = prof[i][0], y = prof[i][1], p = [r * Math.cos(th), y, r * Math.sin(th)];
-          if (post) post(p, r, y, th, i);
-          return p;
-        }, wrap);
-      }
-
-      // Unit-ish sphere profile (pole to pole) scaled to rx / ry.
-      function ballProf(rx, ry, n) {
-        var prof = [], i, a;
-        for (i = 0; i <= n; i++) {
-          a = -Math.PI / 2 + (Math.PI * i) / n;
-          prof.push([i === 0 || i === n ? 0 : rx * Math.cos(a), ry * Math.sin(a)]);
-        }
-        return prof;
-      }
-      function ball(rx, ry, rz, seg, post) {
-        var n = Math.max(8, Math.round(seg / 2));
-        var pos = lathe(ballProf(1, 1, n), seg, post);
-        return xform(pos, { s: [rx, ry, rz] });
-      }
-      // Cone/cylinder along Y from y0 (radius r0) to y1 (radius r1, 0 = point); flat caps.
-      function cone(r0, r1, y0, y1, seg) {
-        var prof = [[0, y0], [r0, y0]];
-        if (r1 > 1e-6) { prof.push([r1, y1]); prof.push([0, y1]); } else prof.push([0, y1]);
-        return lathe(prof, seg);
-      }
-      // Ring (torus) of centre radius R and tube radius r in the XZ plane around Y.
-      function torus(R, r, seg, tube) {
-        var prof = [], i, a;
-        for (i = 0; i < tube; i++) { a = (i / tube) * TAU; prof.push([R + r * Math.cos(a), r * Math.sin(a)]); }
-        return lathe(prof, seg, null, true);
-      }
-
-      // --- flat shapes in XZ (extruded along Y) ---
-      // Star-shaped outline about its centre (ccw loop of [x, z]).
-      function fanPrism(pts, y0, y1, c) {
-        var o = [], n = pts.length, i, a, b, ct = c || [0, 0];
-        for (i = 0; i < n; i++) {
-          a = pts[i]; b = pts[(i + 1) % n];
-          var at = [a[0], y1, a[1]], bt = [b[0], y1, b[1]], ab = [a[0], y0, a[1]], bb = [b[0], y0, b[1]];
-          tri(o, [ct[0], y1, ct[1]], at, bt);
-          tri(o, [ct[0], y0, ct[1]], bb, ab);
-          tri(o, bt, at, ab); tri(o, bt, ab, bb);
-        }
-        return orient(new Float32Array(o));
-      }
-      // Ring between two loops of equal vertex count.
-      function ringPrism(A, B, y0, y1) {
-        var o = [], n = A.length, i, a, a2, b, b2;
-        for (i = 0; i < n; i++) {
-          a = A[i]; a2 = A[(i + 1) % n]; b = B[i]; b2 = B[(i + 1) % n];
-          var at = [a[0], y1, a[1]], a2t = [a2[0], y1, a2[1]], bt = [b[0], y1, b[1]], b2t = [b2[0], y1, b2[1]];
-          var ab = [a[0], y0, a[1]], a2b = [a2[0], y0, a2[1]], bb = [b[0], y0, b[1]], b2b = [b2[0], y0, b2[1]];
-          tri(o, at, a2t, b2t); tri(o, at, b2t, bt);
-          tri(o, ab, b2b, a2b); tri(o, ab, bb, b2b);
-          tri(o, a2t, at, ab); tri(o, a2t, ab, a2b);
-          tri(o, bt, b2t, b2b); tri(o, bt, b2b, bb);
-        }
-        return orient(new Float32Array(o));
-      }
-      // Band between two open polylines of equal length (with end caps).
-      function stripPrism(A, B, y0, y1) {
-        var o = [], n = A.length, i, a, a2, b, b2;
-        for (i = 0; i < n - 1; i++) {
-          a = A[i]; a2 = A[i + 1]; b = B[i]; b2 = B[i + 1];
-          var at = [a[0], y1, a[1]], a2t = [a2[0], y1, a2[1]], bt = [b[0], y1, b[1]], b2t = [b2[0], y1, b2[1]];
-          var ab = [a[0], y0, a[1]], a2b = [a2[0], y0, a2[1]], bb = [b[0], y0, b[1]], b2b = [b2[0], y0, b2[1]];
-          tri(o, at, a2t, b2t); tri(o, at, b2t, bt);
-          tri(o, ab, b2b, a2b); tri(o, ab, bb, b2b);
-          tri(o, a2t, at, ab); tri(o, a2t, ab, a2b);
-          tri(o, bt, b2t, b2b); tri(o, bt, b2b, bb);
-        }
-        var s0 = [A[0][0], y1, A[0][1]], s1 = [B[0][0], y1, B[0][1]], s2 = [B[0][0], y0, B[0][1]], s3 = [A[0][0], y0, A[0][1]];
-        tri(o, s0, s1, s2); tri(o, s0, s2, s3);
-        var e0 = [A[n - 1][0], y1, A[n - 1][1]], e1 = [B[n - 1][0], y1, B[n - 1][1]], e2 = [B[n - 1][0], y0, B[n - 1][1]], e3 = [A[n - 1][0], y0, A[n - 1][1]];
-        tri(o, e1, e0, e3); tri(o, e1, e3, e2);
-        return orient(new Float32Array(o));
-      }
-      // Rectangle stroke from (x0,z0) to (x1,z1), width w.
-      function stroke(x0, z0, x1, z1, w, y0, y1) {
-        var dx = x1 - x0, dz = z1 - z0, l = Math.sqrt(dx * dx + dz * dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2;
-        var ex = dx / l * w * 0.2, ez = dz / l * w * 0.2;
-        var pts = [[x0 - ex - nx, z0 - ez - nz], [x1 + ex - nx, z1 + ez - nz], [x1 + ex + nx, z1 + ez + nz], [x0 - ex + nx, z0 - ez + nz]];
-        return fanPrism(pts, y0, y1, [(x0 + x1) / 2, (z0 + z1) / 2]);
-      }
-      function circlePts(cx, cz, r, n) {
-        var pts = [], i;
-        for (i = 0; i < n; i++) pts.push([cx + r * Math.cos((i / n) * TAU), cz + r * Math.sin((i / n) * TAU)]);
-        return pts;
-      }
-
-      function mesh(name, list, group) {
-        return list.length ? { name: name, positions: concat(list), smoothGroup: group || name } : null;
-      }
-      function pushMesh(out, m) { if (m) out.push(m); }
-
-      // Param helpers: a 0..1 switch and a named-option picker, both stored as plain numbers.
-      function toggle(group, key, label, off, on, value) {
-        return { group: group, key: key, label: label, unit: '', min: 0, max: 1, step: 1, value: value,
-          format: function (v) { return v >= 1 ? on : off; } };
-      }
-      function choice(group, key, label, names, value) {
-        return { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value,
-          format: function (v) { return names[Math.round(v)]; } };
-      }
-      function presetOf(DEFAULTS, label, over) {
-        var values = {};
-        Object.keys(DEFAULTS).forEach(function (k) { values[k] = DEFAULTS[k]; });
-        Object.keys(over).forEach(function (k) { values[k] = over[k]; });
-        return { label: label, values: values };
-      }
-
-
-
-
-      // Seeded random numbers, so scatter patterns stay put while a slider moves.
-      function rng(seed) {
-        var a = (seed | 0) + 0x6D2B79F5;
-        return function () {
-          a = (a + 0x6D2B79F5) | 0;
-          var t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      // ---- Primitives ----
+      function ell(c, r) {
+        var ax = 1 / r[0], ay = 1 / r[1], az = 1 / r[2];
+        return function (x, y, z) {
+          var a = (x - c[0]) * ax, b = (y - c[1]) * ay, d = (z - c[2]) * az, k0 = Math.sqrt(a * a + b * b + d * d);
+          if (k0 < 1e-6) return -Math.min(r[0], r[1], r[2]);
+          a *= ax; b *= ay; d *= az;
+          return k0 * (k0 - 1) / Math.sqrt(a * a + b * b + d * d);
         };
       }
-      function lerp(a, b, t) { return a + (b - a) * t; }
-      function cent(pts) {
-        var x = 0, z = 0, i;
-        for (i = 0; i < pts.length; i++) { x += pts[i][0]; z += pts[i][1]; }
-        return [x / pts.length, z / pts.length];
+      function ball(c, r) { return function (x, y, z) { x -= c[0]; y -= c[1]; z -= c[2]; return Math.sqrt(x * x + y * y + z * z) - r; }; }
+      function cap(a, b, ra, rb) { // round-ended rod, tapering from ra to rb
+        if (rb === undefined) rb = ra;
+        var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], q = 1 / (dx * dx + dy * dy + dz * dz || 1);
+        return function (x, y, z) {
+          x -= a[0]; y -= a[1]; z -= a[2];
+          var t = clamp((x * dx + y * dy + z * dz) * q, 0, 1), u = x - dx * t, v = y - dy * t, w = z - dz * t;
+          return Math.sqrt(u * u + v * v + w * w) - (ra + (rb - ra) * t);
+        };
       }
-      // Closed prism from a polygon in the XZ plane (x, z), star-shaped about its centre.
-      function slab(pts, y0, y1) { return fanPrism(pts, y0, y1, cent(pts)); }
-      // Round-ended stroke from (x0,z0) to (x1,z1).
-      function capsule(x0, z0, x1, z1, w, y0, y1) {
-        var h = w / 2 * (1 + 0.012 * Math.abs(Math.sin(x0 * 12.9898 + z0 * 78.233 + x1 * 37.719 + z1 * 4.581))), dx = x1 - x0, dz = z1 - z0, l0 = Math.sqrt(dx * dx + dz * dz), l = l0 || 1, i, a, pts = [];
-        if (l0 < 0.05) return slab(circlePts(x0, z0, h, 18), y0, y1);
-        dx /= l; dz /= l;
-        var nx = -dz, nz = dx, n = 6, jit = 6 * Math.sin(x0 * 31.7 + z0 * 17.3 + x1 * 5.9 + z1 * 11.1);
-        for (i = 0; i <= n; i++) { a = (-90 + jit + 180 * i / n) * DEG; pts.push([x1 + h * (dx * Math.cos(a) + nx * Math.sin(a)), z1 + h * (dz * Math.cos(a) + nz * Math.sin(a))]); }
-        for (i = 0; i <= n; i++) { a = (90 + jit + 180 * i / n) * DEG; pts.push([x0 + h * (dx * Math.cos(a) + nx * Math.sin(a)), z0 + h * (dz * Math.cos(a) + nz * Math.sin(a))]); }
-        return slab(pts, y0, y1);
+      function path(pts) { // chain of rods: [[x, y, z, r], ...]
+        var l = [];
+        for (var i = 1; i < pts.length; i++) l.push(cap(pts[i - 1], pts[i], pts[i - 1][3], pts[i][3]));
+        return any(l);
       }
-      function heartPoly(r, n) {
-        var pts = [], i, t;
-        for (i = 0; i < n; i++) {
-          t = (i / n) * TAU;
-          pts.push([r * 16 * Math.pow(Math.sin(t), 3) / 17, -r * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) - 2) / 17]);
-        }
-        return pts; // point down on screen when seen from above (z grows downward); slab() fixes the winding
+      // Solid of revolution about the y axis: r(v) is the radius at height v (0..h), rounded by e.
+      function turned(rf, h, e) {
+        e = e === undefined ? 0.8 : e;
+        return function (x, y, z) {
+          var r = Math.sqrt(x * x + z * z), a = (r - rf(clamp(y, 0, h))) * 0.9 + e, b = Math.max(-y, y - h) + e;
+          return Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - e;
+        };
       }
-      function starPoly(ro, ri, k, rot, n) {
-        var pts = [], i, m = k * 2;
-        for (i = 0; i < m; i++) { var a = rot + (i / m) * TAU, r = i % 2 ? ri : ro; pts.push([r * Math.cos(a), r * Math.sin(a)]); }
-        return pts;
+      function torus(R, r) { return function (x, y, z) { var q = Math.sqrt(x * x + z * z) - R; return Math.sqrt(q * q + y * y) - r; }; } // around y
+      // A flat outline g(x, y) (2D distance) given thickness along z, with rounded edges.
+      function slab(g, half, e) {
+        e = Math.min(e === undefined ? 0.7 : e, half);
+        return function (x, y, z) {
+          var a = g(x, y) + e, b = Math.abs(z) - half + e;
+          return Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - e;
+        };
       }
-      function movePts(pts, dx, dz, ang, sc) {
-        var c = Math.cos(ang || 0), s = Math.sin(ang || 0), k = sc == null ? 1 : sc;
-        return pts.map(function (p) { return [dx + k * (p[0] * c - p[1] * s), dz + k * (p[0] * s + p[1] * c)]; });
+      function pillow(g, h0, h1) { // a flat outline puffed up from h0 half thickness at the rim by h1 in the middle
+        return function (x, y, z) {
+          var d = g(x, y), t = clamp(-d / 5, 0, 1), a = d + h0, b = Math.abs(z) - h1 * t * (2 - t);
+          return (Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - h0) * 0.85;
+        };
       }
-      // Smooth tube along a path of [x,y,z] points. rad(t) is the radius at t in 0..1 (0 at an end = a rounded pole).
-      function tube(path, rad, seg, flat) {
-        var n = path.length, prof = [], i, fr = [], T0, N0, B0, tg, nx, ny, nz, bx, by, bz, l;
-        function norm(v) { var m = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; }
-        function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
-        for (i = 0; i < n; i++) {
-          var a = path[Math.max(0, i - 1)], b = path[Math.min(n - 1, i + 1)];
-          tg = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
-          if (i === 0) { var up = Math.abs(tg[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; N0 = norm(cross(tg, up)); }
-          else { N0 = norm(cross(cross(tg, fr[i - 1].N), tg)); if (N0[0] !== N0[0]) N0 = fr[i - 1].N; }
-          B0 = cross(tg, N0);
-          fr.push({ N: N0, B: B0, r: rad(i / (n - 1)) });
-          prof.push([fr[i].r, 0]);
-        }
-        var f = flat == null ? 1 : flat;
-        return surface(prof, seg, function (i, j, th) {
-          var c = path[i], F = fr[i], ca = Math.cos(th) * F.r, sa = Math.sin(th) * F.r * f;
-          return [c[0] + F.N[0] * ca + F.B[0] * sa, c[1] + F.N[1] * ca + F.B[1] * sa, c[2] + F.N[2] * ca + F.B[2] * sa];
-        });
-      }
-      // Smooth Catmull-Rom curve through [x,y,z] points, sampled k times per span.
-      function curve(pts, k) {
-        var out = [], i, j, n = pts.length;
-        for (i = 0; i < n - 1; i++) {
-          var p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
-          for (j = 0; j < k; j++) {
-            var t = j / k, t2 = t * t, t3 = t2 * t, q = [];
-            for (var c = 0; c < p1.length; c++) q.push(0.5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3));
-            out.push(q);
+      // ---- 2D outlines ----
+      function disc2(r) { return function (x, y) { return Math.sqrt(x * x + y * y) - r; }; }
+      function box2(w, h, e) { return function (x, y) { var a = Math.abs(x) - w + e, b = Math.abs(y) - h + e; return Math.min(Math.max(a, b), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0)) - e; }; }
+      function poly2(p) {
+        return function (x, y) {
+          var d = Infinity, s = 1, n = p.length;
+          for (var i = 0, j = n - 1; i < n; j = i++) {
+            var ex = p[j][0] - p[i][0], ey = p[j][1] - p[i][1], wx = x - p[i][0], wy = y - p[i][1];
+            var t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey), 0, 1), bx = wx - ex * t, by = wy - ey * t;
+            d = Math.min(d, bx * bx + by * by);
+            var c1 = y >= p[i][1], c2 = y < p[j][1], c3 = ex * wy > ey * wx;
+            if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) s = -s;
           }
+          return s * Math.sqrt(d);
+        };
+      }
+      function star2(n, R, r) {
+        var p = [];
+        for (var i = 0; i < n * 2; i++) { var a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; p.push([q * Math.cos(a), q * Math.sin(a)]); }
+        return poly2(p);
+      }
+      function heart2(s) {
+        var p = [];
+        for (var i = 0; i < 36; i++) {
+          var t = i / 36 * TAU, q = Math.sin(t);
+          p.push([s * q * q * q, s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 16]);
         }
-        out.push(pts[n - 1].slice());
-        return out;
+        return poly2(p);
       }
-      // Axis-aligned box from min / max corners.
-      function box(x0, y0, z0, x1, y1, z1) {
-        return slab([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1);
+      function ell2(c, r) { return function (x, y) { x = (x - c[0]) / r[0]; y = (y - c[1]) / r[1]; var k = Math.sqrt(x * x + y * y), q = Math.hypot(x / r[0], y / r[1]); return q < 1e-6 ? -Math.min(r[0], r[1]) : k * (k - 1) / q; }; }
+      function rod2(a, b, ra, rb) { // tapering round-ended stroke
+        if (rb === undefined) rb = ra;
+        var dx = b[0] - a[0], dy = b[1] - a[1], q = 1 / (dx * dx + dy * dy);
+        return function (x, y) { x -= a[0]; y -= a[1]; var t = clamp((x * dx + y * dy) * q, 0, 1); return Math.hypot(x - dx * t, y - dy * t) - ra - (rb - ra) * t; };
       }
-      // Text as stroke segments [x0,u0,x1,u1] (u is up on the page, cap height = 6 * unit), centred on x = 0, baseline u = 0.
-      function textSegs(str, unit, spacing) {
-        var x = 0, segs = [], minX = Infinity, maxX = -Infinity, i;
-        for (i = 0; i < str.length; i++) {
-          var g = GLYPHS[str.charAt(i)] || GLYPHS[' '];
-          g.s.forEach(function (poly) {
-            for (var k = 0; k < poly.length - 1; k++) {
-              var a = poly[k], b = poly[k + 1];
-              if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 1e-4) continue;
-              var ax = x + a[0] * unit, bx = x + b[0] * unit;
-              segs.push([ax, a[1] * unit, bx, b[1] * unit]);
-              minX = Math.min(minX, ax, bx); maxX = Math.max(maxX, ax, bx);
+      function flower2(n, R, dip) { return function (x, y) { return (Math.sqrt(x * x + y * y) - R + dip * (1 - Math.abs(Math.cos(Math.atan2(y, x) * n / 2)))) * 0.8; }; }
+
+      // ---- Placing and combining ----
+      // Rotate (degrees, about z then x then y in the shape's own axes), scale and move a shape.
+      function put(f, at, rz, k, rx, ry) {
+        k = k || 1;
+        var c = Math.cos((rz || 0) * TAU / 360), s = Math.sin((rz || 0) * TAU / 360);
+        var cx = Math.cos((rx || 0) * TAU / 360), sx = Math.sin((rx || 0) * TAU / 360), cy = Math.cos((ry || 0) * TAU / 360), sy = Math.sin((ry || 0) * TAU / 360);
+        return function (x, y, z) {
+          x = (x - at[0]) / k; y = (y - at[1]) / k; z = (z - at[2]) / k;
+          var a = c * x + s * y, b = c * y - s * x, t;
+          t = cx * b + sx * z; z = cx * z - sx * b; b = t;
+          t = cy * a - sy * z; z = cy * z + sy * a;
+          return f(t, b, z) * k;
+        };
+      }
+      function any(l, k) { // union, melted together by k mm
+        return function (x, y, z) {
+          var d = l[0](x, y, z);
+          for (var i = 1; i < l.length; i++) d = k ? smin(d, l[i](x, y, z), k) : Math.min(d, l[i](x, y, z));
+          return d;
+        };
+      }
+      function both() { var l = arguments; return function (x, y, z) { var d = -BIG; for (var i = 0; i < l.length; i++) d = Math.max(d, l[i](x, y, z)); return d; }; }
+      function less(f, g) { return function (x, y, z) { return Math.max(f(x, y, z), -g(x, y, z)); }; }
+      function grow(f, t) { return function (x, y, z) { return f(x, y, z) - t; }; }
+
+      // ---- Marching cubes (case table worked out here instead of typed in) ----
+      var CORNER = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+      var EDGE = [[0, 1], [1, 2], [3, 2], [0, 3], [4, 5], [5, 6], [7, 6], [4, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+      var FACE = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 4, 7, 3]]; // counter-clockwise from outside
+      var MC = (function () {
+        var id = {}, faces = [], table = [];
+        EDGE.forEach(function (e, i) { id[e[0] + '_' + e[1]] = id[e[1] + '_' + e[0]] = i; faces.push([]); });
+        FACE.forEach(function (f, fi) { for (var k = 0; k < 4; k++) faces[id[f[k] + '_' + f[(k + 1) % 4]]].push(fi); });
+        function shareFace(a, b) { return faces[a].some(function (f) { return faces[b].indexOf(f) >= 0; }); }
+        for (var m = 0; m < 256; m++) {
+          var next = {}, tris = [];
+          FACE.forEach(function (f) { // each run of inside corners on a face is cut off on its own, so neighbours always agree
+            for (var k = 0; k < 4; k++) {
+              var a = f[k], b = f[(k + 1) % 4];
+              if ((m >> a & 1) || !(m >> b & 1)) continue; // edge entering a run
+              var j = k + 1;
+              while (m >> f[(j + 1) % 4] & 1) j++;
+              next[id[f[j % 4] + '_' + f[(j + 1) % 4]]] = id[a + '_' + b];
             }
           });
-          x += g.w * unit + spacing;
+          var seen = {};
+          Object.keys(next).forEach(function (s) {
+            if (seen[s]) return;
+            var loop = [], e = +s;
+            while (!seen[e]) { seen[e] = 1; loop.push(e); e = next[e]; }
+            var best = 0, bestBad = 99;
+            for (var r = 0; r < loop.length; r++) { // fan from the corner whose diagonals stay off the cube's faces
+              var bad = 0;
+              for (var q = 2; q < loop.length - 1; q++) if (shareFace(loop[r], loop[(r + q) % loop.length])) bad++;
+              if (bad < bestBad) { bestBad = bad; best = r; }
+            }
+            for (var t = 1; t < loop.length - 1; t++) tris.push(loop[best], loop[(best + t + 1) % loop.length], loop[(best + t) % loop.length]);
+          });
+          table.push(tris);
         }
-        if (!isFinite(minX)) return { segs: [], w: 0 };
-        var cx = (minX + maxX) / 2;
-        return { segs: segs.map(function (s) { return [s[0] - cx, s[1], s[2] - cx, s[3]]; }), w: maxX - minX };
-      }
-      // Lay text on a flat plane: segments become capsules at (cx, cz) turned by rot, between heights y0 and y1.
-      function textSolids(str, unit, thick, y0, y1, cx, cz, rot, spacing) {
-        var t = textSegs(str, unit, spacing == null ? thick * 0.6 : spacing), out = [], c = Math.cos(rot || 0), s = Math.sin(rot || 0);
-        t.segs.forEach(function (g) {
-          var ax = g[0], az = -(g[1] - unit * 3), bx = g[2], bz = -(g[3] - unit * 3);
-          out.push(capsule(cx + ax * c - az * s, cz + ax * s + az * c, cx + bx * c - bz * s, cz + bx * s + bz * c, thick, y0, y1));
-        });
-        return out;
-      }
-      // Drag helper for a 2D canvas: calls fn(x, y, phase) with 0..1 coordinates (phase: 'down', 'move', 'up').
-      function dragCanvas(cv, fn) {
-        var down = false;
-        function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
-        cv.style.touchAction = 'none';
-        cv.addEventListener('pointerdown', function (e) { down = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } var q = pos(e); fn(q[0], q[1], 'down', e); e.preventDefault(); });
-        cv.addEventListener('pointermove', function (e) { if (!down) return; var q = pos(e); fn(q[0], q[1], 'move', e); });
-        function up(e) { if (!down) return; down = false; var q = pos(e); fn(q[0], q[1], 'up', e); }
-        cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-      }
-      function mkEl(tag, attrs, text) {
-        var node = document.createElement(tag);
-        Object.keys(attrs || {}).forEach(function (k) {
-          if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]); else node.setAttribute(k, attrs[k]);
-        });
-        if (text) node.textContent = text;
-        return node;
-      }
-      function mkBtn(label, fn, cls) { return mkEl('button', { class: 'mm-btn' + (cls ? ' ' + cls : ''), type: 'button', onclick: fn }, label); }
-      function mkCanvas(container, w, h) {
-        var cv = mkEl('canvas', { width: String(w), height: String(h), style: 'width:100%;max-width:' + w + 'px;aspect-ratio:' + w + '/' + h + ';background:#0a2246;border:1px solid #00e5ff55;border-radius:6px;display:block;margin:8px 0;cursor:crosshair' });
-        container.appendChild(cv);
-        return cv;
-      }
-      // Rounded rectangle outline in the XZ plane (half sizes a, b; corner radius r).
-      function rrect(a, b, r, steps) {
-        var pts = [], cs = [[a - r, b - r, 0], [-(a - r), b - r, 90], [-(a - r), -(b - r), 180], [a - r, -(b - r), 270]], i, k, st = steps || 8;
-        r = Math.min(r, a, b);
-        for (k = 0; k < 4; k++) for (i = 0; i <= st; i++) { var an = (cs[k][2] + 90 * i / st) * DEG; pts.push([cs[k][0] + r * Math.cos(an), cs[k][1] + r * Math.sin(an)]); }
-        return pts;
-      }
-      function superEllipse(a, b, n, N) {
-        var pts = [], i, t, c, s;
-        for (i = 0; i < N; i++) { t = (i / N) * TAU; c = Math.cos(t); s = Math.sin(t); pts.push([a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]); }
-        return pts;
-      }
-      // Word-wrap text to a width in mm at glyph unit u (cap height = 6u).
-      function wrapText(str, u, maxW) {
-        var words = String(str).split(/\s+/).filter(Boolean), lines = [], cur = '';
-        words.forEach(function (w) {
-          var tryS = cur ? cur + ' ' + w : w;
-          if (cur && textSegs(tryS, u, u * 0.3).w > maxW) { lines.push(cur); cur = w; } else cur = tryS;
-        });
-        if (cur) lines.push(cur);
-        return lines;
-      }
+        return table;
+      })();
 
-
-      var DEFAULTS = {
-        height: 36, topR: 40, botR: 30, belly: 3, wall: 2.6, cols: 20, rows: 7, weave: 1.9, rimBand: 1, handle: 1, handleH: 38, handleT: 3.2,
-        eggL: 24, stand: 0, band: 1, floorT: 3
+      // Samples of a shape on a box of nodes. Layers sit half a cell off z = 0, so the bed cut lands exactly on the bed.
+      function Grid(lo, hi, c) {
+        this.c = c;
+        this.o = [Math.floor(lo[0] / c - 2) * c, Math.floor(lo[1] / c - 2) * c, -0.5 * c];
+        this.n = [Math.ceil((hi[0] - this.o[0]) / c) + 3, Math.ceil((hi[1] - this.o[1]) / c) + 3, Math.ceil(hi[2] / c) + 4];
+        this.v = new Float32Array(this.n[0] * this.n[1] * this.n[2]);
+      }
+      // Fills the grid with f, or joins f to what is there. Blocks of nodes far outside take the value at their centre.
+      Grid.prototype.sample = function (f, join) {
+        var n = this.n, o = this.o, c = this.c, v = this.v, B = 5, far = c * 6.5;
+        for (var k0 = 0; k0 < n[2]; k0 += B) for (var j0 = 0; j0 < n[1]; j0 += B) for (var i0 = 0; i0 < n[0]; i0 += B) {
+          var i1 = Math.min(i0 + B, n[0]), j1 = Math.min(j0 + B, n[1]), k1 = Math.min(k0 + B, n[2]);
+          var m = f(o[0] + (i0 + 2) * c, o[1] + (j0 + 2) * c, o[2] + (k0 + 2) * c), skip = m > far;
+          if (skip && join) continue;
+          for (var k = k0; k < k1; k++) for (var j = j0; j < j1; j++) for (var i = i0, p = i0 + n[0] * (j + n[1] * k); i < i1; i++, p++) {
+            var d = skip ? m : f(o[0] + i * c, o[1] + j * c, o[2] + k * c);
+            if (!join || d < v[p]) v[p] = d;
+          }
+        }
+        return this;
       };
-      var eggs = [], tool = 0, redrawBasket = null, api0 = null, seeded = false;
-
-      function basketR(p, y) { var u = y / p.height; return lerp(p.botR, p.topR, u) + p.belly * Math.sin(Math.PI * u); }
-      function floorRadius(p) { return basketR(p, p.floorT) - p.wall; }
-      function eggDims(p) { var W = p.eggL * 0.36; return { W: W, L: p.eggL }; }
-      function eggR(t, W) { var u = Math.pow(Math.max(0, Math.min(1, t)), 0.78); return W * Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.6); }
-      function scatterEggs(p, n) {
-        var d = eggDims(p), lim = floorRadius(p) - d.L * (p.stand >= 1 ? 0.4 : 0.55), i, tries, x, z, ok;
-        eggs.length = 0;
-        for (i = 0; i < n; i++) {
-          for (tries = 0; tries < 60; tries++) {
-            var a = Math.random() * TAU, r = Math.sqrt(Math.random()) * Math.max(4, lim); x = Math.cos(a) * r; z = Math.sin(a) * r;
-            ok = eggs.every(function (q) { return Math.hypot(q.x - x, q.z - z) > d.W * 1.9; });
-            if (ok) break;
+      // Cuts away wherever one of the functions is positive. A block of nodes only looks at the cuts that come near it.
+      Grid.prototype.trim = function (cuts) {
+        var n = this.n, o = this.o, c = this.c, v = this.v, B = 5, lim = 2.5 * c;
+        for (var k0 = 0; k0 < n[2]; k0 += B) for (var j0 = 0; j0 < n[1]; j0 += B) for (var i0 = 0; i0 < n[0]; i0 += B) {
+          var near = null, i1 = Math.min(i0 + B, n[0]), j1 = Math.min(j0 + B, n[1]), k1 = Math.min(k0 + B, n[2]);
+          for (var k = k0; k < k1; k++) for (var j = j0; j < j1; j++) for (var i = i0, p = i0 + n[0] * (j + n[1] * k); i < i1; i++, p++) {
+            var q = v[p];
+            if (q > lim) continue;
+            if (!near) near = cuts.filter(function (f) { return f(o[0] + (i0 + 2) * c, o[1] + (j0 + 2) * c, o[2] + (k0 + 2) * c) > -6 * c; });
+            for (var s = 0; s < near.length; s++) { var d = near[s](o[0] + i * c, o[1] + j * c, o[2] + k * c); if (d > q) q = d; }
+            v[p] = q;
           }
-          eggs.push({ x: x, z: z, rot: Math.random() * TAU });
         }
-      }
-
-      function eggSolid(p, q, bandOut) {
-        var d = eggDims(p), prof = [], n = 28, i, L = d.L, W = d.W, flat = p.stand >= 1;
-        var t0 = flat ? 0.05 : 0;
-        for (i = 0; i <= n; i++) { var t = t0 + (1 - t0) * (i / n); prof.push([i === n || (i === 0 && !flat) ? 0 : eggR(t, W), L * (i / n)]); }
-        if (flat) prof.unshift([0, 0]);
-        var egg = lathe(prof, 40);
-        var y0 = p.floorT - 1.0, pos;
-        if (flat) pos = xform(egg, { ry: q.rot, t: [q.x, y0, q.z] });
-        else pos = xform(xform(egg, { t: [0, -L / 2, 0] }), { rz: Math.PI / 2, ry: q.rot, t: [q.x, y0 + W * 0.95, q.z] });
-        if (p.band >= 1) {
-          var tb = 0.45, rb = eggR(t0 + (1 - t0) * tb, W), ring = torus(rb * 0.985, 0.85, 40, 10), by = L * tb;
-          var rp = flat ? xform(ring, { ry: q.rot, t: [q.x, y0 + by, q.z] }) : xform(xform(ring, { t: [0, by - L / 2, 0] }), { rz: Math.PI / 2, ry: q.rot, t: [q.x, y0 + W * 0.95, q.z] });
-          bandOut.push(rp);
+        return this;
+      };
+      // Closes the shape at the bed and at the edges of the box.
+      Grid.prototype.close = function () {
+        var n = this.n, v = this.v, p = 0, e = 0.5 * this.c;
+        for (var k = 0; k < n[2]; k++) for (var j = 0; j < n[1]; j++) for (var i = 0; i < n[0]; i++, p++) {
+          if ((k === 0 || k === n[2] - 1 || j === 0 || j === n[1] - 1 || i === 0 || i === n[0] - 1) && v[p] < e) v[p] = e;
+          else if (k === 1 && v[p] < -e) v[p] = -e;
         }
-        return pos;
-      }
-
-      function build(p) {
-        var H = p.height, prof = [], i, out = [], wall = p.wall, fl = p.floorT;
-        prof.push([0, 0]);
-        for (i = 0; i <= 32; i++) { var y = H * i / 32; prof.push([basketR(p, y), y]); }
-        prof.push([basketR(p, H) - wall * 0.5, H + 0.5]);
-        for (i = 0; i <= 10; i++) { var y2 = H - (H - fl) * i / 10; prof.push([basketR(p, y2) - wall, y2]); }
-        prof.push([0, fl]);
-        var yw0 = H * 0.14, yw1 = H * (p.rimBand >= 1 ? 0.82 : 0.95);
-        var basket = lathe(prof, 96, function (pt, r, y, th, idx) {
-          if (r < 2) return;
-          var f = 0;
-          if (y > yw0 && y < yw1 && idx > 33 === false) {
-            var v = (y - yw0) / (yw1 - yw0) * p.rows, row = Math.floor(v), fr = v - row;
-            f = p.weave * Math.pow(Math.sin(Math.PI * fr), 0.7) * (0.5 + 0.5 * Math.cos(p.cols * th + Math.PI * (row % 2))) * smoothstep(0, 0.4, y - yw0) * (1 - smoothstep(0, 0.4, yw1 - y));
+        return this;
+      };
+      // Props everything up from the bed: a layer has to cover the one above it, less `reach` mm of overhang per mm of height.
+      // Each layer is the one above pulled in sideways by that much, looking at the eight nodes around.
+      Grid.prototype.prop = function (reach) {
+        var w = this.n[0], L = w * this.n[1], v = this.v, d = 0.2 * reach * this.c, s = Math.min(reach, 1), t = Math.min(reach / Math.SQRT2, 1), near = [1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w];
+        for (var i = v.length - L - 1; i >= 0; i--) {
+          var u = v[i + L], old = v[i], q = u + d;
+          if (q >= old) continue;
+          for (var j = 0; j < 8 && q < old; j++) { var e = u + (v[i + L + near[j]] - u) * (j < 4 ? s : t); if (e > q) q = e; }
+          if (q < old) v[i] = q;
+        }
+        return this;
+      };
+      // A copy with only the part above (side 1) or below (side -1) height h.
+      Grid.prototype.slice = function (h, side) {
+        var g = Object.create(Grid.prototype), L = this.n[0] * this.n[1], v = this.v.slice();
+        g.c = this.c; g.o = this.o; g.n = this.n; g.v = v;
+        for (var i = 0; i < v.length; i++) { var d = side * (h - (this.o[2] + Math.floor(i / L) * this.c)); if (d > v[i]) v[i] = d; }
+        return g;
+      };
+      Grid.prototype.at = function (x, y, z) {
+        var n = this.n, c = this.c, a = (x - this.o[0]) / c, b = (y - this.o[1]) / c, d = (z - this.o[2]) / c;
+        var i = Math.floor(a), j = Math.floor(b), k = Math.floor(d);
+        if (i < 0 || j < 0 || i > n[0] - 2 || j > n[1] - 2 || k > n[2] - 2) return 9 + c * (Math.max(-a, a - n[0] + 1, 0) + Math.max(-b, b - n[1] + 1, 0) + Math.max(d - n[2] + 1, 0));
+        if (d < 1) { k = 1; d = 1; } // the lowest layer only closes the shape, see close()
+        a -= i; b -= j; d -= k;
+        var v = this.v, p = i + n[0] * (j + n[1] * k), q = p + n[0], L = n[0] * n[1];
+        function row(s) { return v[s] + (v[s + 1] - v[s]) * a; }
+        var e = row(p), f = row(p + L);
+        return (e + (row(q) - e) * b) * (1 - d) + (f + (row(q + L) - f) * b) * d;
+      };
+      // The triangles, three corners each. `idx` on the result says which corners are the same point, for smooth shading.
+      Grid.prototype.mesh = function () {
+        var n = this.n, c = this.c, o = this.o, v = this.v, w = n[0], L = w * n[1], off = [0, 1, 1 + w, w, L, L + 1, L + 1 + w, L + w];
+        var here = new Int32Array(L * 3).fill(-1), next = new Int32Array(L * 3).fill(-1), pos = [], out = [], i, j, k, e; // the points on the edges of this layer and the next
+        function vert(p, i, j, k, e) {
+          var a = EDGE[e][0], b = EDGE[e][1], pa = p + off[a], axis = e >= 8 ? 2 : (e % 4 === 1 || e % 4 === 3) ? 1 : 0, up = pa - k * L >= L, ids = up ? next : here, key = (pa - (up ? k + 1 : k) * L) * 3 + axis, id = ids[key];
+          if (id >= 0) return id;
+          var va = v[pa], vb = v[p + off[b]], t = clamp(va / (va - vb), 0.03, 0.97), A = CORNER[a], q = [i + A[0], j + A[1], k + A[2]];
+          q[axis] += t;
+          id = ids[key] = pos.length / 3;
+          var z = o[2] + q[2] * c;
+          pos.push(o[0] + q[0] * c, o[1] + q[1] * c, z < 0.2 * c ? 0 : z);
+          return id;
+        }
+        for (k = 0; k < n[2] - 1; k++) {
+          for (j = 0; j < n[1] - 1; j++) {
+            var p = w * (j + n[1] * k), m, r = (v[p] < 0 ? 1 : 0) | (v[p + w] < 0 ? 8 : 0) | (v[p + L] < 0 ? 16 : 0) | (v[p + L + w] < 0 ? 128 : 0); // the four corners shared with the cell before
+            for (i = 0; i < w - 1; i++, p++) {
+              m = r | (v[p + 1] < 0 ? 2 : 0) | (v[p + 1 + w] < 0 ? 4 : 0) | (v[p + 1 + L] < 0 ? 32 : 0) | (v[p + 1 + L + w] < 0 ? 64 : 0);
+              r = (m & 2) >> 1 | (m & 4) << 1 | (m & 32) >> 1 | (m & 64) << 1;
+              if (m === 0 || m === 255) continue;
+              var t = MC[m];
+              for (e = 0; e < t.length; e++) out.push(vert(p, i, j, k, t[e]));
+            }
           }
-          if (p.rimBand >= 1 && y > H * 0.84 && idx <= 33) f += 1.4 * smoothstep(H * 0.84, H * 0.88, y);
-          if (f !== 0) { var m = (r + f) / r; pt[0] *= m; pt[2] *= m; }
+          var was = here; here = next; next = was.fill(-1);
+        }
+        var tri = new Float32Array(out.length * 3);
+        for (i = 0; i < out.length; i++) { tri[i * 3] = pos[out[i] * 3]; tri[i * 3 + 1] = pos[out[i] * 3 + 1]; tri[i * 3 + 2] = pos[out[i] * 3 + 2]; }
+        tri.idx = Uint32Array.from(out);
+        return tri;
+      };
+
+      // ---- Rig: bones, entries, cuts ----
+      // Finished pieces are kept in Rig.memo under `key`, the settings they depend on, so an edit only rebuilds what it touches.
+      function Rig(cell) { this.cell = cell; this.bones = {}; this.entries = []; this.key = ''; }
+      Rig.memo = new Map();
+      // bed: the height this bone stands on when printed.
+      // cuts: [f, bias, ...]: f is positive where this bone may not be. The bias is added for wearables: below zero the body stops
+      // short and the wearable forms the face (joint gaps), above zero the wearable stops short (sockets), so no two faces coincide.
+      // lying: the piece prints on its back, so its height is z and `bed` is the z of its back.
+      Rig.prototype.bone = function (id, bed, cuts, lying) { this.bones[id] = { id: id, bed: bed, cuts: cuts || [], lying: !!lying, skin: null, at: null }; return this; };
+      // Adds a paintable piece to a bone. o: { box: [lo, hi], reach, cell, add: shape joined after the cuts, avoid: [[bone, mm or
+      // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another,
+      // sole: { y, name, color } makes the part below height y a second paintable piece }
+      Rig.prototype.add = function (bone, name, f, color, o) {
+        var B = this.bones[bone], self = this, bed = B.bed, lying = B.lying, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
+        function print(f) { return lying ? function (a, b, c) { return f(a, b, c + bed); } : function (a, b, c) { return f(a, c + bed, -b); }; }
+        function own(g) {
+          B.skin = g;
+          B.at = lying ? function (x, y, z) { var v = g.at(x, y, Math.max(z, bed) - bed); return z < bed ? Math.hypot(Math.max(v, 0), bed - z) : v; } : function (x, y, z) { var v = g.at(x, -z, Math.max(y, bed) - bed); return y < bed ? Math.hypot(Math.max(v, 0), bed - y) : v; };
+        }
+        function emit(tris, sole) {
+          if (tris.length) self.entries.push({ bone: bone, name: name, tris: tris, color: color });
+          if (sole && sole.length) self.entries.push({ bone: bone, name: o.sole.name, tris: sole, color: o.sole.color });
+        }
+        function skinOf(g) {
+          var tris = g.mesh();
+          for (var i = 0; i < tris.length; i += 3) { if (lying) tris[i + 2] += bed; else { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; } }
+          return tris;
+        }
+        if (old) {
+          Rig.memo.delete(id); Rig.memo.set(id, old); // most recently used last
+          if (!worn) own(old.g);
+          emit(old.tris, old.sole);
+          return;
+        }
+        var lo = o.box[0], hi = o.box[1], g = lying ? new Grid([lo[0], lo[1], 0], [hi[0], hi[1], hi[2] - bed], o.cell || this.cell) : new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
+        var cuts = B.cuts.map(function (c) { var b = worn ? Math.max(c[1], 0) : Math.max(-c[1], 0); return function (x, y, z) { return c[0](x, y, z) + b + (o.under || 0); }; });
+        g.sample(print(f));
+        g.prop(o.reach || 0.9);
+        (o.avoid || []).forEach(function (a) {
+          var at = self.bones[a[0]] && self.bones[a[0]].at;
+          if (at) cuts.push(function (x, y, z) { return (typeof a[1] === 'function' ? a[1](x, y, z) : a[1]) - at(x, y, z); });
         });
-        out.push({ name: 'basket', positions: basket, smoothGroup: 'basket' });
-        if (p.handle >= 1) {
-          var rx = p.topR - wall * 0.3, path = [], n = 36, hh = p.handleH;
-          for (i = 0; i <= n; i++) { var s = (i / n) * Math.PI; path.push([-rx * Math.cos(s), H - 1.2 + hh * Math.sin(s), 0]); }
-          out.push({ name: 'handle', positions: tube(path, function (t) { return p.handleT * Math.min(1, t * 14, (1 - t) * 14); }, 20, 1), smoothGroup: 'handle' });
+        g.trim(cuts.map(print));
+        if (o.add) g.sample(print(o.add), true);
+        g.close();
+        if (!worn) own(g);
+        var tris, sole = null;
+        if (o.sole) { tris = skinOf(g.slice(o.sole.y - bed - 0.25, 1)); sole = skinOf(g.slice(o.sole.y - bed + 0.25, -1)); } // half a millimetre of overlap
+        else tris = skinOf(g);
+        emit(tris, sole);
+        Rig.memo.set(id, { g: worn ? null : g, tris: tris, sole: sole });
+        if (Rig.memo.size > 600) Rig.memo.delete(Rig.memo.keys().next().value);
+      };
+      // The bone's skin seen from the front at (x, y): the point there and the outward normal.
+      Rig.prototype.front = function (bone, x, y) {
+        var at = this.bones[bone].at, z = 45, v, e = 0.8;
+        while (z > -45 && (v = at(x, y, z)) > 0) z -= Math.max(Math.min(v, 6) * 0.6, 0.05);
+        var n = [at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)];
+        var l = Math.hypot(n[0], n[1], n[2]) || 1;
+        return { p: [x, y, z], n: [n[0] / l, n[1] / l, n[2] / l] };
+      };
+      // Point on a bone's skin at angle th around the upright line through z = zc (0 = front), at height y.
+      Rig.prototype.around = function (bone, y, th, zc) {
+        var at = this.bones[bone].at, r = 40, v, s = Math.sin(th), c = Math.cos(th);
+        while (r > 1 && (v = at(r * s, y, zc + r * c)) > 0) r -= Math.max(Math.min(v, 6) * 0.6, 0.05);
+        return { p: [r * s, y, zc + r * c], r: r };
+      };
+      // Stands a shape (drawn upright around y) at point o along the direction n.
+      function standOn(f, o, n) {
+        var l = Math.hypot(n[0], n[1], n[2]), nx = n[0] / l, ny = n[1] / l, nz = n[2] / l, q = 1 / (1 + ny);
+        return function (x, y, z) { // the shortest turn that takes up to n, undone
+          x -= o[0]; y -= o[1]; z -= o[2];
+          var a = nx * x + nz * z;
+          return f(x - nx * (y + a * q), ny * y + a, z - nz * (y + a * q));
+        };
+      }
+      // Lays a shape (drawn in x/y, thickness z) on the skin at (x, y), turned rz degrees and facing outward.
+      Rig.prototype.onFront = function (bone, f, x, y, rz, k, lift) {
+        var s = this.front(bone, x, y), n = s.n, l = Math.hypot(n[2], n[0]) || 1, ux = n[2] / l, uz = -n[0] / l; // u = up x n, v = n x u
+        var vx = n[1] * uz, vy = n[2] * ux - n[0] * uz, vz = -n[1] * ux, c = Math.cos((rz || 0) * TAU / 360), q = Math.sin((rz || 0) * TAU / 360);
+        var o = [s.p[0] + n[0] * (lift || 0), s.p[1] + n[1] * (lift || 0), s.p[2] + n[2] * (lift || 0)];
+        k = k || 1;
+        return function (x, y, z) {
+          x -= o[0]; y -= o[1]; z -= o[2];
+          var a = x * ux + z * uz, b = x * vx + y * vy + z * vz, w = x * n[0] + y * n[1] + z * n[2];
+          return f((c * a + q * b) / k, (c * b - q * a) / k, w / k) * k;
+        };
+      };
+
+
+      // Holiday kit, used by both solid and flat models (source: tools/holiday/common.js).
+      // A 2D outline worked out once on a grid and read back smoothly: makes detailed outlines cheap.
+      function baked(g, x0, y0, x1, y1, c) {
+        var w = Math.ceil((x1 - x0) / c) + 2, h = Math.ceil((y1 - y0) / c) + 2, v = new Float32Array(w * h), i, j;
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) v[j * w + i] = g(x0 + i * c, y0 + j * c);
+        return function (x, y) {
+          var a = (x - x0) / c, b = (y - y0) / c, out = 0, u, t;
+          if (a < 0) { out += a * a; a = 0; } else if (a > w - 1.001) { u = a - w + 1.001; out += u * u; a = w - 1.001; }
+          if (b < 0) { out += b * b; b = 0; } else if (b > h - 1.001) { u = b - h + 1.001; out += u * u; b = h - 1.001; }
+          var i = a | 0, j = b | 0, p = j * w + i; a -= i; b -= j;
+          t = (v[p] * (1 - a) + v[p + 1] * a) * (1 - b) + (v[p + w] * (1 - a) + v[p + w + 1] * a) * b;
+          return out ? Math.max(t, 0) + Math.sqrt(out) * c : t;
+        };
+      }
+      // Smooth curve through points (any number of coordinates), n steps between neighbours.
+      function curve(pts, n, closed) {
+        var out = [], m = pts.length, last = closed ? m : m - 1;
+        function P(i) { return closed ? pts[(i + m) % m] : pts[clamp(i, 0, m - 1)]; }
+        for (var i = 0; i < last; i++) for (var s = 0; s < n; s++) {
+          var t = s / n, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+          out.push(b.map(function (q, k) { return 0.5 * (2 * q + (c[k] - a[k]) * t + (2 * a[k] - 5 * q + 4 * c[k] - d[k]) * t * t + (3 * q - a[k] - 3 * c[k] + d[k]) * t * t * t); }));
         }
-        var es = [], bands = [];
-        eggs.forEach(function (q) { es.push(eggSolid(p, q, bands)); });
-        pushMesh(out, mesh('eggs', es)); pushMesh(out, mesh('bands', bands));
+        if (!closed) out.push(pts[m - 1].slice());
         return out;
       }
-
-      function drawPlan(cv) {
-        var g = cv.getContext('2d'), w = cv.width, p = api0.params, R = floorRadius(p), sc = (w * 0.47) / (p.topR), c = w / 2, d = eggDims(p);
-        g.clearRect(0, 0, w, w);
-        g.fillStyle = '#7a5233'; g.beginPath(); g.arc(c, c, p.topR * sc, 0, TAU); g.fill();
-        g.fillStyle = '#c9a36b'; g.beginPath(); g.arc(c, c, R * sc, 0, TAU); g.fill(); g.strokeStyle = '#00e5ff'; g.lineWidth = 2; g.stroke();
-        eggs.forEach(function (q) {
-          g.save(); g.translate(c + q.x * sc, c + q.z * sc); g.rotate(p.stand >= 1 ? 0 : q.rot);
-          g.fillStyle = '#fbb6ce'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath();
-          if (p.stand >= 1) g.arc(0, 0, d.W * sc, 0, TAU); else g.ellipse(0, 0, d.L / 2 * sc, d.W * sc, 0, 0, TAU);
-          g.fill(); g.stroke(); g.restore();
-        });
+      function mix(a, b, t) { var o = '#'; for (var i = 1; i < 7; i += 2) o += ('0' + Math.round(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16)).slice(-2); return o; } // two colours
+      function clover2(n, R) { // n heart-shaped leaves and a stem-free centre
+        var h = heart2(R * 0.66), g = function (x, y) {
+          var w = TAU / n, a = Math.atan2(x, y), r = Math.sqrt(x * x + y * y);
+          a -= Math.round(a / w) * w;
+          return Math.min(h(r * Math.sin(a), r * Math.cos(a) - R * 0.6), r - R * 0.2);
+        };
+        return baked(g, -R * 1.4, -R * 1.4, R * 1.4, R * 1.4, R / 60);
       }
-      function mountPlan(container, api) {
-        container.appendChild(mkEl('p', { class: 'mm-note' }, 'Top view of the basket floor. Drag an egg to move it, click empty floor to add an egg, or switch to Remove and click an egg.'));
-        var row = mkEl('div', { class: 'mm-chips' }), btns = [];
-        ['Move or add', 'Remove'].forEach(function (nm, i) {
-          var b = mkEl('button', { class: 'mm-chip', type: 'button', 'aria-pressed': String(i === tool), onclick: function () { tool = i; btns.forEach(function (q, k) { q.setAttribute('aria-pressed', String(k === i)); }); } }, nm);
-          btns.push(b); row.appendChild(b);
-        });
-        container.appendChild(row);
-        var cv = mkCanvas(container, 280, 280), held = -1;
-        redrawBasket = function () { if (api0) drawPlan(cv); };
-        dragCanvas(cv, function (x, y, phase) {
-          var p = api.params, sc = (cv.width * 0.47) / p.topR, px = (x * cv.width - cv.width / 2) / sc, pz = (y * cv.height - cv.height / 2) / sc, R = floorRadius(p), d = eggDims(p);
-          var lim = Math.max(3, R - d.W);
-          function clampXZ(q) { var m = Math.hypot(px, pz), k = m > lim ? lim / m : 1; q.x = px * k; q.z = pz * k; }
-          if (phase === 'down') {
-            var bd = 1e9; held = -1;
-            eggs.forEach(function (q, i) { var dd = Math.hypot(q.x - px, q.z - pz); if (dd < bd) { bd = dd; held = i; } });
-            if (bd > d.L * 0.55) held = -1;
-            if (tool === 1) { if (held >= 0) eggs.splice(held, 1); held = -1; }
-            else if (held < 0) { eggs.push({ x: 0, z: 0, rot: Math.random() * TAU }); held = eggs.length - 1; clampXZ(eggs[held]); }
-          } else if (held >= 0 && phase === 'move') clampXZ(eggs[held]);
-          if (phase === 'up') held = -1;
-          redrawBasket(); api.rebuild();
-        });
-        var r2 = mkEl('div', { class: 'mm-export-row' });
-        r2.appendChild(mkBtn('Shake out 5 eggs', function () { scatterEggs(api.params, 5); redrawBasket(); api.rebuild(); }));
-        r2.appendChild(mkBtn('Shake out 8', function () { scatterEggs(api.params, 8); redrawBasket(); api.rebuild(); }));
-        r2.appendChild(mkBtn('Empty basket', function () { eggs.length = 0; redrawBasket(); api.rebuild(); }));
-        container.appendChild(r2);
-        setTimeout(redrawBasket, 50);
+      function cloverStem(R, w) { return any([rod2([0, 0], [R * 0.12, -R * 0.65], w * 0.7, w), rod2([R * 0.12, -R * 0.65], [R * 0.42, -R * 1.12], w, w * 1.2)]); }
+      // =======================================================================
+      // Holiday kit, solid models (source: tools/holiday/solids.js). Sits on the shape kit of the flexi animals (tools/flexi-v2/kit.js):
+      // shapes are distance functions f(x, y, z) in mm, y up, z towards the viewer. Every piece is propped up from the bed at 42 degrees
+      // when it is meshed, so nothing needs supports.
+      // =======================================================================
+      // Like the flexi kit's sample, but blocks deep inside are filled at once too.
+      Grid.prototype.sample = function (f, join) {
+        var n = this.n, o = this.o, c = this.c, v = this.v, B = 5, far = c * 6.5;
+        for (var k0 = 0; k0 < n[2]; k0 += B) for (var j0 = 0; j0 < n[1]; j0 += B) for (var i0 = 0; i0 < n[0]; i0 += B) {
+          var i1 = Math.min(i0 + B, n[0]), j1 = Math.min(j0 + B, n[1]), k1 = Math.min(k0 + B, n[2]);
+          var m = f(o[0] + (i0 + 2) * c, o[1] + (j0 + 2) * c, o[2] + (k0 + 2) * c), skip = m > far || m < -far;
+          if (m > far && join) continue;
+          for (var k = k0; k < k1; k++) for (var j = j0; j < j1; j++) for (var i = i0, p = i0 + n[0] * (j + n[1] * k); i < i1; i++, p++) {
+            var d = skip ? m : f(o[0] + i * c, o[1] + j * c, o[2] + k * c);
+            if (!join || d < v[p]) v[p] = d;
+          }
+        }
+        return this;
+      };
+      // The same for a solid that many pieces are measured against: worked out once on a coarse grid, exact enough near its skin.
+      function baked3(f, b, c) {
+        var w = Math.ceil((b[1] - b[0]) / c) + 2, h = Math.ceil((b[3] - b[2]) / c) + 2, t = Math.ceil((b[5] - b[4]) / c) + 2, v = new Float32Array(w * h * t), i, j, k, p = 0, L = w * h;
+        for (k = 0; k < t; k++) for (j = 0; j < h; j++) for (i = 0; i < w; i++) v[p++] = f(b[0] + i * c, b[2] + j * c, b[4] + k * c);
+        return function (x, y, z) {
+          x = clamp((x - b[0]) / c, 0, w - 1.001); y = clamp((y - b[2]) / c, 0, h - 1.001); z = clamp((z - b[4]) / c, 0, t - 1.001);
+          var i = x | 0, j = y | 0, k = z | 0, p = i + w * j + L * k; x -= i; y -= j; z -= k;
+          var a = (v[p] * (1 - x) + v[p + 1] * x) * (1 - y) + (v[p + w] * (1 - x) + v[p + w + 1] * x) * y;
+          p += L;
+          return a * (1 - z) + ((v[p] * (1 - x) + v[p + 1] * x) * (1 - y) + (v[p + w] * (1 - x) + v[p + w + 1] * x) * y) * z;
+        };
+      }
+      // Solid of revolution from a profile [[radius, height], ...] going up, closed on the axis. soft: draw a smooth curve through the points.
+      function lathe(prof, soft) {
+        var p = soft ? curve(prof, 6) : prof, R = 0, lo = BIG, hi = -BIG, poly = [];
+        p.forEach(function (q) { R = Math.max(R, q[0]); lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); poly.push([Math.max(q[0], 0), q[1]]); });
+        p.slice().reverse().forEach(function (q) { poly.push([-Math.max(q[0], 0) - 0.001, q[1]]); });
+        var g = baked(poly2(poly), 0, lo - 6, R + 6, hi + 6, Math.max(0.25, R / 160));
+        return function (x, y, z) { return g(Math.sqrt(x * x + z * z), y); };
+      }
+      // Many small shapes at once: [[shape, [x, y, z], radius], ...]; those out of reach are skipped, so a crowd stays cheap.
+      function crowd(list) {
+        return function (x, y, z) {
+          var d = BIG;
+          for (var i = 0; i < list.length; i++) {
+            var c = list[i][1], a = x - c[0], b = y - c[1], e = z - c[2], far = Math.sqrt(a * a + b * b + e * e) - list[i][2];
+            if (far < d) d = Math.min(d, far > 4 ? far : list[i][0](x, y, z));
+          }
+          return d;
+        };
+      }
+      function less2(a, b) { return function (x, y) { return Math.max(a(x, y), -b(x, y)); }; }
+      function both2(x) { return function (a, y, z) { return x(Math.abs(a), y, z); }; } // the same on both sides
+      function spin(f, n, turn) { // n copies around the y axis; f is drawn at +z and must stay within its wedge
+        var w = TAU / n;
+        return function (x, y, z) { var a = Math.atan2(x, z) - (turn || 0), r = Math.sqrt(x * x + z * z); a -= Math.round(a / w) * w; return f(r * Math.sin(a), y, r * Math.cos(a)); };
       }
 
-      window.MM_GENERATOR = {
-        code: 'MM-035',
-        category: 'EASTER // BASKETS',
-        title: 'Egg Hunt Basket',
-        fileName: 'Egg_Basket',
-        palette: [
-          { name: 'Wicker Tan', color: '#d9b382' },
-          { name: 'Spring Pink', color: '#fbb6ce' },
-          { name: 'Mint Green', color: '#a7f3d0' },
-          { name: 'Sky Blue', color: '#a5d8ff' },
-          { name: 'Chick Yellow', color: '#fde68a' },
-          { name: 'Lavender', color: '#d8b4fe' },
-          { name: 'Ribbon Red', color: '#e5503a' },
-          { name: 'Cream', color: '#fff4dc' }
-        ],
-        defaultColor: '#d9b382',
-        partNames: { basket: 'Basket', handle: 'Handle', eggs: 'Eggs', bands: 'Egg stripes' },
-        openGroups: ['Basket'],
-        extrasTitle: 'Place the eggs',
+      // One figure: named, coloured pieces. The first piece added to a place ('body', 'head', ...) is its skin, for putting things on.
+      function Fig(p, draft, box, cell) {
+        Rig.memo.clear();
+        this.R = new Rig((cell || 0.5) * (draft ? 1.9 : 1)); this.draft = draft; this.box = box; this.at = 'body'; this.R.bone('body', 0, []);
+      }
+      Fig.prototype.on = function (place) { this.at = place; if (!this.R.bones[place]) this.R.bone(place, 0, []); return this; };
+      // o: { fine: cell size, reach: overhang per mm of height (0.9 = 42 degrees), box: [x0, x1, y0, y1, z0, z1] to look in }. The grid
+      // is fitted to the shape by a quick coarse look at it first.
+      Fig.prototype.add = function (name, f, color, o) {
+        o = o || {};
+        var id = this.at, B = this.R.bones[id], skin = B.skin, at = B.at, b = o.box || this.box, S = 2.4, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG];
+        for (var y = Math.max(b[2], 0); y <= b[3]; y += S) for (var z = b[4]; z <= b[5]; z += S) for (var x = b[0]; x <= b[1]; x += S) if (f(x, y, z) < S * 0.95) {
+          if (x < lo[0]) lo[0] = x; if (x > hi[0]) hi[0] = x; if (y < lo[1]) lo[1] = y; if (y > hi[1]) hi[1] = y; if (z < lo[2]) lo[2] = z; if (z > hi[2]) hi[2] = z;
+        }
+        if (lo[0] > hi[0]) return this;
+        for (var k = 0; k < 3; k++) { lo[k] -= S; hi[k] += S; }
+        this.R.key = String(this.n = (this.n || 0) + 1);
+        this.R.add(id, name, f, color, { box: [lo, hi], reach: o.reach, cell: this.draft ? undefined : o.fine });
+        if (skin) { B.skin = skin; B.at = at; }
+        return this;
+      };
+      // Lays shape f (x right, y up, z out) on the front of a place at (x, y).
+      Fig.prototype.lay = function (f, x, y, turn, k, lift) { return this.R.onFront(this.at, f, x, y, turn, k, lift); };
+      Fig.prototype.front = function (x, y) { return this.R.front(this.at, x, y).p; };
+      // Eyes: 0 button, 1 sparkly, 2 sleepy, 3 happy arcs, 4 wide awake, 5 angry
+      var EYE_STYLES = ['Sparkly', 'Button', 'Sleepy', 'Happy', 'Wide awake', 'Grumpy'];
+      Fig.prototype.eyes = function (style, x, y, r, o) {
+        o = o || {};
+        var self = this, dark = o.color || '#20242e', fine = o.fine || 0.3, shut = style === 2 || style === 3;
+        function pair(f, dx, dy, turn) { return any([self.lay(f, x + dx, y + dy, turn || 0), self.lay(function (a, b, c) { return f(-a, b, c); }, -x - (o.wink ? 0 : dx), y + dy, -(turn || 0))]); }
+        if (shut) {
+          var s = style === 3 ? 1 : -1, pts = [];
+          for (var i = 0; i <= 8; i++) { var t = -1 + i / 4; pts.push([t * r * 0.95, s * (0.55 * r * (1 - t * t) - 0.2 * r), 0, Math.max(0.24 * r, 0.55)]); }
+          return this.add('eyes', pair(path(pts), 0, 0), dark, { fine: fine });
+        }
+        if (style === 4) this.add('eyeWhites', pair(ell([0, 0, 0], [r * 1.25, r * 1.35, r * 0.55]), 0, 0), '#ffffff', { fine: fine });
+        var up = style === 4 ? 0.25 * r : 0, k = style === 4 ? 0.72 : style === 1 ? 0.8 : 1;
+        this.add('eyes', pair(ell([0, 0, up], [r * 0.84 * k, r * k, r * 0.5]), 0, 0), dark, { fine: fine });
+        if (style !== 1) this.add('shine', any([this.lay(ball([0, 0, up + r * 0.3 * k], r * 0.32 * k), x - r * 0.24 * k, y + r * 0.36 * k), this.lay(ball([0, 0, up + r * 0.3 * k], r * 0.32 * k), -x - r * 0.24 * k, y + r * 0.36 * k)]), '#ffffff', { fine: fine });
+        if (style === 5) this.add('brows', pair(cap([-r * 1.1, -r * 0.45, r * 0.2], [r * 1.1, r * 0.45, r * 0.2], r * 0.3), 0, r * 1.25), dark, { fine: fine });
+        return this;
+      };
+      Fig.prototype.stroke = function (name, pts, r, color, lift) { // a line drawn on the front, through [x, y] points
+        var self = this, l = pts.map(function (q) { var a = self.front(q[0], q[1]); return [a[0], a[1], a[2] + (lift || 0), q[2] || r]; });
+        return this.add(name, path(l), color, { fine: 0.3 });
+      };
+      Fig.prototype.smile = function (x, y, w, deep, r, color, name) {
+        var pts = [];
+        for (var i = 0; i <= 10; i++) { var t = -1 + i / 5; pts.push([x + t * w, y - deep * (1 - t * t)]); }
+        return this.stroke(name || 'mouth', pts, r, color);
+      };
+      Fig.prototype.done = function () { return { rig: this.R, L: {} }; };
+      var WICKER = [['#c98a45', '#8a5a2e'], ['#fdf1d6', '#ffc1dc'], ['#ffc1dc', '#ffffff'], ['#8fd8f5', '#ffffff'], ['#8fe0c0', '#fdf1d6'], ['#8a5a2e', '#c98a45']], EGGCOL = ['#ff8fc0', '#8fd8f5', '#ffd23f', '#b79cf0', '#8fe0c0', '#ff9f6b', '#ff6f7d'];
+      function buildBasket(p, draft) {
+        var C = WICKER[p.scheme], F = new Fig(p, draft, [-58, 58, 0, 108, -56, 56], 0.6), H = 30 * p.height / 100, R1 = 35 * p.width / 100, R0 = R1 * (p.shape === 1 ? 0.95 : 0.7), n = p.cols, rows = p.rows, wall = 3, i;
+        var sq = p.shape === 2 ? function (x, z) { return Math.pow(Math.pow(Math.abs(x), 5) + Math.pow(Math.abs(z), 5), 0.2); } : p.shape === 3 ? function (x, z) { var r = Math.hypot(x, z), a = Math.atan2(x, -z); return r / (1 - 0.07 * Math.cos(a * 2) - 0.02); } : function (x, z) { return Math.sqrt(x * x + z * z); };
+        function rad(y) { var t = clamp(y / H, 0, 1); return lerp(R0, R1, p.shape === 1 ? t : Math.sin(t * Math.PI / 2)); }
+        var amp = 1.25 * p.weave / 100;
+        var tub = function (x, y, z) {
+          var r = sq(x, z), d = (r - rad(y)) * 0.86; if (d > 5 || d < -12) return Math.max(d, y - H, -Math.max(d + 3, 3 - y));
+          var a = Math.atan2(x, z) / TAU * n, k = Math.floor(clamp(y / H * rows, 0, rows - 1)), v = (y / H * rows - k) * 2 - 1, u = Math.sin((a + (k % 2)) * Math.PI);
+          var out = amp * (p.pattern === 1 ? Math.abs(Math.cos(a * Math.PI)) * 1.1 - 0.3 : p.pattern === 2 ? 0.9 * (Math.abs(Math.sin((a + y * 0.16) * Math.PI)) + Math.abs(Math.sin((a - y * 0.16) * Math.PI))) - 0.8 : u * Math.sqrt(Math.max(1 - v * v * 0.85, 0)) - 0.35 * v * v);
+          return Math.max(d - out, y - H, -Math.max(d + wall + 1, 3 - y)) * 0.82;
+        };
+        F.on('basket').add('basket', tub, C[0]);
+        // Braided rim and foot
+        function braid(y, R, size, m) { return function (x, yy, z) { var a = Math.atan2(x, z) * m, r = sq(x, z) - R, u = yy - y; return (Math.min(Math.hypot(r - 0.55 * size * Math.cos(a), u - 0.55 * size * Math.sin(a)), Math.hypot(r + 0.55 * size * Math.cos(a), u + 0.55 * size * Math.sin(a))) - size * 0.72) * 0.75; }; }
+        var plait = braid(H - 0.6, R1 - 0.4, 3.1, 13);
+        F.add('rim', function (x, y, z) { var r = sq(x, z) - R1; return Math.min(plait(x, y, z), Math.max((r - 2.6 - (y - H) * 0.95) * 0.7, y - H - 0.4, H - 8 - y, -r - 2)); }, C[1]);
+        // Handle: a pointed-round arch that rises steeply enough to print standing
+        if (p.handle) {
+          var hh = 44 * p.handleH / 100, pts = [], w = R1 - 1.2; for (i = 0; i <= 28; i++) { var t = i / 28 * Math.PI; var c = Math.cos(t); pts.push([w * c, H - 3 + hh * Math.pow(1 - Math.pow(Math.abs(c), 1.2), 0.75), 0]); }
+          var l = []; for (i = 1; i < pts.length; i++) l.push([pts[i - 1], pts[i]]);
+          F.on('handle').add('handle', function (x, y, z) { // two strands wound round the arch
+            var best = BIG, at = 0, sx = 0;
+            for (var i = 0; i < l.length; i++) { var A = l[i][0], B = l[i][1], dx = B[0] - A[0], dy = B[1] - A[1], q = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy), 0, 1), u = x - A[0] - dx * q, v = y - A[1] - dy * q, d = u * u + v * v; if (d < best) { best = d; at = i + q; sx = (u * dy - v * dx) / Math.hypot(dx, dy); } }
+            if (best > 80) return Math.sqrt(best) - 4; var a = at * 1.15, c = Math.cos(a) * 1.5, s = Math.sin(a) * 1.5; return (Math.min(Math.hypot(sx - c, z - s), Math.hypot(sx + c, z + s)) - 2.2) * 0.8;
+          }, C[1], { reach: 1 });
+          if (p.bow) F.on('bow').add('bow', any([both2(cap([2, 0, 0], [8.6, 0.4, 0], 2, 4.8)), ball([0, 0, 0.8], 3.2), cap([-1, -1, 1], [-5, -11, 1.6], 1.8, 2.8), cap([1, -1, 1], [5, -10, 1.6], 1.8, 2.8)].map(function (f) { return put(f, [R1 - 1, H + 3, 4.6]); }), 0.8), p.scheme === 0 || p.scheme === 5 ? '#ff8fc0' : '#ffd23f', { fine: 0.45 });
+        }
+        // Grass and eggs
+        if (p.fill) {
+          var g = H * 0.66; F.on('grass').add('grass', function (x, y, z) { var r = sq(x, z) - rad(y) + wall * 0.8; if (r > 3) return r; return Math.max(r, y - g - 1.7 * Math.sin(x * 0.95 + 2 * Math.sin(z * 0.3)) * Math.sin(z * 0.9 + 1.7 * Math.sin(x * 0.35)), 2.4 - y) * 0.6; }, '#7cc95f', { fine: 0.6 });
+          var s = p.egg / 100, er = 8.3 * s, spots = [[0, 0, 0]], m = p.eggs - 1, ring = Math.min(R1 * 0.52, er * 2.05); for (i = 0; i < m; i++) spots.push([Math.sin(i / m * TAU + 0.4) * ring, 0, Math.cos(i / m * TAU + 0.4) * ring]);
+          var rest = {}, deco = [[], [], []];
+          spots.slice(0, p.eggs).forEach(function (q, i) {
+            var tilt = i ? 24 : 0, ang = i / Math.max(m, 1) * TAU + 0.4 - TAU / Math.max(m, 1), base = lathe([[0, -er * 1.05], [er * 0.62, -er * 0.8], [er, -er * 0.05], [er * 0.8, er * 0.72], [er * 0.4, er * 1.22], [0, er * 1.38]], true), ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt * TAU / 360), st = Math.sin(tilt * TAU / 360), y0 = g + er * (i ? 0.5 : 0.9);
+            function own(f) { return function (x, y, z) { x -= q[0]; z -= q[2]; y -= y0; var r = x * sa + z * ca, w = x * ca - z * sa, a = r * ct - y * st, b = y * ct + r * st; return f(w, b, a); }; }
+            var id = 'egg' + (i % 7); F.on(id); F.add(id, own(base), EGGCOL[(i + p.eggColors) % 7], { fine: 0.5 });
+            var kind = p.eggStyle === 4 ? i % 4 : p.eggStyle; if (kind === 3) return;
+            F.add('eggDecor', own(function (x, y, z) { var d = base(x, y, z); if (Math.abs(d) > 2.6) return 4; var a = Math.atan2(x, z), e; if (kind === 0) e = Math.abs(Math.abs(y - er * 0.1) - er * 0.36 + 0.7 * Math.sin(a * 8)) - 0.85; else if (kind === 1) { var row = Math.round((y - er * 0.05) / (er * 0.52)), u = a / TAU * 6 + (row & 1) * 0.5; e = Math.hypot((u - Math.round(u)) / 6 * TAU * Math.hypot(x, z), y - er * 0.05 - row * er * 0.52) - 1.35; } else e = Math.abs(((y / (er * 0.5) + 9.5) % 1) - 0.5) * er * 0.5 - er * 0.12; return Math.max(e, d - 0.6, -d - 0.9) * 0.85; }), '#ffffff', { fine: 0.42 });
+          });
+        }
+        return F.done();
+      }
+      // =======================================================================
+      // Mesher (source: tools/flexi-v2/mesher.js): turns build()'s pieces into the shown meshes, and runs that in background workers so
+      // the page never waits for it. A worker is started from this page's own script text, so it works in the standalone download too.
+      // =======================================================================
+      // The pieces standing up: scaled, feet on the ground, centred. light: with welded meshes for the 3D view (`mesh`) instead of plain
+      // triangles (`positions`). Each entry has a rough `box` [lo, hi], from every tenth triangle.
+      function pack(made, p, light) {
+        var list = made.rig.entries, k = p.size / 100, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], i, c;
+        list.forEach(function (e) { var t = e.tris; for (i = 0; i < t.length; i++) { c = i % 3; if (t[i] < lo[c]) lo[c] = t[i]; if (t[i] > hi[c]) hi[c] = t[i]; } });
+        var off = [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k];
+        return { k: k, off: off, L: made.L, entries: list.map(function (e) {
+          var t = e.tris, box = [BIG, BIG, BIG, -BIG, -BIG, -BIG], out = { name: e.name, bone: e.bone, color: e.color, box: box, tris: t };
+          for (i = 0; i < t.length; i += 90) for (c = 0; c < 3; c++) { var q = t[i + c] * k + off[c]; if (q < box[c]) box[c] = q; if (q > box[c + 3]) box[c + 3] = q; }
+          if (!light) {
+            var s = out.positions = new Float32Array(t.length);
+            for (i = 0; i < t.length; i += 3) { s[i] = t[i] * k + off[0]; s[i + 1] = t[i + 1] * k + off[1]; s[i + 2] = t[i + 2] * k + off[2]; }
+          }
+          return out;
+        }) };
+      }
+      // Which corners of a triangle list are one point, and the smooth normals there. Kept on the list, as they do not depend on the size.
+      function weld(t) {
+        if (t.weld) return t.weld;
+        var idx = t.idx || Uint32Array.from({ length: t.length / 3 }, function (v, i) { return i; }), n = 0, i, a, b, c;
+        for (i = 0; i < idx.length; i++) if (idx[i] >= n) n = idx[i] + 1;
+        var first = new Uint32Array(n), N = new Float32Array(n * 3);
+        for (i = idx.length - 1; i >= 0; i--) first[idx[i]] = i;
+        for (i = 0; i < t.length; i += 9) {
+          var ux = t[i + 3] - t[i], uy = t[i + 4] - t[i + 1], uz = t[i + 5] - t[i + 2], wx = t[i + 6] - t[i], wy = t[i + 7] - t[i + 1], wz = t[i + 8] - t[i + 2];
+          var x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+          a = idx[i / 3] * 3; b = idx[i / 3 + 1] * 3; c = idx[i / 3 + 2] * 3;
+          N[a] += x; N[a + 1] += y; N[a + 2] += z; N[b] += x; N[b + 1] += y; N[b + 2] += z; N[c] += x; N[c + 1] += y; N[c + 2] += z;
+        }
+        for (i = 0; i < N.length; i += 3) { var l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+        return t.weld = { first: first, normal: N, index: n < 65536 ? Uint16Array.from(idx) : idx };
+      }
+      // What the engine draws: { position, normal, index, lo, hi, mid: average of the triangle centres }.
+      function weldedMesh(t, k, off) {
+        var w = weld(t), n = w.first.length, pos = new Float32Array(n * 3), lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], mid = [0, 0, 0], i, c;
+        for (i = 0; i < n; i++) for (c = 0; c < 3; c++) { var q = pos[i * 3 + c] = t[w.first[i] * 3 + c] * k + off[c]; if (q < lo[c]) lo[c] = q; if (q > hi[c]) hi[c] = q; }
+        for (i = 0; i < t.length; i++) mid[i % 3] += t[i];
+        for (c = 0; c < 3; c++) mid[c] = mid[c] / (t.length / 3) * k + off[c];
+        return { position: pos, normal: w.normal, index: w.index, lo: lo, hi: hi, mid: mid };
+      }
+      // An entry's plain triangles, worked out only when something asks for them (exports, the print check, the Workshop).
+      function lazyPositions(e) {
+        Object.defineProperty(e, 'positions', { enumerable: true, configurable: true, get: function () {
+          var m = e.mesh, t = new Float32Array(m.index.length * 3);
+          for (var i = 0; i < m.index.length; i++) { var v = m.index[i] * 3; t[i * 3] = m.position[v]; t[i * 3 + 1] = m.position[v + 1]; t[i * 3 + 2] = m.position[v + 2]; }
+          Object.defineProperty(e, 'positions', { value: t, writable: true, enumerable: true, configurable: true });
+          return t;
+        } });
+        return e;
+      }
+      function plain(v) { // a copy without the functions, which cannot be sent
+        if (Array.isArray(v)) return v.map(plain);
+        if (!v || typeof v !== 'object' || ArrayBuffer.isView(v)) return v;
+        var o = {};
+        Object.keys(v).forEach(function (k) { if (typeof v[k] !== 'function') o[k] = plain(v[k]); });
+        return o;
+      }
+
+      // ---- in the worker ----
+      // Answers { seq, p, draft }. A mesh the page already has from the last answer is only named (`id`), not sent again.
+      function serve(build) {
+        var ids = new WeakMap(), count = 0, had = {};
+        self.onmessage = function (ev) {
+          var q = ev.data, r = pack(build(q.p, q.draft), q.p, true), at = [r.k].concat(r.off).join(), now = {}, move = [];
+          r.L = plain(r.L); r.seq = q.seq; r.p = q.p; r.draft = q.draft;
+          r.entries.forEach(function (e) {
+            var was = ids.get(e.tris);
+            if (!was || was.at !== at) ids.set(e.tris, was = { at: at, id: ++count });
+            e.id = was.id; now[e.id] = true;
+            if (!had[e.id]) { e.mesh = weldedMesh(e.tris, r.k, r.off); had[e.id] = true; move.push(e.mesh.position.buffer); }
+            delete e.tris;
+          });
+          had = now;
+          self.postMessage(r, move);
+        };
+      }
+
+      // ---- on the page ----
+      // One background builder: ask(job) answers through got(result). Only the newest waiting job is kept. Null where there are no workers.
+      function builder(build, got, failed) {
+        var text = typeof SOURCE === 'string' ? SOURCE : '', from = text.indexOf('//' + '#shapes'), to = text.indexOf('//' + '#end'), have = {}, busy = false, next = null, w;
+        if (from < 0 || to < from || typeof Worker === 'undefined' || typeof Blob === 'undefined') return null;
+        try {
+          var url = URL.createObjectURL(new Blob(["'use strict';\n" + text.slice(from, to) + '\nserve(' + build.name + ');'], { type: 'text/javascript' }));
+          w = new Worker(url);
+        } catch (e) { return null; }
+        function send(q) { busy = true; w.postMessage(q); }
+        w.onmessage = function (ev) {
+          var r = ev.data, now = {};
+          r.entries.forEach(function (e) { e.mesh = now[e.id] = e.mesh || now[e.id] || have[e.id]; });
+          have = now; busy = false;
+          if (next) { var q = next; next = null; send(q); }
+          got(r);
+        };
+        w.onerror = function (ev) { if (ev.preventDefault) ev.preventDefault(); w.terminate(); failed(); };
+        return { ask: function (q) { if (busy) next = q; else send(q); }, idle: function () { return !busy; } };
+      }
+      //#end
+      // =======================================================================
+      // Holiday kit, page side (source: tools/holiday/page.js): fills in the generator config and builds in the background (see mesher.js).
+      // =======================================================================
+      function sizeParam(v) { return { group: 'Size', key: 'size', label: 'Size', unit: '%', min: 50, max: 200, step: 5, value: v || 100 }; }
+      function opt(group, key, label, options, value, showIf) { var q = { group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: value || 0, options: options }; if (showIf) q.showIf = showIf; return q; }
+      function num(group, key, label, min, max, value, unit, step, showIf) { var q = { group: group, key: key, label: label, unit: unit === undefined ? '%' : unit, min: min, max: max, step: step || (unit === undefined ? 5 : 1), value: value }; if (showIf) q.showIf = showIf; return q; }
+      // Presets name only what differs from the defaults.
+      function looks(params, list) {
+        return list.map(function (l) { var v = {}; params.forEach(function (q) { v[q.key] = q.value; }); return { label: l[0], values: Object.assign(v, l[1]) }; });
+      }
+      var HOLIDAY_COLORS = [['Snow White', '#ffffff'], ['Cream', '#fdf1d6'], ['Sunny Yellow', '#ffd23f'], ['Pumpkin', '#f28c28'], ['Berry Red', '#d7263d'], ['Candy Pink', '#ff8fc0'], ['Lavender', '#b79cf0'], ['Grape', '#6d3fb0'],
+        ['Sky Blue', '#7cc7f5'], ['Royal Blue', '#2f5bd8'], ['Mint', '#8fe0c0'], ['Leaf Green', '#3f9b4e'], ['Caramel', '#c98a45'], ['Chocolate', '#6b4226'], ['Silver', '#b8bec9'], ['Midnight', '#20242e']];
+      function holidayPage(cfg, build) {
+        cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
+        cfg.presets = looks(cfg.parameters, cfg.presets);
+        cfg.easyDraw = true;
+        function show(r) {
+          var out = r.entries.map(function (e) { var n = { name: e.name, color: e.color, singlePart: true }; if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); } return n; });
+          out.standing = true;
+          return out;
+        }
+        cfg.build = function (p) { return show(pack(build(p, false), p, false)); };
+        var fine = null, rough = null, later = null, api0 = null, seq = 0, shown = { seq: 0, key: '', draft: true }, dragging = false;
+        function got(r) {
+          if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return;
+          shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
+          later(show(r), r.seq === seq && !r.draft);
+        }
+        function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; api0.rebuild(); } }
+        cfg.buildLater = function (p, api, done) {
+          if (!api0) {
+            api0 = api; fine = builder(build, got, failed); rough = fine && builder(build, got, failed);
+            document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') dragging = true; }, true);
+            ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (dragging) { dragging = false; api.rebuild(); } }, true); });
+          }
+          later = done;
+          var key = JSON.stringify(p);
+          if (!fine || !rough || (key === shown.key && !shown.draft)) return false;
+          var q = { seq: ++seq, p: JSON.parse(key), draft: false };
+          if (!dragging) fine.ask(q);
+          rough.ask(Object.assign({}, q, { draft: true }));
+          return true;
+        };
+        window.MM_GENERATOR = cfg;
+      }
+      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes in the Parametric tab and
+      // live in the parameters, so presets and the Workshop carry them; cfg.phrases are one-tap messages for the box last used.
+      function flatPage(cfg, build) {
+        cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
+        cfg.presets = looks(cfg.parameters, cfg.presets);
+        var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
+        cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
+        cfg.creaseShading = 40; // flat faces stay flat
+        cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
+          var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
+          s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);
+          s.camera.lookAt(t);
+          s.controls.update();
+        };
+        cfg.build = function (p, api) {
+          texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; var b = boxes[t.key]; if (b && b !== document.activeElement) b.value = p[t.key]; });
+          var F = new Flat(api.THREE);
+          build(p, F);
+          return F.done();
+        };
+        function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+        if (!texts.length) return void (window.MM_GENERATOR = cfg);
+        cfg.extrasTitle = 'Your words';
+        cfg.openGroups = ['Your words'];
+        cfg.mount = function (box, api) {
+          texts.forEach(function (t) {
+            var input = el('input'), wrap = el('div', 'mm-slider'), head = el('div', 'mm-slider-head'), label = el('label', '', t.label);
+            input.type = 'text'; input.maxLength = t.max || 30; input.autocomplete = 'off'; input.spellcheck = false; input.id = 'mm-text-' + t.key; label.htmlFor = input.id;
+            if (api.params[t.key] === undefined) api.params[t.key] = t.value;
+            input.value = api.params[t.key]; input.placeholder = t.hint || '';
+            input.addEventListener('input', function () { api.params[t.key] = input.value; api.rebuild(); });
+            input.addEventListener('focus', function () { last = t.key; });
+            head.appendChild(label); wrap.appendChild(head); wrap.appendChild(input); box.appendChild(wrap); boxes[t.key] = input;
+          });
+          box.appendChild(el('p', 'mm-note', 'Type <3 for a heart. The words shrink and wrap to fit.'));
+          if (cfg.phrases) {
+            box.appendChild(el('h3', 'mm-group-title', 'Quick words'));
+            var row = el('div', 'mm-chips');
+            cfg.phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { api.params[last] = q; boxes[last].value = q; api.rebuild(); }); row.appendChild(b); });
+            box.appendChild(row);
+          }
+        };
+        window.MM_GENERATOR = cfg;
+      }
+      function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }
+      holidayPage({
+        code: 'MM-035', category: 'EASTER // BASKETS', title: 'Egg Hunt Basket', fileName: 'Egg_Basket', minFrame: 115,
+        partNames: { basket: 'Basket', rim: 'Braided rim', handle: 'Handle', bow: 'Bow', grass: 'Grass', eggDecor: 'Egg patterns', egg0: 'Middle egg', egg1: 'Egg 2', egg2: 'Egg 3', egg3: 'Egg 4', egg4: 'Egg 5', egg5: 'Egg 6', egg6: 'Egg 7' },
         parameters: [
-          { group: 'Basket', key: 'height', label: 'Basket height', unit: ' mm', min: 24, max: 56, step: 1, value: DEFAULTS.height },
-          { group: 'Basket', key: 'topR', label: 'Top radius', unit: ' mm', min: 28, max: 56, step: 1, value: DEFAULTS.topR },
-          { group: 'Basket', key: 'botR', label: 'Bottom radius', unit: ' mm', min: 20, max: 48, step: 1, value: DEFAULTS.botR },
-          { group: 'Basket', key: 'belly', label: 'Belly curve', unit: ' mm', min: 0, max: 8, step: 0.5, value: DEFAULTS.belly },
-          { group: 'Basket', key: 'wall', label: 'Wall thickness', unit: ' mm', min: 2, max: 4, step: 0.2, value: DEFAULTS.wall },
-          { group: 'Basket', key: 'floorT', label: 'Floor thickness', unit: ' mm', min: 2, max: 6, step: 0.5, value: DEFAULTS.floorT },
-          { group: 'Weave', key: 'cols', label: 'Weave strands around', unit: '', min: 8, max: 30, step: 1, value: DEFAULTS.cols },
-          { group: 'Weave', key: 'rows', label: 'Weave rows', unit: '', min: 3, max: 10, step: 1, value: DEFAULTS.rows },
-          { group: 'Weave', key: 'weave', label: 'Weave depth', unit: ' mm', min: 0, max: 3, step: 0.1, value: DEFAULTS.weave },
-          toggle('Weave', 'rimBand', 'Rim band', 'None', 'Thick rim band', DEFAULTS.rimBand),
-          toggle('Handle', 'handle', 'Handle', 'None', 'Arched handle', DEFAULTS.handle),
-          { group: 'Handle', key: 'handleH', label: 'Handle height', unit: ' mm', min: 20, max: 60, step: 1, value: DEFAULTS.handleH },
-          { group: 'Handle', key: 'handleT', label: 'Handle thickness', unit: ' mm', min: 2, max: 5, step: 0.2, value: DEFAULTS.handleT },
-          { group: 'Eggs', key: 'eggL', label: 'Egg length', unit: ' mm', min: 14, max: 36, step: 1, value: DEFAULTS.eggL },
-          choice('Eggs', 'stand', 'Eggs', ['Lying down', 'Standing up'], DEFAULTS.stand),
-          toggle('Eggs', 'band', 'Stripe around each egg', 'Plain', 'Striped', DEFAULTS.band)
+          opt('Style', 'pattern', 'Weave', ['Wicker', 'Ribbed', 'Diamond'], 0), opt('Style', 'shape', 'Shape', ['Round bowl', 'Bucket', 'Square', 'Oval'], 0), opt('Style', 'scheme', 'Colors', ['Natural', 'Cream and pink', 'Pink', 'Sky', 'Mint', 'Dark wood'], 0), opt('Style', 'fill', 'Inside', ['Empty (for real treats)', 'Grass and eggs'], 1), sizeParam(),
+          num('Basket', 'height', 'Height', 75, 150, 100), num('Basket', 'width', 'Width', 80, 130, 100), num('Basket', 'cols', 'Weave around', 12, 32, 22, '', 2), num('Basket', 'rows', 'Weave rows', 4, 12, 7, ''), num('Basket', 'weave', 'Weave depth', 40, 130, 100),
+          opt('Handle', 'handle', 'Handle', ['None', 'Rope handle'], 1), num('Handle', 'handleH', 'Handle height', 95, 140, 110, '%', 5, function (p) { return p.handle; }), opt('Handle', 'bow', 'Bow', ['Off', 'On'], 1, function (p) { return p.handle; }),
+          num('Eggs', 'eggs', 'Eggs', 1, 7, 7, '', 1, function (p) { return p.fill; }), num('Eggs', 'egg', 'Egg size', 75, 120, 100, '%', 5, function (p) { return p.fill; }), opt('Eggs', 'eggStyle', 'Egg pattern', ['Zigzag', 'Dots', 'Stripes', 'Plain', 'Mixed'], 4, function (p) { return p.fill; }), num('Eggs', 'eggColors', 'Shuffle colors', 0, 6, 0, '', 1, function (p) { return p.fill; })
         ],
-        presets: [
-          presetOf(DEFAULTS, 'Classic basket', {}),
-          presetOf(DEFAULTS, 'Wide and shallow', { height: 28, topR: 48, botR: 38, handleH: 30, eggL: 26 }),
-          presetOf(DEFAULTS, 'Tall tote', { height: 52, topR: 34, botR: 28, handleH: 46 }),
-          presetOf(DEFAULTS, 'No handle bowl', { handle: 0, height: 30, belly: 6 }),
-          presetOf(DEFAULTS, 'Standing eggs', { stand: 1, eggL: 22, band: 1 })
-        ],
-        testSetup: function (p) { if (!eggs.length) scatterEggs(p, 5); },
-        mount: mountPlan,
-        build: function (p, api) {
-          api0 = api;
-          if (!seeded) { seeded = true; scatterEggs(p, 5); }
-          return build(p);
-        }
-      };
-
+        presets: [['Easter morning', {}], ['Empty hunt basket', { fill: 0, width: 120, height: 120 }], ['Pink bucket', { shape: 1, scheme: 2, pattern: 1 }], ['Mint picnic', { shape: 2, scheme: 4, pattern: 0, eggStyle: 1 }], ['Diamond bowl', { pattern: 2, scheme: 1, handle: 0 }], ['Tall tote', { shape: 1, height: 150, width: 85, rows: 11, scheme: 5, eggs: 4 }]]
+      }, buildBasket);
     })();
   </script>
   <script src="shared/export-utils.js"></script>

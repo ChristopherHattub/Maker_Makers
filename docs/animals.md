@@ -1,4 +1,6 @@
-# Animal generators (slots 76-90)
+# Animal generators, first version
+
+> **Only the Articulated Snake (80) and Flexi Fish (81) still use this kit.** The other animals were replaced by the dress-up version on 2026-12-24, see [animals-v2.md](animals-v2.md). Their old sources stay in `tools/animals/` for reference and are not built; the notes below about them are history.
 
 Slot 124, the Bear Builder, is also built with this kit: see [bear-builder.md](bear-builder.md).
 

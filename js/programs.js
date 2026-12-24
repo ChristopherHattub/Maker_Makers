@@ -37,7 +37,7 @@ const GENERATORS = [
     category: 'SPOOKY // BONES',
     thumbnailUrl: 'assets/thumbnails/skull-sculptor.svg',
     programUrl: 'programs/skull-sculptor.html',
-    description: 'Parametric skull with adjustable eye sockets (size, tilt, shape, asymmetry), nose cavity, jaw and cheeks, plus a Mouth tab of picture presets (grin, fangs, gap tooth, open jaw and more) for the teeth. Paint parts in the Color tool and export .STL.'
+    description: 'A smooth sculpted skull with real cheekbones and jaw. Choose round, heart, star, sleepy or square sockets, six kinds of teeth, glowing eyes and an open jaw, then dress it as a sugar skull, a pirate, a cracked relic or a king. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 3,
@@ -46,7 +46,7 @@ const GENERATORS = [
     category: 'SPOOKY // CREATURES',
     thumbnailUrl: 'assets/thumbnails/spider.svg',
     programUrl: 'programs/spider.html',
-    description: 'Parametric spider: shape the head and abdomen, set the eyes and number of legs, and bend, thicken and taper each leg. Emboss stamps like a mini spider, skull, web or bat. Paint parts in the Color tool and export .STL.'
+    description: 'A cute round spider with big shiny eyes. Pick a round, long or pointy body, a heart, star, hourglass, skull, striped or spotted back, a witch hat, bow or top hat, striped socks and a fuzzy coat, then set the legs, knees and extra eyes. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 6,
@@ -64,7 +64,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // TREES',
     thumbnailUrl: 'assets/thumbnails/holiday-tree.svg',
     programUrl: 'programs/holiday-tree.html',
-    description: 'Tiered Christmas tree with adjustable height, width, tier count and wavy bough edges, a trunk, a snow base, baubles and a ball or sparkle topper. Every bough has a self-supporting underside. A Styles tab of picture cards sets a whole look. Paint parts in the Color tool and export .STL.'
+    description: 'Tiered Christmas tree with adjustable height, width, tier count and wavy bough edges, a trunk, a snow base, baubles and a ball or star topper. Every bough has a self-supporting underside. A Styles tab of picture cards sets a whole look. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 10,
@@ -96,7 +96,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // SNOWMAN',
     thumbnailUrl: 'assets/thumbnails/ornament-stacker.svg',
     programUrl: 'programs/ornament-stacker.html',
-    description: 'A snowman-building game: pick one to four snowballs, then drag hats, faces, scarves, buttons, three kinds of arms and six kinds of mittens from a picture catalog onto the snowman, with a guide showing where each lands. Add as many as you like, paint parts in the Color tool and export .STL.'
+    description: 'A snowman-building game: start from a dressed snowman (classic, Santa, cowboy, party and more), pick one to four snowballs, then drag hats, faces, scarves, buttons, three kinds of arms and six kinds of mittens from a picture catalog onto the snowman, with a guide showing where each lands. Add as many as you like, paint parts in the Color tool and export .STL.'
   },
   {
     slot: 15,
@@ -122,7 +122,7 @@ const GENERATORS = [
     category: 'FALL // FIGURES',
     thumbnailUrl: 'assets/thumbnails/turkey-builder.svg',
     programUrl: 'programs/turkey-builder.html',
-    description: 'A plump turkey with a fan of tail feathers: set body size, head, neck and beak, then feather count, length, width and spread, an inner feather row and a base plate. Prints without supports at the default spread. Paint every part in the Color tool and export .STL.'
+    description: 'A plump cartoon turkey with a fan of up to three rows of feathers. Add a pilgrim hat, beanie or leaf crown, a scarf or bow tie, belly feathers and one of five color schemes, then set the plumpness, neck and feather spread. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 18,
@@ -131,7 +131,7 @@ const GENERATORS = [
     category: 'FALL // HARVEST',
     thumbnailUrl: 'assets/thumbnails/cornucopia.svg',
     programUrl: 'programs/cornucopia.html',
-    description: 'A woven horn of plenty lying on its side with fruit spilling from the mouth: set length, mouth size, curl, taper, wall and inside depth, then the weave ribs and up to six apples, gourds and grape bunches. Paint parts in the Color tool and export .STL.'
+    description: 'A curled horn of plenty spilling pumpkins, apples, grapes, corn and more. Choose basket weave, rope coils, ribs or a smooth horn, add a bow and autumn leaves, and set the curl, the mouth and how full it is. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 19,
@@ -140,7 +140,7 @@ const GENERATORS = [
     category: 'FALL // LEAVES',
     thumbnailUrl: 'assets/thumbnails/leaf-press.svg',
     programUrl: 'programs/leaf-press.html',
-    description: 'A maple, oak or birch leaf with raised veins, made as a hanging ornament, a coaster or a cookie stamp. Set size, thickness, jagged edge and vein width, height and count. Paint the leaf and veins in the Color tool and export .STL.'
+    description: 'A maple, oak, birch, ginkgo or beech leaf with a full network of raised veins, as a hanging ornament, a coaster or a cookie stamp. Six autumn colors, two-tone leaves, jagged edges and vein sliders. Prints flat. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 20,
@@ -149,7 +149,7 @@ const GENERATORS = [
     category: 'FALL // KITCHEN',
     thumbnailUrl: 'assets/thumbnails/pumpkin-pie-slice.svg',
     programUrl: 'programs/pumpkin-pie-slice.html',
-    description: 'A pie slice trinket box with a drop-in lid: set the pie radius, slice angle and height, wall and lid fit, then the crimped crust and a whipped cream dollop. Tin and lid print side by side with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A slice of pie that is a box with a lid, or a solid slice. Six pies (pumpkin, cherry, blueberry, apple, key lime, chocolate), five toppings such as whipped cream and lattice, and an optional smiling face. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 21,
@@ -158,7 +158,7 @@ const GENERATORS = [
     category: 'FALL // FOREST',
     thumbnailUrl: 'assets/thumbnails/acorn-pinecone-set.svg',
     programUrl: 'programs/acorn-pinecone-set.html',
-    description: 'Textured acorns and scaled pinecones to print as a set or as tree ornaments with hang loops. Set how many of each, their sizes, the cap bumps and the scale rows and depth. Everything stands on a flat base. Paint parts in the Color tool and export .STL.'
+    description: 'Acorns with scaled, knitted or smooth caps and pinecones with real rows of scales. Give them faces, leaves, frosted tips or hanging loops, and set how many of each and every size. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 22,
@@ -167,7 +167,7 @@ const GENERATORS = [
     category: 'FALL // FIGURES',
     thumbnailUrl: 'assets/thumbnails/scarecrow-stacker.svg',
     programUrl: 'programs/scarecrow-stacker.html',
-    description: 'A patched-shirt scarecrow on a post with straw arms, a face and a hat: pick the hat and face style, then size the shirt, post, arms and head. Arms reach up and out so it prints without supports. Paint every part in the Color tool and export .STL.'
+    description: 'A friendly sack-faced scarecrow with straw cuffs. Pick patches, dungarees or a vest, a straw, floppy or top hat, a pumpkin head, a crow friend, and a hay bale or sprouting ground to stand on. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 23,
@@ -176,7 +176,7 @@ const GENERATORS = [
     category: 'FALL // TABLE',
     thumbnailUrl: 'assets/thumbnails/gratitude-place-cards.svg',
     programUrl: 'programs/gratitude-place-cards.html',
-    description: 'A standing name card for the Thanksgiving table: type a name and optional second line, pick a lettering style, card shape and a leaf, acorn, pumpkin or turkey motif. The easel foot is built in. Paint card, lettering and motif in the Color tool and export .STL.'
+    description: 'Name cards for the Thanksgiving table: type the names, then pick a maple leaf, acorn, pumpkin, turkey, heart or wheat picture, a card shape, a border and colors. Each card stands in a slotted bar printed beside it. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 24,
@@ -194,7 +194,7 @@ const GENERATORS = [
     category: 'NEW YEAR // PARTY POPPER',
     thumbnailUrl: 'assets/thumbnails/confetti-cannon.svg',
     programUrl: 'programs/confetti-cannon.html',
-    description: 'A party popper firing a spray of confetti. Drag on the aiming box to set the angle and how far it flies, then choose how many dots, stars and streamers. Everything prints flat on one plate. Paint parts in the Color tool and export .STL.'
+    description: 'A party popper mid-pop, with stars, dots, hearts and streamers bursting out of the top. Choose the pattern, a smiling face, a round, star or cloud stand, and how high, wide and full the burst is. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 26,
@@ -221,7 +221,7 @@ const GENERATORS = [
     category: "VALENTINE'S // CANDY",
     thumbnailUrl: 'assets/thumbnails/conversation-hearts.svg',
     programUrl: 'programs/conversation-hearts.html',
-    description: 'Stackable candy hearts, squares, rounds, ovals and stars with embossed love notes you type or pick from popular phrases. Pile up to three, twist them, and add a key ring loop. Paint candy and letters in the Color tool and export .STL.'
+    description: 'Candy hearts, squares, rounds, ovals and stars with your own words on each one, fitted to the shape for you. Print them loose or joined in a row, with soft edges, an edge line, bold letters and a keychain loop. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 29,
@@ -230,7 +230,7 @@ const GENERATORS = [
     category: "VALENTINE'S // CARDS",
     thumbnailUrl: 'assets/thumbnails/valentines-card.svg',
     programUrl: 'programs/valentines-card.html',
-    description: 'A flat greeting card with a thin hinge so the leg folds back into an easel stand. Type your message and names, pick a heart picture and border, and click the card to stick on hearts, stars and rings. Paint parts in the Color tool and export .STL.'
+    description: 'A flat Valentine card with your own words, a heart picture (arrow, balloons, love letter and more), a border and a scalloped lace edge. It stands in a slotted foot printed beside it. Six color schemes. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 30,
@@ -239,7 +239,7 @@ const GENERATORS = [
     category: 'EASTER // EGGS',
     thumbnailUrl: 'assets/thumbnails/egg-decorator.svg',
     programUrl: 'programs/egg-decorator.html',
-    description: 'An Easter egg you decorate: paint raised and carved patterns on the unrolled egg, mirror them around it, or click shapes straight onto the egg. Choose a solid or hollow egg with a flat bottom and optional hang loop. Paint parts in the Color tool and export .STL.'
+    description: 'An Easter egg with raised folk flowers, stripes, waves, dots, hearts, stars or lattice in seven color schemes. Add a face, bunny ears or a bow, stand it in an egg cup or grass nest, and print it solid or hollow. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 31,
@@ -248,7 +248,7 @@ const GENERATORS = [
     category: 'EASTER // BUNNIES',
     thumbnailUrl: 'assets/thumbnails/bunny-builder.svg',
     programUrl: 'programs/bunny-builder.html',
-    description: 'A sitting Easter bunny: size the body and head, then pose the ears (length, spread, lean and droop), turn the head, and set the eyes, cheeks, nose, tail and feet. Add a bow tie or a carrot. Paint parts in the Color tool and export .STL.'
+    description: 'A chubby sitting Easter bunny with big eyes. Ears up, floppy or lop, a carrot, egg, flower or heart to hold, a bow tie, scarf or waistcoat, a flower crown or top hat, and six fur colors. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 32,
@@ -257,7 +257,7 @@ const GENERATORS = [
     category: 'EASTER // HATCHING',
     thumbnailUrl: 'assets/thumbnails/chick-hatcher.svg',
     programUrl: 'programs/chick-hatcher.html',
-    description: 'A cracked egg with a chick inside. Draw the crack line on the unrolled egg, then raise Hatch to tip the cap open (over 20 degrees needs supports). Resize the chick and beak. Paint parts in the Color tool and export .STL.'
+    description: 'A baby peeking out of a cracked egg: a chick, dinosaur, turtle or duckling. Decorate the shell with dots, hearts, stars or zigzags, add a nest, a bow or a shell hat, and set the jagged edge and how far it peeks out. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 33,
@@ -266,7 +266,7 @@ const GENERATORS = [
     category: 'SPRING // GARDEN',
     thumbnailUrl: 'assets/thumbnails/flower-pot.svg',
     programUrl: 'programs/flower-pot.html',
-    description: 'A pot with a planting bed: shape the pot, then plant tulips, daisies, daffodils and crocuses by clicking the soil in 3D or on the plan view. Hollow underneath to save plastic. Paint parts in the Color tool and export .STL.'
+    description: 'A pot full of daisies, tulips, sunflowers, blossoms or cactus, or an empty pot with a drain hole for a real plant. Terracotta, round, fluted or woven pots, a smiling face, hearts or dots, and sliders for every size. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 34,
@@ -284,7 +284,7 @@ const GENERATORS = [
     category: 'EASTER // BASKETS',
     thumbnailUrl: 'assets/thumbnails/egg-basket.svg',
     programUrl: 'programs/egg-basket.html',
-    description: 'A woven Easter basket with an arched handle and striped mini eggs. Drag eggs around the top-down plan, add or remove them, and set the weave, rim and egg size. Paint parts in the Color tool and export .STL.'
+    description: 'A woven Easter basket in wicker, ribs or diamonds, round, bucket, square or oval. Fill it with grass and patterned eggs or leave it empty for real treats, with a rope handle and a bow. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 36,
@@ -302,7 +302,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // CANDLES',
     thumbnailUrl: 'assets/thumbnails/candle-number.svg',
     programUrl: 'programs/candle-number.html',
-    description: 'Chunky age numbers on a cake spike: set the number, size and stroke width, add a coloured border, beads, an inlay line and a flame. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'Chunky birthday numbers on cake spikes, with a bold outline. Fill them with stripes, dots, sprinkles or an inner line, and put a candle or a crown on top. Set the age, height, boldness and spikes. Prints flat. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 38,
@@ -320,7 +320,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // BANNERS',
     thumbnailUrl: 'assets/thumbnails/banner-letters.svg',
     programUrl: 'programs/banner-letters.html',
-    description: 'Type a message and get a string of letter pennants on a ribbon: triangle, swallowtail, round or block flags with raised letters, edge trim and hang loops. Each word is its own banner. Paint parts in the Color tool and export .STL.'
+    description: 'Type a message and get a party banner: pennant, swallowtail, round, square or scalloped flags on a drooping string, or loose flags with ribbon slots. Seven color themes, trim, and star or heart flags at the ends. Prints flat. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 41,
@@ -419,7 +419,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // GOLD",
     thumbnailUrl: 'assets/thumbnails/pot-of-gold.svg',
     programUrl: 'programs/pot-of-gold.html',
-    description: 'A black cauldron brimming with a mound of gold coins, with an optional belt and clover badge and a few coins spilled beside it. Set pot width and height, rim, pile height, coin count and size. Rests on a flat base with gentle slopes, so it prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A round cauldron heaped with gold coins, with a belt and buckle, a lucky clover or a smiling face on the front. Add a rainbow with clouds, spilled coins and handles, and set the size of the pot and the heap. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 52,
@@ -428,7 +428,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // HATS",
     thumbnailUrl: 'assets/thumbnails/leprechaun-hat.svg',
     programUrl: 'programs/leprechaun-hat.html',
-    description: 'A tall top hat with a rolled brim, a band, and a buckle or clover on the front. Set crown width and height, how wide the top is, the brim width, thickness and roll-up, and the band. Prints brim down with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A tall green hat with a curled brim, a band, a buckle and a clover, or a whole bearded gnome wearing it. Add a feather, a dent in the top and coins beside it, and set the crown, brim and band. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 53,
@@ -437,7 +437,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // LUCKY CHARMS",
     thumbnailUrl: 'assets/thumbnails/lucky-horseshoe.svg',
     programUrl: 'programs/lucky-horseshoe.html',
-    description: 'A flat horseshoe with real square nail holes, an optional clover on top and an optional hang loop. Set width, band width, thickness, how open it is, and the number and size of the holes. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A flat horseshoe with a fuller groove and square nail holes, dressed with one or three clovers and your own words. Open end up or down, hanging holes, and sliders for the band, the wrap and the nails. Prints flat. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 54,
@@ -446,7 +446,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // LUCKY CHARMS",
     thumbnailUrl: 'assets/thumbnails/clover-chain.svg',
     programUrl: 'programs/clover-chain.html',
-    description: 'One clover or a whole row of them joined by bridges, with three or four leaves, leaf veins and hang rings at one or both ends. Set 1 to 8 clovers, leaf size, bridge length and thickness (thin bridges bend) and a twist for each link. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A row of three- or four-leaf clovers joined in one strip. Add veins or two-tone leaves, golden middles, stems, every-other colors and rings at the ends. Long chains fold back to fit the bed. Prints flat. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 55,
@@ -455,7 +455,7 @@ const GENERATORS = [
     category: "FOURTH OF JULY // FIREWORKS",
     thumbnailUrl: 'assets/thumbnails/firework-burst.svg',
     programUrl: 'programs/firework-burst.html',
-    description: 'A flat radial burst of tapered spokes with ball, star or diamond tips, a centre hub, an optional inner ring and an optional hang loop. Set the number, length and width of the spokes, long and short lengths, tip style and thickness. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A flat firework of curling trails tipped with balls, stars, twinkles, hearts or drops, in one or more rings. Put a star, a dome or your own text in the middle, hang it from a loop or push it into a cake or plant pot on a stick. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 56,
@@ -464,7 +464,7 @@ const GENERATORS = [
     category: "FOURTH OF JULY // STARS",
     thumbnailUrl: 'assets/thumbnails/star-spangled-star.svg',
     programUrl: 'programs/star-spangled-star.html',
-    description: 'A chunky star plaque with a raised rim, a centre star and small spangle stars on each point. Use it as a coaster, ornament or wall star. Set the number of points, size, how spiky it is, thickness, rim width and the decoration. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A Fourth of July star plaque in five designs: star and spangles, stars and stripes (straight or waving), all stripes, stars in stars, and a folded barn star. Set the points, roundness, border and hanging loop. Prints flat. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 57,
@@ -572,7 +572,7 @@ const GENERATORS = [
     category: 'TABLETOP // DICE',
     thumbnailUrl: 'assets/thumbnails/dice-vault.svg',
     programUrl: 'programs/dice-vault.html',
-    description: 'A lidded dice box with an open bay or a grid of round, hex or square pockets, plus a friction lid with an optional honeycomb pattern. Set the die size, pocket layout, depth, wall and corner roundness. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A lidded dice box in 12 themes, from treasure chest and spellbook to dungeon keep, dragon scales and sci-fi crate, with 18 emblems for the lid and front. Pick an open bay or round, hex, square and shaped pockets, the die size, depth and wall. Tap the box to open the lid on the dice inside. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 68,
@@ -581,7 +581,7 @@ const GENERATORS = [
     category: 'TABLETOP // DICE',
     thumbnailUrl: 'assets/thumbnails/custom-dice.svg',
     programUrl: 'programs/custom-dice.html',
-    description: 'A d4, d6, d8, d10, d12 or d20 with raised numbers or domed pips. Set the size, how rounded the edges are, number size, height and stroke thickness. The bottom face stays clear so it prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A d4, d6, d8, d10, d12 or d20, or a full set of seven, in 12 finishes from royal gold frames and starry night to dragon scales, dungeon stone and honeycomb. Choose from 8 numeral styles, raised, engraved or inlaid numbers, pips and 18 emblems for the highest face, then tap the die to roll it. Prints with no supports on most finishes. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 69,
@@ -590,7 +590,7 @@ const GENERATORS = [
     category: 'TABLETOP // MINIATURES',
     thumbnailUrl: 'assets/thumbnails/miniature-base.svg',
     programUrl: 'programs/miniature-base.html',
-    description: 'A round, square or oval wargame base with a smooth, cobblestone, rubble or hex paver surface, a raised rim and an optional magnet pocket underneath. Set the size, thickness, bevel, stone size and height. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A round, square or oval miniature base with 13 sculpted grounds, from meadow and old town to lava, ice, swamp and sci-fi deck, plus scenery such as mushrooms, crystals, skulls and candles. Set the size, thickness, bevel, rim and an optional magnet pocket, and tap it to see a figure hop on. Prints flat with no supports; the magnet pocket roof is a short bridge. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 70,
@@ -599,7 +599,7 @@ const GENERATORS = [
     category: 'TABLETOP // TERRAIN',
     thumbnailUrl: 'assets/thumbnails/hex-terrain-tile.svg',
     programUrl: 'programs/hex-terrain-tile.html',
-    description: 'A hexagon terrain tile with grass tufts, flagstones, water ripples or lava rock, a rim, and optional magnet pockets at the six corners or the centre. Set the edge length, thickness, detail size and height. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A hexagon map tile with 16 landscapes in full colour: village, castle, forest, snowy peak, volcano, treasure island, desert, graveyard and more. Set the edge length, thickness, detail and rim, add magnet pockets at the corners or centre, and tap the tile to grow a map around it. Prints flat with no supports; magnet pocket roofs are short bridges. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 71,
@@ -608,7 +608,7 @@ const GENERATORS = [
     category: 'TABLETOP // CARDS',
     thumbnailUrl: 'assets/thumbnails/card-deck-box.svg',
     programUrl: 'programs/card-deck-box.html',
-    description: 'A deck box with a friction lid, sized to your cards. Set the card size, deck thickness, sleeve padding and clearance, choose upright or flat, and add a divider for two decks or a window in the lid. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A deck box in 12 themes, from dragon tome and tarot case to dungeon tower and scaled deck, with 18 emblems for the front and lid. Set the card size, deck thickness, sleeve padding and clearance, choose upright or flat, and add a divider for two decks or a window in the lid. Tap it to open the lid and fan out a hand of cards. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 72,
@@ -617,7 +617,7 @@ const GENERATORS = [
     category: 'TABLETOP // PIECES',
     thumbnailUrl: 'assets/thumbnails/game-pawn.svg',
     programUrl: 'programs/game-pawn.html',
-    description: 'A board game pawn in a classic, peg person, cone, bell or gem shape. Set the height, body width, head size and facets, and add a weight pocket under the base. The head has a 45 degree underside so it prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Board game pawns in 12 styles: classic, peg person, gem, wooden meeple, ghost, bone lord, robot, cat, slime, and little heroes you dress with hats, faces and held items to make wizards, knights, rogues, vikings and princesses. Make one or four team colours, set the height and size, and add a weight pocket. Tap the pawn to make it hop. Prints with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 73,
@@ -626,7 +626,7 @@ const GENERATORS = [
     category: 'TABLETOP // BOARD GAME PARTS',
     thumbnailUrl: 'assets/thumbnails/spinner-dial.svg',
     programUrl: 'programs/spinner-dial.html',
-    description: 'A spinner wheel with 2 to 12 alternating wedges, raised numbers, a hub post and a separate pointer that snaps on. Choose an arrow, dart or needle pointer and set the diameter, relief and pin clearance. Everything prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A game spinner with 2 to 12 wedges, 12 pointers from arrow and sword to rocket and dragon, 7 rims, 10 colour schemes and numbers, letters, suits or emblems on the wedges. Tap it to spin the pointer and see where it lands. Set the diameter, relief and pin clearance; the wheel, pointer and cap print flat side by side with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 74,
@@ -635,7 +635,7 @@ const GENERATORS = [
     category: 'TABLETOP // CHESS',
     thumbnailUrl: 'assets/thumbnails/chess-set.svg',
     programUrl: 'programs/chess-set.html',
-    description: 'Pawn, rook, knight, bishop, queen and king in a classic, modern, minimal, gothic, crystal or chunky theme, all six in a row or one at a time, with a sculpted knight. Set the head size, collar rings, king top, king height, base size and facets, and add a weight pocket. Heads and crowns use 45 degree undersides so the pieces print upright with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Pawn, rook, knight, bishop, queen and king in classic, modern, minimal, gothic, crystal, storybook heroes, castle siege or elven spiral themes, all six in a row or one at a time, with a sculpted horse, unicorn, dragon or sea horse as the knight. Set the head size, collar rings, king top, king height and base size, and add a weight pocket. Tap a piece to make a move. Prints upright with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 75,
@@ -644,7 +644,7 @@ const GENERATORS = [
     category: 'TABLETOP // STANDEES',
     thumbnailUrl: 'assets/thumbnails/character-standee.svg',
     programUrl: 'programs/character-standee.html',
-    description: 'A flat stand-up figure on a slotted base, in a card, arch, shield, hexagon or round token shape, with a raised knight, wizard, rogue or monster, or a blank frame for your own art. Set the size, thickness, border and tab. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A flat stand-up character on a slotted base: knight, wizard, rogue, monster, dragon, skeleton, elf, goblin, ghost, wizard cat, robot or slime king, in layers of colour, or a blank frame for your own art. Pick a card, arch, shield, hexagon, round or cut-out plate, a backdrop such as castle, forest or starry sky, and a decorated base. Tap the figure to hear from it. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 122,
@@ -815,7 +815,7 @@ const GENERATORS = [
     category: 'ANIMALS // DINOSAURS',
     thumbnailUrl: 'assets/thumbnails/dino-builder.svg',
     programUrl: 'programs/dino-builder.html',
-    description: 'Build a T-rex, Stegosaurus or Triceratops: pick the species, head, tail, plates and horns. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A baby T-rex, stegosaurus, triceratops or long-neck with big sparkly eyes. Set the snout, fangs, horns, frill, back plates, tail spikes and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 77,
@@ -824,7 +824,7 @@ const GENERATORS = [
     category: 'ANIMALS // FANTASY',
     thumbnailUrl: 'assets/thumbnails/dragon-maker.svg',
     programUrl: 'programs/dragon-maker.html',
-    description: 'A heraldic dragon in four poses (sitting, prowling, rearing with a roar, asleep): a wedge head with horns and fangs, raised bat wings with finger bones, belly plates, back blades and a spade tail wrapped round its feet. Set size, head, horns, wing size and spread, blades and tail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A chubby big-eyed dragon that sits, prowls, rears up or sleeps. Pick the wings, horns, back spikes, tail tip and tummy plates, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 78,
@@ -833,7 +833,7 @@ const GENERATORS = [
     category: 'ANIMALS // PETS',
     thumbnailUrl: 'assets/thumbnails/cat-sculptor.svg',
     programUrl: 'programs/cat-sculptor.html',
-    description: 'Sitting, loaf or curled-up cat: tune body, head, ears, eyes and tail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed kitten that sits, stands, loafs, begs or curls up asleep. Choose the coat, from tuxedo to calico, ears, whiskers, cheeks and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 79,
@@ -842,7 +842,7 @@ const GENERATORS = [
     category: 'ANIMALS // PETS',
     thumbnailUrl: 'assets/thumbnails/dog-builder.svg',
     programUrl: 'programs/dog-builder.html',
-    description: 'A sitting dog with presets for pug, corgi, husky and puppy: tune snout, ears and tail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed puppy that sits, stands, lies down, begs or curls up. Choose floppy or pointy ears, the snout, coat markings and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 80,
@@ -869,7 +869,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/turtle-tortoise.svg',
     programUrl: 'programs/turtle-tortoise.html',
-    description: 'A turtle or high-domed tortoise, with a solid shell or an open trinket dish in the shell. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A smiling turtle, tortoise or sea turtle with a patterned shell in plates, dots, hearts or a swirl, or an open shell that holds trinkets. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 83,
@@ -878,7 +878,7 @@ const GENERATORS = [
     category: 'ANIMALS // BIRDS',
     thumbnailUrl: 'assets/thumbnails/owl-stacker.svg',
     programUrl: 'programs/owl-stacker.html',
-    description: 'One owl or a totem of up to three owls stacked head on head: tune eyes, tufts, wings and belly feathers. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A round-eyed owl, or a totem of two or three. Choose the kind, ear tufts, wing pose and feather marks, then dress up the one on top with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 84,
@@ -887,7 +887,7 @@ const GENERATORS = [
     category: 'ANIMALS // BIRDS',
     thumbnailUrl: 'assets/thumbnails/penguin-pals.svg',
     programUrl: 'programs/penguin-pals.html',
-    description: 'A penguin with an optional chick, scarf or party hat. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A round penguin with a fluffy chick by its side. Pick a little blue, emperor, rockhopper or sky fairy penguin and wave its flippers, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 85,
@@ -896,7 +896,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/octopus-squid.svg',
     programUrl: 'programs/octopus-squid.html',
-    description: 'A dome octopus or tall squid with arms curling flat on the bed: set arm count, curl and length. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A wide-eyed octopus, dumbo octopus or squid with 5 to 10 curling arms, suckers and skin markings. Dress it up with hats, glasses, scarves, arm warmers and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 86,
@@ -905,7 +905,7 @@ const GENERATORS = [
     category: 'ANIMALS // WOODLAND',
     thumbnailUrl: 'assets/thumbnails/mushroom-critters.svg',
     programUrl: 'programs/mushroom-critters.html',
-    description: 'A mushroom gnome with a spotted cap, a frog or a snail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A mushroom gnome, a frog, a snail or a hedgehog. Change the spotted cap, the shell and the spines, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 87,
@@ -914,7 +914,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/shark-trophy.svg',
     programUrl: 'programs/shark-trophy.html',
-    description: 'One or two swept shark fins cutting through a wave top on a stepped plinth: tune fin, waves and base. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A grinning reef shark, great white, hammerhead or whale shark leaping or peeking out of the waves on a trophy base, or swimming along without one. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 88,
@@ -923,7 +923,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/elephant-builder.svg',
     programUrl: 'programs/elephant-builder.html',
-    description: 'A chunky elephant with the trunk resting or raised: tune body, legs, head, ears and tusks. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eared baby elephant or woolly mammoth that stands, sits or lies down, with its trunk down, up or curled. Set the tusks and ears, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 89,
@@ -932,7 +932,7 @@ const GENERATORS = [
     category: 'ANIMALS // CREATURES',
     thumbnailUrl: 'assets/thumbnails/monster-maker.svg',
     programUrl: 'programs/monster-maker.html',
-    description: 'Seven creature archetypes, each its own model with its own sliders: a gumdrop buddy, a classic grey with almond eyes, a pilot in a flying saucer, a one-eyed brute on its knuckles, a melting slime with eye stalks, a bug alien and a horned yeti. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Seven friendly monsters: gumdrop buddy, classic grey, saucer pilot, cyclops brute, slime blob, bug alien and yeti beast, with one to five eyes, horns, antennae, shaggy fur or tentacles. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 90,
@@ -941,7 +941,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/horse-builder.svg',
     programUrl: 'programs/horse-builder.html',
-    description: 'A horse, pony or unicorn, standing, kneeling or rearing: tune neck, head, legs, mane, tail and face markings. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed horse, pony, unicorn or zebra that stands, lies down, rears or sits. Choose the mane, tail and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 108,
@@ -986,7 +986,7 @@ const GENERATORS = [
     category: 'CRITTERS // BUGS',
     thumbnailUrl: 'assets/thumbnails/bee-beetle-bugs.svg',
     programUrl: 'programs/bee-beetle-bugs.html',
-    description: 'A bug picker: a honey bee, a ladybug, a stag beetle or a dragonfly, each lying on its belly so it prints with no supports. Choose the wing style (flat on the bed, raised in a V, or folded on the back as wing covers), wing size, shape and veins, the antenna length, thickness and spread, the number of body segments with their grooves, and a plain, striped or spotted pattern with the spot count and size. Stag beetles get adjustable mandibles; legs lie flat and can be switched off. Unprinted. Paint parts in the Color tool and export .STL.'
+    description: 'A chubby honey bee, ladybug, stag beetle, dragonfly, butterfly or caterpillar with feelers, stubby legs and raised wings. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 132,
@@ -995,7 +995,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/crab-lobster.svg',
     programUrl: 'programs/crab-lobster.html',
-    description: 'A claw-forward crab or lobster that prints with no supports and a pincer that really moves: each claw rests on the bed and its pincer swings on a print-in-place hinge with a clearance you set. Pick crab or lobster, claw size and pose (guarding, spread, pinching together, arms wide), a matching pair or a big-claw fiddler, 2 to 5 legs per side, eye stalk length, and a smooth, ribbed, bumpy, plated or spiky shell. Unprinted: the hinge clearance is untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'A stalk-eyed crab, lobster or hermit crab that guards, spreads, pinches or waves its claws. Set the claws, legs, feelers and shell markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 124,
@@ -1004,7 +1004,7 @@ const GENERATORS = [
     category: 'ANIMALS // CUDDLY',
     thumbnailUrl: 'assets/thumbnails/bear-builder.svg',
     programUrl: 'programs/bear-builder.html',
-    description: 'A chunky, cuddly bear that prints with no supports. Pick a brown, polar, panda or koala bear, sit it, stand it, have it wave or put it on all fours, then choose round, small, big fluffy or pointy ears, a belly patch (oval, heart or round), a scarf and a beanie or party hat. Tune size, chunkiness, head, snout, ears and eyes. Paint parts in the Color tool and export .STL.'
+    description: 'A cuddly brown bear, polar bear, panda or koala that sits, stands, waves or walks. Choose the ears and tummy patch, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 139,

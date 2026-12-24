@@ -15,7 +15,7 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `baby-chick.js` | The chick's proportions, body, face and `WARDROBE` (item names, default colours, its own outfits and shoes). |
 | `stage.js` | The sky-blue stage, idle life, reactions, sprites and optional chirps (`Pet`). |
 | `dress-tab.js` | The Dress Up tab: pills, picture cards, colour dots. |
-| `cards.html` | Draws the picture sheets for those cards, see [Speed](#speed). |
+| `cards.html` | Draws the picture sheets for those cards (also for the [solid animals](animals-v2.md)), see [Speed](#speed). |
 | `baby-chick-page.js` | Sliders, looks, which reaction each setting plays, display and print poses. |
 | `baby-octopus.js`, `baby-octopus-page.js` | The same two files for the octopus. |
 | `baby-penguin.js`, `baby-penguin-page.js` | The same for the penguin. |

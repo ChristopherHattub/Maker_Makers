@@ -7,7 +7,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | Slots | State |
 | --- | --- |
 | 1-75 | Built, except **slots 4, 9, 14 and 39, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed). 71 generators. |
-| 76-90 | Built: the fifteen animal generators ([animals.md](animals.md)). |
+| 76-90 | Built: the animals. 80 and 81 are the first version ([animals.md](animals.md)), the rest are solid dress-up animals ([animals-v2.md](animals-v2.md)). |
 | 91-100 | Retired: the first ten flexi creatures, removed 2026-12-23 in favour of the dress-up flexis (166-173). Don't reuse. |
 | 101 | Built: Text Generator. |
 | 102 | Built: Fancy Ring. |
@@ -32,9 +32,9 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 121 | Built: Zoetrope. |
 | 122 | Built: Gravity Walker (print-in-place rear legs, with a ramp). |
 | 123 | Built: Bird Feeder (three-part kit, no supports). |
-| 124 | Built: Bear Builder. |
-| 129 | Built: Bee & Beetle Bugs (bee, ladybug, stag beetle, dragonfly; no supports). |
-| 132 | Built: Crab & Lobster (print-in-place pincers, no supports). |
+| 124 | Built: Bear Builder (solid dress-up animal). |
+| 129 | Built: Bee & Beetle Bugs (solid dress-up animal). |
+| 132 | Built: Crab & Lobster (solid dress-up animal). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
 | 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf and 165 Trophy Maker are built but not merged). |
@@ -115,15 +115,15 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 64 | Cable and Remote Caddy | organization | `remote-caddy.html` (finger scoop, foot corners) |
 | 65 | Tray Maker | organization | `tray-maker.html` (first column and row size) |
 | 66 | Dice Tower | tabletop | `dice-tower.html` |
-| 67 | Dice Vault | tabletop | `dice-vault.html` |
-| 68 | Custom Dice Maker | tabletop | `custom-dice.html` |
-| 69 | Miniature Base | tabletop | `miniature-base.html` |
-| 70 | Hex Terrain Tile | tabletop | `hex-terrain-tile.html` |
-| 71 | Card Deck Box | tabletop | `card-deck-box.html` |
-| 72 | Game Piece Pawn | tabletop | `game-pawn.html` |
-| 73 | Spinner Dial | tabletop | `spinner-dial.html` |
-| 74 | Chess Piece Set | tabletop | `chess-set.html` |
-| 75 | Character Standee | tabletop | `character-standee.html` |
+| 67 | Dice Vault | tabletop | `dice-vault.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 68 | Custom Dice Maker | tabletop | `custom-dice.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 69 | Miniature Base | tabletop | `miniature-base.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 70 | Hex Terrain Tile | tabletop | `hex-terrain-tile.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 71 | Card Deck Box | tabletop | `card-deck-box.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 72 | Game Piece Pawn | tabletop | `game-pawn.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 73 | Spinner Dial | tabletop | `spinner-dial.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 74 | Chess Piece Set | tabletop | `chess-set.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
+| 75 | Character Standee | tabletop | `character-standee.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
 | 76 | Dino Builder | animals | `dino-builder.html` |
 | 77 | Dragon Maker | animals | `dragon-maker.html` |
 | 78 | Cat Sculptor | animals | `cat-sculptor.html` |
@@ -162,9 +162,9 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 121 | Zoetrope | toys | `zoetrope.html` (spinning slotted drum, print-in-place pin, printable picture strip) |
 | 122 | Gravity Walker | toys | `gravity-walker.html` (walks down a ramp: body foot plus two print-in-place rear legs, printable ramp; unprinted) |
 | 123 | Bird Feeder | garden | `bird-feeder.html` (hanging gazebo kit: tray with posts, seed hopper with arched ports, cone roof; prints as three flat parts) |
-| 124 | Bear Builder | animals | `bear-builder.html` (brown, polar, panda and koala bears; sitting, standing, waving or on all fours; ears, belly patch, scarf, beanie or party hat; built from `tools/animals/bear-builder.js`; unprinted) |
-| 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` (bug picker: honey bee, ladybug, stag beetle, dragonfly; flat, raised or folded wings, patterns, antennae, legs; unprinted) |
-| 132 | Crab & Lobster | animals | `crab-lobster.html` (crab or lobster with print-in-place pincers on a post hinge, 2-5 legs per side, eye stalks, five shell textures) |
+| 124 | Bear Builder | animals | `bear-builder.html` |
+| 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` |
+| 132 | Crab & Lobster | animals | `crab-lobster.html` |
 | 160 | Audio Box Figure | toys | `audio-box-figure.html` (twelve sculpted characters, hats, headphones and neckwear on a base with six outlines, rim ring, decorations, curved name, magnet pockets (one, two or four) and NFC tag pocket, open or sealed; compatible with Toniebox; unprinted) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
 | 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 body shapes, 4 handles, Hebrew letters; unprinted) |
