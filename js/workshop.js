@@ -1,6 +1,9 @@
-// Workshop: a free-range 3D editor. Import STL files, add shapes from a catalog, move / rotate / scale them,
-// and export the whole scene as one STL. Runs entirely in the browser: files are read locally, never uploaded,
-// and the autosave lives in localStorage only. See docs/workshop.md.
+// Workshop: a free-range 3D editor. Add shapes, open STL files, move / turn / size / combine them, and save the result.
+// Runs entirely in the browser: files are read locally, never uploaded, and the autosave stays on this device. See docs/workshop.md.
+//
+//   js/workshop-shapes.js   the shape catalog
+//   js/workshop-files.js    STL in, STL / OBJ out, autosave
+//   js/workshop.js          (this file) screen layout, 3D view, selection, transforms, combine, undo
 //
 // The scene is Z-up like a slicer: the bed is the XY plane, so what you see matches what you export.
 
@@ -10,119 +13,35 @@ const WS_LIBS = [
   'vendor/three/TransformControls.js',
   'vendor/three/BufferGeometryUtils.js'
 ];
-const WS_SAVE_KEY = 'mm-workshop-v1';
 
-const WS = { step: 5, ready: false, loading: null, objs: [], sel: [], hist: [], hi: -1, mode: 'translate', snap: true, bed: 256, nextId: 1, set: 'basic', open: 'strip', q: '' };
+// sel: selected shapes, in the order they were picked (the first one is the base of a Cut). multi: "Pick more" is on.
+// step: grid step in mm, 0 = no snapping. wake: draw until this time (the view is only drawn while something changes).
+const WS = { ready: false, loading: null, objs: [], sel: [], multi: false, hist: [], hi: -1, mode: 'translate', step: 5, lastStep: 5, bed: 256, nextId: 1, set: 'basic', q: '', wake: 0, busy: 0 };
 const wsEl = {};
+const wsById = id => document.getElementById(id);
+const wsPhone = () => window.matchMedia('(max-width: 760px)').matches;
 
-// ---------------------------------------------------------------- catalog
+// ---------------------------------------------------------------- icons (24 x 24 line drawings)
 
-// Each shape: build(params) returns a Z-up BufferGeometry in mm. A shape with `gen` has a generator page: double-click it in the
-// scene to jump to that generator's editor. `params` marks shapes whose geometry is rebuilt from the inspector.
-function wsCatalog() {
-  const T = THREE;
-  const U = g => g.rotateX(Math.PI / 2);                       // Y-up primitive -> Z-up
-  const merge = list => {
-    const gs = list.map(g => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribute('uv'); return n; });
-    return THREE.BufferGeometryUtils.mergeBufferGeometries(gs);
-  };
-  const at = (g, x, y, z) => g.translate(x, y, z);
-  const extrude = (shape, depth) => new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 16 });
-  const poly = pts => { const s = new T.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
-  const ngon = (n, r, rot = 0) => poly([...Array(n)].map((_, i) => [Math.cos(rot + i * 2 * Math.PI / n) * r, Math.sin(rot + i * 2 * Math.PI / n) * r]));
-
-  const heartShape = () => {
-    const s = new T.Shape();
-    s.moveTo(0, -14); s.bezierCurveTo(-22, 2, -14, 16, 0, 8); s.bezierCurveTo(14, 16, 22, 2, 0, -14);
-    return s;
-  };
-
-  // Text is rasterised on a canvas and turned into merged boxes, so any keyboard character works with no font files.
-  const textGeo = (p, extraZ = 0) => {
-    const lines = String(p.text || ' ').split('\n');
-    const px = 56, c = document.createElement('canvas'), ctx = c.getContext('2d');
-    const font = `${p.bold ? 'bold ' : ''}${px}px "Helvetica Neue", Arial, sans-serif`;
-    ctx.font = font;
-    const wpx = Math.max(8, Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width))) + 8), hpx = Math.ceil(px * 1.25 * lines.length);
-    c.width = wpx; c.height = hpx;
-    ctx.font = font; ctx.fillStyle = '#000'; ctx.textBaseline = 'top';
-    lines.forEach((l, i) => ctx.fillText(l, 4, i * px * 1.25 + 4));
-    const d = ctx.getImageData(0, 0, wpx, hpx).data, ps = p.size / px;      // mm per pixel
-    const on = (x, y) => d[(y * wpx + x) * 4 + 3] > 110;
-    const boxes = [], open = {};                                            // merge runs vertically into larger rectangles
-    for (let y = 0; y <= hpx; y++) {
-      const runs = {};
-      if (y < hpx) for (let x = 0; x < wpx;) {
-        if (!on(x, y)) { x++; continue; }
-        let e = x; while (e < wpx && on(e, y)) e++;
-        runs[x + ',' + e] = 1; x = e;
-      }
-      Object.keys(open).forEach(k => { if (!runs[k]) { boxes.push([k, open[k], y]); delete open[k]; } });
-      Object.keys(runs).forEach(k => { if (!(k in open)) open[k] = y; });
-    }
-    const parts = boxes.map(([k, y0, y1]) => {
-      const [x0, x1] = k.split(',').map(Number), w = (x1 - x0) * ps, h = (y1 - y0) * ps;
-      return at(new T.BoxGeometry(w, h, p.thickness), (x0 * ps) + w / 2, -(y0 * ps) - h / 2, p.thickness / 2 + extraZ);
-    });
-    if (!parts.length) parts.push(new T.BoxGeometry(1, 1, p.thickness));
-    return { geo: merge(parts), w: wpx * ps, h: hpx * ps };
-  };
-  const textShape = p => textGeo(p).geo;
-  const sign = (plate, label, th = 3) => {                 // a flat plate with raised text on it
-    plate.computeBoundingBox();
-    const t = textGeo({ text: label, size: 9, thickness: 1.6, bold: true }, th);
-    t.geo.translate(-t.w / 2, t.h / 2, 0);
-    return merge([plate, t.geo]);
-  };
-  const lathe = pts => U(new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), 32));
-
-  const sets = [
-    { id: 'basic', name: 'Basic', items: [
-      { id: 'cube', name: 'Cube', icon: '▣', build: () => new T.BoxGeometry(30, 30, 30) },
-      { id: 'sphere', name: 'Sphere', icon: '●', build: () => U(new T.SphereGeometry(15, 40, 28)) },
-      { id: 'cylinder', name: 'Cylinder', icon: '⬭', build: () => U(new T.CylinderGeometry(14, 14, 30, 48)) },
-      { id: 'cone', name: 'Cone', icon: '▲', build: () => U(new T.ConeGeometry(15, 30, 48)) },
-      { id: 'pyramid', name: 'Pyramid', icon: '△', build: () => U(new T.ConeGeometry(21.2, 30, 4).rotateY(Math.PI / 4)) },
-      { id: 'torus', name: 'Torus', icon: '◯', build: () => new T.TorusGeometry(14, 5, 20, 48) },
-      { id: 'wedge', name: 'Wedge', icon: '◢', build: () => extrude(poly([[-15, -15], [15, -15], [-15, 15]]), 30).rotateX(Math.PI / 2) },
-      { id: 'hexprism', name: 'Hex prism', icon: '⬢', build: () => U(new T.CylinderGeometry(16, 16, 30, 6)) },
-      { id: 'hemisphere', name: 'Dome', icon: '◗', build: () => U(merge([new T.SphereGeometry(16, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), new T.CircleGeometry(16, 40).rotateX(Math.PI / 2)])) },
-      { id: 'capsule', name: 'Capsule', icon: '💊', build: () => U(merge([new T.CylinderGeometry(10, 10, 20, 32), at(new T.SphereGeometry(10, 32, 16), 0, 10, 0), at(new T.SphereGeometry(10, 32, 16), 0, -10, 0)])) },
-      { id: 'prism3', name: 'Triangle prism', icon: '⏢', build: () => extrude(ngon(3, 18, Math.PI / 2), 30) },
-      { id: 'ring', name: 'Ring', icon: '◌', build: () => lathe([[10, 0], [15, 0], [15, 10], [10, 10]]) }
-    ] },
-    { id: 'text', name: 'Text & Symbols', items: [
-      { id: 'text', name: 'Text', icon: 'Aa', params: { text: 'Hello', size: 12, thickness: 3, bold: true }, build: textShape },
-      { id: 'stop', name: 'Stop sign', icon: '🛑', build: () => sign(extrude(ngon(8, 22, Math.PI / 8), 3), 'STOP') },
-      { id: 'yield', name: 'Yield sign', icon: '▽', build: () => extrude(ngon(3, 24, -Math.PI / 2), 3) },
-      { id: 'warning', name: 'Warning', icon: '⚠', build: () => sign(extrude(ngon(3, 26, Math.PI / 2), 3), '!') },
-      { id: 'noentry', name: 'No entry', icon: '⛔', build: () => merge([U(new T.CylinderGeometry(22, 22, 3, 48)), at(new T.BoxGeometry(32, 7, 1.6), 0, 0, 2.3)]) },
-      { id: 'heart', name: 'Heart', icon: '♥', build: () => extrude(heartShape(), 6) },
-      { id: 'star', name: 'Star', icon: '★', build: () => extrude(poly([...Array(10)].map((_, i) => { const r = i % 2 ? 9 : 22, a = Math.PI / 2 + i * Math.PI / 5; return [Math.cos(a) * r, Math.sin(a) * r]; })), 6) },
-      { id: 'arrow', name: 'Arrow', icon: '➜', build: () => extrude(poly([[-22, -6], [4, -6], [4, -14], [22, 0], [4, 14], [4, 6], [-22, 6]]), 5) },
-      { id: 'check', name: 'Check mark', icon: '✔', build: () => extrude(poly([[-20, 0], [-14, -6], [-6, 2], [14, -22], [20, -16], [-6, 14]]), 5) },
-      { id: 'cross', name: 'Cross', icon: '✚', build: () => extrude(poly([[-6, -20], [6, -20], [6, -6], [20, -6], [20, 6], [6, 6], [6, 20], [-6, 20], [-6, 6], [-20, 6], [-20, -6], [-6, -6]]), 5) },
-      { id: 'diamond', name: 'Diamond', icon: '◆', build: () => extrude(ngon(4, 22), 5) }
-    ] },
-    { id: 'items', name: 'Items', items: [
-      { id: 'icecream', name: 'Ice cream', icon: '🍦', build: () => U(merge([at(new T.ConeGeometry(10, 28, 32).rotateX(Math.PI), 0, 14, 0), at(new T.SphereGeometry(12, 32, 24), 0, 32, 0), at(new T.SphereGeometry(5, 20, 16), 0, 45, 0)])) },
-      { id: 'donut', name: 'Donut', icon: '🍩', build: () => new T.TorusGeometry(14, 6, 24, 48) },
-      { id: 'apple', name: 'Apple', icon: '🍎', build: () => U(merge([new T.SphereGeometry(14, 36, 28), at(new T.CylinderGeometry(1.4, 1.4, 7, 12), 0, 15, 0)])) },
-      { id: 'cupcake', name: 'Cupcake', icon: '🧁', build: () => U(merge([at(new T.CylinderGeometry(13, 9, 12, 32), 0, 6, 0), at(new T.SphereGeometry(13, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), 0, 12, 0), at(new T.SphereGeometry(4, 16, 12), 0, 26, 0)])) },
-      { id: 'lollipop', name: 'Lollipop', icon: '🍭', build: () => U(merge([at(new T.CylinderGeometry(1.6, 1.6, 34, 16), 0, 17, 0), at(new T.CylinderGeometry(13, 13, 4, 40).rotateX(Math.PI / 2), 0, 44, 0)])) },
-      { id: 'mug', name: 'Mug', icon: '☕', build: () => merge([lathe([[0, 0], [11, 0], [11, 24], [9, 24], [9, 2], [0, 2]]), at(U(new T.TorusGeometry(6, 1.8, 10, 24, Math.PI).rotateZ(-Math.PI / 2)), 11, 0, 12)]) },
-      { id: 'cookie', name: 'Cookie', icon: '🍪', build: () => U(merge([new T.CylinderGeometry(15, 15, 4, 48), ...[[-6, 5], [5, 7], [8, -5], [-5, -6], [0, 0]].map(([x, z]) => at(new T.SphereGeometry(2.2, 12, 10), x, 2, z))])) }
-    ] }
-  ];
-
-  // Generators with a page of their own. Fidgets, clickers and other mechanical / functional models stay out for now.
-  const functional = new Set(['SLOT-27', 'SLOT-41']);
-  const gens = PROGRAMS.filter(p => p.programUrl && !(p.bundles || []).includes('fidgets') && !functional.has(p.id));
-  sets.push({ id: 'generators', name: 'Generators', items: gens.map(p => ({
-    id: 'gen:' + p.id, name: p.title, img: p.thumbnailUrl, gen: p.id, params: null, build: null
-  })) });
-  return sets;
-}
+const WS_ICONS = {
+  back: 'M15 5l-7 7 7 7', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3', redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',
+  open: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 11v5M9.5 13.5L12 11l2.5 2.5', save: 'M12 4v11M7 10.5l5 5 5-5M4 20h16',
+  more: 'M5 12h.01M12 12h.01M19 12h.01', plus: 'M12 5v14M5 12h14', edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', list: 'M4 6h16M4 12h16M4 18h16',
+  move: 'M12 3v18M3 12h18M12 3L9.5 5.500M12 3l2.5 2.500M12 21l-2.5-2.500M12 21l2.5-2.500M3 12l2.5-2.500M3 12l2.5 2.500M21 12l-2.5-2.500M21 12l-2.5 2.5',
+  turn: 'M20 12a8 8 0 11-2.5-5.800M20 3v4h-4', size: 'M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7',
+  up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', middle: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01',
+  bed: 'M4 20h16M12 3v12M7.5 10.500L12 15l4.5-4.5', back2: 'M7 17L17 7M9 7h8v8', front2: 'M17 7L7 17M15 17H7V9',
+  spinl: 'M4 12a8 8 0 103-6.200M4 4v4h4', spinr: 'M20 12a8 8 0 11-3-6.200M20 4v4h-4', quarter: 'M5 19V9a4 4 0 014-4h10M15 1l4 4-4 4M5 19h.01', tip: 'M4 20h16M6 16l9-9 4 4-9 9M5 9a7 7 0 015-5M10 4H6.500M10 4v3.5',
+  roll: 'M4 20h16M12 16a5 5 0 100-10 5 5 0 000 10M18 5a9 9 0 013 5', flip: 'M4 12h16M7 8l5-5 5 5M7 16l5 5 5-5', mirror: 'M12 3v18M9 7L3 17h6zM15 7l6 10h-6z', straight: 'M4 20h16M7 20V7h10v13',
+  bigger: 'M4 4h16v16H4zM12 8v8M8 12h8', smaller: 'M7 7h10v10H7zM10 12h4', taller: 'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4', flatter: 'M12 3v6M9 6.500L12 9.500l3-3M12 21v-6M9 17.500l3-3 3 3M4 12h16',
+  wider: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', thinner: 'M3 12h6M6.5 9L9.5 12l-3 3M21 12h-6M17.5 9l-3 3 3 3M12 4v16', deeper: 'M6 18L18 6M6 12v6h6M18 12V6h-6', shallower: 'M4 20l6-6M5 14h5v5M20 4l-6 6M19 10h-5V5',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3', unlock: 'M6 11h12v9H6zM8 11V8a4 4 0 017.5-2',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6', eyeoff: 'M4 4l16 16M9.5 5.300A10 10 0 0112 5c6 0 10 7 10 7a18 18 0 01-3 3.600M6 7.500A17 17 0 002 12s4 7 10 7a10 10 0 004-.800',
+  multi: 'M4 4h9v9H4zM17 14v7M13.5 17.500h7', merge: 'M9 15a6 6 0 116-6 6 6 0 11-6 6z', cut: 'M15 9a6 6 0 10-6 6M15 9a6 6 0 11-6 6M15 9a6 6 0 00-6 6', overlap: 'M9 15A6 6 0 119 3a6 6 0 010 12zM15 21a6 6 0 110-12 6 6 0 010 12z',
+  swap: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', fit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 9h6v6H9z', top: 'M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8', front: 'M5 5h14v14H5z', iso: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.5',
+  text: 'M5 6V4h14v2M12 4v16M9 20h6', close: 'M6 6l12 12M18 6L6 18', done: 'M5 13l5 5L19 7', warn: 'M12 4l9 16H3zM12 10v4M12 17h.01', search: 'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-4-4'
+};
+function wsIcon(n) { return `<svg class="ws-i" viewBox="0 0 24 24" aria-hidden="true"><path d="${WS_ICONS[n]}"/></svg>`; }
 
 // ---------------------------------------------------------------- setup
 
@@ -135,114 +54,149 @@ function wsLoadLibs() {
     s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src));
     document.head.appendChild(s);
   })), Promise.resolve());
+  WS.loading.catch(() => { WS.loading = null; });          // a failed load can be tried again
   return WS.loading;
 }
 
 function openWorkshop() {
-  const root = document.getElementById('workshop-screen');
+  const root = wsById('workshop-screen');
   if (WS.ready) { wsResize(); wsTakeInbox(); return; }
-  if (!root.dataset.built) {
-    root.dataset.built = '1';
-    root.innerHTML = '<div class="ws-app"><div style="padding:2rem">Loading the Workshop&hellip;</div></div>';
-    wsLoadLibs().then(() => { if (!WS.ready) wsInit(root); }).catch(err => {
-      root.querySelector('.ws-app').innerHTML = '<div style="padding:2rem">The 3D library could not be loaded (' + escapeHTML(err.message) + '). Check your connection and reload.</div>';
-      root.dataset.built = '';
-    });
-  }
+  if (root.dataset.built) return;
+  root.dataset.built = '1';
+  root.innerHTML = '<div class="ws-app"><p class="ws-message">Loading the Workshop&hellip;</p></div>';
+  wsLoadLibs().then(() => wsInit(root)).catch(err => {
+    console.error(err);
+    const why = window.THREE && !WS.r ? 'Your browser could not start 3D graphics (WebGL). Try another browser, or turn on hardware acceleration.' : 'The Workshop could not be loaded. Check your connection.';
+    root.innerHTML = `<div class="ws-app"><p class="ws-message">${why}<br><button class="btn" type="button" onclick="openWorkshop()">Try again</button></p></div>`;
+    root.dataset.built = '';
+  });
 }
 
-function wsInit(root) {
+function wsLayoutHTML() {
+  const views = [['fit', 'Fit', 'Show everything, or the selected shape (F)'], ['top', 'Top', 'Look from above'], ['front', 'Front', 'Look from the front'], ['iso', '3D', '3D view']];
+  return `
+  <div class="ws-app" id="ws-app" data-sheet="">
+    <div class="ws-top">
+      <button class="ws-tb ws-phone-only" data-a="back" title="Back to the generators" aria-label="Back to the generators">${wsIcon('back')}</button>
+      <strong class="ws-title">Workshop</strong>
+      <button class="ws-tb" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${wsIcon('undo')}</button>
+      <button class="ws-tb" data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">${wsIcon('redo')}</button>
+      <span class="ws-spacer"></span>
+      <button class="ws-tb" data-a="import" title="Open an STL file. You can also drop files on the 3D view.">${wsIcon('open')}<span>Open</span></button>
+      <span class="ws-pop"><button class="ws-tb ws-primary" data-a="menu:save" aria-haspopup="true" aria-expanded="false">${wsIcon('save')}<span>Save</span></button>
+        <div class="ws-menu" id="ws-menu-save" hidden>
+          <button data-a="exportObj"><b>With colours (OBJ)</b><small>For Bambu Studio, OrcaSlicer and PrusaSlicer</small></button>
+          <button data-a="export"><b>One colour (STL)</b><small>Works in every slicer</small></button>
+        </div></span>
+      <span class="ws-pop"><button class="ws-tb" data-a="menu:more" aria-haspopup="true" aria-expanded="false" title="More" aria-label="More">${wsIcon('more')}</button>
+        <div class="ws-menu" id="ws-menu-more" hidden>
+          <label>Bed size <select id="ws-bed" class="bp-input">${[180, 220, 256, 300, 350].map(b => `<option value="${b}">${b} mm</option>`).join('')}</select></label>
+          <button data-a="clear"><b>Start over</b><small>Remove every shape (you can undo it)</small></button>
+          <button data-a="help"><b>Help and shortcuts</b></button>
+          <button data-a="terms"><b>Terms</b></button>
+          <p class="ws-note">Your work is kept in this browser only. Nothing is uploaded.</p>
+        </div></span>
+    </div>
+    <div class="ws-main">
+      <aside class="ws-lib" id="ws-lib" aria-label="Add a shape">
+        <div class="ws-lib-head"><h4>Add a shape</h4><button class="ws-x ws-phone-only" data-a="sheet:" aria-label="Close">${wsIcon('close')}</button></div>
+        <input id="ws-q" type="search" class="bp-input" placeholder="Search shapes" aria-label="Search shapes" autocomplete="off">
+        <div id="ws-sets" class="ws-sets" role="group" aria-label="Shape sets"></div>
+        <div id="ws-cards" class="ws-cards"></div>
+      </aside>
+      <div class="ws-stage" id="ws-stage">
+        <div class="ws-empty" id="ws-empty"><b>Start building</b><span class="ws-desk-only">Pick a shape on the left, or drop an STL file here.</span><span class="ws-phone-only">Tap Add to pick a shape.</span></div>
+        <div class="ws-status" id="ws-status" hidden>${wsIcon('warn')}<span></span><button data-a="bringback">Bring back</button></div>
+        <div class="ws-views">${views.map(([v, l, t]) => `<button data-v="${v}" title="${t}">${wsIcon(v)}<span>${l}</span></button>`).join('')}</div>
+        <div class="ws-mini" id="ws-mini" hidden><div class="ws-mini-head"><b></b><button data-a="miniclose">${wsIcon('done')} Done</button></div><div class="ws-mini-body"></div></div>
+        <div class="ws-toast" id="ws-toast" role="status" aria-live="polite"></div>
+        <div class="ws-drop">Drop STL files to open them</div>
+      </div>
+      <aside class="ws-side" id="ws-side"><div id="ws-insp"></div><div id="ws-shapes"></div></aside>
+    </div>
+    <nav class="ws-nav ws-phone-only" aria-label="Workshop panels">
+      <button data-a="sheet:add">${wsIcon('plus')}<span>Add</span></button>
+      <button data-a="sheet:edit" id="ws-nav-edit">${wsIcon('edit')}<span>Edit</span></button>
+      <button data-a="sheet:list">${wsIcon('list')}<span id="ws-nav-count">Shapes</span></button>
+    </nav>
+    <input type="file" id="ws-file" accept=".stl" multiple hidden>
+  </div>`;
+}
+
+async function wsInit(root) {
   THREE.Object3D.DefaultUp.set(0, 0, 1);
   WS.sets = wsCatalog();
   WS.cat = {};
   WS.sets.forEach(s => s.items.forEach(i => { WS.cat[i.id] = i; }));
 
-  root.innerHTML = `
-  <div class="ws-app">
-    <div class="ws-top">
-      <div class="ws-top-row">
-        <strong style="letter-spacing:3px;color:var(--bp-cyan)">WORKSHOP</strong>
-        <button class="ws-btn" data-a="import" title="Open an STL file">📂<small>Open STL</small></button>
-        <button class="ws-btn ws-export" data-a="export" title="Save everything as an STL file (no colours)">💾<small>Save STL</small></button>
-        <button class="ws-btn ws-export" data-a="exportObj" title="Save everything as an OBJ + MTL zip with your colours, for Bambu Studio, OrcaSlicer and PrusaSlicer. No print settings">🎨<small>Save OBJ</small></button>
-        <button class="ws-btn" data-a="undo" title="Undo (Ctrl+Z)">↩️<small>Undo</small></button>
-        <button class="ws-btn" data-a="redo" title="Redo">↪️<small>Redo</small></button>
-        <button class="ws-btn" data-a="clear" title="Remove everything">🧹<small>Clear</small></button>
-        <label>Bed <select id="ws-bed" class="bp-input"><option>180</option><option>220</option><option selected>256</option><option>350</option></select> mm</label>
-        <span class="ws-spacer"></span>
-        <input id="ws-q" type="search" class="bp-input" placeholder="🔍 Find a shape" style="width:150px" aria-label="Search shapes">
-        <button class="ws-btn" data-a="tabtoggle" title="Show all the shape sets" id="ws-tabtoggle">▾ All sets</button>
-        <button class="ws-btn" data-a="back">🗺️<small>Map</small></button>
-      </div>
-      <div id="ws-sets" class="ws-top-row" style="padding-top:0"></div>
-      <div id="ws-strip" class="ws-strip"></div>
-      <div id="ws-all" class="ws-all" hidden></div>
-    </div>
-    <div class="ws-main">
-      <div class="ws-stage" id="ws-stage">
-        <div class="ws-tools">
-          <button data-m="translate" class="on" title="Move (M). You can also just drag a shape.">✋<small>Move</small><kbd>M</kbd></button>
-          <button data-m="rotate" title="Turn it round (R)">🔄<small>Turn</small><kbd>R</kbd></button>
-          <button data-m="scale" title="Make it bigger or smaller (S)">⤢<small>Size</small><kbd>S</kbd></button>
-          <button data-a="snap" class="on" title="Snap to the grid (G)">🧲<small>Snap</small><kbd>G</kbd></button>
-          <button data-a="focus" title="Centre the view on the selected shape (F)">🎯<small>Centre</small><kbd>F</kbd></button>
-          <button data-v="top" title="Look from above">⬆️<small>Top</small></button>
-          <button data-v="front" title="Look from the front">👀<small>Front</small></button>
-          <button data-v="iso" title="3D view">🧊<small>3D</small></button>
-        </div>
-        <div class="ws-mini" id="ws-mini" hidden><div class="ws-mini-head"><b></b><button data-a="miniclose">✅ Done</button></div><div class="ws-mini-body"></div></div>
-        <div class="ws-toast" id="ws-toast"></div>
-        <div class="ws-drop">Drop an .stl file to import</div>
-      </div>
-      <aside class="ws-side" id="ws-side"></aside>
-    </div>
-    <input type="file" id="ws-file" accept=".stl" multiple hidden>
-  </div>`;
-  wsEl.root = root; wsEl.stage = root.querySelector('#ws-stage'); wsEl.side = root.querySelector('#ws-side');
-
   const T = THREE;
-  const r = new T.WebGLRenderer({ antialias: true });
+  const r = new T.WebGLRenderer({ antialias: true });        // throws when WebGL is missing: openWorkshop() shows why
+  root.innerHTML = wsLayoutHTML();
+  wsEl.root = root; wsEl.app = wsById('ws-app'); wsEl.stage = wsById('ws-stage'); wsEl.side = wsById('ws-side');
   r.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  r.domElement.setAttribute('aria-label', '3D view of the print bed');
   wsEl.stage.prepend(r.domElement);
+  // A phone may drop the 3D context in the background; allow it to come back instead of leaving a blank view.
+  r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); wsToast('The 3D view paused. Your shapes are safe.', null, 6000); });
+  r.domElement.addEventListener('webglcontextrestored', () => wsWake(2000));
+
   const scene = new T.Scene(); scene.background = new T.Color(0x06152d);
-  const cam = new T.PerspectiveCamera(45, 1, 1, 5000);
+  const cam = new T.PerspectiveCamera(45, 1, 1, 6000);
   scene.add(new T.HemisphereLight(0xffffff, 0x223355, 0.85));
   const sun = new T.DirectionalLight(0xffffff, 0.8); sun.position.set(120, -160, 260); scene.add(sun);
   const orbit = new T.OrbitControls(cam, r.domElement);
-  orbit.enableDamping = true; orbit.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.PAN };
+  orbit.enableDamping = true; orbit.minDistance = 10; orbit.maxDistance = 2500;
+  orbit.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.PAN };
+  orbit.addEventListener('change', () => wsWake(300));
   const tc = new T.TransformControls(cam, r.domElement);
+  // Keep the handles simple: three arrows, three rings, three size handles plus one for all sides. Dragging the shape itself slides it.
+  const keep = { translate: /^[XYZ]$/, rotate: /^[XYZ]$/, scale: /^([XYZ]|XYZ[XYZ]?)$/ };
+  [tc._gizmo.gizmo, tc._gizmo.picker, tc._gizmo.helper].forEach(sets => Object.keys(keep).forEach(m => {
+    sets[m].children.filter(h => /^[XYZE]+$/.test(h.name) && !keep[m].test(h.name)).forEach(h => sets[m].remove(h));
+  }));
   scene.add(tc);
-  tc.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; if (e.value) wsGizmoStart(); else wsGizmoEnd(); });
-  tc.addEventListener('objectChange', () => { wsKeepOnBed(); wsInspectorValues(); });
-  Object.assign(WS, { r, scene, cam, orbit, tc, grid: null, pivot: new T.Object3D() });
+  Object.assign(WS, { r, scene, cam, orbit, tc, pivot: new T.Object3D() });
   scene.add(WS.pivot);
+  tc.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; if (e.value) wsGizmoStart(); else wsGizmoEnd(); });
+  tc.addEventListener('objectChange', wsGizmoMove);
 
   window.addEventListener('message', wsMiniMessage);
   wsBuildBed();
-  wsView('iso');
-  wsBindUI();
   wsMakeThumbs();
-  fetch('assets/thumbnails/sprites/manifest-v2.json').then(r => (r.ok ? r.json() : null)).then(m => { if (m) { WS.holo = m; wsRenderCatalog(); } }).catch(() => {});
+  fetch('assets/thumbnails/sprites/manifest-v2.json').then(x => (x.ok ? x.json() : null)).then(m => { if (m) { WS.holo = m; wsRenderCatalog(); } }).catch(() => {});
   wsRenderCatalog();
-  if (!wsLoad()) { /* empty scene */ }
-  wsCommit(true);
+  wsBindUI();
   wsResize();
+  wsView('iso', true);
   new ResizeObserver(wsResize).observe(wsEl.stage);
+  const loop = now => {
+    requestAnimationFrame(loop);
+    if (now > WS.wake || !document.body.classList.contains('on-workshop')) return;
+    orbit.update(); r.render(scene, cam);
+  };
+  loop(0);
+
+  await wsLoad();
+  wsBuildBed();
   WS.ready = true;
-  const loop = () => { requestAnimationFrame(loop); if (document.body.classList.contains('on-workshop')) { orbit.update(); r.render(scene, cam); } };
-  loop();
-  wsToast('Pick a shape from the tab above, or drop an STL file here.');
+  WS.hist = []; WS.hi = -1;
+  wsCommit();
+  if (WS.objs.length) wsView('iso', true);
   wsTakeInbox();
 }
+
+// The view is drawn only while something is happening, so an idle Workshop does not run the battery down.
+function wsWake(ms) { WS.wake = Math.max(WS.wake, performance.now() + (ms || 500)); }
 
 // A model sent from a generator page ("Send to Workshop"): add it as an editable generator shape and zoom to it.
 function wsTakeInbox() {
   const m = window.MM_WORKSHOP_INBOX;
   if (!m) return;
   window.MM_WORKSHOP_INBOX = null;
-  const o = wsAddObject({ name: m.name, gen: m.gen, genParams: m.params, genState: m.state, geo: wsGenGeometry(m.parts), color: 0x7ab3ff });
-  wsToBed(o); wsPlaceFree(o); wsSelect([o]); wsCommit(); wsFocus();
-  wsToast(m.name + ' is in the Workshop. Double-click it to edit it.');
+  wsCloseMini();
+  const o = wsAddObject({ name: wsFreeName(m.name), gen: m.gen, genParams: m.params, genState: m.state, geo: wsGenGeometry(m.parts) });
+  wsPutNew(o); wsFocus();
+  wsToast(m.name + ' is in the Workshop. Double-click it to change it.');
 }
 
 // Catalog pictures are small renders of the real 3D shapes, made once with a throwaway renderer.
@@ -260,12 +214,12 @@ function wsMakeThumbs() {
         const g = wsCentre(item.build(item.params ? { ...item.params } : undefined)), mesh = new T.Mesh(g, mat);
         sc.add(mesh);
         const rad = g.boundingBox.getSize(new T.Vector3()).length() / 2;
-        cam.position.set(1, -1.25, 0.9).normalize().multiplyScalar(rad * 3.1); cam.lookAt(0, 0, 0);
+        cam.position.set(1, -1.25, 0.9).normalize().multiplyScalar(rad * 4); cam.lookAt(0, 0, 0);
         r.render(sc, cam); item.thumb = r.domElement.toDataURL('image/png');
         sc.remove(mesh); g.dispose();
       } catch (err) { /* keep the emoji icon */ }
     }));
-    r.dispose();
+    r.dispose(); r.forceContextLoss();
   } catch (err) { /* thumbnails are optional */ }
 }
 
@@ -273,42 +227,116 @@ function wsResize() {
   if (!WS.r) return;
   const w = wsEl.stage.clientWidth, h = wsEl.stage.clientHeight;
   if (!w || !h) return;
-  WS.r.setSize(w, h); WS.cam.aspect = w / h; WS.cam.updateProjectionMatrix();
+  WS.r.setSize(w, h); WS.cam.aspect = w / h;
   wsViewShift();
+  WS.r.render(WS.scene, WS.cam);                          // straight away, so a resize never flashes black
+  wsWake();
 }
 
-// While the mini editor covers the right of the view, slide the picture left so the shape stays in the clear part.
+// While the generator's controls cover part of the view, slide the picture so the shape stays in the clear part.
 function wsViewShift() {
-  const w = wsEl.stage.clientWidth, h = wsEl.stage.clientHeight, sh = WS.mini && w > 760 ? Math.min(360, w * 0.6) / 2 : 0;
-  if (sh) WS.cam.setViewOffset(w, h, sh, 0, w, h); else WS.cam.clearViewOffset();
+  const w = wsEl.stage.clientWidth, h = wsEl.stage.clientHeight, b = WS.mini && wsById('ws-mini');
+  if (!b) WS.cam.clearViewOffset();
+  else if (w > 760) WS.cam.setViewOffset(w, h, b.offsetWidth / 2, 0, w, h);
+  else WS.cam.setViewOffset(w, h, 0, b.offsetHeight / 2, w, h);
   WS.cam.updateProjectionMatrix();
 }
 
 function wsBuildBed() {
-  const T = THREE, s = WS.bed;
-  if (WS.bedGroup) { WS.scene.remove(WS.bedGroup); }
+  const T = THREE, s = WS.bed, h = s / 2;
+  if (WS.bedGroup) { WS.scene.remove(WS.bedGroup); WS.bedGroup.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); }
   const g = new T.Group();
-  const grid = new T.GridHelper(s, s / 10, 0x00e5ff, 0x1a4a7a); grid.rotateX(Math.PI / 2); grid.position.z = -0.05;
-  const plate = new T.Mesh(new T.PlaneGeometry(s, s), new T.MeshBasicMaterial({ color: 0x0a2246, transparent: true, opacity: 0.85 }));
-  plate.position.z = -0.1;
-  const edge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(s, s, s)), new T.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.25 }));
-  edge.position.z = s / 2;
-  g.add(plate, grid, edge);
-  WS.bedGroup = g; WS.scene.add(g);
-  WS.pickPlane = plate;
+  const lines = [];
+  for (let k = 0; k <= h; k += 10) [k, -k].forEach(v => { lines.push(v, -h, 0, v, h, 0, -h, v, 0, h, v, 0); });    // 10 mm grid from the middle
+  const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(lines, 3));
+  const grid = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0x1a4a7a })); grid.position.z = -0.05;
+  const plate = new T.Mesh(new T.PlaneGeometry(s, s), new T.MeshBasicMaterial({ color: 0x0a2246, transparent: true, opacity: 0.85 })); plate.position.z = -0.1;
+  const rim = new T.LineLoop(new T.BufferGeometry().setFromPoints([[-h, -h], [h, -h], [h, h], [-h, h]].map(p => new T.Vector3(p[0], p[1], 0))), new T.LineBasicMaterial({ color: 0x00e5ff }));
+  // The limit of the print volume, shown only when something sticks out of it.
+  const edge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(s, s, s)), new T.LineBasicMaterial({ color: 0xffae00, transparent: true, opacity: 0.7 }));
+  edge.position.z = h; edge.visible = false;
+  g.add(plate, grid, rim, edge);
+  WS.bedGroup = g; WS.bedEdge = edge; WS.scene.add(g);
+  wsById('ws-bed').value = String(s);
+  wsWake();
 }
 
-function wsView(v) {
-  const d = WS.bed * 1.4, c = WS.cam;
-  const p = { top: [0, -0.001, 1.6], front: [0, -1.6, 0.5], iso: [1, -1.2, 0.9] }[v];
-  c.position.set(p[0] * d * 0.9, p[1] * d * 0.9, p[2] * d * 0.9);
-  WS.orbit.target.set(0, 0, 20); WS.orbit.update();
+// ---------------------------------------------------------------- camera
+
+function wsFlyTo(target, pos, now) {
+  const t0 = WS.orbit.target.clone(), p0 = WS.cam.position.clone(), s = performance.now(), id = WS.fly = {};
+  const put = e => { WS.orbit.target.lerpVectors(t0, target, e); WS.cam.position.lerpVectors(p0, pos, e); wsWake(); };
+  if (now || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { put(1); return; }
+  const step = () => {
+    if (WS.fly !== id) return;                            // a newer move, or the visitor took over
+    const t = Math.min(1, (performance.now() - s) / 450);
+    put(t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  step();
 }
 
-function wsToast(msg) {
-  const t = document.getElementById('ws-toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(wsToast.t); wsToast.t = setTimeout(() => t.classList.remove('show'), 2600);
+// Looks at a box from a direction, far enough away to see all of it.
+function wsLookAtBox(box, dir, now) {
+  const c = box.getCenter(new THREE.Vector3()), rad = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 20);
+  const v = WS.cam.fov * Math.PI / 360, half = Math.min(v, Math.atan(Math.tan(v) * WS.cam.aspect));
+  wsFlyTo(c, c.clone().add(dir.clone().normalize().multiplyScalar(rad / Math.sin(half) * 1.05)), now);
+}
+
+function wsView(v, now) {
+  if (v === 'fit') { wsFocus(); return; }
+  const dir = { top: [0, -0.001, 1], front: [0, -1, 0.12], iso: [0.75, -1, 0.75] }[v], vis = WS.objs.filter(o => o.mesh.visible);
+  const box = new THREE.Box3(new THREE.Vector3(-45, -45, 0), new THREE.Vector3(45, 45, 20));     // never closer than the middle of the bed
+  if (vis.length) box.union(wsUnionBox(vis));
+  wsLookAtBox(box, new THREE.Vector3(...dir), now);
+}
+
+function wsFocus() {
+  const list = WS.sel.length ? WS.sel : WS.objs.filter(o => o.mesh.visible);
+  if (!list.length) { wsView('iso'); return; }
+  const box = wsUnionBox(list).expandByScalar(8);
+  wsLookAtBox(box, WS.cam.position.clone().sub(WS.orbit.target));
+}
+
+// ---------------------------------------------------------------- messages
+
+// act: optional { label, fn } button inside the message.
+function wsToast(msg, act, ms) {
+  const t = wsById('ws-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.toggle('has-act', !!act);
+  if (act) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = act.label;
+    b.addEventListener('click', () => { t.classList.remove('show'); act.fn(); });
+    t.appendChild(b);
+  }
+  t.classList.add('show');
+  clearTimeout(wsToast.t); wsToast.t = setTimeout(() => t.classList.remove('show'), ms || (act ? 6000 : 3000));
+}
+const wsUndoAct = () => ({ label: 'Undo', fn: wsUndo });
+
+function wsDialog(title, html) {
+  const m = document.createElement('div');
+  m.className = 'site-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', title);
+  m.innerHTML = `<div class="site-modal-box"><h2>${title}</h2>${html}<div class="site-modal-actions"><button class="btn btn-primary" type="button">Close</button></div></div>`;
+  const close = () => { document.removeEventListener('keydown', key, true); m.remove(); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', key, true);
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('.site-modal-actions button')) close(); });
+  document.body.appendChild(m);
+  m.querySelector('.site-modal-actions button').focus();
+}
+
+function wsHelp() {
+  const keys = [['M, R, S', 'Move, turn, size'], ['Arrow keys', 'Slide (Shift = 5 steps, Alt = 1 mm)'], ['Page Up / Down', 'Lift and lower'], ['G', 'Snap on or off'], ['B', 'Put it on the bed'], ['F', 'Fit the view'],
+    ['H', 'Hide'], ['Ctrl+D', 'Copy'], ['Ctrl+A', 'Pick everything'], ['Ctrl+Z', 'Undo'], ['Ctrl+Shift+Z', 'Redo'], ['Delete', 'Remove'], ['Esc', 'Let go of the shape']];
+  wsDialog('Workshop help', `<p><b>Pick</b> a shape by clicking or tapping it. <b>Slide</b> it by dragging. On a touch screen, tap it first, then drag.</p>
+    <p><b>Look around</b> by dragging empty space. Scroll or pinch to zoom. Right-drag or use two fingers to pan.</p>
+    <p><b>Combine</b> shapes: pick one, press Pick more (or hold Shift), pick another, then Merge, Cut or Overlap.</p>
+    <p><b>Generator shapes</b> can be changed: double-click one, or press Change this shape.</p>
+    <table class="ws-keys">${keys.map(k => `<tr><th>${k[0]}</th><td>${k[1]}</td></tr>`).join('')}</table>`);
 }
 
 // ---------------------------------------------------------------- objects
@@ -323,12 +351,19 @@ function wsCentre(geo) {
   return geo;
 }
 
+// "Cube", then "Cube 2", "Cube 3"... so shapes can be told apart in the list.
+function wsFreeName(name) {
+  const base = name.replace(/ \d+$/, ''), used = new Set(WS.objs.map(o => o.name));
+  if (!used.has(name)) return name;
+  let n = 2; while (used.has(base + ' ' + n)) n++;
+  return base + ' ' + n;
+}
+
 function wsAddObject(spec) {
-  const o = { id: spec.id || WS.nextId++, name: spec.name, cat: spec.cat || null, params: spec.params || null, gen: spec.gen || null, genParams: spec.genParams || null, genState: spec.genState || null,
-              geo: spec.geo || null, color: spec.color || 0x7ab3ff, free: !!spec.free, locked: !!spec.locked, hidden: !!spec.hidden };
-  WS.nextId = Math.max(WS.nextId, o.id + 1);
+  const o = { id: spec.id || WS.nextId, name: spec.name, cat: spec.cat || null, params: spec.params ? { ...spec.params } : null, gen: spec.gen || null, genParams: spec.genParams || null, genState: spec.genState || null,
+              geo: spec.geo || null, color: typeof spec.color === 'number' ? spec.color : 0x7ab3ff, locked: !!spec.locked, hidden: !!spec.hidden };
   if (o.cat && !o.geo) o.geo = wsCentre(WS.cat[o.cat].build(o.params));
-  if (!o.geo) return null;
+  WS.nextId = Math.max(WS.nextId, o.id + 1);
   o.mesh = new THREE.Mesh(o.geo, wsMaterial(o.color));
   o.mesh.userData.o = o; o.mesh.visible = !o.hidden;
   if (spec.pos) { o.mesh.position.fromArray(spec.pos); o.mesh.quaternion.fromArray(spec.quat); o.mesh.scale.fromArray(spec.scale); }
@@ -336,7 +371,81 @@ function wsAddObject(spec) {
   return o;
 }
 
-// Generator shapes carry the generator's real default model. A hidden copy of the generator page (?embed=workshop) builds it and
+function wsPutNew(o) { wsToBed(o); wsPlaceFree(o); wsSelect([o]); wsCommit(); }
+
+function wsRemove(o) {
+  WS.scene.remove(o.mesh); o.mesh.material.dispose(); o.geo.dispose();          // dispose only frees the graphics card copy; undo can still use it
+  WS.objs = WS.objs.filter(x => x !== o);
+}
+
+// Exact bounds of a shape on the bed. (three's own Box3.setFromObject turns the box, not the shape, so tilted shapes come out too big
+// and would float.) The extents are kept until the shape is turned, resized or rebuilt.
+function wsBox(o) {
+  o.mesh.updateMatrixWorld(true);
+  const e = o.mesh.matrixWorld.elements, key = [0, 1, 2, 4, 5, 6, 8, 9, 10].map(i => e[i].toFixed(6)).join();
+  if (!o.ext || o.ext.geo !== o.geo || o.ext.key !== key) {
+    const p = o.geo.attributes.position.array, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) {
+      const v = e[k] * p[i] + e[4 + k] * p[i + 1] + e[8 + k] * p[i + 2];
+      if (v < lo[k]) lo[k] = v;
+      if (v > hi[k]) hi[k] = v;
+    }
+    o.ext = { geo: o.geo, key, lo, hi };
+  }
+  const x = o.ext;
+  return new THREE.Box3(new THREE.Vector3(x.lo[0] + e[12], x.lo[1] + e[13], x.lo[2] + e[14]), new THREE.Vector3(x.hi[0] + e[12], x.hi[1] + e[13], x.hi[2] + e[14]));
+}
+function wsUnionBox(list) { const b = new THREE.Box3(); list.forEach(o => b.union(wsBox(o))); return b; }
+function wsToBed(o) { o.mesh.position.z -= wsBox(o).min.z; }
+
+// Put a new shape on the nearest clear spot to the middle of the bed, so added shapes do not stack on each other.
+// It looks to the right and in front first, where the default view does not hide the new shape behind an old one.
+function wsPlaceFree(o) {
+  const b = wsBox(o), c = b.getCenter(new THREE.Vector3());
+  o.mesh.position.x -= c.x; o.mesh.position.y -= c.y;
+  const others = WS.objs.filter(x => x !== o && x.mesh.visible).map(wsBox);
+  const w = b.max.x - b.min.x, d = b.max.y - b.min.y, h = WS.bed / 2;
+  let spare = null;
+  for (let r = 0; r < 60; r++) for (let i = 0; i < Math.max(1, r * 8); i++) {
+    const a = r ? -(i / (r * 8)) * Math.PI * 2 : 0, x = Math.round(Math.cos(a) * r * 6 / 5) * 5, y = Math.round(Math.sin(a) * r * 6 / 5) * 5;
+    if (others.some(q => Math.abs(x - (q.min.x + q.max.x) / 2) < (w + q.max.x - q.min.x) / 2 + 3 && Math.abs(y - (q.min.y + q.max.y) / 2) < (d + q.max.y - q.min.y) / 2 + 3)) continue;
+    if (Math.abs(x) + w / 2 <= h && Math.abs(y) + d / 2 <= h) { o.mesh.position.x += x; o.mesh.position.y += y; return; }
+    spare = spare || [x, y];                               // clear, but off the bed: only used when the bed is full
+  }
+  if (spare) { o.mesh.position.x += spare[0]; o.mesh.position.y += spare[1]; }
+}
+
+function wsOutside(o) {
+  const b = wsBox(o), h = WS.bed / 2 + 0.01;
+  return b.min.x < -h || b.max.x > h || b.min.y < -h || b.max.y > h || b.max.z > WS.bed + 0.01;
+}
+
+function wsCheckBed() {
+  const out = WS.objs.filter(o => o.mesh.visible && wsOutside(o)), s = wsById('ws-status');
+  if (WS.bedEdge) WS.bedEdge.visible = out.length > 0;
+  s.hidden = !out.length;
+  if (out.length) s.querySelector('span').textContent = (out.length === 1 ? out[0].name + ' is' : out.length + ' shapes are') + ' outside the print area';
+  wsWake();
+}
+
+function wsBringBack() {
+  let big = 0;
+  WS.objs.filter(o => o.mesh.visible && wsOutside(o)).forEach(o => {
+    const b = wsBox(o), h = WS.bed / 2, s = b.getSize(new THREE.Vector3());
+    ['x', 'y'].forEach(k => {
+      if (s[k] > WS.bed) { big++; o.mesh.position[k] -= (b.min[k] + b.max[k]) / 2; }
+      else o.mesh.position[k] += Math.max(0, -h - b.min[k]) - Math.max(0, b.max[k] - h);
+    });
+    if (s.z > WS.bed) big++;
+    o.mesh.position.z -= Math.min(b.min.z, Math.max(0, b.max.z - WS.bed));
+  });
+  wsAttachGizmo(); wsCommit();
+  if (big) wsToast('Some of it is bigger than the bed. Make it smaller, or pick a bigger bed in the menu.', null, 6000);
+}
+
+// ---------------------------------------------------------------- generator shapes
+
+// Generator shapes carry the generator's real model. A hidden copy of the generator page (?embed=workshop) builds it and
 // posts the triangles back; double-clicking the shape opens the same page as a mini editor (see wsOpenMini).
 function wsGenGeometry(parts) {
   const n = parts.reduce((a, p) => a + p.positions.length, 0), pos = new Float32Array(n);
@@ -349,64 +458,89 @@ function wsGenGeometry(parts) {
   return wsCentre(g);
 }
 
-function wsGenFrame(item, visible) {
+function wsGenFrame(genId, name) {
   const f = document.createElement('iframe');
-  f.title = item.name + ' editor';
-  f.src = PROGRAMS.find(p => p.id === item.gen).programUrl + '?embed=workshop';
-  if (!visible) f.style.cssText = 'position:fixed;left:-2000px;top:0;width:700px;height:700px;border:0;visibility:hidden';
+  f.title = name + ' controls';
+  f.src = PROGRAMS.find(p => p.id === genId).programUrl + '?embed=workshop';
   return f;
 }
 
+// Builds a generator's model in a hidden page and resolves with its { parts, params, state }. params: null for the defaults.
+function wsBuildGenerator(genId, params, state) {
+  return new Promise((res, rej) => {
+    const f = wsGenFrame(genId, 'Generator');
+    f.style.cssText = 'position:fixed;left:-2000px;top:0;width:700px;height:700px;border:0;visibility:hidden';
+    let wait = !!params;
+    const end = () => { window.removeEventListener('message', onMsg); clearTimeout(timer); f.remove(); };
+    const onMsg = e => {
+      if (e.source !== f.contentWindow || !e.data || e.data.type !== 'mm-model') return;
+      if (wait) { wait = false; f.contentWindow.postMessage({ type: 'mm-set-params', params, state }, '*'); return; }
+      const data = e.data; end();
+      if (data.parts && data.parts.some(p => p.positions.length)) res(data); else rej(new Error('empty model'));
+    };
+    const timer = setTimeout(() => { end(); rej(new Error('timed out')); }, 45000);
+    window.addEventListener('message', onMsg);
+    document.body.appendChild(f);
+  });
+}
+
 function wsAddGenerator(item) {
-  wsToast('Making ' + item.name + '…');
-  const f = wsGenFrame(item, false);
-  const done = (ok, msg) => { window.removeEventListener('message', onMsg); clearTimeout(timer); f.remove(); if (!ok) wsToast('Could not load ' + item.name + '.'); };
-  const onMsg = e => {
-    if (e.source !== f.contentWindow || !e.data || e.data.type !== 'mm-model') return;
-    const o = wsAddObject({ name: item.name, gen: item.gen, genParams: e.data.params, genState: e.data.state, geo: wsGenGeometry(e.data.parts), color: 0x7ab3ff });
-    wsToBed(o); wsPlaceFree(o); wsSelect([o]); wsCommit(); wsFocus();
-    wsToast(item.name + ' added. Double-click it to edit it.');
-    done(true);
-  };
-  const timer = setTimeout(() => done(false), 20000);
-  window.addEventListener('message', onMsg);
-  document.body.appendChild(f);
+  if (WS.busy >= 3) { wsToast('Still making the last shapes. One moment.'); return; }
+  WS.busy++; wsEl.app.classList.add('busy');
+  wsToast('Making ' + item.name + '…', null, 60000);
+  wsBuildGenerator(item.gen, null, null).then(d => {
+    wsCloseMini();
+    wsPutNew(wsAddObject({ name: wsFreeName(item.name), gen: item.gen, genParams: d.params, genState: d.state, geo: wsGenGeometry(d.parts) }));
+    wsFocus();
+    wsToast(item.name + ' added. Double-click it to change it.');
+  }).catch(() => wsToast('Could not load ' + item.name + '. Try again.', { label: 'Try again', fn: () => wsAddGenerator(item) }))
+    .finally(() => { WS.busy--; wsEl.app.classList.toggle('busy', WS.busy > 0); });
 }
 
 // Mini editor: zoom in on the shape and show the generator's own controls beside it. Changes rebuild the shape in place.
+// The whole visit is one undo step.
 function wsOpenMini(o) {
   wsCloseMini();
-  const item = { name: o.name, gen: o.gen };
-  wsSelect([o]); wsZoomTo(o); wsAttachGizmo();
-  const f = wsGenFrame(item, true);
+  if (o.locked) { wsToast('This shape is locked. Unlock it first.'); return; }
+  WS.multi = false;
+  wsSelect([o]);
+  const f = wsGenFrame(o.gen, o.name);
   f.className = 'ws-mini-frame';
-  WS.mini = { o, f, first: true, t: 0 };
-  const box = document.getElementById('ws-mini');
-  box.querySelector('b').textContent = '✏️ ' + o.name;
-  box.querySelector('.ws-mini-body').replaceChildren(f);
+  WS.mini = { o, f, first: true, changed: false, t: 0 };
+  const box = wsById('ws-mini');
+  box.querySelector('b').textContent = o.name;
+  const wait = document.createElement('p'); wait.className = 'ws-message'; wait.textContent = 'Loading the controls…';
+  WS.mini.wait = wait;
+  box.querySelector('.ws-mini-body').replaceChildren(wait, f);
   box.hidden = false;
-  wsViewShift();
+  wsSheet(''); wsAttachGizmo(); wsRenderSide(); wsViewShift(); wsFocus();
 }
 
 function wsCloseMini() {
-  if (!WS.mini) return;
-  WS.mini.f.remove(); WS.mini = null; wsAttachGizmo(); wsRenderSide();
-  document.getElementById('ws-mini').hidden = true;
-  wsViewShift();
+  const m = WS.mini;
+  if (!m) return;
+  clearTimeout(m.t); m.f.remove(); WS.mini = null;
+  wsById('ws-mini').hidden = true;
+  wsViewShift(); wsAttachGizmo();
+  if (m.changed) wsCommit(); else wsRenderSide();
+  wsWake();
 }
 
 function wsMiniMessage(e) {
   const m = WS.mini;
   if (!m || e.source !== m.f.contentWindow || !e.data || e.data.type !== 'mm-model') return;
   const o = m.o;
-  if (m.first) { m.first = false; if (o.genParams) { m.f.contentWindow.postMessage({ type: 'mm-set-params', params: o.genParams, state: o.genState }, '*'); return; } }
-  const old = wsBox(o), c = old.getCenter(new THREE.Vector3());
-  const g = wsGenGeometry(e.data.parts);
-  o.mesh.geometry.dispose(); o.geo = o.mesh.geometry = g;
+  m.wait.hidden = true;
+  if (m.first) { m.first = false; if (o.genParams) { m.f.contentWindow.postMessage({ type: 'mm-set-params', params: o.genParams, state: o.genState }, '*'); m.echo = true; return; } }
+  if (!e.data.parts.some(p => p.positions.length)) return;
+  const c = wsBox(o).getCenter(new THREE.Vector3()), low = wsBox(o).min.z;
+  o.geo.dispose(); o.geo = o.mesh.geometry = wsGenGeometry(e.data.parts);
   o.genParams = e.data.params; o.genState = e.data.state;
-  o.mesh.position.x += c.x - wsBox(o).getCenter(new THREE.Vector3()).x; o.mesh.position.y += c.y - wsBox(o).getCenter(new THREE.Vector3()).y;
-  wsToBed(o); wsAttachGizmo(); wsOutOfBed();
-  clearTimeout(m.t); m.t = setTimeout(() => { wsCommit(); }, 600);
+  const b = wsBox(o), n = b.getCenter(new THREE.Vector3());
+  o.mesh.position.x += c.x - n.x; o.mesh.position.y += c.y - n.y; o.mesh.position.z += low - b.min.z;
+  if (m.echo) m.echo = false; else m.changed = true;       // the first rebuild only repeats the settings we sent
+  wsCheckBed(); wsInspectorValues();
+  clearTimeout(m.t); m.t = setTimeout(wsSave, 600);
 }
 
 // A click on the shape while its editor is open goes to the generator as a pick (stamps and similar tools), converted from
@@ -420,617 +554,629 @@ function wsMiniPick(hit) {
   m.f.contentWindow.postMessage({ type: 'mm-pick', point: [local.x, local.z, -local.y], normal: [n.x, n.z, -n.y], meshName: name }, '*');
 }
 
-// Smoothly centre the camera on a shape.
-function wsZoomTo(o) {
-  const b = wsBox(o), c = b.getCenter(new THREE.Vector3()), d = Math.max(b.getSize(new THREE.Vector3()).length() * 2.2, 70);
-  const dir = WS.cam.position.clone().sub(WS.orbit.target).normalize();
-  const t0 = WS.orbit.target.clone(), p0 = WS.cam.position.clone(), p1 = c.clone().add(dir.multiplyScalar(d)), s = performance.now();
-  const step = now => {
-    const t = Math.min(1, (now - s) / 500), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    WS.orbit.target.lerpVectors(t0, c, e); WS.cam.position.lerpVectors(p0, p1, e);
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
 function wsAddFromCatalog(id) {
-  if (WS.mini) { wsToast('Press Done first.'); return; }
   const item = WS.cat[id];
+  if (!WS.ready || !item) return;
+  if (wsPhone()) wsSheet('');
   if (item.gen) { wsAddGenerator(item); return; }
-  const o = wsAddObject({ name: item.name, cat: id, params: item.params ? { ...item.params } : null, gen: item.gen, color: item.gen ? 0x4aa3ff : 0x7ab3ff });
-  wsToBed(o); wsPlaceFree(o);
-  wsSelect([o]); wsCommit();
-  wsToast(item.name + ' added.');
+  wsCloseMini();
+  WS.multi = false;
+  const o = wsAddObject({ name: wsFreeName(item.name), cat: id, params: item.params });
+  wsPutNew(o);
+  // Follow the new shape only when it landed out of sight.
+  WS.cam.updateMatrixWorld();
+  const v = wsBox(o).getCenter(new THREE.Vector3()).project(WS.cam);
+  if (Math.abs(v.x) > 0.85 || Math.abs(v.y) > 0.85) wsView('iso');
+  if (wsPhone()) wsSheet('edit');
 }
 
-// Put a new shape on the nearest clear spot to the middle of the bed, so added shapes do not stack on each other.
-function wsPlaceFree(o) {
-  const b = wsBox(o), c = b.getCenter(new THREE.Vector3());
-  o.mesh.position.x -= c.x; o.mesh.position.y -= c.y;
-  const others = WS.objs.filter(x => x !== o && x.mesh.visible).map(wsBox);
-  const w = b.max.x - b.min.x, d = b.max.y - b.min.y;
-  for (let r = 0; r < 60; r++) for (let i = 0; i < Math.max(1, r * 8); i++) {
-    const a = r ? (i / (r * 8)) * Math.PI * 2 : 0, x = Math.round(Math.cos(a) * r * 6 / 5) * 5, y = Math.round(Math.sin(a) * r * 6 / 5) * 5;
-    if (!others.some(q => Math.abs(x - (q.min.x + q.max.x) / 2) < (w + q.max.x - q.min.x) / 2 + 3 && Math.abs(y - (q.min.y + q.max.y) / 2) < (d + q.max.y - q.min.y) / 2 + 3)) {
-      o.mesh.position.x += x; o.mesh.position.y += y; return;
-    }
-  }
+// ---------------------------------------------------------------- transforms
+
+// Every change of place goes through these: start from a snapshot of the selection, apply one change to it as a unit, then settle.
+// Several selected shapes always move, turn and grow together around their shared middle.
+function wsTxBegin(list) {
+  const items = list.filter(o => !o.locked && o.mesh.visible);
+  if (!items.length) return null;
+  const b = wsUnionBox(items);
+  return { box: b, c: b.getCenter(new THREE.Vector3()), low: b.min.z, onBed: b.min.z < 0.05,
+    items: items.map(o => ({ o, p: o.mesh.position.clone(), q: o.mesh.quaternion.clone(), s: o.mesh.scale.clone() })) };
 }
 
-function wsBox(o) { o.mesh.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o.mesh); }
-function wsToBed(o) { const b = wsBox(o); o.mesh.position.z -= b.min.z; }
-// Shapes sit on the bed unless they were lifted with Up (then they float, never below the bed).
-function wsKeepOnBed() {
-  WS.sel.forEach(o => {
-    if (o.free && wsBox(o).min.z > 0.01) return;
-    o.free = false; wsToBed(o);
+function wsTxMove(tx, d) {
+  d.z = Math.max(d.z, -tx.low);                            // never below the bed
+  tx.items.forEach(i => i.o.mesh.position.copy(i.p).add(d));
+}
+
+function wsTxTurn(tx, q) {
+  tx.items.forEach(i => {
+    i.o.mesh.quaternion.copy(q).multiply(i.q);
+    i.o.mesh.position.copy(i.p).sub(tx.c).applyQuaternion(q).add(tx.c);
   });
-  wsOutOfBed();
+  wsTxSettle(tx);
 }
 
-function wsOutOfBed() {
-  const h = WS.bed / 2;
-  const out = WS.objs.filter(o => o.mesh.visible).some(o => { const b = wsBox(o); return b.min.x < -h || b.max.x > h || b.min.y < -h || b.max.y > h; });
-  const s = document.getElementById('ws-status');
-  if (s) s.textContent = out ? '⚠ Something is outside the build plate' : '';
+// f: factors along the bed's X, Y and Z, or along the shape's own axes when local is set. Returns false when the result is absurd.
+function wsTxScale(tx, f, local) {
+  const size = tx.box.getSize(new THREE.Vector3()), even = Math.abs(f.x - f.y) < 1e-9 && Math.abs(f.y - f.z) < 1e-9;
+  if (['x', 'y', 'z'].some(k => !(f[k] > 0) || (f[k] < 1 && size[k] * f[k] < 0.4) || (f[k] > 1 && size[k] * f[k] > 3000))) return false;
+  tx.items.forEach(i => {
+    const own = even || local ? f : wsOwnAxes(i.q, f);
+    i.o.mesh.scale.copy(i.s).multiply(own);
+    if (!local) i.o.mesh.position.copy(i.p).sub(tx.c).multiply(f).add(tx.c);
+  });
+  wsTxSettle(tx);
+  return true;
 }
 
-function wsRemove(o) {
-  WS.scene.remove(o.mesh); o.mesh.material.dispose();
-  WS.objs = WS.objs.filter(x => x !== o);
+// "Taller" on a shape that was tipped over must still make it taller: hand each bed-axis factor to the shape axis that points that way.
+function wsOwnAxes(q, f) {
+  const m = new THREE.Matrix4().makeRotationFromQuaternion(q).elements, out = [1, 1, 1], pairs = [];
+  for (let w = 0; w < 3; w++) for (let a = 0; a < 3; a++) pairs.push([Math.abs(m[a * 4 + w]), w, a]);
+  pairs.sort((x, y) => y[0] - x[0]);
+  const usedW = {}, usedA = {}, fs = [f.x, f.y, f.z];
+  pairs.forEach(([, w, a]) => { if (!usedW[w] && !usedA[a]) { usedW[w] = usedA[a] = 1; out[a] = fs[w]; } });
+  return new THREE.Vector3(...out);
+}
+
+function wsTxMirror(tx) {
+  tx.items.forEach(i => {                                  // mirror left to right, exactly, whatever way the shape is turned
+    i.o.mesh.quaternion.set(i.q.x, -i.q.y, -i.q.z, i.q.w);
+    i.o.mesh.scale.set(-i.s.x, i.s.y, i.s.z);
+    i.o.mesh.position.x = 2 * tx.c.x - i.p.x;
+  });
+}
+
+// What stood on the bed stays on the bed; what was lifted stays lifted but never goes below it.
+function wsTxSettle(tx) {
+  const low = wsUnionBox(tx.items.map(i => i.o)).min.z;
+  if (tx.onBed || low < 0) tx.items.forEach(i => { i.o.mesh.position.z -= low; });
+}
+
+function wsScaleBy(list, k) {
+  const tx = wsTxBegin(list.filter(o => WS.objs.includes(o)));
+  if (tx && wsTxScale(tx, new THREE.Vector3(k, k, k))) { wsPlaceFree(tx.items[0].o); wsAttachGizmo(); wsCommit(); wsFocus(); }
+}
+
+// Panel buttons: "nudge:x,y,z", "turn:axis,degrees", "grow:x,y,z", "color:#hex" and a few words.
+// With keep set the history entry is left to the caller (hold-to-repeat). Returns whether anything changed.
+function wsChange(a, keep) {
+  const [kind, arg] = a.split(':'), v = (arg || '').split(',');
+  if (WS.mini) return false;
+  if (kind === 'color') {
+    const c = parseInt(v[0].slice(1), 16);
+    WS.sel.forEach(o => { o.color = c; o.mesh.material.color.setHex(c); });
+    if (!keep) wsCommit();
+    wsWake();
+    return true;
+  }
+  const tx = wsTxBegin(WS.sel);
+  if (!tx) { if (WS.sel.length) wsToast('This shape is locked or hidden.'); return false; }
+  if (kind === 'nudge') wsTxMove(tx, new THREE.Vector3(...v.map(Number)).multiplyScalar(WS.nudge || WS.step || 1));
+  else if (kind === 'turn') wsTxTurn(tx, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(+(v[0] === 'x'), +(v[0] === 'y'), +(v[0] === 'z')), Number(v[1]) * Math.PI / 180));
+  else if (kind === 'grow') { if (!wsTxScale(tx, new THREE.Vector3(...v.map(Number)))) { wsToast('That is as far as it goes.'); return false; } }
+  else if (kind === 'drop') wsTxMove(tx, new THREE.Vector3(0, 0, -tx.low));
+  else if (kind === 'center') wsTxMove(tx, new THREE.Vector3(-tx.c.x, -tx.c.y, 0));
+  else if (kind === 'mirror') wsTxMirror(tx);
+  else if (kind === 'straight') { tx.items.forEach(i => i.o.mesh.quaternion.set(0, 0, 0, 1)); wsTxSettle(tx); }
+  wsAttachGizmo(); wsCheckBed(); wsInspectorValues();
+  if (!keep) wsCommit();
+  return true;
 }
 
 function wsDuplicate() {
+  if (!WS.sel.length) return;
+  const w = Math.ceil(wsUnionBox(WS.sel).getSize(new THREE.Vector3()).x) + 4;
+  const copy = v => (v ? JSON.parse(JSON.stringify(v)) : null);
   const copies = WS.sel.map(o => {
-    const c = wsAddObject({ name: o.name + ' copy', cat: o.cat, params: o.params && { ...o.params }, gen: o.gen, genParams: o.genParams && JSON.parse(JSON.stringify(o.genParams)), genState: o.genState && JSON.parse(JSON.stringify(o.genState)), geo: o.cat ? null : o.geo, color: o.color,
+    const c = wsAddObject({ name: wsFreeName(o.name), cat: o.cat, params: o.params, gen: o.gen, genParams: copy(o.genParams), genState: copy(o.genState), geo: o.geo, color: o.color,
       pos: o.mesh.position.toArray(), quat: o.mesh.quaternion.toArray(), scale: o.mesh.scale.toArray() });
-    c.mesh.position.x += 12; c.mesh.position.y -= 12;
+    c.mesh.position.x += w;
     return c;
   });
+  // Beside the original on the right; on the left when the right is off the bed and the left is not.
+  if (copies.some(wsOutside)) {
+    copies.forEach(c => { c.mesh.position.x -= 2 * w; });
+    if (copies.some(wsOutside)) copies.forEach(c => { c.mesh.position.x += 2 * w; });
+  }
   wsSelect(copies); wsCommit();
 }
 
 function wsDelete() {
-  if (WS.mini) { wsToast('Press Done first.'); return; }
-  if (!WS.sel.length) return;
-  WS.sel.slice().forEach(o => !o.locked && wsRemove(o));
+  const list = WS.sel.filter(o => !o.locked);
+  if (!list.length) { if (WS.sel.length) wsToast('Locked shapes are not deleted. Unlock it first.'); return; }
+  list.forEach(wsRemove);
+  WS.multi = false;
   wsSelect([]); wsCommit();
+  wsToast(list.length === 1 ? list[0].name + ' deleted.' : list.length + ' shapes deleted.', wsUndoAct());
 }
 
-// ---------------------------------------------------------------- selection and gizmo
+function wsToggle(key, o) {
+  const list = o ? [o] : WS.sel;
+  if (!list.length) return;
+  const to = !list[0][key];
+  list.forEach(x => { x[key] = to; x.mesh.visible = !x.hidden; });
+  if (key === 'hidden' && to) WS.sel = WS.sel.filter(x => !x.hidden);
+  wsSelect(WS.sel); wsCommit();
+}
+
+// ---------------------------------------------------------------- selection, handles and dragging
 
 function wsSelect(list) {
   if (WS.mini && !(list.length === 1 && list[0] === WS.mini.o)) return;   // locked to the shape being edited until Done
-  WS.sel = list;
-  WS.objs.forEach(o => o.mesh.material.emissive.setHex(WS.sel.includes(o) ? 0x0b6a80 : 0x000000));
+  WS.sel = [...new Set(list)].filter(o => WS.objs.includes(o));
+  if (!WS.sel.length) WS.multi = false;
+  WS.objs.forEach(o => o.mesh.material.emissive.setHex(WS.sel.includes(o) ? 0x07404d : 0x000000));
   wsAttachGizmo();
   wsRenderSide();
 }
+function wsToggleSel(o) { wsSelect(WS.sel.includes(o) ? WS.sel.filter(x => x !== o) : WS.sel.concat(o)); }
 
+// The handles sit on an invisible pivot in the middle of the selection. Dragging them moves the pivot, and the pivot's change is
+// applied to the shapes (wsGizmoMove), so one shape and several shapes behave the same.
 function wsAttachGizmo() {
-  const tc = WS.tc;
-  tc.detach();
-  if (WS.mini) return;                                  // the shape is locked in place while its generator editor is open
-  const editable = WS.sel.filter(o => !o.locked && o.mesh.visible);
-  if (!editable.length) return;
-  if (editable.length === 1) { tc.attach(editable[0].mesh); }
-  else {
-    const c = new THREE.Box3(); editable.forEach(o => c.union(wsBox(o)));
-    WS.pivot.position.copy(c.getCenter(new THREE.Vector3())); WS.pivot.rotation.set(0, 0, 0); WS.pivot.scale.set(1, 1, 1); WS.pivot.updateMatrixWorld(true);
-    WS.pivotKids = editable;
-    tc.attach(WS.pivot);
-  }
+  const tc = WS.tc, list = WS.sel.filter(o => !o.locked && o.mesh.visible);
+  tc.detach(); wsWake();
+  if (WS.mini || !list.length) return;
+  wsUnionBox(list).getCenter(WS.pivot.position);
+  WS.pivot.scale.set(1, 1, 1);
+  if (WS.mode === 'scale' && list.length === 1) WS.pivot.quaternion.copy(list[0].mesh.quaternion); else WS.pivot.quaternion.set(0, 0, 0, 1);
+  WS.pivot.updateMatrixWorld(true);
   tc.setMode(WS.mode);
-  tc.setTranslationSnap(WS.snap ? 5 : null); tc.setRotationSnap(WS.snap ? Math.PI / 12 : null); tc.setScaleSnap(WS.snap ? 0.05 : null);
+  tc.setRotationSnap(WS.step ? Math.PI / 12 : null); tc.setScaleSnap(WS.step ? 0.05 : null);
+  tc.attach(WS.pivot);
 }
+
+const wsSnap = v => (WS.step ? Math.round(v / WS.step) * WS.step : v);
 
 function wsGizmoStart() {
-  if (WS.tc.object === WS.pivot) WS.pivotKids.forEach(o => WS.pivot.attach(o.mesh));
+  WS.gz = { tx: wsTxBegin(WS.sel), p: WS.pivot.position.clone(), q: WS.pivot.quaternion.clone(), one: WS.sel.length === 1 };
 }
+
+function wsGizmoMove() {
+  const g = WS.gz, P = WS.pivot;
+  if (!g || !g.tx) return;
+  if (WS.mode === 'translate') {
+    const d = P.position.clone().sub(g.p);
+    d.set(wsSnap(d.x), wsSnap(d.y), wsSnap(d.z));
+    wsTxMove(g.tx, d); P.position.copy(g.p).add(d);
+  } else if (WS.mode === 'rotate') wsTxTurn(g.tx, P.quaternion.clone().multiply(g.q.clone().invert()));
+  else {
+    const f = P.scale.clone();
+    ['x', 'y', 'z'].forEach(k => { f[k] = Math.max(0.05, f[k]); });
+    if (!g.one) { const k = ['x', 'y', 'z'].reduce((m, a) => (Math.abs(f[a] - 1) > Math.abs(f[m] - 1) ? a : m), 'x'); f.setScalar(f[k]); }   // several shapes grow evenly
+    wsTxScale(g.tx, f, g.one);
+  }
+  wsCheckBed(); wsInspectorValues();
+}
+
 function wsGizmoEnd() {
-  if (WS.tc.object === WS.pivot) WS.pivotKids.forEach(o => WS.scene.attach(o.mesh));
-  if (!WS.tc.dragging && WS.tcMoved !== false) { wsKeepOnBed(); wsCommit(); wsInspectorValues(); }
+  WS.gz = null;
+  setTimeout(() => { wsAttachGizmo(); wsCommit(); }, 0);   // after the handles have finished their own clean-up
+}
+
+function wsRay(e) {
+  const rect = WS.r.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), WS.cam);
+  return ray;
 }
 
 function wsPick(e) {
-  const rect = WS.r.domElement.getBoundingClientRect();
-  const v = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-  const ray = new THREE.Raycaster(); ray.setFromCamera(v, WS.cam);
-  const hit = ray.intersectObjects(WS.objs.filter(o => o.mesh.visible && !o.locked).map(o => o.mesh), false)[0];
-  return { ray, o: hit ? hit.object.userData.o : null, point: hit && hit.point, hit };
+  const hit = wsRay(e).intersectObjects(WS.objs.filter(o => o.mesh.visible && (!WS.mini || o === WS.mini.o)).map(o => o.mesh), false)[0];
+  return hit ? { o: hit.object.userData.o, hit } : { o: null, hit: null };
 }
 
-function wsBindUI() {
+function wsBindPointer() {
   const el = WS.r.domElement;
-  let down = null, drag = null;
+  let down = null;                                         // the press in progress: { id, x, y, o, hit, add, moved, tx, plane, start }
+  const end = (e, cancel) => {
+    if (!down || e.pointerId !== down.id) return;
+    const d = down; down = null;
+    WS.orbit.enabled = true;
+    if (d.tx && d.did) { if (cancel) wsTxMove(d.tx, new THREE.Vector3()); wsAttachGizmo(); wsCheckBed(); wsCommit(); return; }
+    if (cancel || d.moved) return;
+    if (WS.mini) { if (d.hit) wsMiniPick(d.hit); return; }
+    if (!d.o) { if (!d.add) { wsSelect([]); if (wsPhone()) wsSheet(''); } return; }
+    if (d.add) wsToggleSel(d.o); else wsSelect([d.o]);
+    if (wsPhone() && WS.sel.length) wsSheet('edit');
+  };
   el.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || WS.tc.axis) return;
-    const p = wsPick(e);
-    if (WS.mini && p.o !== WS.mini.o) p.o = null;
-    down = { x: e.clientX, y: e.clientY, o: p.o, hit: p.hit, moved: false, shift: e.shiftKey, was: !!p.o && WS.sel.includes(p.o) };
-    if (p.o && !WS.mini) {
-      if (!WS.sel.includes(p.o)) wsSelect(e.shiftKey ? WS.sel.concat(p.o) : [p.o]);
-      // Grab and drag: slide the selection across the horizontal plane through the grabbed point.
-      drag = { plane: new THREE.Plane(new THREE.Vector3(0, 0, 1), -p.point.z), start: p.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -p.point.z), new THREE.Vector3()),
-               origins: WS.sel.filter(o => !o.locked).map(o => o.mesh.position.clone()), objs: WS.sel.filter(o => !o.locked) };
-      WS.orbit.enabled = false;
+    WS.fly = null;
+    // A second finger: put back whatever the first one was dragging and let the view zoom.
+    if (down) { end({ pointerId: down.id }, true); return; }
+    if (WS.gz && !e.isPrimary) {
+      if (WS.gz.tx) WS.gz.tx.items.forEach(i => { i.o.mesh.position.copy(i.p); i.o.mesh.quaternion.copy(i.q); i.o.mesh.scale.copy(i.s); });
+      WS.tc.dragging = false; WS.tc.axis = null; return;
     }
+    if (e.button !== 0 || WS.tc.axis || WS.tc.dragging) return;
+    const p = wsPick(e), touch = e.pointerType === 'touch';
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, o: p.o, hit: p.hit, add: e.shiftKey || WS.multi, moved: false };
+    if (!p.o || WS.mini || p.o.locked) return;
+    if (!WS.sel.includes(p.o)) { if (touch || down.add) return; wsSelect([p.o]); }       // on a touch screen only a picked shape slides, so looking around never moves things
+    down.tx = wsTxBegin(WS.sel);
+    down.plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -p.hit.point.z);
+    down.start = p.hit.point.clone();
+    WS.orbit.enabled = false;
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is already gone */ }
   });
   el.addEventListener('pointermove', e => {
-    if (!down) return;
-    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true;
-    if (!drag || !down.moved || !drag.start) return;
-    const p = wsPick(e), pt = p.ray.ray.intersectPlane(drag.plane, new THREE.Vector3());
-    if (!pt) return;
-    const d = pt.sub(drag.start);
-    if (WS.snap) { d.x = Math.round(d.x / 5) * 5; d.y = Math.round(d.y / 5) * 5; }
-    drag.objs.forEach((o, i) => { o.mesh.position.x = drag.origins[i].x + d.x; o.mesh.position.y = drag.origins[i].y + d.y; });
-    drag.did = true;
-    wsAttachGizmo(); wsInspectorValues(); wsOutOfBed();
+    if (!down || e.pointerId !== down.id) return;
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'touch' ? 8 : 4)) down.moved = true;
+    if (!down.tx || !down.moved) return;
+    const pt = wsRay(e).ray.intersectPlane(down.plane, new THREE.Vector3());
+    if (!pt) return;                                       // pointing at the sky
+    const lim = WS.bed, d = pt.sub(down.start);            // a low camera angle would otherwise fling shapes into the distance
+    d.set(wsSnap(Math.max(-lim, Math.min(lim, d.x))), wsSnap(Math.max(-lim, Math.min(lim, d.y))), 0);
+    wsTxMove(down.tx, d); down.did = true;
+    WS.pivot.position.copy(down.tx.c).add(d);
+    wsCheckBed();
   });
-  window.addEventListener('pointerup', e => {
-    if (!down) return;
-    if (drag) { WS.orbit.enabled = true; if (drag.did) wsCommit(); }
-    if (WS.mini && down.o === WS.mini.o && !down.moved && down.hit) wsMiniPick(down.hit);
-    if (!down.moved && !down.o && !down.shift && e.target === el) wsSelect([]);
-    else if (!down.moved && down.o && down.shift) { if (down.was) wsSelect(WS.sel.filter(x => x !== down.o)); }   // shift-click on an unselected shape was already added on press
-    else if (!down.moved && down.o) wsSelect([down.o]);
-    down = null; drag = null;
-  });
+  el.addEventListener('pointerup', e => end(e, false));
+  el.addEventListener('pointercancel', e => end(e, true));
   el.addEventListener('dblclick', e => {
     const p = wsPick(e);
-    if (!p.o) return;
+    if (!p.o || WS.mini) return;
     if (p.o.gen) { wsOpenMini(p.o); return; }
-    const t = document.getElementById('ws-text');
-    if (t) { t.focus(); t.select(); } else wsToast('This shape has no generator yet.');
+    const t = wsById('ws-text');
+    if (t) { t.focus(); t.select(); }
   });
+}
 
+// ---------------------------------------------------------------- buttons and keys
+
+function wsBindUI() {
   const root = wsEl.root;
-  // Hold a move / turn / size button to keep pressing it. One history entry is committed when it is let go.
-  const HOLD_MS = { nudge: 50, turn: 60, grow: 150 };
+  wsBindPointer();
+  ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchmove', 'keydown', 'input'].forEach(t => root.addEventListener(t, () => wsWake(800), { passive: true }));
+
+  // Hold a slide / spin / size button to keep going. One undo step is kept when it is let go.
   let hold = null;
   const holdStop = () => {
     if (!hold) return;
     clearTimeout(hold.t0); clearInterval(hold.t1);
-    const h = hold; hold = null;
-    window.removeEventListener('pointerup', holdStop); window.removeEventListener('pointercancel', holdStop);
-    if (h.did) wsCommit();
+    const did = hold.did; hold = null;
+    if (did) wsCommit();
   };
   root.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.ws-side button[data-a]');
-    const a = b && b.dataset.a, kind = a && a.split(':')[0];
-    if (!HOLD_MS[kind] || e.button !== 0 || WS.mini) return;
+    if (!e.target.closest('.ws-pop')) wsMenu(null);
+    WS.pressing = !!e.target.closest('.ws-side');          // see wsRenderSide
+    const b = e.target.closest('[data-hold]');
+    if (!b || e.button !== 0) return;
     holdStop();
-    const tick = () => { if (wsVisualAction(a, true)) hold.did = true; };
-    hold = { did: false }; tick();
-    hold.t0 = setTimeout(() => { hold.t1 = setInterval(tick, HOLD_MS[kind]); }, 350);
-    window.addEventListener('pointerup', holdStop); window.addEventListener('pointercancel', holdStop);
+    const h = hold = { did: false }, tick = () => { if (wsChange(b.dataset.a, true)) h.did = true; };
+    tick();
+    h.t0 = setTimeout(() => { h.t1 = setInterval(tick, Number(b.dataset.hold)); }, 350);
   });
-  root.addEventListener('click', e => {
-    const b = e.target.closest('[data-a],[data-m],[data-v],[data-set],[data-add]');
-    if (!b) return;
-    if (e.detail > 0 && HOLD_MS[(b.dataset.a || '').split(':')[0]] && b.closest('.ws-side')) return;   // mouse / touch presses were handled on pointerdown
-    if (b.dataset.m) { WS.mode = b.dataset.m; root.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); WS.tc.setMode(WS.mode); }
-    else if (b.dataset.v) wsView(b.dataset.v);
-    else if (b.dataset.set) { WS.set = b.dataset.set; WS.q = ''; document.getElementById('ws-q').value = ''; wsRenderCatalog(); }
-    else if (b.dataset.add) wsAddFromCatalog(b.dataset.add);
-    else wsAction(b.dataset.a);
-  });
-  document.getElementById('ws-bed').addEventListener('change', e => { WS.bed = Number(e.target.value); wsBuildBed(); wsOutOfBed(); });
-  document.getElementById('ws-q').addEventListener('input', e => { WS.q = e.target.value.trim().toLowerCase(); wsRenderCatalog(); });
-  document.getElementById('ws-file').addEventListener('change', e => { [...e.target.files].forEach(wsImportFile); e.target.value = ''; });
-  const st = wsEl.stage;
-  st.addEventListener('dragover', e => { e.preventDefault(); st.classList.add('dragover'); });
-  st.addEventListener('dragleave', () => st.classList.remove('dragover'));
-  st.addEventListener('drop', e => { e.preventDefault(); st.classList.remove('dragover'); [...e.dataTransfer.files].forEach(wsImportFile); });
+  const release = () => { holdStop(); if (WS.pressing) setTimeout(() => { WS.pressing = false; if (WS.sideStale) wsRenderSide(); }, 0); };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  window.addEventListener('blur', release);
 
-  window.addEventListener('keydown', e => {
-    if (!document.body.classList.contains('on-workshop') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-    if (WS.mini && (mod || k === 'delete' || k === 'backspace')) return;
-    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? wsRedo() : wsUndo(); }
-    else if (mod && k === 'y') { e.preventDefault(); wsRedo(); }
-    else if (mod && k === 'd') { e.preventDefault(); wsDuplicate(); }
-    else if (mod && k === 'a') { e.preventDefault(); wsSelect(WS.objs.filter(o => o.mesh.visible && !o.locked)); }
-    else if (k === 'delete' || k === 'backspace') { e.preventDefault(); wsDelete(); }
-    else if (!mod && (k === 'm' || k === 'r' || k === 's')) root.querySelector(`[data-m="${{ m: 'translate', r: 'rotate', s: 'scale' }[k]}"]`).click();
-    else if (k === 'g') wsAction('snap');
-    else if (k === 'b') wsDropSelected();
-    else if (k === 'h') wsToggle('hidden');
-    else if (k === 'f') wsFocus();
-    else if (k === 'escape') wsSelect([]);
-    else if (/^arrow(left|right|up|down)$|^page(up|down)$/.test(k) && WS.sel.length) {
-      e.preventDefault();
-      const d = { arrowleft: '-1,0,0', arrowright: '1,0,0', arrowup: '0,1,0', arrowdown: '0,-1,0', pageup: '0,0,1', pagedown: '0,0,-1' }[k];
-      const keep = WS.step; WS.step = e.shiftKey ? WS.step * 5 : e.altKey ? 1 : WS.step;
-      wsVisualAction('nudge:' + d); WS.step = keep;
-    }
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-a],[data-v],[data-set],[data-add]');
+    if (!b) { const li = e.target.closest('li[data-id]'); if (li) wsListClick(e, li); return; }
+    if (b.dataset.hold && e.detail > 0) return;            // mouse and touch presses were handled on pointerdown; keyboard presses come here
+    if (b.dataset.v) wsView(b.dataset.v);
+    else if (b.dataset.set) { WS.set = b.dataset.set; WS.q = ''; wsById('ws-q').value = ''; wsRenderCatalog(); wsById('ws-cards').scrollTop = 0; }
+    else if (b.dataset.add) wsAddFromCatalog(b.dataset.add);
+    else wsAction(b.dataset.a, b);
+  });
+  wsEl.side.addEventListener('input', wsSideInput);
+  wsEl.side.addEventListener('change', e => { if (e.target.id === 'ws-name' || e.target.id === 'ws-anycolor' || e.target.dataset.p) wsCommit(); });
+  wsById('ws-bed').addEventListener('change', e => { WS.bed = Number(e.target.value); wsBuildBed(); wsCheckBed(); wsSave(); });
+  wsById('ws-q').addEventListener('input', e => { WS.q = e.target.value.trim().toLowerCase(); wsRenderCatalog(); });
+  wsById('ws-file').addEventListener('change', e => { wsImportFiles([...e.target.files]); e.target.value = ''; });
+  const st = wsEl.stage, isFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  st.addEventListener('dragover', e => { if (isFile(e)) { e.preventDefault(); st.classList.add('dragover'); } });
+  st.addEventListener('dragleave', e => { if (!st.contains(e.relatedTarget)) st.classList.remove('dragover'); });
+  st.addEventListener('drop', e => { e.preventDefault(); st.classList.remove('dragover'); wsImportFiles([...e.dataTransfer.files]); });
+
+  window.addEventListener('keydown', wsKey);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) wsSave(); });
+}
+
+function wsKey(e) {
+  if (!WS.ready || !document.body.classList.contains('on-workshop') || document.querySelector('.site-modal')) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (k === 'escape') {
+    if (document.querySelector('.ws-menu:not([hidden])')) wsMenu(null);
+    else if (WS.mini) wsCloseMini();
+    else if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.target.blur();
+    else wsSelect([]);
+    return;
+  }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const go = fn => { e.preventDefault(); fn(); };
+  if (mod) {
+    if (k === 'z') go(() => (e.shiftKey ? wsAction('redo') : wsAction('undo')));
+    else if (k === 'y') go(() => wsAction('redo'));
+    else if (k === 'd') go(() => wsAction('dup'));
+    else if (k === 'a') go(() => { wsCloseMini(); wsSelect(WS.objs.filter(o => o.mesh.visible && !o.locked)); });
+    return;
+  }
+  if (WS.mini) return;
+  const arrow = { arrowleft: '-1,0,0', arrowright: '1,0,0', arrowup: '0,1,0', arrowdown: '0,-1,0', pageup: '0,0,1', pagedown: '0,0,-1' }[k];
+  if (k === 'delete' || k === 'backspace') go(wsDelete);
+  else if (k === 'm' || k === 'r' || k === 's') wsAction('mode:' + { m: 'translate', r: 'rotate', s: 'scale' }[k]);
+  else if (k === 'g') { wsAction('step:' + (WS.step ? 0 : WS.lastStep)); wsToast('Snap ' + (WS.step ? 'on (' + WS.step + ' mm)' : 'off')); }
+  else if (k === 'b') wsAction('drop');
+  else if (k === 'h') wsToggle('hidden');
+  else if (k === 'f') wsFocus();
+  else if (arrow && WS.sel.length) go(() => { WS.nudge = e.shiftKey ? (WS.step || 1) * 5 : e.altKey ? 1 : 0; wsChange('nudge:' + arrow); WS.nudge = 0; });
+}
+
+function wsMenu(id) {
+  ['save', 'more'].forEach(m => {
+    const el = wsById('ws-menu-' + m), open = m === id && el.hidden;
+    el.hidden = !open;
+    el.previousElementSibling.setAttribute('aria-expanded', String(open));
   });
 }
 
-function wsAction(a) {
-  if (WS.mini && /^(clear|undo|redo|del|back|import|bool-.*|dup|drop|center|mirror|resetrot|export|exportObj)$/.test(a)) { wsToast('Press Done first.'); return; }
-  if (a.startsWith('step:')) { WS.step = Number(a.slice(5)); wsRenderSide(); return; }
-  if (/^(nudge|turn|grow|color):/.test(a)) { wsVisualAction(a); return; }
-  if (a === 'edit') { const o = WS.sel[0]; if (o && o.gen) wsOpenMini(o); return; }
-  if (a === 'import') document.getElementById('ws-file').click();
+// Phone panels: '' (none), 'add', 'edit' or 'list'. On a wide screen every panel is always visible and this does nothing.
+function wsSheet(s) {
+  if (wsEl.app.dataset.sheet === s) return;
+  wsEl.app.dataset.sheet = s;
+  wsEl.root.querySelectorAll('.ws-nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === 'sheet:' + s && !!s)));
+  wsResize();
+}
+
+function wsAction(a, btn) {
+  if (a.startsWith('menu:')) { wsMenu(a.slice(5)); return; }
+  if (btn && btn.closest('.ws-menu')) wsMenu(null);
+  if (a.startsWith('sheet:')) {
+    const s = a.slice(6);
+    if (s === 'edit' && !WS.sel.length) { wsToast('Tap a shape first.'); return; }
+    wsSheet(wsEl.app.dataset.sheet === s ? '' : s); return;
+  }
+  if (a === 'help') { wsHelp(); return; }
+  if (a === 'terms') { wsDialog('Terms', wsById('site-disclaimer').innerHTML.replace('<details>', '<details open>')); return; }
+  if (a === 'back') { location.hash = ''; return; }
+  wsCloseMini();                                           // anything else finishes the generator's controls first
+  if (a === 'miniclose') return;
+  if (!WS.ready) return;
+  if (a.startsWith('step:')) { WS.step = Number(a.slice(5)); if (WS.step) WS.lastStep = WS.step; wsAttachGizmo(); wsRenderSide(); wsSave(); }
+  else if (a.startsWith('mode:')) { WS.mode = a.slice(5); wsAttachGizmo(); wsRenderSide(); }
+  else if (a.startsWith('bool-')) wsBoolean(a.slice(5));
+  else if (/^(nudge|turn|grow|color|drop|center|mirror|straight)\b/.test(a)) wsChange(a);
+  else if (a === 'edit') { const o = WS.sel[0]; if (o && o.gen) wsOpenMini(o); }
+  else if (a === 'import') wsById('ws-file').click();
   else if (a === 'export') wsExport();
   else if (a === 'exportObj') wsExportObj();
   else if (a === 'undo') wsUndo();
   else if (a === 'redo') wsRedo();
-  else if (a === 'clear') { if (!WS.objs.length || confirm('Remove everything from the Workshop?')) { WS.objs.slice().forEach(wsRemove); wsSelect([]); wsCommit(); } }
-  else if (a === 'back') location.hash = '';
+  else if (a === 'clear') { if (WS.objs.length) { WS.objs.slice().forEach(wsRemove); wsSelect([]); wsCommit(); wsToast('Everything removed.', wsUndoAct(), 9000); } }
   else if (a === 'textgen') location.hash = '#/generator/SLOT-101';
-  else if (a === 'miniclose') wsCloseMini();
-  else if (a === 'snap') { WS.snap = !WS.snap; wsEl.root.querySelector('[data-a="snap"]').classList.toggle('on', WS.snap); wsAttachGizmo(); wsToast('Snap ' + (WS.snap ? 'on (5 mm, 15°)' : 'off')); }
-  else if (a === 'tabtoggle') { WS.open = WS.open === 'all' ? 'strip' : 'all'; wsRenderCatalog(); }
-  else if (a.startsWith('bool-')) wsBoolean(a.slice(5));
   else if (a === 'dup') wsDuplicate();
   else if (a === 'del') wsDelete();
-  else if (a === 'drop') wsDropSelected();
-  else if (a === 'focus') wsFocus();
-  else if (a === 'center') { WS.sel.forEach(o => { o.mesh.position.x = 0; o.mesh.position.y = 0; }); wsAttachGizmo(); wsCommit(); wsInspectorValues(); }
-  else if (a === 'mirror') { WS.sel.forEach(o => { o.mesh.scale.x *= -1; }); wsCommit(); wsInspectorValues(); }
-  else if (a === 'resetrot') { WS.sel.forEach(o => { o.mesh.rotation.set(0, 0, 0); wsToBed(o); }); wsCommit(); wsInspectorValues(); }
+  else if (a === 'lock') wsToggle('locked');
+  else if (a === 'bringback') wsBringBack();
+  else if (a === 'swap') wsSelect(WS.sel.slice().reverse());
+  else if (a === 'multi') { WS.multi = !WS.multi; wsRenderSide(); if (WS.multi) { if (wsPhone()) wsSheet(''); wsToast('Now ' + (wsPhone() ? 'tap' : 'click') + ' more shapes to add them.', null, 4000); } }
 }
 
-function wsDropSelected() { WS.sel.forEach(o => { o.free = false; wsToBed(o); }); wsAttachGizmo(); wsCommit(); wsInspectorValues(); }
+// ---------------------------------------------------------------- add panel
 
-function wsFocus() {
-  const list = WS.sel.length ? WS.sel : WS.objs;
-  if (!list.length) return;
-  if (list.length === 1) { wsZoomTo(list[0]); return; }
-  const b = new THREE.Box3(); list.forEach(o => b.union(wsBox(o)));
-  const c = b.getCenter(new THREE.Vector3()), d = Math.max(b.getSize(new THREE.Vector3()).length() * 1.8, 60);
-  WS.orbit.target.copy(c);
-  WS.cam.position.copy(c).add(new THREE.Vector3(0.6, -0.8, 0.6).normalize().multiplyScalar(d));
-}
-
-function wsToggle(key) {
-  WS.sel.forEach(o => { o[key] = !o[key]; if (key === 'hidden') o.mesh.visible = !o.hidden; });
-  wsAttachGizmo(); wsCommit(); wsRenderSide();
-}
-
-// ---------------------------------------------------------------- catalog UI
-
-// Generator cards use the homepage hologram art, still (first frame, no hover motion). Falls back to the thumbnail.
-function wsHoloIcon(i) {
-  const m = WS.holo, id = i.img && i.img.replace(/^.*\/([^/]+)\.\w+$/, '$1'), e = m && id && m.tiles[id];
-  if (!e) return '';
-  // The 192 px poster (frame 0) is a few KB; the 24-frame atlas is hundreds of KB, so cards never fetch it.
-  if (e.poster) return `<span class="ws-ic ws-holo" style="width:84px;height:84px;background-image:url(assets/thumbnails/sprites/${e.poster});background-size:100% 100%"></span>`;
-  const sheet = e.file ? e : m.sheets[e.sheet], cols = e.cols || m.cols, rows = e.rowsPerBlock || m.rowsPerBlock, f = (e.order || [0])[0] || 0;
-  const S = 84, k = S / m.cell, col = f % cols, row = rows * (e.block || 0) + Math.floor(f / cols);
-  return `<span class="ws-ic ws-holo" style="width:${S}px;height:${S}px;background-image:url(assets/thumbnails/sprites/${sheet.file});background-size:${sheet.width * k}px ${sheet.height * k}px;background-position:${-col * S}px ${-row * S}px"></span>`;
-}
-
+// Generator cards use the homepage hologram art: the 192 px poster is a few KB (the 24-frame atlas is hundreds, so it is never fetched here).
 function wsCard(i) {
-  const holo = i.gen ? wsHoloIcon(i) : '';
-  const ic = holo || ((i.img || i.thumb) ? `<img class="ws-ic" src="${i.img || i.thumb}" alt="" draggable="false">` : `<span class="ws-ic">${i.icon}</span>`);
-  return `<button class="ws-card" data-add="${escapeHTML(i.id)}" title="${escapeHTML(i.name)}${i.gen ? ' (has a generator)' : ''}">${ic}<span class="ws-nm">${escapeHTML(i.name)}</span></button>`;
+  const id = i.img && i.img.replace(/^.*\/([^/]+)\.\w+$/, '$1'), e = WS.holo && id && WS.holo.tiles[id];
+  const src = e && e.poster ? 'assets/thumbnails/sprites/' + e.poster : i.img || i.thumb;
+  const ic = src ? `<img src="${escapeHTML(src)}" alt="" loading="lazy" draggable="false">` : `<span class="ws-emoji">${i.icon}</span>`;
+  return `<button class="ws-card" data-add="${escapeHTML(i.id)}" title="${escapeHTML(i.name)}">${ic}<span>${escapeHTML(i.name)}</span></button>`;
 }
 
 function wsRenderCatalog() {
-  const q = WS.q, all = WS.open === 'all' || q;
-  document.getElementById('ws-sets').innerHTML =
-    WS.sets.map(s => `<button class="ws-chip${s.id === WS.set && !q ? ' on' : ''}" data-set="${s.id}">${escapeHTML(s.name)} <small>${s.items.length}</small></button>`).join('') +
-    '<span class="ws-spacer" style="flex:1"></span><span class="ws-note" id="ws-status" style="color:var(--bp-amber)"></span>';
-  document.getElementById('ws-tabtoggle').textContent = all ? '▴ Collapse' : '▾ All sets';
-  const strip = document.getElementById('ws-strip'), full = document.getElementById('ws-all');
-  strip.hidden = all; full.hidden = !all;
-  if (!all) strip.innerHTML = WS.sets.find(s => s.id === WS.set).items.map(wsCard).join('');
-  else {
-    const sets = WS.sets.map(s => ({ s, items: q ? s.items.filter(i => i.name.toLowerCase().includes(q)) : s.items })).filter(x => x.items.length);
-    full.innerHTML = sets.length ? sets.map(x => `<h4>${escapeHTML(x.s.name)}</h4><div class="ws-grid-set">${x.items.map(wsCard).join('')}</div>`).join('') : '<p class="ws-note">No shapes match.</p>';
-  }
-  wsOutOfBed();
+  const q = WS.q;
+  wsById('ws-sets').innerHTML = WS.sets.map(s => `<button class="ws-chip" data-set="${s.id}" aria-pressed="${s.id === WS.set && !q}">${escapeHTML(s.name)}</button>`).join('');
+  const sets = q ? WS.sets.map(s => ({ s, items: s.items.filter(i => i.name.toLowerCase().includes(q)) })).filter(x => x.items.length) : [{ s: null, items: WS.sets.find(s => s.id === WS.set).items }];
+  wsById('ws-cards').innerHTML = sets.length ? sets.map(x => `${x.s ? `<h5>${escapeHTML(x.s.name)}</h5>` : ''}<div class="ws-grid-set">${x.items.map(wsCard).join('')}</div>`).join('') : '<p class="ws-note">Nothing matches that search.</p>';
 }
 
-// ---------------------------------------------------------------- inspector
+// ---------------------------------------------------------------- edit panel
 
-function wsRenderSide() {
-  const side = wsEl.side, sel = WS.sel;
-  const list = WS.objs.slice().reverse().map(o => `<li data-id="${o.id}" class="${sel.includes(o) ? 'sel' : ''}"><span class="n">${escapeHTML(o.name)}${o.gen ? ' ⚙' : ''}</span>
-      <button data-t="hidden" title="Hide / show (H)">${o.hidden ? '◌' : '◉'}</button><button data-t="locked" title="Lock">${o.locked ? '🔒' : '🔓'}</button></li>`).join('');
-  let insp = '<p class="ws-note">👆 Tap a shape to pick it. Drag it to move it. Drag empty space to look around. Hold Shift and tap to pick more than one. Double-click a ⚙ shape to edit it.</p>';
-  if (WS.mini) {
-    insp = `<h4>✏️ Editing ${escapeHTML(WS.mini.o.name)}</h4><p class="ws-note">The shape is locked in place. Use the editor beside it and watch it change here. Click the shape to stamp or place things where the generator allows. Press <b>✅ Done</b> to unlock it.</p>`;
-  } else if (sel.length) {
-    const o = sel[0], one = sel.length === 1;
-    const B = (a, ic, label, tip) => `<button class="ws-big" data-a="${a}" title="${tip || label}"><span>${ic}</span><small>${label}</small></button>`;
-    const colors = ['#ff5252', '#ff9f1c', '#ffd400', '#7bd34a', '#00c2a8', '#4aa3ff', '#7a5cff', '#ff6ec7', '#ffffff', '#9aa5b1', '#6b4a2f', '#222222'];
-    insp = `<h4>${one ? escapeHTML(o.name) : sel.length + ' shapes'}</h4>
-      ${one ? `<input type="text" id="ws-name" value="${escapeHTML(o.name)}" aria-label="Name">` : ''}
-      <div class="ws-note" id="ws-dims"></div>
-      ${one && o.params ? wsParamHTML(o) : ''}
-      ${one && o.gen ? `<button class="ws-big ws-wide" data-a="edit" title="Edit this shape (or double-click it)"><span>✏️</span><small>Edit this shape</small></button>` : ''}
-      <div class="ws-note">Move it <span class="ws-steps">${[1, 5, 10].map(n => `<button class="ws-step${WS.step === n ? ' on' : ''}" data-a="step:${n}">${n === 1 ? 'tiny' : n === 5 ? 'small' : 'big'}</button>`).join('')}</span></div>
-      <div class="ws-pad">
-        ${B('nudge:0,1,0', '⬆️', 'Back')}${B('nudge:0,0,1', '🛗', 'Up')}${B('nudge:0,0,-1', '⬇️', 'Down')}
-        ${B('nudge:-1,0,0', '⬅️', 'Left')}${B('nudge:0,-1,0', '🔽', 'Front')}${B('nudge:1,0,0', '➡️', 'Right')}
-      </div>
-      <div class="ws-note">Arrow keys nudge it too (Shift = bigger steps, PageUp/PageDown = up/down)</div>
-      <div class="ws-note">Turn it</div>
-      <div class="ws-btns3">${B('turn:z,15', '↺', 'Spin left')}${B('turn:z,-15', '↻', 'Spin right')}${B('turn:z,90', '⟲', 'Quarter')}
-        ${B('turn:x,90', '🤸', 'Tip over')}${B('turn:y,90', '🎡', 'Roll')}${B('turn:x,180', '🙃', 'Flip')}</div>
-      <div class="ws-note">Scale</div>
-      <div class="ws-btns3">
-        <div class="ws-col">${B('grow:1.25,1.25,1.25', '🐘', 'Bigger')}${B('grow:0.8,0.8,0.8', '🐜', 'Smaller')}</div>
-        <div class="ws-col">${B('grow:1,1,1.25', '🦒', 'Taller')}${B('grow:1,1,0.8', '🥞', 'Flatter')}</div>
-        <div class="ws-col">${B('grow:1.25,1,1', '↔️', 'Wider')}${B('grow:0.8,1,1', '🤏', 'Thinner')}</div>
-      </div>
-      <div class="ws-note">Colour</div>
-      <div class="ws-colors">${colors.map(c => `<button class="ws-sw" data-a="color:${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
-      <div class="ws-note">Do more</div>
-      <div class="ws-btns3">${B('dup', '👯', 'Copy', 'Duplicate (Ctrl+D)')}${B('del', '🗑️', 'Delete', 'Delete')}${B('drop', '⏬', 'To bed', 'Put it on the bed (B)')}
-        ${B('center', '⏺️', 'To middle', 'Move it to the middle of the bed')}${B('mirror', '🪞', 'Mirror')}</div>
-      <div class="ws-note">Join shapes ${sel.length > 1 ? '(the first one you picked is the base)' : '(pick 2 or more)'}</div>
-      <div class="ws-btns3">${B('bool-union', '🧩', 'Merge')}${B('bool-subtract', '✂️', 'Cut')}${B('bool-intersect', '🔗', 'Overlap')}</div>`;
+const WS_COLORS = ['#ff5252', '#ff9f1c', '#ffd400', '#7bd34a', '#00c2a8', '#4aa3ff', '#7a5cff', '#ff6ec7', '#ffffff', '#9aa5b1', '#6b4a2f', '#222222'];
+
+function wsBtn(a, icon, label, tip, hold) {
+  return `<button class="ws-b" data-a="${a}"${hold ? ` data-hold="${hold}"` : ''} title="${tip || label}">${wsIcon(icon)}<span>${label}</span></button>`;
+}
+
+// Only the buttons of the chosen tool are shown: Move, Turn or Size.
+function wsPadHTML() {
+  if (WS.mode === 'rotate') {
+    return `<div class="ws-pad">${wsBtn('turn:z,15', 'spinl', 'Spin left', '15 degrees', 110)}${wsBtn('turn:z,-15', 'spinr', 'Spin right', '15 degrees', 110)}${wsBtn('turn:z,90', 'quarter', 'Quarter', 'Quarter turn')}${wsBtn('mirror', 'mirror', 'Mirror')}
+      ${wsBtn('turn:x,90', 'tip', 'Tip over')}${wsBtn('turn:y,90', 'roll', 'Roll')}${wsBtn('turn:x,180', 'flip', 'Flip', 'Upside down')}${wsBtn('straight', 'straight', 'Reset', 'Undo all turning')}</div>`;
   }
-  side.innerHTML = `<div><h4>Selection</h4>${insp}</div><div><h4>Scene (${WS.objs.length})</h4><ul class="ws-list">${list || '<li class="ws-note">Empty</li>'}</ul>
-    <p class="ws-note">Keys: M move · R rotate · S scale · G snap · B drop to bed · H hide · F focus · Ctrl+D duplicate · Ctrl+Z undo · Del delete</p>
-    <div class="ws-btns" style="margin:4px 0"><button data-a="export">💾 Save STL</button><button data-a="exportObj">🎨 Save OBJ (colours)</button></div><p class="ws-note">Private: files never leave your browser.</p></div>`;
-  side.onclick = e => {
-    const li = e.target.closest('li[data-id]');
-    if (!li) return;
-    const o = WS.objs.find(x => x.id === Number(li.dataset.id)), t = e.target.closest('button[data-t]');
-    if (t) { o[t.dataset.t] = !o[t.dataset.t]; if (t.dataset.t === 'hidden') o.mesh.visible = !o.hidden; wsAttachGizmo(); wsCommit(); wsRenderSide(); }
-    else wsSelect(e.shiftKey ? WS.sel.concat(o) : [o]);
-  };
-  side.oninput = wsSideInput;
-  side.onchange = e => { if (e.target.id === 'ws-name' || e.target.dataset.p) wsCommit(); };
-  wsInspectorValues();
+  if (WS.mode === 'scale') {
+    const g = (f, i, l) => wsBtn('grow:' + f, i, l, '', 150);
+    return `<div class="ws-pad">${g('1.1,1.1,1.1', 'bigger', 'Bigger')}${g('1,1,1.1', 'taller', 'Taller')}${g('1.1,1,1', 'wider', 'Wider')}${g('1,1.1,1', 'deeper', 'Deeper')}
+      ${g('0.9,0.9,0.9', 'smaller', 'Smaller')}${g('1,1,0.9', 'flatter', 'Shorter')}${g('0.9,1,1', 'thinner', 'Narrower')}${g('1,0.9,1', 'shallower', 'Shallower')}</div>`;
+  }
+  const n = (d, i, l) => wsBtn('nudge:' + d, i, l, '', 60);
+  return `<div class="ws-pad"><i></i>${n('0,1,0', 'back2', 'Back')}<i></i>${n('0,0,1', 'up', 'Lift')}
+    ${n('-1,0,0', 'left', 'Left')}${wsBtn('center', 'middle', 'Middle', 'Middle of the bed')}${n('1,0,0', 'right', 'Right')}${n('0,0,-1', 'down', 'Lower')}
+    <i></i>${n('0,-1,0', 'front2', 'Front')}<i></i>${wsBtn('drop', 'bed', 'To bed', 'Put it on the bed (B)')}</div>`;
+}
+
+function wsCombineHTML() {
+  const sel = WS.sel, n = o => `<b>${escapeHTML(o.name)}</b>`;
+  if (sel.length < 2) return '';
+  return `<div class="ws-block"><h5>Combine</h5><div class="ws-three">${wsBtn('bool-union', 'merge', 'Merge', 'Join them into one shape')}${wsBtn('bool-subtract', 'cut', 'Cut', 'Cut the others out of the first')}${wsBtn('bool-intersect', 'overlap', 'Overlap', 'Keep only the part they share')}</div>
+    <p class="ws-note">Cut takes ${sel.length === 2 ? n(sel[1]) : sel.length - 1 + ' shapes'} out of ${n(sel[0])}. ${sel.length === 2 ? '<button class="ws-link" data-a="swap">Swap</button>' : ''}</p></div>`;
 }
 
 function wsParamHTML(o) {
   const p = o.params;
-  return `<div class="ws-note">Shape settings</div>` + (o.cat === 'text'
-    ? `<textarea id="ws-text" data-p="text" rows="2" class="bp-input" style="width:100%" aria-label="Text">${escapeHTML(p.text)}</textarea>
-       <label>Height <input type="number" data-p="size" min="3" max="120" value="${p.size}"> mm</label>
-       <label>Thickness <input type="number" data-p="thickness" min="0.4" max="60" step="0.2" value="${p.thickness}"> mm</label>
-       <label><input type="checkbox" data-p="bold" ${p.bold ? 'checked' : ''}> Bold</label>
-       <button class="ws-big ws-wide" data-a="textgen" title="Fonts, plaques, shadowboxes and LED letters (then Send to Workshop)"><span>🔤</span><small>Open the Text Generator</small></button>` : '');
+  if (o.cat !== 'text') return '';
+  return `<div class="ws-block"><textarea id="ws-text" data-p="text" rows="2" maxlength="300" class="bp-input" aria-label="Text">${escapeHTML(p.text)}</textarea>
+    <div class="ws-fields"><label>Size <input type="number" data-p="size" min="3" max="120" value="${p.size}"></label><label>Thick <input type="number" data-p="thickness" min="0.4" max="60" step="0.2" value="${p.thickness}"></label><label><input type="checkbox" data-p="bold" ${p.bold ? 'checked' : ''}> Bold</label></div>
+    <button class="ws-link" data-a="textgen">More fonts in the Text Generator</button></div>`;
+}
+
+function wsInspectorHTML() {
+  const sel = WS.sel;
+  if (WS.mini) return `<h4>${escapeHTML(WS.mini.o.name)}</h4><p class="ws-note">Use the controls and watch the shape change. Click the shape to place stamps, where the generator has them. Press <b>Done</b> when you are happy.</p>`;
+  if (!sel.length) return '';
+  const o = sel[0], one = sel.length === 1, locked = sel.every(x => x.locked), any = '#' + o.color.toString(16).padStart(6, '0');
+  const head = `${one ? `<input type="text" id="ws-name" maxlength="60" value="${escapeHTML(o.name)}" aria-label="Name">` : `<h4>${sel.length} shapes</h4>`}<div class="ws-note" id="ws-dims"></div>`;
+  if (locked) return `<div class="ws-block">${head}<button class="ws-b ws-wide" data-a="lock">${wsIcon('unlock')}<span>Unlock to change it</span></button></div>`;
+  const seg = [['translate', 'move', 'Move', 'M'], ['rotate', 'turn', 'Turn', 'R'], ['scale', 'size', 'Size', 'S']];
+  return `<div class="ws-block">${head}
+      ${one && o.gen ? `<button class="ws-b ws-wide ws-hot" data-a="edit">${wsIcon('edit')}<span>Change this shape</span></button>` : ''}
+      <div class="ws-quick">${wsBtn('dup', 'copy', 'Copy', 'Copy (Ctrl+D)')}<button class="ws-b" data-a="multi" aria-pressed="${WS.multi}" title="Pick more shapes (or hold Shift)">${wsIcon('multi')}<span>${WS.multi ? 'Picking' : 'Pick more'}</span></button>${wsBtn('lock', 'lock', 'Lock', 'Keep it from moving')}${wsBtn('del', 'trash', 'Delete', 'Delete (Del)')}</div></div>
+    ${wsCombineHTML()}
+    ${one && o.params ? wsParamHTML(o) : ''}
+    <div class="ws-block"><div class="ws-seg" role="group" aria-label="Tool">${seg.map(([m, i, l, k]) => `<button data-a="mode:${m}" aria-pressed="${WS.mode === m}" title="${l} (${k})">${wsIcon(i)}<span>${l}</span></button>`).join('')}</div>
+      ${wsPadHTML()}
+      ${WS.mode === 'scale' ? '' : `<div class="ws-steps"><span>Snap</span>${[[0, 'Off'], [1, '1'], [5, '5'], [10, '10 mm']].map(([n, l]) => `<button data-a="step:${n}" aria-pressed="${WS.step === n}">${l}</button>`).join('')}</div>`}</div>
+    <div class="ws-block"><h5>Colour</h5><div class="ws-colors">${WS_COLORS.map(c => `<button class="ws-sw" data-a="color:${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === any}"></button>`).join('')}<label class="ws-sw ws-any" title="Any colour"><input type="color" id="ws-anycolor" value="${any}" aria-label="Any colour"></label></div></div>`;
+}
+
+function wsListHTML() {
+  const sel = WS.sel;
+  if (!WS.objs.length) return '<h5>Shapes</h5><p class="ws-note">Nothing here yet.</p>';
+  return `<h5>Shapes (${WS.objs.length})</h5><ul class="ws-list">${WS.objs.slice().reverse().map(o => `<li data-id="${o.id}" class="${sel.includes(o) ? 'sel' : ''}${o.hidden ? ' off' : ''}">
+      <button class="n"><i style="background:#${o.color.toString(16).padStart(6, '0')}"></i>${escapeHTML(o.name)}</button>
+      <button data-t="hidden" title="${o.hidden ? 'Show' : 'Hide'}" aria-label="${o.hidden ? 'Show' : 'Hide'} ${escapeHTML(o.name)}">${wsIcon(o.hidden ? 'eyeoff' : 'eye')}</button>
+      <button data-t="locked" class="${o.locked ? 'on' : ''}" title="${o.locked ? 'Unlock' : 'Lock'}" aria-label="${o.locked ? 'Unlock' : 'Lock'} ${escapeHTML(o.name)}">${wsIcon(o.locked ? 'lock' : 'unlock')}</button></li>`).join('')}</ul>`;
+}
+
+function wsListClick(e, li) {
+  const o = WS.objs.find(x => x.id === Number(li.dataset.id)), t = e.target.closest('button[data-t]');
+  if (!o) return;
+  wsCloseMini();
+  if (t) wsToggle(t.dataset.t, o);
+  else if (e.shiftKey || e.ctrlKey || e.metaKey || WS.multi) wsToggleSel(o);
+  else { wsSelect([o]); if (wsPhone()) wsSheet('edit'); }
+}
+
+function wsRenderSide() {
+  // Replacing the panel between a press and its click would swallow the click (typing a name, then pressing a button), so wait for it.
+  if (WS.pressing) { WS.sideStale = true; wsInspectorValues(); return; }
+  WS.sideStale = false;
+  const act = document.activeElement, inside = act && wsEl.side.contains(act), sel = WS.sel.map(o => o.id).join();
+  const typing = inside && act.matches('input,textarea') && WS.sideSel === sel;
+  if (!typing) {
+    const key = inside && (act.id ? '#' + act.id : act.dataset.a ? `[data-a="${act.dataset.a}"]` : null);
+    wsById('ws-insp').innerHTML = wsInspectorHTML();
+    const again = key && wsById('ws-insp').querySelector(key);
+    if (again) again.focus({ preventScroll: true });       // keep the keyboard on the same button
+  }
+  WS.sideSel = sel;
+  wsById('ws-shapes').innerHTML = wsListHTML();
+  wsById('ws-empty').hidden = !WS.ready || WS.objs.length > 0;
+  wsById('ws-nav-count').textContent = WS.objs.length ? `Shapes (${WS.objs.length})` : 'Shapes';
+  wsById('ws-nav-edit').disabled = !WS.sel.length;
+  if (!WS.sel.length && wsEl.app.dataset.sheet === 'edit') wsSheet('');
+  wsEl.root.querySelector('[data-a="undo"]').disabled = WS.hi <= 0;
+  wsEl.root.querySelector('[data-a="redo"]').disabled = WS.hi >= WS.hist.length - 1;
+  wsInspectorValues();
 }
 
 function wsInspectorValues() {
-  const d = document.getElementById('ws-dims');
+  const d = wsById('ws-dims');
   if (!d || !WS.sel.length) return;
-  const b = new THREE.Box3(); WS.sel.forEach(o => b.union(wsBox(o)));
-  const z = b.getSize(new THREE.Vector3());
-  d.textContent = `${z.x.toFixed(0)} × ${z.y.toFixed(0)} × ${z.z.toFixed(0)} mm`;
+  const b = wsUnionBox(WS.sel), z = b.getSize(new THREE.Vector3()), f = v => (v < 10 ? v.toFixed(1) : v.toFixed(0));
+  d.textContent = `${f(z.x)} wide × ${f(z.y)} deep × ${f(z.z)} tall mm${b.min.z > 0.05 ? ', ' + f(b.min.z) + ' above the bed' : ''}`;
 }
 
 function wsSideInput(e) {
   const t = e.target, o = WS.sel[0];
   if (!o) return;
-  if (t.id === 'ws-name') { o.name = t.value; wsEl.side.querySelector('h4').textContent = o.name; }
-  else if (t.dataset.p) {
-    o.params[t.dataset.p] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? Number(t.value) || 1 : t.value;
-    const g = wsCentre(WS.cat[o.cat].build(o.params)); o.mesh.geometry.dispose(); o.geo = o.mesh.geometry = g;
-    wsToBed(o); wsAttachGizmo(); wsInspectorValues();
-  }
+  if (t.id === 'ws-name') { if (t.value.trim()) o.name = t.value.trim(); return; }
+  if (t.id === 'ws-anycolor') { wsChange('color:' + t.value, true); return; }
+  if (!t.dataset.p) return;
+  let v = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.type === 'number') { v = Number(t.value); if (!(v >= Number(t.min) && v <= Number(t.max))) return; }      // half-typed number: wait
+  const was = wsBox(o);
+  o.params = { ...o.params, [t.dataset.p]: v };
+  o.geo.dispose(); o.geo = o.mesh.geometry = wsCentre(WS.cat[o.cat].build(o.params));
+  o.mesh.position.z += was.min.z - wsBox(o).min.z;
+  wsAttachGizmo(); wsCheckBed(); wsInspectorValues();
 }
 
-// Big visual buttons: "nudge:x,y,z", "turn:axis,degrees", "grow:sx,sy,sz", "color:#hex".
-// With keep set the history entry is left to the caller (hold-to-repeat); returns whether anything was changed.
-function wsVisualAction(a, keep) {
-  if (WS.mini) { wsToast('Press Done to unlock the shape first.'); return false; }
-  const [kind, arg] = a.split(':'), v = arg.split(',');
-  const list = WS.sel.filter(o => !o.locked);
-  if (!list.length) return false;
-  if (kind === 'nudge') list.forEach(o => { const n = v.map(Number); if (n[2] > 0) o.free = true; o.mesh.position.add(new THREE.Vector3(...n).multiplyScalar(WS.step)); });
-  else if (kind === 'turn') list.forEach(o => o.mesh.rotateOnWorldAxis(new THREE.Vector3(v[0] === 'x' ? 1 : 0, v[0] === 'y' ? 1 : 0, v[0] === 'z' ? 1 : 0), Number(v[1]) * Math.PI / 180));
-  else if (kind === 'grow') list.forEach(o => o.mesh.scale.multiply(new THREE.Vector3(...v.map(Number))));
-  else if (kind === 'color') list.forEach(o => { o.color = parseInt(v[0].slice(1), 16); o.mesh.material.color.setHex(o.color); });
-  if (kind !== 'color') { wsKeepOnBed(); wsAttachGizmo(); }
-  if (keep) wsInspectorValues(); else { wsCommit(); wsInspectorValues(); }
-  return true;
-}
-
-// ---------------------------------------------------------------- boolean merge / cut
+// ---------------------------------------------------------------- merge / cut / overlap
 
 // CSG comes from three-bvh-csg, loaded on first use from a local bundle in vendor/three-csg (it needs a newer three than the editor,
 // so shapes are passed across as plain vertex arrays). Works best on closed shapes; open or self-overlapping meshes may
 // give rough results.
 let wsCsgLib = null;
 function wsCsg() {
-  if (!wsCsgLib) wsCsgLib = import('../vendor/three-csg/three-csg.bundle.js');
+  if (!wsCsgLib) wsCsgLib = import('../vendor/three-csg/three-csg.bundle.js').catch(err => { wsCsgLib = null; throw err; });
   return wsCsgLib;
 }
 
 async function wsBoolean(op) {
+  if (WS.combining) return;
   const parts = WS.sel.filter(o => o.mesh.visible && !o.locked);
-  if (parts.length < 2) { wsToast('Select two or more shapes first.'); return; }
-  wsToast('Combining shapes…');
-  let lib;
-  try { lib = await wsCsg(); } catch (err) { wsToast('Could not load the boolean tool. Check your connection.'); return; }
-  const { three: T2, utils, csg } = lib;
-  const brush = o => {
-    o.mesh.updateMatrixWorld(true);
-    const src = o.geo.index ? o.geo.toNonIndexed() : o.geo, p = src.attributes.position, v = new THREE.Vector3(), arr = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.mesh.matrixWorld); arr.set([v.x, v.y, v.z], i * 3); }
-    if (o.mesh.matrixWorld.determinant() < 0) for (let i = 0; i < p.count; i += 3) { const t = arr.slice(i * 3 + 3, i * 3 + 6); arr.copyWithin(i * 3 + 3, i * 3 + 6, i * 3 + 9); arr.set(t, i * 3 + 6); }
-    let g = new T2.BufferGeometry(); g.setAttribute('position', new T2.BufferAttribute(arr, 3));
-    g.setAttribute('normal', new T2.BufferAttribute(new Float32Array(arr.length), 3));
-    g.setAttribute('uv', new T2.BufferAttribute(new Float32Array(p.count * 2), 2));
-    g = utils.mergeVertices(g, 1e-4); g.computeVertexNormals();
-    const b = new csg.Brush(g); b.updateMatrixWorld(); return b;
-  };
+  if (parts.length < 2) { wsToast('Pick two or more shapes that are not locked.'); return; }
+  const base = wsBox(parts[0]), touching = parts.slice(1).filter(o => wsBox(o).intersectsBox(base));
+  if (op !== 'union' && !touching.length) { wsToast('Those shapes do not touch. Slide them into each other first.'); return; }
+  WS.combining = true; wsEl.app.classList.add('busy');
+  wsToast('Combining shapes…', null, 60000);
   try {
+    const { three: T2, utils, csg } = await wsCsg();
+    await new Promise(res => setTimeout(res, 30));         // let the message appear before the heavy work
+    if (parts.some(o => !WS.objs.includes(o))) { wsToast('The shapes changed, so nothing was combined.'); return; }
+    const brush = o => {
+      const arr = [];
+      wsEachTriangle(o, (...t) => { for (let i = 0; i < 9; i++) arr.push(t[i]); });
+      let g = new T2.BufferGeometry(); g.setAttribute('position', new T2.BufferAttribute(new Float32Array(arr), 3));
+      g = utils.mergeVertices(g, 1e-4);
+      g.computeVertexNormals();
+      g.setAttribute('uv', new T2.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      const b = new csg.Brush(g); b.updateMatrixWorld(); return b;
+    };
     const ev = new csg.Evaluator(), type = { union: csg.ADDITION, subtract: csg.SUBTRACTION, intersect: csg.INTERSECTION }[op];
     let acc = brush(parts[0]);
     for (const o of parts.slice(1)) { acc = ev.evaluate(acc, brush(o), type); acc.updateMatrixWorld(); }
-    const pos = acc.geometry.getAttribute('position'), idx = acc.geometry.index;
-    if (!pos || pos.count < 3) { wsToast(op === 'intersect' ? 'Those shapes do not overlap, so nothing is left.' : 'The result is empty.'); return; }
-    const g = new THREE.BufferGeometry();
-    const flat = new Float32Array((idx ? idx.count : pos.count) * 3);
-    for (let i = 0; i < flat.length / 3; i++) { const k = idx ? idx.getX(i) : i; flat.set([pos.getX(k), pos.getY(k), pos.getZ(k)], i * 3); }
-    g.setAttribute('position', new THREE.BufferAttribute(flat, 3));
-    const box = new THREE.Box3().setFromBufferAttribute(g.attributes.position), c = box.getCenter(new THREE.Vector3());
+    const pos = acc.geometry.getAttribute('position'), idx = acc.geometry.index, range = acc.geometry.drawRange;
+    const n = Math.min(idx ? idx.count : pos.count, range.count), flat = [];
+    for (let i = 0; i + 2 < n; i += 3) {
+      const t = [];
+      for (let j = 0; j < 3; j++) { const k = idx ? idx.getX(i + j) : i + j; t.push(pos.getX(k), pos.getY(k), pos.getZ(k)); }
+      if (t.every(isFinite)) for (let j = 0; j < 9; j++) flat.push(t[j]);
+    }
+    if (!flat.length) { wsToast(op === 'intersect' ? 'Those shapes share no space, so nothing would be left.' : 'Nothing would be left, so nothing was changed.'); return; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(flat), 3));
+    g.computeBoundingBox();
+    const c = g.boundingBox.getCenter(new THREE.Vector3());
     wsCentre(g);
-    const name = { union: 'Merged', subtract: 'Cut', intersect: 'Intersection' }[op];
+    const word = { union: 'Merged', subtract: 'Cut', intersect: 'Overlap' }[op];
     parts.forEach(wsRemove);
-    const r = wsAddObject({ name, geo: g, color: parts[0].color, pos: c.toArray(), quat: [0, 0, 0, 1], scale: [1, 1, 1] });
+    WS.multi = false;
+    const r = wsAddObject({ name: wsFreeName(op === 'subtract' ? parts[0].name : word), geo: g, color: parts[0].color, pos: c.toArray(), quat: [0, 0, 0, 1], scale: [1, 1, 1] });
     wsSelect([r]); wsCommit();
-    wsToast(name + ' done. Press Ctrl+Z to undo.');
-  } catch (err) { wsToast('Could not combine those shapes (they may not be closed solids).'); }
+    wsToast({ union: 'Merged into one shape.', subtract: 'Cut done.', intersect: 'Kept the part they share.' }[op], wsUndoAct());
+  } catch (err) {
+    console.error(err);
+    wsToast('Could not combine those shapes. They may have gaps in their surface.', null, 5000);
+  } finally { WS.combining = false; wsEl.app.classList.toggle('busy', WS.busy > 0); }
 }
 
-// ---------------------------------------------------------------- history and autosave
+// ---------------------------------------------------------------- undo
 
 function wsSnapshot() {
-  return WS.objs.map(o => ({ id: o.id, name: o.name, cat: o.cat, params: o.params && { ...o.params }, gen: o.gen, genParams: o.genParams, genState: o.genState, geo: o.geo, color: o.color, free: o.free, locked: o.locked, hidden: o.hidden,
+  return WS.objs.map(o => ({ id: o.id, name: o.name, cat: o.cat, params: o.params, gen: o.gen, genParams: o.genParams, genState: o.genState, geo: o.geo, color: o.color, locked: o.locked, hidden: o.hidden,
     pos: o.mesh.position.toArray(), quat: o.mesh.quaternion.toArray(), scale: o.mesh.scale.toArray() }));
 }
 
-function wsRestore(snap) {
+function wsRestore(h) {
   WS.objs.slice().forEach(wsRemove);
-  wsCloseMini();
-  snap.forEach(s => wsAddObject({ ...s, geo: s.cat ? null : s.geo }));
-  wsSelect([]); wsOutOfBed();
+  h.objs.forEach(s => wsAddObject(s));
+  wsSelect(WS.objs.filter(o => h.sel.includes(o.id)));
+  wsCheckBed(); wsSave();
 }
 
-function wsCommit(first) {
-  if (first) { WS.hist = []; WS.hi = -1; }
-  WS.hist = WS.hist.slice(0, WS.hi + 1);
-  WS.hist.push(wsSnapshot()); if (WS.hist.length > 80) WS.hist.shift();
-  WS.hi = WS.hist.length - 1;
-  wsRenderSide(); wsOutOfBed(); wsSave();
-}
-function wsUndo() { if (!WS.mini && WS.hi > 0) { WS.hi--; wsRestore(WS.hist[WS.hi]); wsSave(); } }
-function wsRedo() { if (!WS.mini && WS.hi < WS.hist.length - 1) { WS.hi++; wsRestore(WS.hist[WS.hi]); wsSave(); } }
-
-// Autosave keeps the catalog shapes only (imported STLs can be large; they are not stored). Local to this browser.
-function wsSave() {
-  try {
-    const keep = wsSnapshot().filter(s => s.cat).map(({ geo, ...rest }) => rest);
-    localStorage.setItem(WS_SAVE_KEY, JSON.stringify({ bed: WS.bed, objs: keep }));
-  } catch (err) { /* storage unavailable: autosave is optional */ }
-}
-function wsLoad() {
-  try {
-    const d = JSON.parse(localStorage.getItem(WS_SAVE_KEY) || 'null');
-    if (!d) return false;
-    WS.bed = d.bed || 256; document.getElementById('ws-bed').value = WS.bed; wsBuildBed();
-    d.objs.filter(s => WS.cat[s.cat]).forEach(s => wsAddObject(s));
-    return WS.objs.length > 0;
-  } catch (err) { return false; }
-}
-
-// ---------------------------------------------------------------- STL in and out
-
-function wsParseSTL(buf) {
-  const dv = new DataView(buf), n = dv.getUint32(80, true);
-  const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(80, buf.byteLength)));
-  if (84 + n * 50 === buf.byteLength && !(head.startsWith('solid') && buf.byteLength > 84 && new TextDecoder().decode(new Uint8Array(buf, 84, 12)).includes('facet'))) {
-    const pos = new Float32Array(n * 9);
-    for (let i = 0; i < n; i++) for (let j = 0; j < 9; j++) pos[i * 9 + j] = dv.getFloat32(84 + i * 50 + 12 + j * 4, true);
-    return pos;
+// Call after every finished change: keeps an undo step (unless nothing really changed), refreshes the panels and autosaves.
+function wsCommit() {
+  const objs = wsSnapshot(), sig = JSON.stringify(objs.map(({ geo, genParams, genState, ...s }) => [s, geo.uuid]));
+  const last = WS.hist[WS.hi];
+  if (!last || last.sig !== sig) {
+    WS.hist = WS.hist.slice(0, WS.hi + 1);
+    WS.hist.push({ objs, sig, sel: WS.sel.map(o => o.id) });
+    if (WS.hist.length > 80) WS.hist.shift();
+    WS.hi = WS.hist.length - 1;
   }
-  const txt = new TextDecoder().decode(buf), out = [], re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g;
-  let m; while ((m = re.exec(txt))) out.push(+m[1], +m[2], +m[3]);
-  return new Float32Array(out);
+  wsRenderSide(); wsCheckBed(); wsSave();
 }
-
-function wsImportFile(file) {
-  if (!/\.stl$/i.test(file.name)) { wsToast(file.name + ' is not an .stl file.'); return; }
-  file.arrayBuffer().then(buf => {
-    const pos = wsParseSTL(buf);
-    if (pos.length < 9) { wsToast('Could not read ' + file.name); return; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    wsCentre(g);
-    const o = wsAddObject({ name: file.name.replace(/\.stl$/i, ''), geo: g, color: 0xb0c4de });
-    wsToBed(o); wsSelect([o]); wsCommit(); wsFocus();
-    const s = g.boundingBox.getSize(new THREE.Vector3());
-    wsToast(`Imported ${o.name} (${s.x.toFixed(0)} × ${s.y.toFixed(0)} × ${s.z.toFixed(0)} mm). Imported files are not kept after you close the page.`);
-  });
-}
-
-function wsExport() {
-  const vis = WS.objs.filter(o => o.mesh.visible);
-  if (!vis.length) { wsToast('Nothing to save.'); return; }
-  const tris = [];
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  vis.forEach(o => {
-    o.mesh.updateMatrixWorld(true);
-    const g = o.geo.index ? o.geo.toNonIndexed() : o.geo, p = g.attributes.position, flip = o.mesh.matrixWorld.determinant() < 0;
-    for (let i = 0; i < p.count; i += 3) {
-      a.fromBufferAttribute(p, i).applyMatrix4(o.mesh.matrixWorld);
-      b.fromBufferAttribute(p, i + 1).applyMatrix4(o.mesh.matrixWorld);
-      c.fromBufferAttribute(p, i + 2).applyMatrix4(o.mesh.matrixWorld);
-      tris.push(flip ? [a.clone(), c.clone(), b.clone()] : [a.clone(), b.clone(), c.clone()]);
-    }
-  });
-  const buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf);
-  new TextEncoder().encodeInto('MakerMakers Workshop', new Uint8Array(buf, 0, 80));
-  dv.setUint32(80, tris.length, true);
-  const n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
-  tris.forEach(([p, q, r], i) => {
-    n.crossVectors(e1.subVectors(q, p), e2.subVectors(r, p)).normalize();
-    const f = [n.x, n.y, n.z, p.x, p.y, p.z, q.x, q.y, q.z, r.x, r.y, r.z];
-    f.forEach((v, j) => dv.setFloat32(84 + i * 50 + j * 4, isFinite(v) ? v : 0, true));
-  });
-  wsDownload(buf, 'workshop.stl');
-  wsToast(`Saved ${vis.length} object${vis.length > 1 ? 's' : ''} (${tris.length} triangles) as workshop.stl`);
-}
-
-// OBJ + MTL zip with colours: one usemtl group per colour (Bambu / Orca / Prusa offer to map them to filaments).
-// Only colours, never print settings.
-function wsExportObj() {
-  const vis = WS.objs.filter(o => o.mesh.visible);
-  if (!vis.length) { wsToast('Nothing to save.'); return; }
-  const hex = c => c.toString(16).padStart(6, '0').toUpperCase();
-  const colors = [], faces = {}, verts = [], a = new THREE.Vector3();
-  let off = 0;
-  vis.forEach(o => {
-    o.mesh.updateMatrixWorld(true);
-    const g = o.geo.index ? o.geo.toNonIndexed() : o.geo, p = g.attributes.position, flip = o.mesh.matrixWorld.determinant() < 0, c = hex(o.color), local = {};
-    if (!faces[c]) { faces[c] = []; colors.push(c); }
-    let n = 0;
-    const vid = i => {
-      a.fromBufferAttribute(p, i).applyMatrix4(o.mesh.matrixWorld);
-      const key = a.x.toFixed(4) + ',' + a.y.toFixed(4) + ',' + a.z.toFixed(4);
-      if (local[key] === undefined) { local[key] = n++; verts.push(`v ${a.x.toFixed(4)} ${a.y.toFixed(4)} ${a.z.toFixed(4)}`); }
-      return local[key] + off + 1;
-    };
-    for (let i = 0; i < p.count; i += 3) { const t = [vid(i), vid(i + 1), vid(i + 2)]; if (flip) t.reverse(); faces[c].push(`f ${t[0]} ${t[1]} ${t[2]}`); }
-    off += n;
-  });
-  const lines = ['# Workshop - Maker Makers', 'mtllib workshop.mtl', 'o workshop', ...verts];
-  colors.forEach(c => lines.push(`g color_${c}`, `usemtl color_${c}`, ...faces[c]));
-  const mtl = ['# Maker Makers colors', ...colors.map(c => {
-    const rgb = [0, 2, 4].map(k => (parseInt(c.slice(k, k + 2), 16) / 255).toFixed(4)).join(' ');
-    return `newmtl color_${c}\nKa ${rgb}\nKd ${rgb}\nKs 0 0 0\nd 1\nillum 1\n`;
-  })].join('\n');
-  const enc = t => new TextEncoder().encode(t);
-  wsDownload(wsZip([{ name: 'workshop.obj', data: enc(lines.join('\n') + '\n') }, { name: 'workshop.mtl', data: enc(mtl) }]), 'workshop-obj.zip');
-  wsToast(`Saved workshop-obj.zip with ${colors.length} ${colors.length === 1 ? 'colour' : 'colours'}`);
-}
-
-function wsDownload(data, name) {
-  const url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
-  const link = document.createElement('a'); link.href = url; link.download = name; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-// Minimal ZIP writer (store, no compression), enough for the .obj + .mtl package.
-function wsZip(files) {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
-  const crc32 = d => { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = table[(c ^ d[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  const enc = new TextEncoder(), locals = [], centrals = [];
-  let offset = 0;
-  files.forEach(f => {
-    const nb = enc.encode(f.name), crc = crc32(f.data), l = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
-    l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint32(14, crc, true); l.setUint32(18, f.data.length, true); l.setUint32(22, f.data.length, true); l.setUint16(26, nb.length, true);
-    locals.push(new Uint8Array(l.buffer), nb, f.data);
-    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, offset, true);
-    centrals.push(new Uint8Array(c.buffer), nb);
-    offset += 30 + nb.length + f.data.length;
-  });
-  const cs = centrals.reduce((n, x) => n + x.length, 0), end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, offset, true);
-  const all = locals.concat(centrals, [new Uint8Array(end.buffer)]), out = new Uint8Array(all.reduce((n, x) => n + x.length, 0));
-  let pos = 0; all.forEach(x => { out.set(x, pos); pos += x.length; });
-  return out;
-}
+function wsUndo() { if (WS.hi > 0) wsRestore(WS.hist[--WS.hi]); }
+function wsRedo() { if (WS.hi < WS.hist.length - 1) wsRestore(WS.hist[++WS.hi]); }
