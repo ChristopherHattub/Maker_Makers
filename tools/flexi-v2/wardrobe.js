@@ -6,7 +6,7 @@
         ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
         ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
         ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
-        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a'], ['Espresso', '#4d403c'], ['Pumpkin', '#f07f2e'], ['Lagoon', '#2a74a8']
+        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a'], ['Espresso', '#4d403c'], ['Pumpkin', '#f07f2e'], ['Lagoon', '#2a74a8'], ['Ocean', '#3568ac'], ['Aqua', '#a6dfe3']
       ];
       function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
 
@@ -321,13 +321,15 @@
       }
 
       // Something held by the link at the end of a tail, out mm along it.
+      // o.holdBed: where the stick starts, for a link too tall to be pierced from the bed up.
       function tailHold(p, R, L, n, out, o) {
-        var at = L.chain[n], a = L.links[n], c = Math.cos(at.turn), s = Math.sin(at.turn);
-        R.bone('link' + n, 0, [[function (x, y, z) { // keeps clear of the link before
+        var at = L.chain[n], a = L.links[n], b = L.links[n + 1], c = Math.cos(at.turn), s = Math.sin(at.turn);
+        R.bone('link' + n, 0, [[function (x, y, z) { // keeps clear of the links before and after
           x -= at.x; z -= at.z;
-          return Math.min(a.front(x * c - z * s, y, x * s + z * c), (n ? L.links[n - 1].h : 0) + 3 - y);
+          var u = x * s + z * c;
+          return Math.max(Math.min(a.front(x * c - z * s, y, u), (n ? L.links[n - 1].h : 0) + 3 - y), b ? Math.min(u - a.to + L.g / 2, b.h + 3 - y) : -BIG);
         }, 0]]);
-        carry(p, R, { bone: 'link' + n, bed: 0, x: at.x + out * s, z: at.z + out * c, lean: 0, grip: 5, avoid: [] }, o);
+        carry(p, R, { bone: 'link' + n, bed: o.holdBed || 0, x: at.x + out * s, z: at.z + out * c, lean: 0, grip: 5, avoid: [] }, o);
       }
 
       // ---- For long low animals made of links: things worn round one link or along the back, drawn in the link's own frame ----

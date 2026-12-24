@@ -1865,13 +1865,11 @@
     ]
   },
   "flexi-whale": {
-    "Birthday": [
+    "Little wizard": [
       "overhang"
     ],
     "Pool party": [
-      "overhang"
-    ],
-    "Baker": [
+      "floating",
       "overhang"
     ]
   },

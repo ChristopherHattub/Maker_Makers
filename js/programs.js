@@ -1166,7 +1166,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-whale.svg',
     programUrl: 'programs/flexi-whale.html',
-    description: 'A big-eyed baby whale in three species: a blue and white humpback with head bumps and long flippers, a black and white orca with a tall fin and eye patches, or a pale beluga with a round forehead. The body is a chain of jointed links with two turning flippers and a flat fluke, all printed in place in one go. Pick hats, glasses, scarves, jumpers, wings, tail bows and things to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the fin, markings, mouth, fluke shape and number of links. It nods and sways as you edit. Unprinted so far.'
+    description: 'A big-eyed baby whale in three species: a blue humpback with head bumps, a pleated white throat and long knobbly flippers, a black and white orca with a tall fin and eye patches, or a white and aqua beluga with a round forehead and a smile. The body is a chain of jointed links with two turning flippers and a flat fluke, all printed in place in one go. Pick hats, glasses, scarves, jumpers, wings, tail bows and things to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the fin, markings, mouth, fluke shape and number of links. It nods and sways as you edit. Unprinted so far.'
   },
   {
     slot: 178,

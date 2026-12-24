@@ -91,11 +91,14 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 
 ## How the whale prints
 
-- One piece, flat on its belly, all joints in place. One smooth outline per species (`SPEC` in `baby-whale.js`: height and half width at six steps, the mouth line, the flipper outline, half a fluke) is sliced into links behind a big head, so the silhouette runs on across the gaps.
-- Three species: **humpback** (long flippers, small fin, head bumps, throat grooves), **orca** (tall fin, broad paddles, eye and saddle patches), **beluga** (round forehead, no fin). Fin, markings, mouth and fluke can override the species.
-- Links join by `hitch` balls of 4.4 mm. The flippers turn on the 45 degree double-cone `axle`; the fluke is a flat plate on the last link.
-- No foot wear. On the stage the tail sways sideways; the real print stays flat.
+Rebuilt on 2026-12-24 to match the three reference photos.
 
+- One piece, flat on its belly, all joints in place, and support-free in the print check on the undressed styles (at most 8 mm² on the Baby orca). One smooth outline per species (`SPEC` in `baby-whale.js`: height and half width at six steps, the mouth line, the flipper outline, half a fluke) is sliced into a few big links behind the head, each a little proud of the one in front. The belly narrows at 45 degrees to the strip it stands on, so it looks round without supports.
+- Three species: **humpback** (the head and chest are one piece that carries the long knobbly flippers; small fin on the first link, head bumps, pleated throat), **orca** (tall fin with a coloured rear edge, broad paddles, eye patch, white flame and grey saddle) and **beluga** (round forehead over a short beak, no fin). Fin, markings, mouth and fluke can override the species. The humpback has 4 links and the others 5; **Body bands** starts at 0.
+- Links join by `hitch` balls of 4.4 mm, 3.5 mm at the last joint. The flippers turn on the 45 degree double-cone `axle`, in the head of the humpback (`flipZ`) and in the first link of the others (`L.flips` says where). A flipper slopes from the shoulder to its tip and stands on a thin keel, which is why it needs no support. The fluke grows out of the last link.
+- The clearance is kept between 0.32 and 0.58 mm at 100% size whatever the size slider says, and the clearance slider stops at 0.5 mm.
+- Held items stand on the link before the fluke (`holdBed` in `tailHold`), not through it: a stick from the bed jammed the next joint.
+- Calculated: every joint moves and holds on all species, six dressed looks and the slider extremes; the weakest was the last joints of a 9-link tail at 80% size and 0.5 mm (0.24 mm). On the stage the humpback lifts its fluke, a pose the loose print may not hold.
 
 ## How the fish prints (slot 178, `flexi-fish-v2.html`)
 
@@ -220,7 +223,7 @@ Scorpion, snake, cat and crocodile: every preset, option and slider extreme (abo
 | Chicken | 7 | 0.52 | 0.31 |
 | Falcon | 7 | 0.51 | 0.32 |
 | Pigeon | 7 | 0.49 | 0.33 |
-| Whale (humpback) | 8 | 0.57 | 0.38 |
+| Whale (humpback) | 6 | 0.70 | 0.38 |
 | Grasshopper | 32 | 0.31 | 0.34 |
 | Beetle | 29 | 0.31 | 0.32 |
 | Caterpillar | 47 | 0.31 | 0.36 |
