@@ -221,7 +221,7 @@ def windows():
     fl = []; gl = []
     for i in range(6):
         x = -7.6 + 3.05 * i; h = 2.2 + 1.2 * (i % 2)
-        fl.append(drop(x, -9.4 + h + 1.2, 5.0, 1.65, 0.8, seg=9, rows=4)); gl.append(drop(x + 1.4, -9.2, 4.2, 2.0, 0.9, seg=8, rows=4))
+        fl.append(drop(x, -9.4 + h + 1.2, 4.7, 1.65, 0.8, seg=9, rows=4, low=-5.0)); gl.append(drop(x + 1.4, -9.2, 4.2, 2.0, 0.9, seg=8, rows=4))
     trough = side([(BACK, -21.6), (0, -21.2), (7.2, -12.6), (7.6, -9.6), (BACK, -9.6)], -10, 10, 0.6, 2)
     part('win_flower', 'Flower-box window', 'windows', 'wall', [(PINK, fl), (WHITE, lean([ring(out, inn, BACK, 2.6)] + cross(12.6, 12.5, -8.6))), (SKY, lean([prism(arch(13.4, 19.4, 12, 0, -9.3), BACK + 0.1, 0.9, 0)])), (BROWN, [trough]), (GREEN, gl)], 0.0)
 
@@ -316,10 +316,10 @@ def signs():
     dots = [prism(circle(1.35, 10, s * 6.2, 3.8), 1, 2.4, 0.3, 1) for s in (-1, 1)] + [prism(circle(1.0, 10, s * 4.7, -4), 1, 2.4, 0.3, 1) for s in (-1, 1)]
     part('butterfly', 'Butterfly', 'deco', 'wall roof', [(PURPLE, wing), (YELLOW, dots), (DARK, [prism(circle(1.35, 14, 0, -0.4, 6), BACK, 3, 0.7), prism(place([(0, -0.45), (4.4, -0.45), (4.4, 0.45), (0, 0.45)], 0.4, 4.6, 62), 0, 1.9, 0.1, 1), prism(place([(0, -0.45), (4.4, -0.45), (4.4, 0.45), (0, 0.45)], -0.4, 4.6, 118), 0, 1.88, 0.1, 1)])], 1.16)
     part('ladybug', 'Ladybug', 'deco', 'wall roof', [(RED, [ball(0, -0.6, 0, 5, 1.12, 0.85, 18, 10)]), (DARK, [ball(0, 4.6, 0, 2.7, 0.9, 0.9, 12, 7), box(-0.35, -5, 2, 0.35, 4, 4.7, 0.1, 1)] + [ball(x, y, z, 1.15, 1, 0.8, 8, 5) for x, y, z in ((-2.4, 1.4, 3.1), (2.4, 1.4, 3.1), (-2.6, -2.4, 3.0), (2.6, -2.4, 3.0))])], 0.3)
-    board = [prism([(-14, -5), (13.4, -5.4), (14.4, -1), (13.6, 5), (-13.4, 5.4), (-14.6, 1)], BACK, 1.8, 0.5)]
-    part('sign_home', 'HOME sign', 'deco', 'wall', [(BROWN, board), (WHITE, [words('HOME', 7.4, 1.2, 2.9)])], 1.35)
+    board = [prism([(-13.6, -5.2), (13.4, -5.2), (14.4, -1), (13.6, 5), (-13.4, 5.4), (-14.6, 1)], BACK, 1.8, 0.5)]
+    part('sign_home', 'HOME sign', 'deco', 'wall', [(BROWN, board), (WHITE, [words('HOME', 7.4, 1.2, 2.9)])], 1.7)
     board = [prism([(-15, -8), (15, -8.4), (15.6, 0), (14.6, 8), (-14.6, 8.4), (-15.6, 0)], BACK, 1.8, 0.5)]
-    part('sign_tweet', 'Home Tweet Home', 'deco', 'wall', [(SKY, board), (WHITE, [words('HOME', 5.0, 1.2, 2.8, 0, 4.6), words('TWEET', 5.6, 1.2, 2.85, 0, 0), words('HOME', 5.0, 1.2, 2.8, 0, -4.9)])], 1.35)
+    part('sign_tweet', 'Home Tweet Home', 'deco', 'wall', [(SKY, board), (WHITE, [words('HOME', 5.0, 1.2, 2.8, 0, 4.6), words('TWEET', 5.6, 1.2, 2.85, 0, 0), words('HOME', 5.0, 1.2, 2.8, 0, -4.9)])], 1.7)
     part('sign_seeds', 'SEEDS sign', 'deco', 'wall', [(YELLOW, [prism([(-13, -5), (13, -5), (13, 5), (-13, 5)], BACK, 1.8, 0.8)]), (DARK, [words('SEEDS', 6.8, 1.2, 2.9)])], 1.35)
     lamp = [side([(BACK, -2), (0, -2), (9, 7), (9, 9.4), (6.6, 9.4), (BACK, 2.4)], -1.1, 1.1, 0.3, 1)]
     glass = [lathe([(0.5, -9.6), (3.3, -6.4), (3.9, 1.4), (3.5, 2)], 6, at=(0, 0, 7.4))]
@@ -336,7 +336,7 @@ def bird(x, y, z, s=1.0, face=0, tail=1, tris=1000, low=-5.2):   # a plump songb
     eyes = [ball(*P(q * 2.35, 13.4, 5.3), 0.92 * s, 1.1, 0.8, 9, 6) for q in (-1, 1)]
     wings = []
     for q in (-1, 1):
-        w = ball(0, 0, 0, 1, 1, 1, 12, 8); tf(w, lambda a, b, c: (a * 1.35, b * 3.4, c * 5.0)); turn(w, 42, 'X'); tf(w, lambda a, b, c: P(q * 4.75 + a, b + 7.9, c - 1.4)); wings.append(w)
+        w = ball(0, 0, 0, 1, 1, 1, 12, 8); tf(w, lambda a, b, c: (a * 1.1, b * 3.2, c * 4.8)); turn(w, 42, 'X'); tf(w, lambda a, b, c: P(q * 4.7 + a, b + 8.3, c - 1.3)); wings.append(w)
     return [body], [belly], [beak], eyes, wings
 
 def birds():
@@ -350,7 +350,7 @@ def birds():
     fe = [prism(place(leaf(2.8, 2.2, 4), x, y, -90), 4.6 - 0.12 * abs(x) ** 1.6, 6.5 - 0.13 * abs(x) ** 1.6, 0.2, 1) for y, xs in ((10.0, (-2.4, 0, 2.4)), (7.8, (-3.4, -1.2, 1.2, 3.4)), (5.6, (-2.4, 0, 2.4))) for x in xs]
     wg = []
     for s in (-1, 1):
-        w = ball(0, 0, 0, 1, 1, 1, 12, 8); tf(w, lambda a, b, c: (s * 6.0 + a * 1.5, 7.6 + b * 5.6, -0.4 + c * 3.8)); wg.append(w)
+        w = drop(0, 0, 0, 1, 1, 1, 12, 8, -1.3); tf(w, lambda a, b, c: (s * 5.6 + a * 1.4, 9.2 + b * 4.6, -0.4 + c * 3.2)); wg.append(w)
     part('owl', 'Owl', 'birds', 'roof ground', [(BROWN, [b] + wg), (CREAM, fc + fe), (DARK, ey), (ORANGE, [bk])])
     # nest with eggs
     tw = []
@@ -380,7 +380,7 @@ def roof_tops():
         out = []
         for i in range(n):
             a = -math.pi / 2 + TAU * i / n; x, y = r * math.cos(a), r * math.sin(a)
-            if y > r * 0.707: y = min(r * 1.414 - abs(x), r * 1.3)
+            if y > r * 0.707: y = r * 1.414 - abs(x) if r < 6 else min(r * 1.414 - abs(x), r * 1.3)
             out.append((x, y))
         return out
     rg = ring([(x, y + 11) for x, y in tear(8.2, 0)], [(x, y + 11) for x, y in tear(4.7, 0)], -2.3, 2.3, 0.7)
@@ -424,7 +424,7 @@ def garden():
     for i in range(11): fol.append(ball(rnd.uniform(-5.4, 5.4), 4 + rnd.uniform(0, 4.6), rnd.uniform(-3, 3), rnd.uniform(3.6, 4.8), 1, 1, 10, 7))
     fol.append(lathe([(8.4, 0), (9.4, 3), (6, 7)], 20, 1, 0.72))
     part('bush', 'Berry bush', 'garden', 'ground', [(GREEN, [melt(fol, 0.6, 2, 1100, 0.2)]), (RED, [ball(x, y, z, 1.25, 1, 1, 7, 5) for x, y, z in ((-5.4, 6.6, 4.6), (-1.6, 9.0, 5.3), (3.4, 6.2, 6.3), (6.4, 8.8, 3.3), (0.8, 4.2, 7.0), (-6.4, 9.6, 1.0))])]); move(PARTS[-1]['groups'][0][1][0], 0, -0.2, 0)
-    can = [drop(0, 26, 0, 11.4, 1.0, 1, 24, 10), lathe([(2.4, 11.5), (12.6, 26), (9, 31)], 24)] + [drop(9.0 * math.cos(a), 28 + 3 * math.sin(3 * a), 8.6 * math.sin(a), 5.6, 1, 1, 12, 7) for a in [TAU * i / 7 for i in range(7)]] + [ball(3 * math.cos(a), 35, 3 * math.sin(a), 5.4, 1, 1, 12, 8) for a in (0, 2.1, 4.2)]
+    can = [drop(0, 26, 0, 11.4, 1.0, 1, 24, 10), lathe([(2.4, 10.5), (14.4, 26), (9, 31)], 24)] + [drop(9.0 * math.cos(a), 28 + 3 * math.sin(3 * a), 8.6 * math.sin(a), 5.6, 1, 1, 12, 7) for a in [TAU * i / 7 for i in range(7)]] + [ball(3 * math.cos(a), 35, 3 * math.sin(a), 5.4, 1, 1, 12, 8) for a in (0, 2.1, 4.2)]
     part('tree', 'Apple tree', 'garden', 'ground', [(LEAF, [melt(can, 0.75, 3, 1700)]), (BROWN, [lathe([(5.4, 0), (3.6, 1.8), (2.8, 5), (2.8, 16)], 12)]), (RED, [drop(13.0 * math.cos(a) * c, 25 + 8 * s, 13.0 * math.sin(a) * c, 1.7, seg=8, rows=5) for a, s, c in ((0.6, 0, 1), (1.5, 0.8, 0.86), (2.4, 0.1, 1), (3.5, 0.6, .92), (4.6, 0, 1), (5.5, 0.7, .9))])])
     pine = [lathe([(2.4, 6.0), (11.4, 14.8), (11.0, 16), (5.4, 22), (9.2, 25.4), (8.8, 26.6), (3.9, 32), (6.8, 34.6), (6.4, 35.8), (0.4, 46)], 9)]
     part('pine', 'Pine tree', 'garden', 'ground', [(GREEN, pine), (BROWN, [lathe([(4.6, 0), (3.2, 1.6), (2.6, 3.6), (2.6, 9)], 10)])])

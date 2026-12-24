@@ -4,7 +4,7 @@
       function param(group, key, label, unit, min, max, step, value, more) { var q = { group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value }; Object.keys(more || {}).forEach(function (k) { q[k] = more[k]; }); return q; }
       var PARAMS = [
         param('House', 'starter', 'Starter house (replaces yours)', '', 0, STARTERS.length - 1, 1, 0, { options: STARTERS.map(function (s) { return s.name; }) }),
-        param('House', 'cell', 'Block size (56 = drawn size, real nest boxes need big rooms)', ' mm', 48, 72, 1, UNIT),
+        param('House', 'cell', 'Block size (bigger rooms for real nests)', ' mm', 48, 72, 1, UNIT),
         param('House', 'height', 'Room height', ' mm', 52, 76, 1, 58),
         param('House', 'inside', 'Inside', '', 0, 1, 1, 0, { options: ['One big room', 'Separate rooms'] }),
         param('House', 'base', 'Garden plate', '', 0, 1, 1, 1, { options: ['Only if needed', 'Always'] }),
@@ -99,16 +99,18 @@
         box.appendChild(el('p', 'mm-note', 'The house prints as pieces that stand flat on the bed and click together, with no supports. Export what you see: everything at once, or one plate at a time.'));
         box.appendChild(el('b', '', 'Bed size')); box.appendChild(beds); box.appendChild(el('b', '', 'Plates')); box.appendChild(chips); box.appendChild(note);
         function chip(row, label, on, pick) { var b = el('button', 'mm-chip', label); b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', pick); row.appendChild(b); }
+        function show() { api.rebuild(); draw(); setTimeout(function () { api.centerCamera('iso'); }, 90); }
+        function names(items) { var n = {}; items.forEach(function (q) { var k = q.it.pc.name.toLowerCase(); n[k] = (n[k] || 0) + 1; }); return Object.keys(n).map(function (k) { return n[k] > 1 ? n[k] + ' x ' + k : k; }).join(', '); }
         function draw() {
           if (!plan) return;
           var list = layout(bedSize()), k;
           if (platePick > list.length) platePick = 0;
           beds.innerHTML = ''; chips.innerHTML = '';
-          [['A1 mini, 180 mm', 184], ['P1, X1, A1, 256 mm', 256], ['350 mm', 350]].forEach(function (q) { chip(beds, q[0], bedSize() === q[1], function () { bed = q[1]; platePick = 0; api.rebuild(); setTimeout(draw, 60); }); });
-          chip(chips, 'All ' + plan.pieces.length + ' pieces', !platePick, function () { platePick = 0; api.rebuild(); draw(); });
-          for (k = 1; k <= list.length && list.length > 1; k++) (function (n) { chip(chips, 'Plate ' + n, platePick === n, function () { platePick = n; api.rebuild(); draw(); }); })(k);
+          [['A1 mini, 180 mm', 184], ['P1, X1, A1, 256 mm', 256], ['350 mm', 350]].forEach(function (q) { chip(beds, q[0], bedSize() === q[1], function () { bed = q[1]; platePick = 0; show(); }); });
+          chip(chips, 'All ' + plan.pieces.length + ' pieces', !platePick, function () { platePick = 0; show(); });
+          for (k = 1; k <= list.length && list.length > 1; k++) (function (n) { chip(chips, 'Plate ' + n, platePick === n, function () { platePick = n; show(); }); })(k);
           var big = list.filter(function (pl) { return pl.items.some(function (q) { return q.it.w > bedSize() || q.it.pc.id && q.it.d > bedSize(); }); }).length;
-          note.textContent = (platePick ? 'On this plate: ' + list[platePick - 1].items.map(function (q) { return q.it.pc.name.toLowerCase(); }).join(', ') + '.' : list.length > 1 ? 'Needs ' + list.length + ' plates.' : 'Fits on one plate.') + (big ? ' One piece is wider than this bed: make the blocks smaller or pick a bigger bed.' : '') + ' Outdoors, PETG or ASA lasts longer than PLA.';
+          note.textContent = (platePick ? 'On this plate: ' + names(list[platePick - 1].items) + '.' : list.length > 1 ? 'Needs ' + list.length + ' plates.' : 'Fits on one plate.') + (big ? ' One piece is wider than this bed: make the blocks smaller or pick a bigger bed.' : '') + ' Outdoors, PETG or ASA lasts longer than PLA.';
         }
         document.addEventListener('click', function (e) { if (e.target && e.target.id === 'mm-tab-print') draw(); }, true);
         setTimeout(draw, 0);

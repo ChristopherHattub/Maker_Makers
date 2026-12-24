@@ -38,7 +38,7 @@
           var r = rand(21), i, trunk = mat('#a57a52'), leaf = [mat('#6fb75c'), mat('#7fc46a'), mat('#5fa858')];
           for (i = 0; i < 15; i++) { var a = Math.PI * (0.88 + 1.24 * i / 14) + r() * 0.1, d = 285 + r() * 70, g = new T.Group(), s = 0.8 + r() * 0.7, st = new T.Mesh(new T.CylinderGeometry(3, 4, 18, 8), trunk), c1 = new T.Mesh(i % 3 ? new T.SphereGeometry(16, 12, 9) : new T.ConeGeometry(15, 40, 12), leaf[i % 3]); st.position.y = 9; c1.position.y = i % 3 ? 28 : 34; g.add(st); g.add(c1); g.scale.setScalar(s); g.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); world.add(g); }
           for (i = 0; i < 70; i++) { var fa = r() * TAU, fd = 150 + r() * 170, f = new T.Mesh(new T.SphereGeometry(1.5, 6, 5), mat(['#ffffff', '#ffe07a', '#f7a8c4'][i % 3])); f.position.set(Math.cos(fa) * fd, 0.6, Math.sin(fa) * fd); world.add(f); }
-          e.grid.visible = false;
+          e.grid.visible = false; e.plateMesh.material.color.set('#f4ecd8'); e.plateMesh.material.roughness = 0.9; e.plateMesh.material.metalness = 0; // the bed in the Print tab
           e.scene.children.forEach(function (g) { if (g.children && g.children.indexOf(e.grid) >= 0) hold = g; });
           // the building plot, shown while a room is in the hand
           plot = new T.Group(); world.add(plot);
@@ -151,7 +151,8 @@
           if (!env) return false;
           var now = Date.now(), moving = false, print = !env.modelGroup.visible, mark = Game.marked(), kids = env.modelGroup.children, p = plan && plan.p;
           world.visible = !print; if (hold) hold.visible = print;
-          plot.visible = Game.building();
+          if (print) { env.key.intensity = 0.42; env.hemi.intensity = 0.4; env.rim.intensity = 0.1; } // the light colours wash out under the usual studio lamps
+          plot.visible = Game.building() || !S.blocks.length;
           if (p) { plot.scale.set(p.cell, 1, p.cell); plot.position.y = (plan.base || 0) + 0.25; }
           kids.forEach(function (m) { var on = mark && mark.test.test(m.name); if (on && m.material !== glow) { m.back = m.material; m.material = glow; } else if (!on && m.material === glow && m.back) m.material = m.back; });
           if (mark) { glow.emissive.set(mark.bad ? 0xff3030 : 0xff86b8); glow.emissiveIntensity = calm ? 0.16 : 0.14 + 0.07 * Math.sin(now / 170); moving = !calm; }

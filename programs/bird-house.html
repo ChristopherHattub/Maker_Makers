@@ -45,7 +45,7 @@
     .mm-bld-tool:focus-visible { outline: 3px solid var(--s-accent); outline-offset: 2px; }
     .mm-bld-dots { display: flex; gap: 0.35rem; margin-top: 0.4rem; padding: 0.25rem; overflow-x: auto; }
     .mm-bld-dots .mm-dress-dot { flex: 0 0 auto; width: 30px; height: 30px; }
-    .mm-bld-chip { position: absolute; z-index: 6; left: 50%; top: 0.7rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.35rem 0.3rem 1rem; background: #2f7d3b; color: #fff; border-radius: 999px; font: 600 0.92rem var(--s-font); white-space: nowrap; box-shadow: 0 4px 12px rgba(30, 70, 40, 0.25); }
+    .mm-bld-chip { position: absolute; z-index: 6; left: 50%; top: 3.3rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.35rem 0.3rem 1rem; background: #2f7d3b; color: #fff; border-radius: 999px; font: 600 0.92rem var(--s-font); white-space: nowrap; box-shadow: 0 4px 12px rgba(30, 70, 40, 0.25); }
     .mm-bld-chip .mm-bld-tool { min-height: 34px; }
     .mm-bld-bar[hidden], .mm-bld-chip[hidden] { display: none; }
     .mm-bld-inspector { margin: 0.4rem 0 1rem; padding: 0.7rem 0.9rem; background: var(--s-card); border-radius: 14px; font-size: 0.88rem; }
@@ -56,7 +56,14 @@
     .mm-embed .mm-bld-inspector { display: none; }
     @media (max-width: 860px) {
       .mm-bld-paints .mm-dress-dot { width: 48px; height: 48px; }
-      .mm-bld-bar { bottom: 0.5rem; }
+      .mm-bld-slot { position: sticky; top: 0; z-index: 5; }
+      .mm-bld-bar.is-panel { position: static; transform: none; max-width: none; margin: 0 0 0.7rem; padding: 0.4rem 0.5rem; background: #e4f3d8; box-shadow: none; }
+      .mm-bld-bar.is-panel .mm-bld-tool { background: #fcfff8; min-height: 44px; min-width: 44px; }
+      .mm-bld-bar.is-panel .mm-dress-dot { width: 38px; height: 38px; }
+      .birdhouse .mm-dress-pills { flex-wrap: nowrap; overflow-x: auto; width: 0; min-width: 100%; padding: 0.1rem 0 0.4rem; scrollbar-width: none; }
+      .is-panel .mm-bld-dots { width: 0; min-width: 100%; box-sizing: border-box; }
+      .birdhouse .mm-dress-pill { flex: 0 0 auto; min-height: 44px; }
+      .mm-bld-chip { top: 3rem; }
     }
   </style>
 </head>
@@ -1559,6 +1566,9 @@
         function drawBar() {
           if (!bar) return;
           var q = theThing(sel), row, dots;
+          var small = window.matchMedia && window.matchMedia('(max-width: 860px)').matches, home = small ? nodes.slot : env.container; // on a phone it sits in the panel, so it never hides the house
+          if (bar.parentNode !== home) home.appendChild(bar);
+          bar.classList.toggle('is-panel', small);
           bar.innerHTML = ''; bar.hidden = !q || !!D || !active;
           chip.hidden = !tool || !active;
           if (tool && active) {
@@ -1605,7 +1615,7 @@
         function draw() {
           var box = nodes.box, grid = el('div', 'mm-dress-grid');
           box.innerHTML = ''; Pics.clear();
-          box.appendChild(el('p', 'mm-bld-note', NOTES[open] || 'Tap a card, then tap the house to stamp it. Or drag it there.'));
+          box.appendChild(el('p', 'mm-bld-note', NOTES[open] || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Tap a card, then tap the house to stamp it. Or hold a card and drag it there.' : 'Click a card, then click the house to stamp it. Or drag it there.')));
           if (open === 'start') {
             grid.className += ' mm-dress-grid--big';
             STARTERS.forEach(function (s, i) { var b = el('button', 'mm-dress-card', '', function () { begin(i); }); b.appendChild(el('i', 'mm-dress-pic')); b.appendChild(el('span', '', s.name)); Pics.want('start' + i, b.firstChild, { kind: 'start', type: i }); grid.appendChild(b); });
@@ -1665,6 +1675,7 @@
           nodes.undo = el('button', 'mm-btn', 'Undo', undo); nodes.redo = el('button', 'mm-btn', 'Redo', redo);
           top.appendChild(nodes.undo); top.appendChild(nodes.redo);
           container.appendChild(top);
+          nodes.slot = el('div', 'mm-bld-slot'); container.appendChild(nodes.slot);
           nodes.pills = el('div', 'mm-dress-pills');
           CATS.forEach(function (c) { var b = el('button', 'mm-dress-pill', c[1], function () { open = c[0]; if (tool) setTool(null); draw(); }); b.name = c[0]; nodes.pills.appendChild(b); });
           container.appendChild(nodes.pills);
@@ -1778,7 +1789,7 @@
           var r = rand(21), i, trunk = mat('#a57a52'), leaf = [mat('#6fb75c'), mat('#7fc46a'), mat('#5fa858')];
           for (i = 0; i < 15; i++) { var a = Math.PI * (0.88 + 1.24 * i / 14) + r() * 0.1, d = 285 + r() * 70, g = new T.Group(), s = 0.8 + r() * 0.7, st = new T.Mesh(new T.CylinderGeometry(3, 4, 18, 8), trunk), c1 = new T.Mesh(i % 3 ? new T.SphereGeometry(16, 12, 9) : new T.ConeGeometry(15, 40, 12), leaf[i % 3]); st.position.y = 9; c1.position.y = i % 3 ? 28 : 34; g.add(st); g.add(c1); g.scale.setScalar(s); g.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); world.add(g); }
           for (i = 0; i < 70; i++) { var fa = r() * TAU, fd = 150 + r() * 170, f = new T.Mesh(new T.SphereGeometry(1.5, 6, 5), mat(['#ffffff', '#ffe07a', '#f7a8c4'][i % 3])); f.position.set(Math.cos(fa) * fd, 0.6, Math.sin(fa) * fd); world.add(f); }
-          e.grid.visible = false;
+          e.grid.visible = false; e.plateMesh.material.color.set('#f4ecd8'); e.plateMesh.material.roughness = 0.9; e.plateMesh.material.metalness = 0; // the bed in the Print tab
           e.scene.children.forEach(function (g) { if (g.children && g.children.indexOf(e.grid) >= 0) hold = g; });
           // the building plot, shown while a room is in the hand
           plot = new T.Group(); world.add(plot);
@@ -1891,7 +1902,8 @@
           if (!env) return false;
           var now = Date.now(), moving = false, print = !env.modelGroup.visible, mark = Game.marked(), kids = env.modelGroup.children, p = plan && plan.p;
           world.visible = !print; if (hold) hold.visible = print;
-          plot.visible = Game.building();
+          if (print) { env.key.intensity = 0.42; env.hemi.intensity = 0.4; env.rim.intensity = 0.1; } // the light colours wash out under the usual studio lamps
+          plot.visible = Game.building() || !S.blocks.length;
           if (p) { plot.scale.set(p.cell, 1, p.cell); plot.position.y = (plan.base || 0) + 0.25; }
           kids.forEach(function (m) { var on = mark && mark.test.test(m.name); if (on && m.material !== glow) { m.back = m.material; m.material = glow; } else if (!on && m.material === glow && m.back) m.material = m.back; });
           if (mark) { glow.emissive.set(mark.bad ? 0xff3030 : 0xff86b8); glow.emissiveIntensity = calm ? 0.16 : 0.14 + 0.07 * Math.sin(now / 170); moving = !calm; }
@@ -1971,7 +1983,7 @@
       function param(group, key, label, unit, min, max, step, value, more) { var q = { group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value }; Object.keys(more || {}).forEach(function (k) { q[k] = more[k]; }); return q; }
       var PARAMS = [
         param('House', 'starter', 'Starter house (replaces yours)', '', 0, STARTERS.length - 1, 1, 0, { options: STARTERS.map(function (s) { return s.name; }) }),
-        param('House', 'cell', 'Block size (56 = drawn size, real nest boxes need big rooms)', ' mm', 48, 72, 1, UNIT),
+        param('House', 'cell', 'Block size (bigger rooms for real nests)', ' mm', 48, 72, 1, UNIT),
         param('House', 'height', 'Room height', ' mm', 52, 76, 1, 58),
         param('House', 'inside', 'Inside', '', 0, 1, 1, 0, { options: ['One big room', 'Separate rooms'] }),
         param('House', 'base', 'Garden plate', '', 0, 1, 1, 1, { options: ['Only if needed', 'Always'] }),
@@ -2066,16 +2078,18 @@
         box.appendChild(el('p', 'mm-note', 'The house prints as pieces that stand flat on the bed and click together, with no supports. Export what you see: everything at once, or one plate at a time.'));
         box.appendChild(el('b', '', 'Bed size')); box.appendChild(beds); box.appendChild(el('b', '', 'Plates')); box.appendChild(chips); box.appendChild(note);
         function chip(row, label, on, pick) { var b = el('button', 'mm-chip', label); b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', pick); row.appendChild(b); }
+        function show() { api.rebuild(); draw(); setTimeout(function () { api.centerCamera('iso'); }, 90); }
+        function names(items) { var n = {}; items.forEach(function (q) { var k = q.it.pc.name.toLowerCase(); n[k] = (n[k] || 0) + 1; }); return Object.keys(n).map(function (k) { return n[k] > 1 ? n[k] + ' x ' + k : k; }).join(', '); }
         function draw() {
           if (!plan) return;
           var list = layout(bedSize()), k;
           if (platePick > list.length) platePick = 0;
           beds.innerHTML = ''; chips.innerHTML = '';
-          [['A1 mini, 180 mm', 184], ['P1, X1, A1, 256 mm', 256], ['350 mm', 350]].forEach(function (q) { chip(beds, q[0], bedSize() === q[1], function () { bed = q[1]; platePick = 0; api.rebuild(); setTimeout(draw, 60); }); });
-          chip(chips, 'All ' + plan.pieces.length + ' pieces', !platePick, function () { platePick = 0; api.rebuild(); draw(); });
-          for (k = 1; k <= list.length && list.length > 1; k++) (function (n) { chip(chips, 'Plate ' + n, platePick === n, function () { platePick = n; api.rebuild(); draw(); }); })(k);
+          [['A1 mini, 180 mm', 184], ['P1, X1, A1, 256 mm', 256], ['350 mm', 350]].forEach(function (q) { chip(beds, q[0], bedSize() === q[1], function () { bed = q[1]; platePick = 0; show(); }); });
+          chip(chips, 'All ' + plan.pieces.length + ' pieces', !platePick, function () { platePick = 0; show(); });
+          for (k = 1; k <= list.length && list.length > 1; k++) (function (n) { chip(chips, 'Plate ' + n, platePick === n, function () { platePick = n; show(); }); })(k);
           var big = list.filter(function (pl) { return pl.items.some(function (q) { return q.it.w > bedSize() || q.it.pc.id && q.it.d > bedSize(); }); }).length;
-          note.textContent = (platePick ? 'On this plate: ' + list[platePick - 1].items.map(function (q) { return q.it.pc.name.toLowerCase(); }).join(', ') + '.' : list.length > 1 ? 'Needs ' + list.length + ' plates.' : 'Fits on one plate.') + (big ? ' One piece is wider than this bed: make the blocks smaller or pick a bigger bed.' : '') + ' Outdoors, PETG or ASA lasts longer than PLA.';
+          note.textContent = (platePick ? 'On this plate: ' + names(list[platePick - 1].items) + '.' : list.length > 1 ? 'Needs ' + list.length + ' plates.' : 'Fits on one plate.') + (big ? ' One piece is wider than this bed: make the blocks smaller or pick a bigger bed.' : '') + ' Outdoors, PETG or ASA lasts longer than PLA.';
         }
         document.addEventListener('click', function (e) { if (e.target && e.target.id === 'mm-tab-print') draw(); }, true);
         setTimeout(draw, 0);

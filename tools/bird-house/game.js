@@ -357,6 +357,9 @@
         function drawBar() {
           if (!bar) return;
           var q = theThing(sel), row, dots;
+          var small = window.matchMedia && window.matchMedia('(max-width: 860px)').matches, home = small ? nodes.slot : env.container; // on a phone it sits in the panel, so it never hides the house
+          if (bar.parentNode !== home) home.appendChild(bar);
+          bar.classList.toggle('is-panel', small);
           bar.innerHTML = ''; bar.hidden = !q || !!D || !active;
           chip.hidden = !tool || !active;
           if (tool && active) {
@@ -403,7 +406,7 @@
         function draw() {
           var box = nodes.box, grid = el('div', 'mm-dress-grid');
           box.innerHTML = ''; Pics.clear();
-          box.appendChild(el('p', 'mm-bld-note', NOTES[open] || 'Tap a card, then tap the house to stamp it. Or drag it there.'));
+          box.appendChild(el('p', 'mm-bld-note', NOTES[open] || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Tap a card, then tap the house to stamp it. Or hold a card and drag it there.' : 'Click a card, then click the house to stamp it. Or drag it there.')));
           if (open === 'start') {
             grid.className += ' mm-dress-grid--big';
             STARTERS.forEach(function (s, i) { var b = el('button', 'mm-dress-card', '', function () { begin(i); }); b.appendChild(el('i', 'mm-dress-pic')); b.appendChild(el('span', '', s.name)); Pics.want('start' + i, b.firstChild, { kind: 'start', type: i }); grid.appendChild(b); });
@@ -463,6 +466,7 @@
           nodes.undo = el('button', 'mm-btn', 'Undo', undo); nodes.redo = el('button', 'mm-btn', 'Redo', redo);
           top.appendChild(nodes.undo); top.appendChild(nodes.redo);
           container.appendChild(top);
+          nodes.slot = el('div', 'mm-bld-slot'); container.appendChild(nodes.slot);
           nodes.pills = el('div', 'mm-dress-pills');
           CATS.forEach(function (c) { var b = el('button', 'mm-dress-pill', c[1], function () { open = c[0]; if (tool) setTool(null); draw(); }); b.name = c[0]; nodes.pills.appendChild(b); });
           container.appendChild(nodes.pills);
