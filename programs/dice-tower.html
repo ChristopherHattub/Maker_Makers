@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
+  <script src="shared/dice-tower-tiles.js"></script>
 </head>
 <body class="mm-gen">
   <script>
@@ -331,7 +332,7 @@
       // Themes: decoration around one shared tower body (square or round). The dice path is the same in all of them.
       // Built before the final turn: the exit faces -z, the tray lies in front of it.
       // -----------------------------------------------------------------------
-      var THEMES = ['Classic', 'Medieval', 'Pagoda', 'Tavern', 'Sci-fi', 'Showcase'];
+      var THEMES = ['Classic', 'Medieval', 'Pagoda', 'Tavern', 'Sci-fi', 'Showcase', 'Shipwreck', 'Mushroom', 'Sun temple', 'Dragon keep', 'Library', 'Lighthouse'];
       // Default colours per theme and part.
       var THEME_COLORS = [
         { tower: '#f1f5f9', baffles: '#f1f5f9', tray: '#f1f5f9', trim: '#334155', accent: '#fde047', floor: '#334155' },
@@ -339,7 +340,13 @@
         { tower: '#f1f5f9', baffles: '#f1f5f9', tray: '#b45309', trim: '#b91c1c', accent: '#fde047', roof: '#334155', floor: '#b45309' },
         { tower: '#f1f5f9', baffles: '#b45309', tray: '#b45309', trim: '#7c4a21', accent: '#94a3b8', roof: '#b91c1c', floor: '#b45309' },
         { tower: '#334155', baffles: '#334155', tray: '#334155', trim: '#94a3b8', accent: '#22d3ee', floor: '#94a3b8' },
-        { tower: '#334155', baffles: '#f1f5f9', tray: '#334155', trim: '#fde047', accent: '#fde047', floor: '#f1f5f9' }
+        { tower: '#334155', baffles: '#f1f5f9', tray: '#334155', trim: '#fde047', accent: '#fde047', floor: '#f1f5f9' },
+        { tower: '#8d938c', baffles: '#8d938c', tray: '#8d938c', trim: '#7a5c42', accent: '#cdbb94', roof: '#8a4b2f', floor: '#8d938c' },
+        { tower: '#8f8877', baffles: '#8f8877', tray: '#8f8877', trim: '#8f8877', accent: '#7f9440', roof: '#a89f8d', floor: '#8f8877' },
+        { tower: '#b3a58c', baffles: '#b3a58c', tray: '#b3a58c', trim: '#b3a58c', accent: '#b3a58c', floor: '#b3a58c' },
+        { tower: '#8b8d8c', baffles: '#8b8d8c', tray: '#8b8d8c', trim: '#8b8d8c', accent: '#5d6b58', roof: '#d8d0bd', floor: '#8b8d8c' },
+        { tower: '#d8c9a3', baffles: '#a39d90', tray: '#a39d90', trim: '#a39d90', accent: '#8a3b32', roof: '#3d5a6c', floor: '#a39d90' },
+        { tower: '#93928c', baffles: '#93928c', tray: '#93928c', trim: '#93928c', accent: '#d9a441', roof: '#46536a', floor: '#93928c' }
       ];
       var FRONT = -Math.PI / 2;
 
@@ -428,7 +435,8 @@
         w1 += (blockNo % 17) * 0.0023;
         var d = function (a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); };
         var lu = Math.max(0.05, (d(q[0], q[1]) + d(q[3], q[2])) / 2), lv = Math.max(0.05, (d(q[0], q[3]) + d(q[1], q[2])) / 2);
-        if (jit) q = q.map(function (e) { return [e[0] + (rnd() - 0.5) * jit * 0.6, e[1] < 0.3 ? e[1] : e[1] + (rnd() - 0.5) * jit * 0.5]; });
+        // still: keep the outline exact (an arch stone's underside is part of the arch), roughen only the face
+        if (jit && !opt.still) q = q.map(function (e) { return [e[0] + (rnd() - 0.5) * jit * 0.6, e[1] < 0.3 ? e[1] : e[1] + (rnd() - 0.5) * jit * 0.5]; });
         bev = Math.min(bev, lu * 0.3, lv * 0.3, (w1 - w0) * 0.7);
         var at = function (s, t, w) {
           var u = (q[0][0] * (1 - s) + q[1][0] * s) * (1 - t) + (q[3][0] * (1 - s) + q[2][0] * s) * t;
@@ -461,7 +469,7 @@
         var n = Math.max(1, Math.ceil((u1 - u0) / (lift || S.curved ? 3 : 1000))), secs = [], e = (blockNo % 13) * 0.003;
         for (var i = 0; i <= n; i++) {
           var u = u0 + (u1 - u0) * i / n, L = lift ? lift(u) : 0;
-          secs.push([S.map(u, y0 - w1 + L * 0.5 - 0.4, -0.4 - e), S.map(u, y0 + L, w1 + e), S.map(u, y1 + L, w1 + e), S.map(u, y1 + L, -0.4 - e)]);
+          secs.push([S.map(u, y0 - w1 * 1.12 + L * 0.5 - 0.5, -0.4 - e), S.map(u, y0 + L, w1 + e), S.map(u, y1 + L, w1 + e), S.map(u, y1 + L, -0.4 - e)]);
         }
         loft(out, secs);
       }
@@ -686,7 +694,7 @@
         loft(out, list.map(sec));
       }
       // Moulding with a 45 degree underside: out by e at height y, hgt tall.
-      function mould(e, y, hgt) { return [[-0.4, y - e - 0.4], [e, y], [e, y + hgt - 0.4], [e - 0.4, y + hgt], [-0.4, y + hgt]]; }
+      function mould(e, y, hgt) { return [[-0.4, y - e * 1.12 - 0.5], [e, y], [e, y + hgt - 0.4], [e - 0.4, y + hgt], [-0.4, y + hgt]]; }
       // Roof slopes as surfaces: u along the eave, y up the slope from its edge, w out of the roof.
       function roofSurfaces(c, off, yEave, run, rise) {
         var L = Math.sqrt(run * run + rise * rise), ca = run / L, sa = rise / L;
@@ -764,7 +772,7 @@
 
       // Stand-out of the theme's wall detail, so a stamp always rises clear of it.
       function themeRelief(style, p) {
-        return [p.classicWalls ? 1.3 : 0, p.castleRelief + 0.1, 1.1, 1.4, p.sciRelief + 0.9, 1.6][style] || 0;
+        return [p.classicWalls ? 1.3 : 0, p.castleRelief + 0.1, 1.1, 1.4, p.sciRelief + 0.9, 1.6, 1.3, 3, 1.1, 1.1, 1.5, 1.1][style] || 0;
       }
       // Turret centre pushed outwards until it clears the dice channel and the exit.
       function clearCentre(c, x, z, r) {
@@ -1358,7 +1366,1112 @@
         if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 9, 9, 0, null), 0.7, false);
       }
 
-      var DECOR = [decorClassic, decorCastle, decorPagoda, decorTavern, decorSci, decorShow];
+      // -----------------------------------------------------------------------
+      // Tools for the sculpted themes: exits that stand out as a porch, ropes, horns, rocks, spirals, displaced skins
+      // -----------------------------------------------------------------------
+      function mix(a, b, f) { return a + (b - a) * f; }
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      // How far back a porch has to reach to end inside the tower wall.
+      function wallZ(c, x) { return c.round ? -Math.sqrt(Math.max(1, c.R * c.R - x * x)) + 1.2 : -c.D / 2 + 1; }
+      // Half of the arch from spring to top as [x, y] points, d outside the opening (exact: the same arch, only d wider).
+      function archLine(c, d, n, exact) {
+        var pts = [];
+        for (var i = 0; i <= n; i++) pts.push(d && !exact ? surroundPoint(c, d, i / n) : archPoint(c.door, c.iw / 2 + d, c.springY, i / n));
+        return pts;
+      }
+      // The porch: a solid arch from the door face back into the wall, then its stones. g = ring width; yTop makes it a square block.
+      function portal(c, out, g, opt) {
+        var xi = c.iw / 2, n = 12, from = out.length, lift = c.springIn - c.springY, depth = c.zWall - c.zDoor, yTop = opt.yTop, i, s, slope = depth > 0 ? lift / depth : 0, za = opt.z0 || c.zDoor + 0.7, zb = opt.z1;
+        var line = archLine(c, opt.plain ? 0.04 : 0, n, opt.plain), left = line.slice(0, -1).reverse().map(function (q) { return [-q[0], q[1]]; }), gc = g - 0.6;
+        var outer = yTop ? [[-xi - g, 0], [-xi - g, yTop], [xi + g, yTop], [xi + g, 0]] : [[-xi - gc, 0]].concat(archLine(c, gc, n).slice(0, -1).map(function (q) { return [-q[0], q[1]]; }), archLine(c, gc, n).reverse(), [[xi + gc, 0]]);
+        prismZ(out, outer.concat([[line[0][0], 0]], line, left, [[-line[0][0], 0]]), 0, 1);
+        K.map(out, from, function (x, y, z) {
+          var zz = z ? zb || wallZ(c, x) : za;
+          if (yTop && y >= c.springY - 1e-6 && y < yTop - 1e-6) y += slope * (zz - c.zDoor);
+          return [x, y, zz];
+        });
+        if (opt.plain) return;
+        K.box(out, -xi - 1.3, 0, c.zDoor + 0.9, xi + 1.3, c.floorT * 0.7, -c.D / 2 + 2);
+        var S = { len: 2 * (xi + g), map: function (u, y, w) { return [-u, y, w < -1 ? zb || wallZ(c, u) : c.zDoor - w]; } };
+        var m = opt.stones || 5, rows = opt.rows || Math.max(2, Math.round(c.springY / 7)), w1 = opt.w1 || 0, gap = opt.gap === undefined ? 0.6 : opt.gap, rnd = opt.rnd || function () { return 0.5; };
+        var o = { bev: opt.bev || 0.6, jit: opt.jit || 0, rnd: rnd, still: true }, gf = gap / 2 / (xi * ARCH_LEN), h = c.springY / rows;
+        for (s = -1; s <= 1; s += 2) {
+          for (i = 0; i < m; i++) {
+            var f0 = i / m + gf, f1 = Math.min((i + 1) / m - gf, opt.key ? 0.94 : 1), e = g + (rnd() - 0.5) * (opt.vary || 0);
+            block(out, S, [archPoint(c.door, xi + 0.04, c.springY, f0), surroundPoint(c, e, f0), surroundPoint(c, e, f1), archPoint(c.door, xi + 0.04, c.springY, f1)].map(function (p) { return [s * p[0], p[1]]; }), -9, w1 + rnd() * (opt.vary || 0) * 0.6, o);
+          }
+          for (i = 0; i < rows; i++) block(out, S, rectQ(s * (xi + 0.04), i * h, s * (xi + g + (rnd() - 0.5) * (opt.vary || 0)), (i + 1) * h - gap), -9, w1 + rnd() * (opt.vary || 0) * 0.6, o);
+        }
+        if (opt.key) block(opt.keyOut || out, S, [[-1.6, c.doorTop - 0.2], [1.6, c.doorTop - 0.2], [2.8, c.doorTop + g + 1.4], [-2.8, c.doorTop + g + 1.4]], -9, w1 + 1.1, { bev: 0.6 });
+      }
+      // Unit vector and cross product, for frames along a curve.
+      function unit3(a) { var l = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+      function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+      // A bar swept along [x, y, z] points. r(f, angle) or a number; f runs 0 to 1 along it.
+      function tube(out, pts, r, sides) {
+        var n = pts.length, N = null, secs = pts.map(function (p, i) {
+          var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], T = unit3([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+          if (!N) N = unit3(cross3(T, Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+          var d = N[0] * T[0] + N[1] * T[1] + N[2] * T[2];
+          N = unit3([N[0] - T[0] * d, N[1] - T[1] * d, N[2] - T[2] * d]);
+          var B = cross3(T, N), loop = [];
+          for (var k = 0; k < sides; k++) {
+            var an = -k / sides * K.TAU, q = typeof r === 'function' ? r(i / (n - 1), an) : r;
+            loop.push([0, 1, 2].map(function (e) { return p[e] + (N[e] * Math.cos(an) + B[e] * Math.sin(an)) * q; }));
+          }
+          return loop;
+        });
+        loft(out, secs);
+      }
+      // A three-strand rope along the points.
+      function rope(out, pts, r) {
+        var len = 0;
+        for (var i = 1; i < pts.length; i++) len += Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2) + Math.pow(pts[i][2] - pts[i - 1][2], 2));
+        tube(out, pts, function (f, a) { return r * (1 + 0.2 * Math.cos(3 * (a - f * len / (r * 5.5) * 2.1))); }, 9);
+      }
+      // Points along a curve given by a function of 0..1.
+      function trace(fn, n) { var p = []; for (var i = 0; i <= n; i++) p.push(fn(i / n)); return p; }
+      // A tapering, curving spike: starts at p heading along d, ends l further on after bending towards e.
+      function horn(out, p, d, e, l, r, sides) {
+        d = unit3(d); e = unit3(e);
+        var q = p.slice(), pts = [q.slice()], n = 8;
+        for (var i = 1; i <= n; i++) {
+          var f = (i - 0.5) / n, h = unit3([mix(d[0], e[0], f), mix(d[1], e[1], f), mix(d[2], e[2], f)]);
+          q = [q[0] + h[0] * l / n, q[1] + h[1] * l / n, q[2] + h[2] * l / n];
+          pts.push(q.slice());
+        }
+        tube(out, pts, function (f) { return r * (1 - 0.92 * f); }, sides || 8);
+      }
+      // A boulder: jittered rings that only ever lean inwards. sx stretches it, y0 = where it stands.
+      function rock(out, x, z, r, h, rnd, y0, sx) {
+        var n = 9, a0 = rnd() * 6, off = [], lv = [[1, 0], [0.98, 0.3], [0.86, 0.62], [0.58, 0.9], [0.2, 1]];
+        for (var i = 0; i < n; i++) off.push(0.8 + 0.4 * rnd());
+        K.rings(out, lv.map(function (l, k) {
+          return { y: (y0 || 0) + l[1] * h, p: off.map(function (o, i) {
+            var a = a0 + i / n * K.TAU + k * 0.06, q = r * l[0] * (k === 0 ? Math.max(o, 0.9) : o) * (k && k < 4 ? 0.94 + 0.1 * rnd() : 1);
+            return [x + Math.cos(a) * q * (sx || 1), z + Math.sin(a) * q];
+          }) };
+        }).map(function (l, k, a) {
+          // no ring may stand further out than the one below it
+          if (k) l.p = l.p.map(function (q, i) { var b = a[k - 1].p[i], dq = Math.hypot(q[0] - x, q[1] - z), db = Math.hypot(b[0] - x, b[1] - z), s = Math.min(1, db / dq); return [x + (q[0] - x) * s, z + (q[1] - z) * s]; });
+          return l;
+        }));
+      }
+      // A closed skin round the tower built from one [r, y] outline per angle (rel from the exit, positive to the viewer's right).
+      function skin(out, n, fn) {
+        var secs = [];
+        for (var i = 0; i < n; i++) {
+          var rel = i / n * K.TAU, A = FRONT - rel;
+          if (rel > Math.PI) rel -= K.TAU;
+          secs.push(fn(rel, i).map(function (q) { return [q[0] * Math.cos(A), q[1], q[0] * Math.sin(A)]; }));
+        }
+        loft(out, secs, true);
+      }
+      // A block of masonry round the foot of the tower with the passage left open. lv = [{ y, p: outer loop from the passage round to it }].
+      function footing(c, out, lv, h) {
+        var ri = c.round ? c.R - 1 : 0, inner = [], i;
+        if (c.round) {
+          var a0 = Math.asin(h / ri), m = 40;
+          for (i = 0; i <= m; i++) { var a = a0 + (K.TAU - 2 * a0) * i / m; inner.push([-ri * Math.sin(-a), -ri * Math.cos(a)]); }
+        } else inner = [[h, -c.D / 2 + 1], [c.W / 2 - 1, -c.D / 2 + 1], [c.W / 2 - 1, c.D / 2 - 1], [-c.W / 2 + 1, c.D / 2 - 1], [-c.W / 2 + 1, -c.D / 2 + 1], [-h, -c.D / 2 + 1]];
+        K.rings(out, lv.map(function (l) { return { y: l.y, p: l.p.concat(inner) }; }));
+      }
+      // Square outline of half width a, starting and ending at the passage (half width h).
+      function squareC(a, h) { return [[-h, -a], [-a, -a], [-a, a], [a, a], [a, -a], [h, -a]]; }
+      // The four faces of such a square block. lean(y) = how far the face stands out at height y.
+      function squareFaces(lean) {
+        return [[0, -1], [-1, 0], [0, 1], [1, 0]].map(function (n, i) {
+          return { front: i === 0, n: n, map: function (u, y, w) { var d = lean(y) + w; return [n[0] * d + n[1] * u, y, n[1] * d - n[0] * u]; } };
+        });
+      }
+      // A rough board on a surface: strips side by side, each with its own depth and its own broken end. up = the grain runs up.
+      function board(out, S, u0, y0, u1, y1, w0, w1, rnd, up, rag0, rag1) {
+        var wide = Math.abs(up ? u1 - u0 : y1 - y0), n = Math.max(2, Math.round(wide / 1.7));
+        for (var i = 0; i < n; i++) {
+          var f0 = i / n, f1 = (i + 1) / n + 0.02, a = (rnd() - 0.3) * (rag0 || 0), b = (rnd() - 0.6) * (rag1 || 0), d = w1 - rnd() * 0.45;
+          var q = up ? rectQ(mix(u0, u1, f0), y0 + a, mix(u0, u1, f1), y1 + b) : rectQ(u0 + a, mix(y0, y1, f0), u1 + b, mix(y0, y1, f1));
+          block(out, S, q, w0, d, { bev: 0.4 });
+        }
+      }
+      // Something turned or cut on the flat, set on a surface at (u, y) with its top facing out: draw(list) builds it round the origin.
+      function onto(out, S, u0, y0, w0, draw) {
+        var from = out.length;
+        draw(out);
+        K.map(out, from, function (x, y, z) { return S.map(u0 + x, y0 - z, w0 + y); });
+      }
+      function barnacles(out, S, u, y, w, r, rnd, count) {
+        for (var i = 0; i < count; i++) {
+          var a = rnd() * 6.3, d = i ? r * (1.1 + rnd() * 1.1) : 0, q = r * (0.65 + rnd() * 0.5), h = q * 0.85;
+          onto(out, S, u + Math.cos(a) * d, Math.max(q + 0.1, y + Math.sin(a) * d), w, function (o) { K.lathe(o, [[q * 1.05, -0.8], [q, 0], [q * 0.62, h], [q * 0.36, h], [q * 0.3, h * 0.5]], 8); });
+        }
+      }
+      function starfish(out, S, u, y, w, r, rot) {
+        var loop = function (k) { var p = []; for (var i = 0; i < 10; i++) { var a = rot + i / 10 * K.TAU; p.push([Math.cos(a) * r * (i % 2 ? 0.36 : 1) * k, Math.sin(a) * r * (i % 2 ? 0.36 : 1) * k]); } return p; };
+        onto(out, S, u, y, w, function (o) { K.rings(o, [{ p: loop(1), y: -0.8 }, { p: loop(0.96), y: 0.5 }, { p: loop(0.5), y: 1.3 }]); });
+      }
+      function rivet(out, S, u, y, w, r) { onto(out, S, u, y, w, function (o) { K.lathe(o, [[r, -0.6], [r, 0.2], [r * 0.45, 0.8]], 7); }); }
+      // Cloth between a top and a bottom line on a surface. w(u, y) = how far its folds stand out.
+      function cloth(out, S, u0, u1, yTop, yBot, w, back) {
+        var n = Math.max(6, Math.round((u1 - u0) / 1.1)), secs = [];
+        for (var i = 0; i <= n; i++) {
+          var u = mix(u0, u1, i / n), a = yBot(u), b = Math.max(a + 0.6, yTop(u)), loop = [S.map(u, a, back)];
+          for (var k = 0; k <= 8; k++) { var y = mix(a, b, k / 8); loop.push(S.map(u, y, w(u, y, k / 8))); }
+          loop.push(S.map(u, b, back));
+          secs.push(loop);
+        }
+        loft(out, secs);
+      }
+      // Straight courses of pavers on the tray floor.
+      function brickFloor(c, out, w, h, rnd) {
+        var b = [1e9, 1e9, -1e9, -1e9];
+        c.trayFloor.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; });
+        var rows = Math.max(1, Math.round((b[3] - b[1]) / h)), hr = (b[3] - b[1]) / rows, n = Math.max(1, Math.round((b[2] - b[0]) / w)), wr = (b[2] - b[0]) / n;
+        for (var r = 0; r < rows; r++) for (var i = -1, z0 = b[1] + r * hr, x0 = -1e3, x1; i <= n; i++, x0 = x1) {
+          x1 = b[0] + (i + 1 + (r % 2) / 2) * wr + (rnd() - 0.5) * 0.12 * w;
+          var p = clipHalf(clipHalf(clipHalf(clipHalf(c.trayFloor, [x0, 0], [-1, 0]), [x1, 0], [1, 0]), [0, z0], [0, -1]), [0, z0 + hr], [0, 1]);
+          if (p.length >= 3) tile(c, out, p, 0.7, false);
+        }
+      }
+      // A stone-framed arched window: half width w, jambs hj tall, standing out d from the surface.
+      function stoneWindow(out, S, u, y, w, hj, d) {
+        var q, k, a0, a1, rows = Math.max(2, Math.round(hj / 3.4));
+        for (q = -1; q <= 1; q += 2) for (k = 0; k < rows; k++) block(out, S, rectQ(u + q * w, y + k * hj / rows, u + q * (w + 2.1 - (k % 2) * 0.35), y + (k + 1) * hj / rows - 0.3), -0.4, d, { bev: 0.5 });
+        for (q = 0; q < 6; q++) {
+          a0 = q / 6 * Math.PI; a1 = (q + 0.92) / 6 * Math.PI;
+          block(out, S, [[w, a0], [w + 2.1, a0], [w + 2.1, a1], [w, a1]].map(function (e) { return [u + e[0] * Math.cos(e[1]), y + hj + e[0] * 1.3 * Math.sin(e[1])]; }), -0.4, d, { bev: 0.5 });
+        }
+        ledge(out, S, u - w - 2.8, u + w + 2.8, y - 1.9, y, d + 0.8);
+      }
+      // A sculpted patch on a surface: h(u, y) = how far it stands out. Anything that would need support is filled in below at 45 degrees.
+      function relief(out, S, u0, u1, y0, y1, step, h) {
+        var nu = Math.ceil((u1 - u0) / step), nv = Math.ceil((y1 - y0) / step), dy = (y1 - y0) / nv, secs = [];
+        for (var i = 0; i <= nu; i++) {
+          var u = mix(u0, u1, i / nu), col = [], j, w = -9;
+          for (j = nv; j >= 0; j--) { w = Math.max(h(u, y0 + j * dy), w - dy); col[j] = w; }
+          var loop = [S.map(u, y0, -1.2)];
+          for (j = 0; j <= nv; j++) loop.push(S.map(u, y0 + j * dy, Math.max(-0.6, col[j])));
+          loop.push(S.map(u, y1, -1.2));
+          secs.push(loop);
+        }
+        loft(out, secs);
+      }
+      // Height field of a chain of rounded limbs: segs = [[u, y, r, depth], [u, y, r, depth]], depth = how far the core lies out from the wall.
+      function limbs(segs) {
+        return function (u, y) {
+          var best = -9;
+          segs.forEach(function (q) {
+            var a = q[0], b = q[1], dx = b[0] - a[0], dy = b[1] - a[1], f = clamp(((u - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+            var r = mix(a[2], b[2], f), d2 = Math.pow(u - a[0] - dx * f, 2) + Math.pow(y - a[1] - dy * f, 2);
+            if (d2 < r * r) best = Math.max(best, mix(a[3], b[3], f) + Math.sqrt(r * r - d2));
+          });
+          return best;
+        };
+      }
+      // Overlapping scales: a sawtooth along s whose steps bow round each scale. L long, W wide.
+      function scales(s, t, L, W) {
+        var row = Math.floor(t / W), a = t / W - row - 0.5, b = s / L + (row % 2 ? 0.5 : 0) + 1.5 * a * a;
+        return (1 - (b - Math.floor(b))) * (1 - 1.6 * a * a);
+      }
+      // A stone parapet round the rim: courses below, merlons with coping above. spots tells where a merlon is left out.
+      function corbels(c, out, count, y0, cb) {
+        c.walls.forEach(function (S) {
+          var span = S.closed ? S.len : S.len + 2 * cb - 3, n = Math.max(2, Math.round(count * span / (c.round ? S.len : 4 * c.W))), w = span / n;
+          for (var i = 0; i < n; i++) {
+            var u = -span / 2 + (i + 0.5) * w, d = (cb + 1) / 3, h = cb * 0.6 + 0.4, yb = y0 - cb * 1.3 - 1, poly = [[-0.4, yb]];
+            // three steps, each with a 45 degree underside
+            for (var k = 0; k < 3; k++) poly.push([(k + 1) * d, yb + k * h + d + (k ? 0 : 0.4)], [(k + 1) * d, yb + (k + 1) * h]);
+            poly[poly.length - 1][1] = y0 + cb + 0.6;
+            poly.push([-0.4, y0 + cb + 0.6]);
+            profileOn(out, S, poly, u - 2.4, u + 2.4);
+          }
+        });
+      }
+      // A side profile given as [w, y] points (w = out from the surface), as wide as u0 to u1.
+      function profileOn(out, S, poly, u0, u1) {
+        var from = out.length;
+        K.extrude(out, poly, null, 0, u1 - u0);
+        K.map(out, from, function (x, y, z) { return S.map(u0 + y, z, x); });
+      }
+      // A flat spiral ornament. turn = 1 or -1, a0 = where it starts.
+      function volute(out, S, u, y, w, r, turn, a0) {
+        tube(out, trace(function (f) { var a = a0 + turn * f * 4.2 * Math.PI, q = r * (1 - 0.82 * f); return S.map(u + Math.cos(a) * q, y + Math.sin(a) * q, w); }, 34), function (f) { return Math.max(0.55, r * 0.17) * (1 - 0.3 * f); }, 6);
+      }
+      // -----------------------------------------------------------------------
+      // Shipwreck: a stone tower on a timbered plinth, a broken crow's nest, a fallen yard with sailcloth, cargo nets and barnacles
+      // -----------------------------------------------------------------------
+      function decorShip(c, m) {
+        var p = c.p, rnd = K.rng(83), S = c.walls[0], cb = c.cb, R = c.R, xi = c.iw / 2, k = Math.max(0.75, Math.min(1.25, R / 31)), g = Math.max(4.4, c.die * 0.3), i, s;
+        var hB = c.doorTop + g + 1.2, aB = R + 9.2, aT = R + 6, lean = function (y) { return aB + (aT - aB) * clamp(y / hB, 0, 1); }, ruin = p.shipRuin / 100;
+        // ---- plinth: battered stone between timber posts, with a beam frame on top
+        footing(c, m.tower, [{ y: 0, p: squareC(aB, xi + 2) }, { y: hB, p: squareC(aT, xi + 2) }], xi + 2);
+        portal(c, m.tower, 4, { plain: true, yTop: hB - 0.3, z0: -aT - 0.4 });
+        portal(c, m.tower, g, { stones: 6, rnd: rnd, jit: 0.4, vary: 1.2, w1: 0.4, key: true });
+        var F = squareFaces(lean), bh = 7.2 * k;
+        F.forEach(function (f) {
+          f.u0 = -aT + 2; f.u1 = aT - 2; f.len = 2 * aT - 4;
+          courses(m.tower, f, 0, hB - 1.5, bh, bh * 1.75, 1, { gap: 0.8, bev: 0.6, jit: 0.9, vary: 0.45, rnd: rnd, door: f.front ? function (y) { return doorHalf(Object.assign({}, c, { round: false, W: 2 * aB }), y, g - 0.8); } : null });
+          board(m.trim, outset(f, 0), -aT - 2.2, hB - 0.8, aT + 2.2, hB + 3.8, -5.5, 1.9, rnd, false, 1, 1);
+          ledge(m.trim, f, -aT - 2, aT + 2, hB - 0.6, hB, 2);
+        });
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
+          var post = function (y, e) { var a = lean(y) - 0.9 + e; return K.rect(q[0] * a, q[1] * a, 6.4, 6.4); };
+          K.rings(m.trim, [{ p: post(0, 0), y: 0 }, { p: post(hB, 0), y: hB - 0.3 }]);
+          if (rnd() < 0.8) rock(m.tower, q[0] * (aB + 1), q[1] * (aB - (q[1] < 0 ? -1 : 3)), 6 + rnd() * 3, 5 + rnd() * 3, rnd, 0);
+        });
+        // ---- tower: rough stones, an old ship's timber held by iron straps
+        courses(m.tower, S, hB, c.yc - 1, bh, bh * 1.8, 0.9, { gap: 0.8, bev: 0.6, jit: 0.9, vary: 0.45, rnd: rnd });
+        var ub = 9 * k, yb1 = c.yc - 14;
+        board(m.trim, S, ub, hB + 1, ub + 5.5, yb1, -0.4, 2.1, rnd, true, 0, 2);
+        [0.24, 0.8].forEach(function (f) {
+          var y = mix(hB, yb1, f);
+          block(m.roof, S, rectQ(ub - 4.5, y - 2, ub + 10, y + 2), -0.4, 1.5, { bev: 0.3 });
+          block(m.roof, S, rectQ(ub - 0.6, y - 2, ub + 6.1, y + 2), 0, 2.8, { bev: 0.5 });
+          [ub - 2.8, ub + 8.2].forEach(function (u) { rivet(m.roof, S, u, y, 1.4, 1); });
+        });
+        // ---- crow's nest: ring beam on curved knees, planks that end where they broke, hoop, posts and rail
+        var y0 = c.yc + cb, y1 = c.H, yF = y0 + 4.2, half = S.u1, np = Math.round(2 * half / (5 * k)), pw = 2 * half / np, tops = [];
+        for (i = 0; i < np; i++) {
+          var hole = Math.abs(i / np - 0.44) < 0.05 || Math.abs(i / np - 0.8) < 0.04;
+          tops.push(y1 + 1.5 - ruin * (hole ? 8 + 3 * rnd() : rnd() * rnd() * 6));
+        }
+        band(m.trim, c, [[-0.4, c.yc - 3.2], [cb + 2.4, y0 - 0.4], [cb + 2.8, y0 + 0.4], [cb + 2.5, y0 + 2], [cb + 2.9, y0 + 3.4], [cb + 2.3, yF], [cb - 1, yF]], 0, 3);
+        skin(m.trim, np * 4, function (rel) {
+          var u = (rel * R + 2 * half) % (2 * half), j = Math.floor(u / pw + 1e-6) % np, t = tops[j] - 1.6;
+          return [[R + cb - 2.3, yF - 1], [R + cb - 0.2, yF - 1], [R + cb - 0.2, t], [R + cb - 2.3, t]];
+        });
+        var N = outset(S, cb);
+        for (i = 0; i < np; i++) board(m.trim, N, i * pw + 0.25, yF - 0.6, (i + 1) * pw - 0.25, tops[i], -1, 1.3 + rnd() * 0.5, rnd, true, 0, 3 * ruin + 0.6);
+        var yh = mix(yF, y1, 0.42);
+        band(m.roof, c, [[cb - 0.4, yh - 2.8], [cb + 2.3, yh], [cb + 2.3, yh + 3.2], [cb + 1.9, yh + 3.5], [cb - 0.4, yh + 3.5]], 0, 3);
+        var posts = 8, pl = 2 * half / posts;
+        for (i = 0; i < posts; i++) {
+          var u0 = (i + 0.5) * pl;
+          board(m.trim, N, u0 - 2.6, yF - 0.8, u0 + 2.6, y1 + 5.5, -2.6, 2.7, rnd, true, 0, 2.2);
+          for (s = 1; s <= 3; s++) rivet(m.roof, N, u0 + s * pl / 4, yh + 1.6, 2.2, 1.05);
+          // the rail between two posts, snapped off here and there
+          var from = u0 + 2, to = u0 + pl - 2, broke = rnd();
+          if (broke < 0.55 * ruin) to = mix(from, to, 0.35 + 0.3 * rnd());
+          if (broke < 0.12) continue;
+          ledge(m.trim, N, from, to, y1 - 0.6, y1 + 0.4, 2.4);
+          board(m.trim, N, from, y1, to, y1 + 3.6, 0.4, 2.6, rnd, false, 0, broke < 0.55 ? 2 : 0);
+          // knees under the ring beam
+          var ku = u0 + pl / 2, kn = [[-0.4, c.yc - 19 * k], [2, c.yc - 18 * k]];
+          for (s = 1; s <= 5; s++) kn.push([2 + (cb + 0.2) * (1 - Math.cos(s / 5 * 0.8)) / (1 - Math.cos(0.8)), c.yc - 18 * k + (17.5 * k + cb - 1) * Math.sin(s / 5 * 0.8) / Math.sin(0.8)]);
+          kn.push([-0.4, y0 - 0.8]);
+          loft(m.trim, [-2.3, 2.3].map(function (d) { return kn.map(function (q) { return S.map(ku + d, q[1], q[0]); }); }));
+        }
+        // ---- ropes round the tower and slung from the rail
+        var coils = Math.round(p.shipRopes), spots = [c.yc - 24 * k, hB + 9, mix(hB, c.yc, 0.55), mix(hB, c.yc, 0.36)];
+        for (i = 0; i < Math.min(coils, 4); i++) (function (y, n) {
+          rope(m.accent, trace(function (f) { return S.map(f * n * 2 * half + i * 20, y + f * n * 2.9 + 1.6 * Math.sin(f * n * K.TAU + i), 0.6); }, Math.round(n * 110)), 1.35);
+        })(spots[i], i === 0 ? 2.6 : i === 1 ? 2.1 : 1.1);
+        for (i = 0; i < Math.min(posts, coils * 2); i++) if (i % 2 === 0 || i === 5) {
+          var ua = (i + 0.5) * pl + 3, ue = ua + pl - 6, dip = 7 + 5 * rnd();
+          rope(m.accent, [N.map(ua, y1 + 2, -1.6), N.map(ua, y1 + 4.6, 0.6)].concat(trace(function (f) { return N.map(mix(ua, ue, f), y1 + 3.6 - dip * 4 * f * (1 - f), 2.9 - 2.5 * Math.sin(f * Math.PI)); }, 22), [N.map(ue, y1 + 4.6, 0.6), N.map(ue, y1 + 2, -1.6)]), 1.15);
+        }
+        // ---- the fallen yard leans across the front from the plinth, sailcloth still tied to it
+        if (p.shipMast) {
+          var tan = Math.tan(49 * Math.PI / 180), rm = 2.7 * k, zm = -R - 1.2 - rm * 0.8, x0 = aT - 5, my = hB + 2.6, len = Math.min(2 * x0 + 7, (c.yc - 10 - my) / tan);
+          var at = function (f) { return [x0 - len * f, my + len * f * tan, zm]; }, P = { map: function (u, y, w) { return [-u, y, zm - w]; } };
+          tube(m.trim, trace(at, 26), function (f, a) { return rm * (1.02 - 0.16 * f) * (1 + 0.13 * Math.cos(5 * a + 9 * f) + (f > 0.99 ? 0.2 * rnd() - 0.2 : 0)); }, 14);
+          for (i = 0; i < 4; i++) (function (f) {
+            var q = at(f), d = unit3([-1, tan, 0]), e = [d[1], -d[0], 0];
+            rope(m.accent, trace(function (t) { var a = t * 2.5 * K.TAU, r = rm + 0.5, h = (t - 0.5) * 5.5; return [q[0] + d[0] * h + e[0] * r * Math.cos(a), q[1] + d[1] * h + e[1] * r * Math.cos(a), q[2] + r * Math.sin(a)]; }, 60), 0.85);
+          })([0.12, 0.4, 0.62, 0.86][i]);
+          // the big scrap hangs down to the plinth, the small ones lie against the stones
+          var line = function (u) { return my + (u + x0) * tan; };
+          cloth(m.accent, P, -x0 + 2.5, -x0 + len * 0.42, function (u) { return line(u) - 0.6; }, function (u) { var f = (u + x0) / (len * 0.42); return hB + 3 + Math.max(0, f - 0.66) * 40 + 2.2 * f * Math.abs(Math.sin(u * 1.7)); }, function (u, y, t) { return 1 + 0.75 * Math.sin(u * 1.15 + y * 0.12) * (1.15 - t * 0.5); }, -0.75);
+          [[0.42, 0.61, 27], [0.63, 0.78, 21]].forEach(function (q) {
+            var ua = -x0 + len * q[0], ue = -x0 + len * q[1], uw = function (x) { return xToU(c, x); };
+            cloth(m.accent, S, uw(ua), uw(ue), function (u) { return line(R * Math.sin(u / R)) + 0.4; }, function (u) { var f = (u - uw(ua)) / (uw(ue) - uw(ua)); return line(R * Math.sin(u / R)) - q[2] * (0.75 + 0.35 * Math.sin(f * 9) + 0.2 * Math.sin(f * 23)); }, function (u, y, t) { return 1.6 + 1.3 * t + 0.8 * Math.sin(u * 1.2 + 3 * t) * (0.3 + t); }, -0.3);
+          });
+        }
+        // ---- cargo nets from the plinth up to the tower, all strands steep enough to print
+        if (p.shipNets) [-1, 1].forEach(function (sd) {
+          var yN = Math.min(c.yc - 22 * k, hB + 62 * k), b0 = hB + 2.6, strands = 4, wide = Math.min(aT - 8, 21 * k);
+          var net = function (j, t) {
+            var v = 2 * j / strands - 1, a = v * 0.5, f = Math.pow(t, 0.9);
+            return [sd * mix(aT - 1.8, (R + 1.5) * Math.cos(a), f), mix(b0, yN, t), mix(v * wide, (R + 1.5) * Math.sin(a), f)];
+          };
+          for (var j = 0; j <= strands; j++) {
+            rope(m.accent, trace(function (t) { return net(j, t); }, 34), 1.15);
+            var e = net(j, 0);
+            K.lathe(m.roof, [[2.3, hB + 1.5], [2.3, hB + 4.4], [1.5, hB + 7]], 10, e[0], e[2]);
+          }
+          var cells = Math.max(3, Math.round((yN - b0) / (2 * wide / strands * 1.25))), q;
+          for (j = 0; j < strands; j++) for (q = 0; q < cells; q++) {
+            [[j, j + 1], [j + 1, j]].forEach(function (d) { tube(m.accent, trace(function (t) { return net(mix(d[0], d[1], t), (q + (d[0] < d[1] ? 0.12 : 0.15) + t * 0.93) / cells); }, 5), 0.85, 6); });
+          }
+        });
+        // ---- barnacles and starfish
+        var many = Math.round(16 * p.shipBarnacles / 100);
+        for (i = 0; i < many; i++) {
+          var br = 1.35 + rnd() * 0.5, cnt = 3 + Math.floor(rnd() * 4), u1 = (rnd() * 2 - 1);
+          barnacles(m.accent, N, u1 * half, yF + 2 + rnd() * 6, 1.4, br, rnd, cnt);
+          var f = F[i % 4], uu = u1 * (aT - 6);
+          if (f.front && Math.abs(uu) < xi + g + 4) uu = (uu < 0 ? -1 : 1) * (aT - 4);
+          barnacles(m.accent, f, uu, 3 + rnd() * rnd() * (hB - 14), f.front ? 1 : 0.8, br, rnd, cnt);
+          if (i % 2) barnacles(m.accent, S, u1 * half + 11, mix(hB + 6, c.yc - 26, rnd()), 0.7, br, rnd, cnt);
+          var T = c.rimRuns[i % c.rimRuns.length];
+          barnacles(m.accent, T, u1 * (T.len / 2 - 4), 3.5 + rnd() * Math.max(1, c.rimH - 5), 0.7, br * 0.9, rnd, cnt - 1);
+        }
+        if (many) { starfish(m.roof, N, half * 0.13, yF + 5, 1.7, 4.2 * k, 0.3); starfish(m.roof, S, ub + 13, hB + 10, 0.9, 3.8 * k, 0.8); starfish(m.roof, F[1], 6, hB * 0.55, 0.8, 4 * k, 0.1); }
+        // ---- tray: split planks on the sides, stones at the front
+        var rimTop = c.floorT + c.rimH;
+        c.rimRuns.forEach(function (T) {
+          var a = T.at(0), side = Math.abs(a.nz) < 0.25, n, w, j;
+          if (side) {
+            n = 3; w = (rimTop + 3) / n;
+            for (j = 0; j < n; j++) board(m.trim, T, T.u0 + 0.1, j * w, T.u1 - 0.1 - (j === n - 1 ? T.len * 0.3 * ruin * rnd() : 0), (j + 1) * w - 0.5, j === n - 1 ? -c.rim : -0.4, 1.3, rnd, false, 0, j === n - 1 ? 5 * ruin : 0);
+            [0.2, 0.72].forEach(function (f) {
+              var u = mix(T.u0, T.u1, f);
+              block(m.roof, T, rectQ(u - 1.8, 0, u + 1.8, rimTop + 3.8), -c.rim - 0.8, 2, { bev: 0.4 });
+              [0.25, 0.75].forEach(function (t) { rivet(m.roof, T, u, rimTop * t, 1.9, 0.9); });
+            });
+            return;
+          }
+          courses(m.tower, T, 0, rimTop - 0.2, 5.4, 10, 1, { gap: 0.7, bev: 0.6, jit: 0.5, vary: 0.4, rnd: rnd, margin: 0.1 });
+          n = Math.max(1, Math.round(T.len / 9)); w = T.len / n;
+          for (j = 0; j < n; j++) block(m.tower, T, rectQ(T.u0 + j * w + 0.3, rimTop - 0.4, T.u0 + (j + 1) * w - 0.3, rimTop + 1.6 + rnd()), -c.rim - 0.3, 1.1, { bev: 0.6, jit: 0.4, rnd: rnd });
+        });
+        if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 11, 9, 0.6, rnd), 0.9, true);
+      }
+      // -----------------------------------------------------------------------
+      // Mushroom: a rooted, bark-covered stem under a wide gilled cap, side mushrooms, a winding stone stair and ivy
+      // -----------------------------------------------------------------------
+      function shroomCap(c) {
+        var k = clamp(c.R / 31, 0.75, 1.3), out = 27 * k * c.p.shroomCap / 100, neck = 6.5 * k;
+        return { k: k, out: out, neck: neck, h: out - neck + 6 + out * 0.72 };
+      }
+      // A free-standing cap from rings: gills under it, a cracked edge, a dome. y0 = where it meets its stem of radius rs.
+      function smallCap(out, x, z, y0, r, rs, rnd) {
+        var n = 72, a0 = rnd() * 6, lobes = 7 + Math.floor(rnd() * 3), wob = rnd() * 9;
+        var lv = [[rs - 0.6, -0.6, 0], [mix(rs, r, 0.4), (r - rs) * 0.44, 1], [mix(rs, r, 0.8), (r - rs) * 0.86, 1], [r, (r - rs) * 1.05, 0.6], [r * 1.04, (r - rs) * 1.05 + 1.7, 0], [r * 1.06, r - rs + 2.8, 0], [r * 1.02, r - rs + 4.4, 0], [r * 0.88, r - rs + 5.8 + r * 0.05, 0], [r * 0.64, r - rs + 6.3 + r * 0.2, 0], [r * 0.38, r - rs + 6.4 + r * 0.32, 0], [r * 0.14, r - rs + 6.4 + r * 0.4, 0], [r * 0.03, r - rs + 6.4 + r * 0.41, 0]];
+        K.rings(out, lv.map(function (l) {
+          var p = [];
+          for (var i = 0; i < n; i++) {
+            var a = a0 + i / n * K.TAU, crack = Math.pow(Math.abs(Math.cos(a * lobes / 2 + 0.3 * Math.sin(a * 2 + wob))), 14), e = l[0] / r;
+            var q = l[0] * (1 - 0.13 * crack * Math.pow(e, 3) + 0.035 * e * Math.sin(3 * a + wob)) - (l[2] && i % 2 ? 0.7 * l[2] : 0);
+            p.push([x + Math.cos(a) * q, z + Math.sin(a) * q]);
+          }
+          return { y: y0 + l[1], p: p };
+        }));
+      }
+      function decorShroom(c, m) {
+        var p = c.p, rnd = K.rng(19), R = c.R, cap = shroomCap(c), k = cap.k, xi = c.iw / 2, S = c.walls[0], cb = c.cb, i, j;
+        var yTop = c.H + 1.5, yU = yTop - cap.h, g = Math.max(4.4, c.die * 0.28), gap = Math.asin((xi + 1.6) / R), roots = Math.round(p.shroomRoots), topDoor = c.doorTop + g - 1.4;
+        // ---- the stem: how far the bark stands from the axis at an angle and height
+        var bark = function (rel, y) {
+          var f = clamp(y / yU, 0, 1), away = clamp((Math.abs(rel) - 0.62) / 0.6, 0, 1), v = 0;
+          if (roots) v = Math.pow(Math.abs(Math.cos(rel * roots / 2 + 0.35 * Math.sin(rel * 2 + 1) + 0.12 * Math.sin(y * 0.2))), 3.2);
+          var foot = Math.pow(1 - f, 2) * 6.5 * k + (15 * v * Math.exp(-y / (12 * k)) + 3 * v * Math.exp(-y / (40 * k))) * k * away;
+          var ridges = 1.5 * Math.abs(Math.sin(rel * 13 + 1.4 * Math.sin(y * 0.05 + rel * 2))) + 0.8 * Math.sin(rel * 29 + y * 0.045 + 2 * Math.sin(rel * 5));
+          return R + 1.7 + foot + ridges + 5 * k * Math.pow(f, 9);
+        };
+        skin(m.tower, 260, function (rel) {
+          // over the exit the bark starts on top of the stone arch
+          var a = Math.abs(rel), x = Math.sin(a) * R, y0 = 0, loop, t, y;
+          if (a < gap) for (t = 0; t <= 20; t++) { var q = surroundPoint(c, g - 1.4, t / 20); if (q[0] >= x) y0 = q[1]; }
+          if (a < gap && !y0) y0 = c.springY;
+          loop = [[R - 0.8, y0]];
+          for (t = 0; t <= 24; t++) { y = y0 + (yU + 0.8 - y0) * Math.pow(t / 24, 1.35); loop.push([bark(rel, y), y]); }
+          loop.push([R - 0.8, yU + 0.8]);
+          return loop;
+        });
+        portal(c, m.trim, g, { stones: 6, rnd: rnd, jit: 0.5, vary: 1.4, w1: 0.3, bev: 1 });
+        // ---- the cap: gills at 45 degrees, a cracked edge, folds round the crater
+        var rT = R + cb + 0.6, rN = R + cap.neck, lobe = function (rel) { return Math.pow(Math.abs(Math.cos(rel * 5.5 + 0.5 * Math.sin(rel * 2 + 1))), 18); };
+        var edge = function (rel) { return R + cap.out * (1 + 0.05 * Math.sin(rel * 3 + 1) + 0.035 * Math.sin(rel * 7) - 0.1 * lobe(rel)); };
+        var dome = function (rel, f) {
+          var rc = edge(rel), yE = yU + rc - rN + 6, up = yTop - yE + 1.6 * Math.sin(rel * 4 + 0.6) + 0.9 * Math.sin(rel * 9), r = mix(rc, rT, f);
+          var fold = 0.5 + 0.13 * Math.sin(rel * 5 + 2) + 0.05 * Math.sin(rel * 17), y = yE + up * (0.8 * (1 - Math.pow(1 - f, 2.7)) + 0.2 * Math.pow(f, 4));
+          y += 1.9 * k * clamp((f - fold) * 14, 0, 1) * (1 - 0.6 * f) - 1.5 * lobe(rel) * (1 - f) + 0.35 * Math.sin(rel * 31 + f * 6) * f + 0.3 * Math.sin(rel * 11 + f * 9);
+          return [r, y];
+        };
+        skin(m.roof, 324, function (rel, n) {
+          var rc = edge(rel), loop = [[R - 0.8, yU - 1.2]], t, gill = (n % 4 < 2 ? 0 : 1.1), f;
+          for (t = 0; t <= 6; t++) { f = t / 6; loop.push([mix(rN - 0.6, rc, f) - gill * Math.sin(f * Math.PI) * 0.7, yU + (rc - rN) * f + gill * Math.sin(f * Math.PI) * 0.7]); }
+          loop.push([rc + 1.2, yU + rc - rN + 1.8], [rc + 1, yU + rc - rN + 4]);
+          for (t = 0; t <= 13; t++) loop.push(dome(rel, t / 13));
+          loop.push([R + cb - 1.1, dome(rel, 1)[1] - 0.4], [R + cb - 1.1, c.yc + cb + 0.4], [R - 0.8, c.yc - 0.4]);
+          return loop;
+        });
+        // ---- stone steps from the tray up and round, ending on a landing above the exit
+        var r0 = Math.asin(Math.min(0.95, (xi + g + 5) / (R + 6))), r1 = K.TAU + 0.62, yS1 = Math.max(topDoor + 13, Math.min(topDoor + 34 * k, yU - 26 * k)), stairY = function (rel) { return mix(4, yS1, (rel - r0) / (r1 - r0)); };
+        var step = function (rel, wide, y, out) {
+          var r = bark(rel > Math.PI ? rel - K.TAU : rel, y), at = function (d, y2, rr) { var A = FRONT - rel - d / (R + 5); return [rr * Math.cos(A), y2, rr * Math.sin(A)]; }, h = wide / 2;
+          var b = h - 0.15, d0 = y - 1.8, ri = R + 0.4, low = Math.max(0, d0 - (r + out - ri));
+          var foot = function (d) { return low > 0 ? [at(d, low, ri), at(d, low + 0.05, ri + 0.05), at(d, d0 + 0.2, r + out - 0.1), at(d, d0 + 0.2, ri)] : [at(d, 0, ri), at(d, 0, r + out - 0.1 - d0), at(d, d0 + 0.2, r + out - 0.1), at(d, d0 + 0.2, ri)]; };
+          loft(m.trim, [foot(-b), foot(b)]);
+          var j0 = rnd() * 0.3, tread = function (d, e) { return [at(d, d0, ri), at(d, d0, r + out - e + j0), at(d, y - 0.5 + 0.2 * j0, r + out - e + 0.3 + j0), at(d, y, r + out - e - 0.6 + j0), at(d, y, ri)]; };
+          loft(m.trim, [tread(-h, 0.8), tread(-h + 0.8, 0), tread(h - 0.8, 0), tread(h, 0.8)]);
+        };
+        var stairs = p.shroomStairs > 0, count = Math.round((r1 - r0) * (R + 5) / (7.4 * k));
+        if (stairs) {
+          for (i = 0; i < count; i++) step(mix(r0, r1, i / count), 7 * k, stairY(mix(r0, r1, i / count)), 7.5 * k);
+          step(r1 + 0.04, 15 * k, stairY(r1) + 0.6, 9 * k);
+        }
+        // ---- windows with a stone frame
+        var windowAt = function (rel, y, w) {
+          var r = bark(rel, y) - R + 0.4, u = rel * R, h = w * 0.75, q, a0, a1;
+          for (q = -1; q <= 1; q += 2) for (a0 = 0; a0 < 2; a0++) block(m.trim, S, rectQ(u + q * w, y + a0 * h, u + q * (w + 2), y + (a0 + 1) * h - 0.3), -0.4, r + 1.1, { bev: 0.5 });
+          for (q = 0; q < 6; q++) {
+            a0 = q / 6 * Math.PI; a1 = (q + 0.93) / 6 * Math.PI;
+            block(m.trim, S, [[w, a0], [w + 2.1, a0], [w + 2.1, a1], [w, a1]].map(function (e) { return [u + e[0] * Math.cos(e[1]), y + 2 * h + e[0] * 1.25 * Math.sin(e[1])]; }), -0.4, r + 1.1, { bev: 0.5 });
+          }
+          ledge(m.trim, S, u - w - 2.6, u + w + 2.6, y - 2, y, r + 1.8);
+        };
+        var yW = stairs ? stairY(r1) + 1.5 : topDoor + 26 * k;
+        if (yW + 20 * k < yU) windowAt(0.66, yW, 3.4 * k);
+        if (!stairs || stairY(r1 - K.TAU + 0.35 + K.TAU) > 0) windowAt(0.86, Math.min(topDoor - 4, 44 * k), 3 * k);
+        if (yU > topDoor + 40 * k) windowAt(-0.95, (stairs ? stairY(K.TAU - 0.95) : topDoor) + 12 * k, 2.8 * k);
+        // ---- side mushrooms, each on a stem that leaves the bark at 45 degrees or steeper
+        [[1.32, 0.5, 21, 18, 5.4], [-1.42, 0.62, 19, 17, 5.2], [-0.42, 0.72, 9.5, 9.5, 3.2], [2.7, 0.62, 17, 14, 4.4], [0.12, 0.76, 9, 11, 3.6], [-2.35, 0.56, 15, 12, 4], [-1.05, 0.16, 15, 8, 2.8]].slice(0, Math.round(p.shroomSide)).forEach(function (q) {
+          var rel = q[0], A = FRONT - rel, d = q[2] * k, r = q[3] * k, rs = q[4] * k, rb = R - 1, low = stairs ? stairY(rel < r0 ? rel + K.TAU : rel) + 3 : 0, reach = bark(rel, q[1] * yU) - R + d;
+          var ya = Math.max(q[1] * yU - reach * 0.6, q[1] > 0.3 ? low : 6), up = 4 * k, rise = reach * 1.16 + 1, limit = yU + Math.max(0, R + bark(rel, yU) - R - r) * 0 + Math.max(0, d - r * 0.6) - 3;
+          // stay under the big cap
+          var tall = rise + up + r - rs + 6 + r * 0.4;
+          if (ya + tall > limit) ya = limit - tall;
+          if (q[1] > 0.3 && ya < low - 4 || ya < 4) return;
+          var pts = [[rb, ya], [rb + reach * 0.45, ya + reach * 0.52], [rb + reach * 0.8, ya + reach * 0.94], [rb + reach * 0.97, ya + rise * 1.06], [rb + reach, ya + rise + up * 0.7], [rb + reach, ya + rise + up + 0.8]];
+          var fine = trace(function (f) {
+            var t = f * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(t)), e = t - a, P0 = pts[Math.max(0, a - 1)], P1 = pts[a], P2 = pts[a + 1], P3 = pts[Math.min(pts.length - 1, a + 2)];
+            var v = [0, 1].map(function (z) { return 0.5 * (2 * P1[z] + (P2[z] - P0[z]) * e + (2 * P0[z] - 5 * P1[z] + 4 * P2[z] - P3[z]) * e * e + (3 * P1[z] - P0[z] - 3 * P2[z] + P3[z]) * e * e * e); });
+            return [v[0] * Math.cos(A), v[1], v[0] * Math.sin(A)];
+          }, 16);
+          tube(m.tower, fine, function (f, a) { return rs * (1.25 - 0.35 * f + (f > 0.62 && f < 0.74 ? 0.22 : 0)) * (1 + 0.07 * Math.cos(9 * a)); }, 20);
+          smallCap(m.roof, (rb + reach) * Math.cos(A), (rb + reach) * Math.sin(A), ya + rise + up - 0.2, r, rs * 0.8, rnd);
+        });
+        // ---- rocks between the roots, ivy on the bark, lichen on the cap
+        for (i = 0; i < 9; i++) { var ra = 0.95 + i * 0.55 + rnd() * 0.2, rr = R + 13 * k + rnd() * 5; rock(m.trim, rr * Math.cos(FRONT - ra), rr * Math.sin(FRONT - ra), (4 + 3 * rnd()) * k, (4 + 5 * rnd()) * k, rnd, 0); }
+        var green = p.shroomMoss / 100, vines = Math.round(5 * green);
+        for (i = 0; i < vines; i++) {
+          var va = [0.72, -0.78, 1.9, -1.9, 2.9, -2.8, 1.1, -1.2][i], vy = i < 2 ? c.springY : 3, vh = (0.35 + 0.4 * rnd()) * (yU - vy), ph = rnd() * 6;
+          var vine = function (f) { var y = vy + f * vh, rel = va + 0.16 * Math.sin(f * 7 + ph) + 0.12 * f, r = bark(rel, y) + 0.5; return [r * Math.cos(FRONT - rel), y, r * Math.sin(FRONT - rel)]; };
+          tube(m.accent, trace(vine, 26), function (f) { return 1.15 - 0.6 * f; }, 6);
+          for (j = 1; j < 13; j++) {
+            var q = vine(j / 13.5), ln = Math.atan2(q[2], q[0]), sd = j % 2 ? 1 : -1, z = 1.9 + rnd() * 1.1;
+            // a leaf: a small kite lying on the bark
+            tube(m.accent, [[0, -0.4], [0.35 * z, 0.35 * z], [0.75 * z, z * 0.95], [1 * z, z * 1.5]].map(function (e) { return [q[0] - Math.sin(ln) * sd * e[0] + Math.cos(ln) * 0.3, q[1] + e[1], q[2] + Math.cos(ln) * sd * e[0] + Math.sin(ln) * 0.3]; }), function (f) { return f > 0.9 ? 0.15 : f < 0.1 ? 0.4 : z * 0.36 * (f > 0.5 ? 0.8 : 1); }, 6);
+          }
+        }
+        for (i = 0; i < Math.round(26 * green); i++) {
+          var la = rnd() * K.TAU - Math.PI, lf = 0.12 + rnd() * 0.6, ls = 1.6 + rnd() * 2.6;
+          var from = m.accent.length, blob = [];
+          for (j = 0; j < 11; j++) { var lr = ls * (0.6 + 0.5 * rnd()); blob.push([Math.cos(j / 11 * K.TAU) * lr, Math.sin(j / 11 * K.TAU) * lr]); }
+          K.rings(m.accent, [{ p: blob, y: -2 }, { p: blob, y: 1.1 }, { p: K.xf(blob, function (e) { return [e[0] * 0.6, e[1] * 0.6]; }), y: 1.8 }]);
+          K.map(m.accent, from, function (x, y, z) {
+            var rc = edge(la), f = lf + z / (rc - rT), q = dome(la - x / mix(rc, rT, lf), clamp(f, 0, 1)), A = FRONT - la + x / mix(rc, rT, lf);
+            return [q[0] * Math.cos(A), q[1] + y, q[0] * Math.sin(A)];
+          });
+        }
+        // ---- tray of rounded field stones
+        var rimTop = c.floorT + c.rimH;
+        c.rimRuns.forEach(function (T) {
+          courses(m.trim, T, 0, rimTop - 0.4, 6.4, 10.5, 1.3, { gap: 0.5, bev: 1.2, jit: 0.7, vary: 0.6, rnd: rnd, margin: 0.1 });
+          var n = Math.max(1, Math.round(T.len / 10.5)), w = T.len / n;
+          for (j = 0; j < n; j++) block(m.trim, T, rectQ(T.u0 + j * w + 0.25, rimTop - 1, T.u0 + (j + 1) * w - 0.25, rimTop + 1.4 + 1.4 * rnd()), -c.rim - 0.4, 1.3, { bev: 1.2, jit: 0.7, rnd: rnd });
+        });
+        c.innerRuns.forEach(function (T) { courses(m.trim, T, c.floorT, rimTop - 0.8, 6.4, 10.5, 0.5, { gap: 0.6, bev: 0.4, jit: 0.3, vary: 0.5, rnd: rnd, margin: 0.3 }); });
+        if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 9.5, 8, 0.7, rnd), 0.9, true);
+      }
+      // -----------------------------------------------------------------------
+      // Sun temple: a stepped pyramid with stairs up every side, suns in relief and a shrine on top. The dice run out through a tunnel.
+      // -----------------------------------------------------------------------
+      function sunDisc(out, S, u, y, r, w) {
+        var n = 14, star = [], i;
+        for (i = 0; i < 2 * n; i++) star.push([Math.cos(i / n * Math.PI) * r * (i % 2 ? 0.58 : 1), Math.sin(i / n * Math.PI) * r * (i % 2 ? 0.58 : 1)]);
+        onto(out, S, u, y, w, function (o) {
+          K.rings(o, [{ p: star, y: -0.9 }, { p: star, y: 0.35 }, { p: K.xf(star, function (q) { return [q[0] * 0.9, q[1] * 0.9]; }), y: 0.7 }]);
+          K.lathe(o, [[r * 0.5, -0.8], [r * 0.5, 1.1], [r * 0.45, 1.4], [r * 0.38, 1.4], [r * 0.34, 0.9], [r * 0.29, 0.9], [r * 0.25, 1.5], [0.01, 1.7]], 24);
+        });
+      }
+      // A row of square spirals between y0 and y1.
+      function keyFrieze(out, S, u0, u1, y0, y1, w) {
+        var h = y1 - y0, n = Math.max(1, Math.round((u1 - u0) / (h * 1.25))), s = (u1 - u0) / n, b = h * 0.15;
+        var path = [[0.04, 0], [0.04, 1], [0.8, 1], [0.8, 0.28], [0.34, 0.28], [0.34, 0.66], [0.56, 0.66]];
+        for (var i = 0; i < n; i++) for (var j = 0; j + 1 < path.length; j++) {
+          var q = [path[j], path[j + 1]].map(function (e) { return [u0 + (i + 0.08 + e[0]) * s, y0 + b / 2 + e[1] * (h - b)]; });
+          beam(out, S, q[0], q[1], b, -0.4, w);
+        }
+        block(out, S, rectQ(u0, y0 - 0.1, u1, y0 + b * 0.9), -0.4, w * 0.9);
+      }
+      function decorTemple(c, m) {
+        var p = c.p, rnd = K.rng(57), n = c.tiers.n, s = c.tiers.s, D2 = c.D / 2, xi = c.iw / 2, slope = Math.tan(0.42), i, k, j;
+        var yP = Math.max(c.doorIn + 8, c.H * 0.655), hT = yP / n, a = function (q) { return D2 + 1.5 + (n - q) * s; }, yN = c.doorIn + 1.5;
+        // keep the top of the tunnel off the edge of a step
+        var near = Math.round(yN / hT) * hT;
+        if (Math.abs(near - yN) < 0.6) yN = near + 0.6;
+        var hw = xi + 5.6, topP = c.doorTop + 13, zSplit = Math.min(-D2 - 1, c.zDoor + (topP - 2.5 - c.doorTop) / slope), rough = { gap: 0.6, bev: 0.5, jit: 0.55, vary: 0.5, rnd: rnd };
+        // ---- the solid steps, with the tunnel left open
+        for (k = 0; k < n; k++) {
+          var y0 = k * hT - (k ? 0.5 : 0), y1 = (k + 1) * hT, cut = Math.min(y1, yN), A = a(k);
+          if (y0 < yN) footing(c, m.trim, [{ y: y0, p: squareC(A, xi + 1) }, { y: cut, p: squareC(A, xi + 1) }], xi + 1);
+          if (y1 > yN) K.extrude(m.trim, K.rect(0, 0, 2 * A, 2 * A), [K.rect(0, 0, c.D - 2, c.D - 2)], Math.max(y0, yN - 0.5), y1);
+        }
+        if (zSplit < -D2 - 1.5) portal(c, m.trim, 2, { plain: true, yTop: yN + 0.4, z0: zSplit - 0.6 });
+        portal(c, m.trim, 5.6, { yTop: topP, z1: zSplit, plain: true });
+        portal(c, m.trim, 3.8, { stones: 6, rows: 4, rnd: rnd, jit: 0.4, vary: 0.4, w1: 0.6, z1: c.zDoor + 1.8 });
+        // ---- stairs up the middle of each side between sloping kerbs
+        var ws = Math.max(9, xi * 0.72), bal = 4.2, wo = ws + bal, edge = function (y) { return a(0) + 0.6 + (hT - y) * s / hT; };
+        var faces = squareFaces(function () { return 0; }), run = squareFaces(edge);
+        faces.forEach(function (f, q) {
+          var low = q ? 0 : topP - 0.6, cnt = Math.max(1, Math.round((yP - low) / 3)), h = (yP - low) / cnt;
+          if (!p.templeStairs && q || yP - low < 4) return;
+          // the front flight is cut away over the tunnel
+          var foot = Math.min(-zSplit, edge(yN) - 1.5), parts = q || yN - low < 0.5 ? [[low, D2 - 1]] : -zSplit - foot > 4 ? [[yN, D2 - 1]] : [[low, foot], [yN, D2 - 1]];
+          parts.forEach(function (pt, e) {
+            var end = parts[e + 1] ? parts[e + 1][0] + 0.03 : yP + 0.02, pro = [[pt[0], pt[1]]];
+            for (i = 0; i < cnt; i++) {
+              var ya = Math.max(pt[0], low + i * h), yb = Math.min(end, low + (i + 1) * h);
+              if (yb - ya > 0.05) pro.push([ya, edge(low + i * h) - 0.7], [yb, edge(low + i * h) - 0.9]);
+            }
+            pro.push([end, pt[1]]);
+            loft(m.trim, [-ws - 0.2, ws + 0.2].map(function (u) { return pro.map(function (v) { return f.map(u, v[0], v[1]); }); }));
+            [-1, 1].forEach(function (sd) {
+              var top = e + 1 < parts.length ? end : yP + 0.6;
+              loft(m.trim, [ws - 0.1, ws + bal - 0.5].map(function (u) { return [[pt[0], pt[1]], [pt[0], edge(pt[0]) + 0.9], [top, edge(top) + 0.9], [top, pt[1]]].map(function (v) { return f.map(sd > 0 ? u : u - 2 * ws - bal + 0.6, v[0], v[1]); }); }));
+            });
+          });
+          var stones = Math.max(2, Math.round((yP + 1 - low) / 8.5)), hs = (yP + 1 - low) / stones;
+          [-1, 1].forEach(function (sd) {
+            for (i = 0; i < stones; i++) block(m.trim, run[q], rectQ(sd * ws, low + i * hs + (i ? 0.25 : 0), sd * wo, low + (i + 1) * hs - 0.25), -4, 1.5, { bev: 0.6, jit: 0.4, rnd: rnd });
+          });
+        });
+        // ---- bricks, capstones and suns on each step, a zigzag frieze round the lowest
+        for (k = 0; k < n; k++) squareFaces((function (d) { return function () { return d; }; })(a(k))).forEach(function (S, q) {
+          var A = a(k), yb = k * hT, yt = yb + hT, clear = q ? (p.templeStairs ? wo : 0) : yb < topP ? hw : wo, cb0 = k ? yb : 0;
+          S.u0 = -A; S.u1 = A; S.len = 2 * A;
+          var bh = Math.max(3.4, hT / Math.round(hT / 4.4));
+          courses(m.trim, S, cb0, yt - 2.8, bh, bh * 2.2, 0.75, Object.assign({}, rough, { margin: 0.1, skip: function (u, y) { return Math.abs(u) < (q || y < topP ? clear : wo) - 1; } }));
+          var num = Math.max(4, Math.round(2 * A / 11)), w = 2 * A / num;
+          for (j = 0; j < num; j++) {
+            // capstones stop at the gateway and at the stairs
+            var ua = -A - 0.9 + j * (w + 1.8 / num), ub = ua + w + 1.8 / num - 0.5, free = clear - 0.4;
+            if (clear && ua + ub < 0) ub = Math.min(ub, -free); else if (clear) ua = Math.max(ua, free);
+            if (ub - ua < 1.5) continue;
+            block(m.trim, S, rectQ(ua, yt - 2.7, ub, yt + 0.7), -Math.min(5, s - 0.6), 1, { bev: 0.5, jit: 0.45, rnd: rnd });
+          }
+          [-1, 1].forEach(function (sd) {
+            var from = clear + 1.5, to = A - 1.5, mid = (from + to) / 2, r = Math.min(hT * 0.42, (to - from) * 0.46);
+            if (k || !p.templeSuns) { if (p.templeSuns && r > 3) sunDisc(m.accent, S, sd * mid, yb + (hT - 1.6) / 2, r, 0.7); return; }
+            var z0 = yt - 8.6, tw = 4.2, cz = Math.floor((to - from) / tw);
+            if (cz < 2 || hT < 14) return;
+            ledge(m.accent, S, Math.min(sd * from, sd * to), Math.max(sd * from, sd * to), z0 - 1.1, z0 - 0.2, 1.2);
+            for (j = 0; j < cz; j++) { var u = sd * (from + (j + 0.5) * (to - from) / cz); shapeOn(m.accent, S, [[u - tw * 0.46, z0], [u + tw * 0.46, z0], [u, z0 + 4.6]], -0.4, 1.3); }
+            [0.33, 0.97].forEach(function (f) { block(m.trim, S, rectQ(sd * mix(from, to, f) - 2.4, 0, sd * mix(from, to, f) + 2.4, z0 - 1), -0.4, 1.7, { bev: 0.5, jit: 0.3, rnd: rnd }); });
+          });
+        });
+        // ---- gateway: pilasters, key frieze, sun keystone, coping
+        var G = { map: function (u, y, w) { return [-u, y, c.zDoor + 0.7 - w]; } }, yf = c.doorTop + 4.6;
+        band2(m.trim, yf - 1.6, 1.1); band2(m.trim, topP - 0.4, 1.7);
+        function band2(out, y, w) {
+          // a course round the gateway: front, then both sides
+          ledge(out, G, -hw - w, hw + w, y, y + 1.6, w);
+          [-1, 1].forEach(function (sd) { ledge(out, { map: function (u, y2, w2) { return [sd * (hw + w2), y2, -sd * u]; } }, sd > 0 ? -zSplit : c.zDoor + 0.8, sd > 0 ? -c.zDoor - 0.8 : zSplit, y, y + 1.6, w); });
+        }
+        keyFrieze(m.accent, G, -hw + 0.6, -4, yf + 0.4, topP - 2.4, 1.1);
+        keyFrieze(m.accent, G, 4, hw - 0.6, yf + 0.4, topP - 2.4, 1.1);
+        block(m.trim, G, [[-2.2, c.doorTop - 0.2], [2.2, c.doorTop - 0.2], [4, topP - 1.6], [-4, topP - 1.6]], -2, 1.9, { bev: 0.6 });
+        sunDisc(m.accent, G, 0, mix(c.doorTop, topP, 0.55), 3.4, 1.8);
+        [-1, 1].forEach(function (sd) {
+          for (j = 0; j < 5; j++) block(m.trim, G, rectQ(sd * (hw - 0.05), j * (yf - 1.6) / 5, sd * (hw - 2.1), (j + 1) * (yf - 1.6) / 5 - 0.5), -0.4, 1.3, { bev: 0.5, jit: 0.35, rnd: rnd });
+        });
+        for (j = 0; j < 5; j++) block(m.trim, G, rectQ(-hw - 1 + j * (2 * hw + 2) / 5, topP + 0.9, -hw - 1 + (j + 1) * (2 * hw + 2) / 5 - 0.5, topP + 3.6), -3.6, 1.2, { bev: 0.5, jit: 0.4, rnd: rnd });
+        // ---- shrine
+        var yc = c.yc, hS = yc - yP, dw = 5.6, dh = Math.min(hS * 0.62, 19), W = c.walls;
+        W.forEach(function (S, q) {
+          var L = S.len / 2, y2 = yP + dh + 4, bh = 4.2;
+          courses(m.trim, S, yP - 0.3, yc - 0.4, bh, bh * 2.1, 0.7, Object.assign({}, rough, { margin: 0.1, skip: function (u, y) { return Math.abs(u) < dw && y < y2; } }));
+          [-1, 1].forEach(function (sd) {
+            for (j = 0; j < 5; j++) block(m.trim, S, rectQ(sd * (L + 1.2), yP + j * (yc - yP - 1) / 5, sd * (L - 5 - (j ? 0 : 0.8)), yP + (j + 1) * (yc - yP - 1) / 5 - 0.5), -0.4, j ? 1.7 : 2.3, { bev: 0.5, jit: 0.35, rnd: rnd });
+            for (j = 0; j < 3; j++) block(m.trim, S, [[sd * (dw - 0.6), yP + j * dh / 3], [sd * (dw + 2.6), yP + j * dh / 3], [sd * (dw + 2.6 - 0.5), yP + (j + 1) * dh / 3 - 0.4], [sd * (dw - 1.1), yP + (j + 1) * dh / 3 - 0.4]], -0.4, 2.9, { bev: 0.5 });
+            var free = L - 5.4 - dw - 2.8;
+            if (p.templeSuns && free > 5) sunDisc(m.accent, S, sd * (dw + 2.8 + free / 2), yP + hS * 0.5, Math.min(free * 0.62, hS * 0.3), 0.7);
+          });
+          // the doorway narrows to a point, so its lintel needs no support
+          block(m.trim, S, rectQ(-dw - 3, yP + dh - 0.2, dw + 3, yP + dh + 3.2), -0.4, 3, { bev: 0.5 });
+          [-1, 1].forEach(function (sd) { shapeOn(m.trim, S, [[sd * dw, yP + dh], [sd * dw, yP + dh - dw * 0.95], [0, yP + dh]], -0.4, 2.5); });
+        });
+        // ---- frieze and stepped corners on the rim
+        var e = c.cb, yr = yc + e;
+        band(m.trim, c, mould(e + 1.2, yr + 0.4, 1.6), 0);
+        band(m.trim, c, mould(e + 1.2, c.H - 1, 1.6), 0);
+        W.forEach(function (S, q) {
+          var o = outset(S, e), L = S.len / 2 + e, cr = p.templeCrown / 100;
+          keyFrieze(m.accent, o, -L + 0.4, L - 0.4, yr + 2.1, c.H - 1.6, 0.9);
+          [-1, 1].forEach(function (sd) {
+            for (j = 0; j < 3; j++) {
+              var bw = L * 0.17, top = [12.5, 8.5, 4.6][j] * cr, rows = 3 - j;
+              for (i = 0; i < rows && cr > 0; i++) block(m.trim, o, rectQ(sd * (L + 0.5 - j * bw - (j ? 0.15 : 0)), c.H + (i ? i * top / rows + 0.3 : -0.4), sd * (L + 0.5 - (j + 1) * bw), c.H + (i + 1) * top / rows), -c.t - 0.5 - q * 0.02, 0.5, { bev: 0.5, jit: 0.3, rnd: rnd });
+              if (cr > 0) block(m.trim, o, rectQ(sd * (L + 0.1 - j * bw), c.H - 0.4, sd * (L + 0.1 - (j + 1) * bw), c.H + top - 0.4), -c.t - 0.2, 0.1);
+            }
+          });
+        });
+        // ---- tray of dressed blocks
+        var rimTop = c.floorT + c.rimH;
+        c.rimRuns.forEach(function (T) {
+          courses(m.trim, T, 0, rimTop - 0.4, 4.4, 9.5, 0.8, Object.assign({}, rough, { margin: 0.1 }));
+          var nn = Math.max(1, Math.round(T.len / 9.5)), w = T.len / nn;
+          for (j = 0; j < nn; j++) block(m.trim, T, rectQ(T.u0 + j * w + 0.25, rimTop - 0.6, T.u0 + (j + 1) * w - 0.25, rimTop + 1.8), -c.rim - 0.4, 1, { bev: 0.6, jit: 0.45, rnd: rnd });
+        });
+        c.innerRuns.forEach(function (T) { courses(m.trim, T, c.floorT, rimTop - 0.6, 4.4, 9.5, 0.45, Object.assign({}, rough, { bev: 0.3, jit: 0.2, margin: 0.3 })); });
+        if (p.trayTexture) brickFloor(c, m.floor, 10.5, 5.6, rnd);
+      }
+      // -----------------------------------------------------------------------
+      // Dragon keep: a round brick keep with a horned parapet and a scaled dragon wound round it
+      // -----------------------------------------------------------------------
+      function decorDragon(c, m) {
+        var p = c.p, rnd = K.rng(77), R = c.R, S = c.walls[0], k = clamp(R / 31, 0.75, 1.3), cb = c.cb, xi = c.iw / 2, g = Math.max(4.4, c.die * 0.27), i, j, half = S.u1;
+        var at = function (rel, r, y) { return [r * Math.cos(FRONT - rel), y, r * Math.sin(FRONT - rel)]; };
+        var rough = { gap: 0.7, bev: 0.6, jit: 0.55, vary: 0.4, rnd: rnd };
+        portal(c, m.trim, g, { stones: 6, rnd: rnd, jit: 0.4, vary: 1, w1: 0.4, key: true });
+        // ---- the body: a spiral that climbs over the exit. y and thickness along its angle
+        var turns = p.dragonCoil, r0 = -2.45, hip = -1.1, yMin = c.doorTop + g + 12.5 * k, yEnd = c.yc - 9 * k, rE = hip + turns * K.TAU - 0.4;
+        var rise = (yEnd - yMin) / rE, neckLen = p.dragonHead ? 27 * k / (R + 5) : 9 * k / (R + 5), relEnd = rE + neckLen;
+        var yAt = function (rel) { return yMin + rel * rise - (rel < hip ? 1 : 0) * (yMin + r0 * rise - 7.5 * k) * Math.pow(Math.max(0, (hip - rel) / (hip - r0)), 1.5); };
+        var head = [[0, 6.2], [0.12, 6.4], [0.3, 8.8], [0.46, 8], [0.62, 5.9], [0.88, 5.2], [0.97, 3.8], [1, 1.6]], stub = [[0, 6.2], [1, 1.2]];
+        var thick = function (rel) {
+          if (rel < hip) return mix(5, 9.6, Math.pow((rel - r0) / (hip - r0), 0.8)) * k;
+          if (rel < rE) return mix(9.6, 6.2, Math.pow((rel - hip) / (rE - hip), 1.3)) * k;
+          var f = (rel - rE) / neckLen, t = p.dragonHead ? head : stub;
+          for (var q = 1; q < t.length; q++) if (f <= t[q][0]) return mix(t[q - 1][1], t[q][1], (f - t[q - 1][0]) / (t[q][0] - t[q - 1][0])) * k;
+          return t[t.length - 1][1] * k;
+        };
+        // point on its hide: angle a from straight out (0) over the top (90 degrees), lift = height of a scale
+        var hide = function (rel, a, lift) {
+          var r = thick(rel), st = Math.sqrt(1 + Math.pow((yAt(rel + 0.02) - yAt(rel)) / (0.02 * (R + 6)), 2));
+          return [r * 0.6 + (r + lift) * Math.cos(a), yAt(rel) + (r + lift) * Math.sin(a) * Math.min(st, 1.35)];
+        };
+        var N = Math.round((relEnd - r0) * (R + 8) / 0.95), secs = [], a0 = -Math.PI / 4, a1 = 2.5, na = 26;
+        for (i = 0; i <= N; i++) {
+          var rel = mix(r0, relEnd, i / N), s = rel * (R + 8), r = thick(rel), f = clamp((rel - rE) / neckLen, 0, 1), snout = p.dragonHead ? clamp((f - 0.4) * 5, 0, 1) : 0, loop = [];
+          for (j = 0; j <= na; j++) {
+            var a = mix(a0, a1, j / na), L = 5 * k, lift = 1.05 * k * scales(-s, a * r, L, 4.6 * k * r / (9 * k) + 0.4) * (1 - snout);
+            // brow, mouth line and lips on the head
+            if (snout) lift += snout * (0.9 * Math.exp(-Math.pow((a - 0.95) * 4, 2)) - 1.3 * k * Math.exp(-Math.pow((a + 0.02) * 7, 2)) * clamp((f - 0.5) * 9, 0, 1) + 0.5 * Math.exp(-Math.pow((a - 0.22) * 8, 2)));
+            loop.push(hide(rel, a, lift));
+          }
+          var e = loop[0], b = loop[na];
+          // straight back to the wall at 45 degrees underneath
+          loop.unshift([-0.5, Math.max(0, e[1] - (e[0] + 0.5) * 1.12)], [Math.max(0.01, e[0] - Math.min(e[1] / 1.12, e[0] - 0.3)), Math.max(0.01, e[1] - (e[0] - 0.3) * 1.12)]);
+          loop.push([-0.5, b[1] - 0.2]);
+          secs.push(loop.map(function (q) { return at(rel, R + q[0], Math.max(0, q[1])); }));
+        }
+        loft(m.accent, secs);
+        // spines along the ridge
+        if (p.dragonSpines > 0) for (rel = r0 + 0.12; rel < rE + (p.dragonHead ? 0.12 : 0); rel += 0.21 * k * 31 / R) {
+          var q = hide(rel, 1.02, -1.2), z = thick(rel) * 0.75 * p.dragonSpines / 100, P = at(rel, R + q[0], q[1]), dir = at(rel - 0.7, 1, 0);
+          var out3 = [Math.cos(FRONT - rel), 0, Math.sin(FRONT - rel)], back = [-Math.sin(FRONT - rel), 0, Math.cos(FRONT - rel)];
+          horn(m.roof, P, [out3[0] * 0.55 + back[0] * 0.2, 1, out3[2] * 0.55 + back[2] * 0.2], [out3[0] * 0.2 + back[0] * 0.75, 1, out3[2] * 0.2 + back[2] * 0.75], z * 1.25 + 1.6, Math.min(2.4 * k, z * 0.36 + 0.5), 7);
+        }
+        if (p.dragonHead) {
+          var hf = function (f, a, d) { var r2 = rE + neckLen * f, v = hide(r2, a, d); return at(r2, R + v[0], v[1]); }, eye = hf(0.44, 0.62, 0.2);
+          K.lathe(m.roof, [[0.02, eye[1] - 1.7 * k], [1.2 * k, eye[1] - 1.1 * k], [1.7 * k, eye[1]], [1.2 * k, eye[1] + 1.1 * k], [0.02, eye[1] + 1.7 * k]], 10, eye[0], eye[2]);
+          [[0.26, 1.35, 16], [0.24, 0.72, 13], [0.2, 0.2, 8]].forEach(function (h) {
+            var P2 = hf(h[0], h[1], -1.5), an = FRONT - (rE + neckLen * h[0]), bk = [-Math.sin(an), 0, Math.cos(an)], ou = [Math.cos(an), 0, Math.sin(an)];
+            horn(m.roof, P2, [bk[0] * 0.7 + ou[0] * 0.35, 0.95, bk[2] * 0.7 + ou[2] * 0.35], [bk[0] * 0.45, 1, bk[2] * 0.45], h[2] * k, 2.1 * k, 8);
+          });
+          var no = hf(0.9, 0.75, 0);
+          K.lathe(m.accent, [[1.5 * k, no[1] - 1], [1.3 * k, no[1] + 0.5], [0.6 * k, no[1] + 1.1], [0.5 * k, no[1] + 0.6]], 9, no[0], no[2]);
+        }
+        // ---- hind leg against the wall, its foot on a boulder
+        var uh = -1.27 * R, yh = Math.max(yAt(hip) - 2 * k, 36 * k), sc = limbs([[[uh - 1 * k, yh, 11.5 * k, 3.5 * k], [uh + 9.5 * k, yh - 15 * k, 7.6 * k, 9 * k]], [[uh + 9.5 * k, yh - 15 * k, 5.6 * k, 9.5 * k], [uh + 1.5 * k, Math.max(14 * k, yh - 36 * k), 3.9 * k, 10 * k]], [[uh + 1.5 * k, Math.max(14 * k, yh - 36 * k), 3.8 * k, 10 * k], [uh + 4 * k, 9 * k, 4.6 * k, 12 * k]]]);
+        relief(m.accent, S, uh - 14 * k, uh + 19 * k, 0, yh + 13 * k, 0.95, function (u, y) { var h = sc(u, y); return h > 0 ? h + 0.95 * k * scales(y + 40, u + 90, 4.6 * k, 4.4 * k) * clamp((y - 8 * k) / 14, 0.25, 1) : h; });
+        var ur = (uh + 4 * k) / R;
+        rock(m.trim, at(ur, R + 13 * k, 0)[0], at(ur, R + 13 * k, 0)[2], 14 * k, 9 * k, rnd, 0);
+        [-0.3, 0, 0.3].forEach(function (d) {
+          var F = [at(ur, R + 13 * k, 11 * k), at(ur + d * 0.55, R + 18 * k, 10.4 * k), at(ur + d * 0.95, R + 22.5 * k, 8.6 * k)];
+          tube(m.accent, F, function (f2) { return (2.7 - 0.7 * f2) * k; }, 9);
+          var t2 = F[2], o2 = at(ur + d, 1, 0);
+          rock(m.trim, at(ur + d, R + 26.5 * k, 0)[0], at(ur + d, R + 26.5 * k, 0)[2], 6.4 * k, 9.4 * k, rnd, 0);
+          horn(m.roof, [t2[0] - o2[0] * 0.5, t2[1] + 0.3, t2[2] - o2[2] * 0.5], [o2[0], 0.15, o2[2]], [o2[0], -0.8, o2[2]], 6.4 * k, 1.7 * k, 7);
+        });
+        // ---- the tail doubles back along the ground
+        var tail = [[-2.3, 6, 5], [-2.52, 7.5, 5.1], [-2.7, 11.5, 5], [-2.66, 17, 4.8], [-2.45, 20, 4.6], [-2.15, 21.5, 4.3], [-1.85, 23, 4], [-1.55, 24.5, 3.5], [-1.3, 26, 2.9], [-1.1, 29, 2.1], [-0.98, 33, 1]], tl = tail.length - 1;
+        var tp = function (f2, w) { var t = clamp(f2, 0, 1) * tl, n0 = Math.min(tl - 1, Math.floor(t)), fr = t - n0, sm = function (q2) { return clamp(q2, 0, tl); }, A = tail[sm(n0 - 1)][w], B = tail[n0][w], C2 = tail[n0 + 1][w], D2 = tail[sm(n0 + 2)][w]; return 0.5 * (2 * B + (C2 - A) * fr + (2 * A - 5 * B + 4 * C2 - D2) * fr * fr + (3 * B - A - 3 * C2 + D2) * fr * fr * fr); };
+        var from = m.accent.length, len = 130 * k;
+        tube(m.accent, trace(function (f2) { return at(tp(f2, 0), R + tp(f2, 1) * k, tp(f2, 2) * k * 0.62); }, 150), function (f2, a2) { var r2 = tp(f2, 2) * k; return r2 + 0.8 * k * scales(f2 * len, (a2 + 7) * r2, 4 * k, r2 * K.TAU / 8) * Math.min(1, r2 / 3); }, 24);
+        K.map(m.accent, from, function (x, y, z2) { return [x, Math.max(0, y), z2]; });
+        if (p.dragonSpines > 0) for (i = 1; i < 13; i++) { var tf = i / 14, tq = at(tp(tf, 0), R + tp(tf, 1) * k, tp(tf, 2) * k * 1.5); horn(m.roof, [tq[0], tq[1] - 0.8, tq[2]], [0, 1, 0], [0.3, 1, 0.3], (1.4 + tp(tf, 2)) * k * p.dragonSpines / 100, 0.42 * tp(tf, 2) * k, 7); }
+        // ---- wings stand on their finger tips beside the tower
+        if (p.dragonWings) [-1, 1].forEach(function (sd) {
+          var Lw = 53 * k, yW = c.yc - 14 * k, yS = Math.max(yW - 40 * k, c.H * 0.4), aw = 0.66 * Lw, tips = [0.2, 0.46, 0.73, 1].map(function (v) { return v * Lw; });
+          // plan of the wing: out from the shoulder, then curving forward
+          var plan = function (u) { var f2 = u / Lw, x = R * 0.84 + 41 * k * Math.sin(f2 * 1.3) / Math.sin(1.3), z2 = R * 0.46 - 25 * k * (1 - Math.cos(f2 * 1.3)) / (1 - Math.cos(1.3)); return [x, z2]; };
+          var W = { map: function (u, y, w) { var A = plan(u - 0.2), B = plan(u + 0.2), dx = B[0] - A[0], dz = B[1] - A[1], l = Math.sqrt(dx * dx + dz * dz), C2 = plan(u); return [sd * (C2[0] - dz / l * w * sd), y, C2[1] + dx / l * w * sd]; } };
+          var yTop = function (u) { return u < aw ? mix(yS, yW, Math.max(0, u) / aw) : yW * Math.pow(Math.max(0, 1 - Math.pow((u - aw) / (Lw - aw), 2.6)), 0.55); };
+          var yBot = function (u) {
+            if (u < tips[0]) return Math.min(yS - 6, (tips[0] - u) * 9);
+            for (var q2 = 1; q2 < 4; q2++) if (u <= tips[q2]) { var sp = tips[q2] - tips[q2 - 1], d2 = Math.min(u - tips[q2 - 1], tips[q2] - u) / sp; return sp * (q2 === 1 ? 2.6 : 2) * (1 - Math.pow(1 - 2 * d2, 1.7)); }
+            return 0;
+          };
+          cloth(m.accent, W, -3, Lw, function (u) { return yTop(u); }, function (u) { return Math.max(0, Math.min(yBot(u), yTop(u) - 0.7)); }, function (u, y) { return 1.05 + 0.45 * Math.sin(u * 1.5 + y * 0.07) + 0.25 * Math.sin(y * 0.5 + u * 0.5); }, -0.75);
+          var bone = function (f2, a2, t0, t1) { return mix(t0, t1, f2) * (1 + 0.2 * Math.pow(Math.abs(Math.cos(f2 * Math.PI * 3)), 12)); };
+          tips.forEach(function (t, q2) {
+            var pts = trace(function (f2) {
+              if (q2 === 3) { var u = aw + (Lw - aw) * Math.sin(f2 * Math.PI / 2), y = f2 >= 1 ? 0 : yTop(u); return W.map(Math.min(u, Lw - 0.6), Math.max(0, y), 0); }
+              return W.map(mix(aw, t, Math.pow(f2, 0.8)), yW * (1 - f2) * (1 + 0.12 * f2), 0);
+            }, 30);
+            var fr = m.accent.length;
+            tube(m.accent, pts, function (f2, a2) { return bone(f2, a2, 2.9 * k, 1.7 * k); }, 10);
+            K.map(m.accent, fr, function (x, y, z2) { return [x, Math.max(0, y), z2]; });
+          });
+          tube(m.accent, trace(function (f2) { var u = mix(-4, aw, f2); return W.map(u, yTop(u), 0); }, 14), function (f2, a2) { return bone(f2, a2, 4 * k, 3 * k); }, 12);
+          var wr = W.map(aw, yW, 0), wd = W.map(aw - 4, yW, 0);
+          horn(m.roof, [wr[0], wr[1] + 0.5, wr[2]], [0, 1, 0], [(wd[0] - wr[0]) * 0.18, 1, (wd[2] - wr[2]) * 0.18], 15 * k, 2.8 * k, 9);
+          tips.forEach(function (t, q2) { var tt = W.map(Math.min(t, Lw - 0.6), 0, 0); K.lathe(m.roof, [[2.6 * k, 0], [2 * k, 3.5 * k], [1.4 * k, 6 * k]], 9, tt[0], tt[2]); });
+        });
+        // ---- boulders round the foot
+        [[-0.86, 9, 7, 8], [-1.45, 12, 10, 12], [-1.75, 10, 9, 15], [-2.05, 11, 8, 9], [0.92, 8, 9, 12], [1.2, 12, 11, 9], [1.5, 10, 9, 16], [1.85, 9, 10, 11], [2.3, 7, 8, 7], [2.8, 6, 8, 9], [1.05, 19, 7, 6]].forEach(function (b2) {
+          var q3 = at(b2[0], R + b2[1] * k, 0); rock(m.trim, q3[0], q3[2], b2[2] * k * (0.9 + 0.2 * rnd()), b2[3] * k, rnd, 0, 1.05);
+        });
+        // ---- masonry, windows, corbels, parapet with spikes and horns
+        var bh = Math.max(4.4, c.die * 0.3), yw = (yAt(0.25) + yAt(0.25 + K.TAU)) / 2 - 11 * k, wins = [];
+        if (rE > K.TAU ? yAt(K.TAU) - yMin > 40 * k : true) wins.push([0.28 * R, Math.min(yw, c.yc - 26 * k)]);
+        if (yh + 40 * k < c.yc - 10) wins.push([-0.3 * R, Math.min(c.yc - 24 * k, yAt(-0.3) + 16 * k)]);
+        wins = wins.slice(0, 1);
+        courses(m.trim, S, 0, c.yc - 1, bh, bh * 2, 0.85, Object.assign({}, rough, { door: function (y) { return doorHalf(c, y, g - 0.8); }, skip: function (u, y) { return wins.some(function (v) { return Math.abs(u - v[0]) < 5.6 * k && y > v[1] - 1 && y < v[1] + 15 * k; }); } }));
+        wins.forEach(function (v) { stoneWindow(m.trim, S, v[0], v[1], 3.4 * k, 8.5 * k, 2.1); });
+        corbels(c, m.trim, 14, c.yc, cb);
+        var yT = c.yc + cb + 1.2, P3 = outset(S, cb), merl = 12, mw = 2 * half / merl;
+        band(m.trim, c, mould(cb + 1.3, yT, 2.4), 0, 6);
+        courses(m.trim, P3, yT + 2.8, c.H + 0.1, bh, bh * 2.1, 0.8, rough);
+        for (i = 0; i < merl; i++) {
+          var um = (i + 0.5) * mw, mh = 7.5 * k;
+          for (j = 0; j < 2; j++) for (var s2 = 0; s2 < 2 - j; s2++) block(m.trim, P3, rectQ(um - mw * 0.31 + s2 * mw * 0.31 + (s2 ? 0.25 : 0), c.H - (j ? 1.1 : 1.3) + j * mh / 2, um + (j ? mw * 0.31 : -0.25 + s2 * mw * 0.31), c.H + (j + 1) * mh / 2 - 0.4), -c.t - 0.2, 0.55, { bev: 0.5, jit: 0.3, rnd: rnd });
+          block(m.trim, P3, rectQ(um - mw * 0.36, c.H + mh - 1.2, um + mw * 0.36, c.H + mh + 1.2), -c.t - 0.9, 1.3, { bev: 0.6, jit: 0.3, rnd: rnd });
+          if (p.dragonSpikes) { var ms = P3.map(um, 0, -c.t / 2 + 0.2); K.lathe(m.roof, [[2.3 * k, c.H + mh + 0.6], [2.1 * k, c.H + mh + 1.9], [0.25, c.H + mh + 9 * k]], 10, ms[0], ms[2]); }
+        }
+        var horns = Math.round(p.dragonHorns);
+        for (i = 0; i < horns; i++) {
+          var hr = (i + 0.5) / horns * K.TAU + (horns === 6 ? 0 : 0.26), o3 = at(hr, 1, 0), y3 = yT + 1.5, hl = 40 * k, r3 = R + cb - 2.2, path = [];
+          for (j = 0; j <= 22; j++) { var t3 = j / 22, th = mix(0.72, -0.72, t3); path.push([o3[0] * r3, y3, o3[2] * r3]); r3 += Math.sin(th) * hl / 22; y3 += Math.cos(th) * hl / 22; }
+          tube(m.roof, path, function (f3) { var seg = f3 * 9; return 4.6 * k * Math.min(1, 0.55 + f3 * 5) * (1 - 0.93 * Math.pow(f3, 1.25)) * (1.05 - 0.1 * (seg - Math.floor(seg))); }, 12);
+        }
+        // ---- tray: brick walls with heavy coping
+        var rimTop = c.floorT + c.rimH;
+        c.rimRuns.forEach(function (T) {
+          courses(m.trim, T, 0, rimTop - 0.4, 4.6, 9.8, 0.9, Object.assign({}, rough, { margin: 0.1 }));
+          var n = Math.max(1, Math.round(T.len / 9.5)), w = T.len / n;
+          for (j = 0; j < n; j++) block(m.trim, T, rectQ(T.u0 + j * w + 0.25, rimTop - 0.6, T.u0 + (j + 1) * w - 0.25, rimTop + 2.2), -c.rim - 0.4, 1.2, { bev: 0.7, jit: 0.5, rnd: rnd });
+        });
+        c.innerRuns.forEach(function (T) { courses(m.trim, T, c.floorT, rimTop - 0.6, 4.6, 9.8, 0.45, Object.assign({}, rough, { bev: 0.3, jit: 0.25, margin: 0.3 })); });
+        if (p.trayTexture) brickFloor(c, m.floor, 10.5, 6, rnd);
+      }
+      // -----------------------------------------------------------------------
+      // Library: storeys of books between stone ledges, big volumes at the corners, scrolled brackets and a parapet of books
+      // -----------------------------------------------------------------------
+      function decorLibrary(c, m) {
+        var p = c.p, rnd = K.rng(29), D2 = c.D / 2, xi = c.iw / 2, k = clamp(c.die / 17, 0.75, 1.35), so = 5.6 * k, th = 3.4 * k, g = Math.max(4, c.die * 0.25), W = c.walls, messy = p.libTidy / 100, i, j;
+        var rough = { gap: 0.6, bev: 0.5, jit: 0.45, vary: 0.4, rnd: rnd }, hide = [m.accent, m.roof, m.trim, m.accent, m.roof];
+        var porchHalf = xi + g + 0.6;
+        portal(c, m.trim, g, { stones: 6, rnd: rnd, jit: 0.35, vary: 0.6, w1: 0.4, key: true });
+        // ---- one standing book: rounded spine, raised bands, a title patch. w0 = how far back it reaches
+        var book = function (S, u, y, wide, tall, w0, w1, lean) {
+          var out = hide[Math.floor(rnd() * hide.length)], t = lean || 0, q = function (a, b, d) { return [[a, b], [a + wide + (d || 0) * 2, b], [a + wide + (d || 0) * 2 + t * (d ? 0 : tall), b], [a, b]]; };
+          var sh = function (y0, y1, d) { var f0 = (y0 - y) * t, f1 = (y1 - y) * t; return [[u + 0.12 - d + f0, y0], [u + wide - 0.12 + d + f0, y0], [u + wide - 0.12 + d + f1, y1], [u + 0.12 - d + f1, y1]]; };
+          block(out, S, sh(y, y + tall, 0), w0, w1, { bev: Math.min(1.5, wide * 0.27) });
+          var bands = tall > 15 * k ? [0.12, 0.3, 0.74, 0.9] : [0.16, 0.8];
+          bands.forEach(function (f) { block(out, S, sh(y + tall * f - 0.45, y + tall * f + 0.45, 0.04), w0, w1 + 0.45, { bev: Math.min(1.5, wide * 0.27) }); });
+          if (wide > 4 && rnd() < 0.6) block(m.tower, S, sh(y + tall * 0.46, y + tall * 0.6, -wide * 0.2), 0, w1 + 0.35);
+        };
+        // a row of them between u0 and u1
+        var shelf = function (S, u0, u1, y, low, high, w0, w1) {
+          for (var u = u0; u < u1 - 2.2;) {
+            var wide = Math.min((3.2 + rnd() * 3.4) * k, u1 - u), tall = mix(high, low, rnd() * messy * 0.85);
+            if (u1 - u - wide < 2.4) wide = u1 - u;
+            if (messy > 0.3 && wide < u1 - u - 7 * k && rnd() < 0.11 * messy) { book(S, u + 0.4, y, wide * 0.8, tall * 0.88, w0, w1 * 0.9, 0.2); u += wide * 0.8 + tall * 0.18 + 0.6; continue; }
+            book(S, u, y, wide, tall, w0, w1 - rnd() * 0.9 * messy);
+            u += wide;
+          }
+        };
+        // ---- a big book lying on a ledge round a corner. la, lb = reach along the front/back and the side; spine = which face shows it
+        var lying = function (sx, sz, y, h, la, lb, o, spine, colour) {
+          var ell = function (e) { return [[D2 - la - e, D2 - 1], [D2 - la - e, D2 + o + e], [D2 + o + e, D2 + o + e], [D2 + o + e, D2 - lb - e], [D2 - 1, D2 - lb - e], [D2 - 1, D2 - 1]].map(function (q) { return [q[0] * sx, q[1] * sz]; }); };
+          K.extrude(colour, ell(0), null, y - 0.2, y + 1.1);
+          K.extrude(m.tower, ell(-0.9), null, y + 0.4, y + h - 0.4);
+          for (var n = 1; n < 4; n++) K.extrude(m.tower, ell(-0.6 + n * 0.003), null, y + 0.8 + (h - 1.9) * n / 4, y + 1.2 + (h - 1.9) * n / 4);
+          K.extrude(colour, ell(0.004), null, y + h - 1.1, y + h);
+          // the faces run front (u = -x), left, back (u = x), right
+          var S = spine ? W[sx < 0 ? 1 : 3] : W[sz < 0 ? 0 : 2], len = spine ? lb : la, dir = spine ? (sx < 0 ? sz : -sz) : (sz < 0 ? -sx : sx);
+          var a = dir * (D2 - len), b = dir * (D2 + o);
+          block(colour, S, rectQ(Math.min(a, b), y - 0.15, Math.max(a, b), y + h + 0.05), -0.4, o + 0.7, { bev: 1.9 });
+          for (n = 0; n < Math.max(2, Math.round((len + o) / 7)); n++) { var u = mix(a, b, (n + 0.5) / Math.max(2, Math.round((len + o) / 7))); block(colour, S, rectQ(u - 0.6, y - 0.1, u + 0.6, y + h + 0.1), -0.4, o + 1.15, { bev: 1.9 }); }
+        };
+        // ---- scrolled bracket hanging from y
+        var scroll = function (S, u, y, reach, tall) {
+          var pro = [[-0.4, y - tall - 2 * k], [0.3, y - tall - 1.4 * k]], n, a;
+          for (n = 0; n <= 6; n++) { a = -1.1 + n / 6 * 2.4; pro.push([1.3 * k + 1.5 * k * Math.cos(a), y - tall + 2.4 * k + 1.9 * k * Math.sin(a)]); }
+          for (n = 1; n <= 7; n++) { a = n / 7; pro.push([mix(1.7 * k, reach - 0.2, a * a * (3 - 2 * a) * 0.6 + 0.4 * a * a), y - tall + 4.6 * k + (tall - 4.6 * k - 2.6 * k) * Math.pow(a, 0.8)]); }
+          pro.push([reach + 0.2, y - 1.4 * k], [reach, y + 0.4], [-0.4, y + 0.4]);
+          for (n = 0; n < 3; n++) profileOn(m.trim, S, pro.map(function (q) { return [q[0] - (q[0] > 0.7 && n !== 1 ? 0.55 : 0), q[1] + n * 0.004]; }), u + (n - 1.5) * 1.75 * k, u + (n - 0.5) * 1.75 * k + 0.02 * (n < 2 ? 1 : 0));
+        };
+        // ---- a stone ledge all round at height y (its top)
+        var slab = function (y, out) {
+          band(m.trim, c, [[-0.4, y - th - out * 1.12 - 0.5], [out, y - th], [out, y], [-0.4, y]], 0);
+          W.forEach(function (S) {
+            var L = S.len / 2 + out, n = Math.max(3, Math.round(2 * L / 12)), w = 2 * L / n;
+            for (var q = 0; q < n; q++) block(m.trim, S, rectQ(-L - (q ? 0 : 0.6) + q * w + (q ? 0.25 : 0), y - th + 0.25, -L + (q + 1) * w - (q < n - 1 ? 0.25 : -0.6), y + 0.35), 0, out + 0.7, { bev: 0.6, jit: 0.4, rnd: rnd });
+          });
+        };
+        var pier = function (S, y0, y1) {
+          var n = Math.max(1, Math.round((y1 - y0) / 6.4)), h = (y1 - y0) / n;
+          [-1, 1].forEach(function (sd) { for (var q = 0; q < n; q++) block(m.trim, S, rectQ(sd * (S.len / 2 + 1), y0 + q * h, sd * (S.len / 2 - 5.2 * k + (q % 2) * 1.1), y0 + (q + 1) * h - 0.5), -0.4, 1.25, { bev: 0.5, jit: 0.4, rnd: rnd }); });
+        };
+
+        // ---- ground floor: plinth, two layers of great books, the arch between scrolled brackets
+        var o1 = so + 1.4, y1 = c.doorTop + g + 2.6 + th, hb = 8.2 * k, yb = 4 * k, yS = yb + 2 * hb;
+        footing(c, m.trim, [{ y: 0, p: squareC(D2 + o1, xi + 0.9) }, { y: yb, p: squareC(D2 + o1, xi + 0.9) }], xi + 0.9);
+        W.forEach(function (S, q) {
+          var L = D2 + o1, n = Math.round(2 * L / 11), w = 2 * L / n;
+          for (j = 0; j < n; j++) { var a = -L + j * w; if (!q && a + w > -c.iw / 2 - 5 && a < c.iw / 2 + 5) continue; block(m.trim, S, rectQ(a + 0.25, 0, a + w - 0.25, yb + 0.3), 0, o1 + 0.8, { bev: 0.7, jit: 0.4, rnd: rnd }); }
+        });
+        for (i = 0; i < 2; i++) [-1, 1].forEach(function (sx) {
+          var y = yb + i * hb, o = so + (i ? -0.6 : 0.5), split = i ? D2 * (0.1 + 0.3 * rnd()) : D2 - 0.4, cl = i === (sx > 0 ? 1 : 0) ? m.accent : m.roof;
+          lying(sx, -1, y, hb, D2 - porchHalf, D2 + split - 0.4, o, 1, cl);
+          lying(sx, 1, y, hb, D2 - 0.3, D2 - split - 0.4, o - 0.3, i ? 1 : 0, i ? (cl === m.accent ? m.roof : m.accent) : m.trim);
+        });
+        // ---- ledges and what stands on them
+        var storeys = Math.max(1, Math.min(Math.round(p.libStoreys), Math.floor((c.yc - y1) / (20 * k)))), hs = (c.yc - y1) / storeys;
+        slab(y1, so);
+        for (i = 1; i < storeys; i++) slab(y1 + i * hs, so - 0.3);
+        var fill = function (S, q, ya, yt, wide, floor0) {
+          // free wall from -wide to wide; big books, stairs and a window take their share first
+          var L = S.len / 2, u0 = -L + 5.4 * k, u1 = L - 5.4 * k, room = yt - ya, top = room - th - 0.4, s = (q + floor0) % 2 ? 1 : -1;
+          pier(S, ya, yt - th - 0.5);
+          if (p.libWindows) {
+            var uw = s * (u1 - 5.4 * k), wy = ya + Math.max(2.2, (top - so - 14 * k) * 0.4);
+            if (top > 15 * k) {
+              stoneWindow(m.trim, S, uw, wy, 2.7 * k, Math.min(6 * k, top * 0.32), 1.9);
+              courses(m.trim, S, ya, yt - th - so, 4.4, 8, 0.7, Object.assign({}, rough, { skip: function (u, y) { return Math.abs(u - uw) > 6.2 * k || Math.abs(u - uw) < 4 * k && y > wy - 2 && y < wy + 12 * k; } }));
+              if (s > 0) u1 = uw - 5.9 * k; else u0 = uw + 5.9 * k;
+            }
+          }
+          var high = Math.min(top - so + 3.4, 34 * k);
+          shelf(S, u0, u1, ya - 0.1, high * 0.66, high, -0.4, 3.6 * k);
+        };
+        var gu = D2 - 4.4 * k;
+        W.forEach(function (S, q) {
+          // ground floor above the great books
+          if (q) { fill(S, q, yS, y1, 0, 1); } else pier(S, 0, y1 - th - 0.5);
+          [-1, 1].forEach(function (sd) {
+            scroll(S, sd * gu, y1 - th, so - 0.2, Math.min(15 * k, y1 - th - yS - 2));
+            if (!q && c.doorTop > 38 * k) { volute(m.trim, S, sd * (porchHalf - 1.2), c.doorTop + g * 0.45, 0.5, 3.3 * k, sd, sd > 0 ? 3.4 : -0.3); volute(m.trim, S, sd * (porchHalf - 7), y1 - th - 5.6 * k, 0.6, 2.3 * k, -sd, 0); }
+          });
+          for (var f = 0; f < storeys; f++) {
+            var ya = y1 + f * hs, yt = ya + hs + (f === storeys - 1 ? c.cb + th * 0.6 : 0);
+            fill(S, q, ya, yt, 0, f);
+            if (f === storeys - 1 || f === 0 && storeys > 2) [-1, 1].forEach(function (sd) { scroll(S, sd * gu, yt - th, f === storeys - 1 ? c.cb + 1.4 : so - 0.4, Math.min(14 * k, hs * 0.5)); });
+          }
+        });
+        if (p.libBig) for (i = 0; i < storeys; i++) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s, q) {
+          if (hs < 22 * k || (i * 3 + q) % 4 === 3) return;
+          var h = (5.6 + 2 * rnd()) * k, la = (11 + 8 * rnd()) * k, lb = (11 + 8 * rnd()) * k, y = y1 + i * hs;
+          lying(s[0], s[1], y + 0.1, h, la, lb, so - 0.9, (i + q) % 2, hide[(i * 2 + q) % 5]);
+          // a little stair up to some of them
+          if ((i + q) % 3) return;
+          var S = s[1] < 0 ? W[0] : W[2], d = s[1] < 0 ? -s[0] : s[0], n = 5;
+          for (j = 0; j < n; j++) { var ux = d * (D2 - la - (n - j) * 1.75 * k); block(m.trim, S, rectQ(Math.min(ux, ux + d * 1.76 * k), y, Math.max(ux, ux + d * 1.76 * k), y + (j + 1) * h / n), -0.4, so - 1.4, { bev: 0.25 }); }
+        });
+        // ---- parapet
+        var e = c.cb, yr = c.yc + e + th * 0.6;
+        band(m.trim, c, [[-0.4, c.yc - 3.6], [e + 1.8, c.yc + e], [e + 1.8, yr], [-0.4 + e - c.t * 0.5, yr]], 0);
+        W.forEach(function (S, q) {
+          var o = outset(S, e), L = S.len / 2 + e, n = Math.round(2 * L / 11), w = 2 * L / n, cw = 8.4 * k;
+          for (j = 0; j < n; j++) block(m.trim, o, rectQ(-L - (j ? 0 : 2.4) + j * w + (j ? 0.25 : 0), c.yc + e + 0.2, -L + (j + 1) * w - (j < n - 1 ? 0.25 : -2.4), yr + 0.4), 0, 2.5, { bev: 0.6, jit: 0.4, rnd: rnd });
+          if (p.libCrown) {
+            var full = c.H - yr;
+            for (var u = -L + cw - 2; u < L - cw;) {
+              var wide = Math.min((3.4 + rnd() * 2.6) * k, L - cw + 2 - u), big = rnd() < 0.3;
+              if (L - cw + 2 - u - wide < 2.6) wide = L - cw + 2 - u;
+              if (big && wide > 3.5) wide = Math.min(wide * 1.45, L - cw + 2 - u);
+              book(o, u, yr, wide, full + (big ? 5.5 * k : 0.5 + rnd() * 1.6 * messy), -c.t - 0.12 - q * 0.02, big ? 2 : 1.3);
+              u += wide;
+            }
+          } else {
+            courses(m.trim, o, yr, c.H + 0.1, 4.6, 9, 0.7, Object.assign({}, rough, { margin: 0.1 }));
+            for (j = 0; j < 5; j++) { var um = (j - 2) * (2 * L - 6 * k) / 4; block(m.trim, o, rectQ(um - 3 * k, c.H - 0.4, um + 3 * k, c.H + 6.5 * k), -c.t - 0.1 - q * 0.02, 0.8, { bev: 0.6, jit: 0.4, rnd: rnd }); }
+          }
+        });
+        if (p.libCrown) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s, q) {
+          // corner volumes, taller than the rest
+          var out = hide[q], a = D2 + e, y2 = c.H + 7.5 * k, ell = function (o) { var i0 = a - c.t - 0.3, l = 8.6 * k; return [[a - l, i0], [a - l, a + o], [a + o - 1.6, a + o], [a + o, a + o - 1.6], [a + o, a - l], [i0, a - l], [i0, i0]].map(function (v) { return [v[0] * s[0], v[1] * s[1]]; }); };
+          K.extrude(out, ell(1.7), null, yr - 0.1, y2);
+          [0.12, 0.3, 0.72, 0.88].forEach(function (f) { K.extrude(out, ell(2.2), null, mix(yr, y2, f) - 0.5, mix(yr, y2, f) + 0.5); });
+        });
+        // ---- tray: brick rim with battlements, carved posts at the front corners
+        var rimTop = c.floorT + c.rimH;
+        c.rimRuns.forEach(function (T, q) {
+          block(m.trim, T, rectQ(T.u0 - 0.4, 0, T.u1 + 0.4, 2.6), -0.4, 1.5, { bev: 0.5 });
+          courses(m.trim, T, 2.6, rimTop - 0.2, 3.8, 8, 0.7, Object.assign({}, rough, { margin: 0.1 }));
+          var n = Math.max(1, Math.round(T.len / 9)), w = T.len / n, t2 = Math.max(2, Math.round(T.len / 11)), tw = T.len / t2;
+          for (j = 0; j < n; j++) block(m.trim, T, rectQ(T.u0 + j * w + 0.2, rimTop - 0.5, T.u0 + (j + 1) * w - 0.2, rimTop + 1), -c.rim - 0.3, 0.9, { bev: 0.5, jit: 0.35, rnd: rnd });
+          for (j = 0; j < t2; j++) block(m.trim, T, rectQ(T.u0 + (j + 0.27) * tw, rimTop + 0.6, T.u0 + (j + 0.73) * tw, rimTop + 4.2), -c.rim - 0.2, 0.75, { bev: 0.6, jit: 0.35, rnd: rnd });
+          if (!q || T.curved || c.rimRuns.length < 3) return;
+          var P = T.map(T.u0, 0, -c.rim / 2), A = c.rimRuns[q - 1].at(c.rimRuns[q - 1].u1), B = T.at(T.u0), ang = Math.atan2(A.nz + B.nz, A.nx + B.nx), pw = 3.4;
+          var sq = function (r) { return K.circle(P[0], P[2], r * 1.414, 4, ang + Math.PI / 4); };
+          K.rings(m.trim, [{ p: sq(pw + 0.7), y: 0 }, { p: sq(pw + 0.7), y: 2.4 }, { p: sq(pw), y: 3.2 }, { p: sq(pw), y: rimTop + 3 }, { p: sq(pw + 0.8), y: rimTop + 3.8 }, { p: sq(pw + 0.8), y: rimTop + 5 }, { p: sq(pw * 0.55), y: rimTop + 7 }]);
+          var Q = { map: function (u, y, w2) { var nx = Math.cos(ang), nz = Math.sin(ang); return [P[0] + nx * (pw + w2) + nz * u, y, P[2] + nz * (pw + w2) - nx * u]; } };
+          volute(m.trim, Q, 0, rimTop - 1, 0.35, 2.3, 1, 0); volute(m.trim, Q, 0, 6.4, 0.35, 2, -1, 3);
+        });
+        c.innerRuns.forEach(function (T) { courses(m.trim, T, c.floorT, rimTop - 0.6, 3.8, 8, 0.4, Object.assign({}, rough, { bev: 0.25, jit: 0.2, margin: 0.3 })); });
+        if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 9.5, 8, 0.45, rnd), 0.8, false);
+      }
+      // -----------------------------------------------------------------------
+      // Lighthouse: a tapering brick tower on a rock, a stair with a parapet wound round it, a gallery and an eight-sided lantern room
+      // -----------------------------------------------------------------------
+      function decorLight(c, m) {
+        var p = c.p, rnd = K.rng(101), R = c.R, k = clamp(R / 31, 0.75, 1.3), cb = c.cb, xi = c.iw / 2, g = Math.max(4.2, c.die * 0.25), half = Math.PI * R, i, j;
+        var slope = 8 * p.lightTaper / 100, tap = function (y) { return slope * clamp(1 - y / c.yc, 0, 1); }, rough = { gap: 0.7, bev: 0.6, jit: 0.5, vary: 0.4, rnd: rnd };
+        var S = { len: 2 * half, u0: -half, u1: half, curved: true, step: 5, closed: true, front: true, map: function (u, y, w) { var A = FRONT - u / R, r = R + tap(y) + w; return [r * Math.cos(A), y, r * Math.sin(A)]; } };
+        var gap = Math.asin((xi + 1.6) / R), at = function (rel, r, y) { return [r * Math.cos(FRONT - rel), y, r * Math.sin(FRONT - rel)]; };
+        if (slope > 0) skin(m.tower, 120, function (rel) {
+          var x = Math.sin(Math.abs(rel)) * R, y0 = 0;
+          if (Math.abs(rel) < gap) { y0 = c.springY; for (var t = 0; t <= 20; t++) { var q = surroundPoint(c, g - 1.4, t / 20); if (q[0] >= x) y0 = q[1]; } }
+          return [[R - 0.8, y0], [R + tap(y0), y0], [R + 0.01, c.yc], [R - 0.8, c.yc]];
+        });
+        portal(c, m.trim, g, { stones: 7, rnd: rnd, jit: 0.4, vary: 0.8, w1: 0.4 });
+        // ---- the rock it stands on: a ring of masonry with boulders against it
+        var hp = 8 * k, Rp = R + slope + 9 * k, nz = c.rimRuns[0].map(0, 0, 0), wide = Math.abs(nz[0]) - 1, ring = function (r) { var a0 = Math.asin(wide / r), o = []; for (var t = 0; t <= 60; t++) { var a = a0 + (K.TAU - 2 * a0) * t / 60; o.push([-r * Math.sin(a), -r * Math.cos(a)]); } return o; };
+        if (wide < R - 3) {
+          footing(c, m.trim, [{ y: 0, p: ring(Rp) }, { y: hp, p: ring(Rp) }], wide);
+          var ro = { u0: -half, u1: half, len: K.TAU * Rp, curved: true, step: 5, closed: true, map: function (u, y, w) { var A = FRONT - u / Rp; return [(Rp + w) * Math.cos(A), y, (Rp + w) * Math.sin(A)]; } };
+          ro.u0 = -Math.PI * Rp; ro.u1 = Math.PI * Rp;
+          var skipU = Rp * Math.asin(Math.min(0.99, (wide + 1) / Rp));
+          courses(m.trim, ro, 0, hp - 1.6, 4 * k, 9 * k, 1.2, Object.assign({}, rough, { bev: 0.9, jit: 0.8, door: function () { return skipU; } }));
+          var np = Math.round(K.TAU * Rp / (10 * k));
+          for (i = 0; i < np; i++) { var up = (i + 0.5) / np * K.TAU * Rp - Math.PI * Rp, wp = K.TAU * Rp / np / 2 - 0.3; if (Math.abs(up) < skipU + wp) continue; block(m.trim, ro, rectQ(up - wp, hp - 1.9, up + wp, hp + 1), -8 * k, 1.5, { bev: 0.8, jit: 0.7, rnd: rnd }); }
+          if (p.lightRocks) for (i = 0; i < 13; i++) { var ra = 0.72 + i / 12 * (K.TAU - 1.44), q = at(ra, Rp + 2.5 * k, 0); rock(m.trim, q[0], q[2], (5 + 3.5 * rnd()) * k, (4 + 6 * rnd()) * k, rnd, 0); }
+        }
+        // ---- the stair: a helix of masonry on brackets
+        var r0 = 0.98, r1 = 2 * K.TAU - 0.42, y0s = hp + 1.5, y1s = c.yc - 9 * k, tw = 8.6 * k, over = c.doorTop + g + tw * 0.55, cross = (K.TAU - r0) / (r1 - r0);
+        // climb a little faster at first when the exit arch needs the room
+        var yS = function (rel) { var f = clamp((rel - r0) / (r1 - r0), 0, 1), lin = mix(y0s, y1s, f), low = mix(y0s, over, Math.min(1, f / cross)); return Math.max(lin, f < cross ? low : mix(over, y1s, (f - cross) / (1 - cross))); };
+        var stairs = p.lightStairs > 0 && y1s - over > 30 * k, wins = [];
+        if (stairs) {
+          var n = Math.round((r1 - r0) * (R + 8) / 3.2), secs = [], hPar = 6.6 * k;
+          for (i = 0; i <= n; i++) {
+            var rel = mix(r0, r1, i / n), y = yS(rel), b = R + tap(y), low = y - 1.6 - tw, pts = [[R - 0.5, low - 0.4 - (b - R)], [b + tw, y - 1.6], [b + tw, y + hPar], [b + tw - 1.9, y + hPar], [b + tw - 1.9, y], [R - 0.5, y]];
+            if (pts[0][1] < 0) { pts[0][1] = 0; pts[1] = [b + tw, Math.min(y - 1.6, Math.max(0.01, y - 1.6))]; }
+            secs.push(pts.map(function (e) { return at(rel, e[0], Math.max(0, e[1])); }));
+          }
+          // where the stair starts, its underside stands on the rock
+          loft(m.trim, secs);
+          var H = { u0: r0 * (R + tw), u1: r1 * (R + tw), curved: true, step: 4, map: function (u, v, w) { var rl = u / (R + tw), y2 = yS(rl); return at(rl, R + tap(y2) + tw + w, y2 + v); } };
+          H.len = H.u1 - H.u0;
+          var nb = Math.round(H.len / (8.6 * k)), wb = H.len / nb;
+          for (i = 0; i < nb; i++) {
+            for (j = 0; j < 2; j++) block(m.trim, H, rectQ(H.u0 + (i + (j % 2) * 0.5) * wb + 0.25, -1.3 + j * 3.7 * k, Math.min(H.u1, H.u0 + (i + 1 + (j % 2) * 0.5) * wb) - 0.25, -1.3 + (j + 1) * 3.7 * k - 0.5), -0.4, 0.65, { bev: 0.4, jit: 0.35, rnd: rnd });
+            block(m.trim, H, rectQ(H.u0 + i * wb + 0.2, hPar - 0.7, H.u0 + (i + 1) * wb - 0.2, hPar + 1.2), -2.5, 0.9, { bev: 0.6, jit: 0.35, rnd: rnd });
+            // curved brackets
+            var rb = mix(r0, r1, (i + 0.5) / nb), yb = yS(rb), bb = tap(yb);
+            if (yb - tw - 3.8 * k - (bb + 1) * 1.15 > Math.max(1, hp - 3)) profileOn(m.trim, { map: function (u, y2, w) { return at(rb + u / (R + 6), R + w, y2); } }, [[-0.4, yb - tw - 3.8 * k - (bb + 1) * 1.15], [bb + 0.6, yb - tw - 3.8 * k], [bb + tw * 0.5, yb - tw * 0.5 - 3.6 * k], [bb + tw + 0.3, yb - 1.9], [bb + tw * 0.4, yb - 1.4], [-0.4, yb - 1.4]], -1.4 * k, 1.4 * k);
+          }
+          var ns = Math.round((r1 - r0) * (R + 5) / 3.7);
+          for (i = 0; i < ns; i++) {
+            var ra0 = mix(r0, r1, i / ns), ra1 = mix(r0, r1, (i + 1) / ns), ya = yS(ra0), yb1 = yS(ra1), t0 = R + tap(yb1);
+            loft(m.trim, [ra0, ra1 + 0.004].map(function (v) { return [at(v, R - 0.3, ya - 1), at(v, t0 + tw - 1.4, ya - 1), at(v, t0 + tw - 1.4, yb1 + 0.15), at(v, R - 0.3, yb1 + 0.15)]; }));
+          }
+          // posts at both ends
+          [[r0, y0s - 1.5, y0s + hPar + 2.4], [r1, y1s - 1.2, y1s + hPar + 2]].forEach(function (e, q2) {
+            var rr = R + tap(e[1]) + tw - 1, c0 = at(e[0], rr, 0), an = FRONT - e[0];
+            if (!q2) K.rings(m.trim, [[2.7, 0], [2.7, e[2]], [3.4, e[2] + 0.7], [3.4, e[2] + 2], [1.4, e[2] + 3.4]].map(function (v) { return { p: K.circle(c0[0], c0[2], v[0] * 1.3 * k, 4, an + Math.PI / 4), y: v[1] }; }));
+            else loft(m.trim, [-0.03, 0.045].map(function (v) { return [at(e[0] + v, R - 0.4, e[1] - tw - 0.5), at(e[0] + v, rr + 1.2, e[1]), at(e[0] + v, rr + 1.2, e[2]), at(e[0] + v, R - 0.4, e[2])]; }));
+          });
+          wins = [[0.16, yS(K.TAU + 0.16) + 12 * k], [0.62, yS(K.TAU + 0.62) + 14 * k], [-0.62, yS(K.TAU - 0.62) + 14 * k], [2.7, yS(2.7) + 14 * k], [-2.4, yS(K.TAU - 2.4) + 13 * k]];
+          wins = wins.filter(function (w) { var above = w[0] < -0.3 ? yS(w[0] + 2 * K.TAU) : w[0] < 0 ? 1e9 : w[0] + K.TAU < r1 - K.TAU ? 1e9 : w[0] < 1 ? c.yc : yS(w[0] + K.TAU); return w[1] + 18 * k < Math.min(c.yc, above - tw - 2); });
+        } else [[0, 0.55], [0.7, 0.72], [-0.7, 0.72], [2.6, 0.45], [-2.4, 0.6]].forEach(function (w) { var y3 = mix(c.doorTop + g, c.yc, w[1]) - 6; if (y3 + 18 * k < c.yc) wins.push([w[0], y3]); });
+        // ---- bricks and windows
+        var bh = Math.max(4, c.die * 0.27);
+        wins = wins.map(function (w) { return [w[0] * R, w[1]]; });
+        courses(m.trim, S, stairs ? hp - 1 : 0, c.yc - 1, bh, bh * 2.1, 0.8, Object.assign({}, rough, { door: function (y) { return doorHalf(c, y, g - 0.8); }, skip: function (u, y) { return wins.some(function (w) { return Math.abs(u - w[0]) < 5.4 * k && y > w[1] - 1 && y < w[1] + 13.5 * k; }); } }));
+        wins.forEach(function (w) { stoneWindow(m.trim, S, w[0], w[1], 3.2 * k, 7.5 * k, 2); });
+        // ---- gallery on curved brackets, with battlements
+        var W = c.walls[0], nk = 16, yg = c.H;
+        band(m.trim, c, mould(1.5, c.yc - 5 * k, 1.8), 0, 6);
+        for (i = 0; i < nk; i++) {
+          var uk = ((i + 0.5) / nk - 0.5) * 2 * half, pro = [[-0.4, c.yc - 6 * k], [1.2, c.yc - 5.6 * k]];
+          for (j = 0; j <= 5; j++) { var f = j / 5; pro.push([mix(1.6, cb + 0.1, 0.4 * f + 0.6 * f * f), c.yc - 3.4 * k + (cb + 2.4 * k) * Math.pow(f, 0.82)]); }
+          pro.push([-0.4, c.yc + cb + 0.4]);
+          profileOn(m.trim, W, pro, uk - 1.5 * k, uk + 1.5 * k);
+        }
+        band(m.trim, c, [[cb - 3, c.yc + cb - 2.9], [cb + 1.9, c.yc + cb + 2.4], [cb + 1.9, yg], [cb - 3, yg]], 0, 6);
+        var P = outset(W, cb), nt = Math.round(2 * half * (R + cb) / R / (9.4 * k)), wt = 2 * half / nt;
+        for (i = 0; i < nt; i++) {
+          var u0 = -half + i * wt;
+          block(m.trim, P, rectQ(u0 + 0.2, yg - 1.6, u0 + wt - 0.2, yg + 0.5), -2.4, 1.8, { bev: 0.6, jit: 0.3, rnd: rnd });
+          // the way in stays clear for the dice
+          if (p.lightTop && Math.abs(u0 + wt / 2) < c.iw * 0.36 + wt * 0.4) continue;
+          block(m.trim, P, rectQ(u0 + 0.12, yg - 0.2, u0 + wt - 0.12, yg + 3.8 * k), -2.6, 0.5, { bev: 0.4, jit: 0.3, rnd: rnd });
+          block(m.trim, P, rectQ(u0 + wt * 0.22, yg + 3 * k, u0 + wt * 0.78, yg + 8 * k), -2.7, 0.6, { bev: 0.5, jit: 0.3, rnd: rnd });
+          block(m.trim, P, rectQ(u0 + wt * 0.17, yg + 7.6 * k, u0 + wt * 0.83, yg + 9.2 * k), -3.1, 1, { bev: 0.5, jit: 0.25, rnd: rnd });
+        }
+        if (p.lightTop) lantern(c, m, yg, k, rnd);
+        // ---- tray with battlements
+        var rimTop = c.floorT + c.rimH;
+        c.rimRuns.forEach(function (T) {
+          courses(m.trim, T, 0, rimTop - 0.3, 4.4, 9, 0.8, Object.assign({}, rough, { margin: 0.1 }));
+          var nn = Math.max(1, Math.round(T.len / 9)), w = T.len / nn, t2 = Math.max(2, Math.round(T.len / 11.5)), w2 = T.len / t2;
+          for (j = 0; j < nn; j++) block(m.trim, T, rectQ(T.u0 + j * w + 0.2, rimTop - 0.5, T.u0 + (j + 1) * w - 0.2, rimTop + 1.2), -c.rim - 0.3, 1, { bev: 0.6, jit: 0.4, rnd: rnd });
+          for (j = 0; j < t2; j++) block(m.trim, T, rectQ(T.u0 + (j + 0.24) * w2, rimTop + 0.8, T.u0 + (j + 0.76) * w2, rimTop + 5.4), -c.rim - 0.2, 0.9, { bev: 0.8, jit: 0.4, rnd: rnd });
+        });
+        c.innerRuns.forEach(function (T) { courses(m.trim, T, c.floorT, rimTop - 0.6, 4.4, 9, 0.45, Object.assign({}, rough, { bev: 0.3, jit: 0.2, margin: 0.3 })); });
+        if (p.trayTexture) brickFloor(c, m.floor, 10, 6, rnd);
+      }
+      // The lantern room: eight arched sides on the gallery (the front one open for the dice) under a hollow slate roof.
+      function lantern(c, m, y0, k, rnd) {
+        var t = 2.8, a = c.bowl.r + 0.4 + t, tn = Math.tan(Math.PI / 8), cs = Math.cos(Math.PI / 8), L = a * tn, w = L - 4.1 * k, base = 6 * k, ys = y0 + Math.max(base + 9 * k, c.die * 0.95), top = ys + archRise('arch', w) + 3.4 * k, i, j, s;
+        var ring = function (out, prof) { var secs = []; for (var q = 0; q < 8; q++) { var A = FRONT - Math.PI / 8 - q * Math.PI / 4; secs.push(prof.map(function (e) { return [e[0] / cs * Math.cos(A), e[1], e[0] / cs * Math.sin(A)]; })); } loft(out, secs, true); };
+        for (i = 0; i < 8; i++) (function (A) {
+          var S = { len: 2 * L, u0: -L, u1: L, map: function (u, y, d) { return [(a + d) * Math.cos(A) + u * Math.sin(A), y, (a + d) * Math.sin(A) - u * Math.cos(A)]; } };
+          var yb = i ? y0 + base : y0 + 1.2, hole = [], inL = L - t * tn;
+          for (j = 0; j <= 10; j++) { var q = archPoint('arch', w, ys, j / 10); hole.push(q); }
+          var full = [[w, yb]].concat(hole, hole.slice(0, -1).reverse().map(function (e) { return [-e[0], e[1]]; }), [[-w, yb]]);
+          shapeOn(m.trim, S, rectQ(-inL, y0 - 0.5, inL, top), -t, 0, [full]);
+          // stones round the arch, sill and jambs
+          for (s = -1; s <= 1; s += 2) {
+            for (j = 0; j < 5; j++) block(m.trim, S, [archPoint('arch', w, ys, (j + 0.04) / 5), archPoint('arch', w + 2 * k, ys, (j + 0.04) / 5), archPoint('arch', w + 2 * k, ys, (j + 0.96) / 5), archPoint('arch', w, ys, (j + 0.96) / 5)].map(function (e) { return [s * e[0], e[1]]; }), -0.4, 1.1, { bev: 0.45, jit: 0.2, rnd: rnd });
+            for (j = 0; j < 3; j++) block(m.trim, S, rectQ(s * w, yb + j * (ys - yb) / 3 + (j ? 0 : 0.1), s * (w + 2 * k), yb + (j + 1) * (ys - yb) / 3 - 0.4), -0.4, 1, { bev: 0.4, jit: 0.2, rnd: rnd });
+          }
+          if (!i) return;
+          ledge(m.trim, S, -w - 1.4, w + 1.4, yb - 1.8, yb, 1.4);
+          // leaded lights: two sets of steep bars, cut to the opening
+          var test = function (u, y) { return y > yb && Math.abs(u) < archHalf('arch', w, ys, y); }, tan = 1.45, step = 5.6 * k, hgt = archRise('arch', w) + ys - yb;
+          for (s = -1; s <= 1; s += 2) for (var o = -Math.ceil((hgt / tan + w) / step); o * step < w + hgt / tan; o++) {
+            var from = null, last = null;
+            for (j = 0; j <= 90; j++) { var y = yb + hgt * j / 90, u = s * (o * step + step / 2 + (y - yb) / tan); if (test(u, y)) { if (!from) from = [u, y]; last = [u, y]; } }
+            if (from && last[1] - from[1] > 1) { var e = [s * 0.9 / tan, 0.9]; beam(m.accent, S, [from[0] - e[0], from[1] - e[1]], [last[0] + e[0], last[1] + e[1]], 1.25, -1.9 - 0.05 * s, -0.7 + 0.05 * s); }
+          }
+        })(FRONT - i * Math.PI / 4);
+        // corner piers with caps
+        for (i = 0; i < 8; i++) {
+          var A = FRONT - Math.PI / 8 - i * Math.PI / 4, r = (a - t / 2) / cs, x = r * Math.cos(A), z = r * Math.sin(A), pr = 2.7 * k;
+          K.rings(m.trim, [[1.25, y0 - 0.5], [1.25, y0 + base - 1.5], [1, y0 + base - 0.4], [1, ys - 2.6], [1.28, ys - 1.4], [1.28, ys + 0.3], [1, ys + 1.2], [1, top + 0.4]].map(function (e) { return { y: e[1], p: K.circle(x, z, pr * e[0] * 1.08, 8, A + Math.PI / 8) }; }));
+        }
+        // cornice and roof: hollow inside, every slope 46 degrees or steeper
+        ring(m.trim, [[a - t, top - 1.2], [a + 0.2, top - 1.2], [a + 2, top + 0.6], [a + 2, top + 2.4], [a - t, top + 2.4]]);
+        var ye = top + 2, ea = a + 4.6 * k, sl = 1.06, from2 = m.roof.length, yIn = ye + (a - t) * sl, yOut = ye + 3 * k + ea * sl;
+        K.lathe(m.roof, [[0, yIn], [(a - t) / cs, ye], [(a + 1.8) / cs, ye], [ea / cs, ye + ea - a - 1.8], [ea / cs, ye + ea - a - 0.4], [0, yOut]], 8);
+        K.spinY(m.roof, from2, Math.PI / 8);
+        var yE = ye + ea - a - 0.4, run = ea, rise = yOut - yE, ln = Math.sqrt(run * run + rise * rise), rows = Math.round(ln / (5.6 * k));
+        for (i = 0; i < 8; i++) (function (A) {
+          var F = { map: function (u, v, d) { var h = run - v * run / ln + d * rise / ln; return [h * Math.cos(A) + u * Math.sin(A), yE + v * rise / ln + d * run / ln, h * Math.sin(A) - u * Math.cos(A)]; } };
+          for (j = 0; j < rows - 1; j++) {
+            var v0 = j * ln / rows, v1 = (j + 1) * ln / rows, h0 = (run - v0 * run / ln) * tn, h1 = (run - v1 * run / ln) * tn, cnt = Math.max(1, Math.round(2 * h0 / (6.4 * k))), wd = 2 * h0 / cnt, off = (j % 2) * 0.5;
+            for (s = -1; s < cnt; s++) {
+              var ua = Math.max(-h0, -h0 + (s + off) * wd), ub = Math.min(h0, -h0 + (s + 1 + off) * wd);
+              var u2 = Math.max(-h1, ua), u3 = Math.min(h1, ub);
+              if (ub - ua > 1.2 && u3 - u2 > 0.6) block(m.roof, F, [[ua + 0.2, v0], [ub - 0.2, v0], [u3 - 0.2, v1 - 0.1], [u2 + 0.2, v1 - 0.1]], -0.3, 1.1 - 0.25 * rnd(), { bev: 0.3 });
+            }
+          }
+          var hip = A - Math.PI / 8;
+          tube(m.roof, [[ea / cs * Math.cos(hip), yE + 0.4, ea / cs * Math.sin(hip)], [1.5 * Math.cos(hip), yOut - 1.2, 1.5 * Math.sin(hip)]], 1.35 * k, 8);
+        })(FRONT - i * Math.PI / 4);
+        K.lathe(m.roof, [[3.4 * k, yOut - 4 * k], [3.4 * k, yOut - 1], [1.8 * k, yOut + 0.6 * k], [1.7 * k, yOut + 1.6 * k], [3 * k, yOut + 3 * k], [3 * k, yOut + 4.4 * k], [1.5 * k, yOut + 6 * k], [1.2 * k, yOut + 7 * k], [0.3, yOut + 20 * k]], 14);
+      }
+
+      var DECOR = [decorClassic, decorCastle, decorPagoda, decorTavern, decorSci, decorShow, decorShip, decorShroom, decorTemple, decorDragon, decorLibrary, decorLight];
 
       // -----------------------------------------------------------------------
       // Stamps: raised shapes and text on the tower wall. A stamp keeps its angle around the tower and its height,
@@ -1573,7 +2686,18 @@
       }
 
       // How each theme ends at the top: cb = how far the wall flares out to carry the hopper mouth, over = height above that flare.
-      var TOPS = [{ cb: 3, over: 4.5 }, { cb: 3, over: 9.5 }, { cb: 2, over: 0, tuck: true }, { cb: 2.5, over: 0, tuck: true }, { cb: 3, over: 7.5 }, { cb: 3, over: 5 }];
+      var TOPS = [{ cb: 3, over: 4.5 }, { cb: 3, over: 9.5 }, { cb: 2, over: 0, tuck: true }, { cb: 2.5, over: 0, tuck: true }, { cb: 3, over: 7.5 }, { cb: 3, over: 5 },
+        { cb: 9, over: 17, bowl: true, body: 'round', porch: 10, face: 8, low: 5 },
+        { cb: 4, over: 3, bowl: true, body: 'round', porch: 8 },
+        { cb: 3, over: 9, bowl: true, body: 'even', wide: 1.8 },
+        { cb: 5, over: 12, bowl: true, body: 'round', porch: 5 },
+        { cb: 5, over: 15, bowl: true, body: 'even', porch: 7 },
+        { cb: 10, over: 3, bowl: true, body: 'round', porch: 10, lamp: 5.6 }];
+      // The sculpted themes (Shipwreck on) come in one shape each. body: round or even (a square cross-section), wide: extra wall there,
+      // porch: how far the exit stands out in front of the wall, face: half width a square base adds, bowl: the top is a wide open bowl,
+      // lamp: that bowl stops this far inside the rim,
+      // low: the wall ends this far above the flare and the theme builds the parapet. The Sun temple works out its own porch, the depth of the pyramid.
+      var SCULPTED = 6;
 
       function buildTower(p) {
         blockNo = 0;
@@ -1581,28 +2705,48 @@
         // The dice channel. Sized by a rigid-body simulation: a die's diagonal is 1.41 times its width, and gaps near that wedge it.
         var show = style === 5, iw = die * (show ? 2.8 : 1.9), idp = die * (show ? 1.9 : 2.8), gap = die * 2;
         // The showcase turns the channel a quarter, so its ramps zigzag across the front. Its round version only bows the sides.
-        var bow = show && Math.round(p.shape || 0) === 1, round = !show && Math.round(p.shape || 0) === 1;
+        var bow = show && Math.round(p.shape || 0) === 1, round = top.body ? top.body === 'round' : !show && Math.round(p.shape || 0) === 1;
         // Round: the same rectangular dice channel inside a cylinder, thinnest (the wall setting) at its corners.
         var R = Math.sqrt(iw * iw + idp * idp) / 2 + t;
         if (bow) R = Math.sqrt((iw / 2 + t) * (iw / 2 + t) + (idp / 2 + t) * (idp / 2 + t));
         var W = round ? 2 * R : iw + 2 * t, D = round ? 2 * R : idp + 2 * t, H = p.height;
-        var floorT = 3, cb = top.cb;
+        if (top.body === 'even') W = D = idp + 2 * t + 2 * (top.wide || 0);
+        var floorT = 3, cb = top.cb, xi = iw / 2;
+        // the exit: zWall is where the jambs meet the tower wall, zDoor where the dice come out
+        var zWall = round ? -Math.sqrt(R * R - xi * xi) : -D / 2, tiers = style === 8 ? { n: Math.round(p.templeTiers), s: p.templeStep } : null;
+        var face = tiers ? D / 2 + 1.5 + tiers.n * tiers.s : top.face ? R + top.face : 0;
+        var zDoor = tiers ? -face - 4 : top.porch ? -D / 2 - top.porch : zWall;
         var c = { p: p, style: style, W: W, D: D, H: H, t: t, die: die, iw: iw, idp: idp, floorT: floorT, round: round, show: show, bow: bow, R: R, cb: cb,
-          yc: H - cb - top.over, chamfer: style === 4 ? 2.4 : 0.6, door: style === 2 || style === 4 || show ? 'gable' : 'arch', wa: round ? Math.asin(iw / 2 / R) + 0.03 : 0 };
+          yc: H - cb - top.over, chamfer: style === 4 ? 2.4 : 0.6, door: style === 2 || style === 4 || show ? 'gable' : 'arch', wa: round ? Math.asin(iw / 2 / R) + 0.03 : 0,
+          zWall: zWall, zDoor: zDoor, face: face, tiers: tiers };
         // Straight jambs, then a pointed arch: the top of the opening never lies flat, so it needs no supports.
         // The showcase exit is wide, so its sides must be tall enough for a die that rolls through on its edge.
-        c.springY = floorT + die * (show ? 1.65 : c.door === 'gable' ? 1.15 : 0.95);
+        c.springY = floorT + die * (show ? 1.65 : c.door === 'gable' ? 1.4 : 1.3);
+        // The exit ramp runs on through a porch at its last slope, so the opening in the tower wall sits higher by that much.
+        // A short porch keeps one height all through; the temple's tunnel climbs towards the tower.
+        var lift = (zWall - zDoor) * Math.tan(0.42);
+        c.springIn = c.springY + lift;
+        if (!tiers) c.springY = c.springIn;
         c.doorTop = c.springY + archRise(c.door, iw / 2);
+        c.doorIn = c.springIn + archRise(c.door, iw / 2);
         c.winH = c.doorTop - floorT;
+        // a wide bowl on top: where its funnel starts and ends, and the least height that leaves room for a ramp under it
+        var mouth = round ? R + cb - t - (top.lamp || 0) : D / 2 + cb - t, funnel = top.bowl ? (mouth - xi) * 0.8 : 0;
+        if (top.bowl) {
+          var capH = style === 7 ? shroomCap(c).h : 0;
+          var least = c.doorIn + die * 0.8 * (1.036 + Math.tan(p.angle * Math.PI / 180)) + 6 + 0.6 * die + funnel + top.over - 1;
+          c.H = H = Math.max(H, least, style === 7 ? c.doorIn + 16 + capH : 0);
+          c.yc = H - cb - top.over;
+        }
         c.walls = wallSurfaces(c);
         var m = { tower: [], baffles: [], tray: [], floor: [], trim: [], roof: [], accent: [] }, tower = m.tower, i, k;
 
         // ---- body: floor, a C-shaped wall that closes over the exit, a full ring with a flared hopper mouth
         K.extrude(tower, outlineLoop(c, 0), null, 0, floorT);
-        var zin = -idp / 2, xi = iw / 2, levels = [], cut = function (y) { return Math.max(0.04, Math.min(xi - 0.02, archHalf(c.door, xi, c.springY, y))); };
-        var ys = [floorT * 0.5, c.springY];
+        var zin = -idp / 2, levels = [], cut = function (y) { return Math.max(0.04, Math.min(xi - 0.02, archHalf(c.door, xi, c.springIn, y))); };
+        var ys = [floorT * 0.5, c.springIn];
         if (show) ys[1] += 0.4;
-        else for (i = 1; i <= 10; i++) ys.push(archPoint(c.door, xi, c.springY, i / 10)[1]);
+        else for (i = 1; i <= 10; i++) ys.push(archPoint(c.door, xi, c.springIn, i / 10)[1]);
         ys.forEach(function (y) {
           var h = cut(y);
           levels.push({ y: y, p: outlineFrom(c, h, 0, xi).concat([[h, zin], [xi, zin], [xi, idp / 2], [-xi, idp / 2], [-xi, zin], [-h, zin]]) });
@@ -1619,22 +2763,43 @@
           });
         };
         // the showcase leaves its front and back to separate walls with openings, built once the ramps are known
-        var yRing = show ? c.yc - 2.4 : c.doorTop - 0.4;
+        var yRing = show ? c.yc - 2.4 : c.doorIn - 0.4;
         var outer = [{ p: outlineLoop(c, 0), y: yRing }];
         if (top.tuck) {
           // the roof sits on this wall: flare inside the roof, then lean back in under its slope
           outer.push({ p: outlineLoop(c, 0), y: H - 2 * cb - 1.2 }, { p: outlineLoop(c, cb - t + 1.2), y: H - 0.3 });
           if (cb - t + 1.2 < 0) outer.splice(1, 1, { p: outlineLoop(c, 0), y: H - 1.6 });
         } else outer.push({ p: outlineLoop(c, 0), y: c.yc }, { p: outlineLoop(c, cb), y: c.yc + cb }, { p: outlineLoop(c, cb), y: H });
-        var hTop = outer[outer.length - 1].y;
-        shell(tower, outer, [{ p: hole(0), y: yRing }, { p: hole(0), y: hTop - fr }, { p: hole(top.tuck ? 0.88 : 1), y: hTop }]);
+        var hTop = outer[outer.length - 1].y, inner0 = [{ p: hole(0), y: yRing }, { p: hole(0), y: hTop - fr }, { p: hole(top.tuck ? 0.88 : 1), y: hTop }];
+        if (top.bowl) {
+          var yb1 = c.yc + cb + 1, yb0 = yb1 - funnel;
+          c.bowl = { y0: yb0, y1: yb1, r: mouth };
+          inner0 = [{ p: hole(0), y: yRing }];
+          for (i = 0; i <= 8; i++) inner0.push({ p: bowlHole(yb0 + (yb1 - yb0) * i / 8), y: yb0 + (yb1 - yb0) * i / 8 });
+          // a theme that builds its own parapet stops the wall just above the flare
+          if (top.low) { hTop = c.yc + cb + top.low; outer[outer.length - 1].y = hTop; }
+          inner0.push({ p: bowlHole(yb1), y: hTop });
+        }
+        shell(tower, outer, inner0);
+        // the funnel at height y: from the channel to the full bowl, always leaving the wall its thickness
+        function bowlHole(y) {
+          var f = (y - yb0) / funnel, room = Math.max(0, Math.min(cb, y - c.yc)) - t;
+          if (!round) {
+            var hx = Math.min(xi + (mouth - xi) * f, W / 2 + room), hz = Math.max(idp / 2, Math.min(idp / 2 + (mouth - idp / 2) * f, D / 2 + room));
+            return K.rect(0, 0, 2 * hx, 2 * hz);
+          }
+          return hole(0).map(function (q) {
+            var l = Math.sqrt(q[0] * q[0] + q[1] * q[1]), k = Math.max(l, Math.min(l + (mouth - l) * f, R + room)) / l;
+            return [q[0] * k, q[1] * k];
+          });
+        }
 
         // ---- ramps, alternating back and front
         var ang = p.angle * Math.PI / 180, tan = Math.tan(ang), zBack = idp / 2, zFront = -idp / 2;
-        var zDoor = round ? -Math.sqrt(R * R - xi * xi) : -D / 2;
         // the exit ramp is solid to the floor and curls out level with the tray, which turns the fall into a roll
-        var lip = floorT + 0.8, curl = Math.min(die * 1.1, (zBack - zDoor) * 0.4), prof = [[zBack + 1.2, floorT * 0.5], [zDoor + 0.2, floorT * 0.5], [zDoor + 0.2, lip]];
-        var turn = ang - 0.42, rad = curl / (Math.sin(ang) - Math.sin(0.42)), zc = zDoor + 0.2, yy = lip;
+        var lip = floorT + 0.8, curl = Math.min(die * 1.1, (zBack - zWall) * 0.4), prof = [[zBack + 1.2, floorT * 0.5], [zDoor + 0.2, floorT * 0.5], [zDoor + 0.2, lip]];
+        var turn = ang - 0.42, rad = curl / (Math.sin(ang) - Math.sin(0.42)), zc = zWall + 0.2, yy = lip + lift;
+        if (lift > 0) prof.push([zc, yy]);
         for (i = 1; i <= 8; i++) {
           var b0 = 0.42 + turn * (i - 1) / 8, b1 = 0.42 + turn * i / 8;
           zc += rad * (Math.sin(b1) - Math.sin(b0)); yy += rad * (Math.cos(b0) - Math.cos(b1));
@@ -1648,16 +2813,16 @@
         // They step along the longer side of the channel: front to back, or side to side in the showcase.
         var len = show ? iw : idp, half = len / 2, across = (show ? idp / 2 : xi), prism = show ? prismZ : prismX;
         var run = len - gap, nose = 1.6, under = Math.tan(46 * Math.PI / 180), chute = 1.8 * die / Math.cos(ang);
-        var pitchMin = chute + nose - (len - 2 * run) * tan, hopper = H - (round ? 0.75 : 0.55) * die - 0.85 * die;
+        var pitchMin = chute + nose - (len - 2 * run) * tan, hopper = top.bowl ? c.bowl.y0 - 0.6 * die : H - (round ? 0.75 : 0.55) * die - 0.85 * die;
         // the lowest ramp clears the exit arch; in the showcase it stands beside the arch and only has to clear the exit ramp
-        var first = show ? Math.max(c.springY, yA0) + 2 + run * under + nose + run * tan : Math.max(c.doorTop + 1 + run * under + nose + run * tan, yA0 - len * tan + run * tan + chute + nose), span = hopper - first;
+        var first = show ? Math.max(c.springY, yA0) + 2 + run * under + nose + run * tan : Math.max(c.doorIn + 1 + run * under + nose + run * tan, yA0 - len * tan + run * tan + chute + nose), span = hopper - first;
         var n = 1 + (Math.round(p.baffles) < 2 ? 0 : Math.max(1, Math.min(Math.round(p.baffles) - 1, 1 + Math.floor(span / pitchMin + 1e-6))));
         // The top ramp reaches past the middle when there is height to spare, or a small die dropped in the centre misses every ramp.
-        var reach = n > 2 ? Math.max(0, Math.min(0.6 * die, (span - (n - 2) * pitchMin) / (2 * tan))) : n === 2 ? 0.6 * die : 0;
+        var reach = n > 2 ? Math.max(0, Math.min(0.6 * die, (span - (n - 2) * pitchMin) / (2 * tan))) : n === 2 ? Math.max(0, Math.min(0.6 * die, span / (tan + under))) : 0;
         var step = n > 3 ? (span - 2 * reach * tan) / (n - 2) : 0;
         var upper = [], full = run;
         for (k = 1; k < n; k++) {
-          var s = k % 2 === 0 ? 1 : -1, zw = s * half, ya = k === n - 1 && n > 2 ? hopper : first + (n > 2 ? (k - 1) * step : Math.max(0, span) * 0.5);
+          var s = k % 2 === 0 ? 1 : -1, zw = s * half, ya = k === n - 1 && n > 2 ? hopper : first + (n > 2 ? (k - 1) * step : Math.max(reach * (tan + under), span * 0.5));
           run = k === n - 1 ? full + reach : full;
           var zf = zw - s * run, yf = ya - run * tan, back = Math.min(1.4, t - 0.6);
           upper.unshift({ s: s, y: ya });
@@ -1685,9 +2850,9 @@
         c.ramps = n;
 
         // ---- landing tray. The rim starts behind the wall line, so dice can't slip past the sides.
-        var rim = 2.8, Tw = (iw + 2 * t + 9) / 2 * p.trayWide / 100, zt0 = -D / 2 - p.trayLen;
-        var backX = round ? Math.min(Tw, R * 0.9) : Math.min(Tw, W / 2 - 0.6), wide = Tw > backX + 0.5;
-        var zMeet = round ? -Math.sqrt(R * R - backX * backX) + 1 : -D / 2 + 1;
+        var rim = 2.8, Tw = (iw + 2 * t + 9) / 2 * p.trayWide / 100, zt0 = Math.min(-D / 2, zDoor) - p.trayLen, flat = !round || face;
+        var backX = flat ? Math.min(Tw, (face || W / 2) - 0.6) : Math.min(Tw, R * 0.9), wide = Tw > backX + 0.5;
+        var zMeet = flat ? -(face || D / 2) + 1 : -Math.sqrt(R * R - backX * backX) + 1;
         var shape = Math.round(p.trayShape || 0), arcN = 14, ia, path, zs = wide ? zMeet - 1.4 - rim : zMeet;
         path = wide ? [[Math.max(xi + 0.3, backX - rim), zs + rim], [Tw, zs + rim]] : [[Tw, zMeet]];
         if (shape === 0) path.push([Tw, zt0], [-Tw, zt0]);
@@ -1701,7 +2866,7 @@
         } else if (shape === 3) path.push([Tw, zt0 + p.trayLen * 0.4], [Tw * 0.35, zt0], [-Tw * 0.35, zt0], [-Tw, zt0 + p.trayLen * 0.4]);
         else path.push([Tw * 1.45, zt0], [-Tw * 1.45, zt0]);
         if (wide) path.push([-Tw, zs + rim], [-Math.max(xi + 0.3, backX - rim), zs + rim]); else path.push([-Tw, zMeet]);
-        var zEnd = round ? Math.max(zMeet, zDoor + 1) : zMeet + 0.4, inner = K.inset(path, rim), li = path.length - 1;
+        var zEnd = Math.max(zMeet + (flat ? 0.4 : 0), zDoor + 1), inner = K.inset(path, rim), li = path.length - 1;
         if (wide) { inner[0] = [path[0][0], zs]; inner[li] = [path[li][0], zs]; } else { inner[0] = [Tw - rim, zMeet]; inner[li] = [-Tw + rim, zMeet]; }
         var foot = path.slice();
         if (wide) foot = [[foot[0][0], zEnd]].concat(foot, [[foot[li][0], zEnd]]);
@@ -1738,6 +2903,43 @@
       function theme(n) { return function (p) { return Math.round(p.style) === n; }; }
       var BASE = { dieSize: 17, height: 160, baffles: 4, angle: 50, ridges: 1, wall: 2.4, trayShape: 0, trayLen: 70, trayWide: 100, rimH: 10, trayTexture: 1 };
 
+      // ---- pictures in the menu
+      // Tile pictures come from shared/dice-tower-tiles.js (drawn from the models by tools/dice-tower/tiles.mjs). styled = one set per theme.
+      function pics(key, names, styled) {
+        var set = window.MM_DICE_TILES || {};
+        return names.map(function (name, i) {
+          return { label: name, img: styled ? function (p) { return set[key + '-' + i + '-' + Math.round(p.style)] || ''; } : set[key + '-' + i] };
+        });
+      }
+      // A D20 seen face on, r = half its width in the 80 x 80 tile, over a line that marks the width.
+      function dieIcon(r) {
+        var at = function (deg, k) { return [40 + r * k * Math.sin(deg * Math.PI / 180), 33 - r * k * Math.cos(deg * Math.PI / 180)]; };
+        var tri = [0, 120, 240].map(function (d) { return at(d, 0.62); }), hex = [0, 60, 120, 180, 240, 300].map(function (d) { return at(d, 1); });
+        var face = function (pts, fill) { return '<polygon points="' + pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="' + fill + '"/>'; };
+        var out = '<g stroke="#0b3f34" stroke-width="' + (0.5 + r * 0.02).toFixed(2) + '" stroke-linejoin="round">';
+        // two small faces at each corner of the front triangle and one along each side
+        [['#5fe0b5', '#49cba0', '#2fae86'], ['#1f8f6c', '#157659', '#0f6049'], ['#23a57c', '#3dbd94', '#35b48b']].forEach(function (c, i) {
+          var a = tri[i], b = tri[(i + 1) % 3];
+          out += face([a, hex[(i * 2 + 5) % 6], hex[i * 2]], c[0]) + face([a, hex[i * 2], hex[i * 2 + 1]], c[1]) + face([a, hex[i * 2 + 1], b], c[2]);
+        });
+        out += face(tri, '#37c999') + '</g>';
+        out += '<text x="40" y="' + (33 + r * 0.2).toFixed(1) + '" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="' + (r * 0.5).toFixed(1) + '" fill="#fff">20</text>';
+        var x0 = 40 - r * 0.866, x1 = 40 + r * 0.866;
+        return out + '<path d="M' + x0.toFixed(1) + ' 67v5M' + x1.toFixed(1) + ' 67v5M' + x0.toFixed(1) + ' 69.5H' + x1.toFixed(1) + '" stroke="#8fb4d9" stroke-width="1.2" fill="none"/>';
+      }
+      var DIE_SIZES = [
+        { label: 'Small', value: 13, note: 'Mini dice, 13 mm', svg: dieIcon(16) },
+        { label: 'Medium', value: 17, note: 'Standard, 17 mm', svg: dieIcon(22) },
+        { label: 'Large', value: 24, note: 'Jumbo, 24 mm', svg: dieIcon(31) }
+      ];
+      // A little ramp at the chosen angle, amber when it is shallow.
+      function rampIcon(deg) {
+        var a = deg * Math.PI / 180, w = 20, h = w * Math.tan(a), x = 9, y = 29, c = deg < 45 ? '#ffae00' : '#00ff9d', r = 9;
+        return '<svg viewBox="7 -1 24 32"><path d="M' + x + ' ' + y + 'h' + w + 'L' + x + ' ' + (y - h).toFixed(1) + 'z" fill="' + c + '" fill-opacity=".28" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>' +
+          '<path d="M' + (x + w - r) + ' ' + y + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - r * Math.cos(a)).toFixed(1) + ' ' + (y - r * Math.sin(a)).toFixed(1) + '" fill="none" stroke="#fff" stroke-width="1.6"/></svg>';
+      }
+      function rampWarning(deg) { return deg < 45 ? 'Below 45° parts of the tower may need supports, and dice slide more slowly.' : ''; }
+
       window.MM_GENERATOR = {
         code: 'MM-066',
         category: 'TABLETOP // DICE',
@@ -1758,12 +2960,12 @@
           { name: 'Neon Cyan', color: '#22d3ee' }
         ],
         partNames: { tower: 'Tower walls', baffles: 'Ramps', tray: 'Landing tray', floor: 'Tray tiles', trim: 'Theme trim', roof: 'Roofs', accent: 'Theme accents', stamp: 'Stamp' },
-        openGroups: ['Style', 'Classic details', 'Medieval details', 'Pagoda details', 'Tavern details', 'Sci-fi details', 'Showcase details', 'Tower'],
+        openGroups: ['Style', 'Tower', 'Tray'].concat(THEMES.map(function (n) { return n + ' details'; })),
         parameters: [
-          { group: 'Style', key: 'style', label: 'Theme', unit: '', min: 0, max: 5, step: 1, value: 1, options: THEMES },
-          { group: 'Style', key: 'shape', label: 'Tower shape', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Square', 'Round'] },
-          { group: 'Classic details', key: 'classicWalls', label: 'Walls', unit: '', min: 0, max: 2, step: 1, value: 1, options: ['Plain', 'Framed panels', 'Fluted'], showIf: theme(0) },
-          { group: 'Classic details', key: 'classicMedal', label: 'D20 medallions', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: function (p) { return Math.round(p.style) === 0 && Math.round(p.classicWalls) !== 2; } },
+          { group: 'Style', key: 'style', label: 'Theme', unit: '', min: 0, max: 11, step: 1, value: 1, tiles: true, cols: 3, choices: pics('style', THEMES) },
+          { group: 'Style', key: 'shape', label: 'Tower shape', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('shape', ['Square', 'Round'], true), showIf: function (p) { return Math.round(p.style) < SCULPTED; } },
+          { group: 'Classic details', key: 'classicWalls', label: 'Walls', unit: '', min: 0, max: 2, step: 1, value: 1, tiles: true, cols: 3, choices: pics('classicWalls', ['Plain', 'Framed panels', 'Fluted']), showIf: theme(0) },
+          { group: 'Classic details', key: 'classicMedal', label: 'D20 medallions', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('classicMedal', ['Off', 'On']), showIf: function (p) { return Math.round(p.style) === 0 && Math.round(p.classicWalls) !== 2; } },
           { group: 'Medieval details', key: 'castleBrick', label: 'Brick height (more or fewer courses)', unit: '%', min: 70, max: 200, step: 5, value: 100, showIf: theme(1) },
           { group: 'Medieval details', key: 'castleBrickLen', label: 'Brick length', unit: '%', min: 60, max: 200, step: 5, value: 100, showIf: theme(1) },
           { group: 'Medieval details', key: 'castleRelief', label: 'Brick depth', unit: ' mm', min: 0.4, max: 1.6, step: 0.1, value: 0.9, showIf: theme(1) },
@@ -1771,19 +2973,19 @@
           { group: 'Medieval details', key: 'castleTurrets', label: 'Turrets (6 adds two at the sides)', unit: ' turrets', min: 0, max: 6, step: 2, value: 4, showIf: theme(1) },
           { group: 'Medieval details', key: 'castleTurretSize', label: 'Turret size', unit: '%', min: 70, max: 140, step: 5, value: 100, showIf: theme(1) },
           { group: 'Medieval details', key: 'castleMerlon', label: 'Battlement size', unit: '%', min: 70, max: 170, step: 5, value: 100, showIf: theme(1) },
-          { group: 'Medieval details', key: 'castleTrayTeeth', label: 'Battlements on the tray', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleTrayTeeth', label: 'Battlements on the tray', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('castleTrayTeeth', ['Off', 'On']), showIf: theme(1) },
           { group: 'Pagoda details', key: 'pagodaTiers', label: 'Roof tiers (as many as fit)', unit: '', min: 0, max: 6, step: 1, value: 0, format: function (v) { return v === 0 ? 'Auto' : String(v); }, showIf: theme(2) },
           { group: 'Pagoda details', key: 'pagodaFlare', label: 'Eave width', unit: '%', min: 70, max: 130, step: 5, value: 100, showIf: theme(2) },
           { group: 'Pagoda details', key: 'pagodaTips', label: 'Upturned corners', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(2) },
-          { group: 'Pagoda details', key: 'pagodaRibs', label: 'Roof tiles', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(2) },
+          { group: 'Pagoda details', key: 'pagodaRibs', label: 'Roof tiles', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('pagodaRibs', ['Off', 'On']), showIf: theme(2) },
           { group: 'Pagoda details', key: 'pagodaBrackets', label: 'Eave brackets per wall section', unit: '', min: 0, max: 5, step: 1, value: 2, showIf: theme(2) },
           { group: 'Pagoda details', key: 'pagodaLattice', label: 'Lattice spacing (0 = plain walls)', unit: ' mm', min: 0, max: 10, step: 1, value: 4, showIf: theme(2) },
-          { group: 'Tavern details', key: 'tavernStone', label: 'Stone ground floor', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
-          { group: 'Tavern details', key: 'tavernWindows', label: 'Windows', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
-          { group: 'Tavern details', key: 'tavernSign', label: 'D20 inn sign', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernStone', label: 'Stone ground floor', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('tavernStone', ['Off', 'On']), showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernWindows', label: 'Windows', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('tavernWindows', ['Off', 'On']), showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernSign', label: 'D20 inn sign', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('tavernSign', ['Off', 'On']), showIf: theme(3) },
           { group: 'Tavern details', key: 'tavernBeam', label: 'Beam width', unit: '%', min: 70, max: 170, step: 5, value: 100, showIf: theme(3) },
           { group: 'Tavern details', key: 'tavernStories', label: 'Timber stories', unit: '', min: 0, max: 6, step: 1, value: 0, format: function (v) { return v === 0 ? 'Auto' : String(v); }, showIf: theme(3) },
-          { group: 'Tavern details', key: 'tavernBraces', label: 'Diagonal braces', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernBraces', label: 'Diagonal braces', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('tavernBraces', ['Off', 'On']), showIf: theme(3) },
           { group: 'Tavern details', key: 'tavernEave', label: 'Roof overhang', unit: '%', min: 70, max: 160, step: 5, value: 100, showIf: theme(3) },
           { group: 'Tavern details', key: 'tavernChimney', label: 'Chimney above the roof (0 = none)', unit: ' mm', min: 0, max: 30, step: 1, value: 12, showIf: theme(3) },
           { group: 'Sci-fi details', key: 'sciPanel', label: 'Hull panel height', unit: '%', min: 50, max: 200, step: 5, value: 100, showIf: theme(4) },
@@ -1791,24 +2993,54 @@
           { group: 'Sci-fi details', key: 'sciRelief', label: 'Panel depth', unit: ' mm', min: 0.4, max: 1.6, step: 0.1, value: 0.8, showIf: theme(4) },
           { group: 'Sci-fi details', key: 'sciFins', label: 'Buttress fins (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(4) },
           { group: 'Sci-fi details', key: 'sciVents', label: 'Vent slats', unit: '', min: 0, max: 10, step: 1, value: 4, showIf: theme(4) },
-          { group: 'Sci-fi details', key: 'sciStrips', label: 'Light strips', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(4) },
+          { group: 'Sci-fi details', key: 'sciStrips', label: 'Light strips', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('sciStrips', ['Off', 'On']), showIf: theme(4) },
           { group: 'Sci-fi details', key: 'sciAntenna', label: 'Antenna height (0 = none)', unit: ' mm', min: 0, max: 40, step: 1, value: 16, showIf: theme(4) },
-          { group: 'Showcase details', key: 'showOpen', label: 'Opening', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Zigzag slit', 'Tall slits'], showIf: theme(5) },
+          { group: 'Showcase details', key: 'showOpen', label: 'Opening', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('showOpen', ['Zigzag slit', 'Tall slits']), showIf: theme(5) },
           { group: 'Showcase details', key: 'showSlit', label: 'Slit width (keep it under your smallest die)', unit: ' mm', min: 5, max: 14, step: 0.5, value: 9, showIf: theme(5) },
-          { group: 'Showcase details', key: 'showBack', label: 'Back wall', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Closed', 'Open too'], showIf: theme(5) },
+          { group: 'Showcase details', key: 'showBack', label: 'Back wall', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('showBack', ['Closed', 'Open too']), showIf: theme(5) },
           { group: 'Showcase details', key: 'showRibs', label: 'Ribs on each side', unit: '', min: 0, max: 7, step: 1, value: 5, showIf: theme(5) },
           { group: 'Showcase details', key: 'showCrown', label: 'Stepped crown (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(5) },
-          { group: 'Tower', key: 'dieSize', label: 'Largest die (width)', unit: ' mm', min: 12, max: 26, step: 1, value: 17 },
+          { group: 'Shipwreck details', key: 'shipMast', label: 'Fallen yard and sail', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('shipMast', ['Off', 'On']), showIf: theme(6) },
+          { group: 'Shipwreck details', key: 'shipNets', label: 'Cargo nets', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('shipNets', ['Off', 'On']), showIf: theme(6) },
+          { group: 'Shipwreck details', key: 'shipRopes', label: 'Coils of rope', unit: '', min: 0, max: 4, step: 1, value: 3, showIf: theme(6) },
+          { group: 'Shipwreck details', key: 'shipRuin', label: 'Broken planks (0 = still whole)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(6) },
+          { group: 'Shipwreck details', key: 'shipBarnacles', label: 'Barnacles and starfish (0 = none)', unit: '%', min: 0, max: 200, step: 10, value: 100, showIf: theme(6) },
+          { group: 'Mushroom details', key: 'shroomCap', label: 'Cap size', unit: '%', min: 60, max: 130, step: 5, value: 100, showIf: theme(7) },
+          { group: 'Mushroom details', key: 'shroomSide', label: 'Side mushrooms', unit: '', min: 0, max: 7, step: 1, value: 7, showIf: theme(7) },
+          { group: 'Mushroom details', key: 'shroomStairs', label: 'Winding stone stair', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('shroomStairs', ['Off', 'On']), showIf: theme(7) },
+          { group: 'Mushroom details', key: 'shroomRoots', label: 'Roots', unit: '', min: 0, max: 13, step: 1, value: 9, showIf: theme(7) },
+          { group: 'Mushroom details', key: 'shroomMoss', label: 'Ivy and lichen (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(7) },
+          { group: 'Sun temple details', key: 'templeTiers', label: 'Pyramid steps', unit: ' steps', min: 3, max: 6, step: 1, value: 5, showIf: theme(8) },
+          { group: 'Sun temple details', key: 'templeStep', label: 'Step depth', unit: ' mm', min: 5, max: 10, step: 0.5, value: 8, showIf: theme(8) },
+          { group: 'Sun temple details', key: 'templeStairs', label: 'Side stairs', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('templeStairs', ['Off', 'On']), showIf: theme(8) },
+          { group: 'Sun temple details', key: 'templeSuns', label: 'Suns', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('templeSuns', ['Off', 'On']), showIf: theme(8) },
+          { group: 'Sun temple details', key: 'templeCrown', label: 'Stepped corners on top (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(8) },
+          { group: 'Dragon keep details', key: 'dragonCoil', label: 'Turns round the tower', unit: '', min: 0.8, max: 2.2, step: 0.1, value: 2.1, showIf: theme(9) },
+          { group: 'Dragon keep details', key: 'dragonWings', label: 'Wings', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('dragonWings', ['Off', 'On']), showIf: theme(9) },
+          { group: 'Dragon keep details', key: 'dragonHead', label: 'Head', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('dragonHead', ['Hidden', 'Showing']), showIf: theme(9) },
+          { group: 'Dragon keep details', key: 'dragonSpikes', label: 'Spikes on the battlements', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('dragonSpikes', ['Off', 'On']), showIf: theme(9) },
+          { group: 'Dragon keep details', key: 'dragonSpines', label: 'Spines along the back (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(9) },
+          { group: 'Dragon keep details', key: 'dragonHorns', label: 'Horns on the parapet', unit: '', min: 0, max: 10, step: 1, value: 6, showIf: theme(9) },
+          { group: 'Library details', key: 'libStoreys', label: 'Storeys of shelves', unit: '', min: 1, max: 5, step: 1, value: 3, showIf: theme(10) },
+          { group: 'Library details', key: 'libBig', label: 'Big books on the ledges', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('libBig', ['Off', 'On']), showIf: theme(10) },
+          { group: 'Library details', key: 'libWindows', label: 'Little windows', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('libWindows', ['Off', 'On']), showIf: theme(10) },
+          { group: 'Library details', key: 'libCrown', label: 'Parapet', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('libCrown', ['Battlements', 'Books']), showIf: theme(10) },
+          { group: 'Library details', key: 'libTidy', label: 'Untidiness (0 = a careful librarian)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(10) },
+          { group: 'Lighthouse details', key: 'lightTop', label: 'Top', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('lightTop', ['Open gallery', 'Lantern room']), showIf: theme(11) },
+          { group: 'Lighthouse details', key: 'lightStairs', label: 'Winding stair', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('lightStairs', ['Off', 'On']), showIf: theme(11) },
+          { group: 'Lighthouse details', key: 'lightRocks', label: 'Boulders', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('lightRocks', ['Off', 'On']), showIf: theme(11) },
+          { group: 'Lighthouse details', key: 'lightTaper', label: 'Taper (0 = straight)', unit: '%', min: 0, max: 100, step: 10, value: 80, showIf: theme(11) },
+          { group: 'Tower', key: 'dieSize', label: 'Largest die', unit: ' mm', min: 13, max: 24, step: 1, value: 17, tiles: true, choices: DIE_SIZES },
           { group: 'Tower', key: 'height', label: 'Tower height', unit: ' mm', min: 100, max: 220, step: 5, value: 160 },
           { group: 'Tower', key: 'baffles', label: 'Ramps (as many as fit)', unit: ' ramps', min: 1, max: 6, step: 1, value: 4 },
-          { group: 'Tower', key: 'angle', label: 'Ramp steepness (45° or more prints without supports)', unit: '°', min: 40, max: 55, step: 1, value: 50 },
-          { group: 'Tower', key: 'ridges', label: 'Tumble ribs on the ramps', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] },
+          { group: 'Tower', key: 'angle', label: 'Ramp Steepness', unit: '°', min: 40, max: 55, step: 1, value: 50, icon: rampIcon, warn: rampWarning },
+          { group: 'Tower', key: 'ridges', label: 'Tumble ribs', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('ridges', ['Smooth ramp', 'Ramp with ribs']) },
           { group: 'Tower', key: 'wall', label: 'Wall thickness', unit: ' mm', min: 2, max: 4, step: 0.2, value: 2.4 },
-          { group: 'Tray', key: 'trayShape', label: 'Tray shape', unit: '', min: 0, max: 4, step: 1, value: 0, options: ['Rectangle', 'Rounded', 'Half round', 'Angled', 'Flared'] },
+          { group: 'Tray', key: 'trayShape', label: 'Tray shape', unit: '', min: 0, max: 4, step: 1, value: 0, tiles: true, cols: 3, choices: pics('trayShape', ['Rectangle', 'Rounded', 'Half round', 'Angled', 'Flared']) },
           { group: 'Tray', key: 'trayLen', label: 'Tray length', unit: ' mm', min: 40, max: 110, step: 5, value: 70 },
           { group: 'Tray', key: 'trayWide', label: 'Tray width', unit: '%', min: 100, max: 200, step: 5, value: 100 },
           { group: 'Tray', key: 'rimH', label: 'Tray rim height', unit: ' mm', min: 3, max: 16, step: 1, value: 10 },
-          { group: 'Tray', key: 'trayTexture', label: 'Tray floor', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Smooth', 'Themed tiles'] },
+          { group: 'Tray', key: 'trayTexture', label: 'Tray floor', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('trayTexture', ['Smooth', 'Themed tiles'], true) },
           { tab: 'stamp', group: 'Stamp size', key: 'stampSize', label: 'Stamp height', unit: ' mm', min: 6, max: 40, step: 1, value: 12 },
           { tab: 'stamp', group: 'Stamp size', key: 'stampRotation', label: 'Rotation', unit: '°', min: 0, max: 355, step: 5, value: 0 },
           { tab: 'stamp', group: 'Stamp size', key: 'stampRaise', label: 'Stands out from the wall by', unit: ' mm', min: 0.8, max: 3, step: 0.1, value: 1.5 }
@@ -1826,6 +3058,12 @@
           { label: 'Reactor core', values: Object.assign({}, BASE, { style: 4, shape: 1 }) },
           { label: 'Showcase', values: Object.assign({}, BASE, { style: 5, shape: 0, height: 165, showOpen: 1, showSlit: 9, showBack: 1 }) },
           { label: 'Round showcase', values: Object.assign({}, BASE, { style: 5, shape: 1, height: 165, showOpen: 0, showSlit: 9, showBack: 1 }) },
+          { label: 'Shipwreck', values: Object.assign({}, BASE, { style: 6, height: 175, trayShape: 3 }) },
+          { label: 'Mushroom', values: Object.assign({}, BASE, { style: 7, height: 180, trayShape: 1 }) },
+          { label: 'Sun temple', values: Object.assign({}, BASE, { style: 8, height: 155, trayShape: 0 }) },
+          { label: 'Dragon keep', values: Object.assign({}, BASE, { style: 9, height: 185, trayShape: 3 }) },
+          { label: 'Library', values: Object.assign({}, BASE, { style: 10, height: 175, trayShape: 3 }) },
+          { label: 'Lighthouse', values: Object.assign({}, BASE, { style: 11, height: 150, trayShape: 3 }) },
           { label: 'Pocket keep', values: Object.assign({}, BASE, { style: 1, shape: 1, dieSize: 13, height: 125, baffles: 4, trayLen: 50, rimH: 7 }) },
           { label: 'Tall tower', values: Object.assign({}, BASE, { height: 210, baffles: 5, trayLen: 85, rimH: 11 }) },
           { label: 'Big dice keep', values: Object.assign({}, BASE, { style: 1, shape: 1, dieSize: 24, height: 210, wall: 3, trayLen: 100, rimH: 13 }) }
@@ -1906,6 +3144,8 @@
             { type: 'shield', size: 14, rotation: 0, raise: 1.5, rel: 0, y: 10 }
           ];
         },
+        // where the tower's axis stands after centring, for tools/dice-tower/tiles.mjs
+        towerAxis: function () { return lastZMid; },
         build: function (p) {
           var meshes = buildTower(p);
           if (refreshStampUI) refreshStampUI();

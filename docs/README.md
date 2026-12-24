@@ -59,7 +59,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [holiday-tree.md](holiday-tree.md) | The Holiday Tree (slot 8): tiered tree and its decorating options |
 | [fancy-ring.md](fancy-ring.md) | The Fancy Ring (slot 102): real jewellery options, the studio render and how it prints in parts |
 | [text-generator.md](text-generator.md) | The Text Generator (slot 101): packed OFL fonts, build styles, triangulation, offsets and the checks |
-| [dice-tower.md](dice-tower.md) | The Dice Tower (slot 66): shapes, themes, tray shapes, stamps |
+| [dice-tower.md](dice-tower.md) | The Dice Tower (slot 66): dice path, twelve themes, picture tiles, stamps |
 | [hologram-tiles.md](hologram-tiles.md) | Hover holograms rendered from the real models (posters, `build-holo.py`) |
 | [sprite-sheet-skill.md](sprite-sheet-skill.md) | Retired: the older Gemini-drawn hover-frame workflow (historical) |
 | [homepage.md](homepage.md) | The pannable world map of grouped generator tiles, sorting, and the full-colour side-panel previews |

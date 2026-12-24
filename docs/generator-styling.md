@@ -164,6 +164,9 @@ Parameters are sliders only when they are real quantities. Categorical parameter
 - **Two options**: two buttons side by side, both always visible, the selected one highlighted (`.mm-toggle`). This covers every on/off switch.
 - **Three or more options**: a dropdown (`<select>`).
 - **Picture pickers** (`choices: [{ label, svg }]`, see Key Clicker's body shape) stay as icon buttons, with any number of options.
+- **Picture tiles** (`choices` with `tiles: true`, see the Dice Tower): rounded square pictures with the name underneath and a green border on the selected one, `cols` per row (default 3; use 2 for a pair). A choice has a `label` and either `svg` (drawn in an 80 x 80 box) or `img` (an address, a data URI, or a function of the parameters that returns one). Optional: `value` (default: its position), for choices that stand for a size, and `note`, a small second line. Keep `min`, `max` and `step` on the parameter for the checks.
+
+A slider can also have `icon: function (value) { return '<svg …>'; }`, a small drawing beside its title that follows the value, and `warn: function (value) { return 'text' or ''; }`, a message that shows under the slider for six seconds when it is moved to a value that needs one.
 
 A generator does not build these. Declare a plain integer parameter (`step: 1`, 2 to 8 values) and either give it `options: ['Off', 'On']` (value = `min` + index), or give it a `format` that returns names with no digits (`['None', 'Ball', 'Sparkle'][v]`, `v >= 1 ? 'On' : 'Off'`), which the engine detects automatically. Set `slider: true` on the parameter to opt out. A format that contains digits (`v + ' mm'`) keeps the slider.
 

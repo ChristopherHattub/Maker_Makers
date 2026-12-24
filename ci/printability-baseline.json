@@ -242,12 +242,6 @@
     "Fluted column": [
       "overhang"
     ],
-    "Pagoda": [
-      "overhang"
-    ],
-    "Round pagoda": [
-      "overhang"
-    ],
     "Tavern": [
       "overhang"
     ],
@@ -264,6 +258,18 @@
       "overhang"
     ],
     "Round showcase": [
+      "overhang"
+    ],
+    "Shipwreck": [
+      "overhang"
+    ],
+    "Sun temple": [
+      "overhang"
+    ],
+    "Dragon keep": [
+      "overhang"
+    ],
+    "Lighthouse": [
       "overhang"
     ],
     "Pocket keep": [

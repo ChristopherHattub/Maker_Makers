@@ -782,6 +782,33 @@ body.mm-gen.mm-framed .mm-main { margin: 0; }
 .mm-choice[aria-pressed="true"] { background: rgba(0, 229, 255, 0.2); border-color: var(--bp-cyan); color: var(--bp-white); }
 .mm-choice:focus-visible { outline: 2px solid var(--bp-cyan); outline-offset: 2px; }
 
+/* Picture tiles (choices with `tiles: true`): rounded squares, a green border marks the selected one */
+.mm-tiles { display: grid; grid-template-columns: repeat(var(--mm-cols, 3), minmax(0, 1fr)); gap: 0.5rem; max-width: calc(var(--mm-cols, 3) * 7.5rem); }
+.mm-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0; min-width: 0;
+  background: none; border: 0; color: var(--bp-muted); font: inherit; font-size: 0.7rem; line-height: 1.2; text-align: center; cursor: pointer;
+}
+.mm-tile-pic {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border: 3px solid var(--bp-cyan-dim); border-radius: 14px;
+  background: linear-gradient(160deg, #1b3c6e, #0a1c3a); transition: border-color 0.12s, box-shadow 0.12s;
+}
+.mm-tile-pic svg, .mm-tile-pic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.mm-tile:hover .mm-tile-pic { border-color: var(--bp-cyan); }
+.mm-tile[aria-pressed="true"] { color: var(--bp-white); }
+.mm-tile[aria-pressed="true"] .mm-tile-pic { border-color: var(--bp-green); box-shadow: 0 0 0 1px var(--bp-green), 0 0 12px rgba(0, 255, 157, 0.35); }
+.mm-tile:focus-visible { outline: none; }
+.mm-tile:focus-visible .mm-tile-pic { outline: 2px solid var(--bp-white); outline-offset: 2px; }
+.mm-tile-note { color: var(--bp-muted); font-size: 0.64rem; }
+
+/* A small drawing beside a slider's title, and a warning that pops up while the slider is moved */
+.mm-slider-icon { flex: none; width: 1.7rem; height: 1.9rem; margin: -0.5rem auto -0.3rem 0; }
+.mm-slider-icon svg { display: block; width: 100%; height: 100%; }
+.mm-slider-alert {
+  margin: 0.35rem 0 0; padding: 0.4rem 0.6rem; border: 1px solid var(--bp-amber); border-radius: 8px;
+  background: rgba(255, 174, 0, 0.12); color: var(--bp-amber); font-size: 0.75rem; line-height: 1.35;
+}
+.mm-slider-alert[hidden] { display: none; }
+
 /* Soft themes: a generator page adds body.mm-soft and sets the --s-* tokens to restyle the whole page (snow, studio, ...). */
 body.mm-soft {
   --bp-bg-deep: var(--s-bg); --bp-bg-panel: var(--s-panel); --bp-cyan: var(--s-accent); --bp-cyan-dim: var(--s-accent-dim);
