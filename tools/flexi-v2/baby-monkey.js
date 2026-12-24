@@ -159,7 +159,7 @@
         R.bone('head', low, [[headCone, -0.2], [L.jNeck.cut, 0.3]]);
         key('cheeks', 'face', 'mouth', 'tuft', 'hat');
         R.add('head', 'head', any([headIn, collar], 2), fur, HX);
-        key('ears', 'earSize');
+        key('ears', 'earSize', 'cheeks', 'face', 'mouth', 'tuft', 'hat');
         var earBox = { box: [[-W, C[1] - 16 * hk * Math.max(eK * tall, 1), C[2] - 9 * hk], [W, C[1] + 16 * hk * Math.max(eK * tall, 1), C[2] + 9 * hk]], cell: fine, free: true };
         R.add('head', 'ears', H1(earIn(leaf())), fur, earBox);
         R.add('head', 'earLining', less(H1(earIn(leaf(0.5, 2.7))), function (x, y, z) { return R.bones.head.at(x, y, z) - 0.3; }), mark, Object.assign({}, earBox, { cell: draft ? 0.9 : 0.4 }));

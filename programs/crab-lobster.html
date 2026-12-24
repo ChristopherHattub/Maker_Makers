@@ -524,7 +524,7 @@
       // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another,
       // sole: { y, name, color } makes the part below height y a second paintable piece }
       Rig.prototype.add = function (bone, name, f, color, o) {
-        var B = this.bones[bone], self = this, bed = B.bed, lying = B.lying, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
+        var B = this.bones[bone], self = this, bed = B.bed, lying = B.lying, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key + (o.sole ? '|sole' + o.sole.y.toFixed(2) : ''), old = Rig.memo.get(id);
         function print(f) { return lying ? function (a, b, c) { return f(a, b, c + bed); } : function (a, b, c) { return f(a, c + bed, -b); }; }
         function own(g) {
           B.skin = g;

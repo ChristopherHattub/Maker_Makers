@@ -192,6 +192,7 @@
         R.add('head', 'head', function (x, y, z) { return smax(skull(x, y, z), -z - wall + 0.1, 1.4); }, BUG.headColor ? paint(BUG.headColor) : hide, { box: [[-W, 0, -L.J[0] - L.R[0] - 1], [W, tall, 27 * hk]], add: cut.pin(0) });
         var tone = parseInt(paint(BUG.headColor || 'skin').slice(1), 16), dark = (tone >> 16) + (tone >> 8 & 255) + (tone & 255) < 260; // the smile turns white on a dark face
         var at = R.bones.head.at, thin = { box: [[-W, 0, -L.end], [W, tall, 30 * hk]], cell: draft ? 0.8 : 0.45, reach: 1.4 }, mouth = Math.round(p.mouth);
+        R.key += '|m' + mouth;
         if (mouth === 0 || mouth === 2) { var fz = R.front('head', H.jaw[0] * hk, (H.jaw[1] || 3.4) * hk).p[2]; R.add('head', 'fangs', any([-1, 1].map(function (s) { return path(H.jaws(s, hk, fz)); }), 0.6), BUG.jawColor ? paint(BUG.jawColor) : hot, thin); }
         if (mouth === 1 || mouth === 2) { var arc = [], my = H.mouth * hk; for (var i = -5; i <= 5; i++) { var x = i * 0.86 * hk, y = my + 0.07 * i * i * hk; arc.push([x, y, R.front('head', x, y).p[2], 0.62]); } arc = path(arc); R.add('head', 'mouth', function (x, y, z) { return Math.max(arc(x, y, z), at(x, y, z) - 0.35); }, dark ? '#ffffff' : mix(paint(BUG.headColor || 'skin'), '#2a1014', 0.45), thin); }
         if (mouth === 3) R.add('head', 'mouth', R.onFront('head', ell([0, 0, 0], [1.7 * hk, 2 * hk, 0.8]), 0, H.mouth * hk), '#8a3b2e', thin);
@@ -235,7 +236,7 @@
         var o = { col: col, skin: skin, fine: fine, draft: draft, key: key, onTop: onTop }, seat = L.links[seatLink], bone = 'link' + seatLink, sz = L.chain[seatLink].z - lerp(seat.from, seat.to, 0.5), roomy = above(seat, Math.max(seat.h, L.links[seatLink - 1].h) + 1.2, g);
         L.eye = [ex, ey]; L.temple = L.hr[0]; L.eyeLift = 1;
         wearHead(p, R, L, o);
-        key('saddle', 'links', 'bands', 'seam');
+        key('saddle', 'links', 'bands', 'seam', 'tailSize', 'rear');
         o.seat = { bone: bone, z: sz, drop: 1, box: [[-24, 2, sz - 16], [24, 52, sz + 16]], avoid: Math.round(p.seam || 0) ? ['link' + (seatLink - 1), 'link' + (seatLink + 1)].map(function (b) { return [b, g + 1.3]; }) : [] }; // clear of the raised trim on the next slices
         R.bones[bone].cuts = R.bones[bone].cuts.slice(1, 2).concat(R.bones[bone].cuts.slice(3), [[function (x, y, z) { return roomy(x, y, L.chain[seatLink].z - z); }, 0]]); // its own pin and hips stay clear, the seams only below the back
         if (back && back < 6) backWear(p, R, L, o); else if (back === 7) backWings(p, R, o.seat, o);

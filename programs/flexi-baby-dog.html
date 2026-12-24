@@ -524,7 +524,7 @@
       // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another,
       // sole: { y, name, color } makes the part below height y a second paintable piece }
       Rig.prototype.add = function (bone, name, f, color, o) {
-        var B = this.bones[bone], self = this, bed = B.bed, lying = B.lying, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key, old = Rig.memo.get(id);
+        var B = this.bones[bone], self = this, bed = B.bed, lying = B.lying, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key + (o.sole ? '|sole' + o.sole.y.toFixed(2) : ''), old = Rig.memo.get(id);
         function print(f) { return lying ? function (a, b, c) { return f(a, b, c + bed); } : function (a, b, c) { return f(a, c + bed, -b); }; }
         function own(g) {
           B.skin = g;
@@ -1431,12 +1431,12 @@
           var paw = any([ell([px, 4 * fk, pz - 2.6 * fk], [6 * fk, 5 * fk, 6.6 * fk])].concat(toes), 0.7), leg = any([limb, paw], 1.6), f = function (x, y, z) { return leg(s * x, y, z); };
           var box = { box: [[Math.min(s * (X0 - 8), s * (X + 12)), 0, z - 17], [Math.max(s * (X0 - 8), s * (X + 12)), AY + 15, z + 19]], cell: draft ? 1.2 : 0.55, free: true };
           R.bone(id, 0, [[function (x, y) { return Math.min(X0 + g * 0.8 - s * x, y - 14); }, 0]]);
-          key('pawSize');
+          key('pawSize', 'bib', 'tail', 'tailSize', 'links'); // the legs keep clear of the body, so its settings count too
           R.add(id, id, f, fur, Object.assign({ avoid: B.map(function (b) { return [b, g + 0.4]; }), add: any([function (x, y, z) { return Math.max(axle(s * x, Math.hypot(y - c[0], z - c[1]), X0), s * x - X1 - 1.5); }, stopPeg(s, c, X1 + 5)]) }, box));
           var at = R.bones[id].at, thin = Object.assign({}, box, { cell: fine, avoid: B.map(function (b) { return [b, g + 0.5]; }) });
-          if (sock && !p.paws) { key('pawSize', 'socks', 'nails'); var hs = (sock === 1 ? 0.42 : 0.62) * AY; R.add(id, id + 'marks', function (x, y, z) { return Math.max(at(x, y, z) - 0.4, (y - hs - 1.8 * saw((z + s * x) / 5)) * 0.7); }, white, thin); }
-          if (p.nails >= 1 && p.paws !== 1 && !boots) { key('pawSize', 'socks', 'nails'); [0, 1].forEach(function (n) { R.add(id, id + (n ? 'toes2' : 'toes'), function (x, y, z) { return any(tips[n])(s * x, y, z); }, paint(n && p.nails >= 2 ? 'pin' : 'nailColor'), thin); }); }
-          key('pawSize', 'paws');
+          if (sock && !p.paws) { key('pawSize', 'socks', 'nails', 'bib', 'tail', 'tailSize', 'links'); var hs = (sock === 1 ? 0.42 : 0.62) * AY; R.add(id, id + 'marks', function (x, y, z) { return Math.max(at(x, y, z) - 0.4, (y - hs - 1.8 * saw((z + s * x) / 5)) * 0.7); }, white, thin); }
+          if (p.nails >= 1 && p.paws !== 1 && !boots) { key('pawSize', 'socks', 'nails', 'bib', 'tail', 'tailSize', 'links'); [0, 1].forEach(function (n) { R.add(id, id + (n ? 'toes2' : 'toes'), function (x, y, z) { return any(tips[n])(s * x, y, z); }, paint(n && p.nails >= 2 ? 'pin' : 'nailColor'), thin); }); }
+          key('pawSize', 'paws', 'bib', 'tail', 'tailSize', 'links');
           pawWear(p, R, id, s, { px: px, pz: pz + 0.6, hind: hind, fk: fk * 1.12, box: box, col: col, fine: fine, top: Math.min(12, AY * 0.5), avoid: B.map(function (b) { return [b, g + 0.6]; }) });
         });
         function smaxer(f, c, k) { return function (x, y, z) { return smax(f(x, y, z), c(x, y, z), k); }; }
