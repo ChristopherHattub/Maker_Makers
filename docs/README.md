@@ -48,6 +48,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [battery-dispenser.md](battery-dispenser.md) | The Battery Dispenser (slot 111): AA and AAA gravity stacks, ramp and lip, arched front windows, the dispense checks |
 | [holiday-tree-topper.md](holiday-tree-topper.md) | The Holiday Tree Topper (slot 107): faceted star on a print-in-place spinning cone, socket geometry, clearances, print-check alignment |
 | [energy-saber.md](energy-saber.md) | The Energy Saber (slot 110): telescoping print-in-place blade tubes, catch and clearance geometry, hilt styles, how it is tested |
+| [holiday-kit.md](holiday-kit.md) | The holiday kit (`tools/holiday`): how 25 holiday and birthday generators are built from shared shapes, flat plates and lettering, and which ones |
 | [gift-box.md](gift-box.md) | The Gift Box (slot 16): stickers and the text stamp |
 | [snowman-builder.md](snowman-builder.md) | Snowman Builder: pieces, mittens, and how they follow the body sliders |
 | [gingerbread-house.md](gingerbread-house.md) | The Gingerbread House (slot 113): one-piece hollow house, Decorate tab with 38 decorations, no supports |

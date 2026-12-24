@@ -2048,8 +2048,16 @@
           .replace(/<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*(?:<script src="shared\/sculpt\.js"><\/script>\s*)?<script src="shared\/generator-core\.js"><\/script>/, function () {
             return '<script>\n' + sources[1] + '\n' + sources[2].join('\n') + '\n<\/script>';
           });
-        saveBlob(new Blob([inlined], { type: 'text/html' }), slug(cfg.title) + '-generator.html');
-        toast('Saved standalone generator');
+        // Anything else a page loads (the lettering fonts, say) goes in too.
+        var extra = [];
+        inlined.replace(/<script src="(shared\/[\w.-]+\.js)"><\/script>/g, function (m, src) { extra.push(src); return m; });
+        return Promise.all(extra.map(function (src) { return text(new URL(src, pageUrl)); })).then(function (code) {
+          extra.forEach(function (src, i) {
+            inlined = inlined.replace('<script src="' + src + '"><\/script>', function () { return '<script>\n' + code[i] + '\n<\/script>'; });
+          });
+          saveBlob(new Blob([inlined], { type: 'text/html' }), slug(cfg.title) + '-generator.html');
+          toast('Saved standalone generator');
+        });
       });
     }).catch(function () {
       toast('Open the generator through the site to download it');

@@ -67,11 +67,16 @@
       // ---- Outline of the head, counter-clockwise, centred, y up, star-shaped about the origin ----
       // Per point count: a half-turn and a minimum pointiness found with check-overhang.mjs, so no lower edge of the star
       // is shallower than the print can bridge. Keys are the point counts.
-      var FIT = { 4: [1, 40], 5: [0, 40] };
+      var FIT = { 5: [0, 40] };
       function outline(p) {
         var R = p.size, pts = [], i, a, r, n = p.points, ft = FIT[n] || [0, 0];
         var turn = ft[0] ? Math.PI / n : 0, pt = Math.max(p.pointy, ft[1]);
-        if (p.style === 0) {
+        if (p.style === 0 && n === 4) {
+          // Tall four-point star: long top and bottom rays, short side rays whose lower edges rise at 46 degrees.
+          var sx = 0.66, sy = 0.1, ix = 0.08 + 0.22 * p.pointy / 100, iy = sy - (sx - ix) * 1.04, e = 1 / R;
+          [[-e, 1], [-ix, sy + 0.16 + ix * 0.4], [-sx, sy + e], [-sx, sy - e], [-ix, iy], [-e, -1], [e, -1], [ix, iy], [sx, sy - e], [sx, sy + e], [ix, sy + 0.16 + ix * 0.4], [e, 1]]
+            .forEach(function (q) { pts.push([q[0] * R, q[1] * R]); });
+        } else if (p.style === 0) {
           var d = 1.0 / R; // flat tips 2 mm wide: a needle tip would not print
           for (i = 0; i < 2 * n; i++) {
             a = Math.PI / 2 + turn + (i * Math.PI) / n;
