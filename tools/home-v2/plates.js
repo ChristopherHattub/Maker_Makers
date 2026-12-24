@@ -11,6 +11,7 @@
       function inside2(l, x, y) { for (var c = false, i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > y) !== (l[j][1] > y) && x < (l[j][0] - l[i][0]) * (y - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }
       // o.prop: the piece will stand up, so every part is widened downward until it rests on something (mm sideways per mm of height).
       // o.carve: the same, but for openings: they are cut on upward to a point where a flat top would sag. o.tol: how closely the edge is followed. o.min: smallest island or hole kept, mm2.
+      // o.trim: another outline to cut away after that, such as the wall that a piece leans on.
       function cutout(g, lo, hi, cell, o) {
         o = o || {};
         var nx = Math.ceil((hi[0] - lo[0]) / cell) + 3, ny = Math.ceil((hi[1] - lo[1]) / cell) + 3, x0 = lo[0] - cell, y0 = lo[1] - cell, v = new Float32Array(nx * ny), i, j, p, B = 4, far = cell * 5;
@@ -27,6 +28,7 @@
         }
         rim(0);
         if (o.carve) for (j = 2; j < ny - 1; j++) for (i = 1, p = j * nx + 1; i < nx - 1; i++, p++) { var z = v[p - nx], y = Math.min(z, z + (v[p - nx - 1] - z) * Math.min(1, o.carve), z + (v[p - nx + 1] - z) * Math.min(1, o.carve)) - 0.03 * cell * o.carve; if (o.carve > 1) y = Math.min(y, z + (v[p - nx - 2 + (i < 2 ? 1 : 0)] - z) * (o.carve - 1), z + (v[p - nx + 2 - (i > nx - 3 ? 1 : 0)] - z) * (o.carve - 1)); if (j > 2 && y > v[p]) v[p] = y; }
+        if (o.trim) { for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) v[j * nx + i] = Math.max(v[j * nx + i], o.trim(x0 + i * cell, y0 + j * cell)); }
         for (i = 0; i < v.length; i++) if (Math.abs(v[i]) < 1e-6) v[i] = 1e-6;
         // Marching squares: links from one crossed grid edge to the next, solid on the left. Edge ids: 2p along x, 2p + 1 along y.
         var next = new Map();
