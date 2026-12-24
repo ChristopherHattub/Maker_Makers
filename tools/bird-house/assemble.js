@@ -16,14 +16,42 @@
         });
         return def.mesh;
       }
-      function wallH(p) { return p.height; }
+      // A part that bends round a tower or follows a roof is first cut into strips, so its flat faces can bend too.
+      function strips(def, round) {
+        var key = round ? 'bent' : 'draped';
+        if (!def[key]) def[key] = partMesh(def).map(function (g) { var a = cutAt(g, 0, 3.5); return round ? a : cutAt(a, 2, 3.5); });
+        return def[key];
+      }
+      function cutAt(g, axis, step) {
+        var pos = [], nor = [], i, k;
+        function mix(a, b, at) { // the same point from both sides of an edge
+          var swap = a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] > b[2], q;
+          if (swap) { q = a; a = b; b = q; }
+          var f = (at - a[axis]) / (b[axis] - a[axis]), o = a.map(function (v, j) { return v + (b[j] - v) * f; });
+          o[axis] = at; return o;
+        }
+        function put(t) {
+          var lo = Math.min(t[0][axis], t[1][axis], t[2][axis]), hi = Math.max(t[0][axis], t[1][axis], t[2][axis]), at = (Math.floor((lo - 0.037) / step + 1e-4) + 1) * step + 0.037, j;
+          if (at >= hi - 1e-4) { t.forEach(function (v) { pos.push(v[0], v[1], v[2]); nor.push(v[3], v[4], v[5]); }); return; }
+          var low = [], high = [];
+          for (j = 0; j < 3; j++) {
+            var a = t[j], b = t[(j + 1) % 3], da = a[axis] - at, db = b[axis] - at;
+            if (Math.abs(da) < 1e-4) { low.push(a); high.push(a); } else (da < 0 ? low : high).push(a);
+            if (Math.abs(da) >= 1e-4 && Math.abs(db) >= 1e-4 && da * db < 0) { var m = mix(a, b, at); low.push(m); high.push(m); }
+          }
+          for (j = 2; j < low.length; j++) { var q2 = [low[0], low[j - 1], low[j]]; q2.forEach(function (v) { pos.push(v[0], v[1], v[2]); nor.push(v[3], v[4], v[5]); }); }
+          for (j = 2; j < high.length; j++) put([high[0], high[j - 1], high[j]]);
+        }
+        for (i = 0; i < g.pos.length; i += 9) { var t = []; for (k = 0; k < 9; k += 3) t.push([g.pos[i + k], g.pos[i + k + 1], g.pos[i + k + 2], g.nor[i + k], g.nor[i + k + 1], g.nor[i + k + 2]]); put(t); }
+        return { c: g.c, pos: new Float32Array(pos), nor: new Float32Array(nor) };
+      }
       function scaleOf(p, bit) { return p.cell / UNIT * bit.size / 100; }
       function cutWidth(p, bit) { // the width a hole really gets: it has to fit its wall
         var c = CUTS[bit.type], b = byId(S.blocks, bit.on), w = c.w * bit.size / 100, room = b && isRound(b.kind) ? p.cell * 0.62 : p.cell - 2 * Math.max(CORNER + 1, p.wall + 2.5), box = cutBox(bit.type, 1);
         return Math.max(4, Math.min(w, room, (p.height - FLOOR - 7) / (box.hi - box.lo)));
       }
       function reachOf(p, bit) { // the part's box round its middle: how far left, right, down and up
-        if (CUTS[bit.type]) { var w = cutWidth(p, bit), q = cutBox(bit.type, w), f = CUTS[bit.type].frame ? 3.6 : 0; return { x0: -q.half - f, x1: q.half + f, y0: q.lo - f, y1: q.hi + f, cut: true }; }
+        if (CUTS[bit.type]) { var w = cutWidth(p, bit), q = cutBox(bit.type, w), f = CUTS[bit.type].face ? 1.2 : CUTS[bit.type].frame ? 4.1 : 0; return { x0: -q.half - f, x1: q.half + f, y0: q.lo - f, y1: q.hi + f, frame: f, cut: true }; }
         var d = PART[bit.type], k = scaleOf(p, bit), r = Math.max(-d.lo[0], d.hi[0], -d.lo[2], d.hi[2]) * k;
         return { x0: d.lo[0] * k, x1: d.hi[0] * k, y0: d.lo[1] * k, y1: d.hi[1] * k, r: r };
       }
@@ -80,7 +108,7 @@
         });
         return P;
       }
-      var keep = {}, used = {};
+      var keep = {}, used = {}, shapeCount = 0;
       function memo(key, make) { used[key] = keep[key] || (keep[key] = make()); return used[key]; }
       function forget() { Object.keys(keep).forEach(function (k) { if (!used[k]) delete keep[k]; }); used = {}; }
       function shapeOf(r, q, p) {
@@ -100,17 +128,21 @@
           var rf = byId(S.roofs, bit.on), q = rf && P.roofs[rf.id];
           if (!q) return null;
           c = P.centre(rf.x, rf.z);
-          var sh = q.shape, m = 2.5, x = clamp(c[0] - q.c[0] + bit.x * p.cell, sh.lo[0] + m, sh.hi[0] - m), z = clamp(c[1] - q.c[1] + bit.z * p.cell, sh.lo[1] + m, sh.hi[1] - m), t = sh.surf(x, z), n = t.n;
-          if (PART[bit.type].on.indexOf('wall') < 0) return { piece: 'roof' + rf.id, p: [x, t.y, z], yaw: bit.turn || 0, floor: function (a, d) { return sh.surf(clamp(a, sh.lo[0], sh.hi[0]), clamp(d, sh.lo[1], sh.hi[1])).y; } };
+          var sh = q.shape, lies = PART[bit.type].on.indexOf('wall') >= 0, m = lies ? Math.max(r.x1, -r.x0, r.y1, -r.y0) + 2 : r.r * 0.85 + (sh.flat ? 3 : 1);   // stay clear of the eaves
+          var inset = function (v, k) { var a = sh.lo[k] + m, b = sh.hi[k] - m; return a > b ? (a + b) / 2 : clamp(v, a, b); };
+          var x = inset(c[0] - q.c[0] + bit.x * p.cell, 0), z = inset(c[1] - q.c[1] + bit.z * p.cell, 1);
+          if (q.round) { var far = Math.hypot(x, z), most = Math.max(0, sh.hi[0] - m); if (far > most) { x *= most / far; z *= most / far; } }
+          var t = sh.surf(x, z), n = t.n;
+          if (!lies) return { piece: 'roof' + rf.id, p: [x, t.y, z], yaw: bit.turn || 0, floor: function (a, d) { return sh.surf(clamp(a, sh.lo[0], sh.hi[0]), clamp(d, sh.lo[1], sh.hi[1])).y; } };
           var side = Math.hypot(n[0], n[2]) < 0.05 ? [1, 0, 0] : [n[2] / Math.hypot(n[0], n[2]), 0, -n[0] / Math.hypot(n[0], n[2])], up = [n[1] * side[2] - n[2] * side[1], n[2] * side[0] - n[0] * side[2], n[0] * side[1] - n[1] * side[0]];
-          return { piece: 'roof' + rf.id, p: [x, t.y, z], n: n, t: side, u: up };
+          return { piece: 'roof' + rf.id, p: [x, t.y, z], n: n, t: side, u: up, back: function (a, d) { return Math.max(0.4, sh.surf(clamp(a, sh.lo[0], sh.hi[0]), clamp(d, sh.lo[1], sh.hi[1])).y - 0.9); } };
         }
         b = byId(S.blocks, bit.on);
         if (b) {
           lv = P.level[b.id];
           if (isOpen(b.kind)) return null;
           c = P.centre(b.x, b.z);
-          var lo = Math.max(0.3 - r.y0, r.cut ? FLOOR + 2.4 - r.y0 - 3.6 : 0), hi = H - (r.cut ? 0.4 : 0.6) - r.y1, y = clamp(bit.v * H, lo, Math.max(lo, hi));
+          var lo = Math.max(0.3 - r.y0, r.cut ? FLOOR + 2.4 - r.y0 - r.frame : 0), hi = H - (r.cut ? 0.4 : 0.6) - r.y1, y = clamp(bit.v * H, lo, Math.max(lo, hi));
           if (isRound(b.kind)) {
             var R = p.cell / 2 + WALL_GROW, half = Math.PI * R, u = bit.u * p.cell, a;
             if (r.cut) u = clamp(u, -half - r.x0 + 1, half - r.x1 - 1);
@@ -120,7 +152,7 @@
           }
           if (P.blocked(b.x, b.z, lv, bit.side)) return null;
           s = SIDES[bit.side];
-          var reg = P.regionOf[b.id], open = function (dir) { var g = P.at(b.x + s.t[0] * dir, b.z + s.t[1] * dir, lv); return !!g && P.regionOf[g.id] === reg && !P.blocked(g.x, g.z, lv, bit.side); }, edge = r.cut ? Math.max(CORNER + 0.5, p.wall + 1.5) - 3.6 : 1;
+          var reg = P.regionOf[b.id], open = function (dir) { var g = P.at(b.x + s.t[0] * dir, b.z + s.t[1] * dir, lv); return !!g && P.regionOf[g.id] === reg && !P.blocked(g.x, g.z, lv, bit.side); }, edge = r.cut ? Math.max(CORNER + 0.5, p.wall + 1.5) - r.frame : 1;
           var u0 = open(-1) ? -p.cell / 2 : Math.min(0, -p.cell / 2 + edge - r.x0), u1 = open(1) ? p.cell / 2 : Math.max(0, p.cell / 2 - edge - r.x1), uu = clamp(bit.u * p.cell, u0, u1), g = p.cell / 2 + WALL_GROW;
           return { piece: 'level', level: lv, block: b, side: bit.side, along: uu, p: [c[0] + s.n[0] * g + s.t[0] * uu, y, c[1] + s.n[1] * g + s.t[1] * uu], n: [s.n[0], 0, s.n[1]], t: [s.t[0], 0, s.t[1]], u: [0, 1, 0] };
         }
@@ -141,25 +173,30 @@
           var c = CUTS[bit.type], w = cutWidth(p, bit);
           if (!c.frame) return [];
           at = mapper(f);
+          if (c.face) { // a heart with the door in it: rays from the middle, ring by ring, so it bends round a tower too
+            var outer = c.face(w), hole = c.make(w)[0], rim = outer.map(function (q) { var d = Math.hypot(q[0], q[1]) || 1, x = q[0] / d, y = q[1] / d, r = hole.w / 2, t; for (t = 0; t < 40; t += 0.05) { var u = x * t; if (Math.abs(u) > r || y * t > hole.hi(u) || y * t < hole.lo(u)) break; } return [x * t, y * t]; });
+            var mix = function (f2, z) { return outer.map(function (q, i) { return at(rim[i][0] + (q[0] - rim[i][0]) * f2, rim[i][1] + (q[1] - rim[i][1]) * f2, z); }); }, wide = widened(outer, 1.2).map(function (q) { return at(q[0], q[1], 0); }), deep = widened(outer, 1.2).map(function (q) { return at(q[0], q[1], -1.2); });
+            return [{ name: name, color: bit.color || '#f59ab8', pos: concat([band([mix(0.02, -1.2), mix(0.02, 2.2), mix(0.35, 2.2), mix(0.7, 2.2), mix(1, 1.6), wide, deep, mix(0.7, -1.2), mix(0.35, -1.2)])]) }];
+          }
           var loop = cutLoop(c.outline ? c.outline(w) : c.make(w)[0], 22);
-          var bandOf = [[0.02, -1.2], [0.02, 2.4], [1.7, 2.4], [3.6, 0], [3.6, -1.2]].map(function (q) { return widened(loop, q[0]).map(function (v) { return at(v[0], v[1], q[1]); }); });
+          var bandOf = [[0.02, -1.2], [0.02, 2.1], [1.5, 2.1], [4.1, 0], [4.1, -1.2]].map(function (q) { return widened(loop, q[0]).map(function (v) { return at(v[0], v[1], q[1]); }); });
           out = [band(bandOf)];
           if (bit.type === 'hole_window') out.push(box(at, -1.1, -w / 2 - 0.5, -2.4, 1.1, w * 0.5 * 1.55 + 0.6, 1.4));
           return [{ name: name, color: bit.color || '#fbf7ee', pos: concat(out) }];
         }
         var def = PART[bit.type], k = scaleOf(p, bit), a = (f.yaw || 0) * DEG, ca = Math.cos(a), sa = Math.sin(a), stand = f.floor;
         at = stand ? null : mapper(f);
-        return partMesh(def).map(function (g, gi) {
+        return (f.round ? strips(def, true) : f.piece !== 'base' && stand && !P.roofs[bit.on].shape.flat ? strips(def, false) : partMesh(def)).map(function (g, gi) {
           var n = g.pos.length, pos = new Float32Array(n), nor = new Float32Array(n), i, q;
           for (i = 0; i < n; i += 3) {
             var x = g.pos[i] * k, y = g.pos[i + 1] * k, z = g.pos[i + 2] * k, u = g.nor[i], v = g.nor[i + 1], w2 = g.nor[i + 2];
             if (stand) { // follow the slope: the bottom goes down into the roof, nothing pokes through it
               var X = f.p[0] + x * ca + z * sa, Z = f.p[2] - x * sa + z * ca, lim = stand(X, Z) - 1.3, Y = f.p[1] + y;
-              if (y < 0.45 * k) Y = Math.min(Y, lim + y * 0.2); else if (Y < lim + 0.2) Y = lim + 0.1 + (Y - lim) * 0.02;
+              if (y < 0.45 * k) Y = lim + y * 0.2; else if (Y < lim + 0.2) Y = lim + 0.1 + (Y - lim) * 0.02;
               pos[i] = X; pos[i + 1] = Math.max(Y, 0.4 + y * 0.01); pos[i + 2] = Z;
               nor[i] = u * ca + w2 * sa; nor[i + 1] = v; nor[i + 2] = -u * sa + w2 * ca;
             } else {
-              q = at(x, y, Math.max(z, -1.3)); pos[i] = q[0]; pos[i + 1] = q[1]; pos[i + 2] = q[2];
+              q = at(x, y, Math.max(z, -1.3)); pos[i] = q[0]; pos[i + 1] = f.back && z < 0 ? Math.min(q[1], f.back(q[0], q[2])) : q[1]; pos[i + 2] = q[2];
               if (f.round) { var an = f.a0 + x / f.r, s1 = Math.sin(an), c1 = Math.cos(an); nor[i] = u * c1 + w2 * s1; nor[i + 1] = v; nor[i + 2] = -u * s1 + w2 * c1; }
               else for (q = 0; q < 3; q++) nor[i + q] = f.t[q] * u + f.u[q] * v + f.n[q] * w2;
             }
@@ -183,7 +220,7 @@
         }
         // bird doors
         cuts.forEach(function (q) {
-          var def = CUTS[q.bit.type], w = cutWidth(p, q.bit), b = cutBox(q.bit.type, w), m = def.frame ? 3.9 : 1.2, at = reg.round ? { loop: 0, run: 0, off: 0 } : runOf([q.f.block.x, q.f.block.z], q.f.side);
+          var def = CUTS[q.bit.type], w = cutWidth(p, q.bit), b = cutBox(q.bit.type, w), m = def.face ? 1.5 : def.frame ? 4.4 : 1.2, at = reg.round ? { loop: 0, run: 0, off: 0 } : runOf([q.f.block.x, q.f.block.z], q.f.side);
           if (!at) return;
           def.make(w).forEach(function (h) { addHole(at.loop, at.run, at.off + q.f.along, q.f.p[1], h, m); });
           keepOff.push({ loop: at.loop, run: at.run, u0: at.off + q.f.along - w / 2 - m, u1: at.off + q.f.along + w / 2 + m, y0: q.f.p[1] + b.lo - m, y1: q.f.p[1] + b.hi + m });
@@ -220,9 +257,9 @@
         function layer(outer, hole, ya, yb) { out.inner.push(plate(outer[0], outer.slice(1).concat(hole || []), ya, yb)); }
         if (onAir) layer(ringOf(edge, 1.5), drains, 0, 3);
         else {
-          layer(ringOf(edge, 0), null, 0, 0.0001); out.inner.pop();
           out.wall.push(plate(ringOf(edge, 0)[0], ringOf(low, GROOVE0).slice(0, 1), 0, GROOVE_H + 0.1));
           ringOf(edge, 0).slice(1).forEach(function (h, k) { out.wall.push(plate(ringOf(low, GROOVE0)[k + 1], [h], 0, GROOVE_H + 0.1)); });
+          ringOf(low, 0).forEach(function (r0, k) { out.wall.push.apply(out.wall, grooveTop(function (d) { return ringOf(low, d)[k]; })); });
           layer(ringOf(low, GROOVE1), open || drains, 0, GROOVE_H + 0.1);
           layer(ringOf(edge, edge === own ? 1.5 : 0), open || drains, GROOVE_H - 0.02, FLOOR);
         }
@@ -261,13 +298,13 @@
       function tabs(P, x, z, y, side, fit) {
         var c = P.centre(x, z), g = P.p.cell / 2 + WALL_GROW, d0 = GROOVE0 + fit, d1 = GROOVE1 - fit, m = P.p.cell / 2 - CORNER - 4, s = SIDES[side], q;
         q = function (u, d) { return [c[0] + s.n[0] * (g - d) + s.t[0] * u, c[1] + s.n[1] * (g - d) + s.t[1] * u]; };
-        return plate([q(-m, d0), q(m, d0), q(m, d1), q(-m, d1)], [], y - 1.4, y + 2.3);
+        return plate([q(-m, d0), q(m, d0), q(m, d1), q(-m, d1)], [], y - 1.4, y + TAB);
       }
       function arcTabs(P, x, z, y, fit) {
         var c = P.centre(x, z), g = P.p.cell / 2 + WALL_GROW, k;
         return [0, 1, 2, 3].map(function (n) {
           var a = [], b = []; for (k = 0; k <= 8; k++) { var t = (n + 0.5) * Math.PI / 2 + (k / 8 - 0.5) * 0.95, d0 = g - GROOVE0 - fit, d1 = g - GROOVE1 + fit; a.push([c[0] + d0 * Math.sin(t), c[1] + d0 * Math.cos(t)]); b.push([c[0] + d1 * Math.sin(t), c[1] + d1 * Math.cos(t)]); }
-          return plate(a.concat(b.reverse()), [], y - 1.4, y + 2.3);
+          return plate(a.concat(b.reverse()), [], y - 1.4, y + TAB);
         });
       }
 
@@ -290,7 +327,7 @@
               else (taken[key] = taken[key] || []).push(me);
             }
           }
-          if (!f) { lost++; return; }
+          if (!f) { lost++; P.last = bit; return; }
           P.frames[bit.id] = f;
           key = f.piece === 'level' ? 'block' + f.block.id : f.piece;
           (bitsOn[key] = bitsOn[key] || []).push(bit);
@@ -298,7 +335,7 @@
         function addBits(entries, key, dx, dz) {
           (bitsOn[key] || []).forEach(function (bit) {
             var f = P.frames[bit.id];
-            memo('bit' + JSON.stringify([bit, p.cell, p.height, p.wall, f.p, f.a0, f.n, f.piece, f.floor && f.piece !== 'base' ? P.roofs[bit.on].shape.id || (P.roofs[bit.on].shape.id = Math.random()) : 0]), function () { return bitMeshes(P, bit, f); })
+            memo('bit' + JSON.stringify([bit, p.cell, p.height, p.wall, f.p, f.a0, f.n, f.piece, f.floor && f.piece !== 'base' ? P.roofs[bit.on].shape.id || (P.roofs[bit.on].shape.id = ++shapeCount) : 0]), function () { return bitMeshes(P, bit, f); })
               .forEach(function (m) { entries.push({ name: m.name, color: m.color, pos: m.pos, nor: m.nor, bit: bit }); });
           });
         }

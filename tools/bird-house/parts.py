@@ -222,7 +222,7 @@ def windows():
     for i in range(6):
         x = -7.6 + 3.05 * i; h = 2.2 + 1.2 * (i % 2)
         fl.append(drop(x, -9.4 + h + 1.2, 5.0, 1.65, 0.8, seg=9, rows=4)); gl.append(drop(x + 1.4, -9.2, 4.2, 2.0, 0.9, seg=8, rows=4))
-    trough = side([(BACK, -21.0), (0, -20.6), (7.6, -13.4), (7.9, -9.6), (BACK, -9.6)], -10, 10, 0.6, 2)
+    trough = side([(BACK, -21.6), (0, -21.2), (7.2, -12.6), (7.6, -9.6), (BACK, -9.6)], -10, 10, 0.6, 2)
     part('win_flower', 'Flower-box window', 'windows', 'wall', [(PINK, fl), (WHITE, lean([ring(out, inn, BACK, 2.6)] + cross(12.6, 12.5, -8.6))), (SKY, lean([prism(arch(13.4, 19.4, 12, 0, -9.3), BACK + 0.1, 0.9, 0)])), (BROWN, [trough]), (GREEN, gl)], 0.0)
 
     gable = [(-8.5, -9), (8.5, -9), (8.5, 4), (0, 13), (-8.5, 4)]; gin = [(-6, -6.6), (6, -6.6), (6, 3), (0, 9.4), (-6, 3)]
@@ -265,11 +265,11 @@ def extras():
     # awning: a wedge whose underside climbs at 45 degrees
     a, b = [], []
     for i in range(7):
-        x0 = -14 + 4 * i; w = side([(BACK, 8.5), (0, 8.5), (9.4, 1.6), (9.4, -0.4), (0, -9.8), (BACK, -9.8)], x0 + 0.02 * (i % 2), x0 + 4 - 0.02 * (i % 2), 0.0)
-        s = drop(x0 + 2, 0.4, 8.0, 1.95, seg=10, rows=5); (a if i % 2 == 0 else b).extend([w, s])
+        x0 = -14 + 4 * i; w = side([(BACK, 8.5), (0, 8.5), (8.6, 1.8), (8.6, 0.2), (0, -10.2), (BACK, -10.2)], x0 + 0.02 * (i % 2), x0 + 4 - 0.02 * (i % 2), 0.0)
+        s = drop(x0 + 2, 1.0, 7.2, 1.95, seg=10, rows=5); (a if i % 2 == 0 else b).extend([w, s])
     part('awning', 'Striped awning', 'perches', 'wall', [(RED, a), (WHITE, b)])
     rails = [box(s * 5 - 1.1, -22, BACK, s * 5 + 1.1, 22, 2.6, 0.5, 1) for s in (-1, 1)]
-    part('ladder', 'Ladder', 'perches', 'wall', [(BROWN, rails + [box(-5, -19.4 + 5.4 * k, BACK, 5, -17.4 + 5.4 * k, 2.1, 0.4, 1) for k in range(8)])], 1.35)
+    part('ladder', 'Ladder', 'perches', 'wall', [(BROWN, rails + [box(-5, -19.4 + 5.4 * k, BACK, 5, -17.4 + 5.4 * k, 2.1, 0.4, 1) for k in range(8)])], 1.6)
 
 def plants():
     # ivy: a vine with leaves pressed on the wall
@@ -336,7 +336,7 @@ def bird(x, y, z, s=1.0, face=0, tail=1, tris=1000, low=-5.2):   # a plump songb
     eyes = [ball(*P(q * 2.35, 13.4, 5.3), 0.92 * s, 1.1, 0.8, 9, 6) for q in (-1, 1)]
     wings = []
     for q in (-1, 1):
-        w = ball(0, 0, 0, 1, 1, 1, 12, 8); tf(w, lambda a, b, c: (a * 1.35, b * 3.4, c * 5.0)); turn(w, 42, 'X'); tf(w, lambda a, b, c: P(q * 5.15 + a, b + 7.6, c - 1.4)); wings.append(w)
+        w = ball(0, 0, 0, 1, 1, 1, 12, 8); tf(w, lambda a, b, c: (a * 1.35, b * 3.4, c * 5.0)); turn(w, 42, 'X'); tf(w, lambda a, b, c: P(q * 4.75 + a, b + 7.9, c - 1.4)); wings.append(w)
     return [body], [belly], [beak], eyes, wings
 
 def birds():
@@ -371,7 +371,7 @@ def birds():
 
 def roof_tops():
     c = [box(-5.6, 0, -4.6, 5.6, 17, 4.6, 0.3, 1)]
-    cap_ = lathe([(6.6, 15.4), (9.6, 17.6), (9.6, 19.6), (9.0, 20.2)], 4); turn(cap_, 45, 'Y'); tf(cap_, lambda x, y, z: (x, y, z * 0.86)); 
+    cap_ = lathe([(6.6, 14.2), (9.6, 17.6), (9.6, 19.6), (9.0, 20.2)], 4); turn(cap_, 45, 'Y'); tf(cap_, lambda x, y, z: (x, y, z * 0.86)); 
     pot = lathe([(3.4, 19.8), (2.9, 23), (3.5, 24.2), (3.5, 25.2)], 16)
     part('chimney', 'Brick chimney', 'toppers', 'roof', [(RED, bricks(11.2, 15.6, 9.2, 5.4, 3.0, 0.4)), (CREAM, c + [cap_]), (BROWN, [pot])])
     o = []
@@ -385,8 +385,8 @@ def roof_tops():
         return out
     rg = ring([(x, y + 11) for x, y in tear(8.2, 0)], [(x, y + 11) for x, y in tear(4.7, 0)], -2.3, 2.3, 0.7)
     part('hang_ring', 'Hanging ring', 'toppers', 'roof', [(GOLD, [rg, lathe([(6.4, 0), (5.8, 2.4), (3.4, 5.2)], 20, 1, 0.8)])])
-    roo = [(-7.0, 7.4), (-10.5, 11), (-10, 13.2), (-7.4, 11.4), (-5.6, 9.8), (-2.6, 9.4), (1.4, 10), (3.0, 13), (3.2, 15), (2.6, 16.6), (3.8, 18.4), (5.0, 17.6), (6.2, 18.2), (6.8, 16.4), (9.4, 15.4), (7.0, 14), (7.2, 12), (6.4, 8), (3.4, 4.6), (1.6, 2.6), (-1.6, 2.6), (-4, 4.6)]
-    part('vane', 'Rooster vane', 'toppers', 'roof ground', [(DARK, [prism([(x, y + 13) for x, y in roo], -1.6, 1.6, 0.5), lathe([(4.6, 0), (3.6, 2.2), (1.7, 4.4), (1.7, 17)], 14)] + [turn(prism([(-1.6, 7.4), (1.6, 7.4), (8.6, 14.4), (8.6, 16.4), (5.4, 14.6), (0, 11), (-5.4, 14.6), (-8.6, 16.4), (-8.6, 14.4)], -1.3, 1.3, 0.3, 1), a, 'Y') for a in (45, 135)])])
+    roo = [(-7.0, 9.4), (-10.3, 13.4), (-9.8, 15.6), (-7.4, 13.2), (-5.4, 11.2), (-2.6, 10), (1.4, 10), (3.0, 13), (3.2, 15), (2.6, 16.6), (3.8, 18.4), (5.0, 17.6), (6.2, 18.2), (6.8, 16.4), (9.4, 15.4), (7.0, 14), (7.2, 12), (6.4, 8.8), (3.4, 5), (1.6, 2.4), (-1.6, 2.4), (-4, 5.6)]
+    part('vane', 'Rooster vane', 'toppers', 'roof ground', [(DARK, [prism([(x, y + 13) for x, y in roo], -1.6, 1.6, 0.5), lathe([(4.6, 0), (3.6, 2.2), (1.7, 4.4), (1.7, 17)], 14)] + [turn(prism([(-1.6, 6.6), (1.6, 6.6), (8.2, 15.0), (8.2, 17.0), (5.2, 15.2), (0, 11), (-5.2, 15.2), (-8.2, 17.0), (-8.2, 15.0)], -1.3, 1.3, 0.3, 1), a, 'Y') for a in (45, 135)])])
     part('flag', 'Flag', 'toppers', 'roof ground', [(RED, [prism([(0.6, 19), (0.6, 30), (15, 33), (11.6, 28.6), (13, 24.6)], -1.0, 1.0, 0.3, 1), prism([(0.6, 12.4), (0.6, 19.6), (8, 19.8)], -1.0, 1.0, 0.0)]), (BROWN, [lathe([(3.4, 0), (2.7, 2), (1.7, 3.4), (1.5, 32), (0.3, 34)], 12)])])
     # the lower part of the flag must climb at 45 degrees: trim it into the main triangle
     PARTS[-1]['groups'][0] = (RED, [prism([(0.6, 14.6), (0.6, 30.5), (16, 34.4), (12.4, 30.6), (14.6, 28.2)], -1.0, 1.0, 0.3, 1)])
@@ -417,14 +417,14 @@ def garden():
     part('tulips', 'Tulips', 'garden', 'ground roof', [(PINK, sum([tulip(x, z, h) for x, z, h in spots], [])), (GREEN, st + lv + [lathe([(8.2, 0), (7.4, 1.4), (4, 2.2)], 20, 1, 0.75, (0, 0, 0.8))])])
     # sunflower: head leans back against a leaf so nothing hangs
     head = petals(0, 0, 0, 7.4, 12, 0, 1.2, 0.5); disc = [prism(circle(3.9, 20), -1.4, 2.4, 0.8, 2)]
-    for q in head + disc: turn(q, -42, 'X'); move(q, 0, 23, 1.2)
-    part('sunflower', 'Sunflower', 'garden', 'ground', [(YELLOW, head), (BROWN, disc), (GREEN, [lathe([(4.6, 0), (3.6, 1.4), (1.6, 2.6), (1.5, 16), (5.6, 21.4), (5.0, 23)], 12)] + [turn(prism(place(leaf(9, 4.6), 0, 5, 52), -0.8, 0.8, 0.3, 1), a, 'Y') for a in (15, 195)])])
+    for q in head + disc: turn(q, -36, 'X'); move(q, 0, 23, 1.2)
+    part('sunflower', 'Sunflower', 'garden', 'ground', [(YELLOW, head), (BROWN, disc), (GREEN, [lathe([(4.6, 0), (3.6, 1.4), (1.6, 2.6), (1.5, 11), (7.6, 19.4), (5.0, 23)], 14)] + [turn(prism(place(leaf(9, 4.6), 0, 5, 52), -0.8, 0.8, 0.3, 1), a, 'Y') for a in (15, 195)])])
     fol = []
     import random; rnd = random.Random(4)
     for i in range(11): fol.append(ball(rnd.uniform(-5.4, 5.4), 4 + rnd.uniform(0, 4.6), rnd.uniform(-3, 3), rnd.uniform(3.6, 4.8), 1, 1, 10, 7))
     fol.append(lathe([(8.4, 0), (9.4, 3), (6, 7)], 20, 1, 0.72))
     part('bush', 'Berry bush', 'garden', 'ground', [(GREEN, [melt(fol, 0.6, 2, 1100, 0.2)]), (RED, [ball(x, y, z, 1.25, 1, 1, 7, 5) for x, y, z in ((-5.4, 6.6, 4.6), (-1.6, 9.0, 5.3), (3.4, 6.2, 6.3), (6.4, 8.8, 3.3), (0.8, 4.2, 7.0), (-6.4, 9.6, 1.0))])]); move(PARTS[-1]['groups'][0][1][0], 0, -0.2, 0)
-    can = [drop(0, 26, 0, 11.4, 1.0, 1, 24, 10)] + [drop(9.0 * math.cos(a), 28 + 3 * math.sin(3 * a), 8.6 * math.sin(a), 5.6, 1, 1, 12, 7) for a in [TAU * i / 7 for i in range(7)]] + [ball(3 * math.cos(a), 35, 3 * math.sin(a), 5.4, 1, 1, 12, 8) for a in (0, 2.1, 4.2)]
+    can = [drop(0, 26, 0, 11.4, 1.0, 1, 24, 10), lathe([(2.4, 11.5), (12.6, 26), (9, 31)], 24)] + [drop(9.0 * math.cos(a), 28 + 3 * math.sin(3 * a), 8.6 * math.sin(a), 5.6, 1, 1, 12, 7) for a in [TAU * i / 7 for i in range(7)]] + [ball(3 * math.cos(a), 35, 3 * math.sin(a), 5.4, 1, 1, 12, 8) for a in (0, 2.1, 4.2)]
     part('tree', 'Apple tree', 'garden', 'ground', [(LEAF, [melt(can, 0.75, 3, 1700)]), (BROWN, [lathe([(5.4, 0), (3.6, 1.8), (2.8, 5), (2.8, 16)], 12)]), (RED, [drop(13.0 * math.cos(a) * c, 25 + 8 * s, 13.0 * math.sin(a) * c, 1.7, seg=8, rows=5) for a, s, c in ((0.6, 0, 1), (1.5, 0.8, 0.86), (2.4, 0.1, 1), (3.5, 0.6, .92), (4.6, 0, 1), (5.5, 0.7, .9))])])
     pine = [lathe([(2.4, 6.0), (11.4, 14.8), (11.0, 16), (5.4, 22), (9.2, 25.4), (8.8, 26.6), (3.9, 32), (6.8, 34.6), (6.4, 35.8), (0.4, 46)], 9)]
     part('pine', 'Pine tree', 'garden', 'ground', [(GREEN, pine), (BROWN, [lathe([(4.6, 0), (3.2, 1.6), (2.6, 3.6), (2.6, 9)], 10)])])

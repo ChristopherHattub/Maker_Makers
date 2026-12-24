@@ -63,8 +63,8 @@
         } },
         { name: 'Red barn', base: 1, make: function () {
           var o = { skin: 'boards', color: '#d9483f' }, a = addBlock('room', 1, 1, o), b = addBlock('room', 2, 1, o), c = addBlock('room', 1, 0, o), d = addBlock('room', 2, 0, o), s = addBlock('tower', 0, 0, { color: '#c9c3b8', skin: 'brick', color2: '#d9d4ca' }), s2 = addBlock('tower', 0, 0, { color: '#c9c3b8', skin: 'brick', color2: '#d9d4ca' });
-          var r = addRoof('barn', 1, 1, { turn: 1, color: '#7a5236' }), r2 = addRoof('dome', 0, 0, { color: '#8791a0' });
-          addBit('door_barn', onWall(a, 0, 0.5, 0.34), { size: 135 }); addBit('hole_diamond', onWall(r, 0, 0, 0.42), { size: 60 }); addBit('hole_round', onWall(b, 1, 0, 0.45)); addBit('hole_round', onWall(d, 1, 0, 0.45)); addBit('win_cottage', onWall(a, 3, 0, 0.5)); addBit('hole_arch', onWall(s2, 0, 0, 0.42), { size: 90 }); addBit('ladder', onWall(s, 0, 0.1, 0.45));
+          var r = addRoof('barn', 1, 1, { color: '#7a5236' }), r2 = addRoof('dome', 0, 0, { color: '#8791a0' });
+          addBit('door_barn', onWall(a, 0, 0.5, 0.34), { size: 135 }); addBit('hole_round', onWall(b, 1, 0, 0.45)); addBit('hole_round', onWall(d, 1, 0, 0.45)); addBit('win_cottage', onWall(a, 3, 0, 0.5)); addBit('hole_arch', onWall(s2, 0, 0, 0.42), { size: 90 }); addBit('ladder', onWall(s, 0, 0.1, 0.45));
           addBit('vane', onRoof(r, 0.5, -0.5)); addBit('cat', onRoof(r2, 0, 0), { size: 70 }); addBit('sign_seeds', onWall(r, 0, 0, 0.42), { size: 130 }); addBit('sunflower', onGround(1.24, 0.72)); addBit('pumpkin', onGround(0.9, 0.78)); addBit('logs', onGround(-0.92, 0.78)); addBit('fence', onGround(1.28, -0.2), { turn: 90 });
         } },
         { name: 'Bird hotel', base: 1, inside: 1, make: function () {
