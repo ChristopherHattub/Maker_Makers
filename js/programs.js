@@ -1166,7 +1166,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-lion.svg',
     programUrl: 'programs/flexi-baby-lion.html',
-    description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, turning legs and a jointed tail with a tuft. Choose the mane style (full, wild, cub fluff, mohawk or lioness), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It nods and swishes its tail as you edit. The body prints in one go; the head with its mane clicks on afterwards. Unprinted so far.'
+    description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, turning legs and a jointed tail with a tuft. Choose the mane style (full, wild, cub fluff, mohawk, lioness, or a mane of jointed blades that swing), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It nods and swishes its tail as you edit. The body prints in one go; the head with its mane clicks on afterwards. Unprinted so far.'
   }
 ];
 
