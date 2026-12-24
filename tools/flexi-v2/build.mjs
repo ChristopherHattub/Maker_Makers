@@ -10,7 +10,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Flexi Octopus'],
   ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Flexi Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Flexi Dragon'],
   ['flexi-baby-scorpion', 'baby-scorpion', 'MM-170', 'Flexi Scorpion'], ['flexi-baby-snake', 'baby-snake', 'MM-171', 'Flexi Snake'],
-  ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Crocodile']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
+  ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Crocodile'],
+  ['flexi-ant', 'baby-ant', 'MM-188', 'Flexi Ant']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const html = `<!doctype html>
