@@ -17,8 +17,8 @@
         { label: 'Just hatched', values: wear({ hat: 11, tailwear: 1, tailwearColor: 12 }) }
       ];
       var FACE = {
-        size: 100, headSize: 100, chub: 100, links: 18, feelers: 1, cheeks: 50, crown: 1, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0, pattern: 1, gems: 1, scales: 1, tailTip: 0, coil: 100, rear: 100, gap: 0.4,
-        skin: hue('Chick Yellow'), mark: hue('Tangerine'), tummy: hue('Peach'), gemA: hue('Carrot'), gemB: hue('Teal')
+        size: 100, headSize: 100, chub: 100, links: 12, feelers: 1, rainbow: 0, cheeks: 50, crown: 1, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0, pattern: 1, gems: 1, scales: 1, tailTip: 0, coil: 35, rear: 100, gap: 0.4,
+        skin: hue('Chick Yellow'), r0: hue('Tangerine'), r1: hue('Chick Yellow'), r2: hue('Teal'), r3: hue('Leaf'), r4: hue('Orchid'), r5: hue('Coral'), mark: hue('Tangerine'), tummy: hue('Peach'), gemA: hue('Carrot'), gemB: hue('Teal')
       };
       function dye(skin, mark, tummy, a, b) { return { skin: hue(skin), mark: hue(mark), tummy: hue(tummy), gemA: hue(a), gemB: hue(b) }; }
       var DYES = [
@@ -33,15 +33,15 @@
         noodle('Rain stripes', 3, { pattern: 5, crown: 3, tailTip: 4, mouth: 1 }),
         noodle('Coral bands', 4, { pattern: 3, crown: 4, gems: 0, tailTip: 1, mouth: 2 }),
         noodle('Candy stripe', 5, { pattern: 6, crown: 2, tailTip: 3, blush: 1 }),
-        noodle('Hawkmoth', 6, { pattern: 6, crown: 1, tailTip: 1, mouth: 2, links: 22, feelers: 2 }),
-        noodle('Short and round', 7, { links: 14, chub: 112, headSize: 115, cheeks: 100, pattern: 5, blush: 1, mouth: 3 })
+        noodle('Hawkmoth', 6, { pattern: 6, crown: 1, tailTip: 1, mouth: 2, links: 22, feelers: 2, rainbow: 1 }),
+        noodle('Short and round', 7, { links: 12, chub: 112, headSize: 115, cheeks: 100, pattern: 5, blush: 1, mouth: 3 })
       ].concat(LOOKS);
 
       function slotOf(name) { return /^hat/.test(name) ? 'hat' : /^glasses/.test(name) ? 'eyewear' : /^neck/.test(name) ? 'neck' : /^saddle/.test(name) ? 'saddle' : /^tailwear/.test(name) ? 'tailwear' : /^hold/.test(name) ? 'hold' : null; }
 
       // What to do for each edited setting.
       var REACT = {
-        size: 'hop', headSize: 'nod', chub: 'shimmy', links: 'shimmy', feelers: 'nod', cheeks: 'nod', crown: 'nod', eyes: 'tilt', eyeSize: 'tilt', eyeGap: 'tilt', mouth: 'nod', blush: 'tilt', pattern: 'shimmy', gems: 'shimmy', scales: 'shimmy', tailTip: 'wave', coil: 'shimmy', rear: 'nod', gap: 'shimmy',
+        size: 'hop', headSize: 'nod', chub: 'shimmy', links: 'shimmy', feelers: 'nod', cheeks: 'nod', crown: 'nod', eyes: 'tilt', eyeSize: 'tilt', eyeGap: 'tilt', mouth: 'nod', blush: 'tilt', pattern: 'shimmy', gems: 'shimmy', scales: 'shimmy', tailTip: 'wave', rainbow: 'shimmy', coil: 'shimmy', rear: 'nod', gap: 'shimmy',
         hatSize: 'nod', hatTilt: 'tilt', holdSize: 'wave', skin: 'fluffUp', mark: 'shimmy', tummy: 'nod', gemA: 'shimmy', gemB: 'shimmy'
       };
       var WEAR = { // slot: [how it arrives, move, sprites, where]
@@ -50,7 +50,7 @@
       };
       // The joints for the stage: coiled the other way round from the print, with the head raised out of the middle.
       function skeleton(L, piv, p) {
-        var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, up = p.rear / 100, R = 19 * p.chub / 100, lane = (15.4 * p.chub / 100 + 2.6), bends = [], i;
+        var J = chainJoints(piv, L.chain, L.links), legs = L.legs.map(function (q) { return { id: q.id, i: q.i, joints: chainJoints(piv, q.chain, L.leg) }; }), n = J.length, k = p.size / 100, up = p.rear / 100, R = 19 * p.chub / 100, lane = (15.4 * p.chub / 100 + 2.6), bends = [], i;
         for (i = 0; i < n; i++) { // from the inside out
           var b = i ? L.links[i - 1].next / R : 0;
           bends.push(i < NECK ? 0 : -Math.min(b, 0.42) * p.coil / 100);
@@ -69,14 +69,17 @@
               return rest(i) + live * 0.035 * Math.sin(t * 1.5 - i * 0.75) + sway * 0.1 * Math.sin(i * 0.8) + (i > n - 5 ? 0.3 * rattle * Math.sin(t * 24) : 0);
             }, function (i) { return lift(i) + (i === 0 ? -o.nod * 0.8 : i < NECK ? 0.012 * live * Math.sin(t * 1.3 + i * 0.5) + 0.03 * (o.y > 0 ? 1 : 0) : i > n - 5 ? Math.min(rattle * 0.3, 0.16) : 0); });
             for (var i = 0; i < n; i++) B['link' + i] = M[i];
+            legs.forEach(function (q, j) {
+              poseLimb(q.joints, M[q.i], about, function () { return live * 0.05 * Math.sin(t * 2 + j); }, function (i) { return i === 0 ? -1.2 : -0.5; }).forEach(function (m, i) { B[q.id + '_' + i] = m; });
+            });
             B.head = M[-1].clone(); about(B.head, J[0].p, 0, 0, o.head * 0.6);
             return B;
           }
         };
       }
       var page = petPage({
-        pet: 'caterpillar', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'tummy', 'gemA', 'gemB'], chest: 'link6', build: buildCaterpillar, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB']] }],
+        pet: 'caterpillar', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'tummy', 'gemA', 'gemB', 'r0', 'r1', 'r2', 'r3', 'r4', 'r5'], chest: 'link6', build: buildCaterpillar, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
+        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Segments 1, 7, 13', 'r0'], ['Segments 2, 8, 14', 'r1'], ['Segments 3, 9, 15', 'r2'], ['Segments 4, 10, 16', 'r3'], ['Segments 5, 11, 17', 'r4'], ['Segments 6, 12, 18', 'r5']] }],
         shot: function (s) { return { looks: [-40, 4, 128, -42, [40, 170, 190]], hat: [0, 16, 56], eyewear: [0, 14, 46], neck: [0, 8, 50, -14, [150, 130, 110]], saddle: [-40, 4, 124, -46, [40, 170, 190]], tailwear: [-52, 4, 76, -50, [40, 170, 190]], hold: [-52, 14, 90, -50, [40, 120, 200]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([1, 1, 2, 3, 4, 5, 6]), crown: pick([1, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]) });
@@ -86,7 +89,8 @@
       });
       var PARTS = Object.assign({
         head: 'Head', crown: 'Head marking', temples: 'Side patches', lips: 'Lip scales', mouth: 'Mouth', tongue: 'Tongue', nostrils: 'Nostrils', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
-      }, WORN, linkParts(54, { belly: 'Belly plate', mark: 'Marking', gemA: 'Upper spots', gemB: 'Lower spots', scales: 'Scales' }));
+      }, WORN, linkParts(30, { belly: 'Belly plate', mark: 'Marking', gemA: 'Upper spots', gemB: 'Lower spots', scales: 'Scales' }));
+      for (var li = 0; li < 30; li++) [['L', 'left'], ['R', 'right']].forEach(function (sd) { PARTS['leg' + sd[0] + li + 'part1'] = 'Segment ' + (li + 1) + ', ' + sd[1] + ' leg, upper'; PARTS['leg' + sd[0] + li + 'foot'] = 'Segment ' + (li + 1) + ', ' + sd[1] + ' leg, foot'; });
       window.MM_GENERATOR = {
         code: 'MM-187',
         category: 'FLEXI // DRESS UP',
@@ -99,7 +103,7 @@
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: PARTS,
         parameters: [
-          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 120), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Links', unit: '', min: 14, max: 30, step: 2, value: 18 }, select(FACE, 'Body', 'feelers', 'Antennae', FEELERS), select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 120), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Links', unit: '', min: 12, max: 24, step: 2, value: 12 }, select(FACE, 'Body', 'rainbow', 'Segment colours', ['Rainbow', 'Two-tone', 'Plain']), select(FACE, 'Body', 'feelers', 'Antennae', FEELERS), select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
           select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'crown', 'Head marking', CROWNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']), select(FACE, 'Markings', 'scales', 'Scales', ['Off', 'On']),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 115), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 106), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           dial(FACE, 'Pose on screen', 'coil', 'Coil', 30, 100), dial(FACE, 'Pose on screen', 'rear', 'Raised head', 0, 100),

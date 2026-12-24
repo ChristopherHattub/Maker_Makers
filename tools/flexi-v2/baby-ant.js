@@ -21,7 +21,7 @@
         L.chain = runLinks(l, 0, -L.r0, Math.PI, function (i) { return i < L.bands ? 0 : -0.1; });
 
         // legs: three pairs, hanging from the three thorax bands
-        L.leg = sizeLinks([{ r: 2.3, w: 3.7, h: 7.4, wall: 5.4 * lk, slope: 0.3, lift: 0.4 }, { r: 2.3, w: 3.7, h: 7.4, wall: 5.8 * lk, slope: 0.3 }, { r: 2.3, w: 3.5, h: 7.2, wall: 3.8 * lk, slope: 0.3 }, { r: 2.2, w: 3.6, h: 6.6, slope: 0.3, len: 10.5 }], g);
+        L.leg = sizeLinks([{ r: 2.3, w: 3.7, h: 7.4, wall: 4.4 * lk, slope: 0.3, lift: 0.4 }, { r: 2.3, w: 3.7, h: 7.4, wall: 5 * lk, slope: 0.3 }, { r: 2.3, w: 3.5, h: 7.2, wall: 4.8 * lk, slope: 0.3 }, { r: 2.2, w: 3.4, h: 6.6, wall: 3 * lk, slope: 0.3 }, { r: 2.2, w: 3.6, h: 6.6, slope: 0.3, len: 10.5 }], g);
         L.legJoint = hitch(L.leg[0].from, L.leg[0].r, g, 0); L.legs = [];
         [1, 2, 3].forEach(function (k) {
           var a = l[k - 1], z = L.chain[k - 1].z - lerp(a.from, a.to, 0.5), r = a.w - 0.6;
@@ -42,7 +42,7 @@
         function paint(k) { return COLORS[Math.round(p[k])][1]; }
         function col(slot, trim) { return itemColor(WARDROBE, p, slot, trim); }
         function skin(b, t) { var at = R.bones[b].at; return function (x, y, z) { return at(x, y, z) - t; }; }
-        var base = [p.size, p.gap, p.chub, draft ? 1 : 0].join(','), hide = paint('skin'), hot = paint('accent'), marks = Math.round(p.marks), back = Math.round(p.saddle), feet = Math.round(p.paws), last = L.links.length - 1, tipKind = Math.round(p.tailTip), seatLink = 2;
+        var base = [p.size, p.gap, p.chub, draft ? 1 : 0].join(','), hide = paint('skin'), hot = paint('accent'), mark1 = paint('mark'), marks = Math.round(p.marks), back = Math.round(p.saddle), feet = Math.round(p.paws), last = L.links.length - 1, tipKind = Math.round(p.tailTip), seatLink = 2;
         function key() { R.key = [base, p.headSize].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
         // A hip: a stub with a socket for a limb. J: the joint, b: the limb's first link, (x0, z0), a, r: where it points from.
         function hip(b, x0, z0, a, r, w) { return headed(cap([0, 4, -3], [0, 4, b.from - 1.6], w), x0, z0, a, r); }
@@ -50,10 +50,11 @@
 
         // ---- bands and tail ----
         var plain = {}; // a band without its hips, for clothes
-        function tint(i) { return i < L.bands ? hide : hot; }
+        var abd = Math.round(p.abdomen);
+        function tint(i) { return i < L.bands || i === L.bands && !abd ? hide : abd === 1 ? ((i - L.bands) % 2 ? mark1 : hide) : abd === 2 ? hide : hot; }
         function flatShape(kind) { return [null, null, null, function (x, y) { return heart2(4.4)(x, y); }, poly2([[0, 3.2], [4.8, 0], [0, -3.2], [-4.8, 0]]), flower2(5, 4.6, 1.7)][kind]; }
         buildLinks(S, L.links, {
-          g: g, id: 'link', first: false, fine: fine, color: tint, key: function (i) { return [base, p.links, p.tailSize, i === last ? p.tailTip : 0].join(','); },
+          g: g, id: 'link', first: false, fine: fine, color: tint, key: function (i) { return [base, p.links, p.tailSize, abd, i === last ? p.tailTip : 0].join(','); },
           shape: function (a, i, tip) {
             var c = a.from, tk = p.tailSize / 100;
             if (i < L.bands) {
@@ -97,7 +98,7 @@
         // ---- legs: made once, copied eight times ----
         var foot = Math.round(p.feet), fk = p.pawSize / 100, legKey = [base, p.legLength].join(',');
         buildLinks(S, L.leg, {
-          g: g, id: 'leg', first: false, fine: fine, color: function (i) { return i === 3 ? hot : hide; }, key: function (i) { return [legKey, i === 3 ? [foot, p.pawSize] : 0].join(','); },
+          g: g, id: 'leg', first: false, fine: fine, color: function (i) { return i === 4 ? hot : hide; }, key: function (i) { return [legKey, i === 4 ? [foot, p.pawSize] : 0].join(','); },
           shape: function (a, i, tip) {
             if (!tip) return linkBody(a, false, 0.24);
             var c = a.from, l = [cap([0, 2.8, c + 1], [0, 2.4, c + 3], 2.9)];
@@ -108,12 +109,12 @@
             var bx = Object.assign({}, c.box, { under: 0.12 });
             S.key += '|' + feet;
             if (p.knees >= 1 && i === 1) S.add(c.id, 'knee', function (x, y, z) { return Math.max(c.at(x, y, z) - 0.6, Math.abs(z - a.from - 2.6) - 1.3, Math.abs(x) - 2, a.h * 0.5 - y); }, hot, Object.assign({}, bx, { reach: 1.4 })); // coloured per leg below
-            var c1 = col('paws'), c2 = col('paws', 1), f = i === 3 ? function (x, y, z) { return c.at(x, y, z); } : c.at;
+            var c1 = col('paws'), c2 = col('paws', 1), f = i === 4 ? function (x, y, z) { return c.at(x, y, z); } : c.at;
             if (feet === 1 && i > 1) { S.add(c.id, 'paw' + i, grow(f, 0.6), c1, bx); S.add(c.id, 'paw' + i + 'Trim', function (x, y, z) { return Math.max(f(x, y, z) - 0.95, Math.abs(((z - a.from) / 3.4 % 1 + 1) % 1 - 0.5) * 3.4 - 0.75); }, c2, Object.assign({}, bx, { under: 0.24 })); }
-            if (feet === 2 && i === 3) {
+            if (feet === 2 && i === 4) {
               var boot = any([ell([0, 2.4, a.from + 6], [4.4, 4.2, 5.8]), cap([0, 3, a.from + 2], [0, 4.6, a.from + 2.4], 3.6)], 1);
-              S.add(c.id, 'paw3', boot, c1, bx);
-              S.add(c.id, 'paw3Trim', function (x, y, z) { return Math.max(boot(x, y, z) - 0.6, y - 1.4); }, c2, bx);
+              S.add(c.id, 'paw4', boot, c1, bx);
+              S.add(c.id, 'paw4Trim', function (x, y, z) { return Math.max(boot(x, y, z) - 0.6, y - 1.4); }, c2, bx);
             }
             if (feet === 3 && i === 2) { S.add(c.id, 'paw2', function (x, y, z) { return Math.max(f(x, y, z) - 1, Math.abs(z - c.mid) - 1.5); }, c1, bx); S.add(c.id, 'paw2Trim', function (x, y, z) { return Math.max(f(x, y, z) - 1.4, Math.abs(z - c.mid) - 0.6); }, c2, bx); }
           }
@@ -122,14 +123,14 @@
           var knee = paint(['pinA', 'pinB', 'pinC'][q.k - 1]);
           S.entries.forEach(function (e) {
             var m = /^leg(\d)$/.exec(e.bone), i = m && +m[1];
-            if (m) R.entries.push({ bone: q.id + '_' + i, name: e.name === 'knee' ? q.id + 'knee' : /^paw/.test(e.name) ? 'paw' + q.id.slice(3) + e.name.slice(3) : i === 3 ? q.id + 'foot' : q.id + 'part' + (i + 1), tris: placeRing(e.tris, q.chain[i]), color: e.name === 'knee' ? knee : e.color });
+            if (m) R.entries.push({ bone: q.id + '_' + i, name: e.name === 'knee' ? q.id + 'knee' : /^paw/.test(e.name) ? 'paw' + q.id.slice(3) + e.name.slice(3) : i === 4 ? q.id + 'foot' : q.id + 'part' + (i + 1), tris: placeRing(e.tris, q.chain[i]), color: e.name === 'knee' ? knee : e.color });
           });
         });
 
         // ---- antennae ----
         var ak = p.antSize / 100, tips = Math.round(p.tips);
         buildLinks(S, L.arm, {
-          g: g, id: 'arm', first: false, fine: fine, color: function (i) { return i === 2 ? hot : hide; }, key: function (i) { return [base, p.antSize, i === 2 ? tips : 0].join(','); },
+          g: g, id: 'arm', first: false, fine: fine, color: function (i) { return i === 2 ? hot : i === 1 ? mark1 : hide; }, key: function (i) { return [base, p.antSize, i === 2 ? tips : 0].join(','); },
           shape: function (a, i, tip) {
             if (!tip) return linkBody(a, false, 0.2);
             var c = a.from;

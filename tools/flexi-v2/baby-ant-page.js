@@ -18,12 +18,12 @@
       ];
       var FACE = {
         size: 100, headSize: 100, chub: 100, cheeks: 50, marks: 0, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0,
-        antSize: 100, tips: 0, legLength: 100, pawSize: 100, feet: 0, knees: 1, links: 3, tailSize: 100, tailTip: 0, ridges: 1, rear: 30, gap: 0.4,
-        skin: hue('Chick Yellow'), accent: hue('Tangerine'), mark: hue('Gold'), pinA: hue('Lilac'), pinB: hue('Cherry'), pinC: hue('Lime'), pinD: hue('Teal')
+        antSize: 100, tips: 3, abdomen: 1, legLength: 100, pawSize: 100, feet: 0, knees: 1, links: 3, tailSize: 100, tailTip: 0, ridges: 0, rear: 30, gap: 0.4,
+        skin: hue('Tangerine'), accent: hue('Cherry'), mark: hue('Chick Yellow'), pinA: hue('Tangerine'), pinB: hue('Tangerine'), pinC: hue('Tangerine'), pinD: hue('Teal')
       };
       function dye(skin, accent, mark, a, b, c, d) { return { skin: hue(skin), accent: hue(accent), mark: hue(mark), pinA: hue(a), pinB: hue(b), pinC: hue(c), pinD: hue(d) }; }
       var DYES = [
-        dye('Chick Yellow', 'Tangerine', 'Gold', 'Lilac', 'Cherry', 'Lime', 'Teal'), dye('Teal', 'Coral', 'Mint', 'Butter', 'Butter', 'Butter', 'Butter'), dye('Bubblegum', 'Violet', 'Cream', 'Sky', 'Mint', 'Butter', 'Peach'), dye('Sky', 'Blueberry', 'Cream', 'Chick Yellow', 'Bubblegum', 'Chick Yellow', 'Bubblegum'),
+        dye('Tangerine', 'Cherry', 'Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Tangerine'), dye('Teal', 'Coral', 'Mint', 'Butter', 'Butter', 'Butter', 'Butter'), dye('Bubblegum', 'Violet', 'Cream', 'Sky', 'Mint', 'Butter', 'Peach'), dye('Sky', 'Blueberry', 'Cream', 'Chick Yellow', 'Bubblegum', 'Chick Yellow', 'Bubblegum'),
         dye('Liquorice', 'Cherry', 'Gold', 'Gold', 'Gold', 'Gold', 'Gold'), dye('Lilac', 'Orchid', 'Butter', 'Mint', 'Mint', 'Sky', 'Sky'), dye('Mint', 'Leaf', 'Cream', 'Tangerine', 'Coral', 'Bubblegum', 'Lilac'), dye('Peach', 'Cocoa', 'Cream', 'Teal', 'Teal', 'Teal', 'Teal')
       ];
       function ant(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
@@ -43,7 +43,7 @@
       // What to do for each edited setting.
       var REACT = {
         size: 'hop', headSize: 'nod', chub: 'shimmy', cheeks: 'nod', marks: 'shimmy', eyes: 'tilt', eyeSize: 'tilt', eyeGap: 'tilt', mouth: 'nod', blush: 'tilt', antSize: 'wave', tips: 'wave', legLength: 'tap', pawSize: 'tap', feet: 'tap', knees: 'tap',
-        links: 'flap', tailSize: 'flap', tailTip: 'flap', ridges: 'flap', rear: 'flap', gap: 'shimmy', hatSize: 'nod', hatTilt: 'tilt', holdSize: 'wave', skin: 'fluffUp', accent: 'wave', mark: 'shimmy', pinA: 'tap', pinB: 'tap', pinC: 'tap', pinD: 'tap'
+        links: 'flap', tailSize: 'flap', tailTip: 'flap', abdomen: 'flap', ridges: 'flap', rear: 'flap', gap: 'shimmy', hatSize: 'nod', hatTilt: 'tilt', holdSize: 'wave', skin: 'fluffUp', accent: 'wave', mark: 'shimmy', pinA: 'tap', pinB: 'tap', pinC: 'tap', pinD: 'tap'
       };
       var WEAR = { // slot: [how it arrives, move, sprites, where]
         hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'link0'], saddle: ['drop', 'hop', ['spark', 'star'], 'link1'],
@@ -54,7 +54,7 @@
         var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, up = p.rear / 100, B0 = L.bands;
         var legs = L.legs.map(function (q) { return { id: q.id, k: q.k, s: q.s, joints: chainJoints(piv, q.chain, L.leg) }; });
         var arms = L.arms.map(function (q) { return { id: q.id, s: q.s, joints: chainJoints(piv, q.chain, L.arm) }; });
-        var bow = [0.45, -1.7, 0.7, 0.3], high = 1.1 * k; // how the knees stand on the stage
+        var bow = [0.45, -1.6, 0.5, 0.5, 0.3], high = 1.1 * k; // how the knees stand on the stage
         var mid = piv({ c: [0, 0, L.chain[1].z] });
         return {
           chain: true, off: [mid[0], 0, 0], stand: mid[2] + 8 * k, turn: 0.62, podium: Math.max(1.02 * k * (0.5 + 0.5 * p.legLength / 100), 0.7),
@@ -94,9 +94,9 @@
       [['L', 'Left'], ['R', 'Right']].forEach(function (s) {
         for (var i = 1; i <= 3; i++) {
           var id = s[0] + i, name = s[1] + ' leg ' + i;
-          [1, 2, 3].forEach(function (n) { PARTS['leg' + id + 'part' + n] = name + ', part ' + n; });
+          [1, 2, 3, 4].forEach(function (n) { PARTS['leg' + id + 'part' + n] = name + ', part ' + n; });
           PARTS['leg' + id + 'knee'] = name + ' knee'; PARTS['leg' + id + 'foot'] = name + ' toes';
-          [2, 3].forEach(function (n) { PARTS['paw' + id + n] = name + ' footwear'; PARTS['paw' + id + n + 'Trim'] = name + ' footwear trim'; });
+          [2, 3, 4].forEach(function (n) { PARTS['paw' + id + n] = name + ' footwear'; PARTS['paw' + id + n + 'Trim'] = name + ' footwear trim'; });
         }
         [1, 2].forEach(function (n) { PARTS['arm' + s[0] + 'part' + n] = s[1] + ' antenna, part ' + n; });
         PARTS['arm' + s[0] + 'tip'] = s[1] + ' antenna tip';
@@ -116,7 +116,7 @@
           dial(FACE, 'Body', 'size', 'Size', 80, 160), dial(FACE, 'Body', 'headSize', 'Head size', 94, 112), dial(FACE, 'Body', 'chub', 'Chubbiness', 94, 112), select(FACE, 'Body', 'marks', 'Back markings', MARKS),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 85, 112), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           dial(FACE, 'Antennae and legs', 'antSize', 'Antenna length', 85, 125), select(FACE, 'Antennae and legs', 'tips', 'Antenna tips', TIPS), dial(FACE, 'Antennae and legs', 'legLength', 'Leg length', 85, 130), dial(FACE, 'Antennae and legs', 'pawSize', 'Toe size', 85, 115), select(FACE, 'Antennae and legs', 'feet', 'Toes', FEET), select(FACE, 'Antennae and legs', 'knees', 'Coloured knees', ['Off', 'On']),
-          { group: 'Abdomen', key: 'links', label: 'Abdomen links', unit: '', min: 2, max: 4, step: 1, value: 3 }, dial(FACE, 'Abdomen', 'tailSize', 'Abdomen size', 90, 118), select(FACE, 'Abdomen', 'tailTip', 'Abdomen tip', TAILS), select(FACE, 'Abdomen', 'ridges', 'Abdomen bumps', ['Off', 'On']),
+          { group: 'Abdomen', key: 'links', label: 'Abdomen links', unit: '', min: 2, max: 4, step: 1, value: 3 }, dial(FACE, 'Abdomen', 'tailSize', 'Abdomen size', 90, 118), select(FACE, 'Abdomen', 'tailTip', 'Abdomen tip', TAILS), select(FACE, 'Abdomen', 'abdomen', 'Abdomen colours', ['Two-tone', 'Stripes', 'Plain']), select(FACE, 'Abdomen', 'ridges', 'Abdomen bumps', ['Off', 'On']),
           dial(FACE, 'Pose on screen', 'rear', 'Raised abdomen', 0, 100),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),

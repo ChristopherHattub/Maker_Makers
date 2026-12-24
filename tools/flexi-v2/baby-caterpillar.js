@@ -4,6 +4,9 @@
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, SLIM_BACK, RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1)) }];
       var PATTERNS = ['Plain', 'Patches', 'Diamonds', 'Stripes', 'Hearts', 'Dots', 'Saddles'], CROWNS = ['Plain', 'Y mark', 'Heart', 'Star', 'Cap'], MOUTHS = ['Little mouth', 'Big smile', 'Tongue out', 'Surprised'], TAILS = ['Bead tail', 'Horn', 'Heart', 'Star', 'Bobble'], FEELERS = ['None', 'Balls', 'Clubs', 'Tufts'], NECK = 6; // links that lift the head
 
+      function headed(f, x0, z0, a, r) { var q = around(f, a, r); return function (x, y, z) { return q(x - x0, y, z - z0); }; } // a function along +z, turned to heading a and moved r mm out from (x0, z0)
+      function sides(i) { return i % 2 ? [-1] : [-1, 1]; } // inside of the coil is cramped: legs there on every other link
+
       // Sizes for the current sliders, in mm at 100% size. The head sits in front (z > 0); the links start behind it and spiral inwards.
       function layout(p) {
         var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, chin: 0, links: [] }, i, l = L.links, n = Math.round(p.links), kind = Math.round(p.tailTip);
@@ -15,8 +18,20 @@
         sizeLinks(l, g);
         L.r0 = 8.4 * hk; L.end = L.r0 + l[0].from; L.joint0 = hitch(l[0].from, l[0].r, g, 0);
         // the printed spiral: rings `lane` apart, from the outside in
-        var tight = 0.23, hub = Math.max.apply(null, l.map(function (a) { return a.next; })) / tight, lane = 2 * 9.6 * ck + 4, len = l.reduce(function (s, a) { return s + a.next; }, 0), R = Math.sqrt(hub * hub + (len + 14) * lane / Math.PI);
+        var tight = 0.23, hub = Math.max.apply(null, l.map(function (a) { return a.next; })) / tight, lane = 2 * (9.6 * ck + 14) + 3, len = l.reduce(function (s, a) { return s + a.next; }, 0), R = Math.sqrt(hub * hub + (len + 14) * lane / Math.PI);
         L.chain = runLinks(l, 0, -L.r0, Math.PI, function (i) { if (i < 4) return 0.03; var b = Math.min(l[i - 1].next / Math.max(R, 22), tight); R -= lane * b / TAU / 2; return b; });
+        // two-part legs under every link, drawn in the link's own frame and moved to its place in the spiral
+        L.leg = sizeLinks([{ r: 1.9, w: 3.2, h: 6, wall: 1.6, slope: 0.3, lift: 0.4 }, { r: 1.9, w: 3.4, h: 6, slope: 0.3, len: 5.4 }], g);
+        L.legJoint = hitch(L.leg[0].from, L.leg[0].r, g, 0); L.legs = [];
+        l.forEach(function (a, i) {
+          if (i === l.length - 1) return;
+          var at = L.chain[i], m = lerp(a.from, a.to, 0.5), r = a.w - 0.6, c = Math.cos(at.turn), sn = Math.sin(at.turn);
+          a.m = m;
+          sides(i).forEach(function (sd) {
+            var h = sd * Math.PI / 2, lc = runLinks(L.leg, r * Math.sin(h), m + r * Math.cos(h), h, function () { return 0; });
+            L.legs.push({ id: 'leg' + (sd < 0 ? 'L' : 'R') + i, i: i, s: sd, chain: lc.map(function (q) { return { x: q.x * c + q.z * sn + at.x, z: q.z * c - q.x * sn + at.z, turn: at.turn + q.turn, bend: 0 }; }) });
+          });
+        });
         return L;
       }
 
@@ -27,24 +42,28 @@
         function skin(b, t) { var at = R.bones[b].at; return function (x, y, z) { return at(x, y, z) - t; }; }
         var base = [p.size, p.gap, p.chub, draft ? 1 : 0].join(','), hide = paint('skin'), mark = paint('mark'), pat = Math.round(p.pattern), last = L.links.length - 1, back = Math.round(p.saddle), kind = Math.round(p.tailTip);
         function key() { R.key = [base, p.headSize].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
+        function hip(b, x0, z0, a, r, w) { return headed(cap([0, 4, -3], [0, 4, b.from - 1.6], w), x0, z0, a, r); }
+        function hipCuts(J, b, x0, z0, a, r) { var sock = socket(J, b.r, g, true), wall = b.from - g / 2; return [[headed(sock, x0, z0, a, r), 0.3], [headed(function (x, y, z) { return Math.min(z - wall, 9 - Math.abs(x), 12 - y); }, x0, z0, a, r), 0]]; }
+        var rb = Math.round(p.rainbow);
+        function tone(i) { return rb === 0 ? paint('r' + (i % 6)) : rb === 1 ? (i % 2 ? mark : hide) : hide; }
         var dress0 = NECK + 3, dress1 = Math.min(last - 5, dress0 + (back === 1 ? 7 : 99)), seatLink = dress0 + 1;
         var blot = [null, any([rod2([0, 2.4], [-3, -1.6], 1.7, 1.5), rod2([-3, -1.6], [3, -1.6], 1.5), rod2([3, -1.6], [0, 2.4], 1.5, 1.7), disc2(2.4)], 1), poly2([[0, 3.7], [5, 0], [0, -3.7], [-5, 0]]), null, function (x, y) { return heart2(4)(x, y + 0.4); }, null, any([rod2([-4.6, 0], [4.6, 0], 2.2), disc2(3)], 1)][pat];
 
         buildLinks(S, L.links, {
-          g: g, id: 'link', first: false, fine: fine, color: function (i) { return i === last && kind !== 1 ? mark : hide; }, key: function (i) { return [base, p.links, i === last ? kind : 0].join(','); },
+          g: g, id: 'link', first: false, fine: fine, color: function (i) { return i === last && kind !== 1 ? mark : tone(i); }, key: function (i) { return [base, p.links, rb, rb === 0 ? i % 6 : i % 2, i === last ? kind : 0].join(','); },
+          cuts: function (a, i) { return i === last ? [] : [].concat.apply([], sides(i).map(function (sd) { return hipCuts(L.legJoint, L.leg[0], 0, a.m, sd * Math.PI / 2, a.w - 0.6); })); },
           same: function (i) { // what a link wears besides its sizes
             var on = back && i >= dress0 && i <= dress1;
             return [i === last, i === 1, on ? back === 3 ? (i - dress0) % 3 : back + (i - dress0) % 2 : '', pat === 3 ? i % 2 : '', p.tailwear && i > last - 6 ? i : ''].join();
           },
           sole: function (a, i) { return i === last && kind !== 1 ? null : { y: 0.2 * a.h, name: 'belly' + (i + 1), color: paint('tummy') }; },
           shape: function (a, i, tip) {
-            if (!tip) { // plump, with a pair of stubby feet on the bed
-              var m0 = lerp(a.from, a.to, 0.55), feet = [-1, 1].map(function (s) { return cap([s * a.w * 0.7, 1.9, m0 - 0.6], [s * (a.w + 0.9), 1.9, m0 + 0.6], 1.9); });
-              return any([linkBody(a, false, 0.3)].concat(feet), 0.8);
+            if (!tip) { // plump, with a hip on each side for a two-part leg
+              return any([linkBody(a, false, 0.3)].concat(sides(i).map(function (sd) { return hip(L.leg[0], 0, a.m, sd * Math.PI / 2, a.w - 0.6, 3.4); })), 1.2);
             }
             var c = a.from, k = a.w / 6, l = [], j;
             if (kind === 1) return function (x, y, z) { var u = clamp((z - c) / a.len, 0, 1), w = a.w * (1.05 - 0.72 * u), h = a.h * (0.56 - 0.36 * u); return (Math.hypot(x / w, (y - h * 0.78) / h) - 1) * Math.min(w, h) * 0.9; };
-            if (kind === 0) { for (j = 0; j < 5; j++) { var q = (5 - j * 0.52) * Math.min(k, 1.15); l.push(ell([0, q * 0.7, c + 2.6 + j * 4.7], [q, q * 0.95, 3.5 - 0.1 * j])); } return any(l, 0.5); }
+            if (kind === 0) return any([ell([0, 6 * k, c + 6 * k], [7.4 * k, 6.6 * k, 7.6 * k])].concat([-1, 1].map(function (sd) { return cap([sd * 3.4 * k, 9 * k, c + 6 * k], [sd * 4.6 * k, 13.4 * k, c + 6.6 * k], 1.6 * k, 0.9 * k); })), 1);
             if (kind === 4) return ell([0, 5, c + 6.4], [6.6, 6.2, 7]);
             return any([linkBody(Object.assign({}, a, { to: c + 8 }), true), put(pillow(kind === 2 ? heart2(7) : star2(5, 9, 4.7), 1.3, 2), [0, 3.1, c + 8.4], 0, 1, kind === 2 ? 90 : -90)], 1);
           },
@@ -69,6 +88,21 @@
         });
         placeLinks(R, S, 'link', L.chain);
         L.links.forEach(function (a, i) { shareLink(R, S, 'link' + i, L.chain[i]); });
+        // ---- legs: made once, copied under every link ----
+        buildLinks(S, L.leg, {
+          g: g, id: 'leg', first: false, fine: fine, color: function (i) { return hide; }, key: function () { return [base, 'leg'].join(','); },
+          shape: function (a, i, tip) {
+            if (!tip) return linkBody(a, false, 0.24);
+            var c = a.from;
+            return any([cap([0, 2.4, c + 1], [0, 2.2, c + 2.6], 2.4), ell([0, 2.1, c + 3.4], [3.6, 2.1, 2.9])], 0.6);
+          }
+        });
+        L.legs.forEach(function (q) {
+          S.entries.forEach(function (e) {
+            var m = /^leg(\d)$/.exec(e.bone);
+            if (m) R.entries.push({ bone: q.id + '_' + m[1], name: q.id + (m[1] === '1' ? 'foot' : 'part1'), tris: placeRing(e.tris, q.chain[+m[1]]), color: tone(q.i) });
+          });
+        });
 
         // ---- head: a rounded wedge, flat under the chin ----
         var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 18 * hk, ex = 10.2 * hk * eg, ey = 11.6 * hk, es = p.eyeSize / 100 * hk * 0.86;
