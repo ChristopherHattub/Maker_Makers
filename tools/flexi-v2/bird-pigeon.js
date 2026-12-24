@@ -5,7 +5,7 @@
       var SPECIES = {
         crests: ['None', 'Crest', 'Plume', 'Pompom'],
         base: {
-          hw: 0.95, hh: 0.96, hd: 1.0, chub: 1.04, bib: 3, bibTop: 36, bibStep: 5.4, bibDepth: 2.1,
+          hw: 0.95, hh: 0.96, hd: 1.0, chub: 1.04, bib: 4, bibTop: 36, bibStep: 5.4, bibDepth: 2.1,
           eye: { x: 1.1, y: 0, size: 1.0, ring: 0 },
           beak: { len: 6.4, w: 3.8, h: 3.3, drop: 1.0, hook: 0.3, lower: 0.82, cere: 1.7, y: 0.3, gape: 1.8 },
           tail: { n: 5, len: 25, wid: 5.6, th: 1.6, spread: 0.3, pitch: 0.8, y: 36, fork: 0.1, tip: 0.25 },

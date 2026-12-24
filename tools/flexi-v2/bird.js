@@ -5,7 +5,7 @@
       // the wings, the feet, the crest and the markings. All of it is picked by the `kind` setting plus the sliders.
       // =======================================================================
       var BIRD_BASE = {
-        hw: 1, hh: 1, hd: 1, muzzle: null,                       // head width, height, depth; an extra blob in front of the face: [rx, ry, rz, up]
+        head: 0.82, hw: 1, hh: 1, hd: 1, muzzle: null,                       // head width, height, depth; an extra blob in front of the face: [rx, ry, rz, up]
         chub: 1,                                                 // body width, times the Chubbiness slider
         bib: 1, bibTop: 36, bibStep: 5.6, bibDepth: 2,           // layers of scalloped breast feathers: how many, the top hem's height, the gap between hems, how far they stand out
         eye: { x: 1, y: 0, size: 1, ring: 0 },                   // spacing times, up or down in mm, size times, ring: radius of a coloured ring (mm per eye size)
@@ -42,9 +42,8 @@
       // A fan of tail feathers rooted in the rump. Returns [shape, reach]: the whole fan and how far back it reaches in mm.
       function tailFan(K, p, tk) {
         var T = K.tail, n = Math.round(T.n), len = T.len * tk, base = [0, T.y, -23], pitch = T.pitch, out = [], i;
-        if (!T.up) pitch = Math.min(pitch, Math.asin(Math.max(0.05, Math.min(0.95, (T.y - BED - 2.5) / len)))); // the tip stays above the bed
         for (i = 0; i < n; i++) {
-          var f = n === 1 ? 0 : i / (n - 1) * 2 - 1, yaw = f * T.spread, lenI = len * (1 - 0.18 * Math.abs(f) + T.fork * (Math.abs(f) - 0.5) * 0.5), pi = T.up ? -Math.abs(pitch) - 0.25 * Math.abs(f) : pitch + 0.05 * Math.abs(f);
+          var f = n === 1 ? 0 : i / (n - 1) * 2 - 1, yaw = f * T.spread, lenI = len * (1 - 0.18 * Math.abs(f) + T.fork * (Math.abs(f) - 0.5) * 0.5), pi = T.up ? -Math.abs(pitch) - 0.25 * Math.abs(f) : Math.asin(clamp((T.y - BED + 0.6) / lenI, 0.3, 0.9)); // every tip stands on the bed
           out.push(leaf(base, yaw, pi, lenI, T.wid * (1 - 0.12 * Math.abs(f)), T.th));
         }
         return [any(out, 1.2), Math.cos(pitch) * len];
@@ -52,7 +51,7 @@
 
       // The bill, drawn on its own: z out of the face, y up, x across. Two tapering rods, the upper one curving down (and hooking at the tip).
       function bill(B, bs, open) {
-        var len = B.len, drop = B.drop, hook = B.hook, jl = len * B.lower, flatten = B.flat || 0.9, i, up = [], lo = [], n = 4;
+        var len = B.len, drop = B.drop, hook = B.hook, jl = len * B.lower, flatten = B.flat || 0.9, i, up = [], lo = [], n = 9;
         function tip(t) { return 0.7 - drop * t * t - hook * 3.2 * Math.pow(Math.max(0, t - 0.72) / 0.28, 2); } // height of the ridge along the bill
         for (i = 0; i < n; i++) {
           var t0 = i / n, t1 = (i + 1) / n, r0 = B.h * (1 - 0.78 * t0), r1 = B.h * (1 - 0.78 * t1);
@@ -62,7 +61,7 @@
         }
         var sq = (B.w / B.h) * flatten; // the rods are round; squeeze them to the bill's width
         function wide(f) { return function (x, y, z) { return f(x / sq, y, z) * Math.min(sq, 1); }; }
-        return { upper: wide(any(up, 0.6)), lower: wide(any(lo, 0.5)) };
+        return { upper: wide(any(up)), lower: wide(any(lo)) };
       }
 
       // Toes: capsules out from the ankle, with a claw at the tip; or a flat web between them.
@@ -74,7 +73,7 @@
           var outline = poly2(pts);
           l.push(function (x, y, z) { var w = outline(x - X, z - Z); return Math.max(w, Math.abs(y - 1.2) - 1.15 - 0.5 * Math.max(w, 0)) * 0.9 - 0.05; });
         }
-        function lowY(rad) { return Math.max(rad - 0.15, 0.2); } // a rod lying on the bed: its underside is on it
+        function lowY(rad) { return Math.max(rad * 0.62, 0.2); } // a rod lying on the bed, sunk in so that its sides start at 45 degrees
         for (i = 0; i < n; i++) {
           var a2 = ((n === 1 ? 0 : i / (n - 1) - 0.5) * 2 * 0.62 + s * 0.12) * (F.web ? 1 : 1.15), len = F.len * fk * (i === (n - 1) / 2 ? 1.06 : 0.92);
           var ex = X + Math.sin(a2) * len, ez = Z + Math.cos(a2) * len, r2 = r * 0.72;
@@ -82,7 +81,7 @@
           if (F.claw) l.push(cap([ex, lowY(r2), ez], [ex + Math.sin(a2) * F.claw * 2.4 * fk, lowY(r * 0.2), ez + Math.cos(a2) * F.claw * 2.4 * fk], r2, r * 0.2));
         }
         if (F.back) l.push(cap([X, lowY(r), Z], [X, lowY(r * 0.75), Z - 7 * fk], r, r * 0.75), cap([X, lowY(r * 0.75), Z - 7 * fk], [X, lowY(r * 0.2), Z - 7 * fk - F.claw * 2.2 * fk], r * 0.75, r * 0.2));
-        l.push(ell([X, 3, Z - 0.5], [r * 1.5, 3.4, r * 1.5]));
+        l.push(ell([X, 1.9, Z - 0.5], [r * 1.5, 3.4, r * 1.5]));
         return any(l, 1.1);
       }
 
@@ -129,7 +128,7 @@
       // The proportions for the current sliders, in mm at 100% size (the whole bird is scaled at the end). Feet stand on y = 0.
       var BED = 12.5, CHIN = 45; // the heights the body and the head stand on when printed
       function layout(p) {
-        var K = kindOf(p), g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100 * K.chub, L = { g: g, hk: hk, ck: ck, chin: CHIN, K: K };
+        var K = kindOf(p), g = p.gap / (p.size / 100), hk = p.headSize / 100 * K.head, ck = p.chub / 100 * K.chub, L = { g: g, hk: hk, ck: ck, chin: CHIN, K: K };
         L.hz = 7;
         L.hr = [19.5 * hk * K.hw, 17.5 * hk * K.hh, 16.5 * hk * K.hd]; L.hc = [0, CHIN + 19.5 * hk * K.hh, L.hz];
         L.top = L.hc[1] + L.hr[1]; L.cc = [0, 27.6, 4];
@@ -157,7 +156,7 @@
         // ---- head: a narrow crown melting into wide cheeks, flat under the chin ----
         var chk = p.cheeks / 100, crestName = SPECIES.crests[Math.round(p.crest)] || 'None', ts = p.crestSize / 100 * hk, hatOn = Math.round(p.hat), W = 25 * hk * K.hw + 3;
         var hides = hatOn && [8, 9].indexOf(hatOn) < 0;
-        var parts = [ell([0, CHIN + 21 * hk * K.hh, L.hz - 0.5], [18.8 * hk * K.hw, 16 * hk * K.hh, 16.8 * hk * K.hd]), ell([0, CHIN + 10.8 * hk, L.hz], [(19.7 + 3.4 * chk) * hk * K.hw, 16 * hk, (17.4 + chk) * hk * K.hd])];
+        var parts = [ell([0, CHIN + 21 * hk * K.hh, L.hz - 0.5], [18.8 * hk * K.hw, 16 * hk * K.hh, 16.8 * hk * K.hd]), ell([0, CHIN + 10.8 * hk, L.hz], [(17.4 + 3.4 * chk) * hk * K.hw, 16 * hk, (16.6 + chk) * hk * K.hd])];
         if (K.muzzle) parts.push(ell([0, CHIN + (9 + K.muzzle[3]) * hk, L.hz + 12 * hk * K.hd], [K.muzzle[0] * hk, K.muzzle[1] * hk, K.muzzle[2] * hk]));
         var headF = any(parts, 7), crest = !hides && crestName !== 'None' ? crestOf(crestName, L.top - 2.5, L.hz, ts, hk, K) : null;
         if (crest && crest.join) headF = any([headF, crest.shape], 2);
@@ -172,11 +171,11 @@
         var nb = Math.round(K.bib);
         var bibs = function (x, y, z) { // layers of breast feathers, each a slightly raised sheet with a scalloped hem
           var d = egg(x, y, z);
-          if (fl < 0.02 || nb < 1 || z < 4 || d > 4 || d < -4) return d;
-          var up = 0, side = clamp((13.5 - Math.abs(x)) / 4, 0, 1);
+          if (fl < 0.02 || nb < 1 || z < 2 || d > 4 || d < -4) return d;
+          var up = 0, side = clamp((16.5 * ck - Math.abs(x)) / 3, 0, 1) * clamp((z - 2) / 4, 0, 1);
           for (var q = 0; q < nb; q++) {
-            var hem = K.bibTop - q * K.bibStep - 3.6 * Math.sqrt(Math.abs(Math.cos(x * 0.58 + q * 1.1))) + 0.012 * x * x;
-            up = Math.max(up, K.bibDepth * (1 - q * 0.18) * side * clamp((y - hem) * 1.2, 0, 1) * clamp((K.bibTop + 11 - y) / 8, 0, 1));
+            var hem = K.bibTop - q * K.bibStep - 3.4 * Math.sqrt(Math.abs(Math.cos(x * 0.5 + q * Math.PI / 2))) + 0.012 * x * x;
+            up = Math.max(up, K.bibDepth * side * clamp((y - hem) * 1.5, 0, 1) * clamp(1 - (y - hem) / (K.bibStep * 1.9), 0, 1)); // thick at the hem, thin where the row above covers it
           }
           return d - fl * up;
         };
@@ -208,17 +207,25 @@
           function near(x, y, z) { return g + 0.12 + (1.2 + tux * 0.7) * clamp((Math.max(Math.hypot(s * x - pin[0], y - pin[1]) - 5, Math.abs(z - pin[2]) - nw)) / 2, 0, 1); }
           // drawn flat, u along the body (the front is +u) and v up: a shoulder cover over rows of long feathers, each row a little further out
           var feathers = [], rows = Math.round(WG.rows), j;
+          var S0 = [2, wy + 3], low0 = -1 - 0.26 * WG.len, far = Math.max(WG.len * (0.9 + 0.12 * WG.point) + low0 - 2, 5); // feathers fan out from the shoulder: the lowest stands on the bed, the tips climb back at 45 degrees
           for (j = 0; j < rows; j++) {
-            var f0 = rows === 1 ? 0 : j / (rows - 1), tipV = BED + 2.2 * wk - 0.4 + f0 * (WG.h * 0.9) * wk, tipU = 2 - WG.len * wk * (1 - 0.14 * f0 + WG.point * (1 - f0) * 0.2);
-            feathers.push(put(pillow(rod2([2, wy + 3 - f0 * 3 * wk], [tipU, tipV], 5.6 * wk, 2.2 * wk), 1.3, 1.5), [X + (rows - 1 - j) * 0.45, 0, 0], 0, 1, 0, -90));
+            var f0 = rows === 1 ? 0 : j / (rows - 1);
+            feathers.push(put(pillow(rod2([2, wy + 2 + f0 * 4 * wk], [(low0 - f0 * far) * wk, BED + 2.4 + f0 * far * 1.02 * wk], 5.6 * wk, 3 * wk), 1.3, 1.5), [X + (rows - 1 - j) * 0.45, 0, 0], 0, 1, 0, -90));
           }
+          feathers.push(put(pillow(rod2([low0 * wk, BED + 2], [(low0 + 7) * wk, BED + 2], 3), 1.3, 1.5), [X + (rows - 1) * 0.45, 0, 0], 0, 1, 0, -90));
+          var layers = function (y, z) { // the outside is laid in overlapping rows of feathers, each with a scalloped hem
+            var dz = z - S0[0], dy = y - S0[1], a = Math.atan2(dy, -dz), d = Math.hypot(dz, dy) / wk, up = 0;
+            for (var q = 1; q <= 3; q++) up += clamp((q * 6 + 3 * Math.sqrt(Math.abs(Math.cos(a * (1 + 2 * q) + q))) - d) * 1.6, 0, 1);
+            var u = -a * 7.6, vane = Math.abs(((u % 1) + 1) % 1 - 0.5) * 2; // long flight feathers: a groove between each pair
+            return 1.25 * up + 1.1 * clamp((d - 17) / 2, 0, 1) * (1 - Math.pow(vane, 5));
+          };
           var cover = any([ell2([2, wy + 1], [(6 + 5 * WG.cover) * wk, (7 + 4 * WG.cover) * wk]), ell2([-6 * wk, wy - 1 * wk], [8 * wk, 4.6 * wk * WG.cover])], 0.5);
-          var thin = any(feathers.concat([put(pillow(cover, 2.2, 2.6), [X + rows * 0.45, 0, 0], 0, 1, 0, -90)]));
+          var thin = any(feathers.concat([put(pillow(cover, 1.3, 1), [X + rows * 0.45, 0, 0], 0, 1, 0, -90)]));
           var arm = any([cap([pin[0], pin[1], pin[2]], [pin[0] + 1, pin[1], pin[2]], 4.2), cap([pin[0] + 1, pin[1], pin[2]], [X, wy + 4 * wk, 5.5], 4.2, 3.8)], 0.5);
-          var wing = any([thin, arm], 2.5), f = function (x, y, z) { return wing(s * x, y, z); };
+          var wing = any([thin, arm], 2.5), f = function (x, y, z) { var X1 = s * x, d = wing(X1, y, z); return d > 3 || d < -4 || X1 < X ? d : d - layers(y, z) * clamp((X1 - X) / 1.2, 0, 1); };
           key('wingSize'); R.key += tux + KC;
           R.bone(id, BED, [[function (x, y, z) { return s * x < pin[0] + 3.2 ? Math.abs(z - pin[2]) - 2.7 - Math.max(0, s * x - pin[0] - 1.6) * 2 : -9; }, 0.3]]);
-          R.add(id, id, f, pc('wing'), { box: [[Math.min(s * (pin[0] - 6), s * (X + 8)), BED, -(WG.len + 6) * wk - 4], [Math.max(s * (pin[0] - 6), s * (X + 8)), 41, 17 * wk + 6]], reach: 0.62, cell: draft ? 1.3 : 0.7, avoid: [['chest', near], ['tummy', g + 1.3 + tux * 0.7], ['tail', g + 1.3], ['head', g + 1]] });
+          R.add(id, id, f, pc('wing'), { box: [[Math.min(s * (pin[0] - 6), s * (X + 11)), BED, -(WG.len + 6) * wk - 4], [Math.max(s * (pin[0] - 6), s * (X + 11)), 41, 17 * wk + 6]], reach: 0.62, cell: draft ? 1.3 : 0.7, avoid: [['chest', near], ['tummy', g + 1.3 + tux * 0.7], ['tail', g + 1.3], ['head', g + 1]] });
         });
         // ---- feet: toes with claws, or a web, or a shoe, on a leg that clicks into the chest ----
         [-1, 1].forEach(function (s, k) {
@@ -240,7 +247,9 @@
         R.add('head', 'eyes', any(eyes.ink), '#24222c', eyeBox);
         if (eyes.shine.length) R.add('head', 'shine', any(eyes.shine), '#ffffff', eyeBox);
         key('beak', 'beakSize', 'crest'); R.key += KC;
-        var B = K.beak, bs = p.beakSize / 100 * hk, by = CHIN + 10.6 * hk + B.y * hk, open = Math.round(p.beak), shape = bill(B, bs, open);
+        var B = K.beak, bs = p.beakSize / 100 * hk * (B.scale || 1.25), by = CHIN + 12.2 * hk + B.y * hk, open = Math.round(p.beak), shape = bill(B, bs, open);
+        var hang = by - CHIN - 0.9 * bs * Math.max(B.drop + 3.2 * B.hook - 0.7 + 0.22 * B.h, B.h * 0.9 + B.gape * open + 0.4 * B.drop); // a bill that ends just above the bed comes down to it
+        if (hang > 0 && hang < 3.5) by -= hang;
         var bx = Math.max(B.w, 6) * bs + 4, bbox = fo(by - 14 * bs, by + 9 * bs, bx + 6);
         if (open) R.add('head', 'mouth', R.onFront('head', ell([0, -B.h * 0.7 - B.gape * 0.4, B.len * 0.3], [B.w * 0.7, B.h * 0.8, B.len * 0.35]), 0, by, 0, bs), '#d94f6b', bbox);
         R.add('head', 'beak', R.onFront('head', any([shape.upper, shape.lower]), 0, by, 0, bs), pc('beakColor'), bbox);
@@ -261,19 +270,24 @@
         if (has('hood')) patch('head', 'hood', function (x, y, z) { return Math.max(CHIN + 8.5 * hk - y + 0.12 * Math.max(z - L.hz, 0) * 0 - 0.1 * (z - L.hz), 0); }, pc('accent'), hb);
         if (has('mask')) patch('head', 'mask', function (x, y, z) { var q = Math.abs(x) - ex * 1.0; return Math.max(Math.hypot((x - Math.sign(x) * ex) * 0.7, (y - ey + 4 * hk) * 0.5) - 8 * hk, z - L.hz - 3 < -14 ? 9 : -9) * 1; }, pc('accent'), hb);
         if (has('disc')) patch('head', 'disc', function (x, y, z) { var d = Math.min(Math.hypot((x - 8.5 * hk) * 0.78, (y - ey - 1 * hk) * 0.62), Math.hypot((x + 8.5 * hk) * 0.78, (y - ey - 1 * hk) * 0.62)) - 10.5 * hk; return Math.max(d, L.hz + 3 - z); }, pc('accent'), hb);
-        if (has('cheek')) patch('head', 'cheeks', function (x, y, z) { return Math.hypot((Math.abs(x) - 13 * hk * K.hw) * 0.9, (y - (CHIN + 11 * hk)) * 0.6, (z - L.hz - 5) * 0.8) - 6.5 * hk; }, pc('accent'), hb);
+        if (has('cheek')) patch('head', 'cheeks', function (x, y, z) { return Math.hypot((Math.abs(x) - 13 * hk * K.hw) * 0.9, (y - (CHIN + 11 * hk)) * 0.6, (z - L.hz - 3) * 0.8) - 6.2 * hk; }, pc('accent'), hb);
         if (has('brow')) patch('head', 'brow', function (x, y, z) { return Math.max(Math.hypot((Math.abs(x) - ex) * 0.5, (y - ey - 5.5 * es) * 1.1) - 3.4 * hk, -z + L.hz + 1); }, pc('accent'), hb);
         if (has('collar')) patch('chest', 'collar', function (x, y, z) { return Math.max(Math.abs(y - 38.6) - 2.3 + 0.0025 * x * x - 0.5 * Math.sin(x * 0.55), -z - 4 + 1, -9); }, pc('accent'), boxes.chest);
         if (has('bib')) patch('chest', 'bib', function (x, y, z) { return Math.max(y - 40, 28 - y + 0.01 * x * x, 2.5 - z, Math.abs(x) - 11 * ck); }, pc('accent'), boxes.chest);
+        if (has('breast')) { // a falcon's front: pale above, a warm band of feathers below
+          var front = function (x, y, z) { return Math.max(3.5 - z, Math.abs(x) - 14.5 * ck); }, scal = function (x) { return 2.4 * Math.sqrt(Math.abs(Math.cos(x * 0.5))); };
+          patch('chest', 'breast', function (x, y, z) { return front(x, y, z); }, pc('belly'), boxes.chest);
+          R.add('chest', 'band', both(skin('chest', 0.8), function (x, y, z) { return Math.max(front(x, y, z), y - 28 + scal(x), 18.5 - scal(x + 3) - y); }), pc('accent'), boxes.chest);
+        }
         if (K.belly && p.belly >= 1) {
           patch('chest', 'belly', ell([0, 20, 24], [(11.5 + K.belly * 2) * ck, 10 + K.belly * 4, 15 + K.belly * 3]), pc('belly'), boxes.chest);
         }
         if (has('tailtip')) patch(rump, 'tailTip', function (x, y, z) { return Math.max(z + 23 + fan[1] * (1 - K.tail.tip), fan[0](x, y, z) + 0.4); }, pc('tip'), { box: [[-bw - 6, BED, tailZ], [bw + 6, 64, -22]], cell: draft ? 1.3 : 0.6 });
         [-1, 1].forEach(function (s) {
-          var id = s < 0 ? 'wingL' : 'wingR', WG = K.wing, wb = { box: [[Math.min(s * (pin[0] - 6), s * (L.wingX + 8)), BED, -(WG.len + 6) * wk - 4], [Math.max(s * (pin[0] - 6), s * (L.wingX + 8)), 41, 17 * wk + 6]], cell: draft ? 1.2 : 0.5 };
-          if (has('wingtip')) patch(id, id + 'Tip', function (x, y, z) { return z - (2 - WG.len * wk * 0.6); }, pc('tip'), wb);
-          if (has('wingbars')) patch(id, id + 'Bars', function (x, y, z) { var u = z * 0.34 + y * 0.12; return Math.max((Math.abs(((u % 1) + 1) % 1 - 0.5) - 0.17) * 3, z - 4, -z - WG.len * wk); }, pc('tip'), wb);
-          if (has('wingedge')) patch(id, id + 'Edge', function (x, y, z) { return Math.max(y - BED - 5.5, -(z + 2) ); }, pc('accent'), wb);
+          var id = s < 0 ? 'wingL' : 'wingR', WG = K.wing, wb = { box: [[Math.min(s * (pin[0] - 6), s * (L.wingX + 11)), BED, -(WG.len + 6) * wk - 4], [Math.max(s * (pin[0] - 6), s * (L.wingX + 11)), 41, 17 * wk + 6]], cell: draft ? 1.2 : 0.5 };
+          if (has('wingtip')) patch(id, id + 'Tip', function (x, y, z) { return 14.5 * wk + 0.12 * WG.len - Math.hypot(z - 2, y - BED - WG.h * wk - 3); }, pc(K.quill || 'tip'), wb);
+          if (has('wingbars')) patch(id, id + 'Bars', function (x, y, z) { var dz = z - 2, dy = y - BED - WG.h * wk - 3, d = Math.hypot(dz, dy) / wk - 2 * Math.sqrt(Math.abs(Math.cos(Math.atan2(dy, -dz) * 8.6 + 4))); return Math.max(Math.min(Math.abs(d - 13.4), Math.abs(d - 20.5)) - 1.7, pin[0] + 4 - s * x); }, pc('tip'), wb);
+          if (has('wingedge')) patch(id, id + 'Edge', function (x, y, z) { var dz = z - 2, dy = y - BED - WG.h * wk - 3, d = Math.hypot(dz, dy) / wk; return Math.max(Math.abs(d - 13.6 - 1.6 * Math.sqrt(Math.abs(Math.cos(Math.atan2(dy, -dz) * 6)))) - 0.8, pin[0] + 4 - s * x); }, pc('accent'), wb);
         });
         dressBird(p, R, L, { col: col, skin: skin, fine: fine, low: low, rump: rump, waist: waist, boxes: boxes, draft: draft, key: key });
         return { rig: R, L: L };

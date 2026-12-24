@@ -51,7 +51,7 @@
       var paintHidden = PAINTS.map(function (k) { return { group: 'Wardrobe', tab: 'dress', key: k, label: k, unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; });
       var NAMES = {
         head: 'Head', chest: 'Chest', tummy: 'Middle', tail: 'Rump and tail', comb: 'Comb', wingL: 'Left wing', wingR: 'Right wing', footL: 'Left foot', footR: 'Right foot', eyes: 'Eyes', eyering: 'Eye rings', shine: 'Eye sparkle', beak: 'Beak', mouth: 'Mouth', blush: 'Blush', belly: 'Chest patch',
-        cere: 'Cere', wattle: 'Wattle', cap: 'Cap', hood: 'Hood', mask: 'Face mask', cheeks: 'Cheek patches', brow: 'Brows', collar: 'Neck ring', bib: 'Throat patch', tailTip: 'Tail tips',
+        cere: 'Cere', wattle: 'Wattle', cap: 'Cap', hood: 'Hood', mask: 'Face mask', cheeks: 'Cheek patches', brow: 'Brows', collar: 'Neck ring', bib: 'Throat patch', breast: 'Breast', band: 'Breast band', tailTip: 'Tail tips',
         wingLTip: 'Left wing tip', wingRTip: 'Right wing tip', wingLBars: 'Left wing bars', wingRBars: 'Right wing bars', wingLEdge: 'Left wing edge', wingREdge: 'Right wing edge',
         hat: 'Hat', hatTrim: 'Hat trim', glasses: 'Glasses', glassesLens: 'Lenses', neck: 'Neckwear', neckTrim: 'Neckwear trim', top: 'Top', topTrim: 'Top trim', middle: 'Outfit middle', middleTrim: 'Outfit middle trim', bottoms: 'Outfit back', bottomsTrim: 'Outfit back trim',
         hold: 'Held item', holdTrim: 'Held item trim', holdStick: 'Stick', shoesL: 'Left shoe', shoesLTrim: 'Left shoe trim', shoesR: 'Right shoe', shoesRTrim: 'Right shoe trim'

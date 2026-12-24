@@ -5,7 +5,7 @@
       var SPECIES = {
         crests: ['None', 'Comb', 'Big comb', 'Rose comb', 'Pompom', 'Mohawk'],
         base: {
-          hd: 1.0, chub: 1.06, bib: 2, bibTop: 35, bibStep: 6, bibDepth: 2.1,
+          hd: 1.0, chub: 1.06, bib: 3, bibTop: 37, bibStep: 6, bibDepth: 2.1,
           eye: { x: 1.0, y: 0, size: 1.05, ring: 0 },
           beak: { len: 6.8, w: 4.8, h: 3.6, drop: 1.0, hook: 0.2, lower: 0.78, y: -0.4, gape: 2.2 },
           tail: { n: 5, len: 31, wid: 7.4, th: 1.7, spread: 0.62, pitch: 0.95, up: true, y: 31, fork: 0, tip: 0 },
