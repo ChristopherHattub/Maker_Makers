@@ -99,12 +99,15 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 
 ## Joints that hold (2026-12-24)
 
-`node tools/flexi/check-joints.mjs programs/<page>.html [preset]` turns every joint until it touches and pulls it in 26 directions. A joint that can leave with less than 0.3 mm of plastic in the way is reported as LOOSE. Run it next to `check-flexi.mjs`, which only measures clearance: a joint that is not locked at all passes that one. It found two faults:
+`node tools/flexi/check-joints.mjs programs/<page>.html [preset]` turns every joint until it touches and pulls it in 26 directions. A joint that can leave with less than 0.3 mm of plastic in the way is reported as LOOSE. Run it next to `check-flexi.mjs`, which only measures clearance: a joint that is not locked at all passes that one. It found these faults, all fixed in the kit or the animal files:
 
 - **Legs on `axle`** (cat, dragon, crocodile) had no locking cone: the leg's sampling box began 1 mm inside the body, so the cone was cut off and the legs slid out. The box has to reach `x0 - 8`.
-- **Balls under about 3.5 mm** could drop out through the bottom of the socket. Below 4.5 mm the ball and its cavity now taper at 45 degrees underneath, and the mouth is a little narrower. Clearances did not change (0.34 mm or more at the 0.4 mm setting).
+- **Every `hitch` socket was too wide at the middle.** Its 45 degree roof began at the ball's equator, 1.4 mm outside the cavity, instead of where it touches the cavity higher up. That thinned the walls and opened the mouth.
+- **Balls under about 4.5 mm** could drop out through the bottom of the socket. The ball and its cavity now taper at 45 degrees underneath, and the mouth is narrower (`flare`, `widen`).
+- **Rounded shapes left no lip around the socket.** A head, hip or slim link curves away before the gap plane. `cuff(J, r, g, wall, high)` adds a solid collar there: join it to any new head, stub or link that holds a ball. `buildLinks` adds it by itself when the next ball is under 3.1 mm.
+- **A socket open on top** (`openLink`, low links) holds about half as well as a roofed one. Give a link enough height for the roof if you can: 8.9 mm for a 2.8 mm ball.
 
-Still weak on the defaults, held by less than 0.3 mm: the outer octopus arm links, the scorpion's legs and body bands, the first joints of the snake and the crocodile's head, the first tail joint of the cat. Bigger balls would fix them. None of this has been printed.
+On the defaults every joint of the eight live flexis now holds by 0.2 mm or more. A wider clearance weakens the hold, because the ball gets more room to slip: at 0.5 mm the weakest is about 0.14 mm, and at 0.6 mm small balls come out, so the clearance slider stops at 0.5 mm on the cat, dragon, crocodile, scorpion and snake. None of this has been printed.
 
 ## Checks (2026-12-23)
 

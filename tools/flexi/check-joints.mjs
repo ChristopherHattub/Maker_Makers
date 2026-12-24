@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Do the joints of a dress-up flexi move, and do they hold? For every two pieces that print joined together this
 //   turns one against the other about the joint until they touch (yaw, pitch, roll), and
-//   pulls one away from the other in 26 directions. If it can leave in a straight line without being blocked, the joint falls apart.
+//   pulls one away from the other in 26 directions, starting with the line between them. If it can leave in a straight line without being blocked, the joint falls apart.
 // It works on the pieces' own sampled solids, so it sees what is really printed, not what the code meant to print.
 // Usage: node tools/flexi/check-joints.mjs programs/<name>.html [preset label] [--set key=value ...] [--only text]
 // Exit code 1 when a joint is fused, comes apart or hardly moves. check-flexi.mjs measures the clearances more finely; run both.
@@ -118,7 +118,8 @@ for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j
   const range = (ax) => { let t = 0; while (t < 60 && depth(A, B, pa, pb, c, turn(ax, (t + 3) * Math.PI / 180), still, -0.15) > -0.15) t += 3; return t; };
   const both = (ax) => range(ax) + range(ax.map((v) => -v)), yaw = both([0, 1, 0]), pitch = both(over), roll = both(along);
   let out = null, grip = 9; // grip: plastic in the way in the weakest direction
-  for (const d of DIRS) { let w = 9; for (let s = 0.5; s <= 14 && w > -0.8; s += 0.5) w = Math.min(w, depth(A, B, pa, pb, c, null, d.map((v) => v * s), -0.8)); if (-w < grip) { grip = -w; out = d; } }
+  for (const d of DIRS.map(([q, y, t]) => [over[0] * q + along[0] * t, y, over[2] * q + along[2] * t])) { // sideways, up and along the line between the two pieces, whichever way they lie
+    let w = 9; for (let s = 0.5; s <= 14 && w > -0.8; s += 0.5) w = Math.min(w, depth(A, B, pa, pb, c, null, d.map((v) => v * s), -0.8)); if (-w < grip) { grip = -w; out = d; } }
   const free = Math.max(yaw, pitch, roll);
   count++;
   if (grip >= HOLD) tie(A.id, B.id); else loose.push([A.id, B.id]);
