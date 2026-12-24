@@ -1604,16 +1604,61 @@
     ]
   },
   "flexi-baby-dog": {
+    "defaults": [
+      "overhang"
+    ],
+    "French bulldog": [
+      "overhang"
+    ],
+    "Corgi": [
+      "overhang"
+    ],
+    "Dachshund": [
+      "overhang"
+    ],
+    "Husky": [
+      "overhang"
+    ],
     "Pug": [
       "overhang"
     ],
+    "Dalmatian": [
+      "overhang"
+    ],
+    "Candy pup": [
+      "overhang"
+    ],
+    "Brown and white": [
+      "overhang"
+    ],
+    "Cosy pup": [
+      "overhang"
+    ],
     "Birthday": [
+      "overhang"
+    ],
+    "Santa paws": [
+      "overhang"
+    ],
+    "Pup in boots": [
+      "overhang"
+    ],
+    "Rainy day": [
+      "overhang"
+    ],
+    "School run": [
       "overhang"
     ],
     "Little wizard": [
       "overhang"
     ],
     "Garden party": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ],
+    "Royal pup": [
       "overhang"
     ],
     "Black tie": [

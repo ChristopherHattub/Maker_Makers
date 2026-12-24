@@ -1108,7 +1108,7 @@
       var label = i.kind === 'floating' ? 'Floating part' : i.kind === 'overhang' ? 'Overhang' : 'Thin wall';
       list.appendChild(el('div', { class: 'mm-printissue is-' + i.severity }, [el('strong', { text: label }), el('span', { text: i.message })]));
     });
-    if (res.issues.length) list.appendChild(el('p', { class: 'mm-printnote', text: 'Red dots in the 3D view show where. Turn on supports in your slicer, or change the settings until the check is green.' }));
+    if (res.issues.length) list.appendChild(el('p', { class: 'mm-printnote', text: cfg.supportAdvice || 'Red dots in the 3D view show where. Turn on supports in your slicer, or change the settings until the check is green.' }));
     if (res.issues.length) {
       printMarks = new T.Group();
       (res.spots || []).slice(0, 40).forEach(function (sp) {

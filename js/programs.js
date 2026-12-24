@@ -1283,7 +1283,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-dog.svg',
     programUrl: 'programs/flexi-baby-dog.html',
-    description: 'A big-eyed standing puppy with turning legs, a wagging jointed tail and one to three bendy waist rings. Pick a breed preset (French bulldog, corgi, dachshund, husky, pug, dalmatian and more) or build your own: muzzle length and width, five kinds of ears, face masks, blazes, patches, spots, wrinkles and tail tips, then dress it up with hats, glasses, collars, saddles, socks, boots and tail bows, each with its own colours, or press Surprise me. It wags, nods and bounces as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
+    description: 'A big-eyed standing dog whose head turns, legs swing and body wiggles, with one to four bendy rings and a tail that can be a nub, a curl, a linked whip or a bushy linked plume. Pick a breed (French bulldog, corgi, dachshund, husky, pug, dalmatian and more) or build your own from five face shapes, five kinds of ears, cheek fur, folds and wrinkles, face masks, blazes, patches, spots, a fluffy chest, socks and painted nails, then dress it up with hats, glasses, collars, saddles, socks, boots and tail bows, each with its own colours, or press Surprise me. Prints standing in one piece with every joint in place; it needs small tree supports under the belly and chin. Unprinted so far.'
   },
   {
     slot: 175,

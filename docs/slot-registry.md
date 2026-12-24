@@ -204,7 +204,7 @@ Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 182 | Flexi Falcon | flexi | `flexi-falcon.html` (dress-up flexi bird, styles: falcon, kestrel, bald eagle, owl; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
 | 183 | Flexi Pigeon | flexi | `flexi-pigeon.html` (dress-up flexi bird, styles: pigeon, street pigeon, white dove, fantail, pouter; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
 | 176 | Flexi Monkey | flexi | `flexi-baby-monkey.html` (dress-up flexi monkey: a sitting baby monkey with round ears, face patch, hair tuft, banana to hold; chest, waist, rump, jointed arms and legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
-| 174 | Flexi Dog | flexi | `flexi-baby-dog.html` (dress-up flexi puppy with breed presets, 1-3 waist rings, turning legs and a linked tail; head clicks on; built from `tools/flexi-v2`; unprinted) |
+| 174 | Flexi Dog | flexi | `flexi-baby-dog.html` (dress-up flexi dog with breed presets, 1-4 waist rings, turning legs and head, five tails; prints standing in one piece with small supports; built from `tools/flexi-v2`; unprinted) |
 | 175 | Flexi Lion | flexi | `flexi-baby-lion.html` (dress-up flexi lion: a lion cub lying down with five mane styles, chest beard, jointed legs and a tufted jointed tail that print in place, the head and mane click on; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)

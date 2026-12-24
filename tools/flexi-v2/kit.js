@@ -360,7 +360,7 @@
         var lo = o.box[0], hi = o.box[1], g = lying ? new Grid([lo[0], lo[1], 0], [hi[0], hi[1], hi[2] - bed], o.cell || this.cell) : new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
         var cuts = B.cuts.map(function (c) { var b = worn ? Math.max(c[1], 0) : Math.max(-c[1], 0); return function (x, y, z) { return c[0](x, y, z) + b + (o.under || 0); }; });
         g.sample(print(f));
-        g.prop(o.reach || 0.9);
+        if (!o.free) g.prop(o.reach || 0.9); // free: hangs clear of the bed, as drawn
         (o.avoid || []).forEach(function (a) {
           var at = self.bones[a[0]] && self.bones[a[0]].at;
           if (at) cuts.push(function (x, y, z) { return (typeof a[1] === 'function' ? a[1](x, y, z) : a[1]) - at(x, y, z); });
