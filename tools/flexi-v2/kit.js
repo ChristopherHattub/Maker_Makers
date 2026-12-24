@@ -121,6 +121,68 @@
       function less(f, g) { return function (x, y, z) { return Math.max(f(x, y, z), -g(x, y, z)); }; }
       function grow(f, t) { return function (x, y, z) { return f(x, y, z) - t; }; }
 
+      // ---- Sculpting ----
+      // The skin of f at (x, y), seen from the front.
+      function facing(f, x, y) { var z = 40, v; while (z > -20 && (v = f(x, y, z)) > 0.01) z -= Math.max(v * 0.6, 0.02); return z; }
+      // Raises (deep < 0: sinks) the skin of f by `deep` along a line of points on it.
+      function ridge(f, lines, deep, wide) {
+        var near = any(lines);
+        return function (x, y, z) { var d = f(x, y, z); if (d > 4 || d < -4 || z < 0) return d; var q = near(x, y, z) / wide; return q > 3 ? d : d - deep * Math.exp(-q * q); };
+      }
+      function onto(f, pts) { return path(pts.map(function (q) { return [q[0], q[1], facing(f, q[0], q[1]), 0]; })); } // [x, y] points laid on the skin of f
+      function twin(f) { return function (x, y, z) { return f(Math.abs(x), y, z); }; } // the same on both sides
+      function saw(t) { return Math.abs(((t % 1) + 1) % 1 - 0.5) * 2; } // 0..1..0
+      // A closed outline through the points, rounded between them.
+      function curve(p) {
+        var out = [], n = p.length;
+        p.forEach(function (b, i) { var a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n]; for (var k = 0; k < 5; k++) { var t = k / 5, u = t * t, v = u * t; out.push([0, 1].map(function (q) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v); })); } });
+        return poly2(out);
+      }
+      // A lock of hair: a leaf with a ridge down its back, along a bent line from a to b (pulled towards m), its flat side facing n. w, h: half width and height at the widest.
+      function lock(a, m, b, n, w, h) {
+        var N = 6, P = [], i, j, axis = cap(a, b, 0), reach = 0;
+        for (i = 0; i <= N; i++) { var t = i / N; P.push([0, 1, 2].map(function (q) { return (1 - t) * (1 - t) * a[q] + 2 * t * (1 - t) * m[q] + t * t * b[q]; })); reach = Math.max(reach, axis(P[i][0], P[i][1], P[i][2])); }
+        var S = [];
+        for (i = 0; i < N; i++) {
+          var p = P[i], d = [P[i + 1][0] - p[0], P[i + 1][1] - p[1], P[i + 1][2] - p[2]], l = Math.hypot(d[0], d[1], d[2]), k = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]) / l / l, u = [n[0] - k * d[0], n[1] - k * d[1], n[2] - k * d[2]], v = Math.hypot(u[0], u[1], u[2]) || 1;
+          S.push([p[0], p[1], p[2], d[0], d[1], d[2], 1 / (l * l), u[0] / v, u[1] / v, u[2] / v]);
+        }
+        reach += Math.max(w, h);
+        return function (x, y, z) {
+          var far = axis(x, y, z) - reach; // never more than the real distance
+          if (far > 1) return far;
+          var best = BIG, bi = 0, bt = 0, bx, by, bz;
+          for (j = 0; j < N; j++) { var s = S[j], X = x - s[0], Y = y - s[1], Z = z - s[2], t = clamp((X * s[3] + Y * s[4] + Z * s[5]) * s[6], 0, 1); X -= t * s[3]; Y -= t * s[4]; Z -= t * s[5]; var q = X * X + Y * Y + Z * Z; if (q < best) { best = q; bi = j; bt = t; bx = X; by = Y; bz = Z; } }
+          var r = S[bi], up = bx * r[7] + by * r[8] + bz * r[9], side = Math.sqrt(Math.max(best - up * up, 0)), T = (bi + bt) / N, f = T < 0.42 ? 0.72 + 0.28 * Math.sin(T / 0.42 * Math.PI / 2) : Math.max(1 - Math.pow((T - 0.42) / 0.58, 1.3), 0.05);
+          var e = side / (w * f), g = Math.abs(up) / (h * f), k = Math.pow(Math.pow(e, 1.12) + Math.pow(g, 1.12), 0.8929);
+          return k < 1e-6 ? -Math.min(w, h) * f : (k - 1) * Math.sqrt(best) / k * 0.86;
+        };
+      }
+
+      // A flat outline looked up from a table of samples 0.5 mm apart, for outlines with many corners. r: how far out it is needed exactly.
+      function table2(g, r) {
+        var n = Math.ceil(r * 4) + 1, v = new Float32Array(n * n), i, j;
+        for (j = 0; j < n; j++) for (i = 0; i < n; i++) v[i + j * n] = g(i / 2 - r, j / 2 - r);
+        return function (x, y) {
+          var a = clamp((x + r) * 2, 0, n - 1.001), b = clamp((y + r) * 2, 0, n - 1.001), i = a | 0, j = b | 0, p = i + j * n, s = a - i, t = b - j, off = Math.hypot(Math.max(Math.abs(x) - r, 0), Math.max(Math.abs(y) - r, 0));
+          return (v[p] + (v[p + 1] - v[p]) * s) * (1 - t) + (v[p + n] + (v[p + n + 1] - v[p + n]) * s) * t + off;
+        };
+      }
+      // Many small shapes joined at once. Each 6 mm cube of space remembers which of them can matter in it.
+      function crowd(list, k) {
+        var S = 6, seen = new Map();
+        return function (x, y, z) {
+          var a = Math.floor(x / S), b = Math.floor(y / S), c = Math.floor(z / S), id = (a + 50) * 1e6 + (b + 50) * 1e3 + c + 50, near = seen.get(id), d, e, i;
+          if (!near) {
+            var v = list.map(function (f) { return f((a + 0.5) * S, (b + 0.5) * S, (c + 0.5) * S); }), m = Math.min.apply(null, v) + 11.5;
+            near = list.filter(function (f, n) { return v[n] <= m; }); seen.set(id, near);
+          }
+          d = near[0](x, y, z);
+          for (i = 1; i < near.length; i++) { e = near[i](x, y, z); if (e < d + k) d = smin(d, e, k); else if (e < d) d = e; }
+          return d;
+        };
+      }
+
       // ---- Marching cubes (case table worked out here instead of typed in) ----
       var CORNER = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
       var EDGE = [[0, 1], [1, 2], [3, 2], [0, 3], [4, 5], [5, 6], [7, 6], [4, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -291,6 +353,21 @@
         };
       }
 
+      // A ball on a stem. u: from the ball towards the piece it belongs to. The socket closes with a 45 degree roof when it opens downward.
+      function ballPin(c, u, R, stem, g, lean) {
+        function along(x, y, z) { return (x - c[0]) * u[0] + (y - c[1]) * u[1] + (z - c[2]) * u[2]; }
+        function dist(x, y, z) { return Math.hypot(x - c[0], y - c[1], z - c[2]); }
+        return {
+          c: c, R: R,
+          pin: function (len) { var s = cap(c, [c[0] + u[0] * len, c[1] + u[1] * len, c[2] + u[2] * len], stem, stem * 1.12); return function (x, y, z) { return smin(dist(x, y, z) - R, Math.max(s(x, y, z), along(x, y, z) - len), 0.8); }; }, // len: how far the stem goes, from the middle of the ball
+          cut: function (x, y, z) {
+            var d = dist(x, y, z), t = along(x, y, z), q = Math.sqrt(Math.max(d * d - t * t, 0)), w = y - c[1], s = d - R - g;
+            if (u[1] < 0.3 && w > 0) s = Math.min(s, Math.max((Math.hypot(x - c[0], z - c[2]) + w) * 0.7071 - R - g, w - (R + g) * 1.3));
+            return -Math.min(s, Math.max((q - stem - g - lean * Math.max(t, 0)) * 0.95, -t));
+          }
+        };
+      }
+
       // Solid all round the socket for ball r of joint J, up to the gap plane. A rounded head or stub curves away before it gets there
       // and leaves the ball nothing to hold on to, so its shape needs this added. Drawn like the socket, along +z.
       function cuff(J, r, g, wall, high) { // wall: thickness beside the cavity, high: not taller than this
@@ -411,6 +488,18 @@
           return f((c * a + q * b) / k, (c * b - q * a) / k, w / k) * k;
         };
       };
+
+      // Lets things drawn for an upright neck or a level tail be worn on a leaning one: a look at the rig turned about the x axis. o: origin, a: lean in radians.
+      function leaning(R, bone, o, a) {
+        var c = Math.cos(a), s = Math.sin(a), V = Object.create(Rig.prototype), at = R.bones[bone].at;
+        V.bones = {}; V.bones[bone] = { at: function (x, y, z) { return at(x, o[1] + y * c - z * s, o[2] + y * s + z * c); } };
+        Object.defineProperty(V, 'key', { get: function () { return R.key; }, set: function (v) { R.key = v; } });
+        V.add = function (b, name, f, color, q) {
+          var r = 0; q.box.forEach(function (v) { r = Math.max(r, Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])); });
+          R.add(b, name, function (x, y, z) { y -= o[1]; z -= o[2]; return f(x, y * c + z * s, z * c - y * s); }, color, Object.assign({}, q, { box: q.world || [[q.box[0][0], Math.max(o[1] - r, R.bones[b].bed), o[2] - r], [q.box[1][0], o[1] + r, o[2] + r]] }));
+        };
+        return V;
+      }
 
       // ---- Chains of links (arms, tails), printed in place ----
       // A link is drawn on its own with the middle of its inner ball at the origin and the chain running along +z.

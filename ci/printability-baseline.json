@@ -1734,10 +1734,37 @@
     ]
   },
   "flexi-baby-lion": {
+    "defaults": [
+      "overhang"
+    ],
+    "Default lion cub": [
+      "overhang"
+    ],
+    "Maned king": [
+      "overhang"
+    ],
+    "Jointed mane": [
+      "overhang"
+    ],
+    "Lioness": [
+      "overhang"
+    ],
     "White lion": [
       "overhang"
     ],
     "Spotted cub": [
+      "overhang"
+    ],
+    "Tiger-striped cub": [
+      "overhang"
+    ],
+    "Mohawk punk": [
+      "overhang"
+    ],
+    "Barbary lion": [
+      "overhang"
+    ],
+    "Shadow lion": [
       "overhang"
     ],
     "Cosy cub": [
@@ -1749,6 +1776,12 @@
     "Santa paws": [
       "overhang"
     ],
+    "Safari ranger": [
+      "overhang"
+    ],
+    "Rainy day": [
+      "overhang"
+    ],
     "School run": [
       "overhang"
     ],
@@ -1756,6 +1789,12 @@
       "overhang"
     ],
     "Garden party": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ],
+    "King of the jungle": [
       "overhang"
     ],
     "Black tie": [
@@ -1920,6 +1959,45 @@
     ]
   },
   "flexi-baby-monkey": {
+    "defaults": [
+      "overhang"
+    ],
+    "Default monkey": [
+      "overhang"
+    ],
+    "Capuchin": [
+      "overhang"
+    ],
+    "Spider monkey": [
+      "overhang"
+    ],
+    "Snow monkey": [
+      "overhang"
+    ],
+    "Golden tamarin": [
+      "overhang"
+    ],
+    "Sock monkey": [
+      "overhang"
+    ],
+    "Candy monkey": [
+      "overhang"
+    ],
+    "Chunky baby": [
+      "overhang"
+    ],
+    "Jungle explorer": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa monkey": [
+      "overhang"
+    ],
+    "Little king": [
+      "overhang"
+    ],
     "Beach day": [
       "overhang"
     ],
@@ -1927,6 +2005,21 @@
       "overhang"
     ],
     "Little wizard": [
+      "overhang"
+    ],
+    "Banana snack": [
+      "overhang"
+    ],
+    "Chef": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ],
+    "Rainy day": [
+      "overhang"
+    ],
+    "Black tie": [
       "overhang"
     ],
     "Movie star": [

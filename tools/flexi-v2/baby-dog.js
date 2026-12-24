@@ -25,21 +25,6 @@
           }
         };
       }
-      // A ball on a stem. u: from the ball towards the piece it belongs to. The socket closes with a 45 degree roof when it opens downward.
-      function ballPin(c, u, R, stem, g, lean) {
-        function along(x, y, z) { return (x - c[0]) * u[0] + (y - c[1]) * u[1] + (z - c[2]) * u[2]; }
-        function dist(x, y, z) { return Math.hypot(x - c[0], y - c[1], z - c[2]); }
-        return {
-          c: c, R: R,
-          pin: function (len) { var s = cap(c, [c[0] + u[0] * len, c[1] + u[1] * len, c[2] + u[2] * len], stem, stem * 1.12); return function (x, y, z) { return smin(dist(x, y, z) - R, Math.max(s(x, y, z), along(x, y, z) - len), 0.8); }; }, // len: how far the stem goes, from the middle of the ball
-          cut: function (x, y, z) {
-            var d = dist(x, y, z), t = along(x, y, z), q = Math.sqrt(Math.max(d * d - t * t, 0)), w = y - c[1], s = d - R - g;
-            if (u[1] < 0.3 && w > 0) s = Math.min(s, Math.max((Math.hypot(x - c[0], z - c[2]) + w) * 0.7071 - R - g, w - (R + g) * 1.3));
-            return -Math.min(s, Math.max((q - stem - g - lean * Math.max(t, 0)) * 0.95, -t));
-          }
-        };
-      }
-
       // Sizes for the current sliders, in mm at 100% size. The paws stand on y = 0, the front axles are at z = 0.
       function layout(p) {
         var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i, n = Math.round(p.rings), rl = 16.5 * p.bodyLen / 100;
@@ -64,16 +49,6 @@
         return L;
       }
       function ringBones(n) { return ['chest', 'waist', 'waist2', 'waist3', 'waist4'].slice(0, n + 1).concat(['rump']); }
-      // The skin of f at (x, y), seen from the front.
-      function facing(f, x, y) { var z = 40, v; while (z > -20 && (v = f(x, y, z)) > 0.01) z -= Math.max(v * 0.6, 0.02); return z; }
-      // Raises (deep < 0: sinks) the skin of f by `deep` along a line of points on it.
-      function ridge(f, lines, deep, wide) {
-        var near = any(lines);
-        return function (x, y, z) { var d = f(x, y, z); if (d > 4 || d < -4 || z < 0) return d; var q = near(x, y, z) / wide; return q > 3 ? d : d - deep * Math.exp(-q * q); };
-      }
-      function onto(f, pts) { return path(pts.map(function (q) { return [q[0], q[1], facing(f, q[0], q[1]), 0]; })); } // [x, y] points laid on the skin of f
-      function twin(f) { return function (x, y, z) { return f(Math.abs(x), y, z); }; } // the same on both sides
-      function saw(t) { return Math.abs(((t % 1) + 1) % 1 - 0.5) * 2; } // 0..1..0
       // Fur: rows of overlapping pointed locks. u runs across, v upward. 0 at the root of a lock, 1 at its tip.
       function locks(u, v, wide, high) {
         var row = Math.floor(v / high), best = 0;
@@ -81,12 +56,6 @@
         return best;
       }
 
-      // A closed outline through the points, rounded between them.
-      function curve(p) {
-        var out = [], n = p.length;
-        p.forEach(function (b, i) { var a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n]; for (var k = 0; k < 5; k++) { var t = k / 5, u = t * t, v = u * t; out.push([0, 1].map(function (q) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v); })); } });
-        return poly2(out);
-      }
       // The lips of the short-nosed faces from the front, and the fold of skin that rolls round them. f: the head, deep: how proud, wide: how soft on the outside.
       var LIPS = [
         curve([[-12.6, -17], [-15.2, -12.6], [-13.8, -7.4], [-10, -2.4], [-6, 1.4], [-2.4, 3.2], [2.4, 3.2], [6, 1.4], [10, -2.4], [13.8, -7.4], [15.2, -12.6], [12.6, -17], [6.6, -18.6], [0, -18.4], [-6.6, -18.6]]),
@@ -390,23 +359,12 @@
         });
 
         // ---- wardrobe ----
-        // Lets things drawn for an upright neck or a level tail be worn on a leaning one: a look at the rig turned about the x axis. o: origin, a: lean in radians.
-        function leaning(bone, o, a) {
-          var c = Math.cos(a), s = Math.sin(a), V = Object.create(Rig.prototype), at = R.bones[bone].at;
-          V.bones = {}; V.bones[bone] = { at: function (x, y, z) { return at(x, o[1] + y * c - z * s, o[2] + y * s + z * c); } };
-          Object.defineProperty(V, 'key', { get: function () { return R.key; }, set: function (v) { R.key = v; } });
-          V.add = function (b, name, f, color, q) {
-            var r = 0; q.box.forEach(function (v) { r = Math.max(r, Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])); });
-            R.add(b, name, function (x, y, z) { y -= o[1]; z -= o[2]; return f(x, y * c + z * s, z * c - y * s); }, color, Object.assign({}, q, { box: q.world || [[q.box[0][0], Math.max(o[1] - r, R.bones[b].bed), o[2] - r], [q.box[1][0], o[1] + r, o[2] + r]] }));
-          };
-          return V;
-        }
         function onTop(b, z) { var y = BY + ry + 8; while (y > 0 && R.bones[b].at(0, y, z) > 0) y -= 0.1; return y; }
         var o = { col: col, skin: skin, fine: fine, draft: draft, key: key, onTop: onTop, seat: { bone: B[1], z: (L.seams[0] + L.seams[1]) / 2, drop: 36 - BY - ry, box: [[-26 * ck, floor, L.seams[1] - 3], [26 * ck, BY + ry + 34, L.seams[0] + 3]], avoid: ['legFL', 'legFR', 'legHL', 'legHR'].map(function (b) { return [b, g + 0.6]; }).concat([['head', 1.4], ['chest', 1], ['rump', 1]]) } };
         L.chinBed = low; var chin = L.chin; L.chin = low; wearHead(p, R, L, o); L.chin = chin;
         if (p.neck) {
           key('neck', 'bib', 'face', 'cheeks', 'muzzle', 'ears', 'earSize');
-          var N = leaning('chest', L.neck, LEAN), lift = 0, q0 = NR + 9, nb = { box: [[-q0, -14, -q0], [q0, 3, q0]], world: [[-q0, L.neck[1] - 24, L.neck[2] - 18], [q0, L.neck[1] + 18, L.neck[2] + 24]], cell: fine + 0.05, free: true, avoid: [['head', g + 0.25], ['legFL', g + 0.6], ['legFR', g + 0.6], ['waist', g + 0.6]] };
+          var N = leaning(R, 'chest', L.neck, LEAN), lift = 0, q0 = NR + 9, nb = { box: [[-q0, -14, -q0], [q0, 3, q0]], world: [[-q0, L.neck[1] - 24, L.neck[2] - 18], [q0, L.neck[1] + 18, L.neck[2] + 24]], cell: fine + 0.05, free: true, avoid: [['head', g + 0.25], ['legFL', g + 0.6], ['legFR', g + 0.6], ['waist', g + 0.6]] };
           var ns2 = function (b, t) { var f = N.bones[b].at; return function (x, y, z) { return f(x, y, z) - t; }; }, nk = Math.round(p.neck);
           if (nk < 7) wearNeck(p, N, { bone: 'chest', y: -5.4, z: 0, lift: lift, box: nb }, Object.assign({}, o, { skin: ns2 }));
           else { // a flat strap right under the head

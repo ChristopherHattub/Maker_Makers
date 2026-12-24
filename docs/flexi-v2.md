@@ -125,13 +125,16 @@ Birds, checked by calculation (not printed): every preset is watertight; the fou
 
 ## How the monkey prints
 
-- Two pieces: the body (chest, waist, rump, four limbs and the tail, all joints in place) and the head, which clicks on afterwards. Built from the cat's joints, so the body is a cat-style layout with the monkey's shapes: upright torso, big round head and ears, yellow face patch and belly, curly tail.
-- Chest, waist and rump are joined by two `hitch` joints (ball 3.8 mm, seams leaning back 0.2 and widening to the sides) and the head by the same `snap` as the cat. The seams are placed so the neck post (z 2.5) and the hip pins (z -22) each sit inside one piece: the torso is deep (about 45 mm front to back) because the tail socket, the second ball and the hip pins all need their own wall.
-- Arms and legs turn on `axle` pins at the shoulder and hip. **Elbows, wrists, knees and ankles are ball joints that lie on the bed** (`foreLeg` in `kit.js`): the upper arm or thigh stands on the bed with a socket in its foot, and a forearm and hand (or a shin and foot) lie in front of it as a two-link chain. In the print the legs point outwards so they clear the arms; the page turns the knees and ankles forward.
-- Hands lie flat; the feet stand up and show their soles.
-- Ears are discs on the sides of the head with a yellow lining. The head is propped with `reach: 0.55` (steeper than the default 0.9), which keeps the lower rim of big ears from printing as an overhang.
+Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
+
+- It prints sitting up as shown, in one piece with every joint in place. One pear-shaped torso stands on the bed; there is no waist joint. The print check marks only about 110 mm² of overhang (chin and the undersides of the ears), so a small tree support "on build plate only" under each is enough, and many printers will manage without.
+- **Head:** turns on an upright `ballPin()` in a dish on top of the torso. The underside of the head is a 45 degree cone (`headCone`) and the dish is shallower, so the head turns all the way round and nods about 15 degrees each way.
+- **Arms:** the upper arm turns on an `axle()` at the shoulder. Elbow and wrist are `perch()` joints: the piece below has a socket that opens upward and the piece above ends in a 45 degree cone with a ball on a stem. A slot in the socket (front of the elbow, back of the wrist) lets them bend about 50 degrees. In the print the hands lie flat and point outward, clear of the legs; on screen they are turned forward over the thighs.
+- **Legs:** a thigh, a shin and a foot that stands up and shows its sole, a chain on the bed straight from the body (`foreLeg` in `kit.js`). The body is cut back only as wide as each leg needs (`lanes`), so the belly stays round between them.
+- **Face:** the outline of the face patch is measured along the head (`faceO`), not straight from the front, so its edge stands square on the surface.
 - The tail is the cat's chain (4 to 10 links, curl slider). **Banana** is the monkey's own held item (index 7 of `hold`, drawn by `bananaHold` in `baby-monkey.js`, standing on the bed at the tail tip and leaning the way the tail points); the shared `carry()` draws the other six.
 - Styles (presets): default orange, capuchin, spider monkey, snow monkey, golden tamarin, sock monkey, candy monkey, chunky baby, then 13 outfits. Each style is a set of colours plus coat, face patch, belly patch, ears, hair tuft, mouth and tail tip.
+- Checks: all 21 presets and 12 slider extremes are watertight with nothing floating, 50 to 415 mm² of overhang (most with the biggest head). `check-joints.mjs`: all 20 joints move and hold on the default, four outfits and 11 extremes; smallest gap 0.33 mm at the 0.4 mm setting (0.28 at 0.35), weakest hold 0.46 mm (0.36 at 0.5). All by calculation. Test first: the elbow and wrist balls, which start printing 0.4 mm above the floor of their sockets.
 
 ## Checking joints
 
@@ -154,12 +157,14 @@ All 40 variants tried (defaults, every preset and look, 20 slider extremes and o
 
 ## How the lion prints
 
-- A lion cub lying down (sphinx pose), built on the cat's skeleton: chest, waist and rump join with `hitch` balls, the four legs turn on axles, the tail is a chain of links, and the head clicks onto the chest. The body prints in one go, belly on the bed, with every joint in place; the head prints on its own, standing on its neck plane.
-- Legs: the front legs turn at the shoulder and have ball joints at the elbow and the wrist, the hind legs turn at the hip and have one at the ankle. They lie on the bed in front of the upper leg (`foreLeg` in `kit.js`, shared with the monkey).
-- Mane (`Mane style`: Full, Wild, Cub fluff, Mohawk, None for a lioness): one shell on the head bone in its own colour, a ring of swept tufts round a window that leaves the face free. The tufts print propped from the neck plane at 0.55 reach (about 29 degrees from vertical) so they need no supports. The mane stays above the neck plane, so it never touches the chest. `Mane size` runs 80 to 130%.
-- Jointed mane (`Mane style`: Jointed segments): two chains of upright, wedge-shaped blades, one down each cheek and round the back, printed in place with the head. Each chain hooks into a boss on the head by a ball joint (2.8 mm ball) and every blade is hinged to the next the same way, so the mane really fans and swings. The ring is a circle round the head (radius 28.5 mm, 29.5 with cheek fluff, not growing beyond 106% head size) so each joint bends only about 18 degrees at rest, and the faces between blades are tilted to half that bend so they lie parallel. `Jointed mane segments per side` runs 3 to 5 and is cut back by itself on a small head so the two chains never meet; `Mane size` scales the blades. The mane's own clearance is held at 0.44 to 0.46 mm (in model units) whatever the slider says: with such small balls, 0.40 or less fuses at the rest bend (0.27 mm measured) and more than 0.46 lets them pull out. The blades stand on the bed (head standing on its chin), so they need no supports. Known limit: with head size 118, cheek fluff on, cheeks 100 and chubbiness 116 together, the last blade's ball holds by 0.29 mm only (the tester's limit is 0.3).
-- Beard (`Chest beard`: None, Short, Long): a 2.3 mm raised layer of zig-zag tufts on the front of the chest under the head, in the mane colour, kept clear of the legs and the head.
-- Ears are round plates leaning out of the mane with a lining in the nose colour; `Tufted` adds a small tuft, `Pointy` is the cat's shape. The tail ends in a tuft (`Tail end`: Lion tuft, Big tuft, Rounded, Pointed, Heart).
+Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
+
+- A lion cub lying down, printed as shown in one piece: chest, waist and rump join with `hitch` balls, the legs turn on axles, the tail is a chain of links, and the head with its mane turns on a leaning `ballPin()` (30 degrees). It needs a small tree support, "on build plate only", under the beard tip and the chin (about 250 mm² of overhang on the default).
+- The chest is kept inside a ball round the neck joint (`L.reach`) and the beard outside it, so the head turns freely.
+- Legs: the front legs have an elbow and a wrist, the hind legs a knee and an ankle, all balls that lie on the bed (`foreLeg`). `Joint pins` shows the joints as coloured dots, as in the photo.
+- **Mane** (`Lion locks`, `Wild`, `Cub fluff`, `Mohawk`, `None (lioness)`): rows of leaf-shaped locks (`lock()` in `kit.js`, laid out by `maneLocks` on `maneForm`), joined with `crowd()`. `hairline` cuts a clean edge round the face. Under a hat the locks are cut flat (`hatRoom`), as far out as the hat goes.
+- **Jointed segments:** two or three slices of the mane on each cheek, each on a ball on the one below, with the head and beard as the anchor. Four segments fused, so the slider stops at three; below 94% mane size the balls no longer fit, so the mane stays at 94%. Cheek fluff is left off with this mane, because it filled the gap behind the segments.
+- A looser fit than 0.4 mm needs deeper sockets, or the waist and paws come apart: `wide` in `layout` raises them.
 - Styles are presets: Default lion cub, Maned king, Jointed mane, Lioness, White lion, Spotted cub, Tiger-striped cub, Mohawk punk, Barbary lion, Shadow lion, plus the twelve dress-up looks shared with the cat.
 
 ## Editing notes
@@ -197,7 +202,8 @@ Scorpion, snake, cat and crocodile: every preset, option and slider extreme (abo
 | Animal | Joints | Weakest hold | Smallest gap |
 | --- | --- | --- | --- |
 | Dog | 11 | 0.43 | 0.33 |
-| Monkey | 22 | 0.54 | 0.35 |
+| Lion | 23 | 0.35 | 0.36 |
+| Monkey | 20 | 0.46 | 0.33 |
 | Seahorse | 30 | 0.39 | 0.36 |
 | Fish (clownfish) | 3 | 0.48 | 0.36 |
 | Crow | 4 | 0.51 | 0.38 |
@@ -221,4 +227,4 @@ Every preset is watertight. The defaults print without supports in the check exc
 - The snout is a tube with its underside chamfered at 45 degrees (`snoutF`) so it prints without supports. Side dots (`gems`) are flatter on small tail links and the lower dot is left off links under 6 mm half width; round dots there made the print check flag overhangs.
 - Dress Up uses the snake's wardrobe (hat, glasses, neckwear, body wear on the torso, tail wear, tail holds). The Dress Up cards show the printed layout, so `shot` in the page file is in that layout's own coordinates (the head sits at the origin).
 
-Lion (2026-12-24): all 112 variants (every preset and look, every option and slider extreme) are watertight. The default and 11 of 21 presets and looks read "no supports needed"; the rest show small overhangs (about 10 to 40 mm2), mostly the first layers under a tail joint, hats, bows and balloons, recorded in the baseline. `check-joints.mjs` says "all joints move and hold" for the default, every preset and look, and 16 extremes (gap 0.3, 4 or 9 links, tail thickness, paw size, chubbiness, head size, tail ends, mane, ears): gaps at the joints are 0.35 mm or more at the default 0.4 mm, the legs swing 15 to 40 degrees and cannot be pulled out sideways, and no ball slips out of its socket. It found and fixed: legs without their locking cone (grid box at `x0 - 8`), leg cones poking into the neck well on slim bodies (neck post moved forward, `HZ = 13`), a slim rump leaving too little wall round the tail socket (rear cap), and balls too small to hold (body 4.8 mm, tail 4.7 down to 4.1 mm). The Joint clearance slider stops at 0.4 mm and Tail curl at 25%, because wider gaps or a dead-straight tail let the last joints come apart. The hind legs lift only about 15 degrees (the belly is in the way).
+Lion (2026-12-24, rebuilt): all 22 presets and 28 slider extremes are watertight with nothing floating; overhang is 150 to 750 mm² on presets, up to about 2100 mm² with the biggest head and mane together. `check-joints.mjs`: every joint moves and holds on the default, five presets and 14 extremes, including clearance 0.5 mm; smallest gap 0.31 mm at the 0.4 mm setting, weakest hold 0.35 mm. The jointed mane's balls have gaps of about 0.32 mm. All by calculation. Test first: the jointed mane and the neck.

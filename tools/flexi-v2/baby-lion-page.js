@@ -17,11 +17,11 @@
         { label: 'Movie star', values: wear({ eyewear: 4, neck: 4, neckColor: 15, tailwear: 2, saddle: 2, saddleColor: 5, saddleTrim: 15 }) }
       ];
       var FACE = {
-        size: 100, headSize: 100, chub: 100, coat: 0, mane: 0, maneSize: 100, maneSegs: 5, beard: 1, ears: 0, earSize: 100, ruff: 0, cheeks: 60, eyes: 0, eyeSize: 100, eyeGap: 100, brows: 1, mouth: 1, whiskers: 1, blush: 0,
-        links: 8, tailSize: 100, tailTip: 0, curl: 100, pawSize: 100, pins: 1, gap: 0.4,
-        fur: hue('Chick Yellow'), mark: hue('Cocoa'), nose: hue('Tangerine'), maneColor: hue('Tangerine'), tipColor: hue('Tangerine'), iris: hue('Chick Yellow'), pin: hue('Teal')
+        size: 100, headSize: 100, chub: 100, coat: 0, mane: 0, maneSize: 100, maneSegs: 3, beard: 1, ears: 0, earSize: 100, ruff: 0, cheeks: 60, eyes: 0, eyeSize: 100, eyeGap: 100, brows: 1, mouth: 1, whiskers: 1, blush: 0, eyeRing: 0, claws: 0,
+        links: 8, tailSize: 100, tailTip: 0, curl: 100, pawSize: 100, pins: 2, gap: 0.4,
+        fur: hue('Chick Yellow'), mark: hue('Cocoa'), nose: hue('Tangerine'), earIn: hue('Tangerine'), maneColor: hue('Tangerine'), tipColor: hue('Tangerine'), iris: hue('Chick Yellow'), pin: hue('Teal')
       };
-      function dye(fur, mark, nose, mane, tip, iris) { return { fur: hue(fur), mark: hue(mark), nose: hue(nose), maneColor: hue(mane), tipColor: hue(tip), iris: hue(iris) }; }
+      function dye(fur, mark, nose, mane, tip, iris) { return { fur: hue(fur), mark: hue(mark), nose: hue(nose), earIn: hue(nose), maneColor: hue(mane), tipColor: hue(tip), iris: hue(iris) }; }
       var DYES = [
         dye('Chick Yellow', 'Cocoa', 'Tangerine', 'Tangerine', 'Tangerine', 'Chick Yellow'), dye('Gold', 'Cocoa', 'Cocoa', 'Cocoa', 'Cocoa', 'Gold'), dye('Cream', 'Silver', 'Blush', 'Butter', 'Butter', 'Sky'),
         dye('Gold', 'Cocoa', 'Coral', 'Peach', 'Peach', 'Mint'), dye('Butter', 'Gold', 'Blush', 'Cream', 'Cocoa', 'Mint'), dye('Silver', 'Liquorice', 'Bubblegum', 'Liquorice', 'Liquorice', 'Gold'),
@@ -34,7 +34,7 @@
         lion('Jointed mane', 0, { mane: 5, maneSize: 105, beard: 2, ears: 2, mouth: 1 }),
         lion('Lioness', 0, { mane: 4, beard: 0, ruff: 1, ears: 1, cheeks: 80, chub: 94, mouth: 1, tailTip: 0, mark: hue('Cocoa') }),
         lion('White lion', 2, { mane: 0, beard: 1, maneSize: 105, blush: 1 }),
-        lion('Spotted cub', 3, { mane: 2, maneSize: 85, beard: 0, coat: 5, ears: 1, ruff: 1, chub: 108, headSize: 110, mouth: 3, blush: 1 }),
+        lion('Spotted cub', 3, { mane: 2, maneSize: 104, beard: 0, coat: 5, ears: 1, ruff: 1, chub: 108, headSize: 110, mouth: 3, blush: 1 }),
         lion('Tiger-striped cub', 7, { mane: 4, beard: 0, coat: 1, ruff: 1, ears: 0, whiskers: 2, mouth: 2, tailTip: 2 }),
         lion('Mohawk punk', 6, { mane: 3, maneSize: 110, beard: 0, ears: 0, brows: 1, mouth: 4, tailTip: 3, eyes: 1 }),
         lion('Barbary lion', 1, { mane: 1, maneSize: 108, beard: 2, coat: 4, mark: hue('Cocoa'), headSize: 104, mouth: 1 }),
@@ -55,16 +55,17 @@
       };
       // The joints for the stage.
       function skeleton(L, piv, p) {
-        var neck = piv(L.jNeck), waist = L.joints.map(piv), tail = L.chain.map(function (c, i) { var a = piv({ c: [c.x, L.links[i].r * 0.7, c.z] }); a.bend = c.bend; return a; });
+        var neck = piv({ c: L.ball }), waist = L.joints.map(piv), tail = L.chain.map(function (c, i) { var a = piv({ c: [c.x, L.links[i].r * 0.7, c.z] }); a.bend = c.bend; return a; });
         function hip(s, hind) { return piv({ c: [s * L.side[hind], hind ? HIP[0] : SHOULDER[0], hind ? HIP[1] : SHOULDER[1]] }); }
         var legs = { legFL: hip(-1, 0), legFR: hip(1, 0), legHL: hip(-1, 1), legHR: hip(1, 1) };
         var limbs = {};
         Object.keys(L.limbs).forEach(function (k) { limbs[k] = L.limbs[k].chain.map(function (c) { return piv({ c: [c.x, 2.3, c.z] }); }); });
         return {
-          stand: piv({ c: [0, 0, -12] })[2], turn: -0.72,
+          stand: piv({ c: [0, 0, -12] })[2], turn: -0.95,
           pose: function (o, root, about, t) {
             var B = { chest: root }, bend = clamp(o.waist, -0.2, 0.2), sway = clamp(o.waist + o.yawHead * 0.4, -0.5, 0.5), live = Pet.dancing() ? 1 : 0;
-            B.head = about(root.clone(), neck, o.nod * 0.7, o.yawHead + 0.3, o.head * 0.7 + 0.06);
+            B.head = about(about(about(root.clone(), neck, LEAN, 0, 0), neck, 0, clamp(o.yawHead + 0.75, -0.8, 0.8), 0), neck, o.nod * 0.5 - LEAN, 0, clamp(o.head * 0.7 - 0.36, -0.42, 0.3));
+            if (L.mane) ['R', 'L'].forEach(function (k, n) { var m3 = B.head, sg = n ? -1 : 1; L.mane[k].forEach(function (j, i) { m3 = B['mane' + k + '_' + i] = about(m3.clone(), piv(j), 0, sg * (0.03 + o.yawHead * 0.05 * sg + 0.1 * o.wing + live * 0.04 * Math.sin(t * 2.4 - i * 0.8)), -sg * (0.05 * o.wing + live * 0.03 * Math.sin(t * 1.9 - i))); }); });
             B.waist = about(root.clone(), waist[0], 0, bend * 0.35, 0);
             B.rump = about(B.waist.clone(), waist[1], 0, bend * 0.35, 0);
             var m = B.rump;
@@ -82,8 +83,8 @@
         };
       }
       var page = petPage({
-        pet: 'lion cub', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'mark', 'nose', 'maneColor', 'tipColor', 'iris', 'pin'], chest: 'chest', build: buildLion, slotOf: slotOf, inPlace: /^(chest|waist|rump|leg|link|mane[RL]_)/, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Fur', 'fur'], ['Markings', 'mark'], ['Nose, ears and toes', 'nose'], ['Mane and beard', 'maneColor'], ['Tail tuft', 'tipColor'], ['Eye rims', 'iris'], ['Joint pins', 'pin']] }],
+        pet: 'lion cub', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'mark', 'nose', 'earIn', 'maneColor', 'tipColor', 'iris', 'pin'], chest: 'chest', build: buildLion, slotOf: slotOf, inPlace: /^(chest|waist|rump|leg|link|head|mane[RL]_)/, skeleton: skeleton, react: REACT, wear: WEAR,
+        extras: [{ id: 'colors', label: 'Colours', colors: [['Fur', 'fur'], ['Markings', 'mark'], ['Nose and claws', 'nose'], ['Inside of the ears', 'earIn'], ['Mane and beard', 'maneColor'], ['Tail tuft', 'tipColor'], ['Eye rims', 'iris'], ['Joint pins', 'pin']] }],
         shot: function (s) { return { looks: [12, 34, 150, -26, [70, 60, 200]], hat: [0, 56, 62, 8], eyewear: [0, 50, 46, 8], neck: [0, 28, 50, 8], saddle: [-6, 18, 100, -32, [130, 100, -170]], paws: [16, 8, 48, 14, [100, 80, 180]], tailwear: [0, 8, 90, -66, [200, 100, -10]], hold: [0, 10, 100, -80, [200, 90, -10]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { coat: pick([0, 0, 1, 2, 3, 4, 5]), mane: pick([0, 0, 1, 2, 3, 4]), maneSize: pick([90, 100, 110, 120]), beard: pick([0, 1, 1, 2]), ears: pick([0, 0, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([1, 2, 2, 3, 4]), ruff: pick([0, 0, 1]), blush: pick([0, 0, 1]) });
@@ -93,8 +94,9 @@
       });
       var PARTS = Object.assign({
         head: 'Head', earLining: 'Ear lining', headMarks: 'Head markings', eyeWhites: 'Eye rims', eyes: 'Eyes', shine: 'Eye sparkle', brows: 'Brows', nose: 'Nose', mouth: 'Mouth', tongue: 'Tongue', fangs: 'Fangs', whiskers: 'Whiskers', blush: 'Blush',
-        chest: 'Chest', waist: 'Waist', rump: 'Rump', mane: 'Mane', beard: 'Beard', chestMarks: 'Chest markings', waistMarks: 'Waist markings', rumpMarks: 'Rump markings'
-      }, WORN, legParts({ _0: 'lower leg', _1: 'paw', toes: 'toes', marks: 'leg markings', pin: 'joint pin' }), tailParts(9));
+        ears: 'Ears', chest: 'Chest', waist: 'Waist', rump: 'Rump', mane: 'Mane', beard: 'Beard', chestMarks: 'Chest markings', waistMarks: 'Waist markings', rumpMarks: 'Rump markings'
+      }, WORN, legParts({ _0: 'lower leg', _1: 'paw', toes: 'toes', marks: 'leg markings', pin0: 'upper joint pin', pin1: 'lower joint pin' }), tailParts(9));
+      ['L', 'R'].forEach(function (s) { for (var i = 0; i < 3; i++) PARTS['mane' + s + '_' + i] = (s === 'L' ? 'Left' : 'Right') + ' mane segment ' + (i + 1); });
       window.MM_GENERATOR = {
         code: 'MM-175',
         category: 'FLEXI // DRESS UP',
@@ -107,12 +109,12 @@
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: PARTS,
         parameters: [
-          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 118), dial(FACE, 'Body', 'chub', 'Chubbiness', 92, 116), select(FACE, 'Body', 'coat', 'Coat', COATS), select(FACE, 'Body', 'pins', 'Joint pins', ['Off', 'On']),
-          select(FACE, 'Mane', 'mane', 'Mane style', MANES), dial(FACE, 'Mane', 'maneSize', 'Mane size', 80, 130), { group: 'Mane', key: 'maneSegs', label: 'Jointed mane segments per side', unit: '', min: 3, max: 5, step: 1, value: 5 }, select(FACE, 'Mane', 'beard', 'Chest beard', BEARDS),
-          select(FACE, 'Ears and cheeks', 'ears', 'Ears', EARS), dial(FACE, 'Ears and cheeks', 'earSize', 'Ear size', 75, 125), select(FACE, 'Ears and cheeks', 'ruff', 'Cheek fluff', ['Off', 'On']), dial(FACE, 'Ears and cheeks', 'cheeks', 'Cheeks', 0, 100),
-          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 70, 120), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'brows', 'Brows', ['Off', 'On']), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'whiskers', 'Whiskers', ['None', 'Fur colour', 'White']), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 118), dial(FACE, 'Body', 'chub', 'Chubbiness', 92, 116), select(FACE, 'Body', 'coat', 'Coat', COATS), select(FACE, 'Body', 'pins', 'Joint pins', ['Off', 'One colour', 'Green, orange and red']),
+          select(FACE, 'Mane', 'mane', 'Mane style', MANES), dial(FACE, 'Mane', 'maneSize', 'Mane size', 80, 130), { group: 'Mane', key: 'maneSegs', label: 'Jointed mane segments per side', unit: '', min: 2, max: 3, step: 1, value: 3, showIf: function (p) { return p.mane === 5; } }, select(FACE, 'Mane', 'beard', 'Chest beard', BEARDS),
+          select(FACE, 'Ears and cheeks', 'ears', 'Ears', EARS), dial(FACE, 'Ears and cheeks', 'earSize', 'Ear size', 75, 125), select(FACE, 'Ears and cheeks', 'ruff', 'Cheek fluff', ['Off', 'On'], { showIf: function (p) { return p.mane !== 5; } }), dial(FACE, 'Ears and cheeks', 'cheeks', 'Cheeks', 0, 100),
+          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 70, 120), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'brows', 'Brows', ['Off', 'On']), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'whiskers', 'Whiskers', ['None', 'Dots', 'Dots and white whiskers']), select(FACE, 'Face', 'eyeRing', 'Coloured eye rims', ['Off', 'On']), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 4, max: 9, step: 1, value: 8 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 88, 115), dial(FACE, 'Tail', 'curl', 'Tail curl', 25, 100), select(FACE, 'Tail', 'tailTip', 'Tail end', TAILS),
-          dial(FACE, 'Paws', 'pawSize', 'Paw size', 85, 115),
+          dial(FACE, 'Paws', 'pawSize', 'Paw size', 85, 115), select(FACE, 'Paws', 'claws', 'Claws', ['Off', 'On']),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.4, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
@@ -120,11 +122,8 @@
         build: page.build,
         buildLater: page.buildLater,
         easyDraw: true,
-        // Printed in two pieces: the body with its legs, beard and tail, all joints in place, and the head with its mane, which clicks in afterwards.
-        printMeshes: function (p, api, built) {
-          var view = page.view();
-          return plateUp(page.meshes() || built, function (e) { return /^(head|mane[RL]_)/.test(view.parts[e.name].bone) ? 'head' : 'body'; }, never);
-        },
+        supportAdvice: 'The lion prints lying down as shown, in one piece. It needs a small support under the tip of the beard and the chin: use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
+        printMeshes: function (p, api, built) { return plateUp(page.meshes() || built, function () { return 'lion'; }, never); }, // as shown, with every joint straight
         onStage: Pet.start,
         onFrame: Pet.frame,
         onPaint: page.onPaint,
