@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), read = (f) => readFileSync(join(here, f), 'utf8').trimEnd();
 export const SOLID = ['spider', 'skull-sculptor', 'turkey-builder', 'cornucopia', 'acorn-pinecone-set', 'scarecrow-stacker', 'pumpkin-pie-slice', 'egg-decorator', 'bunny-builder', 'chick-hatcher',
   'flower-pot', 'egg-basket', 'confetti-cannon', 'pot-of-gold', 'leprechaun-hat'];
-export const FLAT = ['leaf-press', 'conversation-hearts', 'valentines-card', 'gratitude-place-cards', 'candle-number', 'lucky-horseshoe', 'clover-chain'];
+export const FLAT = ['leaf-press', 'conversation-hearts', 'valentines-card', 'gratitude-place-cards', 'candle-number', 'lucky-horseshoe', 'clover-chain', 'banner-letters', 'firework-burst', 'star-spangled-star'];
 const want = process.argv.slice(2);
 for (const name of SOLID.concat(FLAT)) {
   if ((want.length && !want.includes(name)) || !existsSync(join(here, name + '.js'))) continue;

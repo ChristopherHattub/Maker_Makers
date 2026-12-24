@@ -121,11 +121,6 @@
    "loop": "#ff5ca8"
   }
  },
- "chick-hatcher": {
-  "hide": [
-   "cap"
-  ]
- },
  "butterfly-wings": {
   "colors": {
    "wings": "#ff8f3d",
@@ -150,15 +145,6 @@
    "body": "#ff5ca8",
    "lid": "#ffd23f",
    "fringe": "#2ec4b6"
-  }
- },
- "banner-letters": {
-  "colors": {
-   "ribbon": "#ffd23f",
-   "flagsA": "#ff5ca8",
-   "flagsB": "#2ec4b6",
-   "letters": "#ffffff",
-   "trim": "#7b3fe4"
   }
  },
  "party-popper": {
@@ -257,23 +243,6 @@
     "#7b3fe4",
     "#ff8a1f"
    ]
-  }
- },
- "firework-burst": {
-  "colors": {
-   "spokes": "#ffd23f",
-   "tips": "#ff5ca8",
-   "hub": "#ff8a1f",
-   "ring": "#3b82f6",
-   "loop": "#cbd5e1"
-  }
- },
- "star-spangled-star": {
-  "colors": {
-   "plate": "#1d3a8a",
-   "rim": "#d7263d",
-   "centre": "#f5f7ff",
-   "spangles": "#ffffff"
   }
  },
  "geo-vase": {

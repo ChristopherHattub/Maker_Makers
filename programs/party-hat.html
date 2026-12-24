@@ -381,11 +381,13 @@
       }
       // Smooth field in -1..1 (positive raised, negative carved) at u around (0..1) and v up (0..1).
       function fieldAt(u, v) {
-        var x = u * PCOLS - 0.5, y = v * PROWS - 0.5, c0 = Math.floor(x), r0 = Math.floor(y), fx = x - c0, fy = y - r0, acc = 0, a, b;
-        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        // Quadratic B-spline over the 3 x 3 nearest cells: diagonal runs of cells blend into one smooth band.
+        var x = u * PCOLS, y = v * PROWS, c0 = Math.floor(x), r0 = Math.floor(y), acc = 0, a, b, i, j;
+        var wx = weights(x - c0), wy = weights(y - r0);
         function val(c, r) { var g = cellGet(c, r); return g === 1 ? 1 : g === 2 ? -1 : 0; }
-        acc = val(c0, r0) * (1 - fx) * (1 - fy) + val(c0 + 1, r0) * fx * (1 - fy) + val(c0, r0 + 1) * (1 - fx) * fy + val(c0 + 1, r0 + 1) * fx * fy;
-        a = Math.abs(acc); b = smoothstep(0.18, 0.78, a);
+        function weights(f) { return [0.5 * (1 - f) * (1 - f), 0.75 - (f - 0.5) * (f - 0.5), 0.5 * f * f]; }
+        for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) acc += wx[i] * wy[j] * val(c0 + i - 1, r0 + j - 1);
+        a = Math.abs(acc); b = smoothstep(0.28, 0.6, a);
         return acc < 0 ? -b : b;
       }
       var BITMAPS = {
@@ -482,7 +484,7 @@
         var hasPom = p.tip === 1, rt = hasPom ? 3 : 0, flatTop = p.tip === 2;
         var yTop = hasPom || flatTop ? H * (1 - (rt || 3.5) / R) : H;
         if (flatTop) rt = coneR(yTop);
-        var prof = [], tag = [], i, y, n = 56, yz0 = H * p.zoneLo / 100, yz1 = H * p.zoneHi / 100;
+        var prof = [], tag = [], i, y, n = 90, yz0 = H * p.zoneLo / 100, yz1 = H * p.zoneHi / 100;
         // inner pole, inner wall down to the rim, base ring, then up the outside
         var yIn = yTop - (hasPom || flatTop ? W : wn / k);
         prof.push([0, yIn]); tag.push(null);
@@ -499,7 +501,7 @@
           prof.push([r, y]); tag.push(y >= yz0 && y <= yz1 ? (y - yz0) / (yz1 - yz0) : null);
         }
         if (rt > 0) { prof.push([0, yTop]); tag.push(null); }
-        var hat = lathe(prof, 96, function (pt, r, yy, th, idx) {
+        var hat = lathe(prof, 180, function (pt, r, yy, th, idx) {
           var v = tag[idx];
           if (v === null || v === undefined || r < 0.5) return;
           var f = fieldAt(((th / TAU) % 1 + 1) % 1, v), edge = smoothstep(0, 0.05, v) * (1 - smoothstep(0.95, 1, v));
