@@ -75,14 +75,20 @@
           return s * Math.sqrt(d);
         };
       }
-      // A smooth closed outline through the points.
-      function curvy(p) {
-        var out = [], n = p.length;
-        for (var i = 0; i < n; i++) for (var j = 0; j < 5; j++) {
-          var u = j / 5, a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n];
-          out.push([0, 1].map(function (k) { return b[k] + 0.5 * u * (c[k] - a[k] + u * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k] + u * (3 * (b[k] - c[k]) + d[k] - a[k]))); }));
+      // Smooth value k of rows sorted by their first number, monotone between them.
+      function profile(pts, t, k) {
+        var n = pts.length, i = 0;
+        if (t <= pts[0][0]) return pts[0][k];
+        if (t >= pts[n - 1][0]) return pts[n - 1][k];
+        while (t > pts[i + 1][0]) i++;
+        function slope(j) {
+          if (j <= 0) return (pts[1][k] - pts[0][k]) / (pts[1][0] - pts[0][0]);
+          if (j >= n - 1) return (pts[n - 1][k] - pts[n - 2][k]) / (pts[n - 1][0] - pts[n - 2][0]);
+          var a = (pts[j][k] - pts[j - 1][k]) / (pts[j][0] - pts[j - 1][0]), b = (pts[j + 1][k] - pts[j][k]) / (pts[j + 1][0] - pts[j][0]);
+          return a * b <= 0 ? 0 : (a + b) / 2;
         }
-        return poly2(out);
+        var a = pts[i], b = pts[i + 1], d = b[0] - a[0], u = (t - a[0]) / d, u2 = u * u, u3 = u2 * u;
+        return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * d * slope(i) + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * d * slope(i + 1);
       }
       function star2(n, R, r) {
         var p = [];
@@ -380,7 +386,8 @@
       // ---- Joints that print hanging free, without support inside ----
       // A pin for sideways wiggle: two cones base to base on an upright axis, on a stem of diamond section, so every face is 45 degrees or steeper.
       // c: its centre, in the piece behind; the stem runs to +z into the piece in front.
-      function conePin(c, R, g) {
+      function conePin(c, R, g, flare) { // flare: how fast the mouth widens for the stem, which is also how far it swings
+        if (flare === undefined) flare = 0.24;
         var sx = 0.46 * R, sy = 0.74 * R, top = R - 0.9, q = Math.hypot(sx, sy);
         function stem(x, w, e) { return (Math.abs(x) * sy + Math.abs(w) * sx - sx * sy) / q - e; }
         return {
@@ -390,9 +397,47 @@
           },
           cut: function (x, y, z) { // positive inside
             var w = y - c[1], a = z - c[2], r = Math.hypot(x, a);
-            return -Math.min(Math.max((r + Math.abs(w) - R) * 0.7071 - g, r - R + 0.5 - g, w - top - g - 0.12, -w - top - 0.56), Math.max(stem(x, w, g + 0.24 * Math.max(a, 0)), -a));
+            return -Math.min(Math.max((r + Math.abs(w) - R) * 0.7071 - g, r - R + 0.5 - g, w - top - g - 0.12, -w - top - 0.56), Math.max(stem(x, w, g + flare * Math.max(a, 0)), -a));
           }
         };
+      }
+
+      // A knee that prints lying down: a flat tongue between two cheeks, held by a 45 degree cone on each side. The axis runs along x through (0, yc, 0).
+      // The fork belongs to the piece on the -z side and the tongue to the one on the +z side. R: radius of both, t: half the tongue, w: half the whole width.
+      function hinge(yc, R, g, t, w) {
+        var rb = 0.54 * R, deep = Math.min(w - t - g, 0.72 * rb), far = R * 1.1 + g; // far: what each side leaves free round the axis, foot of the print included
+        function drop(y, z, r) { var v = y - yc; return Math.min(Math.hypot(v, z) - r, Math.max((Math.abs(z) - v - 1.414 * r) * 0.7071, v + 0.7071 * r)); } // a disc that stands on the bed
+        return {
+          y: yc, R: R, far: far, w: w,
+          cheeks: function (x, y, z) { return Math.max(Math.abs(x) - w, drop(y, z, R)); },                       // the round end of the fork
+          slot: function (x, y, z) {                                                                             // positive where the fork is open
+            var X = Math.abs(x), r = Math.hypot(y - yc, z);
+            return -Math.min(Math.max(X - t - g, -far - z), Math.max((r + X - t - rb) * 0.7071 - g, X - t - deep - g, t - X));
+          },
+          clear: function (x, y, z) { var v = y - yc, u = v > 0.7071 * far ? 1.414 * far - v : Math.sqrt(Math.max(far * far - v * v, 0)); return (u - z) * 0.7071; }, // positive where the piece with the tongue has to stop
+          tongue: function (x, y, z) {
+            var X = Math.abs(x), r = Math.hypot(y - yc, z);
+            var slab = Math.max(X - t, Math.min(drop(y, z, R), Math.max(Math.abs(y - yc) - 0.84 * R, -z, z - far - 0.8)));
+            return Math.min(slab, Math.max((r + X - t - rb) * 0.7071, X - t - deep));
+          }
+        };
+      }
+      // One long body cut across into pieces that turn sideways on cone pins. s runs from the nose of the animal to its tail.
+      // L: { J: where the pins sit, R: their radii, face: where each cut runs in the middle, mid: heights, crown: the s that is z = 0 for the piece in front }, sl: how much the gap opens to the sides.
+      // Piece 0 is the front one, drawn in rig axes (z forwards); piece k hangs on pin k - 1, which is its origin, with its own z towards the tail.
+      function slices(L, g, sl) {
+        var J = L.J, n = J.length, fk = 1 / Math.sqrt(1 + sl * sl), pins = J.map(function (q, j) { return conePin([0, L.mid[j], 0], L.R[j], Math.min(g, 0.55)); });
+        function pinned(f, j) { return function (x, y, s) { return f(x, y, J[j] - s); }; }
+        var o = {
+          n: n,
+          own: function (k, f) { return k ? function (x, y, z) { return f(x, y, J[k - 1] + z); } : function (x, y, z) { return f(-x, y, L.crown - z); }; }, // from (x, y, s) to the axes of piece k
+          front: function (k) { var f = L.face[k - 1]; return function (x, y, s) { return (f + g / 2 + sl * Math.abs(x) - s) * fk; }; }, // positive ahead of piece k
+          rear: function (k) { var f = L.face[k]; return function (x, y, s) { return s - f + g / 2; }; },                                // positive behind it
+          hollow: function (k) { return k ? [[o.own(k, pinned(pins[k - 1].cut, k - 1)), 0.3]] : []; },                                  // room for the pin of the piece in front
+          pin: function (k) { return o.own(k, pinned(pins[k].pin(k ? Math.min(L.R[k] + 5.4, J[k] - J[k - 1] - L.R[k - 1] - g - 1) : L.R[k] + 5.4), k)); },
+          box: function (k, X, y0, y1, s0, s1, q) { return Object.assign({ box: k ? [[-X, y0, s0 - J[k - 1]], [X, y1, s1 - J[k - 1]]] : [[-X, y0, L.crown - s1], [X, y1, L.crown - s0]] }, q); }
+        };
+        return o;
       }
 
       // Solid all round the socket for ball r of joint J, up to the gap plane. A rounded head or stub curves away before it gets there

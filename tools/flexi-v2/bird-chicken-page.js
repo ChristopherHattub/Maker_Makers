@@ -16,7 +16,7 @@
           { label: 'Pool party', values: { eyewear: 4, neck: 6, hold: 5, hat: 9, hatColor: 3 } }
         ],
         presets: [
-          { label: 'Round hen', kind: 0, values: { chub: 115, headSize: 108, cheeks: 100, eyeSize: 110, blush: 1 } },
+          { label: 'Round hen', kind: 0, values: { chub: 112, headSize: 108, cheeks: 100, eyeSize: 110, blush: 1 } },
           { label: 'Clucking hen', kind: 0, values: { beak: 1, eyes: 1 } },
           { label: 'Crowing rooster', kind: 1, values: { beak: 1 } }
         ]

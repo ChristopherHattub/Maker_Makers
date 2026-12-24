@@ -71,27 +71,12 @@
           sides: [{ k: 'flat', at: 19, ang: 62, len: 21, wide: 5.4, hr: 6, zones: [{ c: 'edge', lead: 2.2 }] }, { k: 'flat', at: 36, ang: 54, len: 11, wide: 4.2, hr: 5 }], marks: 'back' }
       ];
 
-      // Smooth value k of rows sorted by their first number, monotone between them.
-      function curve(pts, t, k) {
-        var n = pts.length, i = 0;
-        if (t <= pts[0][0]) return pts[0][k];
-        if (t >= pts[n - 1][0]) return pts[n - 1][k];
-        while (t > pts[i + 1][0]) i++;
-        function slope(j) {
-          if (j <= 0) return (pts[1][k] - pts[0][k]) / (pts[1][0] - pts[0][0]);
-          if (j >= n - 1) return (pts[n - 1][k] - pts[n - 2][k]) / (pts[n - 1][0] - pts[n - 2][0]);
-          var a = (pts[j][k] - pts[j - 1][k]) / (pts[j][0] - pts[j - 1][0]), b = (pts[j + 1][k] - pts[j][k]) / (pts[j + 1][0] - pts[j][0]);
-          return a * b <= 0 ? 0 : (a + b) / 2;
-        }
-        var a = pts[i], b = pts[i + 1], d = b[0] - a[0], u = (t - a[0]) / d, u2 = u * u, u3 = u2 * u;
-        return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * d * slope(i) + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * d * slope(i + 1);
-      }
       function kindOf(p) { return KINDS[clamp(Math.round(p.kind), 0, KINDS.length - 1)]; }
 
       // The sizes for the current sliders, in mm at 100% size. The middle of the crown is at z = 0 with the nose in front; the pieces behind it are links with the pin that
       // holds them at their origin and their own z running towards the tail.
       function layout(p) {
-        var K = kindOf(p), L = { g: clamp(p.gap / (p.size / 100), 0.32, 0.52), K: K, chin: 0, links: [], wreath: true, hs: p.headSize / 100 }, g = L.g, hs = L.hs, ck = p.chub / 100, tk = p.tall / 100, n = Math.round(p.links);
+        var K = kindOf(p), L = { g: clamp(p.gap / (p.size / 100), 0.32, 0.5), K: K, chin: 0, links: [], wreath: true, hs: p.headSize / 100 }, g = L.g, hs = L.hs, ck = p.chub / 100, tk = p.tall / 100, n = Math.round(p.links);
         if (K.manta) return mantaLayout(p, L);
         var cuts = K.cuts.slice(), root = cuts.pop(), c0 = cuts[0], stretch = 1, i;
         if (n && n - 1 !== cuts.length) { // more or fewer links than the species has: spread them out, and make the body longer when they need the room
@@ -103,7 +88,7 @@
         var N = 4 * (K.rows[K.rows.length - 1][0] + 2), T = [[], [], [], []];
         for (i = 0; i <= N; i++) {
           var s = i / 4, u = clamp(s / c0, 0, 1), m = lerp(hs, 1, u * u * (3 - 2 * u));
-          T[0].push(curve(K.rows, s, 1) * tk * m); T[1].push(curve(K.rows, s, 2) * tk * m); T[2].push(curve(K.rows, s, 3) * ck * m);
+          T[0].push(profile(K.rows, s, 1) * tk * m); T[1].push(profile(K.rows, s, 2) * tk * m); T[2].push(profile(K.rows, s, 3) * ck * m);
         }
         for (i = 0; i <= N; i++) { var a = Math.max(i - 1, 0), b = Math.min(i + 1, N), k = 2 / (b - a) * 2, sl = Math.max(Math.abs(T[1][b] - T[1][a]), Math.abs(T[0][b] - T[0][a]), Math.abs(T[2][b] - T[2][a])) * k / 1; T[3].push(1 / Math.sqrt(1 + sl * sl)); }
         function look(k) { var v = T[k]; return function (s) { var q = clamp(L.us(s) * 4, 0, N - 0.001), j = q | 0; return v[j] + (v[j + 1] - v[j]) * (q - j); }; }
@@ -131,7 +116,7 @@
         var base = [p.size, p.gap, p.chub, p.tall, p.kind, p.links, p.headSize, draft ? 1 : 0].join(',');
         function key() { R.key = [base].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
         if (K.manta) return buildManta(p, draft, L, { R: R, S: S, C: C, col: col, base: base, key: key, fine: fine });
-        var J = L.J, n = J.length, sl = 0.24, fk = 1 / Math.sqrt(1 + sl * sl);
+        var J = L.J, n = J.length, sl = 0.24;
 
         // ---- the whole body, before it is sliced: s runs back from the nose ----
         var lumps = (K.more || []).map(function (q) { return [q[0], q[1] * hs * L.tk, q[2] * hs, q[3] * hs, q[4] * hs, q[5] * hs]; }), chk = p.cheeks / 100;
@@ -167,22 +152,16 @@
         function skinny(x, y, s) { var d = body(x, y, s); return K.scales && d < 2.5 ? d + 0.3 - scale(x, y, s) : d; }
 
         // ---- pins and gaps. Piece 0 is the head, piece k hangs on pin k - 1 ----
-        var pins = J.map(function (q, j) { return conePin([0, L.mid[j], 0], L.R[j], Math.min(g, 0.55)); });
-        function pinned(f, j) { return function (x, y, s) { return f(x, y, J[j] - s); }; }
-        function front(k) { var f = L.face[k - 1]; return function (x, y, s) { return (f + g / 2 + sl * Math.abs(x) - s) * fk; }; } // positive: not part of piece k
-        function rear(k) { var f = L.face[k]; return function (x, y, s) { return s - f + g / 2; }; }
-        function hollow(k) { return k ? [[own(k, pinned(pins[k - 1].cut, k - 1)), 0.3]] : []; } // room for the pin of the piece in front
+        var cut = slices(L, g, sl), own = cut.own, front = cut.front, rear = cut.rear, hollow = cut.hollow, box = cut.box;
         function bone(k) { return k ? 'link' + (k - 1) : 'head'; }
         function rig(k) { return k ? S : R; }
-        function own(k, f) { return k ? function (x, y, z) { return f(x, y, J[k - 1] + z); } : function (x, y, z) { return f(-x, y, K.crown - z); }; } // from the body's axes to the piece's own
-        function box(k, X, y0, y1, s0, s1, o) { return Object.assign({ box: k ? [[-X, y0, s0 - J[k - 1]], [X, y1, s1 - J[k - 1]]] : [[-X, y0, K.crown - s1], [X, y1, K.crown - s0]] }, o); }
         function span(k) { return [k ? L.face[k - 1] : -(K.bill || 0) - 4, k < n ? L.face[k] : L.end + 1]; }
 
         // ---- fins ----
         var made = [], dk = Math.round(p.dorsal), qk = Math.round(p.pectoral), wk = Math.round(p.tail), ts = p.tailSize / 100, me = clamp(Math.round(p.kind), 0, KINDS.length - 1);
         // One plate. out(a, b): outline, ray(a, b): 0..1 on the ribs, at(x, y, s): [a, b, distance from the middle of the plate].
         function shape(F) { // the outline with its ribs, in the fin's own axes
-          var o2 = curvy(F.pts), o = F.o || [0, 0], f = F.frill || 0;
+          var o2 = curve(F.pts), o = F.o || [0, 0], f = F.frill || 0;
           var ray = F.plain ? function () { return 0.5; } : F.par ? function (a, b) { return 0.5 + 0.5 * Math.cos((a - F.lean * b) * TAU / F.par); } : function (a, b) { return 0.5 + 0.5 * Math.cos(Math.atan2(b - o[1], a - o[0]) * F.n); };
           return { ray: ray, d: function (a, b) { var d = o2(a, b); return f && d > -5 ? d + f * (0.6 - ray(a, b)) * clamp(1 + d / 5, 0, 1) : d; }, r: function (a, b) { return Math.hypot(a - (F.tailRoot ? 0 : o[0]), b - (F.tailRoot ? 0 : o[1])); } };
         }
@@ -313,7 +292,7 @@
               if (k) d = smax(d, f1(x, y, s) + 0.1, 1.3);
               return k < n ? smax(d, f2(x, y, s) + 0.1, 1.3) : d;
             };
-            r.add(bone(k), bone(k), own(k, f), C.skin, box(k, X, 0, tops + 2, q[0] - 1, k < n ? J[k] + L.R[k] + 1 : q[1] + 1, k < n ? { add: own(k, pinned(pins[k].pin(k ? Math.min(L.R[k] + 5.4, J[k] - J[k - 1] - L.R[k - 1] - g - 1) : L.R[k] + 5.4), k)) } : {}));
+            r.add(bone(k), bone(k), own(k, f), C.skin, box(k, X, 0, tops + 2, q[0] - 1, k < n ? J[k] + L.R[k] + 1 : q[1] + 1, k < n ? { add: cut.pin(k) } : {}));
             r.key += ',' + [p.pattern, me].join(',');
             var at = r.bones[bone(k)].at, sb = box(k, X, 0, tops + 2, q[0] - 1, q[1] + 1, { cell: draft ? 0.9 : 0.48, reach: 1.4 });
             [0, 1].forEach(function (w) { if (!mark[w]) return; var m = own(k, mark[w]); r.add(bone(k), k ? (w ? 'markB' : 'mark') + k : w ? 'headEdge' : 'headMark', function (x, y, z) { return Math.max(at(x, y, z) - (w ? 0.34 : 0.24), m(x, y, z)); }, w ? C.mark2 : C.mark, sb); });
@@ -464,7 +443,7 @@
           var swirl = any([rod2([6, -9], [7, -2], 1.2, 2.6), rod2([7, -2], [9.6, 3.4], 2.6, 2.2), rod2([9.6, 3.4], [12.4, 6], 2.2, 1), rod2([6.4, -9], [4.4, -10.6], 1.1, 0.8)], 1.2), lip = ell([0, 2.6, 15], [8.4, 7, 8]);
           R.add('head', 'headMark', function (x, y, z) { return Math.max(at(x, y, z) - 0.3, Math.min(Math.max(swirl(Math.abs(x) / hs, z / hs) * hs, 7 * hs - y), lip(x / hs, y / hs, z / hs) * hs)); }, C.mark, thin);
         }
-        var fin2 = curvy([[-15, 4], [-14.6, 10], [-14.8, 17], [-13.6, 20.4], [-11, 18.6], [-7, 13.4], [-3, 9], [-3, 4]]); // a small fin at the root of the tail, [z, y]
+        var fin2 = curve([[-15, 4], [-14.6, 10], [-14.8, 17], [-13.6, 20.4], [-11, 18.6], [-7, 13.4], [-3, 9], [-3, 4]]); // a small fin at the root of the tail, [z, y]
         o.key('cheeks');
         R.add('head', 'dorsalHead', function (x, y, z) { return smax(fin2(z / hs, y / hs / tk) * hs * 0.9, Math.abs(x) - 1.7, 1); }, C.skin, { box: [[-4, 4, -17 * hs], [4, 24 * hs * Math.max(tk, 1), 0]], cell: fine, reach: 0.9 });
 

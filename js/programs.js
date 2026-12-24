@@ -1175,7 +1175,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-fish-v2.svg',
     programUrl: 'programs/flexi-fish-v2.html',
-    description: 'A big-eyed print-in-place flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body shape, fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side; the manta flaps its jointed wings. Prints in one go. Unprinted so far.'
+    description: 'A big-eyed flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body, ribbed fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side, and the manta flaps its jointed wings. Prints in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 177,
@@ -1193,7 +1193,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-grasshopper.svg',
     programUrl: 'programs/flexi-grasshopper.html',
-    description: 'A big-eyed grasshopper with long antennae, folded wings, a tapering abdomen and strong hind legs, printed in place so every leg bends at three joints. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colours, or press Surprise me. Prints flat in one go. Unprinted so far.'
+    description: 'A big-eyed grasshopper with ringed antennae, a neck shield, long veined wings, a striped abdomen and big hind legs. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colours, or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 186,
@@ -1202,7 +1202,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-beetle.svg',
     programUrl: 'programs/flexi-beetle.html',
-    description: 'A chunky beetle with a domed shell in segments, standing antennae and six jointed legs, printed in place. Choose a rhino horn or stag jaws, shell markings and seam, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
+    description: 'A chunky beetle with a painted dome of a shell in slices, standing antennae and six sturdy legs that swing at the hip and bend at the hip, knee and ankle, so it can stand up. Choose a rhino horn or stag jaws, shell markings and trim, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 187,
@@ -1211,7 +1211,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-caterpillar.svg',
     programUrl: 'programs/flexi-caterpillar.html',
-    description: 'A plump caterpillar with a smiling round head, two little arms and a pair of jointed legs on every ring. Pick the stripes, spots, antenna tips and tail, then dress it up with hats, scarves, saddles and things to hold, or press Surprise me. Prints flat in one go. Unprinted so far.'
+    description: 'A plump rainbow caterpillar with a big smiling head, two little arms, fat round rings with a pair of hinged legs each, and a tail with a face of its own. Pick the ring colours, patterns, antennae and tail, then dress it up with hats, scarves, jumpers and things to hold, or press Surprise me. Prints in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 188,
@@ -1220,7 +1220,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-ant.svg',
     programUrl: 'programs/flexi-ant.html',
-    description: 'A cute ant with elbowed antennae, six jointed legs, a thin waist and a round abdomen, printed in place. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
+    description: 'A cute ant with a big round head, bent antennae, six long legs, a thin waist and a round striped abdomen that can hang down. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 179,

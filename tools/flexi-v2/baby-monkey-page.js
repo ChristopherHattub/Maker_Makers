@@ -81,7 +81,7 @@
       var page = petPage({
         pet: 'monkey', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'mark', 'nose', 'stripe', 'tipColor', 'iris'], chest: 'chest', build: buildMonkey, slotOf: slotOf, inPlace: /^(chest|leg|link|head)/, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'colors', label: 'Colours', colors: [['Fur', 'fur'], ['Face, belly, hands and feet', 'mark'], ['Nose', 'nose'], ['Stripes and patches', 'stripe'], ['Tail tip', 'tipColor'], ['Eye rims', 'iris']] }],
-        shot: function (s) { return { looks: [0, 46, 124], hat: [0, 82, 74], eyewear: [0, 58, 50], neck: [0, 40, 54], saddle: [0, 36, 80], paws: [18, 8, 44], tailwear: [0, 14, 100], hold: [0, 24, 110] }[s]; }, // centre x, y and height
+        shot: function (s) { return { looks: [0, 46, 124], hat: [0, 82, 74], eyewear: [0, 58, 50], neck: [0, 40, 54], saddle: [0, 36, 80], paws: [18, 8, 44], tailwear: [22, 8, 62, -72, [110, 90, -110]], hold: [42, 24, 76, -84, [110, 60, -110]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { coat: pick([0, 0, 1, 2, 3]), ears: pick([0, 0, 1, 2, 3]), belly: pick([0, 1, 1, 2, 3]), face: pick([0, 0, 1, 2]), tuft: pick([0, 1, 1, 2, 3]), tailTip: pick([0, 1, 2, 3, 4]), mouth: pick([1, 2, 2, 3]), blush: pick([0, 0, 1]) });
         },

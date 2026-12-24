@@ -87,7 +87,7 @@
       var page = petPage({
         pet: 'puppy', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'mark', 'mask', 'earC', 'earIn', 'fluffColor', 'nose', 'bibColor', 'tipColor', 'nailColor', 'iris', 'pin'], chest: 'chest', build: buildDog, slotOf: slotOf, inPlace: /^(chest|waist|rump|leg|link|head)/, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'colors', label: 'Colours', colors: [['Fur', 'fur'], ['Patches, cheeks and brows', 'mark'], ['Face mask and blaze', 'mask'], ['Ears', 'earC'], ['Ear lining', 'earIn'], ['Ear fluff', 'fluffColor'], ['Nose', 'nose'], ['Chest, belly and socks', 'bibColor'], ['Tail tip', 'tipColor'], ['Nails', 'nailColor'], ['Second nail colour', 'pin'], ['Eye colour', 'iris']] }],
-        shot: function (s) { return { looks: [0, 50, 140], hat: [0, 88, 70], eyewear: [0, 62, 56], neck: [0, 44, 60], saddle: [0, 48, 90], paws: [16, 12, 46], tailwear: [0, 52, 90], hold: [0, 56, 130] }[s]; }, // centre x, y and height
+        shot: function (s) { return { looks: [0, 50, 140], hat: [0, 88, 70], eyewear: [0, 62, 56], neck: [0, 44, 60], saddle: [0, 46, 84, -20, [140, 70, -50]], paws: [16, 12, 46], tailwear: [0, 48, 56, -52, [120, 40, -100]], hold: [0, 70, 92, -54, [110, 40, -120]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, PLAIN, pick(DYES), pick(BREEDS), { neck: 0, coat: pick([0, 1, 2, 3, 4, 5]), back: pick([0, 1, 2, 3]), tail: pick([0, 1, 2, 3, 4]), mouth: pick([0, 0, 1, 2]), blush: pick([0, 0, 1]), rings: pick([1, 1, 2, 3]), eyeRing: pick([0, 0, 1]) });
         },

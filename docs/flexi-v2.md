@@ -102,21 +102,25 @@ Rebuilt on 2026-12-24 to match the three reference photos.
 
 ## How the fish prints (slot 178, `flexi-fish-v2.html`)
 
-- One page, nine species (`KINDS` in `baby-fish.js`): clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. A species is only numbers: a body profile `[t, height, half width]` along the body, the head ellipsoids and eye spot, the back fin (kind, range, height), the tail kind, the side fins, and the default pattern. The sliders and the Fins / Pattern selects override them, so any mix works. Species presets only set colours and the species; the sliders keep their values.
-- Everything prints in one go, straight, belly on the bed: the head, then a few long body links (3 or 4 by species; the Links slider overrides it) joined by `hitch` ball joints of at least 3.3 mm (the snake's chain, with `slope: 0.2` and `ky: 0.06`, an optional size read by `linkJoint`), the last link carrying the tail. The chain wiggles from side to side like a swimming fish.
-- Every link is cut from one smooth body profile in distance along the chain (`L.top(s)`, `L.half(s)`), so the silhouette is continuous across the joints. The head is the species' ellipsoids joined to the first link's cross-section, so no step shows at the neck. Sockets need a half width of 4.8 mm and a height of 8.4 mm, so the profile is clamped to that wherever a socket sits (the manta's tail whip is the only part thinner, and it is the tip, which has no socket).
-- Back fin: one slice per link (1.7 mm thick, 0.7 mm clear of the link ends), so the fin bends with the body. Side fins are two small leaves on link 0, tilted 45 degrees down and out so they print with no support. The tail is one plate on the last link: a fan opening at 45 degrees from a narrow root (`TAIL_SHAPES`), its lower half squashed to fit above the bed, so no edge overhangs more than 45 degrees.
-- The manta has its own layout: a disc head, two jointed wing links on each side and a jointed tail, so its wings do flap. The hammerhead's head is one wide ellipsoid with the eyes on its tips; the swordfish's bill is a cone lying on the bed.
-- Wardrobe: hats, glasses, neckwear (on link 0), a body outfit (`SLIM_BACK`, links 1 to the one before the tail) and tail bows. Nothing is held (no hands).
-- `p.__bend` (radians, not a slider) bends every body joint, and `p.__bend0` the head joint, for `tools/flexi/check-flexi.mjs --bend` and `--set __bend0=0.18`.
+Rebuilt on 2026-12-24 to match the reference photo.
+
+- One page, nine species (`KINDS` in `baby-fish.js`): clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. A species is a table of numbers in mm: body rows `[s, belly, back, half width]` from the nose to the tail, where it is cut, the eye and mouth, and the outline of every fin with its colour zones. The comment above the table explains each field.
+- Everything prints in one go, straight, belly on the bed. The body is one smooth shape cut across into 3 to 5 pieces (`slices` in `kit.js`), which turn sideways on cone pins (`conePin`): a double cone on a stem inside a matching cavity, all at 45 degrees, so nothing inside the joint needs support. The front face of each piece is a shallow cone, which leaves room to bend.
+- Fins are ribbed plates that stand on the pieces. A fin that passes over a joint is cut with it, and the part that leans past the cut stays with the piece it grows from. Low side fins slope down to a strip on the bed (`slopingFin`); high ones stand up beside the body.
+- The manta has its own layout: a disc head, two jointed wing links on each side and a tail of small ball-joint links.
+- Wardrobe: hats, glasses, neckwear, a body outfit (`SLIM_BACK`) and tail bows. Nothing is held (no hands).
 
 ## How the bugs print (grasshopper 185, beetle 186, caterpillar 187, ant 188)
 
-- The beetle, ant and grasshopper share `bug.js` (layout, shapes, joints) and `bug-page.js`; each species file `bug-<name>.js` holds a `BUG` object (body links, head, legs, antennae, markings) and `bug-<name>-page.js` its colours, styles and labels. The caterpillar has its own `baby-caterpillar*.js`.
-- Everything prints flat in one piece. A head, three thorax links carrying six legs of four links each, and an abdomen chain. The leg balls are 3.05 mm or more in links 9.6 mm high; smaller ones slip out. The antennae stand on the head and are not jointed.
-- Grasshopper: the hind legs are a second, longer chain. Beetle: rhino horn or stag jaws, which lie on the bed. Ant: a thin waist, then a round abdomen.
-- Caterpillar: a round head, a chest link with two arms, then fat rings (8 to 20) with a pair of jointed legs on every ring. It prints on a wide arc instead of a tight spiral, which is what leaves room for all the legs.
-- On screen the legs stand on tiptoe. That is a pose; the loose print may not hold it.
+Rebuilt on 2026-12-24 to match the four reference photos.
+
+- The beetle, ant and grasshopper share `bug.js` (layout, shapes, joints) and `bug-page.js`; each species file `bug-<name>.js` holds a `BUG` object (body rows, cuts, head, legs, antennae, markings) and `bug-<name>-page.js` its colours, styles, sliders and standing pose. The caterpillar has its own `baby-caterpillar*.js`.
+- Everything prints flat in one piece, almost without supports. The body is one smooth shape cut into pieces that turn sideways on cone pins, like the fish.
+- Legs lie flat on the bed. Each has a hip that swings on a cone pin, then a hinge at the hip, knee and ankle (`hinge` in `kit.js`: a flat tongue between two cheeks, held by a 45 degree cone on each side). Hinges bend up and down only, 100 degrees or more, so the printed bug can be stood on its legs the way the stage shows it. How well friction holds that pose is unproven.
+- Ant: the waist is a hinge too, so the abdomen can hang down. Grasshopper: the hind legs are long, with the pattern on a broad thigh; the wings are drawn over all the pieces they pass. Beetle: three to five shell slices; the rhino horn stands on the head, the stag jaws lie on the bed.
+- Antennae lean at most 45 degrees and are not jointed.
+- Caterpillar: the head and chest are one upright piece that leans on a 45 degree foot, with two hinged arms. Behind it come round rings on cone pins, each with a pair of short hinged legs, and a tail with a little face. It prints in a straight line, about 190 mm long at 100% size, so a small printer needs fewer rings, a smaller size or a diagonal.
+- The clearance is kept between 0.32 and 0.5 mm at 100% size whatever the size slider says.
 
 ## How the birds print
 

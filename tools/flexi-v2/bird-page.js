@@ -44,7 +44,7 @@
       var page = petPage({
         pet: SPECIES_PAGE.pet, wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: PAINTS, chest: 'chest', build: buildBird, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'feathers', label: 'Feathers', colors: [['Body', 'fur', NATURAL], ['Wings', 'wing', NATURAL], ['Chest patch', 'belly', NATURAL], ['Markings', 'accent', NATURAL], ['Feather tips', 'tip', NATURAL], ['Beak', 'beakColor', NATURAL], ['Feet', 'feetColor', NATURAL], ['Comb, wattle, cere', 'comb', NATURAL], ['Eye ring', 'eyeRing', NATURAL], ['Tail', 'tail', NATURAL]] }],
-        shot: function (s) { return { looks: [0, 46, 112], hat: [0, 86, 50], eyewear: [0, 76, 40], neck: [0, 54, 42], outfit: [0, 38, 58], hold: [22, 44, 66], shoes: [0, 9, 40] }[s]; },
+        shot: function (s) { return { looks: [0, 46, 112], hat: [0, 86, 50], eyewear: [0, 76, 40], neck: [0, 49, 46], outfit: [0, 38, 58], hold: [24, 48, 78], shoes: [0, 9, 40] }[s]; },
         surprise: function () { var v = { kind: Math.floor(Math.random() * SPECIES.kinds.length) }; if (Math.random() < 0.4 && SPECIES.crests.length > 1) v.crest = 1 + Math.floor(Math.random() * (SPECIES.crests.length - 1)); if (Math.random() < 0.3) { v.fur = Math.floor(Math.random() * COLORS.length); v.wing = pick([-1, v.fur]); } return v; },
         often: { hat: 0.95, eyewear: 0.4, neck: 0.75, outfit: 0.7, hold: 0.6, shoes: 0.6 },
         boop: function (bone) { return { head: 'tilt', chest: 'shimmy', tummy: 'hop', tail: 'shimmy', wingL: 'flap', wingR: 'wave', footL: 'tap', footR: 'tap' }[bone] || 'nod'; }
@@ -70,7 +70,7 @@
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: NAMES,
         parameters: [
-          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 80, 125), dial(FACE, 'Body', 'chub', 'Chubbiness', 85, 120), dial(FACE, 'Body', 'cheeks', 'Cheeks', 0, 100), dial(FACE, 'Body', 'fluff', 'Feather layers', 0, 100),
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 80, 125), dial(FACE, 'Body', 'chub', 'Chubbiness', 85, 112), dial(FACE, 'Body', 'cheeks', 'Cheeks', 0, 100), dial(FACE, 'Body', 'fluff', 'Feather layers', 0, 100),
           select(FACE, 'Body', 'bib', 'Chest patch', ['Off', 'On'], { showIf: function (p) { return !!kindOf(p).belly; } }),
           select(FACE, 'Style', 'kind', P.styleLabel || 'Style', KIND_NAMES),
           select(FACE, 'Style', 'crest', P.crestLabel || 'Crest', SPECIES.crests, { showIf: function () { return SPECIES.crests.length > 1; } }),

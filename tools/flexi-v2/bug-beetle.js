@@ -1,37 +1,37 @@
-      // Flexi Beetle: a round head under a shield, one smooth shell over all the rear links, short sturdy legs.
+      // Flexi Beetle: a round head under a domed neck shield, one smooth painted shell cut into three slices, short sturdy legs.
       var HORNS = ['None', 'Rhino horn', 'Stag jaws', 'Both'];
+      // Patches on one side: [s, mm down from the middle of the back, radius along s, radius down, how wavy]
+      function blots(l) { return function (u, s) { var d = 99; l.forEach(function (q, j) { var a = (s - q[0]) / q[2], b = (u - q[1]) / q[3], t = Math.atan2(b, a); d = smin(d, (Math.hypot(a, b) - 1 - 0.11 * Math.sin(3 * t + j * 2) - 0.05 * Math.sin(5 * t + j)) * Math.min(q[2], q[3]), 1.5); }); return d; }; }
+      var DARK = blots([[17, 13, 5.6, 4.6], [20.6, 20, 4.2, 5.4], [11, 5, 3.4, 4], [31, 12.6, 5.4, 7.4], [36, 6, 7, 4.6], [28.6, 25, 4, 3.6], [39, 25, 6.4, 4.4], [47, 13, 6.4, 5.4], [53, 19, 5, 5.4], [45, 27, 4.4, 3.4], [63, 5, 6, 4.4], [66, 17, 7, 5.4], [59, 26, 4.4, 4], [76, 9, 5, 5]]), LIGHT = blots([[33.6, 10.6, 4.6, 3.8], [49.4, 9.6, 3.6, 3], [65.4, 9.4, 3, 2.6]]);
       var BUG = {
-        legAt: [0, 62, 90, 112], socks: true, antColor: 'mark', headColor: 'mark', jawColor: 'mark',
-        links: function (p, ck, tk) {
-          var n = Math.round(p.links), l = [], i;
-          l.push({ r: 3.4, w: 15 * ck, h: 19, wall: 7.4, slope: 0.14, legs: 1, round: 2.6 });
-          for (i = 0; i < 2; i++) l.push({ r: 3.4, w: 19 * ck, h: 22, wall: 6.6, slope: 0.12, legs: i + 2, round: 0.8 });
-          for (i = 0; i < n; i++) l.push({ r: 3.4, w: 17 * tk, h: 20 * tk, wall: 5.4, slope: 0.12, tail: 1, round: 0.8 });
-          l.push({ r: 3.2, w: 15 * tk, h: 17 * tk, slope: 0.12, len: 12 * tk, tail: 1 });
-          return l;
-        },
-        body: function (L, a, i, tip, p) {
-          var ck = p.chub / 100, back = L.back[i], shell = i ? dome(L.back[1] - 1, L.span + 2, 21 * ck, 23.5, 5) : dome(-3, L.back[1] + 12, 16.5 * ck, 21, 5);
-          return function (x, y, z) { return shell(x, y, back + z); };
+        legAt: [0, 50, 86, 124], antColor: 'mark', headColor: 'mark', jawColor: 'mark', band: function () { return 0; }, legPaint: { hip: 'mark', foot: 'accent' },
+        body: function (p, ck, tk) {
+          var n = Math.round(p.links), step = n > 4 ? 12.8 : n > 3 ? 13.2 : 15.2 * tk, cuts = [11.9, 30.4], i, tl = Math.max(tk, (step * (n - 1) + 14) / 57); // more slices make a longer shell
+          for (i = 1; i < n; i++) cuts.push(30.4 + step * i);
+          var q = [[26.6, 0, 29, 22.4], [31, 0, 32.4, 24.6], [40, 0, 35, 26.4], [50, 0, 34.6, 26.6], [60, 0, 30.4, 24.4], [70, 0, 22.4, 19], [77, 0, 14.4, 12.6], [81, 1, 9, 7.6], [83, 3, 6, 3]];
+          return {
+            rows: [[6.8, 0, 17, 12.4], [10, 0, 23.4, 17], [15, 0, 27.4, 19.8], [21, 0, 28.6, 20.8], [25, 0, 27.6, 20]].map(function (r) { return [r[0], r[1], r[2], r[3] * ck]; }).concat(q.map(function (r) { return [25.6 + (r[0] - 25.6) * tl, r[1], r[2] * (0.5 + 0.5 * tk), r[3] * ck * (0.5 + 0.5 * tk)]; })),
+            cuts: cuts, legs: [18, cuts[1] + 4.8, cuts[2] + 5], rim: 10.6, end: 25.6 + 56.6 * tl, round: 1.2, box: 2.2
+          };
         },
         head: {
-          r: [13, 11.6, 13], c: [0, 10.4, 2], back: 7.4, hat: 0.76, eye: [7.6, 12, 0.86], rim: 'pinA', jaw: [4.6], mouth: 5.4,
-          shape: function (L, k, chk) { return any([ell(L.hc, L.hr), ell([0, 6 * k, 6 * k], [(9.4 + 1.6 * chk) * k, 6 * k, 9.6 * k])], 5); },
-          jaws: function (s, k, z) { return [[s * 4.6 * k, 2.8 * k, z - 1, 2.4 * k], [s * 5.4 * k, 1.7 * k, z + 2.6 * k, 2 * k], [s * 3.4 * k, 1.2 * k, z + 5 * k, 1.6 * k]]; },
-          antenna: [[4.6, 20, 7.6, 2.3], [7.6, 26, 11, 2.2], [11.4, 31.4, 14, 2.1], [15.4, 36, 16, 2]]
+          r: [13, 12, 12.4], c: [0, 11.6, 1], back: 7, hat: 0.78, eye: [8.8, 12.4, 1.14], rim: 'pinA', jaw: [4.6], mouth: 5.4,
+          rimShape: function (x, y) { return any([ell2([0.2, 0], [5.3, 5.7]), ell2([-3.4, 5], [2.2, 2.6]), ell2([-4.4, -3.6], [1.3, 2])], 1.8)(x, y); },
+          shape: function (L, k, chk) { return any([ell(L.hc, L.hr), ell([0, 6 * k, 7 * k], [(8.6 + 1.6 * chk) * k, 5.8 * k, 9 * k]), ell([0, 6.4 * k, 14 * k], [4.6 * k, 2.6 * k, 3 * k])], 4); },
+          jaws: function (s, k, z) { return [[s * 5 * k, 3 * k, z - 1.4, 2.2 * k], [s * 6.4 * k, 2 * k, z + 2.4 * k, 1.9 * k], [s * 5 * k, 1.4 * k, z + 5.4 * k, 1.7 * k], [s * 5.4 * k, 1.3 * k, z + 7.6 * k, 1.5 * k]]; },
+          antenna: [[5.2, 20, 7, 2.1], [7.4, 26, 9, 1.75], [11.4, 31.4, 11, 1.7], [16.6, 36, 13, 1.7], [22.6, 40.4, 15, 1.9]]
         },
         deco: function (o) {
-          var p = o.p, L = o.L, a = o.a, i = o.i, c = o.c, off = L.back[i], at = c.at, edge = function (x, y, z) { return Math.max(a.front(x, y, z) + 0.4, z - a.to + L.g / 2 + 0.7); };
-          function skin(t, d, name, color, under) { o.S.add(c.id, name + o.n, function (x, y, z) { return Math.max(at(x, y, z) - t, d(Math.abs(x), y, z + off), edge(x, y, z)); }, o.paint(color), Object.assign({}, o.thin, { under: under })); }
-          if (Math.round(p.marks) === 6 && !o.bare && !(i === 0 && p.neck)) {
-            // flowing patches in the marking colour, and a pale one in the middle of each shell link
-            skin(0.4, function (x, y, s) { return Math.max((0.1 - Math.sin(x * 0.36 + 0.9 * Math.sin(s * 0.2) + 0.2) * Math.sin(s * 0.23 + y * 0.14 + 0.4)) * 2.8, 6 - y); }, 'mark', 'mark', 0.1);
-            if (i % 2) { var m = off + c.mid, x0 = 9.6 - 0.7 * i; skin(0.75, function (x, y, s) { var u = x - x0, v = s - m, r = Math.hypot(u, v * 1.1), t = Math.atan2(v, u); return Math.max(r - 4 - 0.7 * Math.sin(3 * t + i), 9 - y); }, 'spot', 'pinA', 0.2); }
+          var p = o.p, L = o.L, B = L.body, k = o.k, shell = k > 1, f1 = L.face[1] + L.g / 2;
+          function down(x, y) { return Math.atan2(Math.abs(x), Math.max(y - B.rim + 4, 0.1)) * 18; } // how far from the middle of the back
+          if (Math.round(p.marks) === 6 && !o.bare && !(k === 1 && p.neck)) {
+            o.coat('mark', 0.4, function (x, y, s) { return Math.max(DARK(down(x, y), s), (shell ? B.rim + 1 : 7) - y); }, 'mark');
+            if (shell) o.coat('spot', 0.75, function (x, y, s) { return Math.max(LIGHT(down(x, y), s), B.rim + 2 - y); }, 'pinA', 0.2);
           }
-          if (Math.round(p.seam) && i) skin(0.9, function (x, y, s) {
-            var low = Math.abs(y - 11.2 + 0.05 * (s - off)) - 1, front = i === 1 ? Math.max(a.front(x, y, s - off) - 0.1, 10.4 - y, -a.front(x, y, s - off) - 2.6) : 9;
-            return Math.min(Math.max(x - 0.95, 9 - y), low, front);
-          }, 'seam', 'accent', 0.3);
+          if (Math.round(p.seam) && shell) o.coat('seam', 1, function (x, y, s) {
+            var low = Math.max(Math.abs(y - B.rim - 1.1) - 1.5, f1 + 0.4 - s), front = k === 2 ? Math.max(s - f1 - 0.24 * Math.abs(x) - 3, B.rim - y) : 9;
+            return Math.min(Math.max(Math.abs(x) - 1.3, B.rim - y), low, front);
+          }, 'accent', 0.3);
         },
-        leg: function (lk) { return [{ r: 3.05, w: 5.1, h: 9.6, wall: 6.6 * lk, slope: 0.3, lift: 0.4, thigh: 5.6 }, { r: 3.05, w: 5.1, h: 9.6, wall: 6.6 * lk, slope: 0.3 }, { r: 3.05, w: 5.2, h: 9.6, wall: 3 * lk, slope: 0.3 }, { r: 3.15, w: 4.3, h: 7.8, slope: 0.3, len: 10.5 }]; }
+        leg: function (k, lk) { var T = 19 * lk, H = 18 * lk; return { id: 'leg', thigh: T, shin: H, foot: 14, thighShape: any([cap([0, 4.4, 6], [0, 4.2, T - 7], 4.9, 4.3), cap([0, 4, 4], [0, 3.9, T - 4], 4, 3.8)], 1), shinShape: any([cap([0, 3.8, 5], [0, 3.7, H / 2], 3.9, 3.4), cap([0, 3.7, H / 2], [0, 4.2, H - 4], 3.4, 4.3)], 1) }; }
       };

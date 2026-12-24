@@ -3,11 +3,11 @@
       var FACE = {
         size: 100, headSize: 100, chub: 100, cheeks: 50, marks: 0, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 2, blush: 0,
         antSize: 100, tips: 1, abdomen: 1, legLength: 100, pawSize: 100, feet: 0, knees: 1, links: 3, tailSize: 100, tailTip: 0, ridges: 0, rear: 0, gap: 0.4,
-        skin: hue('Tangerine'), accent: hue('Cherry'), mark: hue('Chick Yellow'), pinA: hue('Tangerine'), pinB: hue('Tangerine'), pinC: hue('Tangerine'), pinD: hue('Teal')
+        skin: hue('Carrot'), accent: hue('Coral'), mark: hue('Chick Yellow'), pinA: hue('Carrot'), pinB: hue('Carrot'), pinC: hue('Carrot'), pinD: hue('Teal')
       };
       function dye(skin, accent, mark, a, b, c, d) { return { skin: hue(skin), accent: hue(accent), mark: hue(mark), pinA: hue(a), pinB: hue(b), pinC: hue(c), pinD: hue(d) }; }
       var DYES = [
-        dye('Tangerine', 'Cherry', 'Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Tangerine'), dye('Teal', 'Coral', 'Mint', 'Butter', 'Butter', 'Butter', 'Butter'), dye('Bubblegum', 'Violet', 'Cream', 'Sky', 'Mint', 'Butter', 'Peach'), dye('Sky', 'Blueberry', 'Cream', 'Chick Yellow', 'Bubblegum', 'Chick Yellow', 'Bubblegum'),
+        dye('Carrot', 'Coral', 'Chick Yellow', 'Carrot', 'Carrot', 'Carrot', 'Carrot'), dye('Teal', 'Coral', 'Mint', 'Butter', 'Butter', 'Butter', 'Butter'), dye('Bubblegum', 'Violet', 'Cream', 'Sky', 'Mint', 'Butter', 'Peach'), dye('Sky', 'Blueberry', 'Cream', 'Chick Yellow', 'Bubblegum', 'Chick Yellow', 'Bubblegum'),
         dye('Liquorice', 'Cherry', 'Gold', 'Gold', 'Gold', 'Gold', 'Gold'), dye('Lilac', 'Orchid', 'Butter', 'Mint', 'Mint', 'Sky', 'Sky'), dye('Mint', 'Leaf', 'Cream', 'Tangerine', 'Coral', 'Bubblegum', 'Lilac'), dye('Peach', 'Cocoa', 'Cream', 'Teal', 'Teal', 'Teal', 'Teal')
       ];
       function ant(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
@@ -22,8 +22,9 @@
         ant('Chunky', 7, { chub: 110, headSize: 108, antSize: 110, tailSize: 112, links: 4, legLength: 85, feet: 1, mouth: 1, cheeks: 100 })
       ];
       var BUG_PAGE = {
-        pet: 'ant', code: 'MM-188', title: 'Flexi Ant', file: 'flexi-ant', podium: 1.3, droop: 0, // droop: how the links sag on the stage, in radians each
-        bow: [[0.55, -1.2, 0.3, 0.35], [0.55, -1.2, 0.3, 0.35], [0.55, -1.2, 0.3, 0.35]], swing: [0, 0, 0],
-        colors: [['Body', 'skin'], ['Mandibles and antenna tips', 'accent'], ['Stripes and antenna rings', 'mark'], ['Knees, front pair', 'pinA'], ['Knees, middle pair', 'pinB'], ['Knees, back pair', 'pinC']],
+        pet: 'ant', code: 'MM-188', title: 'Flexi Ant', file: 'flexi-ant', podium: 1.35, turn: 0.62,
+        high: 14, tilt: 0.34, droop: 0.1, thigh: [-0.12, 0.3, 0.8], swing: [0, 0, 0], // how it stands on the stage: mm off the ground, how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
+        view: [156, -34, -66], // for the Dress Up pictures: how much to show, its middle and the middle of the abdomen along the body
+        colors: [['Body', 'skin'], ['Mandibles and antenna rings', 'accent'], ['Stripes and first antenna ring', 'mark'], ['Knees, front pair', 'pinA'], ['Knees, middle pair', 'pinB'], ['Knees, back pair', 'pinC']],
         sliders: [{ group: 'Abdomen', key: 'links', label: 'Abdomen rings', unit: '', min: 2, max: 4, step: 1, value: 3 }, dial(FACE, 'Abdomen', 'tailSize', 'Abdomen size', 90, 118), select(FACE, 'Abdomen', 'tailTip', 'Abdomen tip', TAILS), select(FACE, 'Abdomen', 'abdomen', 'Abdomen colours', ['Two-tone', 'Stripes', 'Plain']), select(FACE, 'Abdomen', 'ridges', 'Abdomen bumps', ['Off', 'On'])]
       };

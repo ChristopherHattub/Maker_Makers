@@ -76,7 +76,7 @@
       var page = petPage({
         pet: 'fish', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'mark2', 'fin', 'tailHue', 'edge'], chest: 'link2', build: buildFish, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'colors', label: 'Colours', colors: [['Body', 'skin'], ['Markings', 'mark'], ['Marking edges', 'mark2'], ['Fins', 'fin'], ['Tail', 'tailHue'], ['Fin edges', 'edge']] }],
-        shot: function (s) { return { looks: [0, 13, 100, -34, [110, 70, 110]], hat: [3, 21, 50, 2, [60, 36, 110]], eyewear: [3, 15, 42, 4, [50, 26, 110]], neck: [4, 14, 52, -12, [90, 46, 100]], saddle: [0, 15, 80, -34, [110, 66, 110]], tailwear: [0, 12, 66, -56, [110, 66, 110]] }[s]; }, // centre x, y, height, z and the way to the camera (build coordinates: the head is at z = 0, the tail behind it)
+        shot: function (s) { return { looks: [0, 16, 104, -26, [130, 60, 90]], hat: [2, 24, 52, 0, [60, 36, 110]], eyewear: [2, 16, 46, 2, [50, 26, 110]], neck: [0, 15, 54, -8, [90, 46, 100]], saddle: [0, 15, 84, -28, [120, 60, 80]], tailwear: [0, 13, 66, -36, [120, 60, 50]] }[s]; }, // centre x, y, height, z and the way to the camera (build coordinates: the head is at z = 0, the tail behind it)
         surprise: function () {
           var kk = Math.floor(Math.random() * KINDS.length);
           return Object.assign({ kind: kk }, DYES[kk], { pattern: pick([0, 0, 1, 2, 3, 4, 5, 6, 7]), blush: pick([0, 0, 1]), mouth: pick([0, 0, 1, 2]) });
@@ -92,6 +92,7 @@
         category: 'FLEXI // DRESS UP',
         title: 'Flexi Fish',
         fileName: 'flexi-fish',
+        supportAdvice: 'The fish prints straight as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
         customStage: true,
         minFrame: 150,
         coloredTabs: ['dress'],

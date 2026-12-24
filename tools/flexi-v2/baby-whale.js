@@ -86,7 +86,7 @@
           else if (flukeKind === 2) { var hf = heart2(19 * k); o2 = any2([function (x, z) { return hf(x, z - c - 15 * k); }, rod2([0, c - 2], [0, c + 8], 5)]); W = Math.max(W, 22 * k); }
           else {
             var h = SP.tail.map(function (q) { return [q[0] * (q[1] < 1 ? 1 : kx), c + q[1] * (q[1] < 1 ? 1 : k)]; });
-            o2 = curvy(h.concat([[0, h[9][1] - 1.6 * k]], h.slice().reverse().map(function (q) { return [-q[0], q[1]]; }), [[0, c - 4]]));
+            o2 = curve(h.concat([[0, h[9][1] - 1.6 * k]], h.slice().reverse().map(function (q) { return [-q[0], q[1]]; }), [[0, c - 4]]));
             if (SP.bump) { var plain2 = o2; o2 = function (x, z) { return plain2(x, z) + (z > c + 17 * k ? 0.45 * (1 + Math.cos(x * 1.5)) : 0); }; }
           }
           // The rim runs all round, on a humpback only along the trailing edge.
@@ -116,7 +116,7 @@
               S.add(c.id, 'flukeTrim', sp === 2 ? function (x, y, z) { return Math.max(whole(x, y, z) - 0.25, fl.W * 0.66 - Math.abs(x) - 0.25 * (z - fl.end + 12)); } : function (x, y, z) { return Math.max(fl.o(x, z) - 0.5, y - (SP.bump ? 1.7 : 2), fl.lead(x, z)); }, paint('flukeEdge'), fb);
             }
             if (finKind < 3 && i === finLink) { // the dorsal fin, swept back; its tip may reach over the next link
-              var b = c.top(m, 0) - 2.5, tall = finKind === 1, fm = m + (finLink ? 0 : 2.4), o2 = curvy((tall ? [[-10.6, -1], [-7.6, 4], [-3, 11], [2.6, 17.6], [8.6, 22.6], [11.6, 22.4], [10.2, 16], [9.4, 10], [9.8, 4], [10.6, -1]] : [[-11, -1], [-6, 3], [-1, 7.4], [4, 10.4], [6.8, 10], [6, 6.6], [6.8, 3], [9.6, -1]]).map(function (q) { return [fm + q[0], b + q[1]]; })), top = tall ? 23 : 11;
+              var b = c.top(m, 0) - 2.5, tall = finKind === 1, fm = m + (finLink ? 0 : 2.4), o2 = curve((tall ? [[-10.6, -1], [-7.6, 4], [-3, 11], [2.6, 17.6], [8.6, 22.6], [11.6, 22.4], [10.2, 16], [9.4, 10], [9.8, 4], [10.6, -1]] : [[-11, -1], [-6, 3], [-1, 7.4], [4, 10.4], [6.8, 10], [6, 6.6], [6.8, 3], [9.6, -1]]).map(function (q) { return [fm + q[0], b + q[1]]; })), top = tall ? 23 : 11;
               var B = S.bones[c.id], was = B.cuts;
               B.cuts = [was[1], [above(a, a.h + 2, g), 0]];
               S.key += '|fin' + finKind;
@@ -158,7 +158,7 @@
         }
         function flippers() {
           [['legFL', -1], ['legFR', 1]].forEach(function (q) {
-            var id = q[0], s = q[1], x0 = flipAt.side, zc = flipAt.z, X = x0 + 3.4, sn = Math.sin(SP.ang), cs = Math.cos(SP.ang), wide = Math.sqrt(fk), out = curvy(SP.flip.map(function (q) { return [q[0] * fk, q[1] * wide]; })), o2 = out, len = SP.flip.reduce(function (m, q) { return Math.max(m, q[0]); }, 0) * fk;
+            var id = q[0], s = q[1], x0 = flipAt.side, zc = flipAt.z, X = x0 + 3.4, sn = Math.sin(SP.ang), cs = Math.cos(SP.ang), wide = Math.sqrt(fk), out = curve(SP.flip.map(function (q) { return [q[0] * fk, q[1] * wide]; })), o2 = out, len = SP.flip.reduce(function (m, q) { return Math.max(m, q[0]); }, 0) * fk;
             if (SP.bump) { // knobbly leading edge
               var knobs = [7, 14.5, 22, 29.5, 37, 44].map(function (u, j) { var v = 0; while (out(u * fk, v) < 0) v += 0.1; return [u * fk, v - 0.5, 2.6 - j * 0.16]; });
               o2 = function (u, v) { var d = out(u, v); knobs.forEach(function (k) { d = smin(d, Math.hypot(u - k[0], v - k[1]) - k[2], 1.2); }); return d; };
