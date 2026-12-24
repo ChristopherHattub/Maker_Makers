@@ -1000,5 +1000,9 @@
   "flexi-baby-dog": {
     "yaw": 12,
     "elev": 14
+  },
+  "flexi-baby-lion": {
+    "yaw": 14,
+    "elev": 14
   }
 }

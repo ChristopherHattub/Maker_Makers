@@ -545,5 +545,9 @@
   },
   "flexi-baby-dog": {
     "hue": 36
+  },
+  "flexi-baby-lion": {
+    "hue": 40,
+    "fill": 0.98
   }
 }
