@@ -1,0 +1,26 @@
+partdown 3
+part "Roller frame" {
+  material "PLA"
+  color "#5c6b8a"
+  made by print(walls: 4, infill: 40)
+  // prints with its face on the bed and the peg up
+  sketch hub_plan on xy { hub = circle(d: 9 mm) }
+  hub = extrude(hub_plan, 0.8 mm)
+  // prints upside down on the two cheeks; the wheel turns on a 10 mm piece of 1.75 mm filament
+  sketch base_plan on xy(0.3 mm) { base = rect(11.4 mm, 11 mm, corner: 1.5 mm) }
+  base = extrude(base_plan, 2.3 mm)
+  sketch cheek_plan on yz(-5.7 mm) { cheek = path([-5 mm, 1 mm], line([5 mm, 1 mm]), line([3.4 mm, 12.9 mm]), line([2.4 mm, 13.9 mm]), line([-2.4 mm, 13.9 mm]), line([-3.4 mm, 12.9 mm])) }
+  cheek_left = extrude(cheek_plan, 2.4 mm)
+  cheek_right = mirror(cheek_left, across: yz)
+  // the floor between the cheeks is a 45 degree valley, so upside down it prints as a gable, not a bridge
+  sketch arch_plan on xz { fill = polygon([[-3.5 mm, 0.6 mm], [-3.5 mm, 5.1 mm], [3.5 mm, 5.1 mm], [3.5 mm, 0.6 mm]]) }
+  arch = extrude(arch_plan, 11 mm, both: true)
+  sketch valley_plan on xz { valley = polygon([[0, 1.6 mm], [-3.3 mm, 4.9 mm], [-3.3 mm, 6 mm], [3.3 mm, 6 mm], [3.3 mm, 4.9 mm]]) }
+  valley = cut(valley_plan, depth: 12 mm, both: true)
+  sketch wheel_room_plan on yz { room = circle(d: 14.4 mm, center: [0, 11.7 mm]) }
+  wheel_room = cut(wheel_room_plan, depth: 6.6 mm, both: true)
+  sketch axle_plan on yz { axle = circle(d: 1.85 mm, center: [0, 11.7 mm]) }
+  axle_hole = cut(axle_plan)
+  peg = import("peg.part")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

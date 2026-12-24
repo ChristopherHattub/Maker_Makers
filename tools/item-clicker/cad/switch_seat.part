@@ -1,0 +1,18 @@
+partdown 3
+part "Switch seat" {
+  material "PLA"
+  color "#7fb069"
+  made by print(walls: 4, infill: 30)
+  param hole = 14.15 mm in 14..14.4 mm "Plate cutout"
+  param plate = 1.5 mm in 1.2..1.6 mm "Plate thickness"
+  param room = 15.1 mm in 14.8..15.4 mm "Room under the plate"
+  // the block that the body closes around; z = 0 is the plate top
+  sketch block_plan on xy { outline = rect(19.4 mm, 19.4 mm, corner: 2.6 mm) }
+  block = extrude(block_plan, 9 mm, down: true)
+  sketch hole_plan on xy { outline = rect(hole, hole, corner: 0.4 mm) }
+  cutout = cut(hole_plan)
+  // why: a flat 0.5 mm ledge, one line wide, lets the switch clips hook and still prints without supports
+  sketch room_plan on xy(-plate) { outline = rect(room, room, corner: 0.6 mm) }
+  clip_room = cut(room_plan, depth: 9 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

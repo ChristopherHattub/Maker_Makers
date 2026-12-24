@@ -877,9 +877,14 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-dress-dot { width: 32px; height: 32px; border: 2px solid rgba(0, 0, 0, 0.14); border-radius: 50%; padding: 0; cursor: pointer; transition: transform 0.16s; }
 .mm-dress-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bp-bg-panel), 0 0 0 4px var(--bp-cyan); }
 .mm-dress-card:focus-visible, .mm-dress-pill:focus-visible, .mm-dress-dot:focus-visible { outline: 3px solid var(--bp-cyan); outline-offset: 2px; }
+/* A tray of cards to drag onto the model: scrolling keeps the direction that does not lead to the 3D view (beside it on a desktop, above it on a phone). */
+.mm-drag-card { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mm-drag-card > * { pointer-events: none; }
 @media (max-width: 860px) {
   .mm-dress-grid { grid-template-columns: repeat(4, 1fr); }
   .mm-dress-grid--big { grid-template-columns: repeat(3, 1fr); }
   .mm-dress-dot { width: 38px; height: 38px; }
+  .mm-drag-tray { display: flex; width: 0; min-width: 100%; overflow-x: auto; padding: 0.2rem 0.1rem 0.6rem; overscroll-behavior-x: contain; }
+  .mm-drag-tray > .mm-drag-card { flex: 0 0 5.6rem; touch-action: pan-x; }
 }
 @media (prefers-reduced-motion: reduce) { .mm-dress-card, .mm-dress-dot { transition: none; } }
