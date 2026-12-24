@@ -977,7 +977,7 @@ const GENERATORS = [
     category: 'GARDEN // BUILDER',
     thumbnailUrl: 'assets/thumbnails/bird-house.svg',
     programUrl: 'programs/bird-house.html',
-    description: 'A building game that ends in a real print. Drag rooms, towers, porches, gazebos and seed feeders onto a garden plot and stack them up to five floors high, pop on one of 14 roofs, cut bird doors, then stamp and drag 58 decorations: doors, windows, perches, plants, lanterns, signs, chimneys, flags and birds. Eight wall styles, six roof coverings, a paint bucket, undo, and a Surprise me button. Start from 11 houses (cottage, nest box, castle, toadstool, barn, hotel, feeder, pagoda, lighthouse, hobbit hole, tall street) or an empty garden. The house prints as flat-standing pieces that click together with no supports. Unprinted. Export .STL or a coloured .OBJ.'
+    description: 'A building game that ends in a real print. Drag rooms, towers, porches, gazebos and seed feeders onto a garden plot and stack them up to five floors high, hang balconies on the edges, pop on one of 14 roofs, cut bird doors, then stamp and drag 58 decorations: doors, windows, perches, plants, lanterns, signs, chimneys, flags and birds. Eight wall styles, six roof coverings, a paint bucket, undo, and a Surprise me button. Start from 11 houses (cottage, nest box, castle, toadstool, barn, hotel, feeder, pagoda, lighthouse, hobbit hole, tall street) or an empty garden. The house prints as flat-standing pieces that click together with no supports. Unprinted. Export .STL or a coloured .OBJ.'
   },
   {
     slot: 129,

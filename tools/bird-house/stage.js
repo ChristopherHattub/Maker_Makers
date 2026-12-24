@@ -109,7 +109,7 @@
         }
         function landing() { // somewhere nice to sit: a perch, a roof, a bird bath, the lawn
           var P = plan, l = [];
-          S.bits.forEach(function (b) { var m = P.frames[b.id] && middle('bit', b); if (!m) return; if (b.type === 'perch') l.push([m[0] + (P.frames[b.id].n || [0, 0, 1])[0] * 14 * b.size / 100, m[1] + 2.5, m[2] + (P.frames[b.id].n || [0, 0, 1])[2] * 14 * b.size / 100]); if (b.type === 'birdbath' && b.at === 'ground') l.push([m[0], P.base + 17 * scaleOf(P.p, b), m[2]]); });
+          S.bits.forEach(function (b) { var m = P.frames[b.id] && middle('bit', b); if (!m) return; if (b.type === 'perch') l.push([m[0] + (P.frames[b.id].n || [0, 0, 1])[0] * 14 * b.size / 100, m[1] + 2.5, m[2] + (P.frames[b.id].n || [0, 0, 1])[2] * 14 * b.size / 100]); if (P.frames[b.id].deck) l.push([m[0] + P.frames[b.id].n[0] * 8, m[1] - 6 + FLOOR, m[2] + P.frames[b.id].n[2] * 8]); if (b.type === 'birdbath' && b.at === 'ground') l.push([m[0], P.base + 17 * scaleOf(P.p, b), m[2]]); });
           S.roofs.forEach(function (r) { var q = P.roofs[r.id]; if (q && q.level > 0) { var k = r.style === 'castle' || q.shape.flat ? 0 : 0.7, x = q.shape.gable && q.shape.gable.along === 'x' ? (Math.random() - 0.5) * (q.shape.hi[0] - q.shape.lo[0]) * k : 0, z = q.shape.gable && q.shape.gable.along === 'z' ? (Math.random() - 0.5) * (q.shape.hi[1] - q.shape.lo[1]) * k : 0; l.push([q.c[0] + x, q.y + q.shape.surf(x, z).y + (q.shape.gable ? 1.6 : 0), q.c[1] + z]); } });
           l = l.filter(function (q) { return !S.bits.some(function (b) { var m = P.frames[b.id] && b.at === 'roof' && middle('bit', b); return m && Math.hypot(m[0] - q[0], m[2] - q[2]) < 13; }); });
           return l.length ? l[Math.floor(Math.random() * l.length)] : null;
@@ -185,43 +185,53 @@
 
       // Pictures for the cards, drawn from the real pieces the first time a card is shown.
       var Pics = (function () {
-        var SIDE = 168, pics = {}, queue = [], shot = null;
-        function look(entries) {
+        var SIDE = 168, pics = {}, queue = [], shot = null, timer = 0;
+        function look(entries, view) { // view: { from: [x, y, z], half: how many mm fit, at: [x, y, z] } for pictures that must be to scale
           if (!shot) { shot = { r: new T3.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), c: new T3.OrthographicCamera(-1, 1, 1, -1, 1, 3000) }; shot.r.setSize(SIDE, SIDE); }
           var s = new T3.Scene(), l = new T3.DirectionalLight(0xffffff, 0.4), box = new T3.Box3(), c = shot.c, right, up, w = 0, h = 0, m, i;
           l.position.set(-40, 80, 90); s.add(l); s.add(new T3.HemisphereLight(0xffffff, 0xd8e6cf, 0.78));
-          entries.forEach(function (e) { var g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(e.pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(e.nor || normalsOf(e.pos, 38), 3)); m = new T3.Mesh(g, new T3.MeshStandardMaterial({ color: e.color, roughness: 0.85 })); if (e.at) m.position.set(e.at[0], e.at[1], e.at[2]); s.add(m); box.expandByObject(m); });
+          entries.forEach(function (e) { var g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(e.pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(e.nor || normalsOf(e.pos, 38), 3)); m = new T3.Mesh(g, new T3.MeshStandardMaterial({ color: e.color, roughness: 0.85, side: view && view.cut ? 2 : 0 })); if (e.at) m.position.set(e.at[0], e.at[1], e.at[2]); s.add(m); box.expandByObject(m); });
           m = box.getCenter(new T3.Vector3()); c.position.set(m.x + 330, m.y + 260, m.z + 700); c.lookAt(m); c.updateMatrixWorld();
           for (i = 0; i < 8; i++) { var v = new T3.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(c.matrixWorldInverse); w = Math.max(w, Math.abs(v.x)); h = Math.max(h, Math.abs(v.y)); }
           w = Math.max(w, h) * 1.04; c.left = c.bottom = -w; c.right = c.top = w; c.updateProjectionMatrix();
+          if (view) {
+            if (view.at) m = new T3.Vector3(view.at[0], view.at[1], view.at[2]);
+            c.position.set(m.x + view.from[0], m.y + view.from[1], m.z + view.from[2]); c.lookAt(m); c.left = c.bottom = -view.half; c.right = c.top = view.half; c.updateProjectionMatrix();
+          }
+          shot.r.clippingPlanes = view && view.cut ? [new T3.Plane(new T3.Vector3(0, -1, 0), view.cut)] : []; // cut the top off to look inside
           shot.r.render(s, c);
           s.traverse(function (q) { if (q.geometry) { q.geometry.dispose(); q.material.dispose(); } });
           return shot.r.domElement.toDataURL('image/png');
         }
         function scene(t) { // a tiny house that shows the card's thing
-          var keepS = S, p = Object.assign({}, DEFAULTS), was = loaded, out = [], P, only = null, d, sk;
-          if (t.kind === 'bit' && PART[t.type]) return partMesh(PART[t.type]).map(function (g) { return { pos: g.pos, nor: g.nor, color: g.c }; });
+          var keepS = S, p = Object.assign({}, DEFAULTS), was = loaded, out = [], P, only = null, d;
+          if (t.kind === 'option' && t.key === 'fit') return t.make(t.value);
+          if (t.kind === 'bit' && PART[t.type] && !isDeck(t.type)) return partMesh(PART[t.type]).map(function (g) { return { pos: g.pos, nor: g.nor, color: g.c }; });
           try {
             S = { blocks: [], roofs: [], bits: [], bare: {}, next: 1 };
-            if (t.kind === 'start') { STARTERS[t.type].make(); p.base = 1; p.inside = STARTERS[t.type].inside || 0; if (!S.blocks.length) return [{ pos: plate(rectWalk(-80, -56, 80, 56, 14, 8).map(function (q) { return [q[0], q[1]]; }), [], 0, 3), color: '#8fd06a' }]; }
+            if (t.kind === 'option') { p.base = 0; p[t.key] = t.value; t.make(p); }
+            else if (t.kind === 'start') { STARTERS[t.type].make(); p.base = 1; p.inside = STARTERS[t.type].inside || 0; if (!S.blocks.length) return [{ pos: plate(rectWalk(-80, -56, 80, 56, 14, 8).map(function (q) { return [q[0], q[1]]; }), [], 0, 3), color: '#8fd06a' }]; }
             else {
               p.base = 0; d = addBlock(t.kind === 'block' ? t.type : t.kind === 'roof' && /witch|dome|onion|toadstool/.test(t.type) ? 'tower' : 'room', 1, 1, { skin: t.kind === 'skin' ? t.type : t.kind === 'block' ? null : 'plain' });
               if (t.kind === 'roof') { addRoof(t.type, 1, 1); only = /^roof/; }
-              if (t.kind === 'bit') addBit(t.type, onWall(d, 0, 0, 0.45), { size: 130, color: t.type === 'hole_heart' ? null : '#d9483f' });
+              if (isDeck(t.type)) { d.skin = 'siding'; addBit(t.type, onWall(d, 0, 0, 0)); addBit('hole_arch', onWall(d, 0, 0, 0.4), { size: 90, color: '#4f86d9' }); }
+              else if (t.kind === 'bit') addBit(t.type, onWall(d, 0, 0, 0.45), { size: 130, color: t.type === 'hole_heart' ? null : '#d9483f' });
               if (t.kind === 'skin') d.color2 = null;
             }
             P = assemble(p);
-            P.pieces.forEach(function (pc) { pc.entries.forEach(function (e) { if (e.pos.length && (!only || only.test(e.name))) out.push({ pos: e.pos, nor: e.nor, color: e.color, at: pc.at }); }); });
+            P.pieces.forEach(function (pc) { pc.entries.forEach(function (e) { if (e.pos.length && (!only || only.test(e.name))) out.push({ pos: e.pos, nor: e.nor, color: e.color, at: pc.at, floor: /_floor$/.test(e.name) }); }); });
           } finally { S = keepS; loaded = was; }
+          if (t.floor) out.forEach(function (e) { if (e.floor) e.color = t.floor; });
+          if (t.more) out = out.concat(t.more(p));
           return out;
         }
         function work() {
           var q = queue[0];
           if (!q) return;
-          if (!pics[q.key]) { try { pics[q.key] = look(scene(q.t)); } catch (e) { pics[q.key] = 'data:,'; } }
+          if (!pics[q.key]) { try { pics[q.key] = look(scene(q.t), q.t.view); } catch (e) { pics[q.key] = 'data:,'; } }
           q.node.style.backgroundImage = 'url(' + pics[q.key] + ')';
           if (queue[0] === q) queue.shift();
-          if (queue.length) setTimeout(work, 8);
+          clearTimeout(timer); if (queue.length) timer = setTimeout(work, 8);
         }
-        return { clear: function () { queue = []; }, want: function (key, node, t) { if (pics[key]) { node.style.backgroundImage = 'url(' + pics[key] + ')'; return; } queue.push({ key: key, node: node, t: t }); if (queue.length === 1) setTimeout(work, 30); } };
+        return { clear: function () { queue = queue.filter(function (q) { return q.t.kind === 'option' || q.t.stay; }); }, want: function (key, node, t) { if (pics[key]) { node.style.backgroundImage = 'url(' + pics[key] + ')'; return; } queue.push({ key: key, node: node, t: t }); clearTimeout(timer); timer = setTimeout(work, 20); } };
       })();

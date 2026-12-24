@@ -4,7 +4,7 @@
       var COLORS = [['Snow', '#fbf7ee'], ['Cream', '#f3e3c3'], ['Sunny', '#ffd84d'], ['Pumpkin', '#f58a3c'], ['Barn red', '#d9483f'], ['Blossom', '#f59ab8'], ['Lilac', '#a884dd'], ['Sky', '#9fd6f2'],
         ['Royal blue', '#4f86d9'], ['Mint', '#9fdcc0'], ['Teal', '#3f9e8f'], ['Leaf', '#7cc05f'], ['Forest', '#3f8a4a'], ['Honey wood', '#c79a6b'], ['Walnut', '#7a5236'], ['Stone', '#c9c3b8'], ['Slate', '#8791a0'], ['Charcoal', '#3a3340']];
       var BLOCKS = {
-        room: { name: 'Room', color: '#f3e3c3', skin: 'siding', tip: 'Rooms with the same look join into one big room' },
+        room: { name: 'Room', color: '#f3e3c3', skin: 'siding', tip: 'Rooms open into the rooms they touch' },
         tower: { name: 'Round tower', color: '#f3e3c3', skin: 'plain', tip: 'Stack towers as high as you like' },
         porch: { name: 'Porch', color: '#fbf7ee', skin: 'plain', tip: 'Open arches with a rim: an open feeding tray' },
         gazebo: { name: 'Gazebo', color: '#fbf7ee', skin: 'plain', tip: 'A round porch with six arches' },
@@ -86,7 +86,7 @@
         } },
         { name: 'Lighthouse', base: 1, make: function () {
           var c = ['#fbf7ee', '#d9483f', '#fbf7ee'], t = c.map(function (q) { return addBlock('tower', 1, 1, { color: q }); }), g = addBlock('gazebo', 1, 1, { color: '#fbf7ee' }), h = addBlock('room', 2, 1, { skin: 'stone', color: '#c9c3b8' }), r = addRoof('dome', 1, 1, { color: '#d9483f' }), r2 = addRoof('steep', 2, 1, { color: '#4f86d9' });
-          addBit('hole_round', onWall(t[2], 0, 0, 0.44), { size: 95 }); addBit('win_round', onWall(t[1], 0, 0, 0.5)); addBit('door_cottage', onWall(t[0], 0, 0, 0.34), { color: '#4f86d9' }); addBit('hole_round', onWall(h, 0, 0, 0.44), { size: 100 }); addBit('win_round', onWall(h, 1, 0, 0.5)); addBit('finial_ball', onRoof(r, 0, 0)); addBit('sign_home', onWall(h, 1, 0, 0.12), { size: 90 });
+          addBit('hole_round', onWall(t[2], 0, 0, 0.44), { size: 95 }); addBit('win_round', onWall(t[1], 0, 0, 0.5)); addBit('door_cottage', onWall(t[0], 0, 0, 0.34), { color: '#4f86d9' }); addBit('hole_round', onWall(h, 0, 0, 0.44), { size: 100 }); addBit('win_round', onWall(h, 1, 0, 0.5)); addBit('balcony_long', onWall(g, 0, 0, 0), { color: '#fbf7ee', tints: [null, '#d9483f'] }); addBit('finial_ball', onRoof(r, 0, 0)); addBit('sign_home', onWall(h, 1, 0, 0.12), { size: 90 });
           addBit('cat', onGround(0.24, 0.82)); addBit('lamppost', onGround(-1.08, 0.6)); addBit('stones', onGround(-0.5, 0.8)); addBit('logs', onGround(1.24, -0.1), { turn: 90 });
         } },
         { name: 'Hobbit hole', base: 1, make: function () {

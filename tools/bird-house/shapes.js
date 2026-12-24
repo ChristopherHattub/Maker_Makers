@@ -83,9 +83,10 @@
         });
         return out;
       }
-      function circleWalk(cx, cz, r, n, extra) { // u runs from -half to +half round the tower, 0 at the front
+      function circleWalk(cx, cz, r, n, extra, from) { // u runs once round the tower, 0 at the front. from: where the seam is (default: the back)
         var us = [], i, half = Math.PI * r;
-        for (i = 0; i < n; i++) us.push(-half + 2 * half * i / n);
+        if (from === undefined) from = -half;
+        for (i = 0; i < n; i++) us.push(from + 2 * half * i / n);
         (extra || []).forEach(function (u) { us.push(u); });
         us.sort(function (a, b) { return a - b; });
         var keep = {}; (extra || []).forEach(function (u) { keep[u] = true; });

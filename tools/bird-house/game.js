@@ -102,6 +102,7 @@
             if (kind === 'block' ? heightAt(x, z) >= GRID.high : !heightAt(x, z)) return null;
             return { key: x + ',' + z, x: x, z: z };
           }
+          if (isDeck(item.type)) return deckSpot(q, P);
           var on = CUTS[item.type] ? 'wall' : PART[item.type].on, w = hitColumn(q, P), r = hitRoof(cx, cy), gr = hitGround(q, P.base || 3.2), t = Math.min(w ? w.t : 1e9, r ? r.t : 1e9);
           if (r && r.t <= t) {
             var a = P.centre(r.roof.x, r.roof.z), s = P.roofs[r.roof.id];
@@ -117,6 +118,22 @@
           }
           if (!gr || on.indexOf('ground') < 0 || Math.abs(gr.x) > c * 2.7 || Math.abs(gr.z) > c * 2.2) return null;
           return { at: 'ground', x: gr.x / c, z: gr.z / c };
+        }
+        function deckSpot(q, P) { // the edge nearest to the pointer: on a wall the floor nearest to it, on the lawn the nearest ground floor room
+          var c = params.cell, w = hitColumn(q, P) || hitColumn(q, P, true), g = hitGround(q, P.base || 3.2), b = null, side = 0, u = 0, best = 0.75;
+          if (w && w.side !== 'top' && w.side !== 'bottom') {
+            b = w.block; if (w.v > 0.6) b = P.at(b.x, b.z, P.level[b.id] + 1) || b;
+            side = w.side === 'round' ? 0 : w.side; u = w.u;
+            if (isRound(b.kind) !== (w.side === 'round')) { if (isRound(b.kind)) u = WAY_AT[side] / 2; else { side = ((Math.round(w.u * 2 / (Math.PI / 2)) % 4) + 4) % 4; u = 0; } }
+          } else if (g) S.blocks.forEach(function (k) {
+            if (P.level[k.id]) return;
+            var o = P.centre(k.x, k.z), x = (g.x - o[0]) / c, z = (g.z - o[1]) / c, away = Math.max(Math.abs(x), Math.abs(z)) - 0.5;
+            if (away > best) return;
+            best = away; b = k; side = Math.abs(x) > Math.abs(z) ? (x > 0 ? 1 : 3) : (z > 0 ? 0 : 2); u = isRound(k.kind) ? Math.atan2(x, z) / 2 : (x * SIDES[side].t[0] + z * SIDES[side].t[1]);
+          });
+          if (!b) return null;
+          if (isRound(b.kind)) { u = near(u * 2 / Math.PI * 4, [-4, -2, 0, 2, 4], 0.7) * Math.PI / 8; side = 0; }
+          return { at: 'wall', on: b.id, side: side, u: isRound(b.kind) ? u : near(clamp(u, -0.5, 0.5), [0], 0.18), v: 0 };
         }
         function spotAt(item, pt, n) { // the same from a point on the model (clicks in the Workshop)
           var c = params.cell, P = planOf(params), on = CUTS[item.type] ? 'wall' : PART[item.type].on, best = null;
@@ -183,6 +200,7 @@
           if (d.ok && d.kind === 'bit') { P = assemble(params); if (!P.frames[d.item.id]) { d.ok = false; if (CUTS[d.item.type]) api.toast('Bird doors need a bit of wall between them'); } }
           D = null;
           if (!d.ok) { S = JSON.parse(d.before).S; redraw(); if (d.fresh && S.next <= d.item.id) S.next = d.item.id + 1; refresh(); Sound.play('no'); return false; }
+          if (d.kind === 'bit' && isDeck(d.item.type)) S.bits = S.bits.filter(function (b) { return b.id === d.item.id || !isDeck(b.type) || b.on !== d.item.on || b.side !== d.item.side || Math.abs(b.u - d.item.u) > 0.4; }); // a new balcony replaces the one that was there
           tidy();
           remember(d.before); redraw();
           Stage.pop(d.kind, d.item); Sound.play(d.kind === 'bit' ? 'pop' : 'thud'); Stage.follow();
@@ -313,9 +331,10 @@
           if (sel) Sound.play('tick');
           refresh();
         }
-        function tip(type) { var on = CUTS[type] ? 'wall' : PART[type].on; return (CUTS[type] || PART[type]).name + ' goes on ' + on.split(' ').map(function (w) { return { wall: 'a wall', roof: 'a roof', ground: 'the lawn' }[w]; }).join(' or '); }
+        function tip(type) { if (isDeck(type)) return 'A balcony goes on the edge of a room. Upstairs it needs a free wall and a closed room below it'; var on = CUTS[type] ? 'wall' : PART[type].on; return (CUTS[type] || PART[type]).name + ' goes on ' + on.split(' ').map(function (w) { return { wall: 'a wall', roof: 'a roof', ground: 'the lawn' }[w]; }).join(' or '); }
 
-        // ---- dragging out of the panel: with a mouse at once, with a finger after a short hold (so the panel can still scroll) ----
+        // ---- dragging out of the panel. A mouse drags at once. A finger too, when it moves towards the garden: up from the card strip on a
+        // phone, sideways from the panel on a tablet. The other direction scrolls the cards. A short hold also picks a card up. ----
         var lift = null, picture = null;
         function liftable(b, t) {
           b.addEventListener('pointerdown', function (e) {
@@ -325,27 +344,36 @@
             if (touch) lift.timer = setTimeout(function () { if (lift && !lift.held) hold(); }, 230);
           });
           b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-          b.draggable = false;
+          b.draggable = false; b.classList.add('is-lift');
         }
+        function strip() { return !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches); }
         function hold() { // the card comes along as a little picture until it is over the garden
           var p = lift.node.querySelector('.mm-dress-pic');
           setTool(null); lift.held = true;
-          picture = el('div', 'mm-bld-carry'); picture.style.backgroundImage = p ? p.style.backgroundImage : ''; document.body.appendChild(picture);
-          take(lift.t.kind, make(lift.t), true);
+          picture = el('div', 'mm-bld-carry'); if (p) picture.style.backgroundImage = p.style.backgroundImage; else { picture.style.backgroundColor = lift.t.type; picture.classList.add('is-drop'); } document.body.appendChild(picture);
+          if (lift.t.kind !== 'paint' && lift.t.kind !== 'skin') take(lift.t.kind, make(lift.t), true);
           carry(lift.x, lift.y, lift.touch); Sound.play('grab');
         }
-        function carry(cx, cy, touch) { var y = touch ? cy - 46 : cy; var ok = aim(cx, y); picture.style.transform = 'translate(' + cx + 'px,' + y + 'px)'; picture.classList.toggle('is-over', ok); }
+        function carry(cx, cy, touch) { var y = touch ? cy - 46 : cy, ok = !!D && aim(cx, y); picture.style.transform = 'translate(' + cx + 'px,' + y + 'px)'; picture.classList.toggle('is-over', ok); }
         function endLift(e) {
           if (!lift || (e && e.pointerId !== lift.id)) return;
           var l = lift; lift = null; clearTimeout(l.timer);
           if (!l.held) return;
           l.node.dataset.skip = '1'; setTimeout(function () { delete l.node.dataset.skip; }, 60); // the click that follows a drag is not a tap
           if (picture) picture.remove(); picture = null;
-          var it = D && D.item, kind = D && D.kind;
+          if (!D) { // a wall style or a colour, dropped on what it is for
+            if (e) { var on = rayAt(e.clientX, e.clientY - (l.touch ? 46 : 0)); if (on) { tool = l.t; tap(e.clientX, e.clientY - (l.touch ? 46 : 0), {}); tool = null; refresh(); } }
+            return;
+          }
+          var it = D.item, kind = D.kind;
           if (e && drop()) { sel = { kind: kind, id: it.id }; refresh(); } else if (!e) cancel();
         }
         function bindPanel() {
-          window.addEventListener('pointermove', function (e) { if (!lift || lift.held || e.pointerId !== lift.id) return; if (Math.hypot(e.clientX - lift.x, e.clientY - lift.y) > 7) { if (lift.touch) { clearTimeout(lift.timer); lift = null; } else hold(); } }, true);
+          window.addEventListener('pointermove', function (e) { if (!lift || lift.held || e.pointerId !== lift.id) return; var dx = Math.abs(e.clientX - lift.x), dy = e.clientY - lift.y;
+            if (Math.hypot(dx, dy) <= 7) return;
+            clearTimeout(lift.timer);
+            if (!lift.touch || (strip() ? -dy > dx * 0.8 : dx > Math.abs(dy))) { hold(); carry(e.clientX, e.clientY, lift.touch); } else lift = null;
+          }, true);
           document.addEventListener('touchmove', function (e) { if (lift && lift.held && e.cancelable) e.preventDefault(); }, { passive: false });
           window.addEventListener('pointerup', endLift);
           window.addEventListener('pointercancel', function (e) { if (lift && e.pointerId === lift.id) endLift(null); });
@@ -361,6 +389,7 @@
           if (bar.parentNode !== home) home.appendChild(bar);
           bar.classList.toggle('is-panel', small);
           bar.innerHTML = ''; bar.hidden = !q || !!D || !active;
+          nodes.box.classList.toggle('is-one', small && !bar.hidden); // one row of cards while the toolbar takes the room of the other
           chip.hidden = !tool || !active;
           if (tool && active) {
             chip.innerHTML = '';
@@ -396,31 +425,34 @@
 
         // ---- the panel ----
         function itemsOf(cat) {
-          if (cat === 'rooms') return Object.keys(BLOCKS).map(function (k) { return { kind: 'block', type: k, name: BLOCKS[k].name }; });
+          if (cat === 'rooms') return Object.keys(BLOCKS).map(function (k) { return { kind: 'block', type: k, name: BLOCKS[k].name }; }).concat(Object.keys(DECKS).map(function (k) { return { kind: 'bit', type: k, name: DECKS[k].name }; }));
           if (cat === 'roofs') return Object.keys(ROOFS).map(function (k) { return { kind: 'roof', type: k, name: ROOFS[k].name }; });
           if (cat === 'holes') return Object.keys(CUTS).map(function (k) { return { kind: 'bit', type: k, name: CUTS[k].name }; });
           if (cat === 'walls') return Object.keys(SKINS).map(function (k) { return { kind: 'skin', type: k, name: SKINS[k].name }; });
           return LIB.parts.filter(function (d) { return d.cat === cat; }).map(function (d) { return { kind: 'bit', type: d.id, name: d.name }; });
         }
-        var NOTES = { start: 'Pick a house to start from, then make it yours.', rooms: 'Drag a room onto the lawn, or onto another room to go up. Rooms with the same walls join.', roofs: 'Drop a roof on a room. It stretches over its neighbours by itself.', holes: 'Real holes in the wall, so birds can get in.', walls: 'Pick a wall style, then tap a room.', paint: 'Pick a colour, then tap a wall, a roof, a part or the lawn.', garden: 'These stand on the lawn. The garden plate grows to fit.' };
+        function HOW() { return !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'Drag a card into the garden. Or click it, then click where to stamp it.' : strip() ? 'Drag a card up into the garden, or tap it to stamp.' : 'Drag a card sideways into the garden. Or tap it, then tap where to stamp it.'; }
+        var NOTES = { start: 'Pick a house to start from, then make it yours.', rooms: 'Rooms go on the lawn or on top of each other, and open into the rooms they touch. Balconies go on the edge of a room.', roofs: 'Drop a roof on a room. It stretches over its neighbours by itself.', holes: 'Real holes in the wall, so birds can get in.', walls: 'A new look for the walls of a room.', paint: 'Pick a colour, then tap a wall, a roof, a part or the lawn. Or drag the colour there.', garden: 'These stand on the lawn. It grows to fit.' };
         function draw() {
           var box = nodes.box, grid = el('div', 'mm-dress-grid');
           box.innerHTML = ''; Pics.clear();
-          box.appendChild(el('p', 'mm-bld-note', NOTES[open] || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Tap a card, then tap the house to stamp it. Or hold a card and drag it there.' : 'Click a card, then click the house to stamp it. Or drag it there.')));
+          var about = open === 'start' || open === 'paint';
+          box.appendChild(el('p', 'mm-bld-note', about ? NOTES[open] : HOW()));
           if (open === 'start') {
             grid.className += ' mm-dress-grid--big';
             STARTERS.forEach(function (s, i) { var b = el('button', 'mm-dress-card', '', function () { begin(i); }); b.appendChild(el('i', 'mm-dress-pic')); b.appendChild(el('span', '', s.name)); Pics.want('start' + i, b.firstChild, { kind: 'start', type: i }); grid.appendChild(b); });
           } else if (open === 'paint') {
             grid = el('div', 'mm-dress-dots mm-bld-paints');
-            COLORS.forEach(function (c) { var t = { kind: 'paint', type: c[1] }, b = el('button', 'mm-dress-dot', '', function () { setTool(sameTool(t) ? null : t); }); b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', 'Paint: ' + c[0]); b.sync = function () { b.setAttribute('aria-pressed', String(sameTool(t))); }; grid.appendChild(b); });
+            COLORS.forEach(function (c) { var t = { kind: 'paint', type: c[1] }, b = el('button', 'mm-dress-dot', '', function () { if (b.dataset.skip) return; setTool(sameTool(t) ? null : t); }); b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', 'Paint: ' + c[0]); if (!EMBED) liftable(b, t); b.sync = function () { b.setAttribute('aria-pressed', String(sameTool(t))); }; grid.appendChild(b); });
           } else itemsOf(open).forEach(function (t) {
             var b = el('button', 'mm-dress-card', '', function () { if (b.dataset.skip) return; Sound.play('tick'); setTool(sameTool(t) ? null : { kind: t.kind, type: t.type }); });
             b.appendChild(el('i', 'mm-dress-pic')); b.appendChild(el('span', '', t.name));
             b.sync = function () { b.setAttribute('aria-pressed', String(sameTool(t))); };
-            if (t.kind !== 'skin' && !EMBED) liftable(b, t);
+            if (!EMBED) liftable(b, t);
             Pics.want(t.kind + t.type, b.firstChild, t); grid.appendChild(b);
           });
-          box.appendChild(grid); refresh(); inspect();
+          box.appendChild(grid); if (!about && NOTES[open]) box.appendChild(el('p', 'mm-bld-note', NOTES[open]));
+          refresh(); inspect();
         }
         function begin(i) { var before = snap(); setTool(null); loadStarter(i); remember(before); sel = null; api.setParams(presetFor(i)); Sound.play('thud'); Stage.pop('all'); Stage.frame(); refresh(); }
         function surprise() { var before = snap(); setTool(null); randomHouse(); remember(before); api.setParams({ base: 1, inside: 0 }); Sound.play('fanfare'); Stage.pop('all'); Stage.frame(); refresh(); }
@@ -436,7 +468,7 @@
         function report(P) {
           var out = [], C = params.cell, closed = P.regions.filter(function (r) { return !isOpen(r.kind); }), doors = S.bits.filter(function (b) { return CUTS[b.type] && CUTS[b.type].frame && b.type !== 'hole_window' && P.frames[b.id]; }), way = {}, more = true, openTop = 0, x, z;
           doors.forEach(function (b) { way[P.regionOf[b.on].id] = 1; });
-          while (more && params.inside < 1) { more = false; closed.forEach(function (r) { if (!r.level) return; var low = r.blocks.map(function (b) { var u = P.at(b.x, b.z, r.level - 1); return u && !isOpen(u.kind) ? P.regionOf[u.id] : null; }); if (low.indexOf(null) >= 0) return; low.forEach(function (l) { if (!!way[l.id] !== !!way[r.id]) { way[l.id] = way[r.id] = 1; more = true; } }); }); }
+          while (more && params.inside < 1) { more = false; closed.forEach(function (r) { var low = !r.level ? [] : r.blocks.map(function (b) { var u = P.at(b.x, b.z, r.level - 1); return u && !isOpen(u.kind) ? P.regionOf[u.id] : null; }); low.forEach(function (l) { if (l && !!way[l.id] !== !!way[r.id]) { way[l.id] = way[r.id] = 1; more = true; } }); r.blocks.forEach(function (b) { SIDES.forEach(function (s, k) { var m = P.linked(b, k), l = m && P.regionOf[m.id]; if (m && !way[r.id] && (isOpen(m.kind) || way[l.id])) { way[r.id] = 1; more = true; } }); }); }); }
           var shut = closed.filter(function (r) { return !way[r.id]; }).length, most = doors.reduce(function (m, b) { return Math.max(m, CUTS[b.type].make(cutWidth(params, b))[0].w); }, 0);
           for (x = 0; x < GRID.x; x++) for (z = 0; z < GRID.z; z++) if (P.count(x, z) && !P.roofs.owner[x + ',' + z]) openTop++;
           if (!S.blocks.length) return [[false, 'Drop a room on the lawn to begin']];
@@ -478,8 +510,6 @@
           if (!EMBED) toggle('Visitors', Stage.visits, Stage.visits);
           container.appendChild(foot);
           bindPanel();
-          // a starter picked under Presets always starts over, also when it is the same one
-          document.addEventListener('click', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('mm-chip') && STARTERS.some(function (s) { return s.name === t.textContent; })) { past.push(snap()); loaded = -1; sel = null; } }, true);
           if (EMBED) { ready = true; draw(); }
         }
         function onStage(e) { // the 3D view is ready
@@ -495,7 +525,7 @@
         function setActive(on) { if (on === active) return; active = on; if (!on) { cancel(); tool = null; sel = null; } refresh(); }
 
         return {
-          mount: mount, onStage: onStage, built: built, setActive: setActive,
+          mount: mount, onStage: onStage, built: built, setActive: setActive, begin: begin,
           tab: { id: 'build', label: 'Build', hint: 'Drag parts to move them, drag the sky to look around', mount: mount,
             onPick: function (hit) { // only clicks in the Workshop arrive here; the page itself listens to the pointer
               if (!EMBED || !tool || !hit) return;
@@ -533,6 +563,8 @@
             if (t) addBit(t, onWall(b, side, 0, /^door/.test(t) ? 0.34 : 0.46), { size: t === door ? 92 : 100, color: tint });
           });
         });
+        P = planOf(DEFAULTS);
+        all.forEach(function (b) { if (some(P.level[b.id] ? 0.5 : 0.12)) { var d = { type: pick(['balcony', 'balcony', 'balcony_round', 'balcony_long']), size: 100 }, bit = addBit(d.type, onWall(b, pick([0, 0, 1, 3]), 0, 0), { tints: [null, look[2]] }); if (!deckFrame(P, bit)) S.bits.pop(); } });
         S.roofs.forEach(function (r) { var q = P.roofs[r.id]; if (!q) return; if (q.shape.gable && some(0.7)) addBit(pick(['heart', 'star', 'daisy']), onWall(r, q.shape.gable.along === 'x' ? 1 : 0, 0, 0.26)); if (some(0.6)) addBit(pick(['bluebird', 'robin', 'canary', 'owl', 'chimney', 'cat', 'nest', 'vane', 'finial_ball']), onRoof(r, (q.x0 + q.x1) / 2 - r.x + (some(0.5) ? 0.2 : 0), (q.z0 + q.z1) / 2 - r.z)); });
         var tall = [-1.25, 1.25, -1.6, 1.6], low = [-0.9, -0.45, 0, 0.45, 0.9];
         tall.slice(0, 2 + Math.floor(Math.random() * 3)).forEach(function (x) { addBit(pick(['tree', 'pine', 'sunflower', 'bush', 'birdbath', 'lamppost']), onGround(x, 0.7 + Math.random() * 0.35), { size: 90 }); });

@@ -2,16 +2,30 @@
       // The page (source: tools/bird-house/page.js): sliders, presets, build() and the print plates.
       // =======================================================================
       function param(group, key, label, unit, min, max, step, value, more) { var q = { group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value }; Object.keys(more || {}).forEach(function (k) { q[k] = more[k]; }); return q; }
+      // Every option has picture cards, drawn from the real model at one scale. The slider under them is for sizes in between.
+      function cards(key, list, scene) {
+        return { cards: list.map(function (q) { return { value: q[0], label: q[1] }; }), cardPic: function (node, c) { waiting.push([key + c.value, node, Object.assign({ kind: 'option', key: key, value: c.value }, scene)]); } };
+      }
+      var waiting = []; // pictures are drawn when the tab is opened for the first time
+      function drawWaiting() { waiting.splice(0).forEach(function (q) { Pics.want(q[0], q[1], q[2]); }); }
+      function sample(o) { return function () { var a = addBlock('room', 1, 1, { skin: 'siding' }); addBit('hole_round', onWall(a, 0, 0, 0.44), { size: 90 }); if (!o || !o.open) addRoof('gable', 1, 1, { color: '#d9483f', turn: o && o.turn }); }; }
+      function besideIt(p) { return partMesh(PART.bluebird).map(function (g) { return { pos: g.pos, nor: g.nor, color: g.c, at: [-28 + p.cell / 2 + 16, 0, 34] }; }); } // a bird of one size, to compare with
+      function cross(value) { // a cut through a wall and the groove above it, with the gap drawn four times as wide
+        var g = value * 4, at = function (x, y, z) { return [x, y, z]; };
+        return [{ color: '#f59ab8', pos: concat([box(at, -13, 6, 0, -4 - g, 22, 12), box(at, 4 + g, 6, 0, 13, 22, 12), box(at, -13, 21, 0, 13, 30, 12)]) }, { color: '#7cc05f', pos: concat([box(at, -13, -12, 0, 13, 5, 12), box(at, -4, 4, 0, 4, 19, 12)]) }];
+      }
+      var SCALE = { from: [330, 230, 700], half: 66, at: [-24, 44, 4] };
       var PARAMS = [
-        param('House', 'starter', 'Starter house (replaces yours)', '', 0, STARTERS.length - 1, 1, 0, { options: STARTERS.map(function (s) { return s.name; }) }),
-        param('House', 'cell', 'Block size (bigger rooms for real nests)', ' mm', 48, 72, 1, UNIT),
-        param('House', 'height', 'Room height', ' mm', 52, 76, 1, 58),
-        param('House', 'inside', 'Inside', '', 0, 1, 1, 0, { options: ['One big room', 'Separate rooms'] }),
-        param('House', 'base', 'Garden plate', '', 0, 1, 1, 1, { options: ['Only if needed', 'Always'] }),
-        param('House', 'eave', 'Roof overhang', ' mm', 2, 14, 1, 7),
-        param('Print fit', 'wall', 'Wall thickness', ' mm', 3, 5, 0.2, 3),
-        param('Print fit', 'fit', 'Click-together gap (higher = looser)', ' mm', 0.15, 0.45, 0.05, 0.3),
-        param('Print fit', 'drain', 'Drain holes in the floor', '', 0, 1, 1, 1, { options: ['Off', 'On'] })
+        param('Starter houses', 'starter', 'Pick a house. It replaces yours', '', 0, STARTERS.length - 1, 1, 0, { options: STARTERS.map(function (s) { return s.name; }), cards: STARTERS.map(function (s, i) { return { value: i, label: s.name }; }),
+          cardPic: function (node, c) { waiting.push(['start' + c.value, node, { kind: 'start', type: c.value, stay: 1 }]); }, onCard: function (c) { Game.begin(c.value); } }),
+        param('Rooms and roofs', 'inside', 'Inside', '', 0, 1, 1, 0, Object.assign({ options: ['One big room', 'Separate rooms'] }, cards('inside', [[0, 'One big room'], [1, 'Separate rooms']], { floor: '#fff8e2', view: { from: [0, 700, 70], half: 62, cut: 22 }, make: function () { [['room', 1, 1], ['room', 2, 1], ['tower', 1, 0]].forEach(function (q) { addBlock(q[0], q[1], q[2], { skin: 'plain', color: '#4f86d9' }); }); } }))),
+        param('Rooms and roofs', 'cell', 'Block size', ' mm', 48, 72, 1, UNIT, Object.assign({ fine: true }, cards('cell', [[48, 'Small'], [56, 'Standard'], [64, 'Large'], [72, 'Nest size']], { view: SCALE, make: sample(), more: besideIt }))),
+        param('Rooms and roofs', 'height', 'Room height', ' mm', 52, 76, 1, 58, Object.assign({ fine: true }, cards('height', [[52, 'Low'], [58, 'Standard'], [67, 'Tall'], [76, 'Extra tall']], { view: SCALE, make: sample(), more: besideIt }))),
+        param('Rooms and roofs', 'eave', 'Roof overhang', ' mm', 2, 14, 1, 7, Object.assign({ fine: true }, cards('eave', [[2, 'Trim'], [7, 'Standard'], [10, 'Wide'], [14, 'Extra wide']], { view: { from: [150, 90, 700], half: 58, at: [-28, 48, 0] }, make: sample() }))),
+        param('Rooms and roofs', 'base', 'Garden plate', '', 0, 1, 1, 1, Object.assign({ options: ['Only if needed', 'Always'] }, cards('base', [[0, 'Only if needed'], [1, 'Always']], { view: { from: [330, 260, 700], half: 66, at: [-28, 38, 0] }, make: sample() }))),
+        param('Print fit', 'wall', 'Wall thickness', ' mm', 3, 5, 0.2, 3, Object.assign({ fine: true }, cards('wall', [[3, 'Standard'], [4, 'Strong'], [5, 'Extra strong']], { floor: '#fff3c4', view: { from: [40, 700, 60], half: 17, at: [-10, 58, 14] }, make: function () { addBlock('room', 1, 1, { skin: 'plain', color: '#f59ab8' }); } }))),
+        param('Print fit', 'fit', 'Click-together gap', ' mm', 0.15, 0.45, 0.05, 0.3, Object.assign({ fine: true, fineLabel: 'Exact (higher = looser)' }, cards('fit', [[0.15, 'Tight'], [0.3, 'Standard'], [0.45, 'Loose']], { view: { from: [170, 120, 700], half: 24 }, make: cross }))),
+        param('Print fit', 'drain', 'Drain holes in the floor', '', 0, 1, 1, 1, Object.assign({ options: ['Off', 'On'] }, cards('drain', [[0, 'None'], [1, 'Drain holes']], { view: { from: [60, 660, 330], half: 42 }, make: function () { addBlock('room', 1, 1, { skin: 'plain', color: '#c79a6b' }); } })))
       ];
       var DEFAULTS = {}; PARAMS.forEach(function (q) { DEFAULTS[q.key] = q.value; });
       function presetFor(i) { var v = {}, s = STARTERS[i]; Object.keys(DEFAULTS).forEach(function (k) { v[k] = DEFAULTS[k]; }); v.starter = i; v.base = s.base; v.inside = s.inside || 0; return v; }
@@ -120,8 +134,11 @@
         code: 'MM-123', category: 'GARDEN // BUILDER', title: 'Bird House', fileName: 'Bird_House',
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: {}, parameters: PARAMS, presets: STARTERS.map(function (s, i) { return { label: s.name, values: presetFor(i) }; }).slice(0, -1),
-        build: build, printMeshes: printMeshes, printPanel: printPanel, easyDraw: true, customStage: true, tabsFirst: true, tabs: [Game.tab], coloredTabs: ['build'], minFrame: 150,
+        build: build, printMeshes: printMeshes, printPanel: printPanel, easyDraw: true, customStage: true, tabsFirst: true, hidePresets: true, openGroups: ['Starter houses', 'Rooms and roofs', 'Print fit'], tabs: [Game.tab], coloredTabs: ['build'], minFrame: 150,
         onPaint: Game.paint, embedState: Game.state,
-        onStage: function (env) { Stage.setup(env); Game.onStage(env); },
+        onStage: function (env) {
+          Stage.setup(env); Game.onStage(env);
+          document.getElementById('mm-tab-model').addEventListener('click', function () { setTimeout(drawWaiting, 30); });
+        },
         onFrame: function () { var t = document.getElementById('mm-tab-build'); Game.setActive(!t || t.getAttribute('aria-selected') === 'true'); return Stage.tick(); }
       };

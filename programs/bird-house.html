@@ -27,13 +27,15 @@
     .birdhouse .mm-printchip, .birdhouse .mm-printlist, .birdhouse .mm-toast, .birdhouse .mm-viewport .mm-btn { background: rgba(252, 255, 248, 0.94); color: #24402a; }
     .birdhouse .mm-stage canvas { touch-action: none; }
     .birdhouse .mm-dress-pill { min-height: 38px; }
-    .birdhouse .mm-dress-card { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .birdhouse .is-lift { touch-action: pan-y; cursor: grab; }
+    .birdhouse .mm-dress-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .birdhouse .mm-btn:disabled { opacity: 0.45; }
     .mm-bld-actions .mm-btn { flex: 0 1 auto; padding-inline: 0.9rem; }
     .mm-bld-actions .mm-btn--solid { flex: 1; }
     .mm-bld-note { margin: 0 0 0.7rem; color: var(--s-muted); font-size: 0.88rem; line-height: 1.4; }
     .mm-bld-paints .mm-dress-dot { width: 44px; height: 44px; }
     .mm-bld-carry { position: fixed; left: -44px; top: -44px; width: 88px; height: 88px; z-index: 60; pointer-events: none; background: center / contain no-repeat; filter: drop-shadow(0 8px 6px rgba(20, 60, 30, 0.35)); }
+    .mm-bld-carry.is-drop { left: -22px; top: -22px; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50% 50% 50% 8px; }
     .mm-bld-carry.is-over { opacity: 0; }
     .mm-bld-bar { position: absolute; z-index: 6; left: 50%; bottom: 3.1rem; transform: translateX(-50%); max-width: calc(100% - 1rem); padding: 0.45rem 0.6rem; background: rgba(252, 255, 248, 0.96); border-radius: 18px; box-shadow: 0 3px 0 var(--s-edge), 0 8px 22px rgba(30, 70, 40, 0.18); font-family: var(--s-font); color: var(--s-text); }
     .mm-bld-bar.is-top { bottom: auto; top: 3.4rem; }
@@ -62,6 +64,11 @@
       .mm-bld-bar.is-panel .mm-dress-dot { width: 38px; height: 38px; }
       .birdhouse .mm-dress-pills { flex-wrap: nowrap; overflow-x: auto; width: 0; min-width: 100%; padding: 0.1rem 0 0.4rem; scrollbar-width: none; }
       .is-panel .mm-bld-dots { width: 0; min-width: 100%; box-sizing: border-box; }
+      /* the cards are one strip you swipe sideways, so dragging a card up always takes it into the garden */
+      .birdhouse .mm-dress-box .mm-dress-grid { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 5.3rem; margin-bottom: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; width: 0; min-width: 100%; box-sizing: border-box; padding: 0.15rem 0.15rem 0.5rem; }
+      .birdhouse .mm-dress-box.is-one .mm-dress-grid { grid-template-rows: auto; }
+      .birdhouse .is-lift { touch-action: pan-x; }
+      .mm-bld-note { margin-bottom: 0.45rem; font-size: 0.84rem; }
       .birdhouse .mm-dress-pill { flex: 0 0 auto; min-height: 44px; }
       .mm-bld-chip { top: 3rem; }
     }
@@ -70,7 +77,7 @@
 <body class="mm-gen mm-soft birdhouse">
   <script>
     // Bird House: a building game that makes a printable, click-together bird house. Generated from tools/bird-house
-    // (shapes.js, house.js, assemble.js, catalog.js, game.js, stage.js, page.js): edit those and run node tools/bird-house/build.mjs. See docs/bird-house.md.
+    // (shapes.js, house.js, assemble.js, balcony.js, catalog.js, game.js, stage.js, page.js): edit those and run node tools/bird-house/build.mjs. See docs/bird-house.md.
     (function () {
       'use strict';
       // =======================================================================
@@ -158,9 +165,10 @@
         });
         return out;
       }
-      function circleWalk(cx, cz, r, n, extra) { // u runs from -half to +half round the tower, 0 at the front
+      function circleWalk(cx, cz, r, n, extra, from) { // u runs once round the tower, 0 at the front. from: where the seam is (default: the back)
         var us = [], i, half = Math.PI * r;
-        for (i = 0; i < n; i++) us.push(-half + 2 * half * i / n);
+        if (from === undefined) from = -half;
+        for (i = 0; i < n; i++) us.push(from + 2 * half * i / n);
         (extra || []).forEach(function (u) { us.push(u); });
         us.sort(function (a, b) { return a - b; });
         var keep = {}; (extra || []).forEach(function (u) { keep[u] = true; });
@@ -709,7 +717,7 @@
           o[axis] = at; return o;
         }
         function put(t) {
-          var lo = Math.min(t[0][axis], t[1][axis], t[2][axis]), hi = Math.max(t[0][axis], t[1][axis], t[2][axis]), at = (Math.floor((lo - 0.037) / step + 1e-4) + 1) * step + 0.037, j;
+          var lo = Math.min(t[0][axis], t[1][axis], t[2][axis]), hi = Math.max(t[0][axis], t[1][axis], t[2][axis]), at = (Math.floor((lo + 1e-4 - 0.037) / step) + 1) * step + 0.037, j;
           if (at >= hi - 1e-4) { t.forEach(function (v) { pos.push(v[0], v[1], v[2]); nor.push(v[3], v[4], v[5]); }); return; }
           var low = [], high = [];
           for (j = 0; j < 3; j++) {
@@ -726,7 +734,7 @@
       function scaleOf(p, bit) { return p.cell / UNIT * bit.size / 100; }
       function cutWidth(p, bit) { // the width a hole really gets: it has to fit its wall
         var c = CUTS[bit.type], b = byId(S.blocks, bit.on), w = c.w * bit.size / 100, room = b && isRound(b.kind) ? p.cell * 0.62 : p.cell - 2 * Math.max(CORNER + 1, p.wall + 2.5), box = cutBox(bit.type, 1);
-        return Math.max(4, Math.min(w, room, (p.height - FLOOR - 7) / (box.hi - box.lo)));
+        return Math.max(4, Math.min(w, room, (p.height - FLOOR - 7 - slopeOver(bit)) / (box.hi - box.lo)));
       }
       function reachOf(p, bit) { // the part's box round its middle: how far left, right, down and up
         if (CUTS[bit.type]) { var w = cutWidth(p, bit), q = cutBox(bit.type, w), f = CUTS[bit.type].face ? 1.2 : CUTS[bit.type].frame ? 4.1 : 0; return { x0: -q.half - f, x1: q.half + f, y0: q.lo - f, y1: q.hi + f, frame: f, cut: true }; }
@@ -758,6 +766,12 @@
             }
           });
         }
+        // the neighbour this block opens into: with one big room every closed room does, whatever its walls look like. Two open porches have their arches already.
+        P.linked = function (b, side) {
+          var s = SIDES[side], m = p.inside < 1 ? P.at(b.x + s.n[0], b.z + s.n[1], P.level[b.id]) : null;
+          return m && P.regionOf[m.id] !== P.regionOf[b.id] && !(isOpen(m.kind) && isOpen(b.kind)) ? m : null;
+        };
+        P.wayW = function (a, b) { return isRound(a.kind) || isRound(b.kind) ? p.cell * 0.4 : p.cell - 2 * (CORNER + 4); };
         // a side wall is out of reach where a neighbour stands or a neighbour's roof leans on it
         P.blocked = function (x, z, lv, side) {
           var s = SIDES[side], nx = x + s.n[0], nz = z + s.n[1], n = P.count(nx, nz);
@@ -784,6 +798,8 @@
           var a = centre(q.x0, q.z0), b = centre(q.x1, q.z1);
           q.c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; q.y = P.base + q.level * p.height;
         });
+        SLOPES = {};
+        S.bits.forEach(function (bit) { var f = isDeck(bit.type) && deckFrame(P, bit); if (f && f.deck.up) (SLOPES[f.block.id] = SLOPES[f.block.id] || []).push({ side: f.side, a0: f.a0, k: p.cell / f.r, h: f.deck.D * 1.05 + 1, ring: f.deck.ring }); });
         return P;
       }
       var keep = {}, used = {}, shapeCount = 0;
@@ -800,6 +816,7 @@
 
       // Where a part sits, in the coordinates of the piece it belongs to. null: it has nowhere to be.
       function frameOf(P, bit) {
+        if (isDeck(bit.type)) return deckFrame(P, bit);
         var p = P.p, r = reachOf(p, bit), H = p.height, b, lv, c, s;
         if (bit.at === 'ground') return { piece: 'base', p: [bit.x * p.cell, P.base, bit.z * p.cell], yaw: bit.turn || 0, floor: function () { return P.base; } };
         if (bit.at === 'roof') {
@@ -820,12 +837,17 @@
           lv = P.level[b.id];
           if (isOpen(b.kind)) return null;
           c = P.centre(b.x, b.z);
-          var lo = Math.max(0.3 - r.y0, r.cut ? FLOOR + 2.4 - r.y0 - r.frame : 0), hi = H - (r.cut ? 0.4 : 0.6) - r.y1, y = clamp(bit.v * H, lo, Math.max(lo, hi));
+          var lo = Math.max(0.3 - r.y0, r.cut ? FLOOR + 2.4 - r.y0 - r.frame : 0), hi = H - (r.cut ? 0.4 : 0.6) - r.y1 - slopeOver(bit), y = clamp(bit.v * H, lo, Math.max(lo, hi));
           if (isRound(b.kind)) {
             var R = p.cell / 2 + WALL_GROW, half = Math.PI * R, u = bit.u * p.cell, a;
             if (r.cut) u = clamp(u, -half - r.x0 + 1, half - r.x1 - 1);
             a = u / R;
-            if (SIDES.some(function (sd, k) { var d = a - [0, Math.PI / 2, Math.PI, -Math.PI / 2][k]; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < 0.72 && P.blocked(b.x, b.z, lv, k); })) return null;
+            if (r.cut) SIDES.forEach(function (sd, k) { // bird doors move aside for the way into the next room
+              if (!P.linked(b, k)) return;
+              var d = a - WAY_AT[k], room = (P.wayW(b, P.linked(b, k)) / 2 + r.x1 + 2.5) / R; d = Math.atan2(Math.sin(d), Math.cos(d));
+              if (Math.abs(d) > 0.72 && Math.abs(d) < room) { a = WAY_AT[k] + (d < 0 ? -room : room); u = Math.atan2(Math.sin(a), Math.cos(a)) * R; a = u / R; }
+            });
+            if (SIDES.some(function (sd, k) { var d = a - [0, Math.PI / 2, Math.PI, -Math.PI / 2][k]; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < (r.cut && P.linked(b, k) ? (P.wayW(b, P.linked(b, k)) / 2 + r.x1 + 2.4) / R : 0.72) && P.blocked(b.x, b.z, lv, k); })) return null;
             return { piece: 'level', level: lv, block: b, round: true, r: R, a0: a, c: c, p: [c[0] + R * Math.sin(a), y, c[1] + R * Math.cos(a)], n: [Math.sin(a), 0, Math.cos(a)], t: [Math.cos(a), 0, -Math.sin(a)], u: [0, 1, 0], along: u };
           }
           if (P.blocked(b.x, b.z, lv, bit.side)) return null;
@@ -846,6 +868,7 @@
 
       // The coloured meshes of a stamped part (or the frame round a hole).
       function bitMeshes(P, bit, f) {
+        if (f.deck) return deckMeshes(P, bit, f);
         var p = P.p, name = 'part' + bit.id, at, out;
         if (CUTS[bit.type]) {
           var c = CUTS[bit.type], w = cutWidth(p, bit);
@@ -883,12 +906,25 @@
         });
       }
 
+      // The way from one block into the next: a pointed arch, w wide. Between round and flat walls a short throat closes the gap.
+      var WAY_AT = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+      function wayHole(w, H, sill) { return { c: 0, w: w, lo: function () { return sill; }, hi: function (u) { return H - 5.5 - Math.abs(u) * 1.02; } }; }
+      function throat(c, side, C, R, h, round, round2) {
+        var s = SIDES[side], n = 24, inner = [], outer = [], i, u, k = 1 + 4 / h.w;
+        function face(x, r) { return (r ? Math.sqrt(R * R - x * x) - C / 2 : WALL_GROW) - 1; }
+        function at(q, z) { return [c[0] + s.n[0] * (C / 2 + z) + s.t[0] * q[0], q[1], c[1] + s.n[1] * (C / 2 + z) + s.t[1] * q[0]]; }
+        for (i = 0; i <= n; i++) { u = (i / n - 0.5) * h.w; inner.push([u * 0.998, h.lo(u) + 0.03]); outer.push([u * k, 0]); }
+        for (i = n; i >= 0; i--) { u = (i / n - 0.5) * h.w; inner.push([u * 0.998, h.hi(u) - 0.03]); outer.push([u * k, h.hi(u) + 2.4]); }
+        return band([[inner, 0], [inner, 1], [outer, 1], [outer, 0]].map(function (q) { return q[0].map(function (v) { return at(v, q[1] ? -face(v[0], round2) : face(v[0], round)); }); }));
+      }
+
       // One connected stretch of rooms on one storey.
       function regionShape(P, reg, cuts) {
         var p = P.p, H = p.height, C = p.cell, W = p.wall, out = { wall: [], cover: [], inner: [] }, centre = P.centre, one = reg.cells[0], c = centre(one[0], one[1]), R0 = C / 2 + WALL_GROW;
         var lower = P.at(one[0], one[1], reg.level - 1), lowRound = lower ? isRound(lower.kind) : reg.round, onAir = reg.level === 0 && !P.garden;
         var skin = SKINS[reg.skin] || SKINS.plain, relief = !isOpen(reg.kind) && skin.relief ? skin.relief(H) : null, breaks = !isOpen(reg.kind) && skin.breaks ? skin.breaks(H) : [], holeList = [], keepOff = [];
-        var loops = reg.round ? null : runsOf(reg.cells, C, centre);
+        var loops = reg.round ? null : runsOf(reg.cells, C, centre), seam = -Math.PI * R0;
+        var ways = []; reg.blocks.forEach(function (b) { SIDES.forEach(function (s, k) { var m = P.linked(b, k); if (m) ways.push({ b: b, m: m, side: k }); }); });
         function runOf(cell, side) { var hit = null; loops.forEach(function (runs, li) { runs.forEach(function (r, ri) { r.edges.forEach(function (e) { if (e.cell[0] === cell[0] && e.cell[1] === cell[1] && e.side === undefined && r.side === side) hit = { loop: li, run: ri, off: e.off }; }); }); }); return hit; }
         function addHole(li, run, mid, y, h, frame) {
           var i, us = [], n = 22;
@@ -903,17 +939,34 @@
           def.make(w).forEach(function (h) { addHole(at.loop, at.run, at.off + q.f.along, q.f.p[1], h, m); });
           keepOff.push({ loop: at.loop, run: at.run, u0: at.off + q.f.along - w / 2 - m, u1: at.off + q.f.along + w / 2 + m, y0: q.f.p[1] + b.lo - m, y1: q.f.p[1] + b.hi + m });
         });
+        // the ways into the rooms next door: pointed arches through both walls
+        ways.forEach(function (q) {
+          if (isOpen(q.b.kind)) return; // a porch has its own arches
+          var w = P.wayW(q.b, q.m), sill = isOpen(q.m.kind) ? FLOOR + 7 : FLOOR + 0.4, at = reg.round ? { loop: 0, run: 0, off: WAY_AT[q.side] * R0 } : runOf([q.b.x, q.b.z], q.side), h = wayHole(w, H, sill);
+          if (!at) return;
+          addHole(at.loop, at.run, at.off, 0, h, 0);
+          keepOff.push({ loop: at.loop, run: at.run, u0: at.off - w / 2 - 0.6, u1: at.off + w / 2 + 0.6, y0: 0, y1: H - 4.5 });
+          if (reg.round || isRound(q.m.kind)) { if (!(reg.round && isRound(q.m.kind)) || isOpen(q.m.kind) || q.b.id < q.m.id) out.wall.push(throat(c0Of(q.b), q.side, C, R0, h, reg.round, isRound(q.m.kind))); }
+        });
+        function c0Of(b) { return centre(b.x, b.z); }
         // the open sides of a porch: arches that close at 45 degrees
         if (isOpen(reg.kind)) {
-          var n = reg.round ? 6 : 4, w = reg.round ? TAU * R0 / 6 - 8 : C - 2 * (CORNER + 4), i;
+          var beside = SIDES.map(function (s) { return p.inside < 1 && !!P.at(one[0] + s.n[0], one[1] + s.n[1], reg.level); }), fb = beside[0] || beside[2], lr = beside[1] || beside[3], n = reg.round ? (fb && lr ? 4 : 6) : 4, first = reg.round && fb ? 0 : 0.5; // a gazebo turns its arches towards the rooms next to it
+          var w = reg.round ? TAU * R0 / n - 8 : C - 2 * (CORNER + 4), i;
           var arch = { c: 0, w: w, lo: function () { return 0; }, hi: function (u) { return H - 5.5 - (FLOOR + 7) - Math.abs(u) * 1.02; } };
           for (i = 0; i < n; i++) {
-            if (reg.round) addHole(0, 0, -Math.PI * R0 + (i + 0.5) * TAU * R0 / 6, FLOOR + 7, arch, 0);
-            else { if (P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level) && !isOpen(P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level).kind)) continue; var q = runOf(one, i); addHole(q.loop, q.run, q.off, FLOOR + 7, arch, 0); }
+            if (reg.round) addHole(0, 0, -Math.PI * R0 + (i + first) * TAU * R0 / n, FLOOR + 7, arch, 0);
+            else { if (!P.linked(reg.blocks[0], i) && P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level) && !isOpen(P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level).kind)) continue; var q = runOf(one, i); addHole(q.loop, q.run, q.off, FLOOR + 7, arch, 0); }
           }
         }
+        if (reg.round) { // the seam goes where no hole is
+          var best = -1, tries;
+          for (tries = 0; tries < 32; tries++) { var su = -Math.PI * R0 + tries * TAU * R0 / 32, room2 = holeList.reduce(function (m, h) { var mid = (h.u0 + h.u1) / 2, d = Math.abs(mid - su) % (TAU * R0); d = Math.min(d, TAU * R0 - d) - (h.u1 - h.u0) / 2; return Math.min(m, d); }, 20); if (room2 > best + 0.01) { best = room2; seam = su; } }
+          holeList.forEach(function (h) { while (h.u0 < seam) turnHole(h, TAU * R0); while (h.u0 >= seam + TAU * R0) turnHole(h, -TAU * R0); });
+        }
+        function turnHole(h, by) { var lo = h.lo, hi = h.hi; h.u0 += by; h.u1 += by; h.us = h.us.map(function (u) { return u + by; }); h.lo = function (u) { return lo(u - by); }; h.hi = function (u) { return hi(u - by); }; }
         function walks(joints) { // the outer walk(s), with every point the holes and joints need
-          if (reg.round) { var ex = []; holeList.forEach(function (h) { ex = ex.concat(h.us); }); if (joints) { var nj = Math.round(TAU * R0 / joints), k; for (k = 0; k < nj; k++) ex.push.apply(ex, jointAt(-Math.PI * R0 + (k + 0.5) * TAU * R0 / nj)); } return [circleWalk(c[0], c[1], R0, 64, ex)]; }
+          if (reg.round) { var ex = []; holeList.forEach(function (h) { ex = ex.concat(h.us); }); if (joints) { var nj = Math.round(TAU * R0 / joints), k; for (k = 0; k < nj; k++) ex.push.apply(ex, jointAt(seam + (k + 0.5) * TAU * R0 / nj)); } return [circleWalk(c[0], c[1], R0, 64, ex, seam)]; }
           return loops.map(function (runs, li) {
             var extra = runs.map(function (r, ri) { var l = [], k; holeList.forEach(function (h) { if (h.loop === li && h.run === ri) l = l.concat(h.us); }); if (joints) { var m = Math.round(r.len / joints); for (k = 1; k < m; k++) l = l.concat(jointAt(k * r.len / m)); } return l; });
             return walk(runs, CORNER, WALL_GROW, extra);
@@ -921,16 +974,20 @@
         }
         function jointAt(u) { return [u - 0.75, u - 0.35, u + 0.35, u + 0.75]; }
         var full = walks(skin.joints && !isOpen(reg.kind) ? skin.joints : 0);
-        if (skin.joints) full.forEach(function (w3, li) { w3.forEach(function (q) { var len = reg.round ? TAU * R0 : q.run < 0 ? 0 : loops[li][q.run].len, m = Math.round(len / skin.joints), s = len / m, d = q.run < 0 ? 9 : reg.round ? Math.abs((((q.u + len / 2) / s) % 1) - 0.5) * s : Math.abs(((q.u / s + 0.5) % 1) - 0.5) * s; q.groove = d < 0.4; }); });
+        if (skin.joints) full.forEach(function (w3, li) { w3.forEach(function (q) { var len = reg.round ? TAU * R0 : q.run < 0 ? 0 : loops[li][q.run].len, m = Math.round(len / skin.joints), s = len / m, d = q.run < 0 ? 9 : reg.round ? Math.abs((((q.u - seam) / s) % 1) - 0.5) * s : Math.abs(((q.u / s + 0.5) % 1) - 0.5) * s; q.groove = d < 0.4; }); });
         var y0 = onAir ? 0 : GROOVE_H;
         full.forEach(function (w4, li) { out.wall.push(wall(w4, y0, H, W, holeList.filter(function (h) { return h.loop === li; }), relief, breaks)); });
 
         // floor, groove, and the way through to the room below
         var plain = reg.round ? [circleWalk(c[0], c[1], R0, 64)] : loops.map(function (runs) { return walk(runs, CORNER, WALL_GROW); });
-        var hatch = p.inside < 1 && !isOpen(reg.kind) && reg.level > 0 && reg.blocks.every(function (b) { var u = P.at(b.x, b.z, reg.level - 1); return u && !isOpen(u.kind); });
+        var over = p.inside < 1 && !isOpen(reg.kind) && reg.level > 0 ? reg.blocks.filter(function (b) { var u = P.at(b.x, b.z, reg.level - 1); return u && !isOpen(u.kind); }) : [], hatch = over.length > 0;
         function ringOf(kind, d) { return kind === 'round' ? [disc(c[0], c[1], R0 - d, 64)] : reg.round || lowRound ? [rectWalk(c[0] - R0 + d, c[1] - R0 + d, c[0] + R0 - d, c[1] + R0 - d, Math.max(0.8, CORNER - d), 5).map(function (q) { return [q[0], q[1]]; })] : plain.map(function (q) { return inside(q, d); }); }
         var own = reg.round ? 'round' : 'square', low = onAir || reg.level === 0 ? own : lowRound ? 'round' : 'square', edge = own === 'round' && low === 'round' ? 'round' : 'square';
-        var open = hatch ? ringOf(own === 'round' || low === 'round' ? 'round' : 'square', FLOOR) : null, drains = [];
+        var open = !hatch ? null : over.length === reg.blocks.length && (reg.round || loops.length === 1) ? ringOf(own === 'round' || low === 'round' ? 'round' : 'square', FLOOR) : hatches(), drains = [];
+        function hatches() { // only part of this floor stands on closed rooms, or it is a ring of rooms: open what can be opened
+          var some = runsOf(over.map(function (b) { return [b.x, b.z]; }), C, centre), one2 = some.length === 1 && loops.length === 1;
+          return one2 ? [inside(walk(some[0], CORNER, WALL_GROW), FLOOR)] : over.map(function (b) { var m = centre(b.x, b.z), h = C / 2 - FLOOR; return rectWalk(m[0] - h, m[1] - h, m[0] + h, m[1] + h, 2, 4).map(function (q) { return [q[0], q[1]]; }); });
+        }
         if (!hatch && p.drain >= 1 && reg.level === 0) reg.cells.forEach(function (q, k) { var m = centre(q[0], q[1]); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (d, j) { drains.push(disc(m[0] + d[0] * C * 0.2 + j * 0.003, m[1] + d[1] * C * 0.2 + k * 0.004 + j * 0.005, 2.4, 14)); }); });
         function layer(outer, hole, ya, yb) { out.inner.push(plate(outer[0], outer.slice(1).concat(hole || []), ya, yb)); }
         if (onAir) layer(ringOf(edge, 1.5), drains, 0, 3);
@@ -943,7 +1000,7 @@
         }
         // coverings
         if (!isOpen(reg.kind)) {
-          var runsList = reg.round ? [{ loop: 0, run: 0, len: TAU * R0, u0: -Math.PI * R0, round: true, seed: reg.id, cells: [0, 1, 2, 3, 4, 5].map(function (k) { return { u: -Math.PI * R0 + (k + 0.5) * TAU * R0 / 6, w: TAU * R0 / 6 }; }), at: function (u, y, d) { var a = u / R0; return [c[0] + (R0 + d) * Math.sin(a), y, c[1] + (R0 + d) * Math.cos(a)]; } }] : [];
+          var runsList = reg.round ? [{ loop: 0, run: 0, len: TAU * R0, u0: seam, round: true, seed: reg.id, cells: [0, 1, 2, 3, 4, 5].map(function (k) { return { u: seam + (k + 0.5) * TAU * R0 / 6, w: TAU * R0 / 6 }; }), at: function (u, y, d) { var a = u / R0; return [c[0] + (R0 + d) * Math.sin(a), y, c[1] + (R0 + d) * Math.cos(a)]; } }] : [];
           if (!reg.round) loops.forEach(function (runs, li) {
             runs.forEach(function (r, ri) {
               var s = SIDES[r.side], nx = runs[(ri + 1) % runs.length], pv = runs[(ri + runs.length - 1) % runs.length], cv = function (a, b) { return SIDES[a].t[0] * SIDES[b].n[0] + SIDES[a].t[1] * SIDES[b].n[1] > 0; };
@@ -955,6 +1012,7 @@
               } });
             });
           });
+          if (reg.round) keepOff.forEach(function (k) { var w5 = TAU * R0, by = 0; while (k.u0 + by < seam) by += w5; while (k.u0 + by >= seam + w5) by -= w5; k.u0 += by; k.u1 += by; });
           if (skin.cover) runsList.forEach(function (r) { skin.cover(r, H, keepOff.filter(function (k) { return k.loop === r.loop && k.run === r.run; }), out.cover); });
           if (skin.posts && !reg.round) plain.forEach(function (w5) { // boards round the corners
             var i, N = w5.length;
@@ -1013,7 +1071,7 @@
         function addBits(entries, key, dx, dz) {
           (bitsOn[key] || []).forEach(function (bit) {
             var f = P.frames[bit.id];
-            memo('bit' + JSON.stringify([bit, p.cell, p.height, p.wall, f.p, f.a0, f.n, f.piece, f.floor && f.piece !== 'base' ? P.roofs[bit.on].shape.id || (P.roofs[bit.on].shape.id = ++shapeCount) : 0]), function () { return bitMeshes(P, bit, f); })
+            memo('bit' + JSON.stringify([bit, p.cell, p.height, p.wall, f.deck, CUTS[bit.type] ? cutWidth(p, bit) : 0, f.p, f.a0, f.n, f.piece, f.floor && f.piece !== 'base' ? P.roofs[bit.on].shape.id || (P.roofs[bit.on].shape.id = ++shapeCount) : 0]), function () { return bitMeshes(P, bit, f); })
               .forEach(function (m) { entries.push({ name: m.name, color: m.color, pos: m.pos, nor: m.nor, bit: bit }); });
           });
         }
@@ -1021,7 +1079,7 @@
         if (P.garden) {
           var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, grow = function (x, z, r) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); };
           S.blocks.forEach(function (b) { var c = P.centre(b.x, b.z); grow(c[0], c[1], p.cell / 2 + 9); });
-          S.bits.forEach(function (b) { if (b.at === 'ground') grow(b.x * p.cell, b.z * p.cell, reachOf(p, b).r + 2.5); });
+          S.bits.forEach(function (b) { var f = P.frames[b.id]; if (f && f.deck && !f.deck.up) f.box.forEach(function (q) { grow(q[0], q[1], 7); }); if (b.at === 'ground') grow(b.x * p.cell, b.z * p.cell, reachOf(p, b).r + 2.5); });
           if (x0 < x1) {
             var drains = [], entries = [], tab = [];
             P.regions.forEach(function (reg) {
@@ -1053,8 +1111,8 @@
           comp.regs.forEach(function (reg) {
             var cuts = [];
             reg.blocks.forEach(function (b) { (bitsOn['block' + b.id] || []).forEach(function (bit) { if (CUTS[bit.type]) cuts.push({ bit: bit, f: P.frames[bit.id] }); }); });
-            var under2 = reg.cells.map(function (q) { var u = P.at(q[0], q[1], reg.level - 1); return u ? (isOpen(u.kind) ? 'o' : 'c') + (isRound(u.kind) ? 'r' : 's') : '-'; }), sideKinds = isOpen(reg.kind) ? SIDES.map(function (s) { var q = P.at(reg.cells[0][0] + s.n[0], reg.cells[0][1] + s.n[1], reg.level); return q && !isOpen(q.kind) ? 1 : 0; }) : 0;
-            var key = 'reg' + JSON.stringify([reg.id, reg.level, reg.kind, reg.skin, reg.cells, under2, sideKinds, P.garden, p.cell, p.height, p.wall, p.inside, p.drain, cuts.map(function (c) { return [c.bit.type, c.bit.size, c.f.along, c.f.side, c.f.p, c.f.block.x, c.f.block.z]; })]);
+            var under2 = reg.cells.map(function (q) { var u = P.at(q[0], q[1], reg.level - 1); return u ? (isOpen(u.kind) ? 'o' : 'c') + (isRound(u.kind) ? 'r' : 's') : '-'; }), sideKinds = reg.blocks.map(function (b) { return SIDES.map(function (s, k) { var q = P.at(b.x + s.n[0], b.z + s.n[1], reg.level), m = P.linked(b, k); return m ? m.kind + (b.id < m.id ? '<' : '>') : q ? isOpen(q.kind) ? 2 : 1 : 0; }).join(); });
+            var key = 'reg' + JSON.stringify([reg.id, reg.level, reg.kind, reg.skin, reg.cells, under2, sideKinds, P.garden, p.cell, p.height, p.wall, p.inside, p.drain, cuts.map(function (c) { return [c.bit.type, cutWidth(p, c.bit), c.f.along, c.f.side, c.f.p, c.f.block.x, c.f.block.z]; })]);
             var g = memo(key, function () { return regionShape(P, reg, cuts); });
             var body = [g.wall], nm = 'room' + reg.id;
             // tabs for whatever stands on top
@@ -1104,12 +1162,136 @@
       }
 
       // =======================================================================
+      // Balconies (source: tools/bird-house/balcony.js): decks with a railing on the outside edge of a room, no inside of their own.
+      // On the ground a deck stands on the lawn. Upstairs it grows out of the wall below at 45 degrees, so it prints without supports
+      // as part of the storey under it. A balcony is stored like a stamped part: { at: 'wall', on: room, side, u }.
+      // =======================================================================
+      var DECKS = {
+        balcony: { name: 'Balcony', w: 38, d: 16, rail: 'posts', c: '#c79a6b', c2: '#fbf7ee' },
+        balcony_round: { name: 'Round balcony', w: 38, d: 17, bow: true, rail: 'posts', c: '#c79a6b', c2: '#fbf7ee' },
+        balcony_long: { name: 'Long balcony', w: 56, d: 15, long: true, rail: 'posts', c: '#c79a6b', c2: '#fbf7ee' },
+        balcony_castle: { name: 'Castle balcony', w: 36, d: 15, rail: 'castle', c: '#c9c3b8', c2: '#b9b4aa' }
+      };
+      Object.keys(DECKS).forEach(function (k) { var d = DECKS[k]; PART[k] = { id: k, name: d.name, on: 'wall', cat: 'rooms', deck: d, lo: [-d.w / 2, 0, 0], hi: [d.w / 2, 16, d.d], g: [{ c: d.c }, { c: d.c2 }] }; });
+      function isDeck(type) { return !!(PART[type] && PART[type].deck); }
+
+      // Where a balcony goes. null: nowhere (something is in the way, or there is no closed room under it to grow from).
+      function deckFrame(P, bit, part) { // part: no room for a gallery all round the tower, so only a stretch of it
+        var p = P.p, C = p.cell, b = byId(S.blocks, bit.on), d = DECKS[bit.type], k = C / UNIT * bit.size / 100, R = C / 2 + WALL_GROW;
+        if (!b) return null;
+        var lv = P.level[b.id], low = lv ? P.at(b.x, b.z, lv - 1) : b, bent = isRound(low.kind), side = bit.side, c = P.centre(b.x, b.z), a = bit.u * C / R, f, sides, i, x, z;
+        if (lv && (isOpen(low.kind) || (bent && !isRound(b.kind)))) return null;
+        if (!bent && isRound(b.kind)) { side = ((Math.round(a / (Math.PI / 2)) % 4) + 4) % 4; a = 0; }
+        var D = clamp(d.d * k, 9, 22 * C / UNIT), w = d.long && bent && part ? C : d.long ? C - 2 : clamp(d.w * k, 14, bent ? C * 0.95 : C - 11), s = SIDES[side], u = bent || d.long || isRound(b.kind) ? 0 : clamp(bit.u * C, -(C - 11 - w) / 2, (C - 11 - w) / 2);
+        f = { piece: 'level', level: lv ? lv - 1 : 0, block: low, side: side, deck: { D: D, w: w, up: lv > 0, y: lv ? p.height : 0, bow: !!d.bow, ring: bent && !!d.long && !part, ends: [0, 0], u: u }, bent: bent, a0: a, r: R, c: c, along: bent ? a * R : u };
+        f.t = bent ? [Math.cos(a), 0, -Math.sin(a)] : [s.t[0], 0, s.t[1]]; f.n = bent ? [Math.sin(a), 0, Math.cos(a)] : [s.n[0], 0, s.n[1]]; f.u = [0, 1, 0];
+        f.p = [c[0] + f.n[0] * R + f.t[0] * u, f.deck.y + 6, c[1] + f.n[2] * R + f.t[2] * u];
+        if (d.long && !bent) f.deck.ends = [-1, 1].map(function (dir) { // long balconies run on along the wall and round the corner
+          var m = P.at(b.x + s.t[0] * dir, b.z + s.t[1] * dir, lv), q = m && P.at(m.x, m.z, lv - 1), hit = function (on, sd) { return S.bits.some(function (o) { return o.id !== bit.id && o.on === on && o.side === sd && DECKS[o.type] && DECKS[o.type].long; }); };
+          if (m && !isRound(m.kind) && !(lv && (isOpen(q.kind) || isRound(q.kind))) && hit(m.id, side)) return 1;
+          return !m && !isRound(b.kind) && hit(b.id, (side + dir + 4) % 4) ? 2 : 0;
+        });
+        // anything standing there, on this floor or the one below?
+        var line = deckLine(f), top = P.base + lv * p.height - (lv ? D * 1.05 : 0);
+        for (x = b.x - 1; x <= b.x + 1; x++) for (z = b.z - 1; z <= b.z + 1; z++) {
+          if (x === b.x && z === b.z) continue;
+          var n = P.count(x, z), own = P.roofs.owner[x + ',' + z], rq = own && P.roofs[own], o = P.centre(x, z);
+          if (P.base + n * p.height + (rq && rq.shape ? rq.shape.height : 0) <= top + 0.5 || (!n && !lv)) continue;
+          if (!n) continue;
+          var tower = isRound(P.at(x, z, n - 1).kind);
+          for (i = 0; i < line.length; i++) { var q = deckAt(f, line[i][0], line[i][1]); if (tower ? Math.hypot(q[0] - o[0], q[1] - o[1]) < C / 2 - 1 : Math.abs(q[0] - o[0]) < C / 2 - 1 && Math.abs(q[1] - o[1]) < C / 2 - 1) return f.deck.ring ? deckFrame(P, bit, true) : null; }
+        }
+        f.box = line.map(function (q) { return deckAt(f, q[0], q[1]); });
+        return f;
+      }
+      function deckAt(f, u, d) { // along the wall and out from it, to x and z
+        if (f.bent) { var a = f.a0 + u / f.r; return [f.c[0] + (f.r + d) * Math.sin(a), f.c[1] + (f.r + d) * Math.cos(a)]; }
+        return [f.p[0] + f.t[0] * u + f.n[0] * d, f.p[2] + f.t[2] * u + f.n[2] * d];
+      }
+      function deckLine(f, grow) { // the free edge as [along, out], from the left end at the wall round to the right end
+        var k = f.deck, h = k.w / 2, D = k.D, l = [], i, r = 4, half = (k.w + 2) / 2;
+        grow = grow === undefined ? 1 : grow;
+        if (k.ring) { for (i = 0; i < 72; i++) l.push([(i / 72 - 0.5) * TAU * f.r, D * grow]); return l; }
+        if (k.bow) { for (i = 0; i <= 26; i++) l.push([-h * Math.cos(Math.PI * i / 26), D * grow * Math.pow(Math.max(0, Math.sin(Math.PI * i / 26)), 0.8)]); return l; }
+        function end(sg, e) { // free: a rounded corner. 1: runs on to the next room. 2: mitred round the corner of the house
+          var o = [], j;
+          if (e) return [[sg * (half + 0.1), 0], [sg * (half + 0.1 + (e === 2 ? D * grow : 0)), D * grow]];
+          o.push([sg * h, 0]);
+          for (j = 0; j <= 5; j++) { var a = j / 5 * Math.PI / 2; o.push([sg * (h - r + r * Math.cos(a)), (D - r + r * Math.sin(a)) * grow]); }
+          return o;
+        }
+        var L = end(-1, k.ends[0]), Q = end(1, k.ends[1]).reverse(), a0 = L[L.length - 1], b0 = Q[0], n = f.bent ? Math.max(1, Math.round((b0[0] - a0[0]) / 4)) : 1;
+        l = L; for (i = 1; i < n; i++) l.push([a0[0] + (b0[0] - a0[0]) * i / n, a0[1]]);
+        return l.concat(Q);
+      }
+      function capped(rings) { // rings of [x, y, z] with the same number of points, flat at both ends. The outline may be a crescent
+        var o = [], n = rings[0].length, i, j, k;
+        for (k = 0; k < rings.length - 1; k++) for (i = 0; i < n; i++) { j = (i + 1) % n; quad(o, rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]); }
+        var last = rings[rings.length - 1], v = last.map(function (q) { return new T3.Vector2(q[0], q[2]); }), turn = T3.ShapeUtils.area(v) < 0, idx = v.map(function (q, m) { return m; });
+        if (turn) { v.reverse(); idx.reverse(); }
+        T3.ShapeUtils.triangulateShape(v, []).forEach(function (t) {
+          var q = t.map(function (m) { return idx[m]; }); if (turn) q.reverse();
+          tri(o, last[q[0]], last[q[1]], last[q[2]]); tri(o, rings[0][q[2]], rings[0][q[1]], rings[0][q[0]]);
+        });
+        return orient(windFix(o, rings));
+      }
+      function windFix(o, rings) { // the caps must turn the same way as the sides: compare one edge
+        var n = rings[0].length, a = rings[0][0], b = rings[0][1], capStart = (rings.length - 1) * n * 18, i, k, same = false;
+        function eq(p, q) { return Math.abs(o[p] - q[0]) + Math.abs(o[p + 1] - q[1]) + Math.abs(o[p + 2] - q[2]) < 1e-9; }
+        for (i = capStart; i < o.length; i += 9) for (k = 0; k < 3; k++) if (eq(i + k * 3, a) && eq(i + (k + 1) % 3 * 3, b)) same = true;
+        if (same) for (i = capStart; i < o.length; i += 9) for (k = 0; k < 3; k++) { var t = o[i + 3 + k]; o[i + 3 + k] = o[i + 6 + k]; o[i + 6 + k] = t; }
+        return new Float32Array(o);
+      }
+      function deckMeshes(P, bit, f) {
+        var k = f.deck, d = DECKS[bit.type], y = k.y, slope = k.D * 1.05, gap = !k.up ? -1 : d.long ? 2 : 0.6, Y = y + FLOOR, solid = [];
+        function ring(grow, inner, yy, back) { // the free edge and back along the wall
+          var l = deckLine(f, grow).map(function (q) { return [q[0], q[1] - (back || 0)]; }).map(function (q, i, all) { return i === 0 || i === all.length - 1 ? [q[0], Math.max(q[1], inner + 0.02 * grow)] : [q[0], Math.max(q[1], inner + 0.03)]; }), a = l[0][0], b = l[l.length - 1][0], n = f.bent ? Math.max(1, Math.round((b - a) / 4)) : 1, i;
+          for (i = 0; i <= n; i++) l.push([b + (a - b) * i / n, inner - 0.05]);
+          return l.map(function (q) { var v = deckAt(f, q[0], q[1]); return [v[0], yy, v[1]]; });
+        }
+        if (k.ring) solid.push(band((k.up ? [[-1, y - slope - 0.3], [-0.3, y - slope - 0.3], [k.D, y], [k.D, Y], [gap, Y], [gap, y], [-1, y]] : [[-1, 0], [k.D, 0], [k.D, Y], [-1, Y]]).map(function (q) { return deckLine(f).map(function (v) { var m = deckAt(f, v[0], q[0]); return [m[0], q[1], m[1]]; }); })));
+        else if (k.up) solid.push(capped([ring(0.03, -1, y - slope - 0.4, 0.03 * k.D + 0.3), ring(1, -1, y)]), capped([ring(0.8, gap, y - slope * 0.2 + 0.1), ring(1, gap, y + 0.1), ring(1, gap, Y)]));
+        else solid.push(capped([ring(1, -1, 0), ring(1, -1, Y)]));
+        var name = 'part' + bit.id;
+        return [{ name: name, color: bit.color || d.c, pos: concat(solid) }, { name: name + '_1', color: (bit.tints && bit.tints[1]) || d.c2, pos: railing(f, d.rail, Y - 0.6, k.up ? gap + 0.4 : 0.6) }];
+      }
+      function railing(f, kind, y0, d0) { // along the free edge: posts under a rail whose underside closes like small gables, or a castle wall
+        var k = f.deck, line = deckLine(f), l = [], len = [0], T = 2.3, high = 13 * Math.min(1.15, f.r * 2 / UNIT), i, out = [];
+        if (k.ring) line.push([line[0][0] + TAU * f.r + 0.31, line[0][1]]);
+        if (k.ends[0]) line.shift(); if (k.ends[1]) line.pop(); // no rail across the way to the next deck
+        line = line.map(function (q) { return [q[0], Math.max(q[1], d0)]; });
+        line.forEach(function (q, j) { var o = l[l.length - 1]; if (!o || Math.hypot(q[0] - o[0], q[1] - o[1]) > 0.02) l.push(q); });
+        function real(q) { return f.bent ? deckAt(f, q[0], q[1]) : q; }
+        for (i = 1; i < l.length; i++) { var A = real(l[i - 1]), B = real(l[i]); len.push(len[i - 1] + Math.hypot(B[0] - A[0], B[1] - A[1])); }
+        var L = len[len.length - 1], bays = Math.max(2, Math.round((L - T) / (kind === 'castle' ? 9 : 7.4))), step = (L - T) / bays;
+        function spot(s) { var n = 1; s = clamp(s, 0, L); while (n < len.length - 1 && len[n] < s) n++; var g = (s - len[n - 1]) / (len[n] - len[n - 1] || 1), a = l[n - 1], b = l[n]; return deckAt(f, a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g); }
+        function pair(s) { var a = spot(Math.max(0, s - 0.9)), b = spot(Math.min(L, s + 0.9)), q = spot(s), h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / h, nz = (b[0] - a[0]) / h; return [q, [q[0] - nx * T * way, q[1] - nz * T * way]]; }
+        var way = 1, t0 = spot(L / 2), t1 = pair(L / 2)[1], cx = f.bent ? f.c : [f.p[0], f.p[2]]; if (Math.hypot(t1[0] - cx[0], t1[1] - cx[1]) > Math.hypot(t0[0] - cx[0], t0[1] - cx[1])) way = -1;
+        function strip(ss, lo, hi) { var ps = ss.map(pair), row = function (e, y) { return ps.map(function (q, j) { return [q[e][0], y(ss[j]), q[e][1]]; }); }; return tile([row(0, lo), row(0, hi), row(1, hi), row(1, lo)]); }
+        var ss = [0], j;
+        if (kind === 'castle') {
+          for (i = 0; i < bays; i++) for (j = 0; j < 6; j++) { var s0 = T / 2 + (i + j / 6) * step; if (j === 3) ss.push(s0 - 0.12, s0 + 0.12); else ss.push(s0 + (j === 0 && i ? 0.12 : 0)); if (j === 5 && i < bays - 1) ss.push(T / 2 + (i + 1) * step - 0.12); }
+          ss.push(L - T / 2, L);
+          return strip(ss, function () { return y0; }, function (s) { var g = ((s - T / 2) / step) % 1; return y0 + 0.6 + high * (s < T / 2 + step * 0.5 || s > L - T / 2 - 0.01 || g < 0.5 && g >= 0 ? 0.92 : 0.62); });
+        }
+        for (i = 0; i < bays; i++) for (j = 0; j < 6; j++) ss.push(T / 2 + (i + j / 6) * step);
+        ss.push(L - T / 2, L);
+        var top = y0 + 0.6 + high;
+        out.push(strip(ss, function (s) { var g = clamp((s - T / 2) / step, 0, bays), m = Math.abs(g - Math.floor(g) - 0.5) * step; if (g >= bays) m = step / 2; return top - 2.2 - m; }, function () { return top; }));
+        for (i = 0; i <= bays; i++) { var m = T / 2 + i * step; out.push(strip([m - T / 2 + 0.02, m, m + T / 2 - 0.02], function () { return y0; }, function () { return top - 1.6; })); }
+        return concat(out);
+      }
+      // How much of the wall below a balcony is taken by the slope that carries it. planOf() fills this in.
+      var SLOPES = {};
+      function slopeOver(bit) { var l = SLOPES[bit.on], round = l && isRound((byId(S.blocks, bit.on) || {}).kind); return (l || []).reduce(function (m, q) { return isDeck(bit.type) || (round ? !q.ring && Math.abs(Math.atan2(Math.sin(bit.u * q.k - q.a0), Math.cos(bit.u * q.k - q.a0))) > 1.1 : q.side !== bit.side) ? m : Math.max(m, q.h); }, 0); }
+
+      // =======================================================================
       // The parts box and the starter houses (source: tools/bird-house/catalog.js).
       // =======================================================================
       var COLORS = [['Snow', '#fbf7ee'], ['Cream', '#f3e3c3'], ['Sunny', '#ffd84d'], ['Pumpkin', '#f58a3c'], ['Barn red', '#d9483f'], ['Blossom', '#f59ab8'], ['Lilac', '#a884dd'], ['Sky', '#9fd6f2'],
         ['Royal blue', '#4f86d9'], ['Mint', '#9fdcc0'], ['Teal', '#3f9e8f'], ['Leaf', '#7cc05f'], ['Forest', '#3f8a4a'], ['Honey wood', '#c79a6b'], ['Walnut', '#7a5236'], ['Stone', '#c9c3b8'], ['Slate', '#8791a0'], ['Charcoal', '#3a3340']];
       var BLOCKS = {
-        room: { name: 'Room', color: '#f3e3c3', skin: 'siding', tip: 'Rooms with the same look join into one big room' },
+        room: { name: 'Room', color: '#f3e3c3', skin: 'siding', tip: 'Rooms open into the rooms they touch' },
         tower: { name: 'Round tower', color: '#f3e3c3', skin: 'plain', tip: 'Stack towers as high as you like' },
         porch: { name: 'Porch', color: '#fbf7ee', skin: 'plain', tip: 'Open arches with a rim: an open feeding tray' },
         gazebo: { name: 'Gazebo', color: '#fbf7ee', skin: 'plain', tip: 'A round porch with six arches' },
@@ -1191,7 +1373,7 @@
         } },
         { name: 'Lighthouse', base: 1, make: function () {
           var c = ['#fbf7ee', '#d9483f', '#fbf7ee'], t = c.map(function (q) { return addBlock('tower', 1, 1, { color: q }); }), g = addBlock('gazebo', 1, 1, { color: '#fbf7ee' }), h = addBlock('room', 2, 1, { skin: 'stone', color: '#c9c3b8' }), r = addRoof('dome', 1, 1, { color: '#d9483f' }), r2 = addRoof('steep', 2, 1, { color: '#4f86d9' });
-          addBit('hole_round', onWall(t[2], 0, 0, 0.44), { size: 95 }); addBit('win_round', onWall(t[1], 0, 0, 0.5)); addBit('door_cottage', onWall(t[0], 0, 0, 0.34), { color: '#4f86d9' }); addBit('hole_round', onWall(h, 0, 0, 0.44), { size: 100 }); addBit('win_round', onWall(h, 1, 0, 0.5)); addBit('finial_ball', onRoof(r, 0, 0)); addBit('sign_home', onWall(h, 1, 0, 0.12), { size: 90 });
+          addBit('hole_round', onWall(t[2], 0, 0, 0.44), { size: 95 }); addBit('win_round', onWall(t[1], 0, 0, 0.5)); addBit('door_cottage', onWall(t[0], 0, 0, 0.34), { color: '#4f86d9' }); addBit('hole_round', onWall(h, 0, 0, 0.44), { size: 100 }); addBit('win_round', onWall(h, 1, 0, 0.5)); addBit('balcony_long', onWall(g, 0, 0, 0), { color: '#fbf7ee', tints: [null, '#d9483f'] }); addBit('finial_ball', onRoof(r, 0, 0)); addBit('sign_home', onWall(h, 1, 0, 0.12), { size: 90 });
           addBit('cat', onGround(0.24, 0.82)); addBit('lamppost', onGround(-1.08, 0.6)); addBit('stones', onGround(-0.5, 0.8)); addBit('logs', onGround(1.24, -0.1), { turn: 90 });
         } },
         { name: 'Hobbit hole', base: 1, make: function () {
@@ -1311,6 +1493,7 @@
             if (kind === 'block' ? heightAt(x, z) >= GRID.high : !heightAt(x, z)) return null;
             return { key: x + ',' + z, x: x, z: z };
           }
+          if (isDeck(item.type)) return deckSpot(q, P);
           var on = CUTS[item.type] ? 'wall' : PART[item.type].on, w = hitColumn(q, P), r = hitRoof(cx, cy), gr = hitGround(q, P.base || 3.2), t = Math.min(w ? w.t : 1e9, r ? r.t : 1e9);
           if (r && r.t <= t) {
             var a = P.centre(r.roof.x, r.roof.z), s = P.roofs[r.roof.id];
@@ -1326,6 +1509,22 @@
           }
           if (!gr || on.indexOf('ground') < 0 || Math.abs(gr.x) > c * 2.7 || Math.abs(gr.z) > c * 2.2) return null;
           return { at: 'ground', x: gr.x / c, z: gr.z / c };
+        }
+        function deckSpot(q, P) { // the edge nearest to the pointer: on a wall the floor nearest to it, on the lawn the nearest ground floor room
+          var c = params.cell, w = hitColumn(q, P) || hitColumn(q, P, true), g = hitGround(q, P.base || 3.2), b = null, side = 0, u = 0, best = 0.75;
+          if (w && w.side !== 'top' && w.side !== 'bottom') {
+            b = w.block; if (w.v > 0.6) b = P.at(b.x, b.z, P.level[b.id] + 1) || b;
+            side = w.side === 'round' ? 0 : w.side; u = w.u;
+            if (isRound(b.kind) !== (w.side === 'round')) { if (isRound(b.kind)) u = WAY_AT[side] / 2; else { side = ((Math.round(w.u * 2 / (Math.PI / 2)) % 4) + 4) % 4; u = 0; } }
+          } else if (g) S.blocks.forEach(function (k) {
+            if (P.level[k.id]) return;
+            var o = P.centre(k.x, k.z), x = (g.x - o[0]) / c, z = (g.z - o[1]) / c, away = Math.max(Math.abs(x), Math.abs(z)) - 0.5;
+            if (away > best) return;
+            best = away; b = k; side = Math.abs(x) > Math.abs(z) ? (x > 0 ? 1 : 3) : (z > 0 ? 0 : 2); u = isRound(k.kind) ? Math.atan2(x, z) / 2 : (x * SIDES[side].t[0] + z * SIDES[side].t[1]);
+          });
+          if (!b) return null;
+          if (isRound(b.kind)) { u = near(u * 2 / Math.PI * 4, [-4, -2, 0, 2, 4], 0.7) * Math.PI / 8; side = 0; }
+          return { at: 'wall', on: b.id, side: side, u: isRound(b.kind) ? u : near(clamp(u, -0.5, 0.5), [0], 0.18), v: 0 };
         }
         function spotAt(item, pt, n) { // the same from a point on the model (clicks in the Workshop)
           var c = params.cell, P = planOf(params), on = CUTS[item.type] ? 'wall' : PART[item.type].on, best = null;
@@ -1392,6 +1591,7 @@
           if (d.ok && d.kind === 'bit') { P = assemble(params); if (!P.frames[d.item.id]) { d.ok = false; if (CUTS[d.item.type]) api.toast('Bird doors need a bit of wall between them'); } }
           D = null;
           if (!d.ok) { S = JSON.parse(d.before).S; redraw(); if (d.fresh && S.next <= d.item.id) S.next = d.item.id + 1; refresh(); Sound.play('no'); return false; }
+          if (d.kind === 'bit' && isDeck(d.item.type)) S.bits = S.bits.filter(function (b) { return b.id === d.item.id || !isDeck(b.type) || b.on !== d.item.on || b.side !== d.item.side || Math.abs(b.u - d.item.u) > 0.4; }); // a new balcony replaces the one that was there
           tidy();
           remember(d.before); redraw();
           Stage.pop(d.kind, d.item); Sound.play(d.kind === 'bit' ? 'pop' : 'thud'); Stage.follow();
@@ -1522,9 +1722,10 @@
           if (sel) Sound.play('tick');
           refresh();
         }
-        function tip(type) { var on = CUTS[type] ? 'wall' : PART[type].on; return (CUTS[type] || PART[type]).name + ' goes on ' + on.split(' ').map(function (w) { return { wall: 'a wall', roof: 'a roof', ground: 'the lawn' }[w]; }).join(' or '); }
+        function tip(type) { if (isDeck(type)) return 'A balcony goes on the edge of a room. Upstairs it needs a free wall and a closed room below it'; var on = CUTS[type] ? 'wall' : PART[type].on; return (CUTS[type] || PART[type]).name + ' goes on ' + on.split(' ').map(function (w) { return { wall: 'a wall', roof: 'a roof', ground: 'the lawn' }[w]; }).join(' or '); }
 
-        // ---- dragging out of the panel: with a mouse at once, with a finger after a short hold (so the panel can still scroll) ----
+        // ---- dragging out of the panel. A mouse drags at once. A finger too, when it moves towards the garden: up from the card strip on a
+        // phone, sideways from the panel on a tablet. The other direction scrolls the cards. A short hold also picks a card up. ----
         var lift = null, picture = null;
         function liftable(b, t) {
           b.addEventListener('pointerdown', function (e) {
@@ -1534,27 +1735,36 @@
             if (touch) lift.timer = setTimeout(function () { if (lift && !lift.held) hold(); }, 230);
           });
           b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-          b.draggable = false;
+          b.draggable = false; b.classList.add('is-lift');
         }
+        function strip() { return !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches); }
         function hold() { // the card comes along as a little picture until it is over the garden
           var p = lift.node.querySelector('.mm-dress-pic');
           setTool(null); lift.held = true;
-          picture = el('div', 'mm-bld-carry'); picture.style.backgroundImage = p ? p.style.backgroundImage : ''; document.body.appendChild(picture);
-          take(lift.t.kind, make(lift.t), true);
+          picture = el('div', 'mm-bld-carry'); if (p) picture.style.backgroundImage = p.style.backgroundImage; else { picture.style.backgroundColor = lift.t.type; picture.classList.add('is-drop'); } document.body.appendChild(picture);
+          if (lift.t.kind !== 'paint' && lift.t.kind !== 'skin') take(lift.t.kind, make(lift.t), true);
           carry(lift.x, lift.y, lift.touch); Sound.play('grab');
         }
-        function carry(cx, cy, touch) { var y = touch ? cy - 46 : cy; var ok = aim(cx, y); picture.style.transform = 'translate(' + cx + 'px,' + y + 'px)'; picture.classList.toggle('is-over', ok); }
+        function carry(cx, cy, touch) { var y = touch ? cy - 46 : cy, ok = !!D && aim(cx, y); picture.style.transform = 'translate(' + cx + 'px,' + y + 'px)'; picture.classList.toggle('is-over', ok); }
         function endLift(e) {
           if (!lift || (e && e.pointerId !== lift.id)) return;
           var l = lift; lift = null; clearTimeout(l.timer);
           if (!l.held) return;
           l.node.dataset.skip = '1'; setTimeout(function () { delete l.node.dataset.skip; }, 60); // the click that follows a drag is not a tap
           if (picture) picture.remove(); picture = null;
-          var it = D && D.item, kind = D && D.kind;
+          if (!D) { // a wall style or a colour, dropped on what it is for
+            if (e) { var on = rayAt(e.clientX, e.clientY - (l.touch ? 46 : 0)); if (on) { tool = l.t; tap(e.clientX, e.clientY - (l.touch ? 46 : 0), {}); tool = null; refresh(); } }
+            return;
+          }
+          var it = D.item, kind = D.kind;
           if (e && drop()) { sel = { kind: kind, id: it.id }; refresh(); } else if (!e) cancel();
         }
         function bindPanel() {
-          window.addEventListener('pointermove', function (e) { if (!lift || lift.held || e.pointerId !== lift.id) return; if (Math.hypot(e.clientX - lift.x, e.clientY - lift.y) > 7) { if (lift.touch) { clearTimeout(lift.timer); lift = null; } else hold(); } }, true);
+          window.addEventListener('pointermove', function (e) { if (!lift || lift.held || e.pointerId !== lift.id) return; var dx = Math.abs(e.clientX - lift.x), dy = e.clientY - lift.y;
+            if (Math.hypot(dx, dy) <= 7) return;
+            clearTimeout(lift.timer);
+            if (!lift.touch || (strip() ? -dy > dx * 0.8 : dx > Math.abs(dy))) { hold(); carry(e.clientX, e.clientY, lift.touch); } else lift = null;
+          }, true);
           document.addEventListener('touchmove', function (e) { if (lift && lift.held && e.cancelable) e.preventDefault(); }, { passive: false });
           window.addEventListener('pointerup', endLift);
           window.addEventListener('pointercancel', function (e) { if (lift && e.pointerId === lift.id) endLift(null); });
@@ -1570,6 +1780,7 @@
           if (bar.parentNode !== home) home.appendChild(bar);
           bar.classList.toggle('is-panel', small);
           bar.innerHTML = ''; bar.hidden = !q || !!D || !active;
+          nodes.box.classList.toggle('is-one', small && !bar.hidden); // one row of cards while the toolbar takes the room of the other
           chip.hidden = !tool || !active;
           if (tool && active) {
             chip.innerHTML = '';
@@ -1605,31 +1816,34 @@
 
         // ---- the panel ----
         function itemsOf(cat) {
-          if (cat === 'rooms') return Object.keys(BLOCKS).map(function (k) { return { kind: 'block', type: k, name: BLOCKS[k].name }; });
+          if (cat === 'rooms') return Object.keys(BLOCKS).map(function (k) { return { kind: 'block', type: k, name: BLOCKS[k].name }; }).concat(Object.keys(DECKS).map(function (k) { return { kind: 'bit', type: k, name: DECKS[k].name }; }));
           if (cat === 'roofs') return Object.keys(ROOFS).map(function (k) { return { kind: 'roof', type: k, name: ROOFS[k].name }; });
           if (cat === 'holes') return Object.keys(CUTS).map(function (k) { return { kind: 'bit', type: k, name: CUTS[k].name }; });
           if (cat === 'walls') return Object.keys(SKINS).map(function (k) { return { kind: 'skin', type: k, name: SKINS[k].name }; });
           return LIB.parts.filter(function (d) { return d.cat === cat; }).map(function (d) { return { kind: 'bit', type: d.id, name: d.name }; });
         }
-        var NOTES = { start: 'Pick a house to start from, then make it yours.', rooms: 'Drag a room onto the lawn, or onto another room to go up. Rooms with the same walls join.', roofs: 'Drop a roof on a room. It stretches over its neighbours by itself.', holes: 'Real holes in the wall, so birds can get in.', walls: 'Pick a wall style, then tap a room.', paint: 'Pick a colour, then tap a wall, a roof, a part or the lawn.', garden: 'These stand on the lawn. The garden plate grows to fit.' };
+        function HOW() { return !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'Drag a card into the garden. Or click it, then click where to stamp it.' : strip() ? 'Drag a card up into the garden, or tap it to stamp.' : 'Drag a card sideways into the garden. Or tap it, then tap where to stamp it.'; }
+        var NOTES = { start: 'Pick a house to start from, then make it yours.', rooms: 'Rooms go on the lawn or on top of each other, and open into the rooms they touch. Balconies go on the edge of a room.', roofs: 'Drop a roof on a room. It stretches over its neighbours by itself.', holes: 'Real holes in the wall, so birds can get in.', walls: 'A new look for the walls of a room.', paint: 'Pick a colour, then tap a wall, a roof, a part or the lawn. Or drag the colour there.', garden: 'These stand on the lawn. It grows to fit.' };
         function draw() {
           var box = nodes.box, grid = el('div', 'mm-dress-grid');
           box.innerHTML = ''; Pics.clear();
-          box.appendChild(el('p', 'mm-bld-note', NOTES[open] || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Tap a card, then tap the house to stamp it. Or hold a card and drag it there.' : 'Click a card, then click the house to stamp it. Or drag it there.')));
+          var about = open === 'start' || open === 'paint';
+          box.appendChild(el('p', 'mm-bld-note', about ? NOTES[open] : HOW()));
           if (open === 'start') {
             grid.className += ' mm-dress-grid--big';
             STARTERS.forEach(function (s, i) { var b = el('button', 'mm-dress-card', '', function () { begin(i); }); b.appendChild(el('i', 'mm-dress-pic')); b.appendChild(el('span', '', s.name)); Pics.want('start' + i, b.firstChild, { kind: 'start', type: i }); grid.appendChild(b); });
           } else if (open === 'paint') {
             grid = el('div', 'mm-dress-dots mm-bld-paints');
-            COLORS.forEach(function (c) { var t = { kind: 'paint', type: c[1] }, b = el('button', 'mm-dress-dot', '', function () { setTool(sameTool(t) ? null : t); }); b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', 'Paint: ' + c[0]); b.sync = function () { b.setAttribute('aria-pressed', String(sameTool(t))); }; grid.appendChild(b); });
+            COLORS.forEach(function (c) { var t = { kind: 'paint', type: c[1] }, b = el('button', 'mm-dress-dot', '', function () { if (b.dataset.skip) return; setTool(sameTool(t) ? null : t); }); b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', 'Paint: ' + c[0]); if (!EMBED) liftable(b, t); b.sync = function () { b.setAttribute('aria-pressed', String(sameTool(t))); }; grid.appendChild(b); });
           } else itemsOf(open).forEach(function (t) {
             var b = el('button', 'mm-dress-card', '', function () { if (b.dataset.skip) return; Sound.play('tick'); setTool(sameTool(t) ? null : { kind: t.kind, type: t.type }); });
             b.appendChild(el('i', 'mm-dress-pic')); b.appendChild(el('span', '', t.name));
             b.sync = function () { b.setAttribute('aria-pressed', String(sameTool(t))); };
-            if (t.kind !== 'skin' && !EMBED) liftable(b, t);
+            if (!EMBED) liftable(b, t);
             Pics.want(t.kind + t.type, b.firstChild, t); grid.appendChild(b);
           });
-          box.appendChild(grid); refresh(); inspect();
+          box.appendChild(grid); if (!about && NOTES[open]) box.appendChild(el('p', 'mm-bld-note', NOTES[open]));
+          refresh(); inspect();
         }
         function begin(i) { var before = snap(); setTool(null); loadStarter(i); remember(before); sel = null; api.setParams(presetFor(i)); Sound.play('thud'); Stage.pop('all'); Stage.frame(); refresh(); }
         function surprise() { var before = snap(); setTool(null); randomHouse(); remember(before); api.setParams({ base: 1, inside: 0 }); Sound.play('fanfare'); Stage.pop('all'); Stage.frame(); refresh(); }
@@ -1645,7 +1859,7 @@
         function report(P) {
           var out = [], C = params.cell, closed = P.regions.filter(function (r) { return !isOpen(r.kind); }), doors = S.bits.filter(function (b) { return CUTS[b.type] && CUTS[b.type].frame && b.type !== 'hole_window' && P.frames[b.id]; }), way = {}, more = true, openTop = 0, x, z;
           doors.forEach(function (b) { way[P.regionOf[b.on].id] = 1; });
-          while (more && params.inside < 1) { more = false; closed.forEach(function (r) { if (!r.level) return; var low = r.blocks.map(function (b) { var u = P.at(b.x, b.z, r.level - 1); return u && !isOpen(u.kind) ? P.regionOf[u.id] : null; }); if (low.indexOf(null) >= 0) return; low.forEach(function (l) { if (!!way[l.id] !== !!way[r.id]) { way[l.id] = way[r.id] = 1; more = true; } }); }); }
+          while (more && params.inside < 1) { more = false; closed.forEach(function (r) { var low = !r.level ? [] : r.blocks.map(function (b) { var u = P.at(b.x, b.z, r.level - 1); return u && !isOpen(u.kind) ? P.regionOf[u.id] : null; }); low.forEach(function (l) { if (l && !!way[l.id] !== !!way[r.id]) { way[l.id] = way[r.id] = 1; more = true; } }); r.blocks.forEach(function (b) { SIDES.forEach(function (s, k) { var m = P.linked(b, k), l = m && P.regionOf[m.id]; if (m && !way[r.id] && (isOpen(m.kind) || way[l.id])) { way[r.id] = 1; more = true; } }); }); }); }
           var shut = closed.filter(function (r) { return !way[r.id]; }).length, most = doors.reduce(function (m, b) { return Math.max(m, CUTS[b.type].make(cutWidth(params, b))[0].w); }, 0);
           for (x = 0; x < GRID.x; x++) for (z = 0; z < GRID.z; z++) if (P.count(x, z) && !P.roofs.owner[x + ',' + z]) openTop++;
           if (!S.blocks.length) return [[false, 'Drop a room on the lawn to begin']];
@@ -1687,8 +1901,6 @@
           if (!EMBED) toggle('Visitors', Stage.visits, Stage.visits);
           container.appendChild(foot);
           bindPanel();
-          // a starter picked under Presets always starts over, also when it is the same one
-          document.addEventListener('click', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('mm-chip') && STARTERS.some(function (s) { return s.name === t.textContent; })) { past.push(snap()); loaded = -1; sel = null; } }, true);
           if (EMBED) { ready = true; draw(); }
         }
         function onStage(e) { // the 3D view is ready
@@ -1704,7 +1916,7 @@
         function setActive(on) { if (on === active) return; active = on; if (!on) { cancel(); tool = null; sel = null; } refresh(); }
 
         return {
-          mount: mount, onStage: onStage, built: built, setActive: setActive,
+          mount: mount, onStage: onStage, built: built, setActive: setActive, begin: begin,
           tab: { id: 'build', label: 'Build', hint: 'Drag parts to move them, drag the sky to look around', mount: mount,
             onPick: function (hit) { // only clicks in the Workshop arrive here; the page itself listens to the pointer
               if (!EMBED || !tool || !hit) return;
@@ -1742,6 +1954,8 @@
             if (t) addBit(t, onWall(b, side, 0, /^door/.test(t) ? 0.34 : 0.46), { size: t === door ? 92 : 100, color: tint });
           });
         });
+        P = planOf(DEFAULTS);
+        all.forEach(function (b) { if (some(P.level[b.id] ? 0.5 : 0.12)) { var d = { type: pick(['balcony', 'balcony', 'balcony_round', 'balcony_long']), size: 100 }, bit = addBit(d.type, onWall(b, pick([0, 0, 1, 3]), 0, 0), { tints: [null, look[2]] }); if (!deckFrame(P, bit)) S.bits.pop(); } });
         S.roofs.forEach(function (r) { var q = P.roofs[r.id]; if (!q) return; if (q.shape.gable && some(0.7)) addBit(pick(['heart', 'star', 'daisy']), onWall(r, q.shape.gable.along === 'x' ? 1 : 0, 0, 0.26)); if (some(0.6)) addBit(pick(['bluebird', 'robin', 'canary', 'owl', 'chimney', 'cat', 'nest', 'vane', 'finial_ball']), onRoof(r, (q.x0 + q.x1) / 2 - r.x + (some(0.5) ? 0.2 : 0), (q.z0 + q.z1) / 2 - r.z)); });
         var tall = [-1.25, 1.25, -1.6, 1.6], low = [-0.9, -0.45, 0, 0.45, 0.9];
         tall.slice(0, 2 + Math.floor(Math.random() * 3)).forEach(function (x) { addBit(pick(['tree', 'pine', 'sunflower', 'bush', 'birdbath', 'lamppost']), onGround(x, 0.7 + Math.random() * 0.35), { size: 90 }); });
@@ -1860,7 +2074,7 @@
         }
         function landing() { // somewhere nice to sit: a perch, a roof, a bird bath, the lawn
           var P = plan, l = [];
-          S.bits.forEach(function (b) { var m = P.frames[b.id] && middle('bit', b); if (!m) return; if (b.type === 'perch') l.push([m[0] + (P.frames[b.id].n || [0, 0, 1])[0] * 14 * b.size / 100, m[1] + 2.5, m[2] + (P.frames[b.id].n || [0, 0, 1])[2] * 14 * b.size / 100]); if (b.type === 'birdbath' && b.at === 'ground') l.push([m[0], P.base + 17 * scaleOf(P.p, b), m[2]]); });
+          S.bits.forEach(function (b) { var m = P.frames[b.id] && middle('bit', b); if (!m) return; if (b.type === 'perch') l.push([m[0] + (P.frames[b.id].n || [0, 0, 1])[0] * 14 * b.size / 100, m[1] + 2.5, m[2] + (P.frames[b.id].n || [0, 0, 1])[2] * 14 * b.size / 100]); if (P.frames[b.id].deck) l.push([m[0] + P.frames[b.id].n[0] * 8, m[1] - 6 + FLOOR, m[2] + P.frames[b.id].n[2] * 8]); if (b.type === 'birdbath' && b.at === 'ground') l.push([m[0], P.base + 17 * scaleOf(P.p, b), m[2]]); });
           S.roofs.forEach(function (r) { var q = P.roofs[r.id]; if (q && q.level > 0) { var k = r.style === 'castle' || q.shape.flat ? 0 : 0.7, x = q.shape.gable && q.shape.gable.along === 'x' ? (Math.random() - 0.5) * (q.shape.hi[0] - q.shape.lo[0]) * k : 0, z = q.shape.gable && q.shape.gable.along === 'z' ? (Math.random() - 0.5) * (q.shape.hi[1] - q.shape.lo[1]) * k : 0; l.push([q.c[0] + x, q.y + q.shape.surf(x, z).y + (q.shape.gable ? 1.6 : 0), q.c[1] + z]); } });
           l = l.filter(function (q) { return !S.bits.some(function (b) { var m = P.frames[b.id] && b.at === 'roof' && middle('bit', b); return m && Math.hypot(m[0] - q[0], m[2] - q[2]) < 13; }); });
           return l.length ? l[Math.floor(Math.random() * l.length)] : null;
@@ -1936,61 +2150,85 @@
 
       // Pictures for the cards, drawn from the real pieces the first time a card is shown.
       var Pics = (function () {
-        var SIDE = 168, pics = {}, queue = [], shot = null;
-        function look(entries) {
+        var SIDE = 168, pics = {}, queue = [], shot = null, timer = 0;
+        function look(entries, view) { // view: { from: [x, y, z], half: how many mm fit, at: [x, y, z] } for pictures that must be to scale
           if (!shot) { shot = { r: new T3.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), c: new T3.OrthographicCamera(-1, 1, 1, -1, 1, 3000) }; shot.r.setSize(SIDE, SIDE); }
           var s = new T3.Scene(), l = new T3.DirectionalLight(0xffffff, 0.4), box = new T3.Box3(), c = shot.c, right, up, w = 0, h = 0, m, i;
           l.position.set(-40, 80, 90); s.add(l); s.add(new T3.HemisphereLight(0xffffff, 0xd8e6cf, 0.78));
-          entries.forEach(function (e) { var g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(e.pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(e.nor || normalsOf(e.pos, 38), 3)); m = new T3.Mesh(g, new T3.MeshStandardMaterial({ color: e.color, roughness: 0.85 })); if (e.at) m.position.set(e.at[0], e.at[1], e.at[2]); s.add(m); box.expandByObject(m); });
+          entries.forEach(function (e) { var g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(e.pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(e.nor || normalsOf(e.pos, 38), 3)); m = new T3.Mesh(g, new T3.MeshStandardMaterial({ color: e.color, roughness: 0.85, side: view && view.cut ? 2 : 0 })); if (e.at) m.position.set(e.at[0], e.at[1], e.at[2]); s.add(m); box.expandByObject(m); });
           m = box.getCenter(new T3.Vector3()); c.position.set(m.x + 330, m.y + 260, m.z + 700); c.lookAt(m); c.updateMatrixWorld();
           for (i = 0; i < 8; i++) { var v = new T3.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(c.matrixWorldInverse); w = Math.max(w, Math.abs(v.x)); h = Math.max(h, Math.abs(v.y)); }
           w = Math.max(w, h) * 1.04; c.left = c.bottom = -w; c.right = c.top = w; c.updateProjectionMatrix();
+          if (view) {
+            if (view.at) m = new T3.Vector3(view.at[0], view.at[1], view.at[2]);
+            c.position.set(m.x + view.from[0], m.y + view.from[1], m.z + view.from[2]); c.lookAt(m); c.left = c.bottom = -view.half; c.right = c.top = view.half; c.updateProjectionMatrix();
+          }
+          shot.r.clippingPlanes = view && view.cut ? [new T3.Plane(new T3.Vector3(0, -1, 0), view.cut)] : []; // cut the top off to look inside
           shot.r.render(s, c);
           s.traverse(function (q) { if (q.geometry) { q.geometry.dispose(); q.material.dispose(); } });
           return shot.r.domElement.toDataURL('image/png');
         }
         function scene(t) { // a tiny house that shows the card's thing
-          var keepS = S, p = Object.assign({}, DEFAULTS), was = loaded, out = [], P, only = null, d, sk;
-          if (t.kind === 'bit' && PART[t.type]) return partMesh(PART[t.type]).map(function (g) { return { pos: g.pos, nor: g.nor, color: g.c }; });
+          var keepS = S, p = Object.assign({}, DEFAULTS), was = loaded, out = [], P, only = null, d;
+          if (t.kind === 'option' && t.key === 'fit') return t.make(t.value);
+          if (t.kind === 'bit' && PART[t.type] && !isDeck(t.type)) return partMesh(PART[t.type]).map(function (g) { return { pos: g.pos, nor: g.nor, color: g.c }; });
           try {
             S = { blocks: [], roofs: [], bits: [], bare: {}, next: 1 };
-            if (t.kind === 'start') { STARTERS[t.type].make(); p.base = 1; p.inside = STARTERS[t.type].inside || 0; if (!S.blocks.length) return [{ pos: plate(rectWalk(-80, -56, 80, 56, 14, 8).map(function (q) { return [q[0], q[1]]; }), [], 0, 3), color: '#8fd06a' }]; }
+            if (t.kind === 'option') { p.base = 0; p[t.key] = t.value; t.make(p); }
+            else if (t.kind === 'start') { STARTERS[t.type].make(); p.base = 1; p.inside = STARTERS[t.type].inside || 0; if (!S.blocks.length) return [{ pos: plate(rectWalk(-80, -56, 80, 56, 14, 8).map(function (q) { return [q[0], q[1]]; }), [], 0, 3), color: '#8fd06a' }]; }
             else {
               p.base = 0; d = addBlock(t.kind === 'block' ? t.type : t.kind === 'roof' && /witch|dome|onion|toadstool/.test(t.type) ? 'tower' : 'room', 1, 1, { skin: t.kind === 'skin' ? t.type : t.kind === 'block' ? null : 'plain' });
               if (t.kind === 'roof') { addRoof(t.type, 1, 1); only = /^roof/; }
-              if (t.kind === 'bit') addBit(t.type, onWall(d, 0, 0, 0.45), { size: 130, color: t.type === 'hole_heart' ? null : '#d9483f' });
+              if (isDeck(t.type)) { d.skin = 'siding'; addBit(t.type, onWall(d, 0, 0, 0)); addBit('hole_arch', onWall(d, 0, 0, 0.4), { size: 90, color: '#4f86d9' }); }
+              else if (t.kind === 'bit') addBit(t.type, onWall(d, 0, 0, 0.45), { size: 130, color: t.type === 'hole_heart' ? null : '#d9483f' });
               if (t.kind === 'skin') d.color2 = null;
             }
             P = assemble(p);
-            P.pieces.forEach(function (pc) { pc.entries.forEach(function (e) { if (e.pos.length && (!only || only.test(e.name))) out.push({ pos: e.pos, nor: e.nor, color: e.color, at: pc.at }); }); });
+            P.pieces.forEach(function (pc) { pc.entries.forEach(function (e) { if (e.pos.length && (!only || only.test(e.name))) out.push({ pos: e.pos, nor: e.nor, color: e.color, at: pc.at, floor: /_floor$/.test(e.name) }); }); });
           } finally { S = keepS; loaded = was; }
+          if (t.floor) out.forEach(function (e) { if (e.floor) e.color = t.floor; });
+          if (t.more) out = out.concat(t.more(p));
           return out;
         }
         function work() {
           var q = queue[0];
           if (!q) return;
-          if (!pics[q.key]) { try { pics[q.key] = look(scene(q.t)); } catch (e) { pics[q.key] = 'data:,'; } }
+          if (!pics[q.key]) { try { pics[q.key] = look(scene(q.t), q.t.view); } catch (e) { pics[q.key] = 'data:,'; } }
           q.node.style.backgroundImage = 'url(' + pics[q.key] + ')';
           if (queue[0] === q) queue.shift();
-          if (queue.length) setTimeout(work, 8);
+          clearTimeout(timer); if (queue.length) timer = setTimeout(work, 8);
         }
-        return { clear: function () { queue = []; }, want: function (key, node, t) { if (pics[key]) { node.style.backgroundImage = 'url(' + pics[key] + ')'; return; } queue.push({ key: key, node: node, t: t }); if (queue.length === 1) setTimeout(work, 30); } };
+        return { clear: function () { queue = queue.filter(function (q) { return q.t.kind === 'option' || q.t.stay; }); }, want: function (key, node, t) { if (pics[key]) { node.style.backgroundImage = 'url(' + pics[key] + ')'; return; } queue.push({ key: key, node: node, t: t }); clearTimeout(timer); timer = setTimeout(work, 20); } };
       })();
 
       // =======================================================================
       // The page (source: tools/bird-house/page.js): sliders, presets, build() and the print plates.
       // =======================================================================
       function param(group, key, label, unit, min, max, step, value, more) { var q = { group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value }; Object.keys(more || {}).forEach(function (k) { q[k] = more[k]; }); return q; }
+      // Every option has picture cards, drawn from the real model at one scale. The slider under them is for sizes in between.
+      function cards(key, list, scene) {
+        return { cards: list.map(function (q) { return { value: q[0], label: q[1] }; }), cardPic: function (node, c) { waiting.push([key + c.value, node, Object.assign({ kind: 'option', key: key, value: c.value }, scene)]); } };
+      }
+      var waiting = []; // pictures are drawn when the tab is opened for the first time
+      function drawWaiting() { waiting.splice(0).forEach(function (q) { Pics.want(q[0], q[1], q[2]); }); }
+      function sample(o) { return function () { var a = addBlock('room', 1, 1, { skin: 'siding' }); addBit('hole_round', onWall(a, 0, 0, 0.44), { size: 90 }); if (!o || !o.open) addRoof('gable', 1, 1, { color: '#d9483f', turn: o && o.turn }); }; }
+      function besideIt(p) { return partMesh(PART.bluebird).map(function (g) { return { pos: g.pos, nor: g.nor, color: g.c, at: [-28 + p.cell / 2 + 16, 0, 34] }; }); } // a bird of one size, to compare with
+      function cross(value) { // a cut through a wall and the groove above it, with the gap drawn four times as wide
+        var g = value * 4, at = function (x, y, z) { return [x, y, z]; };
+        return [{ color: '#f59ab8', pos: concat([box(at, -13, 6, 0, -4 - g, 22, 12), box(at, 4 + g, 6, 0, 13, 22, 12), box(at, -13, 21, 0, 13, 30, 12)]) }, { color: '#7cc05f', pos: concat([box(at, -13, -12, 0, 13, 5, 12), box(at, -4, 4, 0, 4, 19, 12)]) }];
+      }
+      var SCALE = { from: [330, 230, 700], half: 66, at: [-24, 44, 4] };
       var PARAMS = [
-        param('House', 'starter', 'Starter house (replaces yours)', '', 0, STARTERS.length - 1, 1, 0, { options: STARTERS.map(function (s) { return s.name; }) }),
-        param('House', 'cell', 'Block size (bigger rooms for real nests)', ' mm', 48, 72, 1, UNIT),
-        param('House', 'height', 'Room height', ' mm', 52, 76, 1, 58),
-        param('House', 'inside', 'Inside', '', 0, 1, 1, 0, { options: ['One big room', 'Separate rooms'] }),
-        param('House', 'base', 'Garden plate', '', 0, 1, 1, 1, { options: ['Only if needed', 'Always'] }),
-        param('House', 'eave', 'Roof overhang', ' mm', 2, 14, 1, 7),
-        param('Print fit', 'wall', 'Wall thickness', ' mm', 3, 5, 0.2, 3),
-        param('Print fit', 'fit', 'Click-together gap (higher = looser)', ' mm', 0.15, 0.45, 0.05, 0.3),
-        param('Print fit', 'drain', 'Drain holes in the floor', '', 0, 1, 1, 1, { options: ['Off', 'On'] })
+        param('Starter houses', 'starter', 'Pick a house. It replaces yours', '', 0, STARTERS.length - 1, 1, 0, { options: STARTERS.map(function (s) { return s.name; }), cards: STARTERS.map(function (s, i) { return { value: i, label: s.name }; }),
+          cardPic: function (node, c) { waiting.push(['start' + c.value, node, { kind: 'start', type: c.value, stay: 1 }]); }, onCard: function (c) { Game.begin(c.value); } }),
+        param('Rooms and roofs', 'inside', 'Inside', '', 0, 1, 1, 0, Object.assign({ options: ['One big room', 'Separate rooms'] }, cards('inside', [[0, 'One big room'], [1, 'Separate rooms']], { floor: '#fff8e2', view: { from: [0, 700, 70], half: 62, cut: 22 }, make: function () { [['room', 1, 1], ['room', 2, 1], ['tower', 1, 0]].forEach(function (q) { addBlock(q[0], q[1], q[2], { skin: 'plain', color: '#4f86d9' }); }); } }))),
+        param('Rooms and roofs', 'cell', 'Block size', ' mm', 48, 72, 1, UNIT, Object.assign({ fine: true }, cards('cell', [[48, 'Small'], [56, 'Standard'], [64, 'Large'], [72, 'Nest size']], { view: SCALE, make: sample(), more: besideIt }))),
+        param('Rooms and roofs', 'height', 'Room height', ' mm', 52, 76, 1, 58, Object.assign({ fine: true }, cards('height', [[52, 'Low'], [58, 'Standard'], [67, 'Tall'], [76, 'Extra tall']], { view: SCALE, make: sample(), more: besideIt }))),
+        param('Rooms and roofs', 'eave', 'Roof overhang', ' mm', 2, 14, 1, 7, Object.assign({ fine: true }, cards('eave', [[2, 'Trim'], [7, 'Standard'], [10, 'Wide'], [14, 'Extra wide']], { view: { from: [150, 90, 700], half: 58, at: [-28, 48, 0] }, make: sample() }))),
+        param('Rooms and roofs', 'base', 'Garden plate', '', 0, 1, 1, 1, Object.assign({ options: ['Only if needed', 'Always'] }, cards('base', [[0, 'Only if needed'], [1, 'Always']], { view: { from: [330, 260, 700], half: 66, at: [-28, 38, 0] }, make: sample() }))),
+        param('Print fit', 'wall', 'Wall thickness', ' mm', 3, 5, 0.2, 3, Object.assign({ fine: true }, cards('wall', [[3, 'Standard'], [4, 'Strong'], [5, 'Extra strong']], { floor: '#fff3c4', view: { from: [40, 700, 60], half: 17, at: [-10, 58, 14] }, make: function () { addBlock('room', 1, 1, { skin: 'plain', color: '#f59ab8' }); } }))),
+        param('Print fit', 'fit', 'Click-together gap', ' mm', 0.15, 0.45, 0.05, 0.3, Object.assign({ fine: true, fineLabel: 'Exact (higher = looser)' }, cards('fit', [[0.15, 'Tight'], [0.3, 'Standard'], [0.45, 'Loose']], { view: { from: [170, 120, 700], half: 24 }, make: cross }))),
+        param('Print fit', 'drain', 'Drain holes in the floor', '', 0, 1, 1, 1, Object.assign({ options: ['Off', 'On'] }, cards('drain', [[0, 'None'], [1, 'Drain holes']], { view: { from: [60, 660, 330], half: 42 }, make: function () { addBlock('room', 1, 1, { skin: 'plain', color: '#c79a6b' }); } })))
       ];
       var DEFAULTS = {}; PARAMS.forEach(function (q) { DEFAULTS[q.key] = q.value; });
       function presetFor(i) { var v = {}, s = STARTERS[i]; Object.keys(DEFAULTS).forEach(function (k) { v[k] = DEFAULTS[k]; }); v.starter = i; v.base = s.base; v.inside = s.inside || 0; return v; }
@@ -2099,9 +2337,12 @@
         code: 'MM-123', category: 'GARDEN // BUILDER', title: 'Bird House', fileName: 'Bird_House',
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: {}, parameters: PARAMS, presets: STARTERS.map(function (s, i) { return { label: s.name, values: presetFor(i) }; }).slice(0, -1),
-        build: build, printMeshes: printMeshes, printPanel: printPanel, easyDraw: true, customStage: true, tabsFirst: true, tabs: [Game.tab], coloredTabs: ['build'], minFrame: 150,
+        build: build, printMeshes: printMeshes, printPanel: printPanel, easyDraw: true, customStage: true, tabsFirst: true, hidePresets: true, openGroups: ['Starter houses', 'Rooms and roofs', 'Print fit'], tabs: [Game.tab], coloredTabs: ['build'], minFrame: 150,
         onPaint: Game.paint, embedState: Game.state,
-        onStage: function (env) { Stage.setup(env); Game.onStage(env); },
+        onStage: function (env) {
+          Stage.setup(env); Game.onStage(env);
+          document.getElementById('mm-tab-model').addEventListener('click', function () { setTimeout(drawWaiting, 30); });
+        },
         onFrame: function () { var t = document.getElementById('mm-tab-build'); Game.setActive(!t || t.getAttribute('aria-selected') === 'true'); return Stage.tick(); }
       };
 

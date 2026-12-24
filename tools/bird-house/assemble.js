@@ -31,7 +31,7 @@
           o[axis] = at; return o;
         }
         function put(t) {
-          var lo = Math.min(t[0][axis], t[1][axis], t[2][axis]), hi = Math.max(t[0][axis], t[1][axis], t[2][axis]), at = (Math.floor((lo - 0.037) / step + 1e-4) + 1) * step + 0.037, j;
+          var lo = Math.min(t[0][axis], t[1][axis], t[2][axis]), hi = Math.max(t[0][axis], t[1][axis], t[2][axis]), at = (Math.floor((lo + 1e-4 - 0.037) / step) + 1) * step + 0.037, j;
           if (at >= hi - 1e-4) { t.forEach(function (v) { pos.push(v[0], v[1], v[2]); nor.push(v[3], v[4], v[5]); }); return; }
           var low = [], high = [];
           for (j = 0; j < 3; j++) {
@@ -48,7 +48,7 @@
       function scaleOf(p, bit) { return p.cell / UNIT * bit.size / 100; }
       function cutWidth(p, bit) { // the width a hole really gets: it has to fit its wall
         var c = CUTS[bit.type], b = byId(S.blocks, bit.on), w = c.w * bit.size / 100, room = b && isRound(b.kind) ? p.cell * 0.62 : p.cell - 2 * Math.max(CORNER + 1, p.wall + 2.5), box = cutBox(bit.type, 1);
-        return Math.max(4, Math.min(w, room, (p.height - FLOOR - 7) / (box.hi - box.lo)));
+        return Math.max(4, Math.min(w, room, (p.height - FLOOR - 7 - slopeOver(bit)) / (box.hi - box.lo)));
       }
       function reachOf(p, bit) { // the part's box round its middle: how far left, right, down and up
         if (CUTS[bit.type]) { var w = cutWidth(p, bit), q = cutBox(bit.type, w), f = CUTS[bit.type].face ? 1.2 : CUTS[bit.type].frame ? 4.1 : 0; return { x0: -q.half - f, x1: q.half + f, y0: q.lo - f, y1: q.hi + f, frame: f, cut: true }; }
@@ -80,6 +80,12 @@
             }
           });
         }
+        // the neighbour this block opens into: with one big room every closed room does, whatever its walls look like. Two open porches have their arches already.
+        P.linked = function (b, side) {
+          var s = SIDES[side], m = p.inside < 1 ? P.at(b.x + s.n[0], b.z + s.n[1], P.level[b.id]) : null;
+          return m && P.regionOf[m.id] !== P.regionOf[b.id] && !(isOpen(m.kind) && isOpen(b.kind)) ? m : null;
+        };
+        P.wayW = function (a, b) { return isRound(a.kind) || isRound(b.kind) ? p.cell * 0.4 : p.cell - 2 * (CORNER + 4); };
         // a side wall is out of reach where a neighbour stands or a neighbour's roof leans on it
         P.blocked = function (x, z, lv, side) {
           var s = SIDES[side], nx = x + s.n[0], nz = z + s.n[1], n = P.count(nx, nz);
@@ -106,6 +112,8 @@
           var a = centre(q.x0, q.z0), b = centre(q.x1, q.z1);
           q.c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; q.y = P.base + q.level * p.height;
         });
+        SLOPES = {};
+        S.bits.forEach(function (bit) { var f = isDeck(bit.type) && deckFrame(P, bit); if (f && f.deck.up) (SLOPES[f.block.id] = SLOPES[f.block.id] || []).push({ side: f.side, a0: f.a0, k: p.cell / f.r, h: f.deck.D * 1.05 + 1, ring: f.deck.ring }); });
         return P;
       }
       var keep = {}, used = {}, shapeCount = 0;
@@ -122,6 +130,7 @@
 
       // Where a part sits, in the coordinates of the piece it belongs to. null: it has nowhere to be.
       function frameOf(P, bit) {
+        if (isDeck(bit.type)) return deckFrame(P, bit);
         var p = P.p, r = reachOf(p, bit), H = p.height, b, lv, c, s;
         if (bit.at === 'ground') return { piece: 'base', p: [bit.x * p.cell, P.base, bit.z * p.cell], yaw: bit.turn || 0, floor: function () { return P.base; } };
         if (bit.at === 'roof') {
@@ -142,12 +151,17 @@
           lv = P.level[b.id];
           if (isOpen(b.kind)) return null;
           c = P.centre(b.x, b.z);
-          var lo = Math.max(0.3 - r.y0, r.cut ? FLOOR + 2.4 - r.y0 - r.frame : 0), hi = H - (r.cut ? 0.4 : 0.6) - r.y1, y = clamp(bit.v * H, lo, Math.max(lo, hi));
+          var lo = Math.max(0.3 - r.y0, r.cut ? FLOOR + 2.4 - r.y0 - r.frame : 0), hi = H - (r.cut ? 0.4 : 0.6) - r.y1 - slopeOver(bit), y = clamp(bit.v * H, lo, Math.max(lo, hi));
           if (isRound(b.kind)) {
             var R = p.cell / 2 + WALL_GROW, half = Math.PI * R, u = bit.u * p.cell, a;
             if (r.cut) u = clamp(u, -half - r.x0 + 1, half - r.x1 - 1);
             a = u / R;
-            if (SIDES.some(function (sd, k) { var d = a - [0, Math.PI / 2, Math.PI, -Math.PI / 2][k]; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < 0.72 && P.blocked(b.x, b.z, lv, k); })) return null;
+            if (r.cut) SIDES.forEach(function (sd, k) { // bird doors move aside for the way into the next room
+              if (!P.linked(b, k)) return;
+              var d = a - WAY_AT[k], room = (P.wayW(b, P.linked(b, k)) / 2 + r.x1 + 2.5) / R; d = Math.atan2(Math.sin(d), Math.cos(d));
+              if (Math.abs(d) > 0.72 && Math.abs(d) < room) { a = WAY_AT[k] + (d < 0 ? -room : room); u = Math.atan2(Math.sin(a), Math.cos(a)) * R; a = u / R; }
+            });
+            if (SIDES.some(function (sd, k) { var d = a - [0, Math.PI / 2, Math.PI, -Math.PI / 2][k]; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < (r.cut && P.linked(b, k) ? (P.wayW(b, P.linked(b, k)) / 2 + r.x1 + 2.4) / R : 0.72) && P.blocked(b.x, b.z, lv, k); })) return null;
             return { piece: 'level', level: lv, block: b, round: true, r: R, a0: a, c: c, p: [c[0] + R * Math.sin(a), y, c[1] + R * Math.cos(a)], n: [Math.sin(a), 0, Math.cos(a)], t: [Math.cos(a), 0, -Math.sin(a)], u: [0, 1, 0], along: u };
           }
           if (P.blocked(b.x, b.z, lv, bit.side)) return null;
@@ -168,6 +182,7 @@
 
       // The coloured meshes of a stamped part (or the frame round a hole).
       function bitMeshes(P, bit, f) {
+        if (f.deck) return deckMeshes(P, bit, f);
         var p = P.p, name = 'part' + bit.id, at, out;
         if (CUTS[bit.type]) {
           var c = CUTS[bit.type], w = cutWidth(p, bit);
@@ -205,12 +220,25 @@
         });
       }
 
+      // The way from one block into the next: a pointed arch, w wide. Between round and flat walls a short throat closes the gap.
+      var WAY_AT = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+      function wayHole(w, H, sill) { return { c: 0, w: w, lo: function () { return sill; }, hi: function (u) { return H - 5.5 - Math.abs(u) * 1.02; } }; }
+      function throat(c, side, C, R, h, round, round2) {
+        var s = SIDES[side], n = 24, inner = [], outer = [], i, u, k = 1 + 4 / h.w;
+        function face(x, r) { return (r ? Math.sqrt(R * R - x * x) - C / 2 : WALL_GROW) - 1; }
+        function at(q, z) { return [c[0] + s.n[0] * (C / 2 + z) + s.t[0] * q[0], q[1], c[1] + s.n[1] * (C / 2 + z) + s.t[1] * q[0]]; }
+        for (i = 0; i <= n; i++) { u = (i / n - 0.5) * h.w; inner.push([u * 0.998, h.lo(u) + 0.03]); outer.push([u * k, 0]); }
+        for (i = n; i >= 0; i--) { u = (i / n - 0.5) * h.w; inner.push([u * 0.998, h.hi(u) - 0.03]); outer.push([u * k, h.hi(u) + 2.4]); }
+        return band([[inner, 0], [inner, 1], [outer, 1], [outer, 0]].map(function (q) { return q[0].map(function (v) { return at(v, q[1] ? -face(v[0], round2) : face(v[0], round)); }); }));
+      }
+
       // One connected stretch of rooms on one storey.
       function regionShape(P, reg, cuts) {
         var p = P.p, H = p.height, C = p.cell, W = p.wall, out = { wall: [], cover: [], inner: [] }, centre = P.centre, one = reg.cells[0], c = centre(one[0], one[1]), R0 = C / 2 + WALL_GROW;
         var lower = P.at(one[0], one[1], reg.level - 1), lowRound = lower ? isRound(lower.kind) : reg.round, onAir = reg.level === 0 && !P.garden;
         var skin = SKINS[reg.skin] || SKINS.plain, relief = !isOpen(reg.kind) && skin.relief ? skin.relief(H) : null, breaks = !isOpen(reg.kind) && skin.breaks ? skin.breaks(H) : [], holeList = [], keepOff = [];
-        var loops = reg.round ? null : runsOf(reg.cells, C, centre);
+        var loops = reg.round ? null : runsOf(reg.cells, C, centre), seam = -Math.PI * R0;
+        var ways = []; reg.blocks.forEach(function (b) { SIDES.forEach(function (s, k) { var m = P.linked(b, k); if (m) ways.push({ b: b, m: m, side: k }); }); });
         function runOf(cell, side) { var hit = null; loops.forEach(function (runs, li) { runs.forEach(function (r, ri) { r.edges.forEach(function (e) { if (e.cell[0] === cell[0] && e.cell[1] === cell[1] && e.side === undefined && r.side === side) hit = { loop: li, run: ri, off: e.off }; }); }); }); return hit; }
         function addHole(li, run, mid, y, h, frame) {
           var i, us = [], n = 22;
@@ -225,17 +253,34 @@
           def.make(w).forEach(function (h) { addHole(at.loop, at.run, at.off + q.f.along, q.f.p[1], h, m); });
           keepOff.push({ loop: at.loop, run: at.run, u0: at.off + q.f.along - w / 2 - m, u1: at.off + q.f.along + w / 2 + m, y0: q.f.p[1] + b.lo - m, y1: q.f.p[1] + b.hi + m });
         });
+        // the ways into the rooms next door: pointed arches through both walls
+        ways.forEach(function (q) {
+          if (isOpen(q.b.kind)) return; // a porch has its own arches
+          var w = P.wayW(q.b, q.m), sill = isOpen(q.m.kind) ? FLOOR + 7 : FLOOR + 0.4, at = reg.round ? { loop: 0, run: 0, off: WAY_AT[q.side] * R0 } : runOf([q.b.x, q.b.z], q.side), h = wayHole(w, H, sill);
+          if (!at) return;
+          addHole(at.loop, at.run, at.off, 0, h, 0);
+          keepOff.push({ loop: at.loop, run: at.run, u0: at.off - w / 2 - 0.6, u1: at.off + w / 2 + 0.6, y0: 0, y1: H - 4.5 });
+          if (reg.round || isRound(q.m.kind)) { if (!(reg.round && isRound(q.m.kind)) || isOpen(q.m.kind) || q.b.id < q.m.id) out.wall.push(throat(c0Of(q.b), q.side, C, R0, h, reg.round, isRound(q.m.kind))); }
+        });
+        function c0Of(b) { return centre(b.x, b.z); }
         // the open sides of a porch: arches that close at 45 degrees
         if (isOpen(reg.kind)) {
-          var n = reg.round ? 6 : 4, w = reg.round ? TAU * R0 / 6 - 8 : C - 2 * (CORNER + 4), i;
+          var beside = SIDES.map(function (s) { return p.inside < 1 && !!P.at(one[0] + s.n[0], one[1] + s.n[1], reg.level); }), fb = beside[0] || beside[2], lr = beside[1] || beside[3], n = reg.round ? (fb && lr ? 4 : 6) : 4, first = reg.round && fb ? 0 : 0.5; // a gazebo turns its arches towards the rooms next to it
+          var w = reg.round ? TAU * R0 / n - 8 : C - 2 * (CORNER + 4), i;
           var arch = { c: 0, w: w, lo: function () { return 0; }, hi: function (u) { return H - 5.5 - (FLOOR + 7) - Math.abs(u) * 1.02; } };
           for (i = 0; i < n; i++) {
-            if (reg.round) addHole(0, 0, -Math.PI * R0 + (i + 0.5) * TAU * R0 / 6, FLOOR + 7, arch, 0);
-            else { if (P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level) && !isOpen(P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level).kind)) continue; var q = runOf(one, i); addHole(q.loop, q.run, q.off, FLOOR + 7, arch, 0); }
+            if (reg.round) addHole(0, 0, -Math.PI * R0 + (i + first) * TAU * R0 / n, FLOOR + 7, arch, 0);
+            else { if (!P.linked(reg.blocks[0], i) && P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level) && !isOpen(P.at(one[0] + SIDES[i].n[0], one[1] + SIDES[i].n[1], reg.level).kind)) continue; var q = runOf(one, i); addHole(q.loop, q.run, q.off, FLOOR + 7, arch, 0); }
           }
         }
+        if (reg.round) { // the seam goes where no hole is
+          var best = -1, tries;
+          for (tries = 0; tries < 32; tries++) { var su = -Math.PI * R0 + tries * TAU * R0 / 32, room2 = holeList.reduce(function (m, h) { var mid = (h.u0 + h.u1) / 2, d = Math.abs(mid - su) % (TAU * R0); d = Math.min(d, TAU * R0 - d) - (h.u1 - h.u0) / 2; return Math.min(m, d); }, 20); if (room2 > best + 0.01) { best = room2; seam = su; } }
+          holeList.forEach(function (h) { while (h.u0 < seam) turnHole(h, TAU * R0); while (h.u0 >= seam + TAU * R0) turnHole(h, -TAU * R0); });
+        }
+        function turnHole(h, by) { var lo = h.lo, hi = h.hi; h.u0 += by; h.u1 += by; h.us = h.us.map(function (u) { return u + by; }); h.lo = function (u) { return lo(u - by); }; h.hi = function (u) { return hi(u - by); }; }
         function walks(joints) { // the outer walk(s), with every point the holes and joints need
-          if (reg.round) { var ex = []; holeList.forEach(function (h) { ex = ex.concat(h.us); }); if (joints) { var nj = Math.round(TAU * R0 / joints), k; for (k = 0; k < nj; k++) ex.push.apply(ex, jointAt(-Math.PI * R0 + (k + 0.5) * TAU * R0 / nj)); } return [circleWalk(c[0], c[1], R0, 64, ex)]; }
+          if (reg.round) { var ex = []; holeList.forEach(function (h) { ex = ex.concat(h.us); }); if (joints) { var nj = Math.round(TAU * R0 / joints), k; for (k = 0; k < nj; k++) ex.push.apply(ex, jointAt(seam + (k + 0.5) * TAU * R0 / nj)); } return [circleWalk(c[0], c[1], R0, 64, ex, seam)]; }
           return loops.map(function (runs, li) {
             var extra = runs.map(function (r, ri) { var l = [], k; holeList.forEach(function (h) { if (h.loop === li && h.run === ri) l = l.concat(h.us); }); if (joints) { var m = Math.round(r.len / joints); for (k = 1; k < m; k++) l = l.concat(jointAt(k * r.len / m)); } return l; });
             return walk(runs, CORNER, WALL_GROW, extra);
@@ -243,16 +288,20 @@
         }
         function jointAt(u) { return [u - 0.75, u - 0.35, u + 0.35, u + 0.75]; }
         var full = walks(skin.joints && !isOpen(reg.kind) ? skin.joints : 0);
-        if (skin.joints) full.forEach(function (w3, li) { w3.forEach(function (q) { var len = reg.round ? TAU * R0 : q.run < 0 ? 0 : loops[li][q.run].len, m = Math.round(len / skin.joints), s = len / m, d = q.run < 0 ? 9 : reg.round ? Math.abs((((q.u + len / 2) / s) % 1) - 0.5) * s : Math.abs(((q.u / s + 0.5) % 1) - 0.5) * s; q.groove = d < 0.4; }); });
+        if (skin.joints) full.forEach(function (w3, li) { w3.forEach(function (q) { var len = reg.round ? TAU * R0 : q.run < 0 ? 0 : loops[li][q.run].len, m = Math.round(len / skin.joints), s = len / m, d = q.run < 0 ? 9 : reg.round ? Math.abs((((q.u - seam) / s) % 1) - 0.5) * s : Math.abs(((q.u / s + 0.5) % 1) - 0.5) * s; q.groove = d < 0.4; }); });
         var y0 = onAir ? 0 : GROOVE_H;
         full.forEach(function (w4, li) { out.wall.push(wall(w4, y0, H, W, holeList.filter(function (h) { return h.loop === li; }), relief, breaks)); });
 
         // floor, groove, and the way through to the room below
         var plain = reg.round ? [circleWalk(c[0], c[1], R0, 64)] : loops.map(function (runs) { return walk(runs, CORNER, WALL_GROW); });
-        var hatch = p.inside < 1 && !isOpen(reg.kind) && reg.level > 0 && reg.blocks.every(function (b) { var u = P.at(b.x, b.z, reg.level - 1); return u && !isOpen(u.kind); });
+        var over = p.inside < 1 && !isOpen(reg.kind) && reg.level > 0 ? reg.blocks.filter(function (b) { var u = P.at(b.x, b.z, reg.level - 1); return u && !isOpen(u.kind); }) : [], hatch = over.length > 0;
         function ringOf(kind, d) { return kind === 'round' ? [disc(c[0], c[1], R0 - d, 64)] : reg.round || lowRound ? [rectWalk(c[0] - R0 + d, c[1] - R0 + d, c[0] + R0 - d, c[1] + R0 - d, Math.max(0.8, CORNER - d), 5).map(function (q) { return [q[0], q[1]]; })] : plain.map(function (q) { return inside(q, d); }); }
         var own = reg.round ? 'round' : 'square', low = onAir || reg.level === 0 ? own : lowRound ? 'round' : 'square', edge = own === 'round' && low === 'round' ? 'round' : 'square';
-        var open = hatch ? ringOf(own === 'round' || low === 'round' ? 'round' : 'square', FLOOR) : null, drains = [];
+        var open = !hatch ? null : over.length === reg.blocks.length && (reg.round || loops.length === 1) ? ringOf(own === 'round' || low === 'round' ? 'round' : 'square', FLOOR) : hatches(), drains = [];
+        function hatches() { // only part of this floor stands on closed rooms, or it is a ring of rooms: open what can be opened
+          var some = runsOf(over.map(function (b) { return [b.x, b.z]; }), C, centre), one2 = some.length === 1 && loops.length === 1;
+          return one2 ? [inside(walk(some[0], CORNER, WALL_GROW), FLOOR)] : over.map(function (b) { var m = centre(b.x, b.z), h = C / 2 - FLOOR; return rectWalk(m[0] - h, m[1] - h, m[0] + h, m[1] + h, 2, 4).map(function (q) { return [q[0], q[1]]; }); });
+        }
         if (!hatch && p.drain >= 1 && reg.level === 0) reg.cells.forEach(function (q, k) { var m = centre(q[0], q[1]); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (d, j) { drains.push(disc(m[0] + d[0] * C * 0.2 + j * 0.003, m[1] + d[1] * C * 0.2 + k * 0.004 + j * 0.005, 2.4, 14)); }); });
         function layer(outer, hole, ya, yb) { out.inner.push(plate(outer[0], outer.slice(1).concat(hole || []), ya, yb)); }
         if (onAir) layer(ringOf(edge, 1.5), drains, 0, 3);
@@ -265,7 +314,7 @@
         }
         // coverings
         if (!isOpen(reg.kind)) {
-          var runsList = reg.round ? [{ loop: 0, run: 0, len: TAU * R0, u0: -Math.PI * R0, round: true, seed: reg.id, cells: [0, 1, 2, 3, 4, 5].map(function (k) { return { u: -Math.PI * R0 + (k + 0.5) * TAU * R0 / 6, w: TAU * R0 / 6 }; }), at: function (u, y, d) { var a = u / R0; return [c[0] + (R0 + d) * Math.sin(a), y, c[1] + (R0 + d) * Math.cos(a)]; } }] : [];
+          var runsList = reg.round ? [{ loop: 0, run: 0, len: TAU * R0, u0: seam, round: true, seed: reg.id, cells: [0, 1, 2, 3, 4, 5].map(function (k) { return { u: seam + (k + 0.5) * TAU * R0 / 6, w: TAU * R0 / 6 }; }), at: function (u, y, d) { var a = u / R0; return [c[0] + (R0 + d) * Math.sin(a), y, c[1] + (R0 + d) * Math.cos(a)]; } }] : [];
           if (!reg.round) loops.forEach(function (runs, li) {
             runs.forEach(function (r, ri) {
               var s = SIDES[r.side], nx = runs[(ri + 1) % runs.length], pv = runs[(ri + runs.length - 1) % runs.length], cv = function (a, b) { return SIDES[a].t[0] * SIDES[b].n[0] + SIDES[a].t[1] * SIDES[b].n[1] > 0; };
@@ -277,6 +326,7 @@
               } });
             });
           });
+          if (reg.round) keepOff.forEach(function (k) { var w5 = TAU * R0, by = 0; while (k.u0 + by < seam) by += w5; while (k.u0 + by >= seam + w5) by -= w5; k.u0 += by; k.u1 += by; });
           if (skin.cover) runsList.forEach(function (r) { skin.cover(r, H, keepOff.filter(function (k) { return k.loop === r.loop && k.run === r.run; }), out.cover); });
           if (skin.posts && !reg.round) plain.forEach(function (w5) { // boards round the corners
             var i, N = w5.length;
@@ -335,7 +385,7 @@
         function addBits(entries, key, dx, dz) {
           (bitsOn[key] || []).forEach(function (bit) {
             var f = P.frames[bit.id];
-            memo('bit' + JSON.stringify([bit, p.cell, p.height, p.wall, f.p, f.a0, f.n, f.piece, f.floor && f.piece !== 'base' ? P.roofs[bit.on].shape.id || (P.roofs[bit.on].shape.id = ++shapeCount) : 0]), function () { return bitMeshes(P, bit, f); })
+            memo('bit' + JSON.stringify([bit, p.cell, p.height, p.wall, f.deck, CUTS[bit.type] ? cutWidth(p, bit) : 0, f.p, f.a0, f.n, f.piece, f.floor && f.piece !== 'base' ? P.roofs[bit.on].shape.id || (P.roofs[bit.on].shape.id = ++shapeCount) : 0]), function () { return bitMeshes(P, bit, f); })
               .forEach(function (m) { entries.push({ name: m.name, color: m.color, pos: m.pos, nor: m.nor, bit: bit }); });
           });
         }
@@ -343,7 +393,7 @@
         if (P.garden) {
           var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, grow = function (x, z, r) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); };
           S.blocks.forEach(function (b) { var c = P.centre(b.x, b.z); grow(c[0], c[1], p.cell / 2 + 9); });
-          S.bits.forEach(function (b) { if (b.at === 'ground') grow(b.x * p.cell, b.z * p.cell, reachOf(p, b).r + 2.5); });
+          S.bits.forEach(function (b) { var f = P.frames[b.id]; if (f && f.deck && !f.deck.up) f.box.forEach(function (q) { grow(q[0], q[1], 7); }); if (b.at === 'ground') grow(b.x * p.cell, b.z * p.cell, reachOf(p, b).r + 2.5); });
           if (x0 < x1) {
             var drains = [], entries = [], tab = [];
             P.regions.forEach(function (reg) {
@@ -375,8 +425,8 @@
           comp.regs.forEach(function (reg) {
             var cuts = [];
             reg.blocks.forEach(function (b) { (bitsOn['block' + b.id] || []).forEach(function (bit) { if (CUTS[bit.type]) cuts.push({ bit: bit, f: P.frames[bit.id] }); }); });
-            var under2 = reg.cells.map(function (q) { var u = P.at(q[0], q[1], reg.level - 1); return u ? (isOpen(u.kind) ? 'o' : 'c') + (isRound(u.kind) ? 'r' : 's') : '-'; }), sideKinds = isOpen(reg.kind) ? SIDES.map(function (s) { var q = P.at(reg.cells[0][0] + s.n[0], reg.cells[0][1] + s.n[1], reg.level); return q && !isOpen(q.kind) ? 1 : 0; }) : 0;
-            var key = 'reg' + JSON.stringify([reg.id, reg.level, reg.kind, reg.skin, reg.cells, under2, sideKinds, P.garden, p.cell, p.height, p.wall, p.inside, p.drain, cuts.map(function (c) { return [c.bit.type, c.bit.size, c.f.along, c.f.side, c.f.p, c.f.block.x, c.f.block.z]; })]);
+            var under2 = reg.cells.map(function (q) { var u = P.at(q[0], q[1], reg.level - 1); return u ? (isOpen(u.kind) ? 'o' : 'c') + (isRound(u.kind) ? 'r' : 's') : '-'; }), sideKinds = reg.blocks.map(function (b) { return SIDES.map(function (s, k) { var q = P.at(b.x + s.n[0], b.z + s.n[1], reg.level), m = P.linked(b, k); return m ? m.kind + (b.id < m.id ? '<' : '>') : q ? isOpen(q.kind) ? 2 : 1 : 0; }).join(); });
+            var key = 'reg' + JSON.stringify([reg.id, reg.level, reg.kind, reg.skin, reg.cells, under2, sideKinds, P.garden, p.cell, p.height, p.wall, p.inside, p.drain, cuts.map(function (c) { return [c.bit.type, cutWidth(p, c.bit), c.f.along, c.f.side, c.f.p, c.f.block.x, c.f.block.z]; })]);
             var g = memo(key, function () { return regionShape(P, reg, cuts); });
             var body = [g.wall], nm = 'room' + reg.id;
             // tabs for whatever stands on top

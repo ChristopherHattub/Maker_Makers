@@ -23,12 +23,13 @@ ${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
 <body class="mm-gen mm-soft birdhouse">
   <script>
     // Bird House: a building game that makes a printable, click-together bird house. Generated from tools/bird-house
-    // (shapes.js, house.js, assemble.js, catalog.js, game.js, stage.js, page.js): edit those and run node tools/bird-house/build.mjs. See docs/bird-house.md.
+    // (shapes.js, house.js, assemble.js, balcony.js, catalog.js, game.js, stage.js, page.js): edit those and run node tools/bird-house/build.mjs. See docs/bird-house.md.
     (function () {
       'use strict';
 ${read('shapes.js')}
 ${read('house.js')}
 ${read('assemble.js')}
+${read('balcony.js')}
 ${read('catalog.js')}
 ${read('game.js')}
 ${read('stage.js')}
