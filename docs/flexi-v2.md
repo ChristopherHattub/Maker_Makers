@@ -21,6 +21,8 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `baby-penguin.js`, `baby-penguin-page.js` | The same for the penguin. |
 | `baby-dragon.js`, `baby-dragon-page.js` | The same for the dragon. |
 | `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
+| `bird.js`, `bird-page.js` | The shared bird body and page for slots 179-183 (see [How the birds print](#how-the-birds-print)). |
+| `bird-crow*.js`, `bird-seagull*.js`, `bird-chicken*.js`, `bird-falcon*.js`, `bird-pigeon*.js` | Each bird's `SPECIES` (base proportions and its styles, called kinds) and page config (looks, presets, labels). |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
@@ -78,6 +80,12 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - `above(link, y0, g)` lets a saddle, bow or pair of wings reach over the neighbouring links once it is above them. The reach slopes up at 45 degrees so it needs no supports. Keep the link's socket cut when replacing its cuts.
 - The page poses the chain with `chainJoints` and `poseChain`. The raised snake neck and scorpion tail are a screen pose; the loose print may not hold them.
 - `shot` in a page file frames the Dress Up cards: x, y, height, z and the way to the camera.
+
+## How the birds print
+
+Crow & Raven (179), Seagull (180), Chicken (181), Falcon (182) and Pigeon (183) share `bird.js` + `bird-page.js`; a species file only sets proportions, colours and markings per style (`SPECIES.kinds`, 4 or 5 each, 22 in all). They use the chick's plan: an upright egg body in three pieces (chest, tummy, tail rump) joined by print-in-place hitches; the head clicks on by a split snap ball; each wing hangs by a loop on a 3.5 mm pin through a notch in the chest and swings out; the feet click into the chest. Tail feathers are thin vertical leaves fanned and leaning back, with tips kept above the bed. Everything prints standing in four groups (body with wings and tail, head, left foot, right foot). Slider limits protect the joints: Chubbiness 85-120 and Joint clearance 0.4-0.6 mm.
+
+Birds, checked by calculation (not printed): every style, preset and slider extreme is watertight; gaps between print-in-place pieces are 0.30 mm or more at the 0.4 mm default over all 22 styles. The print check still marks small overhangs on the defaults (toe and wing-tip contact, leg socket mouths, tail tips, beak underside; roughly 45 to 95 mm²), recorded in `ci/printability-baseline.json`. Still unproven until a real print: the 0.4 mm joints, the wing loops, thin tail leaves, claws and ear tufts, and the snap fits.
 
 ## Editing notes
 

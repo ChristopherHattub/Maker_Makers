@@ -10,7 +10,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Flexi Octopus'],
   ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Flexi Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Flexi Dragon'],
   ['flexi-baby-scorpion', 'baby-scorpion', 'MM-170', 'Flexi Scorpion'], ['flexi-baby-snake', 'baby-snake', 'MM-171', 'Flexi Snake'],
-  ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Crocodile']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
+  ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Crocodile'],
+  // the flexi birds share bird.js and bird-page.js; their own files hold the species and its page data
+  ['flexi-crow', 'bird-crow', 'MM-179', 'Flexi Crow & Raven'], ['flexi-seagull', 'bird-seagull', 'MM-180', 'Flexi Seagull'], ['flexi-chicken', 'bird-chicken', 'MM-181', 'Flexi Chicken'],
+  ['flexi-falcon', 'bird-falcon', 'MM-182', 'Flexi Falcon'], ['flexi-pigeon', 'bird-pigeon', 'MM-183', 'Flexi Pigeon']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const html = `<!doctype html>
@@ -37,14 +40,14 @@ ${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
 ${read('kit.js')}
 ${read('wardrobe.js')}
-${read(src + '.js')}
+${src.startsWith('bird-') ? read('bird.js') + '\n' : ''}${read(src + '.js')}
 ${read('mesher.js')}
       //#end
 ${read('stage.js')}
 ${read('dress-tab.js')}
 ${read('page-kit.js')}
 ${read(src + '-page.js')}
-    })();
+${src.startsWith('bird-') ? read('bird-page.js') : ''}    })();
   </script>
   <script src="shared/export-utils.js"></script>
   <script src="shared/mesh-utils.js"></script>
