@@ -26,7 +26,7 @@ These numbers came from a rigid-body simulation against the real mesh (not in th
 | Sci-fi pylon | 0 | 4 | 0 | 18 |
 | Showcase | 0 | 4 | 0 | 13 |
 | Shipwreck | 0 | 5 | 0 | 7 |
-| Mushroom | 0 | 6 | 0 | 18 |
+| Mushroom | 1 | 7 | 0 | 12 |
 | Sun temple | 0 | 1 | 0 | 10 |
 | Dragon keep | 0 | 12 | 0 | 12 |
 | Library | 0 | 4 | 0 | 11 |
@@ -64,7 +64,7 @@ Run it after changing a style or a default. A new set option needs a line in `SH
 `TOPS` gives each its body: `round` or `even` (square cross-section), a wide bowl for a mouth, a `porch` (the exit stands in front of the wall, and `portal` builds the arch and tunnel), and a least height that leaves room for the ramps.
 
 - **Shipwreck**: a round stone tower on a square plinth under a broken crow's nest, with a fallen yard and sail, rope, cargo nets, barnacles.
-- **Mushroom**: a rooted stem under a gilled cap, side mushrooms, a winding stone stair, ivy.
+- **Mushroom**: a rooted, bark-covered stem under a wide cap with ruffled folds round the crater, up to nine side mushrooms, a winding stone stair, lichen. Gills and stems are the tower colour, caps the roof colour. Each cap is two overlapping solids: the ribs (`gillAt`, forking on the way out, slots at most about 2 mm wide so they bridge) and the cap lying on them. **Gill slope** (`shroomGills`, 47° by default) sets how flat the caps are; below 45° they look more like the photo but need supports, and the slider warns. Side mushrooms shrink, or are left out, where the stair and the big cap leave no room. Their branches start inside the wall and are clamped to it, so nothing reaches into the dice channel.
 - **Sun temple**: a stepped pyramid; the dice run out through a tunnel under the front stairs. The biggest footprint.
 - **Dragon keep**: a dragon wound round the tower (one lofted body with scales), wings that stand on their finger tips, horns and spikes. The heaviest mesh, about 130,000 triangles.
 - **Library**: shelves of books between stone ledges, with books or battlements on top.
@@ -100,5 +100,5 @@ Stamps can be hidden behind a turret or fin that stands in front of them; they a
 
 - Without stamps every preset reads "no supports needed" or lists a few square millimetres (none shows the red chip; the most is about 6 mm² in small spots). `check-mesh.mjs` places sample stamps through `testSetup`; their flat undersides are most of what the CI baseline lists as overhangs.
 - Random sweeps of all twelve styles (264 builds, then 80 more of the four styles changed last) had no holes, no loose pieces and no piece with its surface inside out. A surface whose `map` turns the wrong way (the first wings did) builds inside out: it looks fine on screen, but slicers and the print check cut it out of whatever it overlaps. On a `map(u, y, w)` surface, +u must run to the viewer's right when looking from outside in the pre-turn frame, as `wallSurfaces` does.
-- Large dice leave a few more small overhangs on the Mushroom, Lighthouse and Dragon keep (up to about 25 mm² in spots of 10 or less), so their chip can turn red at Large.
+- Large dice leave a few more small overhangs on the Mushroom, Lighthouse and Dragon keep (up to about 35 mm² in spots of 10 or less), so their chip can turn red at Large.
 - The new version has not been printed.

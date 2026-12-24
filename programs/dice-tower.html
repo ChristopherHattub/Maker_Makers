@@ -342,7 +342,7 @@
         { tower: '#334155', baffles: '#334155', tray: '#334155', trim: '#94a3b8', accent: '#22d3ee', floor: '#94a3b8' },
         { tower: '#334155', baffles: '#f1f5f9', tray: '#334155', trim: '#fde047', accent: '#fde047', floor: '#f1f5f9' },
         { tower: '#8d938c', baffles: '#8d938c', tray: '#8d938c', trim: '#7a5c42', accent: '#cdbb94', roof: '#8a4b2f', floor: '#8d938c' },
-        { tower: '#8f8877', baffles: '#8f8877', tray: '#8f8877', trim: '#8f8877', accent: '#7f9440', roof: '#a89f8d', floor: '#8f8877' },
+        { tower: '#7f7564', baffles: '#7f7564', tray: '#8f8877', trim: '#978f7d', accent: '#7e8f4c', roof: '#b9ad95', floor: '#8f8877' },
         { tower: '#b3a58c', baffles: '#b3a58c', tray: '#b3a58c', trim: '#b3a58c', accent: '#b3a58c', floor: '#b3a58c' },
         { tower: '#8b8d8c', baffles: '#8b8d8c', tray: '#8b8d8c', trim: '#8b8d8c', accent: '#5d6b58', roof: '#d8d0bd', floor: '#8b8d8c' },
         { tower: '#d8c9a3', baffles: '#a39d90', tray: '#a39d90', trim: '#a39d90', accent: '#8a3b32', roof: '#3d5a6c', floor: '#a39d90' },
@@ -1743,22 +1743,86 @@
       // Mushroom: a rooted, bark-covered stem under a wide gilled cap, side mushrooms, a winding stone stair and ivy
       // -----------------------------------------------------------------------
       function shroomCap(c) {
-        var k = clamp(c.R / 31, 0.75, 1.3), out = 27 * k * c.p.shroomCap / 100, neck = 6.5 * k;
-        return { k: k, out: out, neck: neck, h: out - neck + 6 + out * 0.72 };
+        var k = clamp(c.R / 31, 0.75, 1.3), out = 34 * Math.min(k, 1.1) * c.p.shroomCap / 100, neck = 6.5 * k, thick = 8 * k, slope = Math.tan(c.p.shroomGills * Math.PI / 180);
+        // the gills leave the stem steeply and open out to the chosen slope; d = distance from the neck
+        var under = function (d) { return slope * d + 1.8 * k * (1 - Math.exp(-Math.max(0, d) / (8 * k))); };
+        return { k: k, out: out, neck: neck, thick: thick, slope: slope, under: under, h: under(out - neck) + thick + 0.54 * out };
       }
-      // A free-standing cap from rings: gills under it, a cracked edge, a dome. y0 = where it meets its stem of radius rs.
-      function smallCap(out, x, z, y0, r, rs, rnd) {
-        var n = 72, a0 = rnd() * 6, lobes = 7 + Math.floor(rnd() * 3), wob = rnd() * 9, h = (r - rs) * 1.15;
-        var lv = [[rs - 0.6, -0.6, 0], [mix(rs, r, 0.4), h * 0.42, 1], [mix(rs, r, 0.8), h * 0.82, 1], [r, h, 0.6], [r * 1.04, h + 1.7, 0], [r * 1.06, h + 2.8, 0], [r * 1.02, h + 4.4, 0], [r * 0.88, h + 5.8 + r * 0.05, 0], [r * 0.64, h + 6.3 + r * 0.2, 0], [r * 0.38, h + 6.4 + r * 0.32, 0], [r * 0.14, h + 6.4 + r * 0.4, 0], [r * 0.03, h + 6.4 + r * 0.41, 0]];
-        K.rings(out, lv.map(function (l) {
-          var p = [];
+      // Radial cracks in the rim of a cap, unevenly spaced. Gives depth 0..1 at an angle (r = radius there), and how a slab between two cracks bulges.
+      function rimCracks(count, rnd, width) {
+        var at = [], i;
+        for (i = 0; i < count; i++) at.push({ a: (i + 0.62 * (rnd() - 0.5)) / count * K.TAU, d: 0.45 + 0.55 * rnd(), l: 0.12 + 0.22 * rnd() });
+        return function (a, r) {
+          a = ((a % K.TAU) + K.TAU) % K.TAU;
+          var best = { d: 0, l: 0.4, slab: 1 }, lo = 9, hi = 9;
+          at.forEach(function (c) {
+            var d = a - c.a; d -= Math.round(d / K.TAU) * K.TAU;
+            var v = c.d * Math.max(0, 1 - Math.abs(d) * r / width);
+            if (v > best.d) { best.d = v; best.l = c.l; }
+            if (d >= 0) lo = Math.min(lo, d); else hi = Math.min(hi, -d);
+          });
+          best.slab = 1 - Math.pow(Math.abs(2 * lo / (lo + hi) - 1), 3);
+          return best;
+        };
+      }
+      // Gills under a cap: thin ribs with their lower edge on a 45 degree cone, narrow open slots between them, each rib forking in two on its way out.
+      // Eight samples for every rib. For sample i at radius q (t = 0 at the stem, 1 at the rim): its angle, and whether it lies in a slot.
+      function gillAt(i, ribs, q, t, wide) {
+        var pitch = K.TAU * q / ribs, hw = Math.min(wide / 2 / pitch, mix(0.13, 0.18, t)), eps = Math.min(0.2 / pitch, 0.04), k = i % 8, open = 0.25 * clamp((t - 0.12) / 0.55, 0, 1);
+        var off = Math.max(hw + eps * 0.6, open), slot = 2 * (off - hw) * pitch > 0.7;
+        var at = [0.5 - 0.5 + eps, 0.5 - off - hw - eps, 0.5 - off - hw, 0.5 - off + hw, 0.5 - off + hw + eps, 0.5 + off - hw - eps, 0.5 + off - hw, 0.5 + off + hw][k];
+        if (k === 0) at = 0.5 + off + hw + eps - 1;
+        if (!slot && (k === 4 || k === 5)) at = 0.5 + (k === 4 ? -0.12 : 0.12) * eps;
+        return { a: (Math.floor(i / 8) + at) / ribs * K.TAU, slot: k < 2 || slot && (k === 4 || k === 5) };
+      }
+      // A side mushroom's cap: gills under it, a blunt cracked rim, a bell-shaped dome. y0 = where the gills leave the stem of radius rs.
+      // Returns the height of its top over a point (dx, dz from the axis), so lichen can lie on it.
+      function smallCap(out, gillOut, x, z, y0, r, rs, slope, rnd) {
+        var ribs = Math.round(clamp(r * 0.95, 7, 22)), n = ribs * 8, crack = rimCracks(Math.round(5 + r / 5), rnd, 0.6 + r * 0.03), w1 = rnd() * 6, w2 = rnd() * 6;
+        var thick = 1.2 + r * 0.13, rise = r * 0.6;
+        var round = function (a) { return r * (1 + 0.03 * Math.sin(2 * a + w1) + 0.022 * Math.sin(5 * a + w2)); };
+        var edge = function (a, c) { return round(a) + r * 0.035 * (c.slab - 0.5) - r * 0.18 * c.d; };
+        // a rounded dome that flattens towards its brim
+        var bell = function (e) { return e * e * (1.55 - 0.55 * e * e); };
+        var top = function (a, e, c) {
+          var y = y0 + (round(a) - rs) * slope + thick * 1.15 + rise * (1 - bell(e));
+          return y - r * 0.1 * c.d * clamp((e - (1 - c.l)) / c.l, 0, 1) + r * 0.014 * Math.sin(5 * a + w1 + e * 5) * Math.sin(e * 9 + w2) + r * 0.008 * Math.sin(13 * a + e * 11);
+        };
+        var under = [[-1]].concat([0, 0.12, 0.3, 0.5, 0.7, 0.88, 1].map(function (t) { return [0, t]; }), [[-2]]), over = [[-3, 0.3], [-3, 1], [1, 0], [1, 0.45], [1, 0.95]].concat( [0.92, 0.81, 0.7, 0.59, 0.48, 0.37, 0.26, 0.15, 0.04].map(function (e) { return [2, e]; }));
+        var way = [];
+        for (var k = 0; k < n; k++) { var wa = (k + 0.5) / n * K.TAU, wc = crack(wa, r); way.push({ a: wa, c: wc, E: edge(wa, wc), r: round(wa) }); }
+        var rings = function (l) {
+          var ring = [];
           for (var i = 0; i < n; i++) {
-            var a = a0 + i / n * K.TAU, crack = Math.pow(Math.abs(Math.cos(a * lobes / 2 + 0.3 * Math.sin(a * 2 + wob))), 14), e = l[0] / r;
-            var q = l[0] * (1 - 0.13 * crack * Math.pow(e, 3) + 0.035 * e * Math.sin(3 * a + wob)) - (l[2] && i % 2 ? 0.7 * l[2] : 0);
-            p.push([x + Math.cos(a) * q, z + Math.sin(a) * q]);
+            var a = way[i].a, E = way[i].E, q, y, g;
+            if (l[0] === -1) { q = rs - 0.7; y = y0 - 1; }
+            else if (l[0] === -2) { q = (E - 0.3) * 0.9; y = y0 + (E - rs) * slope + thick * 0.6; } // closed inside the cap
+            else if (l[0] === -3) { q = (E - 0.7) * l[1]; y = y0 + (E - rs) * slope + 0.3; }
+            else if (l[0] === 0) { 
+              q = mix(rs, E - 0.3, l[1]); g = gillAt(i, ribs, q, l[1], 1.4 + 0.7 * l[1]); a = g.a; y = y0 + (q - rs) * slope;
+              if (g.slot && l[1] > 0) y = Math.max(y, y0 + (E - rs) * slope * mix(0.5, 1, l[1]) + 0.35 * l[1]);
+            }
+            else if (l[0] === 1) { q = E + r * 0.03 * Math.sin(l[1] * Math.PI); y = y0 + (E - rs) * slope + thick * l[1]; }
+            else { g = way[i].c; q = l[1] * mix(way[i].r, E, clamp((l[1] - 1 + g.l) / g.l, 0, 1)); y = top(a, l[1], g); }
+            ring.push([x + Math.cos(a) * q, y, z + Math.sin(a) * q]);
           }
-          return { y: y0 + l[1], p: p };
-        }));
+          return ring;
+        };
+        loft(gillOut, under.map(rings));
+        loft(out, over.map(rings));
+        return function (dx, dz) { var a = Math.atan2(dz, dx); return top(a, Math.min(0.97, Math.sqrt(dx * dx + dz * dz) / round(a)), crack(a, r)); };
+      }
+      // A rosette of lichen: a few small discs lying on a surface. put(u, v, lift) gives the point in space.
+      function lichen(out, size, rnd, put) {
+        // not across a crack or a step
+        var mid = put(0, 0, 0), steep = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (e) { var q = put(e[0] * size, e[1] * size, 0); return Math.hypot(q[0] - mid[0], q[1] - mid[1], q[2] - mid[2]) > size * 1.42; });
+        if (steep) return;
+        for (var i = 0, n = 5 + Math.floor(rnd() * 4); i < n; i++) {
+          var a = i * 2.4 + rnd(), d = size * Math.sqrt(i / 7) * (0.9 + 0.3 * rnd()), r = size * (0.3 + 0.16 * rnd()), from = out.length, cu = Math.cos(a) * d, cv = Math.sin(a) * d, ring = [];
+          for (var j = 0; j < 8; j++) { var q = r * (j % 2 ? 1.02 : 0.94); ring.push([Math.cos(j / 8 * K.TAU) * q, Math.sin(j / 8 * K.TAU) * q]); }
+          K.rings(out, [{ p: ring, y: -1.2 }, { p: ring, y: 0.4 + 0.04 * i }, { p: K.xf(ring, function (e) { return [e[0] * 0.55, e[1] * 0.55]; }), y: 0.75 + 0.04 * i }]);
+          K.map(out, from, function (x, y, z) { return put(cu + x, cv + z, y); });
+        }
       }
       function decorShroom(c, m) {
         var p = c.p, rnd = K.rng(19), R = c.R, cap = shroomCap(c), k = cap.k, xi = c.iw / 2, S = c.walls[0], cb = c.cb, i, j;
@@ -1767,7 +1831,7 @@
         var bark = function (rel, y) {
           var f = clamp(y / yU, 0, 1), away = clamp((Math.abs(rel) - 0.62) / 0.6, 0, 1), v = 0;
           if (roots) v = Math.pow(Math.abs(Math.cos(rel * roots / 2 + 0.35 * Math.sin(rel * 2 + 1) + 0.12 * Math.sin(y * 0.2))), 3.2);
-          var foot = Math.pow(1 - f, 2) * 6.5 * k + (15 * v * Math.exp(-y / (12 * k)) + 3 * v * Math.exp(-y / (40 * k))) * k * away;
+          var foot = Math.pow(1 - f, 2) * 6.5 * k + ((roots ? 6 : 0) * v * Math.exp(-y / (12 * k)) + 3 * v * Math.exp(-y / (40 * k))) * k * away;
           var ridges = 1.5 * Math.abs(Math.sin(rel * 13 + 1.4 * Math.sin(y * 0.05 + rel * 2))) + 0.8 * Math.sin(rel * 29 + y * 0.045 + 2 * Math.sin(rel * 5));
           return R + 1.7 + foot + ridges + 5 * k * Math.pow(f, 9);
         };
@@ -1782,23 +1846,62 @@
           return loop;
         });
         portal(c, m.trim, g, { stones: 6, rnd: rnd, jit: 0.5, vary: 1.4, w1: 0.3, bev: 1 });
-        // ---- the cap: gills at 45 degrees, a cracked edge, folds round the crater
-        var rT = R + cb + 0.6, rN = R + cap.neck, lobe = function (rel) { return Math.pow(Math.abs(Math.cos(rel * 5.5 + 0.5 * Math.sin(rel * 2 + 1))), 18); };
-        var edge = function (rel) { return R + cap.out * (1 + 0.05 * Math.sin(rel * 3 + 1) + 0.035 * Math.sin(rel * 7) - 0.1 * lobe(rel)); };
-        var dome = function (rel, f) {
-          var rc = edge(rel), yE = yU + rc - rN + 6, up = yTop - yE + 1.6 * Math.sin(rel * 4 + 0.6) + 0.9 * Math.sin(rel * 9), r = mix(rc, rT, f);
-          var fold = 0.5 + 0.13 * Math.sin(rel * 5 + 2) + 0.05 * Math.sin(rel * 17), y = yE + up * (0.8 * (1 - Math.pow(1 - f, 2.7)) + 0.2 * Math.pow(f, 4));
-          y += 1.9 * k * clamp((f - fold) * 14, 0, 1) * (1 - 0.6 * f) - 1.5 * lobe(rel) * (1 - f) + 0.35 * Math.sin(rel * 31 + f * 6) * f + 0.3 * Math.sin(rel * 11 + f * 9);
+        // slabs of bark stand round the top of the stem, just under the gills
+        for (i = 0; i < 16; i++) (function (a0, wide, y0, y1) {
+          var row = [], n = 6;
+          for (j = 0; j <= n; j++) {
+            var f = j / n, y = mix(y0, y1, f), h = wide * (f > 0.99 ? 0.6 : 1) * (0.72 + 0.28 * f), thick = -0.4 + 3.3 * Math.pow(f, 0.8) - (f > 0.99 ? 0.9 : 0), w0 = R - 0.5;
+            row.push([[-h, w0], [-h, thick - 0.7], [-h + 0.7, thick], [h - 0.7, thick], [h, thick - 0.7], [h, w0]].map(function (q) {
+              var rel = a0 + q[0] / (R + 7), rr = q[1] === w0 ? w0 : Math.max(w0 + 0.3, bark(a0, Math.min(y, yU)) + q[1]);
+              return [rr * Math.cos(FRONT - rel), y, rr * Math.sin(FRONT - rel)];
+            }).reverse());
+          }
+          loft(m.tower, row);
+        })((i + 0.3 * (rnd() - 0.5)) / 16 * K.TAU - Math.PI, (5.6 + 1.4 * rnd()) * k * Math.min(1, R / 31 / k), yU - (15 + 9 * rnd()) * k, yU + (0.6 + 2 * rnd()) * k);
+        // ---- the cap: gills opening to 45 degrees, a blunt rim split into slabs, and ruffled folds round the crater
+        var rT = R + cb + 0.6, rN = R + cap.neck, ribs = Math.round(56 * R / 31 * cap.out / 34), petals = 7, wob = rnd() * 6, slabs = rimCracks(13, rnd, 2.3 * k), fold = [];
+        for (i = 0; i < petals; i++) fold.push({ a: (i + 0.3 * (rnd() - 0.5)) / petals * K.TAU, w: (0.5 + 0.08 * rnd()) * K.TAU / petals * 1.02, f: 0.34 + 0.16 * rnd(), p: rnd() * 6 });
+        var plain = function (rel) { return R + cap.out * (1 + 0.03 * Math.sin(rel * 3 + 1) + 0.02 * Math.sin(rel * 7)); };
+        var edge = function (rel, q) { q = q || slabs(rel, R + cap.out); return plain(rel) + (2.8 * q.slab - 1.4 - 5.4 * q.d) * k; };
+        // which fold lies over an angle: h = 1 in its middle, 0 at its ends; f = where its ruffled hem crosses the cap (0 = rim, 1 = crater)
+        var petal = function (rel) {
+          var best = { h: 0, f: 0.8, p: 0 };
+          fold.forEach(function (q) {
+            var d = rel - q.a; d -= Math.round(d / K.TAU) * K.TAU;
+            var h = 1 - Math.pow(Math.abs(d) / q.w, 2.4);
+            if (h > best.h) best = { h: h, f: clamp(q.f + 0.42 * (1 - h) + 0.05 * Math.sin(rel * 19 + q.p) + 0.02 * Math.sin(rel * 33 + 1), 0.24, 0.82), p: q.p };
+          });
+          return best;
+        };
+        var across = function (rel) { var cr = slabs(rel, R + cap.out); return { q: petal(rel), cr: cr, r: plain(rel), E: edge(rel, cr) }; };
+        var dome = function (rel, f, way) {
+          way = way || across(rel);
+          var q = way.q, cr = way.cr, yE = yU + cap.under(way.r - rN) + cap.thick, r = mix(way.E, rT, f), on = f > q.f ? 1 : 0, near = Math.exp(-Math.pow((f - q.f) / 0.07, 2));
+          var y = yE + (yTop - 2.6 * k - yE) * (0.68 * f + 0.32 * f * f) + 0.3 * Math.sin(rel * 23 + f * 9) * (1 - f);
+          y += on * Math.min(1, q.h * 2.2) * k * (2 + 1.1 * near + 0.55 * Math.sin(rel * 38 + q.p) * (1 - 0.5 * f)) + (q.h - 0.45) * 3.4 * k * f * f;
+          y -= on ? 0 : 2 * k * cr.d * clamp(1 - f / cr.l, 0, 1);
           return [r, y];
         };
-        skin(m.roof, 324, function (rel, n) {
-          var rc = edge(rel), loop = [[R - 0.8, yU - 1.2]], t, gill = (n % 4 < 2 ? 0 : 1.1), f;
-          for (t = 0; t <= 6; t++) { f = t / 6; loop.push([mix(rN - 0.6, rc, f) - gill * Math.sin(f * Math.PI) * 0.7, yU + (rc - rN) * f + gill * Math.sin(f * Math.PI) * 0.7]); }
-          loop.push([rc + 1.2, yU + rc - rN + 1.8], [rc + 1, yU + rc - rN + 4]);
-          for (t = 0; t <= 13; t++) loop.push(dome(rel, t / 13));
-          loop.push([R + cb - 1.1, dome(rel, 1)[1] - 0.4], [R + cb - 1.1, c.yc + cb + 0.4], [R - 0.8, c.yc - 0.4]);
-          return loop;
-        });
+        var capN = ribs * 8, capSecs = [], gillSecs = [];
+        for (i = 0; i < capN; i++) (function (rel) {
+          var way = across(rel), E = way.E, q = way.q, yB = yU + cap.under(E - rN), loop = [], ribLoop = [[R - 0.8, yU - 1.2, rel]], turn = function (e) { var A = FRONT - (e.length > 2 ? e[2] : rel); return [e[0] * Math.cos(A), e[1], e[0] * Math.sin(A)]; };
+          [0, 0.07, 0.18, 0.32, 0.46, 0.6, 0.74, 0.88, 1].forEach(function (f) {
+            var rr = mix(rN - 0.6, E - 0.3, f), g2 = gillAt(i, ribs, rr, f, 1.8 + 0.9 * f), y = yU + cap.under(rr - rN);
+            if (g2.slot && f > 0) y = Math.max(y, mix(yU + cap.under(E - rN) * 0.5, yB + 0.3 * k, f));
+            ribLoop.push([rr, y, g2.a]);
+          });
+          // the gills end inside the cap, which lies on them
+          ribLoop.push([E - 2, yB + cap.thick * 0.6], [R - 0.8, yB + cap.thick * 0.6]);
+          gillSecs.push(ribLoop.map(turn));
+          loop.push([R - 0.8, yB + 0.4], [E - 0.8, yB + 0.4], [E, yB], [E + 1.3 * k, yB + cap.thick * 0.22], [E + 1.8 * k, yB + cap.thick * 0.5], [E + 1.2 * k, yB + cap.thick * 0.78], [E - 0.4 * k, yB + cap.thick * 0.98]);
+          [0.12, 0.34, 0.57, 0.8].forEach(function (v) { loop.push(dome(rel, v * q.f, way)); });
+          [-0.012, 0.012, 0.05, 0.11].forEach(function (v) { loop.push(dome(rel, q.f + v, way)); });
+          [0.35, 0.7, 1].forEach(function (v) { loop.push(dome(rel, mix(q.f + 0.11, 1, v), way)); });
+          loop.push([R + cb - 1.1, dome(rel, 1, way)[1] - 0.4], [R + cb - 1.1, c.yc + cb + 0.4], [R - 0.8, c.yc - 0.4]);
+          capSecs.push(loop.map(turn));
+        })((i + 0.5) / capN * K.TAU);
+        loft(m.tower, gillSecs, true);
+        loft(m.roof, capSecs, true);
         // ---- stone steps from the tray up and round, ending on a landing above the exit
         var r0 = Math.asin(Math.min(0.95, (xi + g + 5) / (R + 6))), r1 = K.TAU + 0.62, yS1 = Math.max(topDoor + 13, Math.min(topDoor + 34 * k, yU - 26 * k)), stairY = function (rel) { return mix(4, yS1, (rel - r0) / (r1 - r0)); };
         var step = function (rel, wide, y, out) {
@@ -1828,46 +1931,78 @@
         if (yW + 20 * k < yU) windowAt(0.66, yW, 3.4 * k);
         if (!stairs || stairY(r1 - K.TAU + 0.35 + K.TAU) > 0) windowAt(0.86, Math.min(topDoor - 4, 44 * k), 3 * k);
         if (yU > topDoor + 40 * k) windowAt(-0.95, (stairs ? stairY(K.TAU - 0.95) : topDoor) + 12 * k, 2.8 * k);
-        // ---- side mushrooms, each on a stem that leaves the bark at 45 degrees or steeper
-        [[1.32, 0.5, 21, 18, 5.4], [-1.42, 0.62, 19, 17, 5.2], [-0.42, 0.72, 9.5, 9.5, 3.2], [2.7, 0.62, 17, 14, 4.4], [0.12, 0.76, 9, 11, 3.6], [-2.35, 0.56, 15, 12, 4], [-1.05, 0.16, 15, 8, 2.8]].slice(0, Math.round(p.shroomSide)).forEach(function (q) {
-          var rel = q[0], A = FRONT - rel, d = q[2] * k, r = q[3] * k, rs = q[4] * k, rb = R - 1, low = stairs ? stairY(rel < r0 ? rel + K.TAU : rel) + 3 : 0, reach = bark(rel, q[1] * yU) - R + d;
-          var ya = Math.max(q[1] * yU - reach * 0.6, q[1] > 0.3 ? low : 6), up = 4 * k, rise = reach * 1.16 + 1, limit = yU + Math.max(0, R + bark(rel, yU) - R - r) * 0 + Math.max(0, d - r * 0.6) - 3;
-          // stay under the big cap
-          var tall = rise + up + r - rs + 6 + r * 0.4;
-          if (ya + tall > limit) ya = limit - tall;
-          if (q[1] > 0.3 && ya < low - 4 || ya < 4) return;
-          var pts = [[rb, ya], [rb + reach * 0.45, ya + reach * 0.52], [rb + reach * 0.8, ya + reach * 0.94], [rb + reach * 0.97, ya + rise * 1.06], [rb + reach, ya + rise + up * 0.7], [rb + reach, ya + rise + up + 0.8]];
-          var fine = trace(function (f) {
-            var t = f * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(t)), e = t - a, P0 = pts[Math.max(0, a - 1)], P1 = pts[a], P2 = pts[a + 1], P3 = pts[Math.min(pts.length - 1, a + 2)];
-            var v = [0, 1].map(function (z) { return 0.5 * (2 * P1[z] + (P2[z] - P0[z]) * e + (2 * P0[z] - 5 * P1[z] + 4 * P2[z] - P3[z]) * e * e + (3 * P1[z] - P0[z] - 3 * P2[z] + P3[z]) * e * e * e); });
-            return [v[0] * Math.cos(A), v[1], v[0] * Math.sin(A)];
-          }, 16);
-          tube(m.tower, fine, function (f, a) { return rs * (1.25 - 0.35 * f + (f > 0.62 && f < 0.74 ? 0.22 : 0)) * (1 + 0.07 * Math.cos(9 * a)); }, 20);
-          smallCap(m.roof, (rb + reach) * Math.cos(A), (rb + reach) * Math.sin(A), ya + rise + up - 0.2, r, rs * 0.8, rnd);
-        });
-        // ---- rocks between the roots, ivy on the bark, lichen on the cap
-        for (i = 0; i < 9; i++) { var ra = 0.95 + i * 0.55 + rnd() * 0.2, rr = R + 13 * k + rnd() * 5; rock(m.trim, rr * Math.cos(FRONT - ra), rr * Math.sin(FRONT - ra), (4 + 3 * rnd()) * k, (4 + 5 * rnd()) * k, rnd, 0); }
-        var green = p.shroomMoss / 100, vines = Math.round(5 * green);
-        for (i = 0; i < vines; i++) {
-          var va = [0.72, -0.78, 1.9, -1.9, 2.9, -2.8, 1.1, -1.2][i], vy = i < 2 ? c.springY : 3, vh = (0.35 + 0.4 * rnd()) * (yU - vy), ph = rnd() * 6;
-          var vine = function (f) { var y = vy + f * vh, rel = va + 0.16 * Math.sin(f * 7 + ph) + 0.12 * f, r = bark(rel, y) + 0.5; return [r * Math.cos(FRONT - rel), y, r * Math.sin(FRONT - rel)]; };
-          tube(m.accent, trace(vine, 26), function (f) { return 1.15 - 0.6 * f; }, 6);
-          for (j = 1; j < 13; j++) {
-            var q = vine(j / 13.5), ln = Math.atan2(q[2], q[0]), sd = j % 2 ? 1 : -1, z = 1.9 + rnd() * 1.1;
-            // a leaf: a small kite lying on the bark
-            tube(m.accent, [[0, -0.4], [0.35 * z, 0.35 * z], [0.75 * z, z * 0.95], [1 * z, z * 1.5]].map(function (e) { return [q[0] - Math.sin(ln) * sd * e[0] + Math.cos(ln) * 0.3, q[1] + e[1], q[2] + Math.cos(ln) * sd * e[0] + Math.sin(ln) * 0.3]; }), function (f) { return f > 0.9 ? 0.15 : f < 0.1 ? 0.4 : z * 0.36 * (f > 0.5 ? 0.8 : 1); }, 6);
+        // ---- side mushrooms: a ribbed branch that leaves the bark at 45 degrees or steeper, a ragged collar, then the stem and its cap.
+        // [angle, where the rim sits between the exit and the big cap, how far out, cap radius]
+        var green = p.shroomMoss / 100;
+        [[-0.84, 0.72, 25, 23.5], [1.42, 0.5, 25, 22.5], [0.36, 0.66, 11.5, 13.5], [2.5, 0.78, 19, 17], [-0.16, 0.5, 8.5, 9], [-2.4, 0.72, 16, 15], [-1.68, 0.34, 15, 11], [-1.2, -0.12, 17, 8.5], [2.02, -9, 21, 5.6]].slice(0, Math.round(p.shroomSide)).forEach(function (q, no) {
+          var rel = q[0], A = FRONT - rel, grown = q[1] < -1, size = k, low = 6, ya, d, rc, rs, reach, rise, up, yG, tries;
+          // smaller where there is little room between the stair and the big cap
+          for (tries = 0; tries < 12; tries++, size *= 0.92) {
+            d = q[2] * k * (0.45 + 0.55 * size / k); rc = q[3] * size; rs = rc * 0.3 + 0.5 * size; reach = d + 1; rise = reach * 1.12; up = rc * 0.32 + 2 * size;
+            if (stairs && q[1] > 0) low = stairY(rel < r0 ? rel + K.TAU : rel) + 3.5;
+            yG = Math.max(mix(topDoor, yU, q[1]) - rc * 0.7 * cap.slope, low + rise + up);
+            ya = yG - up - rise;
+            var over = yU + cap.under(R + d - rN) - 3;
+            if (grown || yG + rc * 0.7 * cap.slope + rc * 0.75 + 1.4 < over && ya >= 3) break;
           }
+          if (tries === 12) return;
+          var spin = rnd() * 6, X = (R + d) * Math.cos(A), Z = (R + d) * Math.sin(A);
+          if (grown) {
+            // little ones on the ground between the roots
+            [[0, 0, 1, 7], [-8, 3.5, 0.7, 5], [4, 8, 0.6, 4.2]].forEach(function (g2) {
+              var gx = X + g2[0] * k, gz = Z + g2[1] * k, r2 = q[3] * k * g2[2], hh = g2[3] * k;
+              tube(m.tower, [[gx, 0, gz], [gx, hh * 0.5, gz], [gx, hh, gz]], function (f) { return r2 * mix(0.55, 0.34, f); }, 12);
+              smallCap(m.roof, m.tower, gx, gz, hh - 0.2, r2, r2 * 0.34, cap.slope, rnd);
+            });
+            return;
+          }
+          var P0 = [R - 1, ya], P1 = [R - 1 + reach * 0.66, ya + reach * 0.7], P2 = [R + d, ya + rise * 0.92], P3 = [R + d, yG + 0.4], collar = 0.66;
+          var path = trace(function (f) {
+            var g1 = 1 - f, v = [0, 1].map(function (e) { return g1 * g1 * g1 * P0[e] + 3 * g1 * g1 * f * P1[e] + 3 * g1 * f * f * P2[e] + f * f * f * P3[e]; });
+            return [v[0] * Math.cos(A), v[1], v[0] * Math.sin(A)];
+          }, 34);
+          var first = m.tower.length;
+          tube(m.tower, path, function (f, a) {
+            var bare = f < collar ? mix(1.45, 1.06, Math.pow(f / collar, 0.7)) : mix(0.98, 0.9, (f - collar) / (1 - collar)) + 0.16 * Math.pow(Math.max(0, (f - 0.86) / 0.14), 2);
+            var hem = collar + 0.018 * Math.sin(5 * a + spin), ring = f > hem - 0.09 && f < hem + 0.16 ? (f < hem ? (f - hem + 0.09) / 0.09 : 1 - (f - hem) / 0.16) : 0;
+            return rs * (bare + 0.3 * ring) * (1 + 0.1 * Math.cos(9 * a + 1.3 * Math.sin(f * 5 + spin)) + 0.03 * Math.sin(17 * a + f * 7));
+          }, 36);
+          // the branch starts inside the wall and must not reach into the dice channel
+          K.map(m.tower, first, function (x, y, z) { var l = Math.hypot(x, z), least = R - 1.4; return l < least ? [x / l * least, y, z / l * least] : [x, y, z]; });
+          var topOf = smallCap(m.roof, m.tower, X, Z, yG, rc, rs * 1.02, cap.slope, rnd);
+          for (var t = 0; t < Math.round(green * (rc > 12 ? 5 : 2)); t++) {
+            var la = rnd() * K.TAU, ld = rc * (0.3 + 0.45 * rnd()), lx = Math.cos(la) * ld, lz = Math.sin(la) * ld;
+            lichen(m.accent, (1.3 + 1.2 * rnd()) * Math.min(k, rc / 9), rnd, function (u, v, w) { return [X + lx + u, topOf(lx + u, lz + v) + w, Z + lz + v]; });
+          }
+        });
+        // ---- roots run out over the ground, some forked, with stones between them
+        var root = function (rel, len, w, h, bend, from) {
+          var secs = [], n = 14, at = function (f) { var r2 = R + 2 + len * f, a2 = FRONT - rel - bend * f * f - 0.05 * Math.sin(f * 7 + rel * 5); return [r2 * Math.cos(a2), r2 * Math.sin(a2)]; };
+          for (var e = 0; e <= n; e++) {
+            var f = mix(from, 1, e / n), A2 = at(f - 0.01), B2 = at(f + 0.01), l = Math.hypot(B2[0] - A2[0], B2[1] - A2[1]), nx = -(B2[1] - A2[1]) / l, nz = (B2[0] - A2[0]) / l, o = at(f);
+            var hw = w * mix(1, 0.34, f) * (1 + 0.1 * Math.sin(f * 17 + rel)), top = Math.max(0.6, (h * Math.pow(1 - f, 2.4) + hw * 1.15) * (e === n ? 0.5 : 1));
+            secs.push([[-1.3, 0], [-1.1, 0.45], [-0.72, 0.84], [-0.2, 1], [0.25, 0.93], [0.7, 0.86], [1.08, 0.45], [1.3, 0]].map(function (v) { return [o[0] + nx * hw * v[0], top * v[1], o[1] + nz * hw * v[0]]; }).reverse());
+          }
+          loft(m.tower, secs);
+        };
+        for (i = 0; i < roots; i++) {
+          var ra = mix(1.02, K.TAU - 0.98, roots > 1 ? i / (roots - 1) : 0.5) + 0.12 * (rnd() - 0.5), rl = (19 + 7 * rnd()) * k, rw = (5 + 1.5 * rnd()) * k, rb2 = (rnd() - 0.5) * 0.5, rh = (17 + 10 * rnd()) * k;
+          root(ra, rl, rw, rh, rb2, 0);
+          if (i % 2 === 0) root(ra, rl * 0.92, rw * 0.72, rh * 0.8, rb2 + (rb2 > 0 ? -0.34 : 0.34), 0.12);
         }
-        for (i = 0; i < Math.round(26 * green); i++) {
-          var la = rnd() * K.TAU - Math.PI, lf = 0.12 + rnd() * 0.6, ls = 1.6 + rnd() * 2.6;
-          var from = m.accent.length, blob = [];
-          for (j = 0; j < 11; j++) { var lr = ls * (0.6 + 0.5 * rnd()); blob.push([Math.cos(j / 11 * K.TAU) * lr, Math.sin(j / 11 * K.TAU) * lr]); }
-          K.rings(m.accent, [{ p: blob, y: -2 }, { p: blob, y: 1.1 }, { p: K.xf(blob, function (e) { return [e[0] * 0.6, e[1] * 0.6]; }), y: 1.8 }]);
-          K.map(m.accent, from, function (x, y, z) {
-            var rc = edge(la), f = lf + z / (rc - rT), q = dome(la - x / mix(rc, rT, lf), clamp(f, 0, 1)), A = FRONT - la + x / mix(rc, rT, lf);
-            return [q[0] * Math.cos(A), q[1] + y, q[0] * Math.sin(A)];
-          });
-        }
+        for (i = 0; i < 8; i++) { var sa = 1.25 + i * 0.55 + rnd() * 0.2, rr = R + 9 * k + rnd() * 4; rock(m.trim, rr * Math.cos(FRONT - sa), rr * Math.sin(FRONT - sa), (3.5 + 2 * rnd()) * k, (4 + 4 * rnd()) * k, rnd, 0); }
+        // ---- bare creepers on the bark, lichen on the bark and the cap
+        [[1.16, 0.12, 0.42], [1.34, -0.2, 0.32], [-1.05, 0.3, 0.4], [2.5, -0.3, 0.5], [-2.3, 0.35, 0.45]].forEach(function (v, no) {
+          var vh = v[2] * yU, ph = no * 1.7;
+          tube(m.tower, trace(function (f) { var y = 2.2 * k + f * vh, rel = v[0] + v[1] * f + 0.07 * Math.sin(f * 8 + ph), r = bark(rel, y) + 0.3; return [r * Math.cos(FRONT - rel), y, r * Math.sin(FRONT - rel)]; }, 24), function (f) { return (1.9 - 1.2 * f) * k; }, 8);
+        });
+        for (i = 0; i < Math.round(12 * green); i++) (function (rel, y, size) {
+          if (Math.abs(rel) < gap + 0.12 && y < topDoor + 4) return;
+          lichen(m.accent, size, rnd, function (u, v, w) { var a = rel - u / R, r = bark(a, y + v) + w - 0.1; return [r * Math.cos(FRONT - a), y + v, r * Math.sin(FRONT - a)]; });
+        })((rnd() - 0.5) * K.TAU, mix(0.14, 0.86, rnd()) * yU, (1.8 + 1.4 * rnd()) * k);
+        for (i = 0; i < Math.round(22 * green); i++) (function (rel, f, size) {
+          lichen(m.accent, size, rnd, function (u, v, w) { var rr = mix(plain(rel), rT, f), a = rel - u / rr, q = dome(a, clamp(f + v / (plain(rel) - rT), 0.02, 0.98)); return [q[0] * Math.cos(FRONT - a), q[1] + w, q[0] * Math.sin(FRONT - a)]; });
+        })(rnd() * K.TAU - Math.PI, 0.14 + rnd() * 0.5, (1.8 + 1.8 * rnd()) * k);
         // ---- tray of rounded field stones
         var rimTop = c.floorT + c.rimH;
         c.rimRuns.forEach(function (T) {
@@ -2942,6 +3077,7 @@
         return '<svg viewBox="7 -1 24 32"><path d="M' + x + ' ' + y + 'h' + w + 'L' + x + ' ' + (y - h).toFixed(1) + 'z" fill="' + c + '" fill-opacity=".28" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>' +
           '<path d="M' + (x + w - r) + ' ' + y + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - r * Math.cos(a)).toFixed(1) + ' ' + (y - r * Math.sin(a)).toFixed(1) + '" fill="none" stroke="#fff" stroke-width="1.6"/></svg>';
       }
+      function gillWarning(deg) { return deg < 45 ? 'Below 45° the caps are flatter, like real ones, but need supports under them.' : ''; }
       function rampWarning(deg) { return deg < 45 ? 'Below 45° parts of the tower may need supports, and dice slide more slowly.' : ''; }
 
       window.MM_GENERATOR = {
@@ -3010,10 +3146,11 @@
           { group: 'Shipwreck details', key: 'shipRuin', label: 'Broken planks (0 = still whole)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(6) },
           { group: 'Shipwreck details', key: 'shipBarnacles', label: 'Barnacles and starfish (0 = none)', unit: '%', min: 0, max: 200, step: 10, value: 100, showIf: theme(6) },
           { group: 'Mushroom details', key: 'shroomCap', label: 'Cap size', unit: '%', min: 60, max: 130, step: 5, value: 100, showIf: theme(7) },
-          { group: 'Mushroom details', key: 'shroomSide', label: 'Side mushrooms', unit: '', min: 0, max: 7, step: 1, value: 7, showIf: theme(7) },
+          { group: 'Mushroom details', key: 'shroomGills', label: 'Gill slope (lower = flatter caps)', unit: '°', min: 25, max: 50, step: 1, value: 47, icon: rampIcon, warn: gillWarning, showIf: theme(7) },
+          { group: 'Mushroom details', key: 'shroomSide', label: 'Side mushrooms', unit: '', min: 0, max: 9, step: 1, value: 9, showIf: theme(7) },
           { group: 'Mushroom details', key: 'shroomStairs', label: 'Winding stone stair', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('shroomStairs', ['Off', 'On']), showIf: theme(7) },
           { group: 'Mushroom details', key: 'shroomRoots', label: 'Roots', unit: '', min: 0, max: 13, step: 1, value: 9, showIf: theme(7) },
-          { group: 'Mushroom details', key: 'shroomMoss', label: 'Ivy and lichen (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(7) },
+          { group: 'Mushroom details', key: 'shroomMoss', label: 'Lichen (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(7) },
           { group: 'Sun temple details', key: 'templeTiers', label: 'Pyramid steps', unit: ' steps', min: 3, max: 6, step: 1, value: 5, showIf: theme(8) },
           { group: 'Sun temple details', key: 'templeStep', label: 'Step depth', unit: ' mm', min: 5, max: 10, step: 0.5, value: 8, showIf: theme(8) },
           { group: 'Sun temple details', key: 'templeStairs', label: 'Side stairs', unit: '', min: 0, max: 1, step: 1, value: 1, tiles: true, cols: 2, choices: pics('templeStairs', ['Off', 'On']), showIf: theme(8) },
