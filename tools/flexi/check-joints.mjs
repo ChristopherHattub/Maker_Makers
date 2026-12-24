@@ -45,15 +45,16 @@ function add(id, mine, at, bed, lying) {
   } });
   pieces.push({ id, dist, pts, lo, hi });
 }
-function toTriangle(v, a, b, c, w, l, h) { // h: distance to its plane
+function toTriangle(x, y, z, a, b, c, w, h) { // h: distance to its plane. Written out flat: it runs for every grid point near every triangle
   let inside = true, best = Infinity;
-  for (const [o, r] of [[a, b], [b, c], [c, a]]) {
-    const e = [r[0] - o[0], r[1] - o[1], r[2] - o[2]], q = [v[0] - o[0], v[1] - o[1], v[2] - o[2]];
-    if ((e[1] * q[2] - e[2] * q[1]) * w[0] + (e[2] * q[0] - e[0] * q[2]) * w[1] + (e[0] * q[1] - e[1] * q[0]) * w[2] < 0) inside = false;
-    const t = Math.min(1, Math.max(0, (e[0] * q[0] + e[1] * q[1] + e[2] * q[2]) / (e[0] * e[0] + e[1] * e[1] + e[2] * e[2] || 1)));
-    best = Math.min(best, Math.hypot(q[0] - e[0] * t, q[1] - e[1] * t, q[2] - e[2] * t));
+  for (let s = 0; s < 3; s++) {
+    const o = s === 0 ? a : s === 1 ? b : c, r = s === 0 ? b : s === 1 ? c : a;
+    const ex = r[0] - o[0], ey = r[1] - o[1], ez = r[2] - o[2], qx = x - o[0], qy = y - o[1], qz = z - o[2];
+    if ((ey * qz - ez * qy) * w[0] + (ez * qx - ex * qz) * w[1] + (ex * qy - ey * qx) * w[2] < 0) inside = false;
+    const t = Math.min(1, Math.max(0, (ex * qx + ey * qy + ez * qz) / (ex * ex + ey * ey + ez * ez || 1))), dx = qx - ex * t, dy = qy - ey * t, dz = qz - ez * t;
+    best = Math.min(best, dx * dx + dy * dy + dz * dz);
   }
-  return inside ? h : best;
+  return inside ? h : Math.sqrt(best);
 }
 // Signed distance near the surface (up to 0.8 mm) of a closed triangle list, on a grid; inside comes from upright rays.
 function solidOf(list) {
@@ -67,8 +68,8 @@ function solidOf(list) {
     if (l < 1e-9) continue;
     const g0 = [0, 1, 2].map((x) => Math.max(0, Math.ceil((Math.min(a[x], b[x], c[x]) - FAR - lo[x]) / C))), g1 = [0, 1, 2].map((x) => Math.min(n[x] - 1, Math.floor((Math.max(a[x], b[x], c[x]) + FAR - lo[x]) / C)));
     for (let k = g0[2]; k <= g1[2]; k++) for (let j = g0[1]; j <= g1[1]; j++) for (let i = g0[0]; i <= g1[0]; i++) {
-      const v = [lo[0] + i * C, lo[1] + j * C, lo[2] + k * C], o = at(i, j, k), h = Math.abs((v[0] - a[0]) * w[0] + (v[1] - a[1]) * w[1] + (v[2] - a[2]) * w[2]) / l;
-      if (h < D[o]) D[o] = Math.min(D[o], toTriangle(v, a, b, c, w, l, h));
+      const x = lo[0] + i * C, y = lo[1] + j * C, z = lo[2] + k * C, o = at(i, j, k), h = Math.abs((x - a[0]) * w[0] + (y - a[1]) * w[1] + (z - a[2]) * w[2]) / l;
+      if (h < D[o]) D[o] = Math.min(D[o], toTriangle(x, y, z, a, b, c, w, h));
     }
     if (w[1]) { // rays going up through the grid columns
       for (let k = Math.max(0, Math.ceil((Math.min(a[2], b[2], c[2]) - lo[2]) / C)); k <= Math.floor((Math.max(a[2], b[2], c[2]) - lo[2]) / C); k++) for (let i = Math.max(0, Math.ceil((Math.min(a[0], b[0], c[0]) - lo[0]) / C)); i <= Math.floor((Math.max(a[0], b[0], c[0]) - lo[0]) / C); i++) {
@@ -89,14 +90,22 @@ function solidOf(list) {
   };
 }
 
-const mul = (m, v) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
 function turn([x, y, z], t) { const c = Math.cos(t), s = Math.sin(t), k = 1 - c; return [[c + x * x * k, x * y * k - z * s, x * z * k + y * s], [y * x * k + z * s, c + y * y * k, y * z * k - x * s], [z * x * k - y * s, z * y * k + x * s, c + z * z * k]]; }
 // Smallest distance between A and B with B turned by m about c and moved by d; stops as soon as it is below `stop`.
 function depth(A, B, pa, pb, c, m, d, stop) {
   let w = 9;
   const back = m && [0, 1, 2].map((i) => [0, 1, 2].map((k) => m[k][i]));
-  for (const v of pb) { let q = [v[0] - c[0], v[1] - c[1], v[2] - c[2]]; if (m) q = mul(m, q); const s = A.dist(q[0] + c[0] + d[0], q[1] + c[1] + d[1], q[2] + c[2] + d[2]); if (s < w && (w = s) < stop) return w; }
-  for (const v of pa) { let q = [v[0] - c[0] - d[0], v[1] - c[1] - d[1], v[2] - c[2] - d[2]]; if (m) q = mul(back, q); const s = B.dist(q[0] + c[0], q[1] + c[1], q[2] + c[2]); if (s < w && (w = s) < stop) return w; }
+  const cx = c[0], cy = c[1], cz = c[2], [dx, dy, dz] = d;
+  for (const v of pb) {
+    let x = v[0] - cx, y = v[1] - cy, z = v[2] - cz;
+    if (m) { const a = m[0][0] * x + m[0][1] * y + m[0][2] * z, b = m[1][0] * x + m[1][1] * y + m[1][2] * z; z = m[2][0] * x + m[2][1] * y + m[2][2] * z; x = a; y = b; }
+    const s = A.dist(x + cx + dx, y + cy + dy, z + cz + dz); if (s < w && (w = s) < stop) return w;
+  }
+  for (const v of pa) {
+    let x = v[0] - cx - dx, y = v[1] - cy - dy, z = v[2] - cz - dz;
+    if (m) { const a = back[0][0] * x + back[0][1] * y + back[0][2] * z, b = back[1][0] * x + back[1][1] * y + back[1][2] * z; z = back[2][0] * x + back[2][1] * y + back[2][2] * z; x = a; y = b; }
+    const s = B.dist(x + cx, y + cy, z + cz); if (s < w && (w = s) < stop) return w;
+  }
   return w;
 }
 const DIRS = [];
