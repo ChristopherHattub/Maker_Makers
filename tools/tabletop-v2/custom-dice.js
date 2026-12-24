@@ -170,7 +170,7 @@
         if (fin === 6) return or2(ring2(o.r * 0.94 - w * 0.3, w * 0.3), fan2(12, box2(w * 0.22, o.r * 0.94, 0.01)), function () { return 9; }) && (function () { var a = ring2(o.r * 0.9, w * 0.32), b = fan2(16, function (x, y) { return Math.max(Math.abs(x) - w * 0.2, Math.abs(y - o.r * 0.8) - o.r * 0.06); }); return or2(a, b); })();
         if (fin === 11) return or2.apply(null, V.map(function (v, j) { var a = Math.atan2(v[1], v[0]), c = [v[0] * 0.98, v[1] * 0.98], e = [Math.cos(a) * o.r * 1.0, Math.sin(a) * o.r * 1.0], t = a + (j % 2 ? 0.5 : -0.5), g = [e[0] + Math.cos(t) * w, e[1] + Math.sin(t) * w]; return or2(rod2(c, e, w * 0.24), at2(ring2(w * 0.55, w * 0.22), e[0], e[1])); }));
         var deep = Math.min(0.55, s * 0.028);
-        if (fin === 7) return function (x, y) { return s * (o.n[1] < -0.3 ? 0.014 : 0.042) * (1 - scales2(x, y, s * 0.21)); };
+        if (fin === 7) return function (x, y) { return s * (o.n[1] < -0.3 ? 0.008 : 0.042) * (1 - scales2(x, y, s * 0.21)); };
         if (fin === 8) return function (x, y) { var c = cells(x + i * 40, y, s * 0.24, 9, 0.85); return deep * 1.2 * (1 - smooth(0, s * 0.024, c.d)) + 0.3 * deep * c.id; };
         if (fin === 9) return function (x, y) { // walls of a honeycomb
           var a = s * 0.16, b = a * 1.732, p = [x - Math.round(x / a) * a, y - Math.round(y / b) * b], q = [x + a / 2 - Math.round((x + a / 2) / a) * a, y + b / 2 - Math.round((y + b / 2) / b) * b];

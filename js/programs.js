@@ -572,7 +572,7 @@ const GENERATORS = [
     category: 'TABLETOP // DICE',
     thumbnailUrl: 'assets/thumbnails/dice-vault.svg',
     programUrl: 'programs/dice-vault.html',
-    description: 'A lidded dice box with an open bay or a grid of round, hex or square pockets, plus a friction lid with an optional honeycomb pattern. Set the die size, pocket layout, depth, wall and corner roundness. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A lidded dice box in 12 themes, from treasure chest and spellbook to dungeon keep, dragon scales and sci-fi crate, with 18 emblems for the lid and front. Pick an open bay or round, hex, square and shaped pockets, the die size, depth and wall. Tap the box to open the lid on the dice inside. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 68,
@@ -581,7 +581,7 @@ const GENERATORS = [
     category: 'TABLETOP // DICE',
     thumbnailUrl: 'assets/thumbnails/custom-dice.svg',
     programUrl: 'programs/custom-dice.html',
-    description: 'A d4, d6, d8, d10, d12 or d20 with raised numbers or domed pips. Set the size, how rounded the edges are, number size, height and stroke thickness. The bottom face stays clear so it prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A d4, d6, d8, d10, d12 or d20, or a full set of seven, in 12 finishes from royal gold frames and starry night to dragon scales, dungeon stone and honeycomb. Choose from 8 numeral styles, raised, engraved or inlaid numbers, pips and 18 emblems for the highest face, then tap the die to roll it. Prints with no supports on most finishes. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 69,
@@ -590,7 +590,7 @@ const GENERATORS = [
     category: 'TABLETOP // MINIATURES',
     thumbnailUrl: 'assets/thumbnails/miniature-base.svg',
     programUrl: 'programs/miniature-base.html',
-    description: 'A round, square or oval wargame base with a smooth, cobblestone, rubble or hex paver surface, a raised rim and an optional magnet pocket underneath. Set the size, thickness, bevel, stone size and height. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A round, square or oval miniature base with 13 sculpted grounds, from meadow and old town to lava, ice, swamp and sci-fi deck, plus scenery such as mushrooms, crystals, skulls and candles. Set the size, thickness, bevel, rim and an optional magnet pocket, and tap it to see a figure hop on. Prints flat with no supports; the magnet pocket roof is a short bridge. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 70,
@@ -599,7 +599,7 @@ const GENERATORS = [
     category: 'TABLETOP // TERRAIN',
     thumbnailUrl: 'assets/thumbnails/hex-terrain-tile.svg',
     programUrl: 'programs/hex-terrain-tile.html',
-    description: 'A hexagon terrain tile with grass tufts, flagstones, water ripples or lava rock, a rim, and optional magnet pockets at the six corners or the centre. Set the edge length, thickness, detail size and height. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A hexagon map tile with 16 landscapes in full colour: village, castle, forest, snowy peak, volcano, treasure island, desert, graveyard and more. Set the edge length, thickness, detail and rim, add magnet pockets at the corners or centre, and tap the tile to grow a map around it. Prints flat with no supports; magnet pocket roofs are short bridges. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 71,
@@ -608,7 +608,7 @@ const GENERATORS = [
     category: 'TABLETOP // CARDS',
     thumbnailUrl: 'assets/thumbnails/card-deck-box.svg',
     programUrl: 'programs/card-deck-box.html',
-    description: 'A deck box with a friction lid, sized to your cards. Set the card size, deck thickness, sleeve padding and clearance, choose upright or flat, and add a divider for two decks or a window in the lid. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A deck box in 12 themes, from dragon tome and tarot case to dungeon tower and scaled deck, with 18 emblems for the front and lid. Set the card size, deck thickness, sleeve padding and clearance, choose upright or flat, and add a divider for two decks or a window in the lid. Tap it to open the lid and fan out a hand of cards. The lid prints beside the box with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 72,
@@ -617,7 +617,7 @@ const GENERATORS = [
     category: 'TABLETOP // PIECES',
     thumbnailUrl: 'assets/thumbnails/game-pawn.svg',
     programUrl: 'programs/game-pawn.html',
-    description: 'A board game pawn in a classic, peg person, cone, bell or gem shape. Set the height, body width, head size and facets, and add a weight pocket under the base. The head has a 45 degree underside so it prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Board game pawns in 12 styles: classic, peg person, gem, wooden meeple, ghost, bone lord, robot, cat, slime, and little heroes you dress with hats, faces and held items to make wizards, knights, rogues, vikings and princesses. Make one or four team colours, set the height and size, and add a weight pocket. Tap the pawn to make it hop. Prints with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 73,
@@ -626,7 +626,7 @@ const GENERATORS = [
     category: 'TABLETOP // BOARD GAME PARTS',
     thumbnailUrl: 'assets/thumbnails/spinner-dial.svg',
     programUrl: 'programs/spinner-dial.html',
-    description: 'A spinner wheel with 2 to 12 alternating wedges, raised numbers, a hub post and a separate pointer that snaps on. Choose an arrow, dart or needle pointer and set the diameter, relief and pin clearance. Everything prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A game spinner with 2 to 12 wedges, 12 pointers from arrow and sword to rocket and dragon, 7 rims, 10 colour schemes and numbers, letters, suits or emblems on the wedges. Tap it to spin the pointer and see where it lands. Set the diameter, relief and pin clearance; the wheel, pointer and cap print flat side by side with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 74,
@@ -635,7 +635,7 @@ const GENERATORS = [
     category: 'TABLETOP // CHESS',
     thumbnailUrl: 'assets/thumbnails/chess-set.svg',
     programUrl: 'programs/chess-set.html',
-    description: 'Pawn, rook, knight, bishop, queen and king in a classic, modern, minimal, gothic, crystal or chunky theme, all six in a row or one at a time, with a sculpted knight. Set the head size, collar rings, king top, king height, base size and facets, and add a weight pocket. Heads and crowns use 45 degree undersides so the pieces print upright with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Pawn, rook, knight, bishop, queen and king in classic, modern, minimal, gothic, crystal, storybook heroes, castle siege or elven spiral themes, all six in a row or one at a time, with a sculpted horse, unicorn, dragon or sea horse as the knight. Set the head size, collar rings, king top, king height and base size, and add a weight pocket. Tap a piece to make a move. Prints upright with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 75,
@@ -644,7 +644,7 @@ const GENERATORS = [
     category: 'TABLETOP // STANDEES',
     thumbnailUrl: 'assets/thumbnails/character-standee.svg',
     programUrl: 'programs/character-standee.html',
-    description: 'A flat stand-up figure on a slotted base, in a card, arch, shield, hexagon or round token shape, with a raised knight, wizard, rogue or monster, or a blank frame for your own art. Set the size, thickness, border and tab. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A flat stand-up character on a slotted base: knight, wizard, rogue, monster, dragon, skeleton, elf, goblin, ghost, wizard cat, robot or slime king, in layers of colour, or a blank frame for your own art. Pick a card, arch, shield, hexagon, round or cut-out plate, a backdrop such as castle, forest or starry sky, and a decorated base. Tap the figure to hear from it. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 122,

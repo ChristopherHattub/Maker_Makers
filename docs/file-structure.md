@@ -17,6 +17,7 @@
 │   └── osm-candidates.json  Unverified OSM makerspace candidates (dimmed, toggled)
 ├── assets/
 │   ├── dress-cards/         Picture sheets for the flexi animals' Dress Up tab (tools/flexi-v2/cards.html)
+│   ├── style-cards/         Picture sheets for the tabletop generators' Styles tab (tools/tabletop-v2/cards.mjs)
 │   └── thumbnails/          Slot thumbnails, one <id>.svg per generator
 │       ├── panel/           Full-colour side-panel previews, <id>.webp (640 x 480)
 │       ├── pro/             Optional PNG tile art, only seen on a homepage tile that has no hologram yet

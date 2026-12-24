@@ -294,16 +294,10 @@
     ]
   },
   "custom-dice": {
-    "defaults": [
+    "Candy swirl": [
       "overhang"
     ],
-    "Classic d6 (pips)": [
-      "floating"
-    ],
-    "Chunky d12": [
-      "overhang"
-    ],
-    "Default d20": [
+    "Emerald d8": [
       "overhang"
     ]
   },

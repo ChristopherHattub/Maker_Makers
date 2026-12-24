@@ -548,72 +548,40 @@
   }
  },
  "dice-vault": {
-  "colors": {
-   "vault": "#d7263d",
-   "lid": "#8f1727"
-  }
+  "yaw": 28,
+  "elev": 24
  },
  "custom-dice": {
-  "colors": {
-   "die": "#d7263d",
-   "numbers": "#ffffff"
-  }
+  "yaw": 0,
+  "elev": 14
  },
  "miniature-base": {
-  "colors": {
-   "base": "#4a4f5c",
-   "stones": "#8b93a5",
-   "rim": "#2f3a52"
-  }
+  "yaw": 24,
+  "elev": 34
  },
  "hex-terrain-tile": {
-  "colors": {
-   "tile": "#8a6a3c",
-   "surface": "#4fa05a",
-   "rim": "#5a4224"
-  }
+  "yaw": 20,
+  "elev": 38
  },
  "card-deck-box": {
-  "colors": {
-   "box": "#1d3a8a",
-   "lid": "#d7263d"
-  }
+  "yaw": 28,
+  "elev": 16
  },
  "game-pawn": {
-  "colors": {
-   "base": "#2f3a52",
-   "body": "#3b82f6",
-   "head": "#3b82f6"
-  }
+  "yaw": 12,
+  "elev": 14
  },
  "spinner-dial": {
-  "colors": {
-   "plate": "#f5f7ff",
-   "wedgesA": "#ff5ca8",
-   "wedgesB": "#3b82f6",
-   "numbers": "#1d2230",
-   "hub": "#ffd23f",
-   "arrow": "#d7263d"
-  }
+  "yaw": 12,
+  "elev": 50
  },
  "chess-set": {
-  "colors": {
-   "pawn": "#f2e8d0",
-   "rook": "#f2e8d0",
-   "knight": "#f2e8d0",
-   "bishop": "#f2e8d0",
-   "queen": "#d6a436",
-   "king": "#d6a436"
-  }
+  "yaw": 18,
+  "elev": 18
  },
  "character-standee": {
-  "colors": {
-   "plate": "#2f3a52",
-   "frame": "#ffd23f",
-   "figure": "#f5f7ff",
-   "accent": "#ff5ca8",
-   "base": "#2f3a52"
-  }
+  "yaw": 18,
+  "elev": 16
  },
  "text-generator": {
   "colors": {

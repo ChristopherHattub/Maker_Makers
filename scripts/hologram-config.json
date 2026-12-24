@@ -330,9 +330,9 @@
     "light": 68
   },
   "miniature-base": {
-    "hue": 215,
-    "sat": 25,
-    "light": 72
+    "hue": 150,
+    "sat": 55,
+    "light": 58
   },
   "hex-terrain-tile": {
     "hue": 128,
