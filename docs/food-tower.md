@@ -1,6 +1,6 @@
 # Food Tower (slot 200)
 
-`programs/food-tower.html`, bundle `toys`. A 3D stacking game that ends in a print: foods hang from a swinging chef's hat, the visitor drops them on a plate, and the finished tower can be downloaded as .STL or colored .OBJ. **Nothing here has been physically printed.**
+`programs/food-tower.html`, bundle `toys`. A 3D stacking game that ends in a print: foods hang from a swinging chef's hat, the visitor drops them on a plate, and the finished tower can be downloaded as a colored .OBJ. **Nothing here has been physically printed.**
 
 The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/build.mjs`.
 
@@ -8,8 +8,8 @@ The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/b
 | --- | --- |
 | `foods.js` | Shape kit, the 28 foods (`FOODS`) and their collision shapes (`body`). `makeItem(kind, seed)` returns a food; the seed picks size, colors and toppings. |
 | `sim.js` | The physics (`Sim`), the three difficulty levels (`LEVELS`), the pick of the next food, and `autoPlay` for tests. |
-| `print.js` | The printed model: foods as they came to rest, base, name plaque, optional syrup drips. |
-| `samples.js` | The preset towers, written by `node tools/food-tower/play.mjs --samples`. |
+| `print.js` | The printed model: foods as they came to rest, plate and name plaque. |
+| `samples.js` | The tower on the start screen, written by `node tools/food-tower/play.mjs --samples`. |
 | `game.js` | The stage, input, score, cards and the generator config. |
 | `play.mjs` | Plays without a browser: `node tools/food-tower/play.mjs [count] [seed] [level] [aim mm] [tag]`. |
 
@@ -20,7 +20,7 @@ The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/b
 - `LEVELS` sets how far a slightly off drop is pulled toward the middle, how sticky foods are, and how many of the top foods stay loose. Deeper foods are fixed in place.
 - The first food hangs still over the middle of the plate, lands flat and is fixed there, so every tower has a firm base.
 - The best height is kept in `localStorage` as `mm-food-tower-best`. Nothing is sent anywhere.
-- The result card uses the normal Export buttons, so the consent modal always shows.
+- The result card has Print and Edit tower. Print uses the engine's popup, so the consent always shows.
 
 ## Physics
 
@@ -40,14 +40,17 @@ Where a food sticks out past the one below, `placeItems` draws its underside in 
 
 In a test of 28 random 12-food towers (14 Easy, 14 Normal), 24 had no red chip; the other four had spots of 8 to 17 mm². Wobbly towers do worse (5 of 14 red).
 
-## Syrup drips (off by default)
+## Editing and printing the tower
 
-`Syrup drips: On` fills the space under every remaining ledge. The first version had them always on, and they made the foods look melted together. `makeDrips` grids the tower at 1 mm and works down layer by layer: the outline of everything above continues, shrunk by a fixed amount per layer, which gives a cone under each ledge. If more than 3 mm² still hangs, steeper cones are tried and the cleanest version is kept.
+- The only tower that can be edited is the one from the last game. **Edit tower** (the Parametric tab, `modelTabLabel`) stays locked with `api.lockModel(true)` until a game has been played. `SAMPLE` only decorates the start screen and gives CI something to check.
+- Controls: print size, `Shrink tower to fit height`, and the plaque text as picture choices (`dots: true`). The name field shows only while Name is picked. There are no presets, bases or syrup options.
+- There is no Color or Print tab (`hideColorTab`, `printButton`). The green PRINT button opens one popup with the file name, the safety consent and Export .OBJ, which saves the colored .obj zip.
+- The picnic colors are tokens (`body.mm-soft.picnic`) in `build.mjs`, like the other soft themes.
 
 ## Checks
 
-- `node scripts/ci/check-generator.mjs food-tower`: watertight and support-free on the defaults and all presets.
-- Preset seeds in `play.mjs` were picked because every food stayed on and the print check is clean. After changing a food, the physics or the drips, run `--samples`, build, and check again.
+- `node scripts/ci/check-generator.mjs food-tower`: watertight and support-free on the start-screen tower (there are no presets).
+- The `SAMPLE` seed in `play.mjs` was picked because every food stayed on and the print check is clean. After changing a food or the physics, run `--samples`, build, and check again.
 
 ## Unproven (needs a real print)
 

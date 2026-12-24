@@ -118,7 +118,7 @@
       }
       function card(title, text, acts) {
         var S = env.hud; S.title.textContent = title; S.text.textContent = text; S.acts.innerHTML = '';
-        acts.forEach(function (a) { S.acts.appendChild(h('button', { type: 'button', class: 'mm-btn ' + (a[2] || ''), onclick: function (e) { e.stopPropagation(); a[1](); } }, a[0])); }); S.card.hidden = false;
+        acts.forEach(function (a) { S.acts.appendChild(h('button', { type: 'button', class: a[2] === 'mm-print-btn' ? a[2] : 'mm-btn ' + (a[2] || ''), onclick: function (e) { e.stopPropagation(); a[1](); } }, a[0])); }); S.card.hidden = false;
       }
       function intro() { card('Food Tower', 'Drop foods on a plate and stack them as high as you can. They tumble and squash together, so no two towers are the same. When you are done, the tower is yours to 3D print.', [['Start stacking', start, 'mm-btn--solid']]); }
       function phase(p) { G.phase = p; if (env.hud) env.hud.root.setAttribute('data-phase', p); document.body.classList.toggle('mm-playing', p === 'play'); }
@@ -129,9 +129,9 @@
       }
 
       // Frames the finished tower a little high in the view, so the card does not cover it.
-      function showTower() {
-        ui.api.centerCamera('iso'); var c = env.controls, d = env.camera.position.distanceTo(c.target), up = d * 0.13;
-        env.camera.position.sub(c.target).multiplyScalar(1.18).add(c.target); c.target.y -= up; env.camera.position.y -= up * 0.4; c.update();
+      function showTower(editing) {
+        ui.api.centerCamera('iso'); var c = env.controls, d = env.camera.position.distanceTo(c.target), wide = env.camera.aspect > 1, up = editing ? 0 : d * (wide ? 0.2 : 0.13);
+        env.camera.position.sub(c.target).multiplyScalar(wide ? (editing ? 1.2 : 1.55) : 1.18).add(c.target); c.target.y -= up; env.camera.position.y -= up * 0.4; c.update();
       }
 
       // ---- round ----
@@ -149,8 +149,8 @@
         if (G.held) env.world.remove(G.held.mesh); G.held = null; G.meshes = null; env.bits.forEach(function (b) { env.world.remove(b.m); }); env.bits = [];
         if (G.sim) { G.sim.free(); G.sim = null; }
       }
-      function playedBase() { // the plate, board or table under the tower
-        if (env.base) env.world.remove(env.base); var g = shaded(makeBase(ui.api.params.base)); env.base = new env.T.Mesh(g, env.mat); env.base.castShadow = env.base.receiveShadow = true; env.world.add(env.base); env.baseKind = ui.api.params.base;
+      function playedBase() { // the plate under the tower
+        if (env.base) env.world.remove(env.base); var g = shaded(makeBase()); env.base = new env.T.Mesh(g, env.mat); env.base.castShadow = env.base.receiveShadow = true; env.world.add(env.base);
       }
       function frameCamera() {
         var c = env.controls, cam = env.camera, w = env.container.clientWidth / Math.max(1, env.container.clientHeight), d = w < 0.8 ? 345 : w < 1.1 ? 270 : 225;
@@ -201,7 +201,7 @@
       // Hands the pile over to the model tabs. Runs when a round ends and when the visitor opens another tab in mid-game.
       function commit() {
         if (!G.sim) return false; var items = G.sim.save(), key = JSON.stringify(items); if (!items.length) return false;
-        if (key !== G.saved || ui.api.params.stack !== 0) { G.saved = key; myStack = items; ui.api.setParams({ stack: 0 }); }
+        if (key !== G.saved) { G.saved = key; myStack = items; ui.api.lockModel(false); ui.api.rebuild(); }
         return true;
       }
       function finish(over) {
@@ -216,9 +216,9 @@
       function serve(over, record, n) {
         if (!commit()) return card('Nothing on the plate', 'Every food rolled off the table. Have another go.', [['Try again', start, 'mm-btn--solid']]);
         blip(520, 1040, 0.5, 0.14); setTimeout(function () { showTower(); G.turnBy = 0; }, 60);
-        var acts = [['Download STL', function () { document.getElementById('mm-export-stl').click(); }, 'mm-btn--solid'], ['In color (OBJ)', function () { document.getElementById('mm-export-obj').click(); }], ['Size and base', function () { document.getElementById('mm-tab-model').click(); }], ['Play again', start]];
+        var acts = [['Print', ui.api.print, 'mm-print-btn'], ['Edit tower', function () { document.getElementById('mm-tab-model').click(); }], ['Play again', start]];
         if (!over) acts.push(['Keep stacking', resume]);
-        card((record ? 'New best: ' : over ? 'Time to serve: ' : 'Order up: ') + cm(G.top), n + (n === 1 ? ' food' : ' foods') + ' stacked, and nobody else has this exact tower. Want to 3D print it? Download it now, or set the size, base and name first.', acts);
+        card((record ? 'New best: ' : over ? 'Time to serve: ' : 'Order up: ') + cm(G.top), n + (n === 1 ? ' food' : ' foods') + ' stacked, and nobody else has this exact tower. Print it now, or set its size and plaque first.', acts);
       }
       function resume() { if (!G.sim) return start(); phase('play'); env.hud.card.hidden = true; frameCamera(); give(); stats(); }
 
@@ -256,9 +256,10 @@
         document.body.classList.toggle('mm-playing', play);
         if (env.wasOn && !on && G.phase === 'play' && G.sim.list.length) commit();
         if (on !== env.wasOn) phoneView(on ? 0.8 : 0.42);
+        if (env.wasOn && !on) showTower(true);
         env.wasOn = on;
-        env.world.visible = play; env.modelGroup.visible = !play && env.modelGroup.visible || (!play && on) || (!play && !printing());
-        var marks = env.scene.getObjectByName('print-marks'); if (marks) marks.visible = !on; env.decor.visible = !printing(); env.sky.visible = on; env.controls.mouseButtons.LEFT = play && ui.api.params.crane === 1 ? -1 : env.T.MOUSE.ROTATE; env.controls.touches.ONE = play && ui.api.params.crane === 1 ? -1 : env.T.TOUCH.ROTATE;
+        env.world.visible = play; env.modelGroup.visible = !play;
+        var marks = env.scene.getObjectByName('print-marks'); if (marks) marks.visible = !on; env.sky.visible = on; env.controls.mouseButtons.LEFT = play && ui.api.params.crane === 1 ? -1 : env.T.MOUSE.ROTATE; env.controls.touches.ONE = play && ui.api.params.crane === 1 ? -1 : env.T.TOUCH.ROTATE;
         if (play !== !!env.lit || play) { if (play || env.lit) light(play); }
         if (on && !play && !env.framed && env.modelGroup.children.length) { env.framed = true; showTower(); }
         if (!play) {
@@ -269,10 +270,8 @@
         env.modelGroup.rotation.y = 0; G.t += dt;
         frame(dt); return true;
       }
-      function printing() { var b = document.getElementById('mm-body-print'); return !!b && !b.hidden; }
       function frame(dt) {
         var S = G.sim, i;
-        if (env.baseKind !== ui.api.params.base) playedBase();
         S.step(dt);
         while (G.handled !== S && (G.handled = S) && (G.seen = 0)) { /* new round */ }
         for (; (G.seen || 0) < S.lost.length; G.seen = (G.seen || 0) + 1) { var o = S.lost[G.seen], m = G.meshes.get(o); if (m) { env.bits.push({ m: m, v: [0, -10, 0], t: 0, food: true }); G.meshes.delete(o); crumbs(o.last.p, 8); } }
@@ -292,17 +291,18 @@
       }
 
       function mountPlay(box, api) {
-        ui = { api: api };
+        ui = ui || {}; ui.api = api; api.lockModel(true);
         box.appendChild(h('p', { class: 'mm-note' }, 'Tap the view, press Space or use Drop to let go of the food. The red ring shows where it will land. A turns it, D swaps it once per drop. Drag to look around. Three foods on the table end the round.'));
         box.appendChild(h('div', { class: 'mm-export-row' }, [h('button', { class: 'mm-btn mm-btn--solid', type: 'button', onclick: function () { start(); } }, 'New game')]));
       }
       function mountPlaque(box, api) {
         if (!ui) ui = { api: api };
         var inp = h('input', { type: 'text', maxlength: '10', value: plaqueName, spellcheck: 'false', 'aria-label': 'Name on the plaque' });
-        inp.addEventListener('input', function () { plaqueName = cleanName(inp.value); if (api.params.label !== 1) api.setParams({ label: 1 }); else api.rebuild(); });
-        box.appendChild(h('label', { class: 'mm-file-field' }, ['Name on the plaque (10 letters)', inp])); box.nameInput = inp; ui.nameInput = inp;
+        inp.addEventListener('input', function () { plaqueName = cleanName(inp.value); api.rebuild(); });
+        box.appendChild(h('label', { class: 'mm-file-field' }, ['Up to 10 letters', inp])); ui.nameInput = inp; ui.nameBox = box.closest('.mm-acc'); ui.nameBox.hidden = api.params.label !== 1;
       }
 
+      var PLAQUE_ICON = '<rect x="4" y="11" width="32" height="19" rx="3"/>';
       window.MM_GENERATOR = {
         code: 'MM-200',
         category: 'GAMES // STACKING',
@@ -319,28 +319,26 @@
           { name: 'Strawberry Icing', color: COL.P }, { name: 'Lettuce Green', color: COL.L }, { name: 'Cheddar', color: COL.Y }, { name: 'Tangerine', color: COL.O }
         ],
         partNames: partNames,
-        openGroups: ['Tower', 'Size', 'Name plaque'],
-        extrasTitle: 'Name plaque',
+        openGroups: ['Tower size', 'Plaque', 'Name on the plaque'],
+        extrasTitle: 'Name on the plaque',
+        modelTabLabel: 'Edit tower',
+        modelTitle: 'Your tower',
+        modelLockedHint: 'Finish a game first',
+        hideColorTab: true,
+        printButton: true,
         parameters: [
-          { group: 'Tower', key: 'stack', label: 'Which tower', unit: '', min: 0, max: 5, step: 1, value: 0, options: ['My last game', 'Sample: everything', 'Sample: sweet tooth', 'Sample: savoury', 'Sample: market stall', 'Sample: sky high'] },
-          { group: 'Tower', key: 'base', label: 'Base', unit: '', min: 0, max: 2, step: 1, value: 0, options: ['Plate', 'Wooden board', 'Round table'] },
-          { group: 'Tower', key: 'drips', label: 'Syrup drips (extra hold for a crooked tower)', unit: '', min: 0, max: 1, step: 1, value: 0, options: ['Off', 'On'] },
-          { group: 'Tower', key: 'syrup', label: 'Syrup flavor', unit: '', min: 0, max: 3, step: 1, value: 0, options: ['Chocolate', 'Honey', 'Strawberry', 'Vanilla'], showIf: function (p) { return p.drips === 1; } },
-          { group: 'Size', key: 'scale', label: 'Print size', unit: '%', min: 40, max: 150, step: 5, value: 100 },
-          { group: 'Size', key: 'maxH', label: 'Never taller than (shrinks tall towers to fit)', unit: ' mm', min: 80, max: 320, step: 5, value: 175 },
-          { group: 'Plaque', key: 'label', label: 'Plaque text', unit: '', min: 0, max: 3, step: 1, value: 0, options: ['No plaque', 'Name', 'Number of foods', 'Height'] },
+          { group: 'Tower size', key: 'scale', label: 'Print size', unit: '%', min: 40, max: 150, step: 5, value: 100 },
+          { group: 'Tower size', key: 'maxH', label: 'Shrink tower to fit height', unit: ' mm', min: 80, max: 320, step: 5, value: 175 },
+          { group: 'Plaque', key: 'label', label: 'Plaque text', unit: '', min: 0, max: 3, step: 1, value: 0, dots: true, choices: [
+            { label: 'None', svg: '<ellipse cx="20" cy="22" rx="15" ry="7"/><ellipse cx="20" cy="21" rx="9" ry="3.6"/>' },
+            { label: 'Name', svg: PLAQUE_ICON + '<path d="M10 26l3.2-9 3.2 9M11 23.5h4.4M20 17v9M20 17h2.6a2.2 2.2 0 0 1 0 4.4H20h3a2.3 2.3 0 0 1 0 4.6h-3M31 18.6a3.4 3.4 0 0 0-2.4-1.1c-4 0-4 8.2 0 8.2a3.4 3.4 0 0 0 2.4-1.1"/>' },
+            { label: 'Foods', svg: PLAQUE_ICON + '<path d="M9.5 19l2.5-2v9M17 18.5c1-2.5 5-1.8 5 .8 0 2-3 3.7-5 6.7h5M26 17.5h4.5l-2.6 3.3c4 0 3.6 5.2 0 5.2-1.2 0-2-.6-2.4-1.4"/>' },
+            { label: 'Height', svg: '<path d="M13 5h14v30H13zM13 11h5M13 17h8M13 23h5M13 29h8"/>' }
+          ] },
           { tab: 'play', group: 'Game', key: 'level', label: 'Difficulty (from the next game)', unit: '', min: 0, max: 2, step: 1, value: 0, options: ['Easy', 'Normal', 'Wobbly'] },
           { tab: 'play', group: 'Game', key: 'crane', label: 'Aiming', unit: '', min: 0, max: 1, step: 1, value: 0, options: ['Swinging hat', 'Follow my pointer'] },
           { tab: 'play', group: 'Game', key: 'menu', label: 'Menu', unit: '', min: 0, max: 3, step: 1, value: 0, options: ['Everything', 'Sweets', 'Savoury', 'Fruit and veg'] },
           { tab: 'play', group: 'Game', key: 'sound', label: 'Sound', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] }
-        ],
-        presets: [
-          { label: 'Default (my last game)', values: { stack: 0, base: 0, drips: 0, syrup: 0, scale: 100, maxH: 175, label: 0 } },
-          { label: 'Everything', values: { stack: 1, base: 0, drips: 0 } },
-          { label: 'Sweet tooth', values: { stack: 2, base: 0, drips: 0 } },
-          { label: 'Savoury', values: { stack: 3, base: 1, drips: 0 } },
-          { label: 'Market stall', values: { stack: 4, base: 2, drips: 0 } },
-          { label: 'Sky high', values: { stack: 5, base: 1, drips: 0, label: 2 } }
         ],
         tabs: EMBED ? [] : [{ id: 'play', label: 'Play', hint: 'Stack the food as high as you can', mount: mountPlay }],
         tabsFirst: !EMBED,
@@ -352,5 +350,5 @@
         },
         onStage: onStage,
         onFrame: onFrame,
-        build: build
+        build: function (p) { if (ui && ui.nameBox) ui.nameBox.hidden = p.label !== 1; return build(p); } // the name field shows only while the plaque carries a name
       };

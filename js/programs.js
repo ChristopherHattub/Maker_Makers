@@ -734,7 +734,7 @@ const GENERATORS = [
     category: 'GAMES // STACKING',
     thumbnailUrl: 'assets/thumbnails/food-tower.svg',
     programUrl: 'programs/food-tower.html',
-    description: 'A stacking game that ends in a 3D print. A chef hat swings burgers, donuts, cake, sushi and two dozen more foods over a plate; let go at the right moment and pile them as high as you can. Real physics lets them lean and topple, and the size, toppings, colors and landing spot change every time, so every tower is different. When you are done, download your own tower as .STL or a colored .OBJ. Every food is flat, sturdy and beveled underneath, so towers print with few or no supports, and you can pick the size, the base and a name plaque.'
+    description: 'A stacking game that ends in a 3D print. A chef hat swings burgers, donuts, cake, sushi and two dozen more foods over a plate; let go at the right moment and pile them as high as you can. Real physics lets them lean and topple, and the size, toppings, colors and landing spot change every time, so every tower is different. When you are done, set its size, add a name plaque and press Print to download your own tower as a colored .OBJ. Every food is flat, sturdy and beveled underneath, so towers print with few or no supports.'
   },
   {
     slot: 106,

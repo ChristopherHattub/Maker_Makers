@@ -65,6 +65,9 @@ The standalone download depends on those exact tags (see [Standalone download](#
 | `partNames` | no | Maps a mesh name to a label, for example `{ body: 'Ghost body', detail: 'Stamp' }`. |
 | `printMeshes(params, api, built)` | no | Returns the meshes that are really printed, when they differ from the display pose (see [Display pose and print plate](#display-pose-and-print-plate)). |
 | `coloredTabs` | no | Array of generator tab ids that show the part colors (mesh `color` fields and Color-tab paint) instead of the neutral Parametric grey. Holiday Tree's Decorate tab uses it. |
+| `modelTabLabel`, `modelTitle`, `modelLockedHint` | no | Other names for the Parametric tab and its heading, and the tooltip while `api.lockModel(true)` disables the tab. Food Tower. |
+| `hideColorTab` | no | Leaves out the Color tab. |
+| `printButton` | no | `true` replaces the Print tab with a green PRINT button at the bottom right of the 3D view (also `api.print()`). Its popup is the consent modal with a file name field and Export .OBJ. |
 | `hideModelTab` | no | Hides the Parametric tab. Move its controls into a generator tab with `api.takeParams()` (Holiday Tree does). |
 | `showcase` | no | Jewellery render for one tab (see [Showcase render](#showcase-render)). |
 | `minFrame` | no | Smallest model size in mm the camera frames (default 120). Set it for small models. |
@@ -164,7 +167,7 @@ Parameters are sliders only when they are real quantities. Categorical parameter
 
 - **Two options**: two buttons side by side, both always visible, the selected one highlighted (`.mm-toggle`). This covers every on/off switch.
 - **Three or more options**: a dropdown (`<select>`).
-- **Picture pickers** (`choices: [{ label, svg }]`, see Key Clicker's body shape) stay as icon buttons, with any number of options.
+- **Picture pickers** (`choices: [{ label, svg }]`, see Key Clicker's body shape) stay as icon buttons, with any number of options. Add `dots: true` for square pictures with a circle under each that fills green when picked (Food Tower's plaque).
 
 A generator does not build these. Declare a plain integer parameter (`step: 1`, 2 to 8 values) and either give it `options: ['Off', 'On']` (value = `min` + index), or give it a `format` that returns names with no digits (`['None', 'Ball', 'Sparkle'][v]`, `v >= 1 ? 'On' : 'Off'`), which the engine detects automatically. Set `slider: true` on the parameter to opt out. A format that contains digits (`v + ' mm'`) keeps the slider.
 

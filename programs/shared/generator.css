@@ -782,6 +782,27 @@ body.mm-gen.mm-framed .mm-main { margin: 0; }
 .mm-choice[aria-pressed="true"] { background: rgba(0, 229, 255, 0.2); border-color: var(--bp-cyan); color: var(--bp-white); }
 .mm-choice:focus-visible { outline: 2px solid var(--bp-cyan); outline-offset: 2px; }
 
+/* choices with dots: true: square pictures with a radio circle under each, green when picked */
+.mm-choices--dots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mm-choices--dots .mm-choice { justify-content: flex-start; gap: 0.3rem; padding: 0; border: 0; background: none; }
+.mm-choices--dots .mm-choice svg { width: 100%; max-width: 4.4rem; height: auto; aspect-ratio: 1; padding: 0.3rem; border: 2px solid var(--bp-cyan-dim); border-radius: 10px; background: var(--s-card, rgba(6, 21, 45, 0.45)); }
+.mm-choices--dots .mm-choice[aria-pressed="true"] svg { border-color: var(--bp-green); }
+.mm-choice-dot { width: 1.05rem; height: 1.05rem; margin-top: auto; border: 2px solid var(--bp-cyan-dim); border-radius: 50%; }
+.mm-choice[aria-pressed="true"] .mm-choice-dot { border-color: var(--bp-green); background: var(--bp-green); }
+
+/* PRINT button (cfg.printButton): bottom right of the 3D view, with the view buttons moved above it */
+.mm-print-btn {
+  position: absolute; z-index: 3; right: 0.75rem; bottom: 0.75rem; min-width: 5.6rem; min-height: 4rem; padding: 0.5rem 1rem;
+  border: 0; border-radius: 16px; background: #2fa84f; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  box-shadow: 0 4px 0 #1f7a38; cursor: pointer;
+}
+.mm-print-btn:hover { background: #36b959; }
+.mm-print-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1f7a38; }
+.mm-print-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.mm-viewport:has(.mm-print-btn) .mm-view-buttons { bottom: 5.4rem; }
+.mm-modal-box .mm-disclaimer { margin-top: 0.9rem; }
+.mm-tab:disabled { opacity: 0.45; cursor: not-allowed; }
+
 /* Soft themes: a generator page adds body.mm-soft and sets the --s-* tokens to restyle the whole page (snow, studio, ...). */
 body.mm-soft {
   --bp-bg-deep: var(--s-bg); --bp-bg-panel: var(--s-panel); --bp-cyan: var(--s-accent); --bp-cyan-dim: var(--s-accent-dim);
@@ -901,8 +922,12 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-game-text { margin: 0 0 0.75rem; color: var(--bp-muted); font-size: 0.86rem; line-height: 1.45; }
 .mm-game-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .mm-game-acts .mm-btn { min-height: 44px; }
+.mm-game-acts .mm-print-btn { position: static; min-height: 44px; border-radius: 12px; pointer-events: auto; }
 .mm-game[data-phase="idle"] .mm-game-stats, .mm-game:not([data-phase="play"]) .mm-game-bar, .mm-game:not([data-phase="play"]) .mm-game-next, .mm-game[data-phase="result"] .mm-game-stats { display: none; }
-.mm-gen:has(.mm-game:not([hidden])) :is(.mm-view-buttons, .mm-printcheck, #mm-hint, #mm-dims) { display: none; }
+.mm-soft .mm-game :is(.mm-game-stat, .mm-game-next, .mm-game-card, .mm-game-bar .mm-btn) { background: var(--s-card-a); border-radius: 12px; }
+.mm-soft .mm-game-card { border-radius: 20px; }
+.mm-soft .mm-game .mm-game-drop, .mm-soft .mm-game .mm-btn--solid { background: var(--s-accent); color: #fff; }
+.mm-gen:has(.mm-game:not([hidden])) :is(.mm-view-buttons, .mm-viewport > .mm-print-btn, .mm-printcheck, #mm-hint, #mm-dims) { display: none; }
 .mm-gen:has(.mm-game:not([hidden])) .mm-toast { top: 6.2rem; bottom: auto; z-index: 6; }
 @media (max-width: 860px) {
   .mm-game { padding: 0.45rem; }
