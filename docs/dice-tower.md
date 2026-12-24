@@ -31,7 +31,7 @@ These numbers came from a rigid-body simulation against the real mesh (not in th
 | Dragon keep | 0 | 12 | 0 | 12 |
 | Library | 0 | 4 | 0 | 11 |
 | Lighthouse | 0 | 3 | 0 | 8 |
-| Pocket keep (13 mm) | 0 | 2 | 0 | 26 |
+| Pocket keep (13 mm) | 0 | 1 | 0 | 25 |
 | Big dice keep (24 mm) | 1 | 2 | 0 | 10 |
 
 An earlier table here was too kind: that simulation left out the slope of the arch. So a handful of largest-size dice can still jam; choose the next size up for that. A 20 mm D20 fits the Medium tower (none of 40 stuck). When three d6 are dropped, about one run in four leaves a die resting in the doorway, within reach. Simulated only, not printed.
