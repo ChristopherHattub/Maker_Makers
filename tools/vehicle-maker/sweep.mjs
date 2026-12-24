@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Random sweep for the Vehicle Generator (programs/vehicle-maker.html), run after any change to vehicleModel,
-// wheelLayout, tireShell, bodySection or the shim. For the defaults, every preset and N random slider/option sets it checks:
+// the warp curves, the shim or the Blender models. For the defaults, every preset and N random slider/option sets it checks:
 //   1. every mesh is watertight and manifold (after welding at 0.001 mm),
 //   2. the shim's lowest point is the lowest point of the model,
 //   3. no tire or hub-face vertex lies inside the body, cabin or shim, and no body vertex (the axle pins included) lies
@@ -14,6 +14,7 @@ const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (se
 const html = readFileSync(new URL('../../programs/vehicle-maker.html', import.meta.url), 'utf8');
 const src = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const win = {};
+new Function('window', readFileSync(new URL('../../programs/shared/models-vehicle.js', import.meta.url), 'utf8'))(win);
 new Function('window', 'document', src)(win, {});
 const G = win.MM_GENERATOR;
 
@@ -35,7 +36,7 @@ function manifold(pos) {
   return bad;
 }
 
-// Point inside a closed mesh: parity of crossings of a ray along +y, triangles bucketed by x, z.
+// Point inside a mesh of closed shells that may overlap: winding number along +y, triangles bucketed by x, z.
 function grid(pos, cell = 3) {
   const g = new Map();
   for (let t = 0; t < pos.length; t += 9) {
@@ -47,7 +48,9 @@ function grid(pos, cell = 3) {
   }
   return { g, pos, cell };
 }
-function inside(G2, x, y, z) {
+// two rays a hair apart must agree, so a ray that grazes a shared edge is not counted
+function inside(G2, x, y, z) { return ray(G2, x, y, z) && ray(G2, x + 3.1e-3, y, z - 2.3e-3); }
+function ray(G2, x, y, z) {
   const { g, pos, cell } = G2, list = g.get(Math.floor(x / cell) + ',' + Math.floor(z / cell));
   if (!list) return false;
   let c = 0;
@@ -60,9 +63,9 @@ function inside(G2, x, y, z) {
     const u = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d, v = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d, w = 1 - u - v;
     if (u < 0 || v < 0 || w < 0) continue;
     const yy = u * pos[t + 1] + v * pos[t + 4] + w * pos[t + 7];
-    if (yy > y) c++;
+    if (yy > y) c += d > 0 ? 1 : -1;
   }
-  return c % 2 === 1;
+  return c !== 0;
 }
 function hit(A, B, step, tol) { // vertices of A inside mesh B (moved tol mm towards the inside is not done: strict test)
   const grdB = grid(B);
@@ -83,8 +86,8 @@ function runCase(label, p) {
   meshes.forEach((m) => { for (let i = 1; i < m.positions.length; i += 3) { low = Math.min(low, m.positions[i]); if (m.name === 'shim') shimLow = Math.min(shimLow, m.positions[i]); } });
   if (Math.round(p.shim) >= 1 && shimLow > low + 1e-4) out.push(label + ': shim is not the lowest part');
   const tire = cat('tire'), rim = cat('rim');
-  // wheels apart from each other: the four tires are separate shells, test each against body, cabin, shim
-  const solids = ['body', 'cabin', 'shim'].filter((n) => by[n]).map((n) => [n, cat(n)]);
+  // wheels apart from each other: the four tires are separate shells, test each against body, cabin, trim, shim
+  const solids = ['body', 'cabin', 'trim', 'shim'].filter((n) => by[n]).map((n) => [n, cat(n)]);
   solids.forEach(([n, pos]) => {
     const a = hit(tire, pos, 5), b = hit(rim, pos, 3);
     if (a || b) out.push(label + ': tire/rim vertices inside ' + n + ' (' + a + ', ' + b + ')');

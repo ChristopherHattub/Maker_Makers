@@ -78,9 +78,8 @@ def superhexagon(x, y, r):
     return Polygon([(x + r * math.cos(math.radians(60 * i)), y + r * math.sin(math.radians(60 * i))) for i in range(6)])
 
 
-def tire(style, R, w, rr):
+def tire(style, R, w, rr, seg=108):
     """Tire carcass with tread. z = 0 is the outer face, the tire runs down to z = -w. rr = rim radius (inner edge)."""
-    seg = 180
     s = min(1.5, w * 0.24)
     depth = {0: 0.0, 1: 0.45, 2: 0.85, 3: 1.25, 4: 0.4}[style]
     base = R - depth

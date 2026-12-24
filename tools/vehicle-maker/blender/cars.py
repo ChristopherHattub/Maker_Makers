@@ -19,14 +19,14 @@ class Car:
         s.rgt, s.rgb = s.rear_glass       # rear glass top and base (x, z)
         s.roofz = curve(*s.roof)
         W = s.W2
-        n = [int(round((s.nose - s.tail) / 0.95)), 40, 34]
+        n = [int(round((s.nose - s.tail) / 1.2)), 34, 28]
         zt = max(z for _, z in s.deck)
         s.body = Skin(s.f_body, ((s.tail + 8, s.nose - 8), (-W + 7, W - 7), (5.5, min(z for _, z in s.deck[1:-1]) - 5)),
                       ((s.tail - 3, s.nose + 4), (-W - 3, W + 3), (-2, zt + 5)), n, (0.45, 0.6, 0.45))
         zr = max(z for _, z in s.roof)
         z0 = min(s.wsb[1], s.rgb[1]) - 2.2
         s.cab = Skin(s.f_cab, ((s.rgt[0] + 5, s.wst[0] - 5), (-s.cw + 7, s.cw - 7), (z0 + 1.0, zr - 5)),
-                     ((s.rgb[0] - 6, s.wsb[0] + 6), (-s.cw - 2.5, s.cw + 2.5), (z0 - 1, zr + 3)), (56, 34, 20), (0.5, 0.6, 0.5))
+                     ((s.rgb[0] - 6, s.wsb[0] + 6), (-s.cw - 2.5, s.cw + 2.5), (z0 - 1, zr + 3)), (44, 26, 17), (0.5, 0.6, 0.5))
         s.cab_z0 = z0
         big = (s.body.inner, s.body.outer)
         s.fine = s.finetop = Skin(s.f_body, big[0], big[1], [int((s.nose - s.tail) / 0.6), 64, 44], (0.2, 0.5, 0.3))
@@ -73,7 +73,7 @@ class Car:
         f = smax(side, front, s.r_front)
         f = smax(f, rear, s.r_rear)
         f = smax(f, top, s.r_top)
-        low = np.maximum(np.maximum(side + 1.0 - z, front + 1.6 - z), rear + 1.6 - z) * 0.707   # 45 degree lower edge
+        low = np.maximum(np.maximum(side + 0.5 - z, front + 0.7 - z), rear + 0.7 - z) * 0.707   # 45 degree lower edge
         return np.maximum(np.maximum(f, low), -z)
 
     def wind_x(s, z):
@@ -129,6 +129,15 @@ class Car:
     def body_y(s, x, z):
         return s._ray(s.f_body, (x, 0, z), (0, 1, 0))
 
+    def body_ys(s, x, z):
+        """body_y for arrays."""
+        lo, hi = np.zeros(len(x)), np.full(len(x), 60.0)
+        for _ in range(36):
+            m = (lo + hi) / 2
+            t = s.f_body(x, m, z) < 0
+            lo, hi = np.where(t, m, lo), np.where(t, hi, m)
+        return lo
+
     def top_z(s, x, y=0):
         return 6 + s._ray(s.f_body, (x, y, 6), (0, 0, 1))
 
@@ -152,7 +161,7 @@ class Car:
             yo = s.body_y(xc, s.ax + s.Rw + 1.0)
             cap = min(s.top_z(xc, y) for y in (0.55 * s.W2, 0.75 * s.W2)) - 1.7
             if s.kind == 'bed' and xc == s.xr:
-                cap = s.ax + s.Rw + 0.6
+                cap = s.ax + s.Rw + 2.4
             hw = lambda dx: s.body_y(xc + dx, s.ax + 0.5 * s.Rw) if abs(dx) > 0.6 * s.Rw else yo
             ys = [s.well_y] + [s.well_y + (yo - 0.6 - s.well_y) * q / 8 for q in range(1, 9)] + [yo + 3]
             rings = []
@@ -178,7 +187,7 @@ class Car:
         """Pickup: an open cargo bed with wheel tubs and a ribbed floor, plus the things that can go in it."""
         x0, x1 = s.tail + 2.6, s.rgb[0] - 1.6
         yi, zf = s.W2 * 0.93 - 2.4, s.bed_floor
-        tubz = s.ax + s.Rw + 2.3
+        tubz = s.ax + s.Rw + 4.0
         hole = prism(rrect((x0 + x1) / 2, 0, x1 - x0, 2 * yi, 1.2), 'z', zf, 60)
         tubs = [bevel(cube(s.xr - s.Rw - 2, s.xr + s.Rw + 2, *(sorted((sd * (s.well_y - 1.8), sd * 40))), zf - 1, tubz), 0.8) for sd in SIDES]
         hole = cut(hole, *tubs)
@@ -228,6 +237,10 @@ class Car:
 def ramp(t):
     t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def lin2(t):
+    return np.clip(t, 0, 1)
 
 
 def silhouette(car):
@@ -370,8 +383,8 @@ def detail(c):
     trim.append(c.hug(front(disc(0, c.badge_f, 1.15)), 0.5 if not mouth.contains(Point(0, c.badge_f)) else 0.55, 2.8))
     trim.append(c.hug(rear(disc(0, c.badge_r, 1.0)), 0.45))
     # sill moulding and window belt line
-    sill = lambda x, y, z: 0.12 + 0.75 * ramp((z - 0.1) / 0.9) * (1 - ramp((z - 2.0) / 0.5))
-    trim.append(c.hug(sides(sbox(c.xr + c.Rw + 0.9, 0, c.xf - c.Rw - 0.9, 2.6)), sill, 1.2))
+    sill = lambda x, y, z: 0.12 + 0.75 * lin2((z - 0.4) / 0.9) * (1 - ramp((z - 2.0) / 0.5))
+    trim.append(c.hug(sides(sbox(c.xr + c.Rw + 0.9, 0, c.xf - c.Rw - 0.9, 2.6)), sill, 1.23))
     P['trim'] = join(*trim)
 
     # ------------------------------------------------ lights
@@ -415,48 +428,58 @@ def detail(c):
     zone_f = lambda z0, z1, back=0: prism(sbox(fr + 1.2 + back, z0, N + 9, z1), 'y', -W - 9, W + 9)
     zone_r = lambda z0, z1, back=0: prism(sbox(T - 9, z0, rr - 1.2 - back, z1), 'y', -W - 9, W + 9)
     fade = lambda x: ramp((x - fr - 1.2) / 6)
-    P['fbump:1'] = c.hug(zone_f(0.15, 2.4), lambda x, y, z: (0.15 + 1.75 * fade(x)) * lin((z - 0.1) / 1.5), 1.2)
-    P['fbump:2'] = fuse(c.hug(zone_f(0.15, 2.4), lambda x, y, z: (0.15 + 1.9 * fade(x)) * lin((z - 0.1) / 1.6), 1.2),
+    P['fbump:1'] = c.hug(zone_f(0.15, 2.9), lambda x, y, z: (0.15 + 1.75 * fade(x)) * lin((z - 0.5) / 2.0), 1.2)
+    P['fbump:2'] = fuse(c.hug(zone_f(0.15, 2.9), lambda x, y, z: (0.15 + 1.9 * fade(x)) * lin((z - 0.5) / 2.3), 1.2),
                         c.hug(half_solid(lambda s: prism(Polygon([(s * a, b) for a, b in ((W * 0.62, 2), (W * 1.2, 2), (W * 1.2, 6.8), (W * 0.74, 5.4))]), 'x', fr + 3, N + 9)),
                               lambda x, y, z: 1.1 * lin((z - 1.8) / 1.6) * lin((7.4 - z) / 1.2) * fade(x), 1.2))
     h = c.bump_h
-    truck = c.hug(zone_f(0.15, h), lambda x, y, z: 2.7 * lin((z - 0.1) / 2.7) * lin((h + 0.5 - z) / 0.9) * lin((x - fr) / 3), 1.5)
+    truck = c.hug(zone_f(0.15, h), lambda x, y, z: 2.7 * lin((z - 0.5) / 2.9) * lin((h + 0.5 - z) / 0.9) * lin((x - fr) / 3), 1.5)
     nx = c.nose_at(0, 4.5)
     hooks = [prism(rrect(0, 4.6, 0.01, 0.01, 0.001), 'x', 0, 1)] if False else []
     fogs = [c.hug(front(disc(s * W * 0.62, h * 0.55, 1.35).difference(disc(s * W * 0.62, h * 0.55, 0.75))), 3.3, 1.5) for s in SIDES]
     P['fbump:3'] = fuse(truck, *fogs, *hooks)
     bull = [tube(arcpath([(c.nose_at(0, 2.5) - 1, s * W * 0.34, 2.4), (N + 2.6, s * W * 0.34, 4.2), (N + 2.9, s * W * 0.34, c.guard_z), (N + 1.6 - c.guard_back, s * W * 0.30, c.guard_z + 1.8)], 1.5), 0.85) for s in SIDES]
     rail = tube([(N + 2.9, -W * 0.34, c.guard_z), (N + 2.9, W * 0.34, c.guard_z)], 0.8)
-    P['fbump:4'] = fuse(c.hug(zone_f(0.15, h), lambda x, y, z: 2.7 * lin((z - 0.1) / 2.7) * lin((h + 0.5 - z) / 0.9) * lin((x - fr) / 3), 1.5), *bull, rail)
-    P['rbump:1'] = c.hug(zone_r(0.15, 5.4), lambda x, y, z: 1.6 * lin((z - 0.1) / 1.9) * lin((5.9 - z) / 0.9) * ramp((rr - 1.2 - x) / 5), 1.3)
+    P['fbump:4'] = fuse(c.hug(zone_f(0.15, h), lambda x, y, z: 2.7 * lin((z - 0.5) / 2.9) * lin((h + 0.5 - z) / 0.9) * lin((x - fr) / 3), 1.5), *bull, rail)
+    P['rbump:1'] = c.hug(zone_r(0.15, 5.4), lambda x, y, z: 1.6 * lin((z - 0.5) / 1.8) * lin((5.9 - z) / 0.9) * ramp((rr - 1.2 - x) / 5), 1.3)
     dw = W * 0.56
     fins = unary_union([sbox(q - 0.45, 0, q + 0.45, 3.6) for q in np.linspace(-dw, dw, 7)])
-    P['rbump:2'] = fuse(c.hug(rear(soft(Polygon([(-dw - 2, 0.3), (dw + 2, 0.3), (dw, 3.6), (-dw, 3.6)]), 0.3)), lambda x, y, z: 0.7 * lin((z - 0.1) / 0.9), 1.4),
-                        c.hug(rear(fins), lambda x, y, z: 2.2 * lin((z - 0.1) / 2.2), 1.4))
-    step = c.hug(zone_r(0.15, h), lambda x, y, z: 2.7 * lin((z - 0.1) / 2.7) * lin((h + 0.4 - z) / 0.6) * lin((rr - x) / 3), 1.5)
+    P['rbump:2'] = fuse(c.hug(rear(soft(Polygon([(-dw - 2, 0.3), (dw + 2, 0.3), (dw, 3.6), (-dw, 3.6)]), 0.3)), lambda x, y, z: 0.7 * lin((z - 0.5) / 0.9), 1.4),
+                        c.hug(rear(fins), lambda x, y, z: 2.2 * lin((z - 0.5) / 2.3), 1.4))
+    step = c.hug(zone_r(0.15, h), lambda x, y, z: 2.7 * lin((z - 0.5) / 2.9) * lin((h + 0.4 - z) / 0.6) * lin((rr - x) / 3), 1.5)
     P['rbump:3'] = cut(step, prism(rrect(0, pz, 11.2, 4.6, 0.6), 'x', T - 9, T - 0.55)) if pz < h else step
 
     # ------------------------------------------------ wheel arch flares, side steps
     def flare(d0, wid, rivets):
-        def dd(x, y, z):
-            xc = np.where(x > 0, c.xf, c.xr)
-            r = np.hypot(x - xc, z - c.ax)
-            t = (r - c.Rw) / wid
-            ang = np.arctan2(z - c.ax, np.abs(x - xc))
-            return d0 * (0.7 + 0.3 * lin(t / 0.4)) * lin((1.02 - t) / 0.3) * ramp((ang + 0.12) / 0.55) - 0.25 * (1 - ramp((ang + 0.12) / 0.3))
-        regs = [disc(xc, c.ax, c.Rw + wid + 0.1, 24).difference(disc(xc, c.ax, c.Rw + 0.05, 24)).intersection(sbox(-99, c.ax - 0.5, 99, min(99, c.flare_top))) for xc in (c.xf, c.xr)]
-        o = c.hug(sides(unary_union(regs)), dd, 0.9, c.fine)
-        o = cut(o, prism(sbox(-99, -99, 99, 99), 'z', c.top_min + 1.2, 99)) if False else o
-        if rivets:
-            pts = [disc(xc + (c.Rw + wid * 0.62) * math.cos(a), c.ax + (c.Rw + wid * 0.62) * math.sin(a), 0.42, 4) for xc in (c.xf, c.xr) for a in np.radians((35, 62, 90, 118, 145))]
-            pts = [q for q in pts if q.centroid.y < c.flare_top - 0.6]
-            o = fuse(o, c.hug(sides(unary_union(pts)), d0 + 0.3, 0.5))
-        return o
+        """An arch moulding swept round the wheel opening, standing on the body side."""
+        prof = [(0.05, -1.1), (0.05, 0.62), (0.14, 0.9), (0.32, 1.0), (0.62, 0.97), (0.86, 0.72), (1.0, 0.2), (1.0, -1.1)]
+        A = np.linspace(math.radians(-4), math.radians(184), 45)
+        out = []
+        for xc in (c.xf, c.xr):
+            fadeA = ramp((A + 0.07) / 0.5) * ramp((math.pi + 0.07 - A) / 0.5)
+            rings = []
+            pts = [(xc + (c.Rw + wid * t) * math.cos(a), min(c.ax + (c.Rw + wid * t) * math.sin(a), c.flare_top)) for a in A for t, _ in prof]
+            y = c.body_ys(np.array([q[0] for q in pts]), np.array([q[1] for q in pts])).reshape(len(A), len(prof))
+            for i, a in enumerate(A):
+                ring = []
+                for k, (t, h) in enumerate(prof):
+                    x, z = pts[i * len(prof) + k]
+                    lift = (0.12 + h * d0 * (0.25 + 0.75 * fadeA[i])) if h > 0 else h
+                    z = z + (0.05 * k if z >= c.flare_top else 0)
+                    ring.append((x, y[i][min(max(k, 1), len(prof) - 2)] + lift, z))
+                rings.append(ring)
+            o = loft(rings)
+            if rivets:
+                for a in np.radians((32, 61, 90, 119, 148)):
+                    x, z = xc + (c.Rw + wid * 0.5) * math.cos(a), min(c.ax + (c.Rw + wid * 0.5) * math.sin(a), c.flare_top - 0.7)
+                    o = fuse(o, move(cyl(0.5, -0.8, 0.45, 12, 'y', 0.15), x=x, y=c.body_y(x, z) + d0, z=z))
+            out.append(pair(o))
+        return join(*out)
     P['flares:1'] = flare(0.8, 1.9, False)
-    P['flares:2'] = flare(1.7, 2.9, True)
+    P['flares:2'] = flare(1.7, min(2.9, c.flare_top - c.ax - c.Rw + 0.6), True)
     sx0, sx1 = c.xr + c.Rw + 1.0, c.xf - c.Rw - 1.0
-    P['steps:1'] = c.hug(sides(sbox(sx0, 0.12, sx1, 3.6)), lambda x, y, z: 1.9 * lin((z - 0.1) / 1.9) * lin((4.0 - z) / 1.2) * (0.55 + 0.45 * lin((sx1 - x) / 16)), 1.2)
-    brd = c.hug(sides(sbox(sx0, 0.12, sx1, 3.7)), lambda x, y, z: 3.2 * lin((z - 0.1) / 3.2), 1.4)
+    P['steps:1'] = c.hug(sides(sbox(sx0, 0.12, sx1, 3.6)), lambda x, y, z: 1.9 * lin((z - 0.4) / 2.1) * lin((4.0 - z) / 1.2) * (0.55 + 0.45 * lin((sx1 - x) / 16)), 1.07)
+    brd = c.hug(sides(sbox(sx0, 0.12, sx1, 3.7)), lambda x, y, z: 2.9 * lin((z - 0.4) / 3.1), 1.37)
     grips = unary_union([sbox(q - 0.35, -W - 9, q + 0.35, W + 9) for q in np.arange(sx0 + 2, sx1 - 1, 1.8)])
     P['steps:2'] = fuse(brd, both(c.hug(sides(sbox(sx0 + 1, 2.6, sx1 - 1, 4.1)), 2.7, -0.7 + 1.2), prism(grips, 'z', 3, 4.1)))
 
@@ -503,10 +526,22 @@ def detail(c):
         bz0 = lambda x, y=0: c.roof_at(x, y)
         hw = c.cab_side(xe + 6, c.roof_at(xe + 6) - 3.2) * 0.96
         zb = c.roof_at(xe + 6) - 3.6
-    reg = lambda d: prism(soft(Polygon([(xe - 6, -hw), (xe + d - 2, -hw), (xe + d, -hw * 0.8), (xe + d, hw * 0.8), (xe + d - 2, hw), (xe - 6, hw)]), 0.6), 'z', zb, 80)
-    up = lambda x, z: lin((z - zb - 1.0) / 1.8)
-    P['spoiler:1'] = c.hug(reg(5), lambda x, y, z: 1.35 * ramp((xe + 5.2 - x) / 5) * up(x, z), 1.0, sk)
-    P['spoiler:2'] = c.hug(reg(9), lambda x, y, z: 3.4 * lin((xe + 9.2 - x) / 9) ** 1.6 * up(x, z), 1.0, sk)
+    def tail_lip(length, rise):
+        """A spoiler growing out of the panel: a concave ramp up to a crisp trailing edge that follows the curve of the tail."""
+        yy = np.linspace(-hw, hw, 41)
+        rings = []
+        for y in yy:
+            e = abs(y) / hw
+            end = ramp((1 - e) / 0.14)
+            x0 = xe + 0.55 + (c.bow_r * 0.9 if c.kind == 'trunk' else c.back_bow * 0.8) * e ** 2.6
+            q = np.linspace(0, 1, 9)
+            top = [(x0 + length * (1 - t), bz0(x0 + max(length * (1 - t), 1.6), y) + 0.05 + rise * (0.15 + 0.85 * end) * t ** 1.7) for t in q]
+            zt = top[-1][1]
+            zb0 = bz0(x0 + 2.4, y) - 2.4
+            rings.append([(x0 + length, y, bz0(x0 + length, y) - 1.5)] + [(a, y, b) for a, b in top] + [(x0 + 0.25, y, zt - 0.7), (x0 + 2.2, y, zb0)])
+        return loft(rings)
+    P['spoiler:1'] = tail_lip(5.5, 1.5)
+    P['spoiler:2'] = tail_lip(9.0, 3.6)
     def wing(xm, rise, chord, span, plate):
         z = bz0(xm) + rise
         foil = []
@@ -568,7 +603,7 @@ def detail(c):
     drop(seam)
 
     # ------------------------------------------------ mirrors, handles, exhaust
-    xm3 = float(c.wind_x(np.array([belt(c.wsb[0]) + 3.0]))[0]) - 3.4
+    xm3 = float(c.wind_x(np.array([belt(c.wsb[0]) + 3.0]))[0]) - 3.4 - getattr(c, 'mirror_back', 0)
     for k, S in ((1, 1.0), (2, 1.35)):
         zm = belt(xm3) + 1.6 + S * 1.2
         y0 = c.cab_side(xm3, zm)

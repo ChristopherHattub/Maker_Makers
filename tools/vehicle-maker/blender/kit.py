@@ -113,6 +113,19 @@ def bevel(ob, w, seg=2, angle=35):
     return bake(ob)
 
 
+def roll_top(ob, z, w, seg=2):
+    """Round only the top rim (height z) of an extruded plate."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.dissolve_limit(bm, angle_limit=0.01, verts=bm.verts, edges=bm.edges)
+    rim = [e for e in bm.edges if all(abs(v.co.z - z) < 1e-4 for v in e.verts) and len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.5]
+    bmesh.ops.bevel(bm, geom=rim, offset=w, segments=seg, profile=0.5, affect='EDGES', clamp_overlap=True)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
+
+
 def subsurf(ob, n=2):
     m = ob.modifiers.new('sub', 'SUBSURF')
     m.levels = n
@@ -234,6 +247,7 @@ def revolve(prof, seg=48, axis='z', arc=None):
     bm.from_mesh(ob.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context='EDGES')
     bm.to_mesh(ob.data)
     bm.free()
     outward(ob)
