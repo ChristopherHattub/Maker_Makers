@@ -494,5 +494,6 @@
         key('neck', 'outfit', 'wingSize'); R.key += hold ? 1 : 0;
         wearNeck(p, R, { bone: 'chest', y: N.y - 5, z: N.z, lift: outfit ? 0.5 : 0, box: Object.assign({}, o.boxes.chest, { avoid: wings.map(function (w) { return [w[0], w[1] + 0.8]; }).concat([['head', g + 0.9]]), cell: o.fine }) }, o);
         key('hold', 'holdSize', 'wingSize');
-        carry(p, R, { bone: 'wingR', bed: 4, grip: L.wingAt[0] - 4, x: L.wingX + 0.7, z: L.wingAt[1], lean: 0.05, avoid: [['head', g + 1.8], ['chest', g + 1.2]] }, o);
+        var bed = hold === 6 ? Math.max(4, L.wingAt[0] - 9.3 * p.holdSize / 100 - 8) : 4; // an egg has no stick, so it goes up against the wing
+        carry(p, R, { bone: 'wingR', bed: bed, grip: L.wingAt[0] - bed, x: L.wingX + 0.7, z: L.wingAt[1], lean: 0.05, avoid: [['head', g + 1.8], ['chest', g + 1.2]] }, o);
       }
