@@ -43,12 +43,14 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [hanukkah.md](hanukkah.md) | The six Hanukkah generators (slots 155-159 and 161): dreidel, menorah, gelt chain, gear toy, fidget spinner, infinity cube |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): eleven item-shaped clickers on an MX-style switch, loft geometry, estimated switch dimensions |
 | [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slot 166 Flexi Chick, slot 167 Flexi Octopus, slot 168 Flexi Penguin, slot 169 Flexi Dragon, slot 170 Scorpion, slot 171 Snake, slot 172 Cat, slot 173 Crocodile): the shape kit, joints, wardrobe, reactions and checks |
+| [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |
 | [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |
 | [zoetrope.md](zoetrope.md) | The Zoetrope (slot 121): slotted drum on a print-in-place pin, picture strip pieces, the four picture sets, how to add one |
 | [wall-panel.md](wall-panel.md) | The Wall Panel Maker (slot 116): text panel with a drag-and-drop Elements tab, print-in-place checkboxes, sliders, progress bars and dials |
 | [battery-dispenser.md](battery-dispenser.md) | The Battery Dispenser (slot 111): AA and AAA gravity stacks, ramp and lip, arched front windows, the dispense checks |
 | [holiday-tree-topper.md](holiday-tree-topper.md) | The Holiday Tree Topper (slot 107): faceted star on a print-in-place spinning cone, socket geometry, clearances, print-check alignment |
 | [energy-saber.md](energy-saber.md) | The Energy Saber (slot 110): telescoping print-in-place blade tubes, catch and clearance geometry, hilt styles, how it is tested |
+| [holiday-kit.md](holiday-kit.md) | The holiday kit (`tools/holiday`): how 25 holiday and birthday generators are built from shared shapes, flat plates and lettering, and which ones |
 | [gift-box.md](gift-box.md) | The Gift Box (slot 16): stickers and the text stamp |
 | [snowman-builder.md](snowman-builder.md) | Snowman Builder: pieces, mittens, and how they follow the body sliders |
 | [gingerbread-house.md](gingerbread-house.md) | The Gingerbread House (slot 113): one-piece hollow house, Decorate tab with 38 decorations, no supports |

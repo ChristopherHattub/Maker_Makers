@@ -32,24 +32,6 @@
    "band": "#f2a31b"
   }
  },
- "skull-sculptor": {
-  "colors": {
-   "skull": "#ece6d3",
-   "eyes": "#181a22",
-   "nose": "#181a22",
-   "mouth": "#181a22",
-   "base": "#3a3f4c",
-   "teeth": "#f7f2e2"
-  }
- },
- "spider": {
-  "colors": {
-   "head": "#2b2e3a",
-   "abdomen": "#4a2d6e",
-   "eyes": "#ff5252",
-   "legs": "#20222c"
-  }
- },
  "snowflake": {
   "colors": {
    "arms": "#cfeaff",
@@ -112,77 +94,6 @@
    "inner": "#d98c4a"
   }
  },
- "turkey-builder": {
-  "colors": {
-   "body": "#8b5a2b",
-   "head": "#a0663a",
-   "beak": "#f2b705",
-   "wattle": "#d7263d",
-   "eyes": "#111111",
-   "feathers": "#d9641e",
-   "inner": "#f2b705",
-   "base": "#6b4423"
-  }
- },
- "cornucopia": {
-  "colors": {
-   "horn": "#c58a3c",
-   "apples": "#d7263d",
-   "gourds": "#f28c28",
-   "grapes": "#7b3fa0",
-   "stems": "#4f7a35"
-  }
- },
- "leaf-press": {
-  "colors": {
-   "leaf": "#e0882a",
-   "veins": "#b8561a",
-   "stem": "#7a4b26",
-   "loop": "#7a4b26"
-  }
- },
- "pumpkin-pie-slice": {
-  "colors": {
-   "tin": "#b8bec9",
-   "lid": "#d1d6df",
-   "crust": "#d9a35a",
-   "cream": "#f8f1e0"
-  }
- },
- "acorn-pinecone-set": {
-  "colors": {
-   "nut": "#b9803f",
-   "cap": "#7a4b26",
-   "stem": "#5a3a1c",
-   "cone": "#8c5a33"
-  }
- },
- "scarecrow-stacker": {
-  "colors": {
-   "shirt": "#c0392b",
-   "patches": "#f2b705",
-   "post": "#7a4b26",
-   "arms": "#d9a35a",
-   "straw": "#e8c15a",
-   "head": "#f0c987",
-   "eyes": "#111111",
-   "nose": "#f28c28",
-   "mouth": "#111111",
-   "hat": "#6b4423",
-   "band": "#f2b705",
-   "base": "#7a4b26"
-  }
- },
- "gratitude-place-cards": {
-  "colors": {
-   "card": "#fdf3dc",
-   "border": "#d9641e",
-   "lettering": "#8a3d12",
-   "motif": "#e8872a",
-   "motifTrim": "#b8561a",
-   "stand": "#c58a3c"
-  }
- },
  "countdown-clock": {
   "colors": {
    "face": "#f5f7ff",
@@ -192,16 +103,6 @@
    "numerals": "#1d2230",
    "year": "#d7263d",
    "hands": "#1d2230"
-  }
- },
- "confetti-cannon": {
-  "colors": {
-   "ribbon": "#ff5ca8",
-   "cannon": "#7b3fe4",
-   "stripes": "#ffd23f",
-   "dots": "#2ec4b6",
-   "stars": "#ffd23f",
-   "streamers": "#ff5ca8"
   }
  },
  "party-hat": {
@@ -220,65 +121,6 @@
    "loop": "#ff5ca8"
   }
  },
- "conversation-hearts": {
-  "colors": {
-   "candy": "#ff8fb8",
-   "text": "#b0165a"
-  }
- },
- "valentines-card": {
-  "colors": {
-   "card": "#ff4d6d",
-   "picture": "#fff0f3",
-   "border": "#c9184a",
-   "lettering": "#ffffff",
-   "leg": "#c9184a",
-   "hinge": "#9d0d3a"
-  }
- },
- "egg-decorator": {
-  "colors": {
-   "egg": "#7ed6e6",
-   "pattern": "#ff7aa8"
-  }
- },
- "bunny-builder": {
-  "colors": {
-   "body": "#f7f4ee",
-   "head": "#f7f4ee",
-   "ears": "#f7f4ee",
-   "earInner": "#ffb3c7",
-   "eyes": "#2a2430",
-   "nose": "#ff7aa0",
-   "cheeks": "#ffb3c7",
-   "tail": "#ffffff",
-   "feet": "#ffb3c7",
-   "extra": "#ff8a3d"
-  }
- },
- "chick-hatcher": {
-  "colors": {
-   "shell": "#ffe9a8",
-   "cap": "#f7f4ee",
-   "chick": "#ffd23f",
-   "beak": "#f28c28",
-   "eyes": "#111111",
-   "tuft": "#ffb703"
-  },
-  "hide": [
-   "cap"
-  ]
- },
- "flower-pot": {
-  "colors": {
-   "pot": "#c8643c",
-   "soil": "#5a3a22",
-   "stems": "#3f8f4a",
-   "leaves": "#4fb35a",
-   "blooms": "#ff6fa5",
-   "centers": "#ffd23f"
-  }
- },
  "butterfly-wings": {
   "colors": {
    "wings": "#ff8f3d",
@@ -287,14 +129,6 @@
    "spots": "#fff3b0",
    "body": "#2a1a4a",
    "antennae": "#2a1a4a"
-  }
- },
- "egg-basket": {
-  "colors": {
-   "basket": "#c58a3c",
-   "handle": "#a56a28",
-   "eggs": "#ff8fb8",
-   "bands": "#ffd23f"
   }
  },
  "cake-stacker": {
@@ -306,28 +140,11 @@
    "candles": "#ffd23f"
   }
  },
- "candle-number": {
-  "colors": {
-   "border": "#ff5ca8",
-   "digits": "#ffd23f",
-   "beads": "#2ec4b6",
-   "flame": "#ff8a1f"
-  }
- },
  "pinata": {
   "colors": {
    "body": "#ff5ca8",
    "lid": "#ffd23f",
    "fringe": "#2ec4b6"
-  }
- },
- "banner-letters": {
-  "colors": {
-   "ribbon": "#ffd23f",
-   "flagsA": "#ff5ca8",
-   "flagsB": "#2ec4b6",
-   "letters": "#ffffff",
-   "trim": "#7b3fe4"
   }
  },
  "party-popper": {
@@ -428,55 +245,6 @@
    ]
   }
  },
- "pot-of-gold": {
-  "colors": {
-   "pot": "#2a2f3c",
-   "collar": "#555d70",
-   "belt": "#5a3a1c",
-   "emblem": "#4cc96a",
-   "gold": "#ffd23f",
-   "coins": "#ffc300",
-   "spill": "#ffd23f"
-  }
- },
- "leprechaun-hat": {
-  "colors": {
-   "hat": "#1f8a4c",
-   "band": "#1d2230",
-   "emblem": "#ffd23f"
-  }
- },
- "lucky-horseshoe": {
-  "colors": {
-   "shoe": "#b8bec9",
-   "clover": "#2ea44f"
-  }
- },
- "clover-chain": {
-  "colors": {
-   "clovers": "#2ea44f",
-   "veins": "#1b6b34",
-   "bridges": "#4cc96a",
-   "rings": "#ffd23f"
-  }
- },
- "firework-burst": {
-  "colors": {
-   "spokes": "#ffd23f",
-   "tips": "#ff5ca8",
-   "hub": "#ff8a1f",
-   "ring": "#3b82f6",
-   "loop": "#cbd5e1"
-  }
- },
- "star-spangled-star": {
-  "colors": {
-   "plate": "#1d3a8a",
-   "rim": "#d7263d",
-   "centre": "#f5f7ff",
-   "spangles": "#ffffff"
-  }
- },
  "geo-vase": {
   "colors": {
    "vase": "#2ec4b6"
@@ -548,72 +316,40 @@
   }
  },
  "dice-vault": {
-  "colors": {
-   "vault": "#d7263d",
-   "lid": "#8f1727"
-  }
+  "yaw": 28,
+  "elev": 24
  },
  "custom-dice": {
-  "colors": {
-   "die": "#d7263d",
-   "numbers": "#ffffff"
-  }
+  "yaw": 0,
+  "elev": 14
  },
  "miniature-base": {
-  "colors": {
-   "base": "#4a4f5c",
-   "stones": "#8b93a5",
-   "rim": "#2f3a52"
-  }
+  "yaw": 24,
+  "elev": 34
  },
  "hex-terrain-tile": {
-  "colors": {
-   "tile": "#8a6a3c",
-   "surface": "#4fa05a",
-   "rim": "#5a4224"
-  }
+  "yaw": 20,
+  "elev": 38
  },
  "card-deck-box": {
-  "colors": {
-   "box": "#1d3a8a",
-   "lid": "#d7263d"
-  }
+  "yaw": 28,
+  "elev": 16
  },
  "game-pawn": {
-  "colors": {
-   "base": "#2f3a52",
-   "body": "#3b82f6",
-   "head": "#3b82f6"
-  }
+  "yaw": 12,
+  "elev": 14
  },
  "spinner-dial": {
-  "colors": {
-   "plate": "#f5f7ff",
-   "wedgesA": "#ff5ca8",
-   "wedgesB": "#3b82f6",
-   "numbers": "#1d2230",
-   "hub": "#ffd23f",
-   "arrow": "#d7263d"
-  }
+  "yaw": 12,
+  "elev": 50
  },
  "chess-set": {
-  "colors": {
-   "pawn": "#f2e8d0",
-   "rook": "#f2e8d0",
-   "knight": "#f2e8d0",
-   "bishop": "#f2e8d0",
-   "queen": "#d6a436",
-   "king": "#d6a436"
-  }
+  "yaw": 18,
+  "elev": 18
  },
  "character-standee": {
-  "colors": {
-   "plate": "#2f3a52",
-   "frame": "#ffd23f",
-   "figure": "#f5f7ff",
-   "accent": "#ff5ca8",
-   "base": "#2f3a52"
-  }
+  "yaw": 18,
+  "elev": 16
  },
  "text-generator": {
   "colors": {
@@ -992,5 +728,11 @@
  "food-tower": {
   "yaw": 24,
   "elev": 10
+ },
+ "skull-sculptor": {
+  "yaw": 18
+ },
+ "spider": {
+  "yaw": -12
  }
 }
