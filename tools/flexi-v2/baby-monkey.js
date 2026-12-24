@@ -12,13 +12,13 @@
       function layout(p) {
         var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, chin: CHIN, links: [] }, i;
         L.hr = [20.4 * hk, 18.4 * hk, 18.2 * hk]; L.hc = [0, CHIN + 16 * hk, HZ - 1]; L.top = L.hc[1] + L.hr[1];
-        L.seams = [-4, -14.5]; L.joints = L.seams.map(function (z) { return hitch(z, 3.8, g, 0); });
+        L.seams = [-4, -14.5]; L.joints = L.seams.map(function (z) { return hitch(z, 4.2, g, 0); });
         L.jNeck = snap([0, CHIN + 6.6, HZ - 1], 5, 3, 11.5, 0.52);
         L.side = [13.2 * ck, 13.4 * ck];
         var n = Math.round(p.links), tk = p.tailSize / 100;
-        for (i = 0; i < n; i++) { var t = i / Math.max(n - 1, 1); L.links.push({ r: lerp(3.3, 2.6, t) * Math.sqrt(tk), w: lerp(7, 5.8, t) * tk, h: lerp(12.8, 10.8, t) * tk, len: 14 * tk, wall: 2.6, slope: 0.5 }); }
+        for (i = 0; i < n; i++) { var t = i / Math.max(n - 1, 1); L.links.push({ r: Math.max(lerp(4.5, 3.3, t) * Math.sqrt(tk), i === 0 ? 4.5 : 0), w: lerp(7, 5.8, t) * tk, h: lerp(12.8, 10.8, t) * tk, len: 14 * tk, wall: 2.6, slope: 0.5 }); }
         sizeLinks(L.links, g);
-        L.r0 = 28.4; L.end = L.r0 + L.links[0].from; L.joint0 = hitch(L.links[0].from, L.links[0].r, g, 0);
+        L.r0 = 29.4; L.end = L.r0 + L.links[0].from; L.joint0 = hitch(L.links[0].from, L.links[0].r, g, 0);
         L.chain = runLinks(L.links, 0, -L.r0, Math.PI, function (i) { return -0.2 * p.curl / 100 * Math.min(0.5 + i * 0.25, 1); });
         return L;
       }
@@ -33,14 +33,14 @@
         function key() { R.key = [base].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
 
         // ---- body: chest, waist and rump, ball joints on the bed, seams leaning back ----
-        var bodyF = any([ell([0, 21, -1.5], [13.2 * ck, 19, 13.6]), ell([0, 14, -5], [11.8 * ck, 13.4, 15.5]), function (x, y, z) { return ell([7.5 * ck, 25.5, 3.6], [7.6, 8, 8])(Math.abs(x), y, z); }, ell([0, 11, -22], [14.6 * ck, 12, 10.6]), cap([0, 30, -1], [0, CHIN - 1, HZ - 1], 11 * ck, 7.2)], 6);
+        var bodyF = any([ell([0, 21, -1.5], [13.2 * ck, 19, 13.6]), ell([0, 14, -5], [11.8 * ck, 13.4, 15.5]), function (x, y, z) { return ell([7.5 * ck, 25.5, 3.6], [7.6, 8, 8])(Math.abs(x), y, z); }, ell([0, 11, -22], [14.6 * ck, 12, 10.6]), ell([0, 4, -26], [9 * ck, 6, 6.5]), cap([0, 30, -1], [0, CHIN - 1, HZ - 1], 11 * ck, 7.2)], 6);
         function seam(n, side) { var z0 = L.seams[n]; return function (x, y, z) { var w = y - 2.8; return (g / 2 + 0.026 * Math.abs(x) + 0.008 * Math.abs(w) - side * (z - z0 + LEAN * Math.max(y - 3, 0))) * 0.93; }; }
         function soft(f, cuts) { return function (x, y, z) { var d = f(x, y, z); for (var i = 0; i < cuts.length; i++) d = smax(d, cuts[i](x, y, z), 1.8); return d; }; }
         function recess(s, x0, c, r, k) { k = k || 1; return function (x, y, z) { return (s * x - x0 - k * Math.max(0, Math.hypot(y - c[0], z - c[1]) - r)) / Math.sqrt(1 + k * k); }; } // k: how fast the rim opens
         function bore(s, x0, c) { return function (x, y, z) { return g + 0.12 - axle(s * x, Math.hypot(y - c[0], z - c[1]), x0); }; }
         function top(x, y) { return y - CHIN + 3; }
         function well(x, y, z) { return -Math.max(CHIN - 10 - y, Math.hypot(x, z - L.jNeck.c[2]) - 5.2); }
-        var end = L.end - g / 2, tailCut = around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0);
+        var end = L.end - g / 2, tailCut = around(socket(L.joint0, L.links[0].r, g), Math.PI, L.r0);
         var cuts = { chest: [[seam(0, 1), -0.2], [top, 0.1], [well, 0.3]], waist: [[seam(0, -1), -0.2], [seam(1, 1), -0.2], [socket(L.joints[0], 3.8, g, true), 0.3], [top, 0.1]], rump: [[seam(1, -1), -0.2], [socket(L.joints[1], 3.8, g, true), 0.3], [tailCut, 0.3], [function (x, y, z) { return -z - end; }, 0]] };
         [-1, 1].forEach(function (s) {
           [['chest', 0, SHOULDER, 8.8], ['waist', 0, SHOULDER, 8.8], ['rump', 1, HIP, 10], ['waist', 1, HIP, 10]].forEach(function (q) { cuts[q[0]].push([recess(s, L.side[q[1]], q[2], q[0] === 'waist' ? q[3] - 1 : q[3], q[0] === 'waist' ? 1.8 : 1), 0.2]); if (q[0] === (q[1] ? 'rump' : 'chest')) cuts[q[0]].push([bore(s, L.side[q[1]], q[2]), 0.3]); });

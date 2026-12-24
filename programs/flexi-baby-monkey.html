@@ -309,21 +309,23 @@
       // ---- Print-in-place ball joint between two body pieces standing on the bed ----
       // z0: the gap plane, R: ball radius, g: clearance, bed: bed height. The piece in front (z > z0) carries the ball. Its centre is
       // 0.7 R up, so ball and stem print straight off the bed; the cavity in the piece behind closes with a 45 degree roof.
-      function hitch(z0, R, g, bed, up) { // up: ball height in radii above the bed (default 0.7; small balls need about 0.82 so they cannot drop out through the bottom)
-        var cz = z0 - R - 0.9, h = bed + (up || 0.7) * R, stem = 0.46 * R, Rs = R + g, ca = Math.cos(0.87), sa = Math.sin(0.87);
+      // A ball under 4.5 mm would slip out of a plain round cavity (tools/flexi/check-joints.mjs): its underside tapers at 45 degrees and so
+      // does the cavity, which leaves a hole at the bed that is smaller than the ball.
+      function hitch(z0, R, g, bed) {
+        var K = R < 4.5 ? 0.76 * R : BIG, slack = 1.25 * g, cz = z0 - R - 0.9, h = bed + 0.7 * R, stem = 0.46 * R, Rs = R + g, flare = Math.min(0.87, Math.asin((R - 0.45) / (R + g))), ca = Math.cos(flare), sa = Math.sin(flare);
         return {
           c: [0, h, cz], R: R,
           peg: function (len) {          // the ball and its stem, reaching len mm forward into its host
             return function (x, y, z) {
               var a = z - cz, w = y - h, wu = Math.max(w, 0), t = clamp(a, 0, len);
-              return smin(Math.sqrt(a * a + x * x + w * w) - R, Math.sqrt((a - t) * (a - t) + x * x + wu * wu) - stem, 0.8);
+              return smin(Math.max(Math.sqrt(a * a + x * x + w * w) - R, (Math.sqrt(a * a + x * x) - w) * 0.7071 - K), Math.sqrt((a - t) * (a - t) + x * x + wu * wu) - stem, 0.8);
             };
           },
           cut: function (x, y, z) {      // cavity and flared mouth, as a bone cut (positive inside)
-            var a = z - cz, w = y - h, d = Math.sqrt(a * a + x * x + w * w) - Rs, r = Math.sqrt(a * a + x * x);
+            var a = z - cz, w = y - h, r = Math.sqrt(a * a + x * x), d = Math.max(Math.sqrt(r * r + w * w) - Rs, (r - w) * 0.7071 - K - slack);
             if (w > 0) d = Math.min(d, Math.max((r + w) * 0.7071 - Rs, w - Rs * 1.36));    // roof
             var q = Math.sqrt(x * x + (w > 0 ? w * w : 0));
-            return -Math.min(d, Math.max(q * ca - a * sa, -a));                            // mouth
+            return -Math.min(d, Math.max(Math.min(q * ca - a * sa, (q - stem - g - 0.4 * a) * 0.93), -a));    // mouth, with room for the stem down to the bed
           }
         };
       }
@@ -463,9 +465,9 @@
       // The socket for the ball of the ring that follows: cavity, mouth, and a slot on top so the chain can curl up, wider towards the mouth for the sideways curl.
       function socket(J, r, g, closed) { // closed: no slot, just the roofed cavity
         var half = 0.46 * r + g + 0.1, c = J.c;
-        if (closed) return function (x, y, z) { var ease = 0.35 * clamp(1.6 - y, 0, 1); return Math.max(J.cut(x, y, z) + 0.4 * ease, J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9); };
+        if (closed) return function (x, y, z) { var ease = (r < 4.5 ? 0.25 : 0.35) * clamp(1.6 - y, 0, 1); return Math.max(J.cut(x, y, z) + 0.4 * ease, J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9); };
         return function (x, y, z) {
-          var ease = 0.2 + 0.4 * clamp(1.6 - y, 0, 1); // more room at the first layers, which print wide
+          var ease = 0.15 + 0.2 * clamp(1.4 - y, 0, 1); // more room at the first layers, which print wide
           return Math.max(J.cut(x, y, z), J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9, Math.min(y - c[1], half + 0.3 * Math.max(z - c[2], 0) - Math.hypot(x, Math.min(z - c[2], 0))));
         };
       }
@@ -476,14 +478,14 @@
       }
       // The cuts and the hook of link a, with link b after it (none for the tip). slotted: the sockets are open on top.
       function linkJoint(a, b, g, slotted) {
-        var own = hitch(a.from, a.r, g, 0, a.up), peg = own.peg(a.from + 1.5 - 0.46 * a.r); // ends inside the wall before the next ball
+        var own = hitch(a.from, a.r, g, 0), peg = own.peg(a.from + 1.5 - 0.46 * a.r); // ends inside the wall before the next ball
         var sl = a.slope || 0.33, lift = a.lift || 0, fk = 0.94 / Math.sqrt(1 + Math.max(0, sl * sl + lift * lift - 0.11)); // slope: how far it can curl sideways, lift: how far it can curl up
         var front = function (x, y, z) { return (a.from + g / 2 + sl * Math.hypot(x, 0.4 * (y - a.r)) + lift * Math.max(y - a.r, 0) - z) * fk; };
         var fin = function (x, y, z) { // fills the slot above the stem, sloping so the chain can still curl up
           return Math.max(Math.abs(x) - 0.44 * a.r, (y - a.r * 1.25 - (z + 0.2 * a.r) * 1.05) * 0.69, y - a.h * 0.86, -z - 0.2 * a.r, z - a.from - 1.4);
         };
         var cuts = [[front, 0]];
-        if (b) cuts.push([socket(hitch(a.next + b.r + 0.9, b.r, g, 0, b.up), b.r, g), 0], [function (x, y, z) { return z - a.to + g / 2; }, 0]);
+        if (b) cuts.push([socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g), 0], [function (x, y, z) { return z - a.to + g / 2; }, 0]);
         return { front: front, cuts: cuts, hook: slotted ? any([peg, fin], 0.6) : peg };
       }
 
@@ -540,7 +542,7 @@
         var g = o.g, seen = {};
         links.forEach(function (a, i) {
           var b = links[i + 1], prev = links[i - 1], tip = !b, id = o.id + i, J = linkJoint(a, b, g, prev ? openLink(prev, a, g) : !!o.first), k = tip ? 0.3 : a.round || 1.4;
-          if (b && !openLink(a, b, g)) J.cuts[1] = [socket(hitch(a.next + b.r + 0.9, b.r, g, 0, b.up), b.r, g, true), 0];
+          if (b && !openLink(a, b, g)) J.cuts[1] = [socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, true), 0];
           var shape = o.shape && o.shape(a, i, tip) || linkBody(a, tip), top = function (z, x) { var y = a.h + 4; while (y > 0 && S.bones[id].at(x || 0, y, z) > 0) y -= 0.1; return y; };
           var f = function (x, y, z) { return smax(smax(shape(x, y, z), J.front(x, y, z) + 0.1, 1.4), z - a.to + g / 2 + 0.1, k); };
           var box = { box: [[-a.w - 9, 0, -a.r - 2], [a.w + 9, a.h + 14, a.to + 18]], cell: o.fine };
@@ -985,13 +987,13 @@
       function layout(p) {
         var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, chin: CHIN, links: [] }, i;
         L.hr = [20.4 * hk, 18.4 * hk, 18.2 * hk]; L.hc = [0, CHIN + 16 * hk, HZ - 1]; L.top = L.hc[1] + L.hr[1];
-        L.seams = [-4, -14.5]; L.joints = L.seams.map(function (z) { return hitch(z, 3.8, g, 0); });
+        L.seams = [-4, -14.5]; L.joints = L.seams.map(function (z) { return hitch(z, 4.2, g, 0); });
         L.jNeck = snap([0, CHIN + 6.6, HZ - 1], 5, 3, 11.5, 0.52);
         L.side = [13.2 * ck, 13.4 * ck];
         var n = Math.round(p.links), tk = p.tailSize / 100;
-        for (i = 0; i < n; i++) { var t = i / Math.max(n - 1, 1); L.links.push({ r: lerp(3.3, 2.6, t) * Math.sqrt(tk), w: lerp(7, 5.8, t) * tk, h: lerp(12.8, 10.8, t) * tk, len: 14 * tk, wall: 2.6, slope: 0.5, up: 0.82 }); }
+        for (i = 0; i < n; i++) { var t = i / Math.max(n - 1, 1); L.links.push({ r: Math.max(lerp(4.5, 3.3, t) * Math.sqrt(tk), i === 0 ? 4.5 : 0), w: lerp(7, 5.8, t) * tk, h: lerp(12.8, 10.8, t) * tk, len: 14 * tk, wall: 2.6, slope: 0.5 }); }
         sizeLinks(L.links, g);
-        L.r0 = 28.4; L.end = L.r0 + L.links[0].from; L.joint0 = hitch(L.links[0].from, L.links[0].r, g, 0, 0.82);
+        L.r0 = 29.4; L.end = L.r0 + L.links[0].from; L.joint0 = hitch(L.links[0].from, L.links[0].r, g, 0);
         L.chain = runLinks(L.links, 0, -L.r0, Math.PI, function (i) { return -0.2 * p.curl / 100 * Math.min(0.5 + i * 0.25, 1); });
         return L;
       }
@@ -1006,14 +1008,14 @@
         function key() { R.key = [base].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
 
         // ---- body: chest, waist and rump, ball joints on the bed, seams leaning back ----
-        var bodyF = any([ell([0, 21, -1.5], [13.2 * ck, 19, 13.6]), ell([0, 14, -5], [11.8 * ck, 13.4, 15.5]), function (x, y, z) { return ell([7.5 * ck, 25.5, 3.6], [7.6, 8, 8])(Math.abs(x), y, z); }, ell([0, 11, -22], [14.6 * ck, 12, 10.6]), cap([0, 30, -1], [0, CHIN - 1, HZ - 1], 11 * ck, 7.2)], 6);
+        var bodyF = any([ell([0, 21, -1.5], [13.2 * ck, 19, 13.6]), ell([0, 14, -5], [11.8 * ck, 13.4, 15.5]), function (x, y, z) { return ell([7.5 * ck, 25.5, 3.6], [7.6, 8, 8])(Math.abs(x), y, z); }, ell([0, 11, -22], [14.6 * ck, 12, 10.6]), ell([0, 4, -26], [9 * ck, 6, 6.5]), cap([0, 30, -1], [0, CHIN - 1, HZ - 1], 11 * ck, 7.2)], 6);
         function seam(n, side) { var z0 = L.seams[n]; return function (x, y, z) { var w = y - 2.8; return (g / 2 + 0.026 * Math.abs(x) + 0.008 * Math.abs(w) - side * (z - z0 + LEAN * Math.max(y - 3, 0))) * 0.93; }; }
         function soft(f, cuts) { return function (x, y, z) { var d = f(x, y, z); for (var i = 0; i < cuts.length; i++) d = smax(d, cuts[i](x, y, z), 1.8); return d; }; }
         function recess(s, x0, c, r, k) { k = k || 1; return function (x, y, z) { return (s * x - x0 - k * Math.max(0, Math.hypot(y - c[0], z - c[1]) - r)) / Math.sqrt(1 + k * k); }; } // k: how fast the rim opens
         function bore(s, x0, c) { return function (x, y, z) { return g + 0.12 - axle(s * x, Math.hypot(y - c[0], z - c[1]), x0); }; }
         function top(x, y) { return y - CHIN + 3; }
         function well(x, y, z) { return -Math.max(CHIN - 10 - y, Math.hypot(x, z - L.jNeck.c[2]) - 5.2); }
-        var end = L.end - g / 2, tailCut = around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0);
+        var end = L.end - g / 2, tailCut = around(socket(L.joint0, L.links[0].r, g), Math.PI, L.r0);
         var cuts = { chest: [[seam(0, 1), -0.2], [top, 0.1], [well, 0.3]], waist: [[seam(0, -1), -0.2], [seam(1, 1), -0.2], [socket(L.joints[0], 3.8, g, true), 0.3], [top, 0.1]], rump: [[seam(1, -1), -0.2], [socket(L.joints[1], 3.8, g, true), 0.3], [tailCut, 0.3], [function (x, y, z) { return -z - end; }, 0]] };
         [-1, 1].forEach(function (s) {
           [['chest', 0, SHOULDER, 8.8], ['waist', 0, SHOULDER, 8.8], ['rump', 1, HIP, 10], ['waist', 1, HIP, 10]].forEach(function (q) { cuts[q[0]].push([recess(s, L.side[q[1]], q[2], q[0] === 'waist' ? q[3] - 1 : q[3], q[0] === 'waist' ? 1.8 : 1), 0.2]); if (q[0] === (q[1] ? 'rump' : 'chest')) cuts[q[0]].push([bore(s, L.side[q[1]], q[2]), 0.3]); });
