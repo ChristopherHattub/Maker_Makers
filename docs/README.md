@@ -19,14 +19,15 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [generator-registry.md](generator-registry.md) | The `PROGRAMS` slot registry, the generator contract, and how to add a generator |
 | [slot-registry.md](slot-registry.md) | Every built slot, reserved ranges and groups |
 | [generator-styling.md](generator-styling.md) | The shared generator engine: layout, config fields, build() output, Parametric / Sculpt / Color / Print tabs, print check, exports, and the visual rules |
-| [animals.md](animals.md) | The fifteen animal generators (slots 76-90): sculpted kit, build script, support-free rules and print-check notes |
-| [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124): brown, polar, panda and koala bears, four poses, ears, belly patch, scarf and hats, built with the animal kit |
+| [animals-v2.md](animals-v2.md) | The sixteen solid dress-up animals (slots 76-79, 82-90, 124, 129, 132): kit, build script, checks, pictures |
+| [animals.md](animals.md) | The first animal kit, now only behind the Articulated Snake (80) and Flexi Fish (81) |
+| [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124) |
 | [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Flexi Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
 | [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
 | [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
 | [paper-towel-holder.md](paper-towel-holder.md) | The Paper Towel Holder (slot 104): three mounts, base shapes, rod styles, stamps, split rod |
-| [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132): carapace, textures, legs, eye stalks and the print-in-place pincer hinge. |
+| [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132) |
 | [audio-box-figure.md](audio-box-figure.md) | The Audio Box Figure (slot 160): how the sculpted characters stay support-free, accessories, base and pockets (open or sealed), community-sourced dimensions (unverified), print notes. |
 | [accordion-lampshade.md](accordion-lampshade.md) | The Accordion Lampshade (slot 139): vase-mode pleated shade, spider peg fit, finials, print plates and slicer settings, print-test notes. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |

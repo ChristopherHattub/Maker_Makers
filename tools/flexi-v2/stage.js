@@ -138,7 +138,7 @@
             if (!info || !m.isMesh) return;
             m.matrixAutoUpdate = false;
             if (!o) { m.matrix.identity(); return; }
-            m.matrix.copy(B[info.bone]);
+            m.matrix.copy(B[info.bone] || B.body);
             if (o.blink && (m.name === 'eyes' || m.name === 'shine' || m.name === 'eyeWhites') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
             var fx = info.slot && slotFx[info.slot];
             if (!fx) return;

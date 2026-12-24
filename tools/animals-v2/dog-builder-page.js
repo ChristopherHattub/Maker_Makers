@@ -1,0 +1,15 @@
+      figurePage({
+        code: 'MM-079', title: 'Dog Builder', fileName: 'dog-builder', pet: 'dog', category: 'ANIMALS // PETS', build: buildDog, wardrobe: WARDROBE, paints: PAINTS, face: { mouth: 3 },
+        params: [
+          { group: 'Pose', key: 'pose', label: 'Pose', unit: '', min: 0, max: 4, step: 1, value: 0, options: ['Sitting', 'Standing', 'Lying down', 'Begging', 'Asleep'], first: true },
+          select({}, 'Body', 'coat', 'Coat', ['Plain', 'Patches', 'Saddle', 'Husky mask', 'Spots', 'Socks']), select({ bib: 1 }, 'Body', 'bib', 'Chest patch', ['Off', 'On']), { group: 'Legs', key: 'legs', label: 'Leg length (standing)', unit: ' mm', min: 2, max: 14, step: 1, value: 6 },
+          { group: 'Head', key: 'snout', label: 'Snout length', unit: '%', min: 0, max: 100, step: 5, value: 40 }, select({ muzzle: 1 }, 'Head', 'muzzle', 'Muzzle patch', ['Off', 'Muzzle', 'Muzzle and blaze']),
+          select({}, 'Ears', 'ears', 'Ears', ['Floppy', 'Pricked', 'Button', 'Long']), dial({}, 'Ears', 'earSize', 'Ear size', 70, 130), select({}, 'Tail', 'tailKind', 'Tail', ['Wagging', 'Stub', 'Curled']), dial({}, 'Tail', 'tail', 'Tail length', 70, 120)
+        ],
+        dyes: [{}, { fur: 'Cream', mark: 'Cocoa', ear: 'Cocoa' }, { fur: 'Tangerine', mark: 'Cream', ear: 'Tangerine' }, { fur: 'Silver', mark: 'Liquorice', ear: 'Liquorice', iris: 'Sky' }, { fur: 'Cocoa', mark: 'Peach', ear: 'Cocoa', belly: 'Peach', iris: 'Cocoa' }, { fur: 'Liquorice', mark: 'Tangerine', ear: 'Liquorice', belly: 'Tangerine', iris: 'Gold' }, { fur: 'Sky', mark: 'Blueberry', ear: 'Blueberry' }],
+        presets: [['Default dog', {}], ['Pug', { snout: 0, ears: 2, earSize: 90, tailKind: 2, chub: 112, mouth: 1, muzzle: 1, bib: 0, fur: 'Butter', ear: 'Liquorice', belly: 'Liquorice', iris: 'Butter' }], ['Corgi', { pose: 1, legs: 2, ears: 1, earSize: 115, tailKind: 1, muzzle: 2, coat: 5, fur: 'Tangerine', ear: 'Tangerine', iris: 'Tangerine' }],
+          ['Husky', { ears: 1, coat: 3, tailKind: 2, muzzle: 1, snout: 60, fur: 'Cream', mark: 'Silver', ear: 'Silver', iris: 'Sky' }], ['Dalmatian', { pose: 1, legs: 11, coat: 4, snout: 60, chub: 92, muzzle: 0, bib: 0, fur: 'Cream', mark: 'Liquorice', ear: 'Liquorice' }], ['Dachshund', { pose: 2, ears: 3, snout: 100, chub: 92, coat: 0, fur: 'Cocoa', ear: 'Cocoa', belly: 'Tangerine', iris: 'Cocoa' }],
+          ['Begging', { pose: 3, coat: 1, fur: 'Cream', mark: 'Cocoa' }], ['Puppy', { size: 75, headSize: 116, eyeSize: 112, snout: 15, coat: 1, fur: 'Butter', mark: 'Tangerine', ear: 'Tangerine' }], ['Sleepy hound', { pose: 4, eyes: 2, ears: 3, mouth: 1, coat: 2, fur: 'Cream', mark: 'Cocoa' }]],
+        surprise: function (pick) { return { pose: pick([0, 0, 1, 2, 3]), coat: pick([0, 1, 2, 3, 4, 5]), ears: pick([0, 0, 1, 2, 3]), snout: pick([0, 20, 40, 60, 90]), tailKind: pick([0, 0, 1, 2]), muzzle: pick([1, 2]), mouth: pick([1, 2, 3, 3]) }; },
+        parts: { ears: 'Ears', muzzle: 'Muzzle patch', belly: 'Chest patch', marksLegs: 'Socks' }
+      });

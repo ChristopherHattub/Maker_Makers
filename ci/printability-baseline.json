@@ -262,10 +262,28 @@
     ]
   },
   "dog-builder": {
-    "Lying down": [
+    "Begging": [
       "overhang"
     ],
-    "Begging": [
+    "Cosy winter": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
       "overhang"
     ]
   },
@@ -395,26 +413,6 @@
       "overhang"
     ]
   },
-  "flexi-baby-dog": {
-    "Pug": [
-      "overhang"
-    ],
-    "Birthday": [
-      "overhang"
-    ],
-    "Little wizard": [
-      "overhang"
-    ],
-    "Garden party": [
-      "overhang"
-    ],
-    "Black tie": [
-      "overhang"
-    ],
-    "Movie star": [
-      "overhang"
-    ]
-  },
   "flexi-baby-dragon": {
     "defaults": [
       "overhang"
@@ -471,20 +469,6 @@
       "overhang"
     ],
     "Black tie": [
-      "overhang"
-    ],
-    "Movie star": [
-      "overhang"
-    ]
-  },
-  "flexi-baby-monkey": {
-    "Beach day": [
-      "overhang"
-    ],
-    "School run": [
-      "overhang"
-    ],
-    "Little wizard": [
       "overhang"
     ],
     "Movie star": [
@@ -605,11 +589,6 @@
       "overhang"
     ]
   },
-  "flexi-baby-seahorse": {
-    "Butterfly": [
-      "overhang"
-    ]
-  },
   "flexi-baby-snake": {
     "Butterfly": [
       "overhang"
@@ -623,17 +602,6 @@
   },
   "flexi-fish": {
     "Straight (easy print)": [
-      "overhang"
-    ]
-  },
-  "flexi-whale": {
-    "Birthday": [
-      "overhang"
-    ],
-    "Pool party": [
-      "overhang"
-    ],
-    "Baker": [
       "overhang"
     ]
   },
@@ -771,25 +739,31 @@
     ]
   },
   "horse-builder": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default horse": [
-      "overhang"
-    ],
     "Rearing horse": [
-      "overhang"
-    ],
-    "Resting horse": [
-      "overhang"
-    ],
-    "Pony": [
       "overhang"
     ],
     "Unicorn": [
       "overhang"
     ],
     "Long-maned horse": [
+      "overhang"
+    ],
+    "Cosy winter": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
       "overhang"
     ]
   },
@@ -1213,25 +1187,400 @@
       "overhang"
     ]
   },
-  "flexi-ant": {
-    "Little wizard": [
+  "cat-sculptor": {
+    "Chubby loaf": [
+      "overhang"
+    ],
+    "Birthday": [
       "overhang"
     ],
     "School run": [
       "overhang"
     ],
-    "Beach day": [
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ],
+    "Sweet tooth": [
       "overhang"
     ]
   },
-  "flexi-beetle": {
-    "Desert cowpoke": [
+  "bear-builder": {
+    "Superhero": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Garden fairy": [
+      "overhang"
+    ]
+  },
+  "elephant-builder": {
+    "Big tusker": [
+      "overhang"
+    ],
+    "Woolly mammoth": [
+      "overhang"
+    ],
+    "Cosy winter": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "School run": [
       "overhang"
     ],
     "Little wizard": [
       "overhang"
     ],
-    "Beach day": [
+    "Garden party": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ],
+    "Sweet tooth": [
+      "overhang"
+    ]
+  },
+  "dragon-maker": {
+    "Spiky wyvern": [
+      "overhang"
+    ],
+    "Wingless drake": [
+      "overhang"
+    ],
+    "Jewel dragon": [
+      "overhang"
+    ],
+    "Prowling dragon": [
+      "overhang"
+    ],
+    "Rearing dragon": [
+      "overhang"
+    ],
+    "Fairy dragon": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "owl-stacker": {
+    "Owl pair": [
+      "overhang"
+    ],
+    "Owl totem": [
+      "overhang"
+    ],
+    "Superhero": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden fairy": [
+      "overhang"
+    ]
+  },
+  "penguin-pals": {
+    "Rockhopper": [
+      "overhang"
+    ],
+    "Superhero": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden fairy": [
+      "overhang"
+    ]
+  },
+  "turtle-tortoise": {
+    "Sea turtle": [
+      "overhang"
+    ],
+    "Big trinket dish": [
+      "overhang"
+    ],
+    "Cosy winter": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa": [
+      "overhang"
+    ],
+    "Cowboy": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "octopus-squid": {
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "mushroom-critters": {
+    "Frog": [
+      "overhang"
+    ],
+    "Snail": [
+      "overhang"
+    ],
+    "Berry snail": [
+      "overhang"
+    ],
+    "Hedgehog": [
+      "overhang"
+    ],
+    "Cosy winter": [
+      "overhang"
+    ],
+    "Santa": [
+      "overhang"
+    ],
+    "Superhero": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden fairy": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ]
+  },
+  "dino-builder": {
+    "Stegosaurus": [
+      "overhang"
+    ],
+    "Spiky Stegosaurus": [
+      "overhang"
+    ],
+    "Triceratops": [
+      "overhang"
+    ],
+    "Baby Triceratops": [
+      "overhang"
+    ],
+    "Cosy winter": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ],
+    "Sweet tooth": [
+      "overhang"
+    ]
+  },
+  "shark-trophy": {
+    "Circling friends": [
+      "overhang"
+    ],
+    "Hammerhead": [
+      "overhang"
+    ],
+    "Square plaque": [
+      "overhang"
+    ],
+    "Superhero": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden fairy": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ]
+  },
+  "monster-maker": {
+    "Bug alien": [
+      "overhang"
+    ],
+    "Superhero": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden fairy": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ]
+  },
+  "crab-lobster": {
+    "Red lobster": [
+      "overhang"
+    ],
+    "Spiky king crab": [
+      "overhang"
+    ],
+    "Blue lobster": [
+      "overhang"
+    ],
+    "Cosy winter": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa": [
+      "overhang"
+    ],
+    "Cowboy": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "bee-beetle-bugs": {
+    "Ladybug": [
+      "overhang"
+    ],
+    "Damselfly": [
+      "overhang"
+    ],
+    "Caterpillar": [
+      "overhang"
+    ],
+    "Love bug": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Movie star": [
       "overhang"
     ]
   },
@@ -1249,52 +1598,19 @@
       "overhang"
     ]
   },
-  "flexi-grasshopper": {
-    "Desert cowpoke": [
-      "overhang"
-    ],
-    "Little wizard": [
-      "overhang"
-    ],
-    "School run": [
-      "overhang"
-    ],
-    "Beach day": [
+  "flexi-baby-seahorse": {
+    "Butterfly": [
       "overhang"
     ]
   },
-  "flexi-chicken": {
-    "defaults": [
-      "overhang"
-    ],
-    "Hen": [
-      "overhang"
-    ],
-    "Rooster": [
-      "overhang"
-    ],
-    "Silkie": [
-      "overhang"
-    ],
-    "Speckled hen": [
-      "overhang"
-    ],
-    "Farmyard": [
-      "overhang"
-    ],
-    "Easter hen": [
-      "overhang"
-    ],
-    "Snow day": [
+  "flexi-baby-dog": {
+    "Pug": [
       "overhang"
     ],
     "Birthday": [
       "overhang"
     ],
-    "Little chef": [
-      "overhang"
-    ],
-    "Santa hen": [
+    "Little wizard": [
       "overhang"
     ],
     "Garden party": [
@@ -1303,25 +1619,7 @@
     "Black tie": [
       "overhang"
     ],
-    "Royal": [
-      "overhang"
-    ],
-    "Little wizard": [
-      "overhang"
-    ],
-    "Cool chicken": [
-      "overhang"
-    ],
-    "Pool party": [
-      "overhang"
-    ],
-    "Round hen": [
-      "overhang"
-    ],
-    "Clucking hen": [
-      "overhang"
-    ],
-    "Crowing rooster": [
+    "Movie star": [
       "overhang"
     ]
   },
@@ -1390,65 +1688,65 @@
       "overhang"
     ]
   },
-  "flexi-falcon": {
-    "defaults": [
+  "flexi-baby-lion": {
+    "White lion": [
       "overhang"
     ],
-    "Falcon": [
+    "Spotted cub": [
       "overhang"
     ],
-    "Kestrel": [
+    "Cosy cub": [
       "overhang"
     ],
-    "Bald eagle": [
+    "Birthday": [
       "overhang"
     ],
-    "Owl": [
+    "Santa paws": [
       "overhang"
     ],
-    "Aviator": [
-      "overhang"
-    ],
-    "Royal falcon": [
-      "overhang"
-    ],
-    "Falconer pal": [
-      "overhang"
-    ],
-    "Snow day": [
-      "overhang"
-    ],
-    "Party bird": [
-      "overhang"
-    ],
-    "Black tie": [
+    "School run": [
       "overhang"
     ],
     "Little wizard": [
       "overhang"
     ],
-    "Santa falcon": [
-      "overhang"
-    ],
     "Garden party": [
       "overhang"
     ],
-    "Little chef": [
+    "Black tie": [
       "overhang"
     ],
-    "Cool hawk": [
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "flexi-whale": {
+    "Birthday": [
       "overhang"
     ],
     "Pool party": [
       "overhang"
     ],
-    "Fluffy fledgling": [
+    "Baker": [
+      "overhang"
+    ]
+  },
+  "flexi-fish-v2": {
+    "Cool shades": [
+      "overhang"
+    ]
+  },
+  "flexi-grasshopper": {
+    "Desert cowpoke": [
       "overhang"
     ],
-    "Screeching falcon": [
+    "Little wizard": [
       "overhang"
     ],
-    "Wise old owl": [
+    "School run": [
+      "overhang"
+    ],
+    "Beach day": [
       "overhang"
     ]
   },
@@ -1576,20 +1874,8 @@
       "overhang"
     ]
   },
-  "flexi-baby-lion": {
-    "White lion": [
-      "overhang"
-    ],
-    "Spotted cub": [
-      "overhang"
-    ],
-    "Cosy cub": [
-      "overhang"
-    ],
-    "Birthday": [
-      "overhang"
-    ],
-    "Santa paws": [
+  "flexi-baby-monkey": {
+    "Beach day": [
       "overhang"
     ],
     "School run": [
@@ -1598,18 +1884,153 @@
     "Little wizard": [
       "overhang"
     ],
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "flexi-ant": {
+    "Little wizard": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Beach day": [
+      "overhang"
+    ]
+  },
+  "flexi-chicken": {
+    "defaults": [
+      "overhang"
+    ],
+    "Hen": [
+      "overhang"
+    ],
+    "Rooster": [
+      "overhang"
+    ],
+    "Silkie": [
+      "overhang"
+    ],
+    "Speckled hen": [
+      "overhang"
+    ],
+    "Farmyard": [
+      "overhang"
+    ],
+    "Easter hen": [
+      "overhang"
+    ],
+    "Snow day": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Little chef": [
+      "overhang"
+    ],
+    "Santa hen": [
+      "overhang"
+    ],
     "Garden party": [
       "overhang"
     ],
     "Black tie": [
       "overhang"
     ],
-    "Movie star": [
+    "Royal": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Cool chicken": [
+      "overhang"
+    ],
+    "Pool party": [
+      "overhang"
+    ],
+    "Round hen": [
+      "overhang"
+    ],
+    "Clucking hen": [
+      "overhang"
+    ],
+    "Crowing rooster": [
       "overhang"
     ]
   },
-  "flexi-fish-v2": {
-    "Cool shades": [
+  "flexi-falcon": {
+    "defaults": [
+      "overhang"
+    ],
+    "Falcon": [
+      "overhang"
+    ],
+    "Kestrel": [
+      "overhang"
+    ],
+    "Bald eagle": [
+      "overhang"
+    ],
+    "Owl": [
+      "overhang"
+    ],
+    "Aviator": [
+      "overhang"
+    ],
+    "Royal falcon": [
+      "overhang"
+    ],
+    "Falconer pal": [
+      "overhang"
+    ],
+    "Snow day": [
+      "overhang"
+    ],
+    "Party bird": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Santa falcon": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Little chef": [
+      "overhang"
+    ],
+    "Cool hawk": [
+      "overhang"
+    ],
+    "Pool party": [
+      "overhang"
+    ],
+    "Fluffy fledgling": [
+      "overhang"
+    ],
+    "Screeching falcon": [
+      "overhang"
+    ],
+    "Wise old owl": [
+      "overhang"
+    ]
+  },
+  "flexi-beetle": {
+    "Desert cowpoke": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Beach day": [
       "overhang"
     ]
   }

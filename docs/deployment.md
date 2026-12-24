@@ -32,3 +32,4 @@ Absolute paths work locally and break on Pages.
 
 - The repository's **Deployments** section (or the Pages settings page) shows the latest publish.
 - After a deploy, load the live URL and check the generator map, a generator tile, and the printer map.
+- A deploy normally starts within two minutes of the push. On 2026-12-24 GitHub showed "Deployment cancelled" and never started one for the newest commit. If that happens, the next push to `main` starts a new deploy, or re-run the latest Pages run under **Actions**.

@@ -367,24 +367,24 @@
   }
  },
  "dino-builder": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 30,
+  "elev": 14
  },
  "dragon-maker": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 26,
+  "elev": 14
  },
  "cat-sculptor": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 28,
+  "elev": 14
  },
  "dog-builder": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 28,
+  "elev": 14
  },
  "bear-builder": {
-  "yaw": 52,
-  "elev": 14
+  "yaw": 18,
+  "elev": 12
  },
  "flexi-snake": {
   "yaw": 58,
@@ -395,40 +395,40 @@
   "elev": 16
  },
  "turtle-tortoise": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 38,
+  "elev": 18
  },
  "owl-stacker": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 18,
+  "elev": 12
  },
  "penguin-pals": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 18,
+  "elev": 12
  },
  "octopus-squid": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 16,
+  "elev": 18
  },
  "mushroom-critters": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 18,
+  "elev": 10
  },
  "shark-trophy": {
-  "yaw": 20,
-  "elev": 16
+  "yaw": 26,
+  "elev": 14
  },
  "elephant-builder": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 36,
+  "elev": 14
  },
  "monster-maker": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 20,
+  "elev": 12
  },
  "horse-builder": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 38,
+  "elev": 14
  },
  "pin-maker": {
   "colors": {
@@ -650,35 +650,12 @@
   "elev": 25
  },
  "bee-beetle-bugs": {
-  "colors": {
-   "body": "#fcd34d",
-   "thorax": "#f4b73f",
-   "stripes": "#334155",
-   "head": "#fcd34d",
-   "eyes": "#334155",
-   "antennae": "#334155",
-   "legs": "#334155",
-   "wings": "#f1f5f9",
-   "veins": "#94a3b8"
-  },
-  "yaw": 32,
-  "elev": 30
+  "yaw": 34,
+  "elev": 18
  },
  "crab-lobster": {
-  "colors": {
-   "shell": "#e8604f",
-   "tail": "#ef7a68",
-   "legs": "#f09283",
-   "arms": "#f09283",
-   "claws": "#e8604f",
-   "pincers": "#fdba74",
-   "spines": "#fdba74",
-   "eyes": "#f8fafc",
-   "pupils": "#1e293b"
-  },
-  "yaw": 24,
-  "elev": 34,
-  "fill": 0.82
+  "yaw": 20,
+  "elev": 20
  },
  "accordion-lampshade": {
   "colors": {

@@ -40,7 +40,8 @@ const seededMath = Object.assign(Object.create(Math), {
 const win = {};
 // Pages may load shared font outlines (shared/fonts-*.js) in a plain <script src> before the config script.
 const pre = [...html.matchAll(/<script src="(shared\/fonts-[\w-]+\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
-vm.runInNewContext(pre + '\n' + m[1], { window: win, document: {}, console, Math: seededMath, THREE });
+// A plain function with these names as arguments: a new vm context looks every `Math` up through its sandbox, which is about ten times slower.
+new Function('window', 'document', 'Math', 'THREE', pre + '\n' + m[1])(win, {}, seededMath, THREE);
 const cfg = win.MM_GENERATOR;
 if (!cfg) { console.error('window.MM_GENERATOR not set'); process.exit(2); }
 
