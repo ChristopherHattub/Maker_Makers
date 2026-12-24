@@ -27,6 +27,7 @@
       var img = null, imgVersion = 0; // the visitor's picture: { w, h, r, g, b, a } (never leaves the browser)
       var stamps = [];     // { type, text, size, rotation (degrees), raise, x, y } in plate coordinates (y up)
       var stampType = 'text', stampText = 'HELLO', refreshUI = null, setImageStatus = null;
+      var refreshPad = null;
       var lastPin = null, cache = { key: '', val: null }, rasterCache = {};
 
       // One open-licence font (Archivo Black, SIL OFL 1.1) taken from the Text Generator, see docs/text-generator.md.
@@ -36,7 +37,7 @@
       // -----------------------------------------------------------------------
       // Built-in pin shapes (polygons, any size, y up). They go through the same tracing path as a picture.
       // -----------------------------------------------------------------------
-      var SHAPE_NAMES = ['Your picture', 'Heart', 'Circle', 'Rounded square', 'Shield', 'Star', 'Hexagon'];
+      var SHAPE_NAMES = ['Your picture', 'Heart', 'Circle', 'Rounded square', 'Shield', 'Star', 'Hexagon', 'Scallop badge', 'Flower', 'Lightning bolt'];
 
       function shapePolygon(name) {
         var i, a, pts = [];
@@ -53,6 +54,12 @@
           for (i = 0; i < 10; i++) { a = i * Math.PI / 5 + Math.PI / 2; pts.push([Math.cos(a) * (i % 2 ? 0.46 : 1), Math.sin(a) * (i % 2 ? 0.46 : 1)]); }
         } else if (name === 'Hexagon') {
           for (i = 0; i < 6; i++) { a = i * Math.PI / 3 + Math.PI / 6; pts.push([Math.cos(a), Math.sin(a)]); }
+        } else if (name === 'Scallop badge') {
+          for (i = 0; i < 168; i++) { a = i / 168 * TAU; pts.push([Math.cos(a) * (0.92 + 0.08 * Math.cos(14 * a)), Math.sin(a) * (0.92 + 0.08 * Math.cos(14 * a))]); }
+        } else if (name === 'Flower') {
+          for (i = 0; i < 150; i++) { a = i / 150 * TAU; pts.push([Math.cos(a) * (0.72 + 0.28 * Math.cos(5 * a)), Math.sin(a) * (0.72 + 0.28 * Math.cos(5 * a))]); }
+        } else if (name === 'Lightning bolt') {
+          pts = [[0.2, 1], [-0.6, -0.1], [-0.05, -0.1], [-0.25, -1], [0.6, 0.15], [0.05, 0.15], [0.55, 1]];
         } else {
           for (i = 0; i < 72; i++) {
             a = i / 72 * TAU;
@@ -393,7 +400,7 @@
         }
         var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
         outer.forEach(function (l) { l.forEach(function (q) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); }); });
-        var val = { outer: outer, inner: inner, width: maxX - minX, height: maxY - minY, fallback: fallback };
+        var val = { outer: outer, inner: inner, width: maxX - minX, height: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, fallback: fallback };
         cache = { key: key, val: val };
         return val;
       }
@@ -556,6 +563,114 @@
       }
 
       // -----------------------------------------------------------------------
+      // Picture icons for the menus (inline SVG on a 40 x 40 grid, drawn in the page's accent colour).
+      // -----------------------------------------------------------------------
+      function shapePath(name, attrs, size) {
+        var poly = shapePolygon(name), minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+        poly.forEach(function (q) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); });
+        var sc = (size || 28) / Math.max(maxX - minX, maxY - minY), cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+        var d = poly.map(function (q, i) { return (i ? 'L' : 'M') + (20 + (q[0] - cx) * sc).toFixed(1) + ' ' + (20 - (q[1] - cy) * sc).toFixed(1); }).join('') + 'Z';
+        return '<path d="' + d + '" ' + attrs + '/>';
+      }
+      var SOFT = 'fill="currentColor" fill-opacity="0.28"';
+      var ICON_PICTURE = '<rect x="6" y="8" width="28" height="24" rx="3"/><circle cx="14" cy="16" r="3" fill="currentColor"/><path d="M8 30l9-9 6 6 4-4 7 7"/>';
+      var TRACE_ICONS = [
+        '<rect x="5" y="5" width="30" height="30" rx="3" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="9" ' + SOFT + '/>',
+        '<rect x="5" y="5" width="30" height="30" rx="3"/><circle cx="20" cy="20" r="9" fill="currentColor"/>',
+        '<rect x="5" y="5" width="30" height="30" rx="3" ' + SOFT + '/><circle cx="20" cy="20" r="9"/>',
+        '<rect x="5" y="5" width="30" height="30" rx="3"/><path d="M5 5h10v10H5zM25 5h10v10H25zM15 15h10v10H15zM5 25h10v10H5zM25 25h10v10H25z" fill="currentColor" fill-opacity="0.25"/><circle cx="20" cy="20" r="7" fill="currentColor"/>'
+      ];
+      var HOLE_ICONS = [
+        '<circle cx="20" cy="20" r="14" ' + SOFT + '/>',
+        '<circle cx="20" cy="20" r="14" ' + SOFT + '/><circle cx="20" cy="20" r="6"/>'
+      ];
+      var PIECE_ICONS = [
+        '<circle cx="14" cy="14" r="8" ' + SOFT + '/><circle cx="29" cy="26" r="6" ' + SOFT + '/><circle cx="11" cy="30" r="3.5" ' + SOFT + '/>',
+        '<circle cx="14" cy="14" r="8" ' + SOFT + '/><circle cx="29" cy="26" r="6" stroke-dasharray="2 3"/><circle cx="11" cy="30" r="3.5" stroke-dasharray="2 3"/>'
+      ];
+      var MOUNT_ICONS = [
+        '<rect x="6" y="9" width="28" height="15" rx="3" ' + SOFT + '/><path d="M12 24v8M28 24v8M10 32h8M24 32h8"/>',
+        '<circle cx="20" cy="23" r="13" ' + SOFT + '/><circle cx="20" cy="10" r="3.5"/><path d="M20 4v3"/>'
+      ];
+
+      // -----------------------------------------------------------------------
+      // Paint canvas: strokes drawn on the Draw tab's pad are rasterised, clipped to the pin face and raised as ink.
+      // A stroke is { c: ink index (-1 erases), w: brush width as a fraction of the pad, p: [[u, v], ...] }, u and v in
+      // -0.5 .. 0.5 across the pad (v up), so the drawing keeps its place on the pin when the pin is resized.
+      // -----------------------------------------------------------------------
+      var INK_COLORS = ['#f1f5f9', '#a7f3d0', '#fde047', '#d8b4fe', '#93c5fd', '#fda4af', '#fdba74', '#334155'];
+      var INK_NAMES = ['Bone White', 'Glow Mint', 'Sunny Yellow', 'Lavender Mist', 'Sky Blue', 'Berry Sorbet', 'Pumpkin Matte', 'Shadow Black'];
+      var strokes = [], paintVersion = 0, inkNow = 7, toolNow = 'pen', redrawPad = null;
+
+      function padSpan(pin) { return Math.max(pin.width, pin.height) * 1.06 + 0.4; }
+
+      // 1 where a pixel of the pad is on the pin face (inside the outline, and inside the rim when there is one).
+      function faceRaster(pin, S, N) {
+        var key = S.toFixed(3) + '|' + N;
+        if (pin.face && pin.face.key === key) return pin.face.m;
+        var outer = regions(pin.outer), inner = pin.inner.length ? regions(pin.inner) : null, m = new Uint8Array(N * N), ix, iy;
+        function on(regs, x, y) {
+          return regs.some(function (r) { return pointIn(r.outer, x, y) && !r.holes.some(function (h) { return pointIn(h, x, y); }); });
+        }
+        for (iy = 0; iy < N; iy++) {
+          for (ix = 0; ix < N; ix++) {
+            var x = pin.cx + (ix + 0.5) / N * S - S / 2, y = pin.cy + S / 2 - (iy + 0.5) / N * S;
+            if (on(outer, x, y) && (!inner || on(inner, x, y))) m[iy * N + ix] = 1;
+          }
+        }
+        pin.face = { key: key, m: m };
+        return m;
+      }
+
+      function paintLabels(N) {
+        var lab = new Int8Array(N * N), k, i;
+        for (i = 0; i < lab.length; i++) lab[i] = -1;
+        strokes.forEach(function (st) {
+          var r = st.w * N / 2, pts = st.p;
+          for (k = 0; k < pts.length; k++) {
+            var ax = (pts[k][0] + 0.5) * N, ay = (0.5 - pts[k][1]) * N, nx = pts[Math.min(pts.length - 1, k + 1)];
+            var bx = (nx[0] + 0.5) * N, by = (0.5 - nx[1]) * N;
+            var x0 = Math.max(0, Math.floor(Math.min(ax, bx) - r)), x1 = Math.min(N - 1, Math.ceil(Math.max(ax, bx) + r));
+            var y0 = Math.max(0, Math.floor(Math.min(ay, by) - r)), y1 = Math.min(N - 1, Math.ceil(Math.max(ay, by) + r));
+            var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy, px, py;
+            for (py = y0; py <= y1; py++) {
+              for (px = x0; px <= x1; px++) {
+                var t = len2 ? Math.max(0, Math.min(1, ((px + 0.5 - ax) * dx + (py + 0.5 - ay) * dy) / len2)) : 0;
+                var ex = px + 0.5 - (ax + t * dx), ey = py + 0.5 - (ay + t * dy);
+                if (ex * ex + ey * ey <= r * r) lab[py * N + px] = st.c;
+              }
+            }
+          }
+        });
+        return lab;
+      }
+
+      // Raised ink meshes for the current drawing, one per ink colour.
+      function paintMeshes(pin, th, raise) {
+        if (!strokes.length) return [];
+        var key = [paintVersion, th, raise].join('|');
+        if (pin.paint && pin.paint.key === key) return pin.paint.meshes;
+        var S = padSpan(pin), px = Math.min(4, 280 / S), N = Math.max(16, Math.ceil(S * px)), face = faceRaster(pin, S, N), lab = paintLabels(N);
+        var meshes = [], used = {}, i, c;
+        for (i = 0; i < lab.length; i++) if (lab[i] >= 0 && face[i]) used[lab[i]] = true;
+        Object.keys(used).forEach(function (cs) {
+          c = parseInt(cs, 10);
+          var m = new Uint8Array(N * N);
+          for (i = 0; i < m.length; i++) m[i] = lab[i] === c && face[i] ? 1 : 0;
+          var P = 3, fld = signedField({ m: m, w: N, h: N }, P);
+          boxBlur(fld.F, fld.W, fld.H, 1);
+          var k = N / S, loops = contours(fld.F, fld.W, fld.H, 0).map(function (l) {
+            return simplify(l, 0.25).map(function (q) { return [pin.cx + (q[0] - P + 0.5) / k - S / 2, pin.cy + S / 2 - (q[1] - P + 0.5) / k]; });
+          }).filter(function (l) { return l.length >= 3 && Math.abs(loopArea(l)) > 0.6; });
+          if (!loops.length) return;
+          var pos = extrude(regions(loops), th - SINK, th + raise);
+          if (pos.length) meshes.push({ name: 'paint', positions: new Float32Array(pos), color: INK_COLORS[c], singlePart: true });
+        });
+        pin.paint = { key: key, meshes: meshes };
+        return meshes;
+      }
+
+      // -----------------------------------------------------------------------
       // Loading the visitor's picture. It is drawn to a small canvas in this page and read from there.
       // -----------------------------------------------------------------------
       function loadPicture(file, api) {
@@ -599,12 +714,15 @@
         pic.src = url;
       }
 
+      var presetCards = null;
+
       window.MM_GENERATOR = {
         code: 'MM-103',
         category: 'WEARABLE // BADGES',
         title: 'Pin Maker',
         fileName: 'Pin',
         minFrame: 60,
+        coloredTabs: ['draw', 'stamp'],
         defaultColor: '#a7f3d0',
         palette: [
           { name: 'Bone White', color: '#f1f5f9' }, { name: 'Glow Mint', color: '#a7f3d0' },
@@ -612,18 +730,21 @@
           { name: 'Sky Blue', color: '#93c5fd' }, { name: 'Berry Sorbet', color: '#fda4af' },
           { name: 'Pumpkin Matte', color: '#fdba74' }, { name: 'Shadow Black', color: '#334155' }
         ],
-        partNames: { pin: 'Pin plate', rim: 'Raised rim', stamp: 'Stamp' },
+        partNames: { pin: 'Pin plate', rim: 'Raised rim', stamp: 'Stamp', paint: 'Drawing' },
         parameters: [
-          { group: 'Shape', key: 'shapeSrc', label: 'Pin outline', min: 0, max: 6, step: 1, value: 1, options: SHAPE_NAMES },
+          { group: 'Shape', key: 'shapeSrc', label: 'Pin outline', min: 0, max: 9, step: 1, value: 1,
+            choices: SHAPE_NAMES.map(function (n, i) { return { label: n, svg: i === 0 ? ICON_PICTURE : shapePath(n, SOFT) }; }) },
           { group: 'Shape', key: 'size', label: 'Pin size (longest side)', unit: ' mm', min: 25, max: 90, step: 1, value: 50 },
           { group: 'Picture tracing', key: 'traceMode', label: 'What becomes the pin', min: 0, max: 3, step: 1, value: 0,
-            options: ['Everything but the background', 'Dark parts', 'Light parts', 'Opaque parts (transparent PNG)'],
+            choices: ['Everything but the background', 'Dark parts', 'Light parts', 'Opaque parts (transparent PNG)'].map(function (n, i) { return { label: n, svg: TRACE_ICONS[i] }; }),
             showIf: function (p) { return Math.round(p.shapeSrc) === 0; } },
           { group: 'Picture tracing', key: 'threshold', label: 'Tracing strength', unit: '%', min: 5, max: 95, step: 1, value: 50,
             showIf: function (p) { return Math.round(p.shapeSrc) === 0; } },
-          { group: 'Picture tracing', key: 'holes', label: 'Holes in the picture', min: 0, max: 1, step: 1, value: 0, options: ['Fill them', 'Keep them'],
+          { group: 'Picture tracing', key: 'holes', label: 'Holes in the picture', min: 0, max: 1, step: 1, value: 0,
+            choices: ['Fill them', 'Keep them'].map(function (n, i) { return { label: n, svg: HOLE_ICONS[i] }; }),
             showIf: function (p) { return Math.round(p.shapeSrc) === 0; } },
-          { group: 'Picture tracing', key: 'pieces', label: 'Loose pieces', min: 0, max: 1, step: 1, value: 0, options: ['Keep all', 'Biggest only'],
+          { group: 'Picture tracing', key: 'pieces', label: 'Loose pieces', min: 0, max: 1, step: 1, value: 0,
+            choices: ['Keep all', 'Biggest only'].map(function (n, i) { return { label: n, svg: PIECE_ICONS[i] }; }),
             showIf: function (p) { return Math.round(p.shapeSrc) === 0; } },
           { group: 'Picture tracing', key: 'smooth', label: 'Smooth the outline', unit: ' mm', min: 0, max: 2, step: 0.1, value: 0.5,
             showIf: function (p) { return Math.round(p.shapeSrc) === 0; } },
@@ -631,9 +752,12 @@
           { group: 'Plate', key: 'padding', label: 'Border around the picture', unit: ' mm', min: 0, max: 6, step: 0.5, value: 1.5 },
           { group: 'Plate', key: 'rimW', label: 'Raised rim width', unit: ' mm', min: 0.8, max: 3, step: 0.2, value: 1.2 },
           { group: 'Plate', key: 'rimH', label: 'Raised rim height (0 = no rim)', unit: ' mm', min: 0, max: 2, step: 0.2, value: 1 },
-          { group: 'Mount', key: 'mount', label: 'Back', min: 0, max: 1, step: 1, value: 0, options: ['Flat back (glue a pin-back)', 'Hanging hole'] },
+          { group: 'Mount', key: 'mount', label: 'Back', min: 0, max: 1, step: 1, value: 0,
+            choices: ['Flat back (glue a pin-back)', 'Hanging hole'].map(function (n, i) { return { label: n, svg: MOUNT_ICONS[i] }; }) },
           { group: 'Mount', key: 'holeD', label: 'Hole diameter', unit: ' mm', min: 2, max: 8, step: 0.5, value: 4,
             showIf: function (p) { return Math.round(p.mount) === 1; } },
+          { tab: 'draw', group: 'Brush', key: 'paintBrush', label: 'Brush size', unit: ' mm', min: 1.2, max: 8, step: 0.2, value: 2.4 },
+          { tab: 'draw', group: 'Brush', key: 'paintRaise', label: 'Ink stands out by', unit: ' mm', min: 0.6, max: 2, step: 0.1, value: 0.8 },
           { tab: 'stamp', group: 'Stamp size', key: 'stampSize', label: 'Stamp height', unit: ' mm', min: 5, max: 40, step: 1, value: 12 },
           { tab: 'stamp', group: 'Stamp size', key: 'stampRotation', label: 'Rotation', unit: '°', min: 0, max: 355, step: 5, value: 0 },
           { tab: 'stamp', group: 'Stamp size', key: 'stampRaise', label: 'Stands out from the pin by', unit: ' mm', min: 0.6, max: 2.5, step: 0.1, value: 1 }
@@ -645,9 +769,14 @@
           { label: 'Star keyring', values: { shapeSrc: 5, size: 55, thickness: 3, padding: 1.5, rimW: 1.2, rimH: 1, mount: 1, holeD: 4 } },
           { label: 'Tile with hole', values: { shapeSrc: 3, size: 45, thickness: 3.4, padding: 1.5, rimW: 1.4, rimH: 0.8, mount: 1, holeD: 4.5 } },
           { label: 'Hex flat, no rim', values: { shapeSrc: 6, size: 42, thickness: 2.6, padding: 1.5, rimW: 1.2, rimH: 0, mount: 0 } },
-          { label: 'Default pin', values: { shapeSrc: 1, size: 50, traceMode: 0, threshold: 50, holes: 0, pieces: 0, smooth: 0.5, thickness: 3, padding: 1.5, rimW: 1.2, rimH: 1, mount: 0, holeD: 4, stampSize: 12, stampRotation: 0, stampRaise: 1 } }
+          { label: 'Scallop badge', values: { shapeSrc: 7, size: 46, thickness: 3, padding: 1.5, rimW: 1.2, rimH: 1, mount: 0 } },
+          { label: 'Flower charm', values: { shapeSrc: 8, size: 48, thickness: 3, padding: 1.5, rimW: 1.2, rimH: 0.8, mount: 1, holeD: 4 } },
+          { label: 'Bolt', values: { shapeSrc: 9, size: 55, thickness: 3, padding: 1.5, rimW: 1.2, rimH: 1, mount: 0 } },
+          { label: 'Default pin', values: { shapeSrc: 1, size: 50, traceMode: 0, threshold: 50, holes: 0, pieces: 0, smooth: 0.5, thickness: 3, padding: 1.5, rimW: 1.2, rimH: 1, mount: 0, holeD: 4, stampSize: 12, stampRotation: 0, stampRaise: 1, paintBrush: 2.4, paintRaise: 0.8 } }
         ],
+        extrasTitle: 'Pin styles & picture',
         mount: function (container, api) {
+          presetCards = window.MM_GENERATOR.presets;
           var h = function (tag, attrs, text) {
             var node = document.createElement(tag);
             Object.keys(attrs || {}).forEach(function (k) {
@@ -657,6 +786,19 @@
             if (text) node.textContent = text;
             return node;
           };
+          container.appendChild(h('h3', { class: 'mm-group-title' }, 'Pin styles'));
+          var cards = h('div', { class: 'mm-preset-cards' });
+          presetCards.forEach(function (pc) {
+            var v = pc.values, name = SHAPE_NAMES[v.shapeSrc] || 'Heart';
+            var svg = '<svg viewBox="0 0 40 40" aria-hidden="true">' + shapePath(name, 'fill="#a7f3d0" stroke="#00e5ff" stroke-width="1.4" stroke-linejoin="round"', 32) +
+              (v.rimH > 0 ? shapePath(name, 'fill="none" stroke="#0b1e3d" stroke-width="1" stroke-opacity="0.55"', 25) : '') +
+              (v.mount === 1 ? '<circle cx="20" cy="6.5" r="2.6" fill="#0b1e3d"/>' : '') + '</svg>';
+            var b = h('button', { class: 'mm-preset-card', type: 'button', title: pc.label, onclick: function () { api.setParams(pc.values); } });
+            b.innerHTML = svg + '<span></span>';
+            b.lastChild.textContent = pc.label;
+            cards.appendChild(b);
+          });
+          container.appendChild(cards);
           container.appendChild(h('h3', { class: 'mm-group-title' }, 'Your picture'));
           container.appendChild(h('p', { class: 'mm-note' }, 'Choose a logo, drawing or photo. It is traced into the pin outline right here in your browser. The picture is not uploaded or stored anywhere.'));
           var input = h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a picture for the pin' });
@@ -680,6 +822,115 @@
           setImageStatus(null);
         },
         tabs: [{
+          id: 'draw',
+          label: 'Draw',
+          hint: 'Draw on the pad. Your drawing is raised on the pin',
+          mount: function (container, api) {
+            var h = function (tag, attrs, text) {
+              var node = document.createElement(tag);
+              Object.keys(attrs || {}).forEach(function (k) {
+                if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+                else node.setAttribute(k, attrs[k]);
+              });
+              if (text) node.textContent = text;
+              return node;
+            };
+            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Paint on the pin'));
+            container.appendChild(h('p', { class: 'mm-note' }, 'Draw or write on the pad below. Whatever you paint is raised on the face of the pin, in the ink colour you chose. Brush size and ink height are underneath.'));
+            var pad = h('canvas', { width: '640', height: '640', 'aria-label': 'Drawing pad' });
+            pad.style.cssText = 'width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto .6rem;touch-action:none;cursor:crosshair;border:1px solid currentColor;border-radius:4px;background:#0b1e3d';
+            container.appendChild(pad);
+            var layer = document.createElement('canvas'); layer.width = layer.height = 640;
+            var ctx = pad.getContext('2d'), lctx = layer.getContext('2d');
+            function pathOf(loops, k, ox, oy) {
+              ctx.beginPath();
+              loops.forEach(function (l) { l.forEach(function (q, i) { var x = (q[0] - ox) * k + 320, y = 320 - (q[1] - oy) * k; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); });
+            }
+            redrawPad = function () {
+              ctx.clearRect(0, 0, 640, 640);
+              if (!lastPin) return;
+              var S = padSpan(lastPin), k = 640 / S;
+              ctx.save();
+              pathOf(lastPin.outer, k, lastPin.cx, lastPin.cy);
+              ctx.fillStyle = '#e8eef7'; ctx.fill('evenodd');
+              ctx.clip('evenodd');
+              if (lastPin.inner.length) { pathOf(lastPin.inner, k, lastPin.cx, lastPin.cy); ctx.strokeStyle = 'rgba(11,30,61,.35)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.setLineDash([]); }
+              lctx.clearRect(0, 0, 640, 640);
+              strokes.forEach(function (st) {
+                lctx.globalCompositeOperation = st.c < 0 ? 'destination-out' : 'source-over';
+                lctx.strokeStyle = lctx.fillStyle = st.c < 0 ? '#000' : INK_COLORS[st.c];
+                lctx.lineWidth = st.w * 640; lctx.lineCap = lctx.lineJoin = 'round';
+                lctx.beginPath();
+                st.p.forEach(function (q, i) { var x = (q[0] + 0.5) * 640, y = (0.5 - q[1]) * 640; if (i) lctx.lineTo(x, y); else lctx.moveTo(x, y); });
+                if (st.p.length === 1) lctx.lineTo((st.p[0][0] + 0.5) * 640 + 0.01, (0.5 - st.p[0][1]) * 640);
+                lctx.stroke();
+              });
+              ctx.drawImage(layer, 0, 0);
+              ctx.restore();
+            };
+            var cur = null;
+            function pt(e) {
+              var r = pad.getBoundingClientRect();
+              return [Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5)), Math.max(-0.5, Math.min(0.5, 0.5 - (e.clientY - r.top) / r.height))];
+            }
+            pad.addEventListener('pointerdown', function (e) {
+              if (!lastPin) return;
+              e.preventDefault();
+              try { pad.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+              cur = { c: toolNow === 'pen' ? inkNow : -1, w: api.params.paintBrush / padSpan(lastPin), p: [pt(e)] };
+              strokes.push(cur);
+              redrawPad();
+            });
+            pad.addEventListener('pointermove', function (e) {
+              if (!cur) return;
+              cur.p.push(pt(e));
+              redrawPad();
+            });
+            function end() {
+              if (!cur) return;
+              cur = null; paintVersion++;
+              api.rebuild();
+            }
+            pad.addEventListener('pointerup', end);
+            pad.addEventListener('pointercancel', end);
+
+            var tools = h('div', { class: 'mm-chips' }), tb = {};
+            [['pen', 'Pen'], ['eraser', 'Eraser']].forEach(function (t) {
+              var b = h('button', { class: 'mm-chip', type: 'button', 'aria-pressed': String(t[0] === toolNow), onclick: function () {
+                toolNow = t[0];
+                Object.keys(tb).forEach(function (k) { tb[k].setAttribute('aria-pressed', String(k === toolNow)); });
+              } }, t[1]);
+              tb[t[0]] = b; tools.appendChild(b);
+            });
+            container.appendChild(tools);
+            var inks = h('div', { class: 'mm-swatches' }), ib = [];
+            INK_COLORS.forEach(function (col, i) {
+              var b = h('button', { class: 'mm-swatch', type: 'button', title: INK_NAMES[i], 'aria-pressed': String(i === inkNow), onclick: function () {
+                inkNow = i; toolNow = 'pen';
+                ib.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); });
+                Object.keys(tb).forEach(function (k) { tb[k].setAttribute('aria-pressed', String(k === 'pen')); });
+              } });
+              b.innerHTML = '<span class="mm-swatch-dot" style="background:' + col + '"></span>';
+              b.appendChild(document.createTextNode(INK_NAMES[i]));
+              ib.push(b); inks.appendChild(b);
+            });
+            container.appendChild(inks);
+            var undo = h('button', { class: 'mm-btn', type: 'button', onclick: function () {
+              if (!strokes.length) return;
+              strokes.pop(); paintVersion++; api.rebuild();
+            } }, 'Undo stroke');
+            var clear = h('button', { class: 'mm-btn', type: 'button', onclick: function () {
+              if (!strokes.length) return;
+              strokes = []; paintVersion++; api.rebuild();
+            } }, 'Clear drawing');
+            var row = h('div', { class: 'mm-export-row' });
+            row.appendChild(undo); row.appendChild(clear);
+            container.appendChild(row);
+            refreshPad = function () { undo.disabled = clear.disabled = strokes.length === 0; };
+            refreshPad();
+            redrawPad();
+          }
+        }, {
           id: 'stamp',
           label: 'Stamps',
           hint: 'Tap the pin to place the stamp',
@@ -746,7 +997,13 @@
             api.rebuild();
           }
         }],
-        embedState: { get: function () { return stamps; }, set: function (v) { stamps = v || []; } },
+        embedState: {
+          get: function () { return { stamps: stamps, strokes: strokes }; },
+          set: function (v) {
+            if (Array.isArray(v)) { stamps = v; return; }
+            stamps = v && v.stamps || []; strokes = v && v.strokes || []; paintVersion++;
+          }
+        },
         // check-mesh.mjs: cover a text stamp, a shape stamp and one that sticks out past the edge
         testSetup: function () {
           stamps = [
@@ -754,6 +1011,12 @@
             { type: 'star', size: 10, rotation: 15, raise: 1, x: 0, y: 9 },
             { type: 'heart', size: 8, rotation: 0, raise: 1.5, x: -8, y: 2 }
           ];
+          strokes = [
+            { c: 7, w: 0.05, p: [[-0.3, -0.25], [-0.1, -0.35], [0.1, -0.3], [0.3, -0.2]] },
+            { c: 2, w: 0.06, p: [[-0.25, 0.25], [0.2, 0.3]] },
+            { c: -1, w: 0.04, p: [[0, -0.4], [0, 0.4]] }
+          ];
+          paintVersion++;
         },
         build: function (params, api) {
           THREE_ = api.THREE;
@@ -769,7 +1032,10 @@
             var pos = stampPositions(st, th);
             if (pos.length) meshes.push({ name: 'stamp', positions: new Float32Array(pos), singlePart: true });
           });
+          paintMeshes(pin, th, params.paintRaise).forEach(function (m) { meshes.push(m); });
           if (refreshUI) refreshUI();
+          if (refreshPad) refreshPad();
+          if (redrawPad) redrawPad();
           return meshes;
         }
       };
