@@ -1,0 +1,12 @@
+      figurePage({
+        code: 'MM-090', title: 'Horse Builder', fileName: 'horse-builder', pet: 'horse', category: 'ANIMALS // WILDLIFE', build: buildHorse, wardrobe: WARDROBE, paints: PAINTS, kinds: 'kind', face: { brows: 0 },
+        params: [
+          { group: 'Horse', key: 'kind', label: 'Kind', unit: '', min: 0, max: 3, step: 1, value: 0, options: ['Horse', 'Pony', 'Unicorn', 'Zebra'], first: true }, { group: 'Horse', key: 'pose', label: 'Pose', unit: '', min: 0, max: 3, step: 1, value: 0, options: ['Standing', 'Resting', 'Rearing', 'Sitting'], first: true },
+          dial({}, 'Legs', 'legs', 'Leg length', 60, 140), dial({}, 'Body', 'neck', 'Neck length', 60, 140), select({ marks: 1 }, 'Body', 'marks', 'Markings', ['None', 'Blaze', 'Patches', 'Stripes', 'Stars']),
+          { group: 'Head', key: 'hornLen', label: 'Horn length', unit: ' mm', min: 12, max: 34, step: 1, value: 22, showIf: function (p) { return Math.round(p.kind) === 2; } }, select({}, 'Mane and tail', 'maneStyle', 'Mane', ['Swept', 'Wild', 'Cropped']), dial({}, 'Mane and tail', 'maneSize', 'Mane size', 75, 125), dial({}, 'Mane and tail', 'tail', 'Tail size', 80, 120)
+        ],
+        dyes: [{}, { fur: 'Cocoa', mane: 'Liquorice', mane2: 'Liquorice' }, { fur: 'Sky', mane: 'Blueberry', mane2: 'Lilac', muzzle: 'Cream', hoof: 'Blueberry' }, { fur: 'Blush', mane: 'Bubblegum', mane2: 'Butter', muzzle: 'Cream', hoof: 'Cherry' }, { fur: 'Mint', mane: 'Teal', mane2: 'Lime', muzzle: 'Cream', hoof: 'Teal' }, { fur: 'Lilac', mane: 'Violet', mane2: 'Bubblegum', muzzle: 'Cream', hoof: 'Violet' }],
+        presets: [['Default horse', {}], ['Rearing horse', { pose: 2, fur: 'Cocoa', mane: 'Liquorice', mane2: 'Liquorice' }], ['Resting horse', { pose: 1, fur: 'Butter', mane: 'Cream', mane2: 'Cream' }], ['Pony', { kind: 1, marks: 2, chub: 110 }], ['Unicorn', { kind: 2, marks: 4 }], ['Rainbow unicorn', { kind: 2, pose: 3, marks: 4, maneStyle: 1, fur: 'Sky', mane: 'Bubblegum', mane2: 'Butter', mark: 'Butter', hoof: 'Grape' }], ['Zebra', { kind: 3, marks: 3, maneStyle: 2 }], ['Long-maned horse', { maneSize: 125, tail: 120, maneStyle: 1, fur: 'Liquorice', mane: 'Silver', mane2: 'Silver', muzzle: 'Silver', hoof: 'Silver', marks: 0 }]],
+        surprise: function (pick) { var k = pick([0, 1, 2, 2, 3]); return { kind: k, pose: pick([0, 0, 1, 2, 3]), marks: k === 3 ? 3 : pick([0, 1, 2, 4]), maneStyle: k === 3 ? 2 : pick([0, 0, 1]) }; },
+        parts: { ears: 'Ears', mane: 'Mane', mane2: 'Mane, second colour', horn: 'Horn', muzzle: 'Muzzle', toesLegFL: 'Hoof' }
+      });
