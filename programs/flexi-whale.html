@@ -1038,7 +1038,7 @@
 
         // ---- the body and the tail ----
         buildLinks(S, L.links, {
-          g: g, id: 'link', first: false, fine: fine, color: function () { return hide; }, key: function (i) { return [base, p.links, p.bands, p.tailSize, i === last ? [flukeKind, p.flukeSize] : 0].join(','); },
+          g: g, id: 'link', first: false, fine: fine, color: function (i) { return sp === 2 && marks === 0 && i >= 3 && i % 2 ? mix(hide, dot, 0.5) : hide; }, key: function (i) { return [base, marks, p.links, p.bands, p.tailSize, i === last ? [flukeKind, p.flukeSize] : 0].join(','); },
           sole: function (a, i) { return { y: Math.max(sp === 2 ? 0.2 * a.h : 0.36 * a.h, 1.8), name: 'belly' + (i + 1), color: tummy }; },
           shape: function (a, i, tip) { return linkBody(a, tip, i && i < L.body ? 0.05 : 0.16); },
           cuts: function (a, i) {
@@ -1058,7 +1058,7 @@
               S.add(c.id, 'fluke', fl.f, paint('flukePaint'), { box: [[-fl.W - 3, 0, a.from - 2], [fl.W + 3, 5, a.from + fl.D * 1.5 + 8]], cell: fine, reach: 0.9, under: 0.1 });
             }
             if (finKind < 3 && i === finLink && !c.tip) { // the dorsal fin
-              var b = c.top(m, 0) - 3, H = finKind === 1 ? 23 : 8.5, fw = finKind === 1 ? 8 : 9.5, tipZ = finKind === 1 ? 4 : 2.5, pts = finKind === 1 ? [[m - fw, b], [m + fw + 1, b], [m + tipZ + 0.5, b + H], [m + tipZ - 1.5, b + H]] : [[m - fw, b], [m + fw + 2, b], [m + 4, b + H * 0.75], [m - 1, b + H]];
+              var b = c.top(m, 0) - 3, H = finKind === 1 ? 27 : 8.5, fw = finKind === 1 ? 8 : 9.5, tipZ = finKind === 1 ? 4 : 2.5, pts = finKind === 1 ? [[m - fw, b], [m + fw + 1, b], [m + tipZ + 0.5, b + H], [m + tipZ - 1.5, b + H]] : [[m - fw, b], [m + fw + 2, b], [m + 4, b + H * 0.75], [m - 1, b + H]];
               S.key += '|fin' + finKind;
               S.add(c.id, 'fin' + n, upright(poly2(pts), 1.4, 0.9), paint('finPaint'), { box: [[-3, 0, m - 12], [3, b + H + 3, m + 14]], cell: fine, reach: 1, under: 0.1 });
             }
@@ -1095,7 +1095,7 @@
         var parts = [ell([0, 9 * hk, -0.6 * hk], [14.6 * hk, 10.4 * hk, 13 * hk])].concat([-1, 1].map(function (s) { return ell([s * 8.6 * hk, 5.6 * hk, 2 * hk], [(7 + 1.8 * chk) * hk, 6.4 * hk, 9.4 * hk]); }));
         if (sp === 0) parts.push(ell([0, 6 * hk, 13 * hk], [10.6 * hk, 7.2 * hk, 17.6 * hk]), ell([0, 3.8 * hk, 13.6 * hk], [11 * hk, 4.4 * hk, 16 * hk]));
         else if (sp === 1) parts.push(ell([0, 6 * hk, 10 * hk], [9.2 * hk, 6.2 * hk, 11 * hk]), ell([0, 4 * hk, 11 * hk], [9.4 * hk, 4.2 * hk, 9.6 * hk]));
-        else parts.push(ell([0, 5.6 * hk, 10 * hk], [7.6 * hk, 5.2 * hk, 10 * hk]), ell([0, 15.4 * hk, 6.4 * hk], [9.4 * hk, 7 * hk, 8.6 * hk]));
+        else parts.push(ell([0, 5.6 * hk, 10 * hk], [7.6 * hk, 5.2 * hk, 10 * hk]), ell([0, 16.2 * hk, 6.8 * hk], [10.4 * hk, 8.2 * hk, 9.6 * hk]));
         var headF = any(parts, 5);
         var wall = L.end - g / 2, sock = around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0), HB = { box: [[-W, 0, -L.end - 2], [W, 27 * hk, tip + 6 * hk]] };
         R.bone('head', 0, [[sock, 0.3], [function (x, y, z) { return -z - wall; }, 0]]);
@@ -1897,7 +1897,7 @@
       // colours: skin, belly, markings, dorsal fin, flippers, fluke
       function dye(skin, tummy, patch, fin, flip, fl) { return { skin: hue(skin), tummy: hue(tummy), patch: hue(patch), finPaint: hue(fin || skin), flip: hue(flip || skin), flukePaint: hue(fl || skin) }; }
       var DYES = [
-        dye('Blueberry', 'Cream', 'Sky', 'Blueberry', 'Cream', 'Blueberry'), dye('Liquorice', 'Cream', 'Cream', 'Liquorice', 'Liquorice', 'Liquorice'), dye('Cream', 'Cream', 'Sky', 'Cream', 'Cream', 'Sky'),
+        dye('Blueberry', 'Cream', 'Sky', 'Blueberry', 'Cream', 'Blueberry'), dye('Liquorice', 'Cream', 'Cream', 'Liquorice', 'Liquorice', 'Liquorice'), dye('Cream', 'Cream', 'Sky', 'Cream', 'Sky', 'Sky'),
         dye('Bubblegum', 'Cream', 'Blush', 'Bubblegum', 'Blush', 'Bubblegum'), dye('Teal', 'Butter', 'Mint', 'Teal', 'Mint', 'Teal'), dye('Lilac', 'Cream', 'Orchid', 'Lilac', 'Blush', 'Orchid'), dye('Silver', 'Cream', 'Sky', 'Silver', 'Cream', 'Silver'), dye('Grape', 'Blush', 'Lilac', 'Grape', 'Lilac', 'Grape')
       ];
       function whale(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
@@ -1932,7 +1932,7 @@
         function rest(i) { return i === 0 ? 0.14 : i < L.body ? -0.05 : -0.38 * p.curl / 100 * Math.min(0.5 + (i - L.body) * 0.25, 1); }
         var span = chainSpan(J, L.chest, rest, 42 * L.hk * k, -0.59, 20 * k);
         return {
-          chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 14 * k) / 62, 0.9),
+          chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach * 0.7 + 14 * k) / 62, 0.9),
           pose: function (o, root, about, t) {
             var live = Pet.dancing() ? 1 : 0, sway = clamp(o.waist + o.yawHead * 0.3, -0.5, 0.5), wag = Math.max(0, o.wing), B = {};
             var M = poseChain(J, L.chest, root, about, function (i) {

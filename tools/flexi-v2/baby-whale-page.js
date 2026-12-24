@@ -23,7 +23,7 @@
       // colours: skin, belly, markings, dorsal fin, flippers, fluke
       function dye(skin, tummy, patch, fin, flip, fl) { return { skin: hue(skin), tummy: hue(tummy), patch: hue(patch), finPaint: hue(fin || skin), flip: hue(flip || skin), flukePaint: hue(fl || skin) }; }
       var DYES = [
-        dye('Blueberry', 'Cream', 'Sky', 'Blueberry', 'Cream', 'Blueberry'), dye('Liquorice', 'Cream', 'Cream', 'Liquorice', 'Liquorice', 'Liquorice'), dye('Cream', 'Cream', 'Sky', 'Cream', 'Cream', 'Sky'),
+        dye('Blueberry', 'Cream', 'Sky', 'Blueberry', 'Cream', 'Blueberry'), dye('Liquorice', 'Cream', 'Cream', 'Liquorice', 'Liquorice', 'Liquorice'), dye('Cream', 'Cream', 'Sky', 'Cream', 'Sky', 'Sky'),
         dye('Bubblegum', 'Cream', 'Blush', 'Bubblegum', 'Blush', 'Bubblegum'), dye('Teal', 'Butter', 'Mint', 'Teal', 'Mint', 'Teal'), dye('Lilac', 'Cream', 'Orchid', 'Lilac', 'Blush', 'Orchid'), dye('Silver', 'Cream', 'Sky', 'Silver', 'Cream', 'Silver'), dye('Grape', 'Blush', 'Lilac', 'Grape', 'Lilac', 'Grape')
       ];
       function whale(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
@@ -58,7 +58,7 @@
         function rest(i) { return i === 0 ? 0.14 : i < L.body ? -0.05 : -0.38 * p.curl / 100 * Math.min(0.5 + (i - L.body) * 0.25, 1); }
         var span = chainSpan(J, L.chest, rest, 42 * L.hk * k, -0.59, 20 * k);
         return {
-          chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 14 * k) / 62, 0.9),
+          chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach * 0.7 + 14 * k) / 62, 0.9),
           pose: function (o, root, about, t) {
             var live = Pet.dancing() ? 1 : 0, sway = clamp(o.waist + o.yawHead * 0.3, -0.5, 0.5), wag = Math.max(0, o.wing), B = {};
             var M = poseChain(J, L.chest, root, about, function (i) {
