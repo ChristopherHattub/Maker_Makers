@@ -26,8 +26,8 @@
         dye('Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Peach', 'Cocoa', 'Cream', 'Tangerine', 'Chick Yellow'), // 0 frenchie
         dye('Carrot', 'Gold', 'Cream', 'Carrot', 'Gold', 'Carrot', 'Cream', 'Gold', 'Chick Yellow'), // 1 corgi
         dye('Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Peach', 'Tangerine', 'Chick Yellow', 'Tangerine', 'Chick Yellow'), // 2 dachshund
-        dye('Silver', 'Cream', 'Cream', 'Silver', 'Cream', 'Liquorice', 'Cream', 'Cream', 'Sky'), // 3 husky
-        dye('Butter', 'Cocoa', 'Cocoa', 'Tangerine', 'Peach', 'Liquorice', 'Butter', 'Tangerine', 'Cream'), // 4 pug
+        dye('Slate', 'Cream', 'Cream', 'Slate', 'Cream', 'Liquorice', 'Cream', 'Cream', 'Sky'), // 3 husky
+        dye('Chick Yellow', 'Liquorice', 'Liquorice', 'Tangerine', 'Peach', 'Cocoa', 'Chick Yellow', 'Chick Yellow', 'Cocoa'), // 4 pug
         dye('Cream', 'Liquorice', 'Liquorice', 'Liquorice', 'Blush', 'Liquorice', 'Cream', 'Liquorice', 'Cream'), // 5 dalmatian
         dye('Bubblegum', 'Cherry', 'Cream', 'Cherry', 'Blush', 'Cherry', 'Cream', 'Cream', 'Cream'), // 6 candy
         dye('Cocoa', 'Cream', 'Cream', 'Cocoa', 'Peach', 'Liquorice', 'Cream', 'Cream', 'Chick Yellow') // 7 brown and white
@@ -35,11 +35,11 @@
       function dog(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
         { label: 'Default pup', values: Object.assign({}, FACE, wear({})) },
-        dog('French bulldog', 0, { ears: 1, earSize: 120, muzzle: 40, muzzleW: 118, headSize: 108, chub: 108, coat: 1, maskSize: 100, wrinkles: 2, mouth: 0, links: 3, tailSize: 100, tailTip: 0, cheeks: 80, eyeSize: 112, eyeGap: 110, pawSize: 100, bodyLen: 94 }),
-        dog('Corgi', 1, { ears: 0, earSize: 118, muzzle: 100, muzzleW: 96, headSize: 104, chub: 108, coat: 3, bib: 1, ruff: 1, mouth: 1, links: 3, tailTip: 3, tailSize: 95, brows: 0, bodyLen: 104, cheeks: 70 }),
-        dog('Dachshund', 2, { ears: 2, earSize: 112, muzzle: 135, muzzleW: 88, headSize: 98, chub: 92, rings: 3, bodyLen: 96, coat: 4, mouth: 1, links: 7, tailTip: 1, tailSize: 92, cheeks: 30, eyeGap: 96 }),
-        dog('Husky', 3, { ears: 0, earSize: 112, muzzle: 108, muzzleW: 96, headSize: 106, chub: 104, coat: 2, bib: 1, ruff: 1, mouth: 1, links: 5, tailTip: 2, tailSize: 106, eyes: 0, brows: 0, cheeks: 75, maskSize: 104 }),
-        dog('Pug', 4, { ears: 3, earSize: 105, muzzle: 34, muzzleW: 108, headSize: 112, chub: 110, coat: 1, maskSize: 106, wrinkles: 2, mouth: 0, links: 3, tailTip: 4, tailSize: 105, eyeSize: 122, eyeGap: 106, cheeks: 90, bodyLen: 92 }),
+        dog('French bulldog', 0, { neck: 7, ears: 1, earSize: 104, muzzle: 40, muzzleW: 118, headSize: 108, chub: 108, coat: 1, maskSize: 100, wrinkles: 2, mouth: 0, links: 3, tailSize: 100, tailTip: 0, cheeks: 80, eyeSize: 112, eyeGap: 110, pawSize: 100, bodyLen: 98 }),
+        dog('Corgi', 1, { neck: 7, neckColor: hue('Gold'), neckTrim: hue('Teal'), ears: 0, earSize: 118, muzzle: 100, muzzleW: 96, headSize: 104, chub: 108, coat: 3, bib: 1, ruff: 1, mouth: 1, links: 3, tailTip: 3, tailSize: 95, brows: 0, bodyLen: 104, cheeks: 70 }),
+        dog('Dachshund', 2, { neck: 7, ears: 2, earSize: 104, muzzle: 135, muzzleW: 88, headSize: 98, chub: 92, rings: 3, bodyLen: 96, coat: 4, mouth: 1, links: 7, tailTip: 1, tailSize: 92, cheeks: 30, eyeGap: 96 }),
+        dog('Husky', 3, { neck: 7, neckColor: hue('Gold'), neckTrim: hue('Tangerine'), ears: 0, earSize: 106, muzzle: 108, muzzleW: 96, headSize: 106, chub: 104, coat: 2, bib: 1, ruff: 1, mouth: 1, links: 5, tailTip: 2, tailSize: 106, eyes: 0, brows: 0, cheeks: 75, maskSize: 104 }),
+        dog('Pug', 4, { neck: 7, ears: 3, earSize: 105, muzzle: 34, muzzleW: 108, headSize: 112, chub: 110, coat: 1, maskSize: 106, wrinkles: 2, mouth: 0, links: 3, tailTip: 4, tailSize: 105, eyeSize: 122, eyeGap: 106, cheeks: 90, bodyLen: 100 }),
         dog('Dalmatian', 5, { ears: 2, earSize: 100, muzzle: 118, headSize: 100, coat: 5, mouth: 3, links: 6, tailTip: 1, blush: 1 }),
         dog('Candy pup', 6, { ears: 4, earSize: 112, muzzle: 90, coat: 5, mouth: 3, links: 4, tailTip: 3, bib: 2, blush: 1, rings: 2, bodyLen: 96 }),
         dog('Brown and white', 7, { ears: 4, earSize: 108, muzzle: 104, coat: 2, bib: 3, ruff: 1, mouth: 3, links: 5, tailTip: 2, maskSize: 96 })
@@ -68,7 +68,7 @@
             var B = { chest: root }, bend = clamp(o.waist, -0.2, 0.2), sway = clamp(o.waist + o.yawHead * 0.4, -0.5, 0.5), live = Pet.dancing() ? 1 : 0, names = ['chest', 'waist', 'waist2', 'waist3'], m = root, k;
             B.head = about(root.clone(), neck, o.nod * 0.7, o.yawHead + 0.18, o.head * 0.7 + 0.04);
             for (k = 0; k <= nr; k++) { m = about(m.clone(), joints[k], 0, bend * 0.5 / (nr + 0.5), 0); B[k < nr ? names[k + 1] : 'rump'] = m; }
-            tail.forEach(function (c, i) { m = about(m.clone(), c, 0, (i ? -0.46 * p.curl / 100 - c.bend : -0.2) + sway * 0.1 + live * 0.05 * Math.sin(t * 1.6 - i * 0.7) + o.wing * 0.08, 0); B['link' + i] = m; });
+            tail.forEach(function (c, i) { m = about(m.clone(), c, i < 3 ? 0.34 : 0, (i ? -0.3 * p.curl / 100 - c.bend : -0.15) + sway * 0.1 + live * 0.05 * Math.sin(t * 1.6 - i * 0.7) + o.wing * 0.08, 0); B['link' + i] = m; });
             B.legFL = about(root.clone(), legs.legFL, -Math.max(o.footL, 0) * 0.8, 0, 0);
             B.legFR = about(root.clone(), legs.legFR, -Math.max(o.footR, o.wingR * 1.6, 0) * 0.8, 0, 0);
             B.legHL = about(B.rump.clone(), legs.legHL, -Math.max(o.footR, 0) * 0.35, 0, 0);
@@ -109,7 +109,7 @@
           select(FACE, 'Ears', 'ears', 'Ears', EARS), dial(FACE, 'Ears', 'earSize', 'Ear size', 75, 135), select(FACE, 'Ears', 'ruff', 'Cheek fluff', ['Off', 'On']),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 70, 130), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 114), select(FACE, 'Face', 'brows', 'Brows', ['Off', 'On']), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 3, max: 9, step: 1, value: 5 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 88, 115), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'tailTip', 'Tail tip', TAILS),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.35, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
         tabs: [page.tab],

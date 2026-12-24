@@ -2,7 +2,7 @@
       // Dog: a standing puppy for five breeds. A chest, one to three waist rings and a rump join with print-in-place ball joints, four legs turn on
       // axles, a linked tail wags, and the head clicks on afterwards. The breed is a set of styles (muzzle, ears, coat, tail), not a different model.
       // -----------------------------------------------------------------------
-      var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, RACK.paws, RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1)) }];
+      var WARDROBE = [RACK.hat, RACK.eyewear, Object.assign({}, RACK.neck, { items: RACK.neck.items.concat([['Buckle collar', 'Tangerine', 'Gold']]) }), RACK.saddle, RACK.paws, RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1)) }];
       var EARS = ['Upright', 'Bat', 'Floppy', 'Folded button', 'Tipped'], COATS = ['Plain', 'Face mask', 'Husky face', 'Corgi blaze', 'Patches', 'Spots'], BIBS = ['None', 'Fluffy', 'Heart', 'Long'];
       var MOUTHS = ['None', 'Smile', 'Open', 'Tongue out', 'Snaggle tooth'], TAILS = ['Rounded', 'Whip', 'Bushy plume', 'Fluff ball', 'Curl'], WRINKLES = ['None', 'Forehead', 'Forehead and muzzle'];
       var BODIES = ['Chest', 'Waist', 'Waist 2', 'Waist 3', 'Rump'];
@@ -110,13 +110,13 @@
         R.bone('head', CHIN, [[L.jNeck.cut, 0.3]]);
         // ears: upright plates, a little cupped; floppy ones hang as leaves down the side of the head
         function round2(f, r) { return function (x, y) { return f(x, y) - r; }; }
-        var upright = round2(poly2([[-5.6, -4], [5.6, -4], [5.4, 2.6], [1.6, 14.6], [-1.2, 15.4], [-5.4, 2.6]]), 1.8), bat = round2(poly2([[-6.6, -4], [6.6, -4], [7.2, 4], [5.2, 12.6], [0, 17.6], [-5, 12.6], [-7.2, 4]]), 2.2);
+        var upright = round2(poly2([[-5.6, -4], [5.6, -4], [5.4, 3], [1.5, 12], [-1.3, 12.6], [-5.4, 3]]), 2.9), bat = round2(poly2([[-4.6, -4], [4.6, -4], [5.6, 4], [3.4, 11], [0, 13.4], [-3.4, 11], [-5.6, 4]]), 3.4);
         var button = round2(poly2([[-5.4, -3], [5.4, -3], [5.8, 2.4], [0, 8.4], [-5.8, 2.4]]), 1.6), tipped = round2(poly2([[-6, -4], [6, -4], [6.2, 2.6], [3.4, 9.8], [0, 13.2], [-3.6, 9.8], [-6.2, 2.6]]), 1.8);
         var outE = [upright, bat, null, button, tipped][ear], eck = ek * (ear === 1 ? 1.1 : 1), inE = ear === 0 ? function (x, y) { return upright(x * 1.32, y * 1.12 - 0.6) + 1; } : ear === 1 ? function (x, y) { return bat(x * 1.3, y * 1.1 - 0.6) + 1; } : null;
         function earOf(f) { return function (x, y, z) { return f(Math.abs(x), y, z); }; }
         var earAt = [ear === 2 ? 14.4 * hk : 12.2 * hk, CHIN + (ear === 2 ? 31.4 : ear === 3 ? 30.4 : 29.6) * hk, HZ - (ear === 2 ? 3 : 2.4) * hk], tiltE = [-16, -22, 0, -28, -18][ear], rxE = ear === 3 ? -52 : ear === 4 ? 0 : 0;
         var earF = null, earKey = ['cheeks', 'ruff', 'ears', 'earSize', 'headSize', 'muzzle', 'muzzleW'];
-        if (ear === 2) earF = earOf(put(ell([0, -9.2, 0], [2.4, 13, 7.4]), earAt, 8, eck));
+        if (ear === 2) earF = earOf(any([put(ell([0, 0, 0], [3, 14.6, 7.8]), [20.4 * hk, CHIN + 14 * hk, HZ - 2.5 * hk], 6, eck), ell([15 * hk, CHIN + 27 * hk, HZ - 2.5 * hk], [6 * hk, 3.6 * hk, 6 * hk])], 3)); // long flaps that reach down to the bed
         else {
           var plates = [put(slab(outE, 2.4, 1.6), earAt, tiltE, eck, rxE)];
           if (ear === 4) plates.push(put(ell([0, 9.6, 2.1], [4.6, 3.6, 2.4]), earAt, tiltE, eck)); // the tip folds forward
@@ -179,7 +179,7 @@
         R.add('head', 'nose', R.onFront('head', pillow(poly2([[-3.4, 1.8], [3.4, 1.8], [3, 0.3], [0.9, -2.2], [-0.9, -2.2], [-3, 0.3]]), 0.8, 1.3), 0, my + 5 * hk, 0, hk * 1.1 * Math.sqrt(mw), 0.3), paint('nose'), near(my, my + 10 * hk, 8));
         if (mouth) {
           var arc = [], mz = function (x, y) { return R.front('head', x, y).p[2]; };
-          for (i = -8; i <= 8; i++) { var u = Math.abs(i) / 8 * 5.6 * hk * mw, yy = my - 0.8 * hk - 1.5 * hk * Math.sin(Math.min(u / (3.6 * hk), 1.36) * Math.PI) * 0.8 + 0.6 * hk; arc.push([i / 8 * 5.6 * hk * mw, yy, mz(i / 8 * 5.6 * hk * mw, yy), 0.5]); }
+          for (i = -8; i <= 8; i++) { var u = Math.abs(i) / 8 * 5.6 * hk * mw, yy = my - 0.8 * hk - 1.5 * hk * Math.sin(Math.min(u / (3.6 * hk), 1.36) * Math.PI) * 0.8 + 0.6 * hk; arc.push([i / 8 * 5.6 * hk * mw, yy, mz(i / 8 * 5.6 * hk * mw, yy) + (coat >= 1 && coat <= 3 ? 0.4 : 0), 0.55]); }
           if (mouth >= 2 && mouth < 4) { // under the two puffs
             R.add('head', 'tongue', R.onFront('head', mouth === 2 ? function (x, y, z) { return Math.max(ell([0, 0.4 * hk, 0], [2.9 * hk, 3.2 * hk, 1])(x, y, z), y - 1.6 * hk); } : ell([0, -0.4 * hk, 0], [2.1 * hk, 3 * hk, 1.3]), 0, my - 2.4 * hk, 0), mouth === 2 ? '#d9503f' : '#f2668b', Object.assign(near(CHIN, my + 2 * hk, 6), { reach: 0.8 }));
           }
@@ -190,6 +190,7 @@
 
         // ---- tail ----
         var last = L.links.length - 1, kind = Math.round(p.tailTip), tk = p.tailSize / 100;
+        L.links[last].top = 17 * tk; L.links[last].side = 9 * tk; if (kind === 4) L.links[last].to = L.links[last].from + 20 * tk; // room for its own shape
         buildLinks(S, L.links, {
           g: g, id: 'link', fine: fine, color: function (i) { return i === last ? paint('tipColor') : fur; }, key: function (i) { return [base, p.links, p.tailSize, i === last ? kind : 0].join(','); },
           shape: function (a, i, tip) {
@@ -198,7 +199,8 @@
             if (kind === 1) return function (x, y, z) { var u = clamp((z - c) / (a.len), 0, 1), w = a.w * (1 - 0.8 * Math.pow(u, 1.4)); return (Math.hypot(x / w, (y - w * 0.8) / (w * 1.05)) - 1) * w * 0.85; };
             if (kind === 2) return any([ell([0, 6.4 * tk, c + 8 * tk], [8.4 * tk, 8 * tk, 10 * tk])].concat([[-4.6, 9], [4.6, 9], [0, 13], [-2.6, 11], [2.6, 11]].map(function (q) { return cap([q[0] * 0.6 * tk, 6 * tk, c + 6 * tk], [q[0] * 1.5 * tk, 7.6 * tk, c + q[1] * 1.3 * tk], 4.4 * tk, 1.4 * tk); })), 1.2);
             if (kind === 3) return function (x, y, z) { return ell([0, 7.4 * tk, c + 7.6 * tk], [8.6 * tk, 8.4 * tk, 8.6 * tk])(x, y, z) - 0.5 * Math.cos(x * 1.5) * Math.cos(y * 1.5) * Math.cos(z * 1.5); };
-            return any([linkBody(Object.assign({}, a, { to: c + 7 }), true), put(torus(4.4 * tk, 2.3 * tk), [0, a.h * 0.7, c + 9 * tk], 0, 1, 90)], 1); // a curled ring on a stout stem
+            var stem = linkBody(Object.assign({}, a, { to: c + 7 }), true);
+            return any([function (x, y, z) { return Math.max(stem(x, y, z), z - c - 7); }, put(torus(5.4 * tk, 2.7 * tk), [0, 4.6 * tk, c + 11 * tk], 0, 1, 0, 90)], 1); // a curled ring on a stout stem
           },
           deco: function (a, i, c) {
             tailWear(p, S, c.id, i, a, last, { col: col, fine: fine, mid: c.mid, top: c.top(c.mid) });
