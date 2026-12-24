@@ -1185,6 +1185,42 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-seahorse.svg',
     programUrl: 'programs/flexi-baby-seahorse.html',
     description: 'A big-eyed seahorse with a long snout, a ringed torso of chunky plates and a slim tail that curls up into a coil. Prints flat in one go as a chain of free-moving links. Pick the body style (smooth, ringed, spiny or knobbly), crest, dorsal fin, snout length, tail tip and markings, from the pygmy to the spiky seahorse. Dress it up with hats, glasses, scarves, body wear and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Unprinted so far.'
+  },
+  {
+    slot: 185,
+    title: 'Flexi Grasshopper',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-grasshopper.svg',
+    programUrl: 'programs/flexi-grasshopper.html',
+    description: 'A big-eyed grasshopper with long antennae, folded wings, a tapering abdomen and strong hind legs, all printed in place so every leg and antenna bends. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colours, or press Surprise me. Prints flat in one go. Unprinted so far.'
+  },
+  {
+    slot: 186,
+    title: 'Flexi Beetle',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-beetle.svg',
+    programUrl: 'programs/flexi-beetle.html',
+    description: 'A chunky beetle with a domed shell in segments, clubbed antennae and six bendy legs, printed in place. Choose a rhino horn or stag jaws, shell markings and seam, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
+  },
+  {
+    slot: 187,
+    title: 'Flexi Caterpillar',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-caterpillar.svg',
+    programUrl: 'programs/flexi-caterpillar.html',
+    description: 'A plump caterpillar made of bendy links with stubby feet, a big-eyed head and little antennae. Pick the stripes, spots, antenna tips and tail, then dress it up with hats, scarves, saddles and things to hold, or press Surprise me. Prints as a flat spiral in one go. Unprinted so far.'
+  },
+  {
+    slot: 188,
+    title: 'Flexi Ant',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-ant.svg',
+    programUrl: 'programs/flexi-ant.html',
+    description: 'A cute ant with elbowed antennae, six bendy legs, a thin waist and a round abdomen, printed in place. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
   }
 ];
 
@@ -1251,6 +1287,10 @@ const BUNDLES = [
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
     description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile and fish.',
     generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-178'] },
+  },
+  {
+    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, grasshopper, beetle, caterpillar and ant.',
+    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-185', 'SLOT-186', 'SLOT-187', 'SLOT-188'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],

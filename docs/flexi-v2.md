@@ -102,6 +102,13 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - The manta is a wide flat body (half width up to 24 mm) with the head fused into it and a long whip tail; its wings do not flap on their own, the segments just bend. The hammerhead's head is one wide ellipsoid with the eyes on its tips; the swordfish's bill is a cone lying on the bed (its centre sinks as it narrows, so its underside never rises into an overhang).
 - Wardrobe: hats, glasses, neckwear (on link 0), a body outfit (`SLIM_BACK`, links 1 to the one before the tail) and tail bows. Nothing is held (no hands).
 - `p.__bend` (radians, not a slider) bends every body joint, and `p.__bend0` the head joint, for `tools/flexi/check-flexi.mjs --bend` and `--set __bend0=0.18`.
+## How the bugs print (grasshopper 185, beetle 186, caterpillar 187, ant 188)
+
+- Files `baby-grasshopper*.js`, `baby-beetle*.js`, `baby-caterpillar*.js`, `baby-ant*.js`; pages `programs/flexi-<name>.html` (no `baby-` prefix). The caterpillar is the snake's chain with fatter links, stubby feet and antennae (a spiral print); the other three are the scorpion's layout: a head, three thorax bands carrying six three-joint legs, and an abdomen chain that takes the place of the tail. The two antennae are small limbs on the head.
+- Everything prints flat in one piece, nothing to assemble. Legs and antennae are `hitch` chains, so each leg and antenna bends at every joint, as do the body links.
+- Grasshopper: the hind legs are a second, bigger chain (`L.hind`, bones `hind0`-`hind3`, named `legL3`/`legR3` on the page) at 116 degrees. Folded wing plates are a coloured layer on the links. Beetle: shield and two shell bands, optional rhino horn (leans 20 degrees from upright) and stag jaws (lie on the bed). Ant: a thin waist link, then a round abdomen.
+- Held items sit on the front left leg's tip (the caterpillar holds with its tail like the snake).
+- On screen the legs stand on tiptoe with raised antennae (`bow` in each page's `skeleton`). The poses are tuned by eye, not by physics.
 
 ## Editing notes
 

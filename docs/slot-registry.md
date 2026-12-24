@@ -186,6 +186,10 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 184 | Flexi Whale | flexi | `flexi-whale.html` (dress-up flexi whale in three species, humpback, orca and beluga: chain of linked bands, two turning flippers, flat fluke, dorsal fin options; prints flat in one piece; built from `tools/flexi-v2`; unprinted) |
 | 178 | Flexi Fish | flexi | `flexi-fish-v2.html` (dress-up flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead, swordfish; straight chain that wiggles side to side, prints in one go; built from `tools/flexi-v2`; unprinted. The older `flexi-fish.html` is slot 81) |
 | 177 | Flexi Seahorse | flexi | `flexi-baby-seahorse.html` (dress-up flexi seahorse: head with a long snout, a ringed torso of 8 plates and a tapering tail, 38 links by default; prints as a flat open spiral, links print in place; built from `tools/flexi-v2`; unprinted) |
+| 185 | Flexi Grasshopper | flexi | `flexi-grasshopper.html` (dress-up flexi grasshopper: long antennae, folded wing plates, tapering abdomen, big hind legs; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 186 | Flexi Beetle | flexi | `flexi-beetle.html` (dress-up flexi beetle: domed segmented shell, clubbed antennae, optional rhino horn or stag jaws; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 187 | Flexi Caterpillar | flexi | `flexi-caterpillar.html` (dress-up flexi caterpillar: plump links with stubby feet, antennae; prints as a flat spiral; built from `tools/flexi-v2`; unprinted) |
+| 188 | Flexi Ant | flexi | `flexi-ant.html` (dress-up flexi ant: elbowed antennae, six legs, thin waist, round abdomen; prints flat in place; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 

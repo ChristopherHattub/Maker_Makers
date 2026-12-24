@@ -1441,5 +1441,110 @@
     "Drum only (draw your own strip)": [
       "overhang"
     ]
+  },
+  "flexi-ant": {
+    "Chunky": [
+      "overhang"
+    ],
+    "Butterfly": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Beach day": [
+      "overhang"
+    ]
+  },
+  "flexi-beetle": {
+    "Ladybird": [
+      "overhang"
+    ],
+    "Leaf beetle": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Beach day": [
+      "overhang"
+    ]
+  },
+  "flexi-caterpillar": {
+    "Butterfly": [
+      "overhang"
+    ],
+    "Beach day": [
+      "overhang"
+    ]
+  },
+  "flexi-grasshopper": {
+    "defaults": [
+      "overhang"
+    ],
+    "Default grasshopper": [
+      "overhang"
+    ],
+    "Cricket": [
+      "overhang"
+    ],
+    "Meadow locust": [
+      "overhang"
+    ],
+    "Sweetheart": [
+      "overhang"
+    ],
+    "Midnight cricket": [
+      "overhang"
+    ],
+    "Sky hopper": [
+      "overhang"
+    ],
+    "Long jumper": [
+      "overhang"
+    ],
+    "Chunky hopper": [
+      "overhang"
+    ],
+    "Desert cowpoke": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Snug bug": [
+      "overhang"
+    ],
+    "Santa ant": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Butterfly": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Royal ant": [
+      "overhang"
+    ],
+    "Ice cream stand": [
+      "overhang"
+    ],
+    "Beach day": [
+      "floating",
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ]
   }
 }

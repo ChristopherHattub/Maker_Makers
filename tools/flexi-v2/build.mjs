@@ -13,7 +13,11 @@ const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Chick'], ['fle
   ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Crocodile'],
   ['flexi-whale', 'baby-whale', 'MM-184', 'Flexi Whale'],
   ['flexi-fish-v2', 'baby-fish', 'MM-178', 'Flexi Fish'],
-  ['flexi-baby-seahorse', 'baby-seahorse', 'MM-177', 'Flexi Seahorse']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
+  ['flexi-baby-seahorse', 'baby-seahorse', 'MM-177', 'Flexi Seahorse'],
+  ['flexi-ant', 'baby-ant', 'MM-188', 'Flexi Ant'],
+  ['flexi-caterpillar', 'baby-caterpillar', 'MM-187', 'Flexi Caterpillar'],
+  ['flexi-grasshopper', 'baby-grasshopper', 'MM-185', 'Flexi Grasshopper'],
+  ['flexi-beetle', 'baby-beetle', 'MM-186', 'Flexi Beetle']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const html = `<!doctype html>
