@@ -14,11 +14,11 @@ const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Chick'], ['fle
   ['flexi-whale', 'baby-whale', 'MM-184', 'Flexi Whale'],
   ['flexi-fish-v2', 'baby-fish', 'MM-178', 'Flexi Fish'],
   ['flexi-baby-seahorse', 'baby-seahorse', 'MM-177', 'Flexi Seahorse'],
-  ['flexi-ant', 'baby-ant', 'MM-188', 'Flexi Ant'],
+  ['flexi-ant', 'bug-ant', 'MM-188', 'Flexi Ant'],
   ['flexi-caterpillar', 'baby-caterpillar', 'MM-187', 'Flexi Caterpillar'],
-  ['flexi-grasshopper', 'baby-grasshopper', 'MM-185', 'Flexi Grasshopper'],
-  ['flexi-beetle', 'baby-beetle', 'MM-186', 'Flexi Beetle'],
-  // the flexi birds share bird.js and bird-page.js; their own files hold the species and its page data
+  ['flexi-grasshopper', 'bug-grasshopper', 'MM-185', 'Flexi Grasshopper'],
+  ['flexi-beetle', 'bug-beetle', 'MM-186', 'Flexi Beetle'],
+  // the bugs share bug.js and bug-page.js, and the flexi birds share bird.js and bird-page.js; their own files hold the species and its page data
   ['flexi-crow', 'bird-crow', 'MM-179', 'Flexi Crow & Raven'],
   ['flexi-seagull', 'bird-seagull', 'MM-180', 'Flexi Seagull'],
   ['flexi-chicken', 'bird-chicken', 'MM-181', 'Flexi Chicken'],
@@ -29,6 +29,7 @@ const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Chick'], ['fle
   ['flexi-baby-lion', 'baby-lion', 'MM-175', 'Flexi Lion']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
+  const family = /^(bird|bug)-/.exec(src)?.[1]; // several animals from one shared body
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -53,14 +54,14 @@ ${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
 ${read('kit.js')}
 ${read('wardrobe.js')}
-${src.startsWith('bird-') ? read('bird.js') + '\n' : ''}${read(src + '.js')}
+${family ? read(family + '.js') + '\n' : ''}${read(src + '.js')}
 ${read('mesher.js')}
       //#end
 ${read('stage.js')}
 ${read('dress-tab.js')}
 ${read('page-kit.js')}
 ${read(src + '-page.js')}
-${src.startsWith('bird-') ? read('bird-page.js') : ''}    })();
+${family ? read(family + '-page.js') : ''}    })();
   </script>
   <script src="shared/export-utils.js"></script>
   <script src="shared/mesh-utils.js"></script>
