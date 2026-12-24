@@ -4,6 +4,7 @@
 // Usage: node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html [presetLabel] [--strict] [--all] [--json]
 //   --all   check the defaults and then every preset (one process, one result)
 //   --json  print one JSON object instead of the text report (used by scripts/ci/check-generator.mjs)
+//   --set=key=value,key=value  override parameters on top of the defaults or the preset
 // Generators that call api.THREE (bookend-builder, image-clicker, key-clicker, remote-caddy, shelf-bracket,
 // tealight-lantern, tray-maker, wall-hook-rack) need three.js r128: it is loaded from $THREE_PATH or
 // node_modules/three/build/three.min.js (CI runs `npm install --no-save three@0.128.0`).
@@ -52,6 +53,9 @@ function buildVariant(presetLabel) {
     if (!preset) { console.error('No preset named ' + presetLabel); process.exit(2); }
     Object.assign(params, preset.values);
   }
+  // --set=key=value,key=value overrides single parameters on top of the defaults or the preset (for sweeping one setting at a time)
+  const setFlag = flags.find((f) => f.startsWith('--set='));
+  if (setFlag) setFlag.slice(6).split(',').forEach((kv) => { const [k, v] = kv.split('='); params[k] = Number(v); });
   const api = { params, THREE, rebuild() {}, setParams() {}, setPreview() {}, toast() {}, centerCamera() {} };
   if (typeof cfg.testSetup === 'function') cfg.testSetup(params); // optional: place stamps/cuts so they are checked too
   const built = cfg.build.call(cfg, params, api);

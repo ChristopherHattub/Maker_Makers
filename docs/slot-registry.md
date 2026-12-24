@@ -45,6 +45,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 171 | Built: Flexi Snake (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 172 | Built: Flexi Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Flexi Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 176 | Built: Flexi Monkey (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 125+ | Free (check open PRs first). Any number works. |
 
 Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
@@ -182,6 +183,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 171 | Flexi Snake | flexi | `flexi-baby-snake.html` (dress-up flexi snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
 | 172 | Flexi Cat | flexi | `flexi-baby-cat.html` (dress-up flexi cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
 | 173 | Flexi Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
+| 176 | Flexi Monkey | flexi | `flexi-baby-monkey.html` (dress-up flexi monkey: a sitting baby monkey with round ears, face patch, hair tuft, banana to hold; chest, waist, rump, four turning limbs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 
