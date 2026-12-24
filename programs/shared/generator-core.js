@@ -689,7 +689,7 @@
     refreshColors();
     renderPartList();
     toast('Painted ' + part.label);
-    if (typeof cfg.onPaint === 'function') cfg.onPaint(part, color); // lets a generator react (Flexi Chick)
+    if (typeof cfg.onPaint === 'function' && cfg.onPaint(part, color) === true) { paints.pop(); part.color = null; scheduleRebuild(); } // lets a generator react (Flexi Chick); true: it keeps the colour itself (Bird House)
   }
 
   function distance(a, b) {
@@ -1057,7 +1057,7 @@
         };
       }
       printWorkerBusy = true;
-      printWorker.postMessage({ seq: seq, opt: cfg.printCheckOptions || {}, entries: printEntries().map(function (e) { return { name: e.name, positions: e.positions }; }) });
+      printWorker.postMessage({ seq: seq, opt: cfg.printCheckOptions || {}, entries: printEntries().map(function (e) { return { name: e.name, piece: e.piece, positions: e.positions }; }) });
       return true;
     } catch (err) {
       printWorkerFailed = true; printWorkerBusy = false; printWorker = null;

@@ -45,7 +45,7 @@
         forget();
         out.standing = true;
         cfg.partNames = names;
-        if (typeof Game !== 'undefined') Game.built(plan);
+        Game.built(plan);
         return out;
       }
       function labelFor(e, pc) {
@@ -87,15 +87,39 @@
         var out = [], x0 = 0, list = platePick > 0 && platePick <= plates.length ? [plates[platePick - 1]] : plates;
         list.forEach(function (pl) {
           var w = 0; pl.shelves.forEach(function (s) { w = Math.max(w, s.w); });
-          pl.items.forEach(function (q) { q.it.pc.entries.forEach(function (e) { out.push({ name: e.name, positions: shifted(e.pos, x0 + q.x - q.it.lo[0], 0, q.z - q.it.lo[1]) }); }); });
+          pl.items.forEach(function (q) { q.it.pc.entries.forEach(function (e) { out.push({ name: e.name, piece: q.it.pc.id, positions: shifted(e.pos, x0 + q.x - q.it.lo[0], 0, q.z - q.it.lo[1]) }); }); });
           x0 += w + 14;
         });
         return out;
       }
 
+      function printPanel(box, api) { // which plate, and how big the bed is
+        function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; if (tag === 'button') n.type = 'button'; return n; }
+        var beds = el('div', 'mm-chips'), chips = el('div', 'mm-chips'), note = el('p', 'mm-note');
+        box.appendChild(el('p', 'mm-note', 'The house prints as pieces that stand flat on the bed and click together, with no supports. Export what you see: everything at once, or one plate at a time.'));
+        box.appendChild(el('b', '', 'Bed size')); box.appendChild(beds); box.appendChild(el('b', '', 'Plates')); box.appendChild(chips); box.appendChild(note);
+        function chip(row, label, on, pick) { var b = el('button', 'mm-chip', label); b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', pick); row.appendChild(b); }
+        function draw() {
+          if (!plan) return;
+          var list = layout(bedSize()), k;
+          if (platePick > list.length) platePick = 0;
+          beds.innerHTML = ''; chips.innerHTML = '';
+          [['A1 mini, 180 mm', 184], ['P1, X1, A1, 256 mm', 256], ['350 mm', 350]].forEach(function (q) { chip(beds, q[0], bedSize() === q[1], function () { bed = q[1]; platePick = 0; api.rebuild(); setTimeout(draw, 60); }); });
+          chip(chips, 'All ' + plan.pieces.length + ' pieces', !platePick, function () { platePick = 0; api.rebuild(); draw(); });
+          for (k = 1; k <= list.length && list.length > 1; k++) (function (n) { chip(chips, 'Plate ' + n, platePick === n, function () { platePick = n; api.rebuild(); draw(); }); })(k);
+          var big = list.filter(function (pl) { return pl.items.some(function (q) { return q.it.w > bedSize() || q.it.pc.id && q.it.d > bedSize(); }); }).length;
+          note.textContent = (platePick ? 'On this plate: ' + list[platePick - 1].items.map(function (q) { return q.it.pc.name.toLowerCase(); }).join(', ') + '.' : list.length > 1 ? 'Needs ' + list.length + ' plates.' : 'Fits on one plate.') + (big ? ' One piece is wider than this bed: make the blocks smaller or pick a bigger bed.' : '') + ' Outdoors, PETG or ASA lasts longer than PLA.';
+        }
+        document.addEventListener('click', function (e) { if (e.target && e.target.id === 'mm-tab-print') draw(); }, true);
+        setTimeout(draw, 0);
+      }
+
       var cfg = window.MM_GENERATOR = {
         code: 'MM-123', category: 'GARDEN // BUILDER', title: 'Bird House', fileName: 'Bird_House',
-        palette: COLORS.slice(0, 16).map(function (c) { return { name: c[0], color: c[1] }; }),
+        palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: {}, parameters: PARAMS, presets: STARTERS.map(function (s, i) { return { label: s.name, values: presetFor(i) }; }).slice(0, -1),
-        build: build, printMeshes: printMeshes, easyDraw: true, customStage: true, tabsFirst: true, coloredTabs: ['build'], minFrame: 150
+        build: build, printMeshes: printMeshes, printPanel: printPanel, easyDraw: true, customStage: true, tabsFirst: true, tabs: [Game.tab], coloredTabs: ['build'], minFrame: 150,
+        onPaint: Game.paint, embedState: Game.state,
+        onStage: function (env) { Stage.setup(env); Game.onStage(env); },
+        onFrame: function () { var t = document.getElementById('mm-tab-build'); Game.setActive(!t || t.getAttribute('aria-selected') === 'true'); return Stage.tick(); }
       };
