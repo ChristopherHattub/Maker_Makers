@@ -25,6 +25,8 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `baby-whale.js`, `baby-whale-page.js` | The same for the whale (humpback, orca, beluga). |
 | `baby-fish.js`, `baby-fish-page.js` | The Flexi Fish (slot 178, `programs/flexi-fish-v2.html`): nine species in one page, see below. |
 | `baby-seahorse.js`, `baby-seahorse-page.js` | The seahorse (slot 177): head with a snout, a ringed torso of eight plates and a tapering tail. |
+| `bird.js`, `bird-page.js` | The shared bird body and page for slots 179-183 (see [How the birds print](#how-the-birds-print)). |
+| `bird-crow*.js`, `bird-seagull*.js`, `bird-chicken*.js`, `bird-falcon*.js`, `bird-pigeon*.js` | Each bird's `SPECIES` (base proportions and its styles, called kinds) and page config (looks, presets, labels). |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
@@ -109,6 +111,11 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - Grasshopper: the hind legs are a second, bigger chain (`L.hind`, bones `hind0`-`hind3`, named `legL3`/`legR3` on the page) at 116 degrees. Folded wing plates are a coloured layer on the links. Beetle: shield and two shell bands, optional rhino horn (leans 20 degrees from upright) and stag jaws (lie on the bed). Ant: a thin waist link, then a round abdomen.
 - Held items sit on the front left leg's tip (the caterpillar holds with its tail like the snake).
 - On screen the legs stand on tiptoe with raised antennae (`bow` in each page's `skeleton`). The poses are tuned by eye, not by physics.
+## How the birds print
+
+Crow & Raven (179), Seagull (180), Chicken (181), Falcon (182) and Pigeon (183) share `bird.js` + `bird-page.js`; a species file only sets proportions, colours and markings per style (`SPECIES.kinds`, 4 or 5 each, 22 in all). They use the chick's plan: an upright egg body in three pieces (chest, tummy, tail rump) joined by print-in-place hitches; the head clicks on by a split snap ball; each wing hangs by a loop on a 3.5 mm pin through a notch in the chest and swings out; the feet click into the chest. Tail feathers are thin vertical leaves fanned and leaning back, with tips kept above the bed. Everything prints standing in four groups (body with wings and tail, head, left foot, right foot). Slider limits protect the joints: Chubbiness 85-120 and Joint clearance 0.4-0.6 mm.
+
+Birds, checked by calculation (not printed): every style, preset and slider extreme is watertight; gaps between print-in-place pieces are 0.30 mm or more at the 0.4 mm default over all 22 styles. The print check still marks small overhangs on the defaults (toe and wing-tip contact, leg socket mouths, tail tips, beak underside; roughly 45 to 95 mm²), recorded in `ci/printability-baseline.json`. `tools/flexi/check-joints.mjs` (copied from the whale branch with its `kit.js` fix) finds every joint moving (18 to 48 degrees, wings 30 to 40 degrees) and none coming apart on all 22 styles; it caught the tail joint's small 4.1 mm ball pulling out backwards, so the tail now uses the same 4.8 mm ball as the waist. Head and feet are click-in parts and read as touching by design. Still unproven until a real print: the 0.4 mm joints, the wing loops, thin tail leaves, claws and ear tufts, and the snap fits.
 
 ## Editing notes
 

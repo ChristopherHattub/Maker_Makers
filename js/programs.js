@@ -1221,6 +1221,51 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-ant.svg',
     programUrl: 'programs/flexi-ant.html',
     description: 'A cute ant with elbowed antennae, six bendy legs, a thin waist and a round abdomen, printed in place. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one go. Unprinted so far.'
+  },
+  {
+    slot: 179,
+    title: 'Flexi Crow & Raven',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-crow.svg',
+    programUrl: 'programs/flexi-crow.html',
+    description: 'A big-eyed baby crow with a jointed body, wings that swing out, a fanned tail and clicking feet. Pick a style (crow, raven, jackdaw, magpie or blue jay), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+  },
+  {
+    slot: 180,
+    title: 'Flexi Seagull',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-seagull.svg',
+    programUrl: 'programs/flexi-seagull.html',
+    description: 'A chubby baby seagull with webbed feet, swinging wings and a fanned tail. Pick a style (herring gull, black-headed gull, Arctic tern or puffin) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+  },
+  {
+    slot: 181,
+    title: 'Flexi Chicken',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-chicken.svg',
+    programUrl: 'programs/flexi-chicken.html',
+    description: 'A grown-up baby hen with a comb, wattle and a fluffy upright tail. Pick a style (hen, rooster, silkie or speckled hen), a comb or crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+  },
+  {
+    slot: 182,
+    title: 'Flexi Falcon',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-falcon.svg',
+    programUrl: 'programs/flexi-falcon.html',
+    description: 'A fierce-but-cute baby bird of prey with a hooked beak, swinging wings and a fanned tail. Pick a style (falcon, kestrel, bald eagle or owl) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+  },
+  {
+    slot: 183,
+    title: 'Flexi Pigeon',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-pigeon.svg',
+    programUrl: 'programs/flexi-pigeon.html',
+    description: 'A plump baby pigeon with swinging wings and a fanned tail. Pick a style (pigeon, street pigeon, white dove, fantail or pouter), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
   }
 ];
 

@@ -1546,5 +1546,318 @@
     "Black tie": [
       "overhang"
     ]
+  },
+  "flexi-chicken": {
+    "defaults": [
+      "overhang"
+    ],
+    "Hen": [
+      "overhang"
+    ],
+    "Rooster": [
+      "overhang"
+    ],
+    "Silkie": [
+      "overhang"
+    ],
+    "Speckled hen": [
+      "overhang"
+    ],
+    "Farmyard": [
+      "overhang"
+    ],
+    "Easter hen": [
+      "overhang"
+    ],
+    "Snow day": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Little chef": [
+      "overhang"
+    ],
+    "Santa hen": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Cool chicken": [
+      "overhang"
+    ],
+    "Pool party": [
+      "overhang"
+    ],
+    "Round hen": [
+      "overhang"
+    ],
+    "Clucking hen": [
+      "overhang"
+    ],
+    "Crowing rooster": [
+      "overhang"
+    ]
+  },
+  "flexi-crow": {
+    "defaults": [
+      "overhang"
+    ],
+    "Crow": [
+      "overhang"
+    ],
+    "Raven": [
+      "overhang"
+    ],
+    "Jackdaw": [
+      "overhang"
+    ],
+    "Magpie": [
+      "overhang"
+    ],
+    "Blue jay": [
+      "overhang"
+    ],
+    "Top hat raven": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Pirate crow": [
+      "overhang"
+    ],
+    "Snow day": [
+      "overhang"
+    ],
+    "Party bird": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Cool crow": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Santa crow": [
+      "overhang"
+    ],
+    "Little chef": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ],
+    "Pool party": [
+      "overhang"
+    ],
+    "Chubby raven": [
+      "overhang"
+    ],
+    "Tiny jackdaw": [
+      "overhang"
+    ],
+    "Open-beak crow": [
+      "overhang"
+    ]
+  },
+  "flexi-falcon": {
+    "defaults": [
+      "overhang"
+    ],
+    "Falcon": [
+      "overhang"
+    ],
+    "Kestrel": [
+      "overhang"
+    ],
+    "Bald eagle": [
+      "overhang"
+    ],
+    "Owl": [
+      "overhang"
+    ],
+    "Aviator": [
+      "overhang"
+    ],
+    "Royal falcon": [
+      "overhang"
+    ],
+    "Falconer pal": [
+      "overhang"
+    ],
+    "Snow day": [
+      "overhang"
+    ],
+    "Party bird": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Santa falcon": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Little chef": [
+      "overhang"
+    ],
+    "Cool hawk": [
+      "overhang"
+    ],
+    "Pool party": [
+      "overhang"
+    ],
+    "Fluffy fledgling": [
+      "overhang"
+    ],
+    "Screeching falcon": [
+      "overhang"
+    ],
+    "Wise old owl": [
+      "overhang"
+    ]
+  },
+  "flexi-pigeon": {
+    "defaults": [
+      "overhang"
+    ],
+    "Pigeon": [
+      "overhang"
+    ],
+    "Street pigeon": [
+      "overhang"
+    ],
+    "White dove": [
+      "overhang"
+    ],
+    "Fantail": [
+      "overhang"
+    ],
+    "Pouter": [
+      "overhang"
+    ],
+    "Messenger": [
+      "overhang"
+    ],
+    "Peace dove": [
+      "overhang"
+    ],
+    "City slicker": [
+      "overhang"
+    ],
+    "Snow day": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa pigeon": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Little chef": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ],
+    "Pool party": [
+      "overhang"
+    ],
+    "Round pigeon": [
+      "overhang"
+    ],
+    "Cooing pigeon": [
+      "overhang"
+    ],
+    "Crested dove": [
+      "overhang"
+    ]
+  },
+  "flexi-seagull": {
+    "defaults": [
+      "overhang"
+    ],
+    "Herring gull": [
+      "overhang"
+    ],
+    "Black-headed gull": [
+      "overhang"
+    ],
+    "Arctic tern": [
+      "overhang"
+    ],
+    "Puffin": [
+      "overhang"
+    ],
+    "Sailor": [
+      "overhang"
+    ],
+    "Beach day": [
+      "overhang"
+    ],
+    "Snow day": [
+      "overhang"
+    ],
+    "Party gull": [
+      "overhang"
+    ],
+    "Captain": [
+      "overhang"
+    ],
+    "Chip thief": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
+    "Santa gull": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Little chef": [
+      "overhang"
+    ],
+    "Ballerina": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Chubby chick": [
+      "overhang"
+    ],
+    "Squawking gull": [
+      "overhang"
+    ]
   }
 }

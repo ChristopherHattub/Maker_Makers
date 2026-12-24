@@ -46,9 +46,14 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 172 | Built: Flexi Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Flexi Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 184 | Built: Flexi Whale (dress-up flexi with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
+| 179 | Built: Flexi Crow & Raven (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 180 | Built: Flexi Seagull (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 181 | Built: Flexi Chicken (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 182 | Built: Flexi Falcon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 183 | Built: Flexi Pigeon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
 | 125+ | Free (check open PRs first). Any number works. |
 
-Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 129 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -190,6 +195,11 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 186 | Flexi Beetle | flexi | `flexi-beetle.html` (dress-up flexi beetle: domed segmented shell, clubbed antennae, optional rhino horn or stag jaws; prints flat in place; built from `tools/flexi-v2`; unprinted) |
 | 187 | Flexi Caterpillar | flexi | `flexi-caterpillar.html` (dress-up flexi caterpillar: plump links with stubby feet, antennae; prints as a flat spiral; built from `tools/flexi-v2`; unprinted) |
 | 188 | Flexi Ant | flexi | `flexi-ant.html` (dress-up flexi ant: elbowed antennae, six legs, thin waist, round abdomen; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 179 | Flexi Crow & Raven | flexi | `flexi-crow.html` (dress-up flexi bird, styles: crow, raven, jackdaw, magpie, blue jay; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 180 | Flexi Seagull | flexi | `flexi-seagull.html` (dress-up flexi bird, styles: herring gull, black-headed gull, Arctic tern, puffin; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 181 | Flexi Chicken | flexi | `flexi-chicken.html` (dress-up flexi bird, styles: hen, rooster, silkie, speckled hen; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 182 | Flexi Falcon | flexi | `flexi-falcon.html` (dress-up flexi bird, styles: falcon, kestrel, bald eagle, owl; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 183 | Flexi Pigeon | flexi | `flexi-pigeon.html` (dress-up flexi bird, styles: pigeon, street pigeon, white dove, fantail, pouter; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
 
 ## Groups (BUNDLES)
 
