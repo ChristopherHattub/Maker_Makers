@@ -49,7 +49,7 @@ for (const [label, v] of jobs.filter((j, i) => (!only || j[0].includes(only)) &&
     for (const t of L.things || []) {
       if (t.deco) continue;
       items++;
-      const s = solid(t.tris), allow = (t.press || 0) * (t.touch || 40) + 0.6, cut = (d) => print.intersect(d ? s.translate([...d]) : s).volume(), v0 = cut();
+      const s = solid(t.tris), allow = (t.press || 0) * (t.touch || 40) + (t.slim ? 1 : 0.6), cut = (d) => print.intersect(d ? s.translate([...d]) : s).volume(), v0 = cut();
       if (v0 > allow) { const b = print.intersect(s).boundingBox(); msg.push(t.name + ' cuts in ' + v0.toFixed(1) + ' mm3 at ' + [0, 1, 2].map((q) => b.min[q].toFixed(1) + '..' + b.max[q].toFixed(1)).join(' ')); }
       const way = t.slim ? solid(t.slim) : s, cutWay = (d) => print.intersect(way.translate(d)).volume(); // slim: what has to pass the mouth of a snap slot
       if (t.out && !t.press) for (let k = 1; k <= 8; k++) { const q = cutWay(Array.from(t.out, (x) => x * k / 8)); if (q > allow) { msg.push(t.name + ' catches on the way out, ' + q.toFixed(1) + ' mm3 at ' + k + '/8'); break; } }

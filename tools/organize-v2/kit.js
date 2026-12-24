@@ -83,7 +83,7 @@
         return rounded(tidy(V), 0.9, step); // 0.9: the top edge is bevelled by 0.6
       }
       function held(o, test) { // pushing hardly moves the points where test(u, v) holds: for a side that is buried in another body
-        o.N = o.N.map(function (n, i) { return test(o.P[i][0], o.P[i][1]) ? [n[0] * 0.1, n[1] * 0.1] : n; });
+        o.N = o.N.map(function (n, i) { return test(o.P[i][0], o.P[i][1]) ? [n[0] * 0.02, n[1] * 0.02] : n; });
         return o;
       }
       function spun(o, a) { // the same outline turned by a (radians)
@@ -242,7 +242,8 @@
         var holes = loops.filter(function (l) { return area2(l) < 0; });
         function rings(l) {
           var N = l.map(function (p) { var e = c * 0.6, x = f(p[0] + e, p[1]) - f(p[0] - e, p[1]), y = f(p[0], p[1] + e) - f(p[0], p[1] - e), q = Math.hypot(x, y) || 1; return [x / q, y / q]; }), r = [];
-          function at(y, b) { r.push(l.map(function (p, i) { return [p[0] - N[i][0] * b, y, -p[1] + N[i][1] * b]; })); }
+          function fit2(b) { var a = Math.abs(area2(l)); while (b > 0.05 && area2(l) * area2(l.map(function (p, i) { return [p[0] - N[i][0] * b, p[1] - N[i][1] * b]; })) < a * a * 0.12) b *= 0.7; return b; } // a bevel never eats a small shape
+          function at(y, b) { b = fit2(b); r.push(l.map(function (p, i) { return [p[0] - N[i][0] * b, y, -p[1] + N[i][1] * b]; })); }
           if (low) at(y0, low);
           at(y0 + low, 0); at(y1 - high, 0);
           if (high) at(y1, high);

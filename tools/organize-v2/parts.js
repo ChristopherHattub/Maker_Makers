@@ -137,13 +137,13 @@
       // Returns { plate, text }: lists of shells. Sloping edges, so it prints standing up.
       function signOn(o) {
         var out = { plate: [], text: [], w: 0, h: 0 };
-        if (!o.kind || !o.text || o.room[0] < 20 || o.room[1] < 9) return out;
-        var w = words(o.text, o.font, Math.min(o.h, o.room[1] - 6), o.room[0] - 12), a, b, f, c = o.draft ? 0.6 : 0.3;
+        if (!o.kind || !o.text || o.room[0] < 20 || o.room[1] < 14) return out;
+        var w = words(o.text, o.font, Math.min(o.h, o.room[1] - 9), o.room[0] - 12), a, b, f, c = o.draft ? 0.6 : 0.3;
         if (!w) return out;
         a = w.w / 2 + 6; b = w.h / 2 + 4.5; out.w = a * 2; out.h = b * 2;
         if (o.kind < 5) {
           f = o.kind === 2 ? box2(a, b, b - 0.1) : o.kind === 3 ? cut2(box2(a, b, 0.6), sym2(at2(disc2(2.4), a, 0))) : o.kind === 4 ? cut2(box2(a + 5, b, 0.4), sym2(poly2([[a + 5.1, -b * 0.7], [a + 5.1, b * 0.7], [a + 1.5, 0]]))) : box2(a, b, 2.5);
-          out.plate.push(shift(prism(f, [-a - 6, -b], [a + 6, b], -1.6, 1.4, { cell: o.draft ? 1 : 0.5, low: 0, high: 1.1 }), o.at, 90, 0, 0));
+          out.plate.push(shift(prism(f, [-a - 6, -b], [a + 6, b], -1.6, 1.4, { cell: o.draft ? 1 : 0.5, low: 0, high: 1.4 }), o.at, 90, 0, 0));
         }
         out.text.push(shift(prism(w.f, [-w.w / 2, -w.h * 0.8], [w.w / 2, w.h * 0.9], o.kind < 5 ? 0.9 : -0.8, o.kind < 5 ? 2.3 : 1, { cell: c, low: 0, high: 0.35 }), o.at, 90, 0, 0));
         return out;
