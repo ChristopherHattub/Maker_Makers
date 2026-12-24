@@ -30,7 +30,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132) |
 | [audio-box-figure.md](audio-box-figure.md) | The Audio Box Figure (slot 160): how the sculpted characters stay support-free, accessories, base and pockets (open or sealed), community-sourced dimensions (unverified), print notes. |
 | [accordion-lampshade.md](accordion-lampshade.md) | The Accordion Lampshade (slot 139): vase-mode pleated shade, spider peg fit, finials, print plates and slicer settings, print-test notes. |
-| [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
+| [bird-house.md](bird-house.md) | The Bird House (slot 123): the building game, its Blender parts, how the pieces click together, check results. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
 | [cable-organizer.md](cable-organizer.md) | The Cable Organizer (slot 117): desk edge clip, under-desk tray and clip strip, slot sizing, snap-in lips |
 | [marble-run.md](marble-run.md) | The Marble Run (slot 109): zigzag tower layout, support-free track profile, the ball simulation |

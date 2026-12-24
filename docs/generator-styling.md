@@ -76,7 +76,7 @@ The standalone download depends on those exact tags (see [Standalone download](#
 | `onStage(info)` / `onFrame()` | no | `onStage` gets `{ THREE, scene, camera, renderer, controls, container, modelGroup, ... }` once; `onFrame` runs every animation frame. The Spinner Ring uses them for its Print tab demo (it moves the meshes in `modelGroup`, never the exported geometry; the caption uses `.mm-anim-caption`). Reset anything you move when the tab is left. |
 | `buildLater(params, api, done)` | no | For slow models built in a worker. Return false to have `build()` called at once, or true and later call `done(entries, finished)`, with a rough model first if you like. The old model stays up meanwhile, the print check waits, and exports and Send to Workshop call `build()` if the finished model is not there yet. An entry may carry `mesh` (`{ position, normal, index, lo, hi, mid }`, one paintable part) so the engine draws it as is, with `positions` as a getter; `entries.standing = true` skips the placing on the plate. See [flexi-v2.md](flexi-v2.md#speed). |
 | `easyDraw` | no | `true` lowers the resolution in steps when frames are slow and skips drawing while nothing changes. `onFrame()` must then return `false` when nothing it animates is moving. |
-| `onPaint(part, color)` | no | Called after a part is painted in the Color tab, so a generator can react (Flexi Chick does a happy wiggle). |
+| `onPaint(part, color)` | no | Called after a part is painted in the Color tab, so a generator can react (Flexi Chick does a happy wiggle). Return `true` if the generator stored the colour itself (Bird House does): the engine then drops its own paint and rebuilds. |
 | `onHover(hit, api)` | no | Called on pointer move with the hit under the cursor, or `null`. |
 | `creaseShading` | no | Degrees. Shade a vertex only from faces within this angle of each other, so flat tops and straight walls keep crisp edges (Text Generator: 35). Default is fully smooth. |
 | `onPick(hit, api)` | no | Called on a click in the Parametric tab. The hit has the same shape as for `onHover`. |
@@ -233,7 +233,7 @@ Generators must not set lights, shadows or materials themselves (`onStage` tweak
 
 ### Print check (live warning chip)
 
-Every generator page gets a small chip at the bottom left of the 3D view, run by `programs/shared/print-check.js` (loaded by the engine next to `generator-core.js`, and inlined into the standalone download). About half a second after the sliders stop moving, the finished model is voxelised the way a slicer sees it (union of all shells, nonzero winding, 0.4 mm cells) and three things are looked for:
+Every generator page gets a small chip at the bottom left of the 3D view, run by `programs/shared/print-check.js` (loaded by the engine next to `generator-core.js`, and inlined into the standalone download). About half a second after the sliders stop moving, the finished model is voxelised the way a slicer sees it (union of all shells, nonzero winding, 0.4 mm cells) and three things are looked for (if the print meshes carry a `piece` name, each piece is checked by itself, so a plate of many pieces keeps the fine cells):
 
 | Kind | Meaning |
 | --- | --- |

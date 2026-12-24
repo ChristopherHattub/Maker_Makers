@@ -972,12 +972,12 @@ const GENERATORS = [
   },
   {
     slot: 123,
-    title: 'Bird Feeder',
+    title: 'Bird House',
     bundle: 'garden',
-    category: 'GARDEN // BIRDS',
-    thumbnailUrl: 'assets/thumbnails/bird-feeder.svg',
-    programUrl: 'programs/bird-feeder.html',
-    description: 'A hanging gazebo bird feeder that prints as a three-part kit with no supports: a tray with posts and drain holes, a seed hopper that lets seed slide out through arched feeding ports, and a cone roof with a finial that rests on the posts. Choose a round, hexagon, octagon or square outline, tray and hopper size, number and size of ports, roof pitch and overhang, or switch the hopper off for an open tray feeder. Hang it from a cord through the roof, hopper and tray. The fit tolerances are untested on a real printer. Paint parts in the Color tool and export .STL.'
+    category: 'GARDEN // BUILDER',
+    thumbnailUrl: 'assets/thumbnails/bird-house.svg',
+    programUrl: 'programs/bird-house.html',
+    description: 'A building game that ends in a real print. Drag rooms, towers, porches, gazebos and seed feeders onto a garden plot and stack them up to five floors high, pop on one of 14 roofs, cut bird doors, then stamp and drag 58 decorations: doors, windows, perches, plants, lanterns, signs, chimneys, flags and birds. Eight wall styles, six roof coverings, a paint bucket, undo, and a Surprise me button. Start from 11 houses (cottage, nest box, castle, toadstool, barn, hotel, feeder, pagoda, lighthouse, hobbit hole, tall street) or an empty garden. The house prints as flat-standing pieces that click together with no supports. Unprinted. Export .STL or a coloured .OBJ.'
   },
   {
     slot: 129,
