@@ -3,6 +3,10 @@
   "gravity-walker": {
     "hue": 185
   },
+  "vehicle-maker": {
+    "hue": 28,
+    "hide": ["shim"]
+  },
   "pumpkin-plotter": {
     "hue": 28
   },
@@ -319,7 +323,10 @@
   "dice-tower": {
     "hue": 28,
     "sat": 60,
-    "light": 62
+    "light": 62,
+    "edge": 0.12,
+    "wire": 0.001,
+    "body": 0.04
   },
   "dice-vault": {
     "hue": 268,

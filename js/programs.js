@@ -563,7 +563,7 @@ const GENERATORS = [
     category: 'TABLETOP // DICE',
     thumbnailUrl: 'assets/thumbnails/dice-tower.svg',
     programUrl: 'programs/dice-tower.html',
-    description: 'A tall tower with 2 to 6 angled baffle ramps and a landing tray, in a classic, castle, pagoda, tavern or sci-fi theme. Set the die size, tower height, ramp steepness, wall thickness and tray length and rim. Ramps default to 45 degrees so it prints upright with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A dice tower in twelve detailed styles: a weathered medieval keep with turrets, a classic cabinet, a tiled pagoda, a timbered tavern, a sci-fi reactor, a showcase with slits that let you watch the dice fall, a shipwreck, a giant mushroom, a stepped sun temple, a dragon keep, a library of books and a lighthouse. Dice drop through a flared mouth, tumble down zigzag ramps and roll out into a themed tray. Pick the die size, ramps, tray shape and the details of each style from pictures, then add stamps. Prints upright in one piece, designed to need no supports.'
   },
   {
     slot: 67,
@@ -693,12 +693,12 @@ const GENERATORS = [
   },
   {
     slot: 105,
-    title: 'Sedan Maker',
+    title: 'Vehicle Generator',
     bundle: 'toys',
     category: 'TOYS // VEHICLES',
-    thumbnailUrl: 'assets/thumbnails/sedan-maker.svg',
-    programUrl: 'programs/sedan-maker.html',
-    description: 'A toy sedan with four wheels that are printed in place: each wheel sits in a round wheel well and spins on a hidden axle pin with clearance, straight off the bed. Set length, width, hood, trunk and cabin shape, windshield slope, wheel size, tread and hub caps, and the print clearance, then use the Car parts tab to click mirrors, spoilers, scoops, antennas, roof racks, lights and handles onto the car. Needs only a short bridge over each wheel, with no supports; the wheel tolerance is untested on a real printer. Paint parts in the Color tool and export .STL.'
+    thumbnailUrl: 'assets/thumbnails/vehicle-maker.svg',
+    programUrl: 'programs/vehicle-maker.html',
+    description: 'One generator for detailed rolling toy vehicles: sedan, sport sedan, hatchback, SUV, pickup and van, each modelled in Blender with panel lines, lamps and trim, plus four custom builds. Pick a ride in the Garage, then swap nine rims, five tires, bumpers, grille, fender flares, side steps, hood, spoilers and wings, roof gear, pickup bed, mirrors, exhaust and light shapes, tune the sizes with sliders, and tap the car to place any of 62 add-on parts. The four tires are fully round and print in place on hidden axle pins, so the car rolls. A thin grey shim holds the car at ride height; snap it off after printing. Wings and other fine details may need slicer supports, and the wheel tolerance is untested on a real printer. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 119,

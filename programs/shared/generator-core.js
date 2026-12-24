@@ -435,9 +435,11 @@
   var sliderRefs = {};
   var showIfRefs = [];   // sliders with a showIf(params) rule, and the accordion groups made only of them
   var showIfGroups = [];
+  var liveTiles = [];    // picture tiles whose image depends on the other parameters
   function applyShowIf() {
     showIfRefs.forEach(function (r) { r.node.hidden = !r.p.showIf(params); });
     showIfGroups.forEach(function (g) { g.node.hidden = g.items.every(function (p) { return !p.showIf(params); }); });
+    liveTiles.forEach(function (draw) { draw(); });
   }
 
   // Print tab: material only. It picks the finish of the realistic render (cfg.printSettings.material sets the default).
@@ -470,27 +472,46 @@
   }
 
   // A parameter with `choices: [{ label, svg }]` is picked from a grid of icon buttons (value = index) instead of a slider.
+  // `tiles: true` shows them as rounded square pictures with the name underneath and a green border on the selected one
+  // (`cols` per row, default 3). A choice may bring its own `value`, a small `note` and a picture `img`: an address or data URI,
+  // or a function(params) that returns one when the picture depends on other parameters.
   function choicesFor(p) {
     var btns = [];
     var label = el('span', { class: 'mm-slider-value' });
+    var valueOf = function (i) { return p.choices[i].value === undefined ? i : p.choices[i].value; };
     function sync() {
-      var cur = Math.round(params[p.key]);
+      var cur = 0;
+      p.choices.forEach(function (c, i) { if (Math.abs(valueOf(i) - params[p.key]) < Math.abs(valueOf(cur) - params[p.key])) cur = i; });
       btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === cur)); });
       label.textContent = p.choices[cur] ? p.choices[cur].label : '';
     }
     p.choices.forEach(function (c, i) {
       var b = el('button', {
-        type: 'button', class: 'mm-choice', title: c.label, 'aria-label': p.label + ': ' + c.label,
-        onclick: function () { params[p.key] = i; sync(); scheduleRebuild(); }
+        type: 'button', class: p.tiles ? 'mm-tile' : 'mm-choice', title: c.label, 'aria-label': p.label + ': ' + c.label,
+        onclick: function () { params[p.key] = valueOf(i); sync(); scheduleRebuild(); }
       });
-      b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span>' + c.label + '</span>';
+      if (p.tiles) {
+        b.innerHTML = '<span class="mm-tile-pic">' + (c.svg ? '<svg viewBox="0 0 80 80" aria-hidden="true">' + c.svg + '</svg>' : '') + '</span>';
+        if (c.img) {
+          var img = el('img', { alt: '', draggable: 'false' }), draw = function () {
+            var src = typeof c.img === 'function' ? c.img(params) : c.img;
+            img.hidden = !src;
+            if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+          };
+          b.firstChild.appendChild(img);
+          draw();
+          if (typeof c.img === 'function') liveTiles.push(draw);
+        }
+        b.appendChild(el('span', { class: 'mm-tile-name', text: c.label }));
+        if (c.note) b.appendChild(el('span', { class: 'mm-tile-note', text: c.note }));
+      } else b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span>' + c.label + '</span>';
       btns.push(b);
     });
     sliderRefs[p.key] = { choices: true, sync: sync };
     sync();
     return el('div', { class: 'mm-slider' }, [
       el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label }), label]),
-      el('div', { class: 'mm-choices' }, btns)
+      el('div', p.tiles ? { class: 'mm-tiles', role: 'group', 'aria-label': p.label, style: '--mm-cols:' + (p.cols || 3) } : { class: 'mm-choices' }, btns)
     ]);
   }
 
@@ -573,12 +594,28 @@
     var names = optionNames(p);
     if (names) return optionsFor(p, names);
     var output = el('span', { class: 'mm-slider-value', text: formatParam(p, params[p.key]) });
+    // `icon(value)` returns a small drawing beside the title that follows the slider; `warn(value)` returns a message
+    // (or nothing) that pops up under the slider while it is being moved and fades after a few seconds.
+    var icon = p.icon ? el('span', { class: 'mm-slider-icon', 'aria-hidden': 'true' }) : null;
+    var warning = p.warn ? el('p', { class: 'mm-slider-alert', role: 'status', hidden: 'hidden' }) : null, warnTimer = 0;
+    var drawIcon = function () { if (icon) icon.innerHTML = p.icon(params[p.key]); };
+    var showWarning = function () {
+      if (!warning) return;
+      var text = p.warn(params[p.key]);
+      clearTimeout(warnTimer);
+      warning.hidden = !text;
+      if (!text) return;
+      if (warning.textContent !== text) warning.textContent = text;
+      warnTimer = setTimeout(function () { warning.hidden = true; }, 6000);
+    };
+    drawIcon();
     var input = el('input', {
       type: 'range', min: String(p.min), max: String(p.max), step: String(p.step || 1), value: String(params[p.key]),
       'aria-label': p.label,
       oninput: function () {
         params[p.key] = Number(input.value);
         output.textContent = formatParam(p, params[p.key]);
+        drawIcon(); showWarning();
         if (cfg.sculpt && cfg.sculpt.kit) SC.state.draft = true; // sculpted models use a quick coarse mesh while a slider moves
         sliding = true; // and skip the paint-part analysis, which only matters once the slider settles
         clearTimeout(slidingTimer);
@@ -590,11 +627,11 @@
         settleSliding();
       }
     });
-    sliderRefs[p.key] = { input: input, output: output, def: p };
+    sliderRefs[p.key] = { input: input, output: output, def: p, draw: drawIcon };
     return el('div', { class: 'mm-slider' }, [
-      el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label }), output]),
-      input
-    ]);
+      el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label }), icon, output].filter(Boolean)),
+      input, warning
+    ].filter(Boolean));
   }
 
   // Sliders in the part-edit mini window (cfg.partEdit) are the same parameters again; they are kept in a second map so the Parametric panel keeps its own.
@@ -614,6 +651,7 @@
       if (ref.choices) { ref.sync(); return; }
       ref.input.value = String(params[key]);
       ref.output.textContent = formatParam(ref.def, params[key]);
+      if (ref.draw) ref.draw();
     });
   }
 
