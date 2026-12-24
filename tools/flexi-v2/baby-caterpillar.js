@@ -199,6 +199,11 @@
           backWings(p, S, { bone: 'link' + seatLink, z: L.m }, { col: col, fine: fine, onTop: function (b, z) { var y = 40; while (y > 0 && keep.at(0, y, z) > 0) y -= 0.1; return y; } }, 0.9, 5);
           placeLinks(R, S, 'link', L.chain);
         }
-        if (p.hold) { key('hold', 'holdSize', 'links', 'tailTip'); tailHold(p, R, L, last, L.links[last].from + 13.5, o); }
+        if (p.hold) {
+          key('hold', 'holdSize', 'links', 'tailTip', 'gap', 'size');
+          var out = L.links[last].from + 13.5, high = 40;
+          while (high > 0 && S.bones['link' + last].at(0, high, out) > 0) high -= 0.1;
+          tailHold(p, R, L, last, out, Math.round(p.hold) === 6 ? Object.assign({ holdBed: high - 3.2 }, o) : o); // the egg lies on the tail, it would vanish inside
+        }
         return { rig: R, L: L };
       }

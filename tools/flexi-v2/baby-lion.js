@@ -145,7 +145,7 @@
         });
 
         // ---- head, drawn about its middle at 100% ----
-        var C = L.head, W = 24 * hk + 4, chk = p.cheeks / 100, ear = Math.round(p.ears), ek = p.earSize / 100, maneSt = Math.round(p.mane), jointed = maneSt === 5, mk = Math.max(p.maneSize, jointed ? 94 : 0) / 100, beard = maneSt < 4 && maneSt !== 3 || jointed ? [0, 1, 1.35][Math.round(p.beard)] : 0;
+        var C = L.head, W = 24 * hk + 4, chk = p.cheeks / 100, ear = Math.round(p.ears), ek = p.earSize / 100, maneSt = Math.round(p.mane), jointed = maneSt === 5, mk = Math.max(p.maneSize, jointed ? 94 : 0) / 100, beard = !p.neck && (maneSt < 4 && maneSt !== 3 || jointed) ? [0, 1, 1.35][Math.round(p.beard)] : 0; // neckwear takes the place of the beard, which would hide it
         function H1(f) { return function (x, y, z) { return f(x / hk, (y - C[1]) / hk, (z - C[2]) / hk) * hk; }; }
         var headF = any([ell([0, 5, -1.4], [18.8, 15.4, 15.4]), ell([0, -5, 0], [18.4 + 2.6 * chk, 13.4, 14.8]), twin(ell([12, -7.4, 5.6], [6.6 + 2 * chk, 8, 8.4]))], 8);
         headF = any([headF, any([cap([0, 5, 9], [0, -2.6, 16.4], 7, 5), twin(ell([4.7, -7.6, 15.4], [6.1, 5.1, 6.6])), ell([0, -13, 12.4], [6.8, 4.6, 6.4])], 2.6)], 4.4);
@@ -313,7 +313,7 @@
         if (p.neck) {
           key('neck', 'beard', 'saddle');
           var N = leaning(R, 'chest', L.neck, LEAN), q0 = 24, nskin = function (b, t) { var f = N.bones[b].at; return function (x, y, z) { return f(x, y, z) - t; }; };
-          wearNeck(p, N, { bone: 'chest', y: -5.6, z: 0, lift: 0, box: { box: [[-q0, -16, -q0], [q0, 3, q0]], world: [[-q0, 6, -14], [q0, L.neck[1] + 12, 28]], cell: fine + 0.05, free: true, avoid: [['head', g + 0.8], ['legFL', g + 0.6], ['legFR', g + 0.6], ['waist', g + 0.6]].concat(beard ? [['head', function (x, y, z) { return headAt(x, y, z) + Math.max(toBall(x, y, z) - L.reach + 0.3, 17 - y); }]] : []) } }, Object.assign({}, o, { skin: nskin })); // under the beard
+          wearNeck(p, N, { bone: 'chest', y: -5.6, z: 0, lift: 0, box: { box: [[-q0, -16, -q0], [q0, 3, q0]], world: [[-q0, 6, -14], [q0, L.neck[1] + 12, 28]], cell: fine + 0.05, free: true, avoid: [['head', g + 0.8], ['legFL', g + 0.6], ['legFR', g + 0.6], ['waist', g + 0.6]] } }, Object.assign({}, o, { skin: nskin }));
         }
         key('saddle', 'tailSize');
         backWear(p, R, L, o);

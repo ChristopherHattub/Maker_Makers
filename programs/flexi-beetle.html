@@ -2289,7 +2289,7 @@
       var page = petPage({
         pet: BUG_PAGE.pet, wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: BUG_PAGE.colors.map(function (c) { return c[1]; }), chest: 'link1', build: buildBug, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'colors', label: 'Colours', colors: BUG_PAGE.colors }],
-        shot: function (s) { return { looks: [0, 8, BUG_PAGE.view[0], BUG_PAGE.view[1], [70, 140, 210]], hat: [0, 30, 72], eyewear: [0, 18, 50], neck: [0, 14, 60, -12, [70, 150, 190]], saddle: [0, 16, 74, -30, [90, 150, 160]], paws: [46, 4, 84, -8, [90, 150, 180]], tailwear: [0, 12, 74, BUG_PAGE.view[2], [90, 150, 160]], hold: [-58, 24, 74, 24] }[s]; }, // centre x, y and height
+        shot: function (s) { return { looks: [-6, 8, BUG_PAGE.view[0] + 24, BUG_PAGE.view[1], [70, 140, 210]], hat: [0, 30, 72], eyewear: [0, 18, 50], neck: [0, 14, 62, -14, [110, 150, -90]], saddle: [0, 16, 74, -30, [90, 150, 160]], paws: [46, 4, 84, -8, [90, 150, 180]], tailwear: [0, 12, 74, BUG_PAGE.view[2], [90, 150, 160]], hold: [-58, 24, 74, 24] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { marks: pick([FACE.marks, 0, 1, 2, 3, 4, 5]), tailTip: pick([0, 0, 0, 1, 2, 3]), tips: pick([FACE.tips, 0, 1, 2, 3]), mouth: pick([FACE.mouth, 0, 1, 2, 3]), feet: pick([0, 0, 1]), blush: pick([0, 0, 1]) });
         },

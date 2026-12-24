@@ -274,7 +274,7 @@
           var hl = Math.max(last - 1, L.body), ha = L.links[hl], hz = lerp(ha.from, ha.to, 0.5), top = 50;
           while (top > 0 && S.bones['link' + hl].at(0, top, hz) > 0) top -= 0.1;
           key('hold', 'holdSize', 'curl', 'tailwear');
-          tailHold(p, R, L, hl, hz, Object.assign({ holdBed: top - 3 }, o));
+          tailHold(p, R, L, hl, hz, Object.assign({ holdBed: top - (Math.round(p.hold) === 5 ? 8.5 : 3) }, o));
         }
         return { rig: R, L: L };
       }

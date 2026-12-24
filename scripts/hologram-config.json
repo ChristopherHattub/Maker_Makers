@@ -521,7 +521,8 @@
     "hue": 36
   },
   "flexi-baby-monkey": {
-    "hue": 28
+    "hue": 28,
+    "fill": 0.95
   },
   "flexi-baby-crocodile": {
     "hue": 135,
@@ -529,13 +530,91 @@
   },
   "flexi-baby-seahorse": {
     "hue": 42,
-    "stand": true
+    "yaw0": 60
   },
   "flexi-baby-dog": {
-    "hue": 36
+    "hue": 36,
+    "yaw0": 30
   },
   "flexi-baby-lion": {
     "hue": 40,
-    "fill": 0.98
+    "fill": 0.98,
+    "yaw0": 30
+  },
+  "flexi-crow": {
+    "hue": 222,
+    "yaw0": 50
+  },
+  "flexi-seagull": {
+    "hue": 200,
+    "sat": 45,
+    "light": 78,
+    "yaw0": 50
+  },
+  "flexi-chicken": {
+    "hue": 20,
+    "yaw0": 50
+  },
+  "flexi-falcon": {
+    "hue": 32,
+    "yaw0": 50
+  },
+  "flexi-pigeon": {
+    "hue": 262,
+    "yaw0": 50
+  },
+  "flexi-fish-v2": {
+    "hue": 22,
+    "yaw0": 65,
+    "fill": 0.9
+  },
+  "flexi-whale": {
+    "hue": 212,
+    "yaw0": 60,
+    "fill": 0.95
+  },
+  "flexi-ant": {
+    "hue": 18,
+    "yaw0": 25,
+    "fill": 0.92
+  },
+  "flexi-beetle": {
+    "hue": 268,
+    "yaw0": 35,
+    "light": 55,
+    "fill": 0.95,
+    "hide": [
+      "mark1",
+      "mark2",
+      "spot2",
+      "mark3",
+      "spot3",
+      "mark4",
+      "spot4"
+    ]
+  },
+  "flexi-caterpillar": {
+    "hue": 50,
+    "yaw0": 50,
+    "fill": 0.95
+  },
+  "flexi-grasshopper": {
+    "hue": 98,
+    "yaw0": 50,
+    "light": 52,
+    "fill": 0.95,
+    "hide": [
+      "mark1",
+      "vein2",
+      "vein3",
+      "vein4",
+      "vein5",
+      "vein6",
+      "wing2",
+      "wing3",
+      "wing4",
+      "wing5",
+      "wing6"
+    ]
   }
 }

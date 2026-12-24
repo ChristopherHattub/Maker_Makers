@@ -121,6 +121,8 @@ Rebuilt on 2026-12-24 to match the four reference photos.
 - Antennae lean at most 45 degrees and are not jointed.
 - Caterpillar: the head and chest are one upright piece that leans on a 45 degree foot, with two hinged arms. Behind it come round rings on cone pins, each with a pair of short hinged legs, and a tail with a little face. It prints in a straight line, about 190 mm long at 100% size, so a small printer needs fewer rings, a smaller size or a diagonal.
 - The clearance is kept between 0.32 and 0.5 mm at 100% size whatever the size slider says.
+- Clothes have to leave the joints alone: socks stay thin round the ankle (`sock` in `bug.js`), and on the caterpillar everything a ring wears is cut away over its legs (`arch`) and a held item stands further from the tail. Before that, socks, scarf, tail stripes and the balloon fused joints.
+- Checks: the default of each bug, 15 dressed looks and the slider extremes, with every joint moving and holding. All by calculation, nothing printed. Test first: a leg, both for the 0.4 mm hinges and for whether it stays where it is put.
 
 ## How the birds print
 
@@ -135,7 +137,7 @@ Crow & Raven (179), Seagull (180), Chicken (181), Falcon (182) and Pigeon (183) 
 - **Legs:** `axle()` cones in hollows under the chest, with a stop peg, so each leg swings about 14 degrees each way and the bird does not fold up. `foot.z` moves the feet back under the weight of a bird whose tail is in the air (chicken, seagull).
 - **Tail:** `down` tails reach the bed at 40 degrees or steeper, so they need no support and steady the bird; `up` (chicken), `level` (seagull) and `wheel` (fantail) tails stand on the rump.
 - **Feathers:** `plumage()` draws the overlapping rows on breast, neck, thighs and shoulders; **Feather layers** sets how far they stand out. The first breast row fades out at the neck ring.
-- Slider limits protect the joints: Chubbiness 85-120 and Joint clearance 0.4-0.6 mm. The gap in the model never goes below 0.32 mm at 100% scale, so a bird at 180% has a little more room than the slider says.
+- Slider limits protect the joints: Chubbiness 85-112 (from about 114 the print check finds the Hen's wings starting in mid-air) and Joint clearance 0.4-0.6 mm. The gap in the model never goes below 0.32 mm at 100% scale, so a bird at 180% has a little more room than the slider says.
 - Checks: all 82 presets are watertight with nothing floating. `check-joints.mjs`: all seven joints move and hold on all 22 styles, two outfits and nine slider extremes; smallest gap 0.30 mm at the 0.4 mm setting, weakest hold 0.49 mm (0.35 at 0.6). The weight sits over the feet, or between the feet and the tail. All by calculation, nothing printed. Test first: the waist pins and the wing loops.
 
 ## How the monkey prints

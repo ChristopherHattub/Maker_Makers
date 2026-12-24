@@ -1388,7 +1388,12 @@
           backWings(p, S, { bone: 'link' + seatLink, z: L.m }, { col: col, fine: fine, onTop: function (b, z) { var y = 40; while (y > 0 && keep.at(0, y, z) > 0) y -= 0.1; return y; } }, 0.9, 5);
           placeLinks(R, S, 'link', L.chain);
         }
-        if (p.hold) { key('hold', 'holdSize', 'links', 'tailTip'); tailHold(p, R, L, last, L.links[last].from + 13.5, o); }
+        if (p.hold) {
+          key('hold', 'holdSize', 'links', 'tailTip', 'gap', 'size');
+          var out = L.links[last].from + 13.5, high = 40;
+          while (high > 0 && S.bones['link' + last].at(0, high, out) > 0) high -= 0.1;
+          tailHold(p, R, L, last, out, Math.round(p.hold) === 6 ? Object.assign({ holdBed: high - 3.2 }, o) : o); // the egg lies on the tail, it would vanish inside
+        }
         return { rig: R, L: L };
       }
 
@@ -2183,7 +2188,7 @@
       var page = petPage({
         pet: 'caterpillar', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'gemA', 'gemB', 'r0', 'r1', 'r2', 'r3', 'r4'], chest: 'link1', build: buildCaterpillar, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Rings 1 and 6', 'r0'], ['Rings 2 and 5', 'r1'], ['Rings 3 and 8', 'r2'], ['Rings 4 and 9', 'r3'], ['Rings 7 and 10', 'r4']] }],
-        shot: function (s) { return { looks: [0, 18, 176, -76, [150, 110, 130]], hat: [0, 50, 70], eyewear: [0, 38, 50], neck: [0, 16, 56, -24, [150, 60, 90]], saddle: [0, 16, 128, -80, [160, 110, 60]], tailwear: [0, 14, 84, -146, [140, 100, -40]], hold: [0, 24, 92, -156, [140, 80, -50]] }[s]; }, // centre x, y and height
+        shot: function (s) { return { looks: [0, 18, 176, -76, [150, 110, 130]], hat: [0, 50, 70], eyewear: [0, 38, 50], neck: [0, 16, 56, -24, [150, 60, 90]], saddle: [0, 16, 128, -80, [160, 110, 60]], tailwear: [0, 14, 84, -146, [140, 100, -40]], hold: [0, 24, 92, -156, [110, 80, -120]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([1, 1, 2, 3, 4, 5, 6]), crown: pick([1, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]) });
         },

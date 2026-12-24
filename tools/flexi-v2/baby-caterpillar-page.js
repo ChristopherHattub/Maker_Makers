@@ -75,7 +75,7 @@
       var page = petPage({
         pet: 'caterpillar', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'gemA', 'gemB', 'r0', 'r1', 'r2', 'r3', 'r4'], chest: 'link1', build: buildCaterpillar, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Rings 1 and 6', 'r0'], ['Rings 2 and 5', 'r1'], ['Rings 3 and 8', 'r2'], ['Rings 4 and 9', 'r3'], ['Rings 7 and 10', 'r4']] }],
-        shot: function (s) { return { looks: [0, 18, 176, -76, [150, 110, 130]], hat: [0, 50, 70], eyewear: [0, 38, 50], neck: [0, 16, 56, -24, [150, 60, 90]], saddle: [0, 16, 128, -80, [160, 110, 60]], tailwear: [0, 14, 84, -146, [140, 100, -40]], hold: [0, 24, 92, -156, [140, 80, -50]] }[s]; }, // centre x, y and height
+        shot: function (s) { return { looks: [0, 18, 176, -76, [150, 110, 130]], hat: [0, 50, 70], eyewear: [0, 38, 50], neck: [0, 16, 56, -24, [150, 60, 90]], saddle: [0, 16, 128, -80, [160, 110, 60]], tailwear: [0, 14, 84, -146, [140, 100, -40]], hold: [0, 24, 92, -156, [110, 80, -120]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([1, 1, 2, 3, 4, 5, 6]), crown: pick([1, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]) });
         },

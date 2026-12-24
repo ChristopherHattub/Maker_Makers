@@ -723,5 +723,49 @@
  "flexi-baby-lion": {
   "yaw": 14,
   "elev": 14
+ },
+ "flexi-crow": {
+  "yaw": 30,
+  "elev": 12
+ },
+ "flexi-seagull": {
+  "yaw": 72,
+  "elev": 12
+ },
+ "flexi-chicken": {
+  "yaw": 30,
+  "elev": 12
+ },
+ "flexi-falcon": {
+  "yaw": 30,
+  "elev": 12
+ },
+ "flexi-pigeon": {
+  "yaw": 62,
+  "elev": 12
+ },
+ "flexi-fish-v2": {
+  "yaw": 36,
+  "elev": 14
+ },
+ "flexi-whale": {
+  "yaw": 40,
+  "elev": 18
+ },
+ "flexi-ant": {
+  "yaw": 24,
+  "elev": 20
+ },
+ "flexi-beetle": {
+  "yaw": 28,
+  "elev": 24
+ },
+ "flexi-caterpillar": {
+  "yaw": 38,
+  "elev": 20
+ },
+ "flexi-grasshopper": {
+  "yaw": 38,
+  "elev": 18
  }
 }

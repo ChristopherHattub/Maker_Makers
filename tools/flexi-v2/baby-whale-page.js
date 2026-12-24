@@ -79,7 +79,7 @@
       var page = petPage({
         pet: 'whale', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'tummy', 'patch', 'finPaint', 'flip', 'flukePaint', 'edge', 'flukeEdge'], chest: 'link0', build: buildWhale, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
         extras: [{ id: 'colors', label: 'Colours', colors: [['Back', 'skin'], ['Belly and jaw', 'tummy'], ['Markings', 'patch'], ['Dorsal fin', 'finPaint'], ['Flippers', 'flip'], ['Fluke', 'flukePaint'], ['Flipper edges', 'edge'], ['Fluke edges', 'flukeEdge']] }],
-        shot: function (s) { return { looks: [0, 10, 156, -42, [150, 130, 170]], hat: [0, 32, 70, -4, [70, 60, 150]], eyewear: [0, 20, 68, 4, [80, 40, 150]], neck: [0, 18, 74, -32, [150, 80, 90]], saddle: [0, 20, 88, -64, [150, 110, 60]], tailwear: [0, 14, 76, -92, [130, 120, -50]], hold: [0, 34, 100, -86, [140, 70, -50]] }[s]; }, // centre x, y and height
+        shot: function (s) { return { looks: [0, 10, 156, -42, [150, 130, 170]], hat: [0, 32, 70, -4, [70, 60, 150]], eyewear: [4, 16, 62, 0, [150, 34, 70]], neck: [0, 18, 74, -32, [150, 80, 90]], saddle: [0, 20, 88, -64, [150, 110, 60]], tailwear: [0, 14, 76, -92, [130, 120, -50]], hold: [0, 34, 100, -86, [140, 70, -50]] }[s]; }, // centre x, y and height
         surprise: function () {
           var sp = pick([0, 1, 2]);
           return Object.assign({}, pick(DYES), { species: sp, bands: sp ? 1 : 0, bumps: sp ? 0 : pick([0, 1]), throat: sp ? 0 : pick([0, 1]), marks: pick([0, 0, 1, 2, 3]), fluke: pick([0, 0, 1, 2, 3]), mouth: pick([0, 1, 2]), blush: pick([0, 0, 1]), fin: pick([0, 0, 1, 2, 3]) });
