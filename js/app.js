@@ -174,7 +174,7 @@ async function downloadStandaloneHTML() {
     ...['export-utils.js', 'mesh-utils.js', 'sculpt.js', 'generator-core.js'].map(f => text(new URL('shared/' + f, pageUrl)))
   ]);
   // Pages with big font outlines load them from shared/fonts-*.js; fold those in too.
-  const fontTags = [...page.matchAll(/<script src="(shared\/fonts-[\w-]+\.js)"><\/script>/g)].map(m => m[1]);
+  const fontTags = [...page.matchAll(/<script src="(shared\/(?:fonts-[\w-]+|style-cards)\.js)"><\/script>/g)].map(m => m[1]);
   const fontSrc = await Promise.all(fontTags.map(f => text(new URL(f, pageUrl))));
   let inlined = page
     .replace(/<link rel="stylesheet" href="shared\/generator\.css"\s*\/?>/, () => `<style>\n${css}\n</style>`)
