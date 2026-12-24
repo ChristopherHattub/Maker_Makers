@@ -1,9 +1,13 @@
 // Workshop: a free-range 3D editor. Add shapes, open STL files, move / turn / size / combine them, and save the result.
 // Runs entirely in the browser: files are read locally, never uploaded, and the autosave stays on this device. See docs/workshop.md.
 //
-//   js/workshop-shapes.js   the shape catalog
-//   js/workshop-files.js    STL in, STL / OBJ out, autosave
 //   js/workshop.js          (this file) screen layout, 3D view, selection, transforms, combine, undo
+//   js/workshop-shapes.js   the shape catalog and text
+//   js/workshop-tools.js    colours, live holes, groups, line up, repeat, exact sizes, print check
+//   js/workshop-draw.js     the drawing board and picture tracing
+//   js/workshop-files.js    STL in, STL / OBJ out, autosave and projects
+//   js/workshop-worker.js   background work (combining solids, print check)
+// Only this file is loaded with the site; the rest comes with three.js the first time the Workshop opens (WS_LIBS).
 //
 // The scene is Z-up like a slicer: the bed is the XY plane, so what you see matches what you export.
 
@@ -11,12 +15,18 @@ const WS_LIBS = [
   'vendor/three/three.min.js',
   'vendor/three/OrbitControls.js',
   'vendor/three/TransformControls.js',
-  'vendor/three/BufferGeometryUtils.js'
+  'vendor/three/BufferGeometryUtils.js',
+  'programs/shared/fonts-text.js',
+  'js/workshop-shapes.js',
+  'js/workshop-tools.js',
+  'js/workshop-draw.js',
+  'js/workshop-files.js'
 ];
 
 // sel: selected shapes, in the order they were picked (the first one is the base of a Cut). multi: "Pick more" is on.
+// even: typed sizes keep the shape's proportions. repeat: the Repeat tool's settings while it is open. project: { id, name }.
 // step: grid step in mm, 0 = no snapping. wake: draw until this time (the view is only drawn while something changes).
-const WS = { ready: false, loading: null, objs: [], sel: [], multi: false, hist: [], hi: -1, mode: 'translate', step: 5, lastStep: 5, bed: 256, nextId: 1, set: 'basic', q: '', wake: 0, busy: 0 };
+const WS = { ready: false, loading: null, objs: [], sel: [], multi: false, hist: [], hi: -1, mode: 'translate', step: 5, lastStep: 5, bed: 256, nextId: 1, set: 'basic', q: '', wake: 0, busy: 0, even: true, repeat: null, project: null };
 const wsEl = {};
 const wsById = id => document.getElementById(id);
 const wsPhone = () => window.matchMedia('(max-width: 760px)').matches;
@@ -39,14 +49,16 @@ const WS_ICONS = {
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6', eyeoff: 'M4 4l16 16M9.5 5.300A10 10 0 0112 5c6 0 10 7 10 7a18 18 0 01-3 3.600M6 7.500A17 17 0 002 12s4 7 10 7a10 10 0 004-.800',
   multi: 'M4 4h9v9H4zM17 14v7M13.5 17.500h7', merge: 'M9 15a6 6 0 116-6 6 6 0 11-6 6z', cut: 'M15 9a6 6 0 10-6 6M15 9a6 6 0 11-6 6M15 9a6 6 0 00-6 6', overlap: 'M9 15A6 6 0 119 3a6 6 0 010 12zM15 21a6 6 0 110-12 6 6 0 010 12z',
   swap: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', fit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 9h6v6H9z', top: 'M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8', front: 'M5 5h14v14H5z', iso: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.5',
-  text: 'M5 6V4h14v2M12 4v16M9 20h6', close: 'M6 6l12 12M18 6L6 18', done: 'M5 13l5 5L19 7', warn: 'M12 4l9 16H3zM12 10v4M12 17h.01', search: 'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-4-4'
+  text: 'M5 6V4h14v2M12 4v16M9 20h6', close: 'M6 6l12 12M18 6L6 18', done: 'M5 13l5 5L19 7', warn: 'M12 4l9 16H3zM12 10v4M12 17h.01', outline: 'M5 19C2 12 6 4 13 4s9 7 5 12-10 7-13 3z', eraser: 'M8 20h12M4 15l9-10 7 6-8 9H8z', picture: 'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4M16 9h.01',
+  hole: 'M4 4h16v16H4zM12 16a4 4 0 100-8 4 4 0 000 8', repeat: 'M3 8h6v8H3zM12 8h3v8h-3zM18 8h3v8h-3z', group: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8h5v5H8zM12 12h4v4h-4z', ungroup: 'M4 4h7v7H4zM13 13h7v7h-7z', stack: 'M7 4h10v7H7zM4 13h16v7H4z', flat: 'M3 20h18M6 16l10-3-3-9-9 4z', folder: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z', link: 'M9 15l6-6M10 6l2-2a4 4 0 016 6l-2 2M14 18l-2 2a4 4 0 01-6-6l2-2', check: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-4-4'
 };
 function wsIcon(n) { return `<svg class="ws-i" viewBox="0 0 24 24" aria-hidden="true"><path d="${WS_ICONS[n]}"/></svg>`; }
 
 // ---------------------------------------------------------------- setup
 
 function wsLoadLibs() {
-  if (window.THREE && THREE.TransformControls) return Promise.resolve();
+  if (window.wsCatalog && window.wsLoad) return Promise.resolve();
   if (WS.loading) return WS.loading;
   WS.loading = WS_LIBS.reduce((p, src) => p.then(() => new Promise((res, rej) => {
     if (src.includes('three.min') && window.THREE) return res();
@@ -78,20 +90,22 @@ function wsLayoutHTML() {
   <div class="ws-app" id="ws-app" data-sheet="">
     <div class="ws-top">
       <button class="ws-tb ws-phone-only" data-a="back" title="Back to the generators" aria-label="Back to the generators">${wsIcon('back')}</button>
-      <strong class="ws-title">Workshop</strong>
+      <button class="ws-tb ws-title" data-a="projects" id="ws-project" title="Projects: rename, start a new one, open another">${wsIcon('folder')}<span>Untitled</span></button>
       <button class="ws-tb" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${wsIcon('undo')}</button>
       <button class="ws-tb" data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">${wsIcon('redo')}</button>
       <span class="ws-spacer"></span>
-      <button class="ws-tb" data-a="import" title="Open an STL file. You can also drop files on the 3D view.">${wsIcon('open')}<span>Open</span></button>
+      <button class="ws-tb" data-a="import" title="Open an STL, a picture or a project file. You can also drop files on the 3D view.">${wsIcon('open')}<span>Open</span></button>
       <span class="ws-pop"><button class="ws-tb ws-primary" data-a="menu:save" aria-haspopup="true" aria-expanded="false">${wsIcon('save')}<span>Save</span></button>
         <div class="ws-menu" id="ws-menu-save" hidden>
           <button data-a="exportObj"><b>With colours (OBJ)</b><small>For Bambu Studio, OrcaSlicer and PrusaSlicer</small></button>
           <button data-a="export"><b>One colour (STL)</b><small>Works in every slicer</small></button>
+          <button data-a="saveProject"><b>Project file</b><small>To keep a backup, or carry on somewhere else</small></button>
         </div></span>
       <span class="ws-pop"><button class="ws-tb" data-a="menu:more" aria-haspopup="true" aria-expanded="false" title="More" aria-label="More">${wsIcon('more')}</button>
         <div class="ws-menu" id="ws-menu-more" hidden>
           <label>Bed size <select id="ws-bed" class="bp-input">${[180, 220, 256, 300, 350].map(b => `<option value="${b}">${b} mm</option>`).join('')}</select></label>
-          <button data-a="clear"><b>Start over</b><small>Remove every shape (you can undo it)</small></button>
+          <button data-a="projects"><b>Projects</b><small>Start a new one or open another</small></button>
+          <button data-a="clear"><b>Remove everything</b><small>You can undo it</small></button>
           <button data-a="help"><b>Help and shortcuts</b></button>
           <button data-a="terms"><b>Terms</b></button>
           <p class="ws-note">Your work is kept in this browser only. Nothing is uploaded.</p>
@@ -105,13 +119,15 @@ function wsLayoutHTML() {
         <div id="ws-cards" class="ws-cards"></div>
       </aside>
       <div class="ws-stage" id="ws-stage">
-        <div class="ws-empty" id="ws-empty"><b>Start building</b><span class="ws-desk-only">Pick a shape on the left, or drop an STL file here.</span><span class="ws-phone-only">Tap Add to pick a shape.</span></div>
+        <div class="ws-empty" id="ws-empty"><b>Start building</b><span class="ws-desk-only">Pick a shape on the left, or drop an STL or a picture here.</span><span class="ws-phone-only">Tap Add to pick a shape.</span></div>
         <div class="ws-status" id="ws-status" hidden>${wsIcon('warn')}<span></span><button data-a="bringback">Bring back</button></div>
+        <div class="ws-checkbox"><button id="ws-check" data-a="check" data-state="off" aria-expanded="false" hidden>${wsIcon('check')}<span></span></button><div id="ws-check-list" class="ws-check-list" hidden></div></div>
+        <div class="ws-measure" id="ws-measure" hidden>${['x', 'y', 'z'].map(k => `<button data-a="size:${k}" title="Type an exact size"></button>`).join('')}</div>
         <div class="ws-views">${views.map(([v, l, t]) => `<button data-v="${v}" title="${t}">${wsIcon(v)}<span>${l}</span></button>`).join('')}</div>
-        <div class="ws-mini" id="ws-mini" hidden><div class="ws-mini-head"><b></b><button data-a="miniclose">${wsIcon('done')} Done</button></div><div class="ws-mini-body"></div></div>
         <div class="ws-toast" id="ws-toast" role="status" aria-live="polite"></div>
-        <div class="ws-drop">Drop STL files to open them</div>
+        <div class="ws-drop">Drop to open</div>
       </div>
+      <div class="ws-mini" id="ws-mini" hidden><div class="ws-mini-head"><b></b><button data-a="miniclose">${wsIcon('done')} Done</button></div><div class="ws-mini-body"></div></div>
       <aside class="ws-side" id="ws-side"><div id="ws-insp"></div><div id="ws-shapes"></div></aside>
     </div>
     <nav class="ws-nav ws-phone-only" aria-label="Workshop panels">
@@ -119,7 +135,7 @@ function wsLayoutHTML() {
       <button data-a="sheet:edit" id="ws-nav-edit">${wsIcon('edit')}<span>Edit</span></button>
       <button data-a="sheet:list">${wsIcon('list')}<span id="ws-nav-count">Shapes</span></button>
     </nav>
-    <input type="file" id="ws-file" accept=".stl" multiple hidden>
+    <input type="file" id="ws-file" multiple hidden>
   </div>`;
 }
 
@@ -142,8 +158,8 @@ async function wsInit(root) {
 
   const scene = new T.Scene(); scene.background = new T.Color(0x06152d);
   const cam = new T.PerspectiveCamera(45, 1, 1, 6000);
-  scene.add(new T.HemisphereLight(0xffffff, 0x223355, 0.85));
-  const sun = new T.DirectionalLight(0xffffff, 0.8); sun.position.set(120, -160, 260); scene.add(sun);
+  scene.add(new T.HemisphereLight(0xffffff, 0x5a6a88, 0.7));       // soft enough that painted colours look like themselves
+  const sun = new T.DirectionalLight(0xffffff, 0.45); sun.position.set(120, -160, 260); scene.add(sun);
   const orbit = new T.OrbitControls(cam, r.domElement);
   orbit.enableDamping = true; orbit.minDistance = 10; orbit.maxDistance = 2500;
   orbit.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.PAN };
@@ -172,7 +188,7 @@ async function wsInit(root) {
   const loop = now => {
     requestAnimationFrame(loop);
     if (now > WS.wake || !document.body.classList.contains('on-workshop')) return;
-    orbit.update(); r.render(scene, cam);
+    orbit.update(); wsMeasure(); r.render(scene, cam);
   };
   loop(0);
 
@@ -180,7 +196,7 @@ async function wsInit(root) {
   wsBuildBed();
   WS.ready = true;
   WS.hist = []; WS.hi = -1;
-  wsCommit();
+  wsProjectName(); wsRenderSide(); wsCommit();
   if (WS.objs.length) wsView('iso', true);
   wsTakeInbox();
 }
@@ -194,8 +210,8 @@ function wsTakeInbox() {
   if (!m) return;
   window.MM_WORKSHOP_INBOX = null;
   wsCloseMini();
-  const o = wsAddObject({ name: wsFreeName(m.name), gen: m.gen, genParams: m.params, genState: m.state, geo: wsGenGeometry(m.parts) });
-  wsPutNew(o); wsFocus();
+  const o = wsAddObject({ name: wsFreeName(m.name), gen: m.gen, genParams: m.params, genState: m.state, paints: m.paints, geo: wsGenGeometry(m.parts) });
+  wsTakePalette(o); wsPutNew(o); wsFocus();
   wsToast(m.name + ' is in the Workshop. Double-click it to change it.');
 }
 
@@ -227,19 +243,10 @@ function wsResize() {
   if (!WS.r) return;
   const w = wsEl.stage.clientWidth, h = wsEl.stage.clientHeight;
   if (!w || !h) return;
-  WS.r.setSize(w, h); WS.cam.aspect = w / h;
-  wsViewShift();
+  WS.r.setSize(w, h); WS.cam.aspect = w / h; WS.cam.updateProjectionMatrix();
+  wsMeasure();
   WS.r.render(WS.scene, WS.cam);                          // straight away, so a resize never flashes black
   wsWake();
-}
-
-// While the generator's controls cover part of the view, slide the picture so the shape stays in the clear part.
-function wsViewShift() {
-  const w = wsEl.stage.clientWidth, h = wsEl.stage.clientHeight, b = WS.mini && wsById('ws-mini');
-  if (!b) WS.cam.clearViewOffset();
-  else if (w > 760) WS.cam.setViewOffset(w, h, b.offsetWidth / 2, 0, w, h);
-  else WS.cam.setViewOffset(w, h, 0, b.offsetHeight / 2, w, h);
-  WS.cam.updateProjectionMatrix();
 }
 
 function wsBuildBed() {
@@ -334,7 +341,9 @@ function wsHelp() {
     ['H', 'Hide'], ['Ctrl+D', 'Copy'], ['Ctrl+A', 'Pick everything'], ['Ctrl+Z', 'Undo'], ['Ctrl+Shift+Z', 'Redo'], ['Delete', 'Remove'], ['Esc', 'Let go of the shape']];
   wsDialog('Workshop help', `<p><b>Pick</b> a shape by clicking or tapping it. <b>Slide</b> it by dragging. On a touch screen, tap it first, then drag.</p>
     <p><b>Look around</b> by dragging empty space. Scroll or pinch to zoom. Right-drag or use two fingers to pan.</p>
-    <p><b>Combine</b> shapes: pick one, press Pick more (or hold Shift), pick another, then Merge, Cut or Overlap.</p>
+    <p><b>Several at once</b>: pick one, press Pick more (or hold Shift), pick another. Then group, line up, stack, merge or cut them.</p>
+    <p><b>Holes</b>: press Hole and the shape cuts whatever it touches. You can still move it, or press Hole again to make it solid.</p>
+    <p><b>Exact sizes</b>: type into the size boxes. Millimetres by default; 2.5cm and 1/2in work too.</p>
     <p><b>Generator shapes</b> can be changed: double-click one, or press Change this shape.</p>
     <table class="ws-keys">${keys.map(k => `<tr><th>${k[0]}</th><td>${k[1]}</td></tr>`).join('')}</table>`);
 }
@@ -359,22 +368,37 @@ function wsFreeName(name) {
   return base + ' ' + n;
 }
 
+// Keeps a catalog shape's settings inside what its sliders allow (they may come from an old save or somebody else's project file).
+function wsCleanParams(item, params) {
+  if (!item.params) return null;
+  const p = { ...item.params }, src = params || {};
+  (item.fields || []).forEach(f => {
+    const v = src[f.k];
+    if (f.options) { const hit = f.options.find(o => String(o[0]) === String(v)); if (hit) p[f.k] = hit[0]; } else if (Number.isFinite(v)) p[f.k] = Math.max(f.min, Math.min(f.max, v));
+  });
+  if ('text' in p && typeof src.text === 'string') p.text = src.text.slice(0, 300);
+  if (item.id === 'drawing') { p.k = Number.isFinite(src.k) ? src.k : 1; p.loops = (Array.isArray(src.loops) ? src.loops : []).map(l => (Array.isArray(l) ? l : []).filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]))).filter(l => l.length > 2); }
+  return p;
+}
+
 function wsAddObject(spec) {
-  const o = { id: spec.id || WS.nextId, name: spec.name, cat: spec.cat || null, params: spec.params ? { ...spec.params } : null, gen: spec.gen || null, genParams: spec.genParams || null, genState: spec.genState || null,
-              geo: spec.geo || null, color: typeof spec.color === 'number' ? spec.color : 0x7ab3ff, locked: !!spec.locked, hidden: !!spec.hidden };
-  if (o.cat && !o.geo) o.geo = wsCentre(WS.cat[o.cat].build(o.params));
+  const item = spec.cat && WS.cat[spec.cat];
+  const o = { id: spec.id || WS.nextId, name: spec.name, cat: spec.cat || null, params: item ? wsCleanParams(item, spec.params) : null, gen: spec.gen || null, genParams: spec.genParams || null, genState: spec.genState || null, paints: spec.paints || null,
+              geo: spec.geo || null, color: Number.isInteger(spec.color) ? spec.color & 0xffffff : 0x7ab3ff, pal: spec.pal || null, hole: !!spec.hole, group: spec.group || null, locked: !!spec.locked, hidden: !!spec.hidden };
+  if (o.cat && !o.geo) o.geo = wsCentre(item.build(o.params));
   WS.nextId = Math.max(WS.nextId, o.id + 1);
   o.mesh = new THREE.Mesh(o.geo, wsMaterial(o.color));
   o.mesh.userData.o = o; o.mesh.visible = !o.hidden;
   if (spec.pos) { o.mesh.position.fromArray(spec.pos); o.mesh.quaternion.fromArray(spec.quat); o.mesh.scale.fromArray(spec.scale); }
   WS.scene.add(o.mesh); WS.objs.push(o);
+  wsShow(o);
   return o;
 }
 
 function wsPutNew(o) { wsToBed(o); wsPlaceFree(o); wsSelect([o]); wsCommit(); }
 
 function wsRemove(o) {
-  WS.scene.remove(o.mesh); o.mesh.material.dispose(); o.geo.dispose();          // dispose only frees the graphics card copy; undo can still use it
+  WS.scene.remove(o.mesh); o.mesh.material.dispose(); o.mesh.geometry.dispose(); o.geo.dispose();          // dispose only frees the graphics card copy; undo can still use it
   WS.objs = WS.objs.filter(x => x !== o);
 }
 
@@ -421,7 +445,7 @@ function wsOutside(o) {
 }
 
 function wsCheckBed() {
-  const out = WS.objs.filter(o => o.mesh.visible && wsOutside(o)), s = wsById('ws-status');
+  const out = WS.objs.filter(o => o.mesh.visible && !o.hole && wsOutside(o)), s = wsById('ws-status');
   if (WS.bedEdge) WS.bedEdge.visible = out.length > 0;
   s.hidden = !out.length;
   if (out.length) s.querySelector('span').textContent = (out.length === 1 ? out[0].name + ' is' : out.length + ' shapes are') + ' outside the print area';
@@ -430,14 +454,16 @@ function wsCheckBed() {
 
 function wsBringBack() {
   let big = 0;
-  WS.objs.filter(o => o.mesh.visible && wsOutside(o)).forEach(o => {
-    const b = wsBox(o), h = WS.bed / 2, s = b.getSize(new THREE.Vector3());
+  wsUnits(WS.objs.filter(o => o.mesh.visible && !o.hole)).filter(u => u.some(wsOutside)).forEach(u => {
+    const b = wsUnionBox(u), all = wsWithGroups(u), h = WS.bed / 2, s = b.getSize(new THREE.Vector3());
     ['x', 'y'].forEach(k => {
-      if (s[k] > WS.bed) { big++; o.mesh.position[k] -= (b.min[k] + b.max[k]) / 2; }
-      else o.mesh.position[k] += Math.max(0, -h - b.min[k]) - Math.max(0, b.max[k] - h);
+      if (s[k] > WS.bed) big++;
+      const d = s[k] > WS.bed ? -(b.min[k] + b.max[k]) / 2 : Math.max(0, -h - b.min[k]) - Math.max(0, b.max[k] - h);
+      all.forEach(o => { o.mesh.position[k] += d; });
     });
     if (s.z > WS.bed) big++;
-    o.mesh.position.z -= Math.min(b.min.z, Math.max(0, b.max.z - WS.bed));
+    const dz = Math.min(b.min.z, Math.max(0, b.max.z - WS.bed));
+    all.forEach(o => { o.mesh.position.z -= dz; });
   });
   wsAttachGizmo(); wsCommit();
   if (big) wsToast('Some of it is bigger than the bed. Make it smaller, or pick a bigger bed in the menu.', null, 6000);
@@ -455,7 +481,21 @@ function wsGenGeometry(parts) {
   g.computeBoundingBox();
   g.userData.genOff = g.boundingBox.getCenter(new THREE.Vector3());          // where the generator's own origin sits before centring
   g.userData.genParts = parts.map(p => ({ name: p.name, tris: p.positions.length / 9 }));
+  const pal = [], ci = new Uint8Array(n / 9), slot = c => { const v = parseInt(String(c).slice(1), 16) || 0; let i = pal.indexOf(v); if (i < 0) { if (pal.length < 250) { i = pal.length; pal.push(v); } else i = 0; } return i; };
+  if (parts.every(p => p.color || p.pal)) {              // the generator's own colours and paint
+    let t = 0;
+    parts.forEach(p => { const own = (p.pal || [p.color]).map(slot), m = p.positions.length / 9; for (let i = 0; i < m; i++) ci[t++] = own[p.tint ? p.tint[i] : 0]; });
+    g.userData.ci = ci; g.userData.pal = pal;
+  }
   return wsCentre(g);
+}
+
+// Gives a shape the colours its generator sent: one colour as a plain colour, more as a list.
+function wsTakePalette(o) {
+  const pal = o.geo.userData.pal;
+  if (pal && pal.length) { o.color = pal[0]; o.pal = pal.length > 1 ? pal.slice() : null; } else o.pal = null;
+  wsShow(o);
+  return o;
 }
 
 function wsGenFrame(genId, name) {
@@ -490,7 +530,7 @@ function wsAddGenerator(item) {
   wsToast('Making ' + item.name + '…', null, 60000);
   wsBuildGenerator(item.gen, null, null).then(d => {
     wsCloseMini();
-    wsPutNew(wsAddObject({ name: wsFreeName(item.name), gen: item.gen, genParams: d.params, genState: d.state, geo: wsGenGeometry(d.parts) }));
+    wsPutNew(wsTakePalette(wsAddObject({ name: wsFreeName(item.name), gen: item.gen, genParams: d.params, genState: d.state, paints: d.paints, geo: wsGenGeometry(d.parts) })));
     wsFocus();
     wsToast(item.name + ' added. Double-click it to change it.');
   }).catch(() => wsToast('Could not load ' + item.name + '. Try again.', { label: 'Try again', fn: () => wsAddGenerator(item) }))
@@ -503,7 +543,7 @@ function wsOpenMini(o) {
   wsCloseMini();
   if (o.locked) { wsToast('This shape is locked. Unlock it first.'); return; }
   WS.multi = false;
-  wsSelect([o]);
+  wsSelect([o], true);
   const f = wsGenFrame(o.gen, o.name);
   f.className = 'ws-mini-frame';
   WS.mini = { o, f, first: true, changed: false, t: 0 };
@@ -513,16 +553,18 @@ function wsOpenMini(o) {
   WS.mini.wait = wait;
   box.querySelector('.ws-mini-body').replaceChildren(wait, f);
   box.hidden = false;
-  wsSheet(''); wsAttachGizmo(); wsRenderSide(); wsViewShift(); wsFocus();
+  wsEl.app.classList.add('mini');
+  wsShow(o); wsSheet(''); wsResize(); wsAttachGizmo(); wsRenderSide(); wsCheckSoon(); wsFocus();
 }
 
 function wsCloseMini() {
   const m = WS.mini;
   if (!m) return;
   clearTimeout(m.t); m.f.remove(); WS.mini = null;
-  wsById('ws-mini').hidden = true;
-  wsViewShift(); wsAttachGizmo();
-  if (m.changed) wsCommit(); else wsRenderSide();
+  wsById('ws-mini').hidden = true; wsEl.app.classList.remove('mini'); wsResize();
+  m.o.cutKey = null; wsShow(m.o);
+  wsAttachGizmo();
+  if (m.changed) wsCommit(); else { wsRefreshCuts(); wsRenderSide(); wsCheckSoon(); }
   wsWake();
 }
 
@@ -531,11 +573,14 @@ function wsMiniMessage(e) {
   if (!m || e.source !== m.f.contentWindow || !e.data || e.data.type !== 'mm-model') return;
   const o = m.o;
   m.wait.hidden = true;
-  if (m.first) { m.first = false; if (o.genParams) { m.f.contentWindow.postMessage({ type: 'mm-set-params', params: o.genParams, state: o.genState }, '*'); m.echo = true; return; } }
+  if (m.first) { m.first = false; if (o.genParams) { m.f.contentWindow.postMessage({ type: 'mm-set-params', params: o.genParams, state: o.genState, paints: o.paints || [] }, '*'); m.echo = true; return; } }
   if (!e.data.parts.some(p => p.positions.length)) return;
   const c = wsBox(o).getCenter(new THREE.Vector3()), low = wsBox(o).min.z;
-  o.geo.dispose(); o.geo = o.mesh.geometry = wsGenGeometry(e.data.parts);
-  o.genParams = e.data.params; o.genState = e.data.state;
+  const had = JSON.stringify(o.geo.userData.pal || null);
+  o.geo.dispose(); o.geo = wsGenGeometry(e.data.parts);
+  o.genParams = e.data.params; o.genState = e.data.state; o.paints = e.data.paints || null;
+  // Colours picked in the Workshop stay, unless the colours were changed in the generator's own controls.
+  if (JSON.stringify(o.geo.userData.pal || null) !== had) wsTakePalette(o); else wsShow(o);
   const b = wsBox(o), n = b.getCenter(new THREE.Vector3());
   o.mesh.position.x += c.x - n.x; o.mesh.position.y += c.y - n.y; o.mesh.position.z += low - b.min.z;
   if (m.echo) m.echo = false; else m.changed = true;       // the first rebuild only repeats the settings we sent
@@ -549,22 +594,24 @@ function wsMiniPick(hit) {
   const m = WS.mini, o = m.o, off = o.geo.userData.genOff;
   if (!off || !o.geo.userData.genParts) return;
   const local = o.mesh.worldToLocal(hit.point.clone()).add(off), n = hit.face.normal;
-  let tri = hit.faceIndex, name = 'body';
-  for (const p of o.geo.userData.genParts) { if (tri < p.tris) { name = p.name; break; } tri -= p.tris; }
-  m.f.contentWindow.postMessage({ type: 'mm-pick', point: [local.x, local.z, -local.y], normal: [n.x, n.z, -n.y], meshName: name }, '*');
+  let tri = hit.faceIndex, name = 'body', part = 0;
+  for (const p of o.geo.userData.genParts) { if (tri < p.tris) { name = p.name; break; } tri -= p.tris; part++; }
+  m.f.contentWindow.postMessage({ type: 'mm-pick', point: [local.x, local.z, -local.y], normal: [n.x, n.z, -n.y], meshName: name, meshIndex: part, triangle: tri }, '*');
 }
 
 function wsAddFromCatalog(id) {
   const item = WS.cat[id];
   if (!WS.ready || !item) return;
   if (wsPhone()) wsSheet('');
+  wsRepeatEnd(true);
   if (item.gen) { wsAddGenerator(item); return; }
   wsCloseMini();
   WS.multi = false;
-  const o = wsAddObject({ name: wsFreeName(item.name), cat: id, params: item.params });
+  const o = wsAddObject({ name: wsFreeName(item.name), cat: id, params: item.params, hole: item.hole });
   wsPutNew(o);
   // Follow the new shape only when it landed out of sight.
   WS.cam.updateMatrixWorld();
+  if (o.hole) wsToast('This is a hole. Slide it into a shape to cut it.', null, 5000);
   const v = wsBox(o).getCenter(new THREE.Vector3()).project(WS.cam);
   if (Math.abs(v.x) > 0.85 || Math.abs(v.y) > 0.85) wsView('iso');
   if (wsPhone()) wsSheet('edit');
@@ -642,11 +689,10 @@ function wsScaleBy(list, k) {
 function wsChange(a, keep) {
   const [kind, arg] = a.split(':'), v = (arg || '').split(',');
   if (WS.mini) return false;
-  if (kind === 'color') {
-    const c = parseInt(v[0].slice(1), 16);
-    WS.sel.forEach(o => { o.color = c; o.mesh.material.color.setHex(c); });
+  if (kind === 'color') {                                  // "#hex", or "2,#hex" for one colour of a shape with several
+    const at = v.length > 1 ? Number(v[0]) : null, c = parseInt(v[v.length - 1].slice(1), 16);
+    WS.sel.forEach(o => wsRecolour(o, at, c));
     if (!keep) wsCommit();
-    wsWake();
     return true;
   }
   const tx = wsTxBegin(WS.sel);
@@ -665,11 +711,11 @@ function wsChange(a, keep) {
 
 function wsDuplicate() {
   if (!WS.sel.length) return;
-  const w = Math.ceil(wsUnionBox(WS.sel).getSize(new THREE.Vector3()).x) + 4;
-  const copy = v => (v ? JSON.parse(JSON.stringify(v)) : null);
+  const w = Math.ceil(wsUnionBox(WS.sel).getSize(new THREE.Vector3()).x) + 4, ids = {};
+  let g = Math.max(0, ...WS.objs.map(o => o.group || 0));
   const copies = WS.sel.map(o => {
-    const c = wsAddObject({ name: wsFreeName(o.name), cat: o.cat, params: o.params, gen: o.gen, genParams: copy(o.genParams), genState: copy(o.genState), geo: o.geo, color: o.color,
-      pos: o.mesh.position.toArray(), quat: o.mesh.quaternion.toArray(), scale: o.mesh.scale.toArray() });
+    if (o.group && !ids[o.group]) ids[o.group] = ++g;
+    const c = wsAddObject({ ...wsSpec(o), id: null, name: wsFreeName(o.name), locked: false, group: o.group ? ids[o.group] : null });
     c.mesh.position.x += w;
     return c;
   });
@@ -701,22 +747,23 @@ function wsToggle(key, o) {
 
 // ---------------------------------------------------------------- selection, handles and dragging
 
-function wsSelect(list) {
+// Picking one shape of a group picks the whole group, unless alone is set (from the list).
+function wsSelect(list, alone) {
   if (WS.mini && !(list.length === 1 && list[0] === WS.mini.o)) return;   // locked to the shape being edited until Done
-  WS.sel = [...new Set(list)].filter(o => WS.objs.includes(o));
+  list = list.filter(o => WS.objs.includes(o));
+  WS.sel = alone ? [...new Set(list)] : wsWithGroups(list);
   if (!WS.sel.length) WS.multi = false;
-  WS.objs.forEach(o => o.mesh.material.emissive.setHex(WS.sel.includes(o) ? 0x07404d : 0x000000));
   wsAttachGizmo();
   wsRenderSide();
 }
-function wsToggleSel(o) { wsSelect(WS.sel.includes(o) ? WS.sel.filter(x => x !== o) : WS.sel.concat(o)); }
+function wsToggleSel(o) { const all = wsMembers(o); wsSelect(WS.sel.includes(o) ? WS.sel.filter(x => !all.includes(x)) : WS.sel.concat(all)); }
 
 // The handles sit on an invisible pivot in the middle of the selection. Dragging them moves the pivot, and the pivot's change is
 // applied to the shapes (wsGizmoMove), so one shape and several shapes behave the same.
 function wsAttachGizmo() {
   const tc = WS.tc, list = WS.sel.filter(o => !o.locked && o.mesh.visible);
   tc.detach(); wsWake();
-  if (WS.mini || !list.length) return;
+  if (WS.mini || WS.repeat || !list.length) return;
   wsUnionBox(list).getCenter(WS.pivot.position);
   WS.pivot.scale.set(1, 1, 1);
   if (WS.mode === 'scale' && list.length === 1) WS.pivot.quaternion.copy(list[0].mesh.quaternion); else WS.pivot.quaternion.set(0, 0, 0, 1);
@@ -775,8 +822,10 @@ function wsBindPointer() {
     if (d.tx && d.did) { if (cancel) wsTxMove(d.tx, new THREE.Vector3()); wsAttachGizmo(); wsCheckBed(); wsCommit(); return; }
     if (cancel || d.moved) return;
     if (WS.mini) { if (d.hit) wsMiniPick(d.hit); return; }
+    if (WS.pickFace) { if (d.o) wsLayFlat(d.o, d.hit); return; }
+    if (WS.repeat) return;
     if (!d.o) { if (!d.add) { wsSelect([]); if (wsPhone()) wsSheet(''); } return; }
-    if (d.add) wsToggleSel(d.o); else wsSelect([d.o]);
+    if (d.add) wsToggleSel(d.o); else if (!(d.o.group && WS.sel.length === 1 && WS.sel[0] === d.o)) wsSelect([d.o]);       // a member picked in the list stays picked
     if (wsPhone() && WS.sel.length) wsSheet('edit');
   };
   el.addEventListener('pointerdown', e => {
@@ -790,7 +839,7 @@ function wsBindPointer() {
     if (e.button !== 0 || WS.tc.axis || WS.tc.dragging) return;
     const p = wsPick(e), touch = e.pointerType === 'touch';
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, o: p.o, hit: p.hit, add: e.shiftKey || WS.multi, moved: false };
-    if (!p.o || WS.mini || p.o.locked) return;
+    if (!p.o || WS.mini || WS.pickFace || WS.repeat || p.o.locked) return;
     if (!WS.sel.includes(p.o)) { if (touch || down.add) return; wsSelect([p.o]); }       // on a touch screen only a picked shape slides, so looking around never moves things
     down.tx = wsTxBegin(WS.sel);
     down.plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -p.hit.point.z);
@@ -816,6 +865,7 @@ function wsBindPointer() {
     const p = wsPick(e);
     if (!p.o || WS.mini) return;
     if (p.o.gen) { wsOpenMini(p.o); return; }
+    if (p.o.cat === 'drawing') { wsDraw(p.o); return; }
     const t = wsById('ws-text');
     if (t) { t.focus(); t.select(); }
   });
@@ -853,7 +903,7 @@ function wsBindUI() {
 
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-a],[data-v],[data-set],[data-add]');
-    if (!b) { const li = e.target.closest('li[data-id]'); if (li) wsListClick(e, li); return; }
+    if (!b) { const li = e.target.closest('li[data-id],li[data-group]'); if (li) wsListClick(e, li); return; }
     if (b.dataset.hold && e.detail > 0) return;            // mouse and touch presses were handled on pointerdown; keyboard presses come here
     if (b.dataset.v) wsView(b.dataset.v);
     else if (b.dataset.set) { WS.set = b.dataset.set; WS.q = ''; wsById('ws-q').value = ''; wsRenderCatalog(); wsById('ws-cards').scrollTop = 0; }
@@ -861,7 +911,8 @@ function wsBindUI() {
     else wsAction(b.dataset.a, b);
   });
   wsEl.side.addEventListener('input', wsSideInput);
-  wsEl.side.addEventListener('change', e => { if (e.target.id === 'ws-name' || e.target.id === 'ws-anycolor' || e.target.dataset.p) wsCommit(); });
+  wsEl.side.addEventListener('change', e => { if (e.target.id === 'ws-name' || e.target.type === 'color' || e.target.dataset.p) wsCommit(); wsSideChange(e.target); });
+  wsEl.side.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
   wsById('ws-bed').addEventListener('change', e => { WS.bed = Number(e.target.value); wsBuildBed(); wsCheckBed(); wsSave(); });
   wsById('ws-q').addEventListener('input', e => { WS.q = e.target.value.trim().toLowerCase(); wsRenderCatalog(); });
   wsById('ws-file').addEventListener('change', e => { wsImportFiles([...e.target.files]); e.target.value = ''; });
@@ -879,7 +930,10 @@ function wsKey(e) {
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
   if (k === 'escape') {
     if (document.querySelector('.ws-menu:not([hidden])')) wsMenu(null);
+    else if (WS.pickFace) wsPickFace(false);
+    else if (WS.repeat) wsRepeatEnd(false);
     else if (WS.mini) wsCloseMini();
+    else if (WS.checkOpen) wsCheckOpen(false);
     else if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) e.target.blur();
     else wsSelect([]);
     return;
@@ -893,7 +947,7 @@ function wsKey(e) {
     else if (k === 'a') go(() => { wsCloseMini(); wsSelect(WS.objs.filter(o => o.mesh.visible && !o.locked)); });
     return;
   }
-  if (WS.mini) return;
+  if (WS.mini || WS.repeat) return;
   const arrow = { arrowleft: '-1,0,0', arrowright: '1,0,0', arrowup: '0,1,0', arrowdown: '0,-1,0', pageup: '0,0,1', pagedown: '0,0,-1' }[k];
   if (k === 'delete' || k === 'backspace') go(wsDelete);
   else if (k === 'm' || k === 'r' || k === 's') wsAction('mode:' + { m: 'translate', r: 'rotate', s: 'scale' }[k]);
@@ -934,8 +988,26 @@ function wsAction(a, btn) {
   wsCloseMini();                                           // anything else finishes the generator's controls first
   if (a === 'miniclose') return;
   if (!WS.ready) return;
+  if (a.startsWith('rep:')) { const [k, v] = a.slice(4).split('='); wsRepeatSet(k, v); wsRenderSide(); return; }
+  if (a === 'repdone' || a === 'repcancel') { wsRepeatEnd(a === 'repdone'); return; }
+  wsRepeatEnd(true);                                       // and keeps the copies that are being shown
+  if (WS.pickFace) wsPickFace(false);
+  if (a === 'check') { wsCheckOpen(!WS.checkOpen); return; }
+  if (a.startsWith('fix:')) { wsFix(a.slice(4)); return; }
+  if (a.startsWith('size:')) { if (wsPhone()) wsSheet('edit'); const el = wsEl.side.querySelector(`[data-size="${a.slice(5)}"]`); if (el) { el.focus(); el.select(); } return; }
   if (a.startsWith('step:')) { WS.step = Number(a.slice(5)); if (WS.step) WS.lastStep = WS.step; wsAttachGizmo(); wsRenderSide(); wsSave(); }
   else if (a.startsWith('mode:')) { WS.mode = a.slice(5); wsAttachGizmo(); wsRenderSide(); }
+  else if (a.startsWith('align:')) wsAlign(a.slice(6));
+  else if (a === 'group') wsGroup();
+  else if (a === 'ungroup') wsUngroup();
+  else if (a === 'hole') wsToggleHole();
+  else if (a === 'repeat') wsRepeatStart();
+  else if (a === 'flat') wsPickFace(true);
+  else if (a === 'even') { WS.even = !WS.even; wsRenderSide(); }
+  else if (a === 'draw') { if (wsPhone()) wsSheet(''); wsDraw(); }
+  else if (a === 'redraw') { if (WS.sel[0]) wsDraw(WS.sel[0]); }
+  else if (a === 'projects') wsProjects();
+  else if (a === 'saveProject') wsSaveProjectFile();
   else if (a.startsWith('bool-')) wsBoolean(a.slice(5));
   else if (/^(nudge|turn|grow|color|drop|center|mirror|straight)\b/.test(a)) wsChange(a);
   else if (a === 'edit') { const o = WS.sel[0]; if (o && o.gen) wsOpenMini(o); }
@@ -950,7 +1022,7 @@ function wsAction(a, btn) {
   else if (a === 'del') wsDelete();
   else if (a === 'lock') wsToggle('locked');
   else if (a === 'bringback') wsBringBack();
-  else if (a === 'swap') wsSelect(WS.sel.slice().reverse());
+  else if (a === 'swap') wsSelect(wsUnits(WS.sel).reverse().flat());
   else if (a === 'multi') { WS.multi = !WS.multi; wsRenderSide(); if (WS.multi) { if (wsPhone()) wsSheet(''); wsToast('Now ' + (wsPhone() ? 'tap' : 'click') + ' more shapes to add them.', null, 4000); } }
 }
 
@@ -966,8 +1038,8 @@ function wsCard(i) {
 
 function wsRenderCatalog() {
   const q = WS.q;
-  wsById('ws-sets').innerHTML = WS.sets.map(s => `<button class="ws-chip" data-set="${s.id}" aria-pressed="${s.id === WS.set && !q}">${escapeHTML(s.name)}</button>`).join('');
-  const sets = q ? WS.sets.map(s => ({ s, items: s.items.filter(i => i.name.toLowerCase().includes(q)) })).filter(x => x.items.length) : [{ s: null, items: WS.sets.find(s => s.id === WS.set).items }];
+  wsById('ws-sets').innerHTML = WS.sets.map(s => `<button class="ws-chip" data-set="${s.id}" aria-pressed="${s.id === WS.set && !q}">${escapeHTML(s.name)}</button>`).join('') + `<button class="ws-chip ws-draw-chip" data-a="draw" title="Draw an outline or use a picture">${wsIcon('edit')}Draw</button>`;
+  const sets = q ? WS.sets.map(s => ({ s, items: s.items.filter(i => !i.hidden && i.name.toLowerCase().includes(q)) })).filter(x => x.items.length) : [{ s: null, items: WS.sets.find(s => s.id === WS.set).items.filter(i => !i.hidden) }];
   wsById('ws-cards').innerHTML = sets.length ? sets.map(x => `${x.s ? `<h5>${escapeHTML(x.s.name)}</h5>` : ''}<div class="ws-grid-set">${x.items.map(wsCard).join('')}</div>`).join('') : '<p class="ws-note">Nothing matches that search.</p>';
 }
 
@@ -988,7 +1060,7 @@ function wsPadHTML() {
   if (WS.mode === 'scale') {
     const g = (f, i, l) => wsBtn('grow:' + f, i, l, '', 150);
     return `<div class="ws-pad">${g('1.1,1.1,1.1', 'bigger', 'Bigger')}${g('1,1,1.1', 'taller', 'Taller')}${g('1.1,1,1', 'wider', 'Wider')}${g('1,1.1,1', 'deeper', 'Deeper')}
-      ${g('0.9,0.9,0.9', 'smaller', 'Smaller')}${g('1,1,0.9', 'flatter', 'Shorter')}${g('0.9,1,1', 'thinner', 'Narrower')}${g('1,0.9,1', 'shallower', 'Shallower')}</div>`;
+      ${g('0.9,0.9,0.9', 'smaller', 'Smaller')}${g('1,1,0.9', 'flatter', 'Shorter')}${g('0.9,1,1', 'thinner', 'Narrower')}${g('1,0.9,1', 'shallower', 'Slimmer')}</div>`;
   }
   const n = (d, i, l) => wsBtn('nudge:' + d, i, l, '', 60);
   return `<div class="ws-pad"><i></i>${n('0,1,0', 'back2', 'Back')}<i></i>${n('0,0,1', 'up', 'Lift')}
@@ -996,56 +1068,84 @@ function wsPadHTML() {
     <i></i>${n('0,-1,0', 'front2', 'Front')}<i></i>${wsBtn('drop', 'bed', 'To bed', 'Put it on the bed (B)')}</div>`;
 }
 
+// Millimetre sliders show the real size, also when the shape has been made bigger or smaller since.
+function wsFieldText(f, v, o) {
+  if (f.unit !== 'mm' || !o) return v + (f.unit ? (f.unit === '%' ? '%' : ' ' + f.unit) : '');
+  return wsMm(v * Math.abs(/^(thick|thickness|tall|len)$/.test(f.k) && o.cat !== 'slot' ? o.mesh.scale.z : o.mesh.scale.x)) + ' mm';
+}
+function wsSlider(attr, f, v, o) {
+  return `<label class="ws-range"><span>${f.label}</span><output>${wsFieldText(f, v, o)}</output><input type="range" ${attr} min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"></label>`;
+}
+
 function wsCombineHTML() {
-  const sel = WS.sel, n = o => `<b>${escapeHTML(o.name)}</b>`;
+  const sel = WS.sel, units = wsUnits(sel), whole = units.length === 1 && sel[0].group && sel.length > 1;
   if (sel.length < 2) return '';
-  return `<div class="ws-block"><h5>Combine</h5><div class="ws-three">${wsBtn('bool-union', 'merge', 'Merge', 'Join them into one shape')}${wsBtn('bool-subtract', 'cut', 'Cut', 'Cut the others out of the first')}${wsBtn('bool-intersect', 'overlap', 'Overlap', 'Keep only the part they share')}</div>
-    <p class="ws-note">Cut takes ${sel.length === 2 ? n(sel[1]) : sel.length - 1 + ' shapes'} out of ${n(sel[0])}. ${sel.length === 2 ? '<button class="ws-link" data-a="swap">Swap</button>' : ''}</p></div>`;
+  if (whole) return `<div class="ws-block"><button class="ws-b ws-wide" data-a="ungroup">${wsIcon('ungroup')}<span>Ungroup</span></button>
+    <div class="ws-two">${wsBtn('bool-union', 'merge', 'Merge into one', 'Join them into one shape for good')}${wsBtn('bool-intersect', 'overlap', 'Keep overlap', 'Keep only the part they share')}</div></div>`;
+  const n = u => `<b>${escapeHTML(u.length > 1 ? 'the group' : u[0].name)}</b>`, al = (k, t) => `<button data-a="align:${k}">${t}</button>`;
+  return `<div class="ws-block"><h5>Combine</h5><div class="ws-four">${wsBtn('group', 'group', 'Group', 'Keep them together, still separate shapes')}${wsBtn('bool-union', 'merge', 'Merge', 'Join them into one shape')}${wsBtn('bool-subtract', 'cut', 'Cut', 'Cut the others out of the first')}${wsBtn('bool-intersect', 'overlap', 'Overlap', 'Keep only the part they share')}</div>
+    <p class="ws-note">Cut takes ${units.length === 2 ? n(units[1]) : units.length - 1 + ' shapes'} out of ${n(units[0])}. ${units.length === 2 ? '<button class="ws-link" data-a="swap">Swap</button>' : ''}</p></div>
+    <div class="ws-block"><h5>Line up with ${n(units[0])}</h5><div class="ws-align"><span>Sides</span>${al('x:min', 'Left')}${al('x:mid', 'Middle')}${al('x:max', 'Right')}<span>Depth</span>${al('y:min', 'Front')}${al('y:mid', 'Middle')}${al('y:max', 'Back')}</div>
+    <button class="ws-b ws-wide" data-a="align:stack">${wsIcon('stack')}<span>Stack on top</span></button></div>`;
 }
 
 function wsParamHTML(o) {
-  const p = o.params;
-  if (o.cat !== 'text') return '';
-  return `<div class="ws-block"><textarea id="ws-text" data-p="text" rows="2" maxlength="300" class="bp-input" aria-label="Text">${escapeHTML(p.text)}</textarea>
-    <div class="ws-fields"><label>Size <input type="number" data-p="size" min="3" max="120" value="${p.size}"></label><label>Thick <input type="number" data-p="thickness" min="0.4" max="60" step="0.2" value="${p.thickness}"></label><label><input type="checkbox" data-p="bold" ${p.bold ? 'checked' : ''}> Bold</label></div>
-    <button class="ws-link" data-a="textgen">More fonts in the Text Generator</button></div>`;
+  const item = WS.cat[o.cat], f = (item && item.fields) || [];
+  if (!f.length) return '';
+  const one = x => (x.options ? `<label class="ws-pick"><span>${x.label}</span><select data-p="${x.k}" class="bp-input">${x.options.map(([v, l]) => `<option value="${v}"${String(v) === String(o.params[x.k]) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : wsSlider(`data-p="${x.k}"`, x, o.params[x.k], o));
+  return `<div class="ws-block">${o.cat === 'text' ? `<textarea id="ws-text" data-p="text" rows="2" maxlength="300" class="bp-input" aria-label="Text">${escapeHTML(o.params.text)}</textarea>` : ''}
+    ${o.cat === 'drawing' ? `<button class="ws-b ws-wide ws-hot" data-a="redraw">${wsIcon('edit')}<span>Change the drawing</span></button>` : ''}${f.map(one).join('')}
+    ${o.cat === 'text' ? '<button class="ws-link" data-a="textgen">Plaques and more in the Text Generator</button>' : ''}</div>`;
+}
+
+function wsColourHTML() {
+  const o = WS.sel[0], list = wsColours(o), one = WS.sel.length === 1, any = wsHex(o.color);
+  if (WS.sel.every(x => x.hole)) return '';
+  const each = one && list.length > 1 ? `<p class="ws-note">Its own colours. Press one to change it.</p><div class="ws-colors">${list.slice(0, 21).map((c, i) => `<label class="ws-sw" style="background:${wsHex(c)}" title="${wsHex(c)}"><input type="color" data-pal="${i}" value="${wsHex(c)}" aria-label="Colour ${i + 1}"></label>`).join('')}</div><p class="ws-note">Or one colour for all of it:</p>` : '';
+  return `<div class="ws-block"><h5>Colour</h5>${each}<div class="ws-colors">${WS_COLORS.map(c => `<button class="ws-sw" data-a="color:${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${list.length === 1 && c === any}"></button>`).join('')}<label class="ws-sw ws-any" title="Any colour"><input type="color" id="ws-anycolor" value="${any}" aria-label="Any colour"></label></div></div>`;
 }
 
 function wsInspectorHTML() {
   const sel = WS.sel;
-  if (WS.mini) return `<h4>${escapeHTML(WS.mini.o.name)}</h4><p class="ws-note">Use the controls and watch the shape change. Click the shape to place stamps, where the generator has them. Press <b>Done</b> when you are happy.</p>`;
+  if (WS.mini) return '';
+  if (WS.repeat) return wsRepeatHTML();
   if (!sel.length) return '';
-  const o = sel[0], one = sel.length === 1, locked = sel.every(x => x.locked), any = '#' + o.color.toString(16).padStart(6, '0');
-  const head = `${one ? `<input type="text" id="ws-name" maxlength="60" value="${escapeHTML(o.name)}" aria-label="Name">` : `<h4>${sel.length} shapes</h4>`}<div class="ws-note" id="ws-dims"></div>`;
+  const o = sel[0], one = sel.length === 1, locked = sel.every(x => x.locked), whole = !one && wsUnits(sel).length === 1;
+  const size = (k, l) => `<label><span>${l}</span><input type="text" inputmode="decimal" data-size="${k}" aria-label="${l}, millimetres" autocomplete="off"></label>`;
+  const head = one ? `<input type="text" id="ws-name" maxlength="60" value="${escapeHTML(o.name)}" aria-label="Name">` : `<h4>${whole ? 'Group of ' + sel.length : sel.length + ' shapes'}</h4>`;
   if (locked) return `<div class="ws-block">${head}<button class="ws-b ws-wide" data-a="lock">${wsIcon('unlock')}<span>Unlock to change it</span></button></div>`;
-  const seg = [['translate', 'move', 'Move', 'M'], ['rotate', 'turn', 'Turn', 'R'], ['scale', 'size', 'Size', 'S']];
+  const seg = [['translate', 'move', 'Move', 'M'], ['rotate', 'turn', 'Turn', 'R'], ['scale', 'size', 'Size', 'S']], on = (a, icon, label, tip, press) => `<button class="ws-b" data-a="${a}" aria-pressed="${press}" title="${tip}">${wsIcon(icon)}<span>${label}</span></button>`;
   return `<div class="ws-block">${head}
+      <div class="ws-size">${size('x', 'Wide')}${size('y', 'Deep')}${size('z', 'Tall')}<button data-a="even" aria-pressed="${WS.even}" title="${WS.even ? 'Sizes change together. Press to change one side alone.' : 'Each side changes alone. Press to keep the proportions.'}" aria-label="Keep proportions">${wsIcon('link')}</button></div>
       ${one && o.gen ? `<button class="ws-b ws-wide ws-hot" data-a="edit">${wsIcon('edit')}<span>Change this shape</span></button>` : ''}
-      <div class="ws-quick">${wsBtn('dup', 'copy', 'Copy', 'Copy (Ctrl+D)')}<button class="ws-b" data-a="multi" aria-pressed="${WS.multi}" title="Pick more shapes (or hold Shift)">${wsIcon('multi')}<span>${WS.multi ? 'Picking' : 'Pick more'}</span></button>${wsBtn('lock', 'lock', 'Lock', 'Keep it from moving')}${wsBtn('del', 'trash', 'Delete', 'Delete (Del)')}</div></div>
+      <div class="ws-three">${wsBtn('dup', 'copy', 'Copy', 'Copy (Ctrl+D)')}${wsBtn('repeat', 'repeat', 'Repeat', 'Copies in a row, grid or circle')}${wsBtn('del', 'trash', 'Delete', 'Delete (Del)')}
+        ${on('hole', 'hole', 'Hole', 'Make it a hole that cuts other shapes', sel.every(x => x.hole))}${on('multi', 'multi', WS.multi ? 'Picking' : 'Pick more', 'Pick more shapes (or hold Shift)', WS.multi)}${wsBtn('lock', 'lock', 'Lock', 'Keep it from moving')}</div></div>
     ${wsCombineHTML()}
     ${one && o.params ? wsParamHTML(o) : ''}
     <div class="ws-block"><div class="ws-seg" role="group" aria-label="Tool">${seg.map(([m, i, l, k]) => `<button data-a="mode:${m}" aria-pressed="${WS.mode === m}" title="${l} (${k})">${wsIcon(i)}<span>${l}</span></button>`).join('')}</div>
       ${wsPadHTML()}
-      ${WS.mode === 'scale' ? '' : `<div class="ws-steps"><span>Snap</span>${[[0, 'Off'], [1, '1'], [5, '5'], [10, '10 mm']].map(([n, l]) => `<button data-a="step:${n}" aria-pressed="${WS.step === n}">${l}</button>`).join('')}</div>`}</div>
-    <div class="ws-block"><h5>Colour</h5><div class="ws-colors">${WS_COLORS.map(c => `<button class="ws-sw" data-a="color:${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === any}"></button>`).join('')}<label class="ws-sw ws-any" title="Any colour"><input type="color" id="ws-anycolor" value="${any}" aria-label="Any colour"></label></div></div>`;
+      ${WS.mode === 'scale' ? '' : `<div class="ws-steps"><span>Snap</span>${[[0, 'Off'], [1, '1'], [5, '5'], [10, '10 mm']].map(([n, l]) => `<button data-a="step:${n}" aria-pressed="${WS.step === n}">${l}</button>`).join('')}</div>`}
+      ${WS.mode === 'translate' ? '<label class="ws-lift"><span>Above the bed</span><input type="text" inputmode="decimal" data-lift aria-label="Height above the bed, millimetres" autocomplete="off"></label>' : ''}</div>
+    ${wsColourHTML()}`;
 }
 
 function wsListHTML() {
   const sel = WS.sel;
   if (!WS.objs.length) return '<h5>Shapes</h5><p class="ws-note">Nothing here yet.</p>';
-  return `<h5>Shapes (${WS.objs.length})</h5><ul class="ws-list">${WS.objs.slice().reverse().map(o => `<li data-id="${o.id}" class="${sel.includes(o) ? 'sel' : ''}${o.hidden ? ' off' : ''}">
-      <button class="n"><i style="background:#${o.color.toString(16).padStart(6, '0')}"></i>${escapeHTML(o.name)}</button>
+  const row = o => `<li data-id="${o.id}" class="${sel.includes(o) ? 'sel' : ''}${o.hidden ? ' off' : ''}${o.group ? ' in' : ''}">
+      <button class="n"><i class="${o.hole ? 'hole' : ''}" style="background:${o.hole ? 'none' : wsColours(o).length > 1 ? `linear-gradient(90deg, ${wsColours(o).slice(0, 4).map(wsHex).join(', ')})` : wsHex(o.color)}"></i>${escapeHTML(o.name)}</button>
       <button data-t="hidden" title="${o.hidden ? 'Show' : 'Hide'}" aria-label="${o.hidden ? 'Show' : 'Hide'} ${escapeHTML(o.name)}">${wsIcon(o.hidden ? 'eyeoff' : 'eye')}</button>
-      <button data-t="locked" class="${o.locked ? 'on' : ''}" title="${o.locked ? 'Unlock' : 'Lock'}" aria-label="${o.locked ? 'Unlock' : 'Lock'} ${escapeHTML(o.name)}">${wsIcon(o.locked ? 'lock' : 'unlock')}</button></li>`).join('')}</ul>`;
+      <button data-t="locked" class="${o.locked ? 'on' : ''}" title="${o.locked ? 'Unlock' : 'Lock'}" aria-label="${o.locked ? 'Unlock' : 'Lock'} ${escapeHTML(o.name)}">${wsIcon(o.locked ? 'lock' : 'unlock')}</button></li>`;
+  return `<h5>Shapes (${WS.objs.length})</h5><ul class="ws-list">${wsUnits(WS.objs.slice().reverse()).map(u => (u.length > 1 ? `<li data-group="${u[0].group}" class="${u.every(o => sel.includes(o)) ? 'sel' : ''}"><button class="n">${wsIcon('group')} Group of ${u.length}</button></li>` : '') + u.map(row).join('')).join('')}</ul>`;
 }
 
 function wsListClick(e, li) {
-  const o = WS.objs.find(x => x.id === Number(li.dataset.id)), t = e.target.closest('button[data-t]');
+  const gid = Number(li.dataset.group), o = WS.objs.find(x => (gid ? x.group === gid : x.id === Number(li.dataset.id))), t = e.target.closest('button[data-t]');
   if (!o) return;
-  wsCloseMini();
+  wsCloseMini(); wsRepeatEnd(true);
   if (t) wsToggle(t.dataset.t, o);
   else if (e.shiftKey || e.ctrlKey || e.metaKey || WS.multi) wsToggleSel(o);
-  else { wsSelect([o]); if (wsPhone()) wsSheet('edit'); }
+  else { wsSelect([o], !gid); if (wsPhone()) wsSheet('edit'); }
 }
 
 function wsRenderSide() {
@@ -1053,9 +1153,9 @@ function wsRenderSide() {
   if (WS.pressing) { WS.sideStale = true; wsInspectorValues(); return; }
   WS.sideStale = false;
   const act = document.activeElement, inside = act && wsEl.side.contains(act), sel = WS.sel.map(o => o.id).join();
-  const typing = inside && act.matches('input,textarea') && WS.sideSel === sel;
+  const typing = inside && act.matches('input:not([type=checkbox]),textarea') && WS.sideSel === sel;
   if (!typing) {
-    const key = inside && (act.id ? '#' + act.id : act.dataset.a ? `[data-a="${act.dataset.a}"]` : null);
+    const key = inside && (act.id ? '#' + act.id : act.dataset.a ? `[data-a="${act.dataset.a}"]` : act.dataset.p ? `[data-p="${act.dataset.p}"]` : null);
     wsById('ws-insp').innerHTML = wsInspectorHTML();
     const again = key && wsById('ws-insp').querySelector(key);
     if (again) again.focus({ preventScroll: true });       // keep the keyboard on the same button
@@ -1071,80 +1171,80 @@ function wsRenderSide() {
   wsInspectorValues();
 }
 
-function wsInspectorValues() {
-  const d = wsById('ws-dims');
-  if (!d || !WS.sel.length) return;
-  const b = wsUnionBox(WS.sel), z = b.getSize(new THREE.Vector3()), f = v => (v < 10 ? v.toFixed(1) : v.toFixed(0));
-  d.textContent = `${f(z.x)} wide × ${f(z.y)} deep × ${f(z.z)} tall mm${b.min.z > 0.05 ? ', ' + f(b.min.z) + ' above the bed' : ''}`;
+// Fills the number boxes. A box that is being typed in is left alone unless all is set.
+function wsInspectorValues(all) {
+  if (!WS.sel.length || WS.mini || WS.repeat) return;
+  const b = wsUnionBox(WS.sel), z = b.getSize(new THREE.Vector3());
+  wsEl.side.querySelectorAll('[data-size],[data-lift]').forEach(el => { if (all || el !== document.activeElement) el.value = wsMm(el.dataset.size ? z[el.dataset.size] : Math.max(0, b.min.z)); });
+}
+
+// Number boxes act when they are finished (Enter, or moving on), not on every key.
+function wsSideChange(t) {
+  if (t.dataset.size) { if (t.value !== wsMm(wsUnionBox(WS.sel).getSize(new THREE.Vector3())[t.dataset.size])) wsSetSize(t.dataset.size, wsParseSize(t.value)); }
+  else if ('lift' in t.dataset) wsSetLift(t.value.trim() === '0' ? 0 : wsParseSize(t.value));
+}
+
+// Rebuilds a catalog shape with new settings, keeping its place and what it stands on.
+function wsSetParams(o, p) {
+  const low = wsBox(o).min.z;
+  o.params = { ...o.params, ...p };
+  o.geo.dispose(); o.geo = wsCentre(WS.cat[o.cat].build(o.params)); o.cut = null; o.cutKey = null;
+  wsShow(o);
+  o.mesh.position.z += low - wsBox(o).min.z;
+  wsAttachGizmo(); wsCheckBed(); wsInspectorValues();
 }
 
 function wsSideInput(e) {
-  const t = e.target, o = WS.sel[0];
+  const t = e.target, o = WS.sel[0], out = t.type === 'range' && t.parentElement.querySelector('output');
+  if (out) out.textContent = t.dataset.p ? wsFieldText(WS.cat[o.cat].fields.find(x => x.k === t.dataset.p), t.value, o) : t.value + out.textContent.replace(/^[-\d.]+/, '');
+  if (t.dataset.rep) { wsRepeatSet(t.dataset.rep, t.type === 'checkbox' ? t.checked : t.value); return; }
   if (!o) return;
-  if (t.id === 'ws-name') { if (t.value.trim()) o.name = t.value.trim(); return; }
-  if (t.id === 'ws-anycolor') { wsChange('color:' + t.value, true); return; }
-  if (!t.dataset.p) return;
-  let v = t.type === 'checkbox' ? t.checked : t.value;
-  if (t.type === 'number') { v = Number(t.value); if (!(v >= Number(t.min) && v <= Number(t.max))) return; }      // half-typed number: wait
-  const was = wsBox(o);
-  o.params = { ...o.params, [t.dataset.p]: v };
-  o.geo.dispose(); o.geo = o.mesh.geometry = wsCentre(WS.cat[o.cat].build(o.params));
-  o.mesh.position.z += was.min.z - wsBox(o).min.z;
-  wsAttachGizmo(); wsCheckBed(); wsInspectorValues();
+  if (t.id === 'ws-name') { if (t.value.trim()) o.name = t.value.trim(); }
+  else if (t.id === 'ws-anycolor') wsChange('color:' + t.value, true);
+  else if (t.dataset.pal) { wsChange('color:' + t.dataset.pal + ',' + t.value, true); t.parentElement.style.background = t.value; }
+  else if (t.dataset.p) {
+    const f = WS.cat[o.cat].fields.find(x => x.k === t.dataset.p), hit = f && f.options && f.options.find(x => String(x[0]) === t.value);
+    wsSetParams(o, { [t.dataset.p]: hit ? hit[0] : f ? Number(t.value) : t.value });
+  }
 }
 
 // ---------------------------------------------------------------- merge / cut / overlap
 
-// CSG comes from three-bvh-csg, loaded on first use from a local bundle in vendor/three-csg (it needs a newer three than the editor,
-// so shapes are passed across as plain vertex arrays). Works best on closed shapes; open or self-overlapping meshes may
-// give rough results.
-let wsCsgLib = null;
-function wsCsg() {
-  if (!wsCsgLib) wsCsgLib = import('../vendor/three-csg/three-csg.bundle.js').catch(err => { wsCsgLib = null; throw err; });
-  return wsCsgLib;
-}
-
+// Combining for good, unlike holes, which stay movable. The work is done by three-bvh-csg in the background (js/workshop-worker.js).
+// It works best on closed shapes; open or self-overlapping ones may give rough results. Every shape keeps its colours.
 async function wsBoolean(op) {
   if (WS.combining) return;
   const parts = WS.sel.filter(o => o.mesh.visible && !o.locked);
   if (parts.length < 2) { wsToast('Pick two or more shapes that are not locked.'); return; }
-  const base = wsBox(parts[0]), touching = parts.slice(1).filter(o => wsBox(o).intersectsBox(base));
-  if (op !== 'union' && !touching.length) { wsToast('Those shapes do not touch. Slide them into each other first.'); return; }
+  // Merge joins the solids and then takes out the holes that were picked with them. Cut and Overlap treat a hole like any other shape.
+  const solids = parts.filter(o => !o.hole), bake = op === 'union' && solids.length && solids.length < parts.length;
+  const list = bake ? solids.concat(parts.filter(o => o.hole)) : parts, first = wsUnits(list)[0].length;
+  const ops = list.slice(1).map((o, i) => (bake ? (o.hole ? 'subtract' : 'union') : op === 'subtract' && i + 1 < first ? 'union' : op));       // a group counts as one thing to cut from
+  const base = wsUnionBox(op === 'subtract' ? list.slice(0, first) : [list[0]]);
+  if (op !== 'union' && !list.slice(op === 'subtract' ? first : 1).some(o => wsBox(o).intersectsBox(base))) { wsToast('Those shapes do not touch. Slide them into each other first.'); return; }
   WS.combining = true; wsEl.app.classList.add('busy');
   wsToast('Combining shapes…', null, 60000);
+  const at = WS.hi;
   try {
-    const { three: T2, utils, csg } = await wsCsg();
-    await new Promise(res => setTimeout(res, 30));         // let the message appear before the heavy work
-    if (parts.some(o => !WS.objs.includes(o))) { wsToast('The shapes changed, so nothing was combined.'); return; }
-    const brush = o => {
-      const arr = [];
-      wsEachTriangle(o, (...t) => { for (let i = 0; i < 9; i++) arr.push(t[i]); });
-      let g = new T2.BufferGeometry(); g.setAttribute('position', new T2.BufferAttribute(new Float32Array(arr), 3));
-      g = utils.mergeVertices(g, 1e-4);
-      g.computeVertexNormals();
-      g.setAttribute('uv', new T2.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-      const b = new csg.Brush(g); b.updateMatrixWorld(); return b;
-    };
-    const ev = new csg.Evaluator(), type = { union: csg.ADDITION, subtract: csg.SUBTRACTION, intersect: csg.INTERSECTION }[op];
-    let acc = brush(parts[0]);
-    for (const o of parts.slice(1)) { acc = ev.evaluate(acc, brush(o), type); acc.updateMatrixWorld(); }
-    const pos = acc.geometry.getAttribute('position'), idx = acc.geometry.index, range = acc.geometry.drawRange;
-    const n = Math.min(idx ? idx.count : pos.count, range.count), flat = [];
-    for (let i = 0; i + 2 < n; i += 3) {
-      const t = [];
-      for (let j = 0; j < 3; j++) { const k = idx ? idx.getX(i + j) : i + j; t.push(pos.getX(k), pos.getY(k), pos.getZ(k)); }
-      if (t.every(isFinite)) for (let j = 0; j < 9; j++) flat.push(t[j]);
-    }
-    if (!flat.length) { wsToast(op === 'intersect' ? 'Those shapes share no space, so nothing would be left.' : 'Nothing would be left, so nothing was changed.'); return; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(flat), 3));
+    const pal = [], data = list.map(o => {
+      const own = wsColours(o).map(c => { let i = pal.indexOf(c); if (i < 0) { i = pal.length < 250 ? pal.push(c) - 1 : 0; } return i; }), t = wsTriangles(o, o.geo);
+      t.col = t.col.map(k => own[k] || 0);
+      return t;
+    });
+    const r = await wsWork('solid', 'solve', { parts: data, ops, keep: 0 }, data.map(p => p.pos.buffer));
+    if (WS.hi !== at || parts.some(o => !WS.objs.includes(o))) { wsToast('The shapes changed, so nothing was combined.'); return; }
+    if (!r.pos.length) { wsToast(op === 'intersect' ? 'Those shapes share no space, so nothing would be left.' : 'Nothing would be left, so nothing was changed.'); return; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(r.pos, 3));
     g.computeBoundingBox();
-    const c = g.boundingBox.getCenter(new THREE.Vector3());
+    const c = g.boundingBox.getCenter(new THREE.Vector3()), used = [...new Set(r.col)].sort((a, b) => a - b);
     wsCentre(g);
-    const word = { union: 'Merged', subtract: 'Cut', intersect: 'Overlap' }[op];
+    if (used.length > 1) g.userData.ci = r.col.map(k => used.indexOf(k));
+    const word = { union: 'Merged', subtract: 'Cut', intersect: 'Overlap' }[op], group = parts.every(o => o.group === parts[0].group) && WS.objs.some(o => o.group === parts[0].group && !parts.includes(o)) ? parts[0].group : null;
     parts.forEach(wsRemove);
     WS.multi = false;
-    const r = wsAddObject({ name: wsFreeName(op === 'subtract' ? parts[0].name : word), geo: g, color: parts[0].color, pos: c.toArray(), quat: [0, 0, 0, 1], scale: [1, 1, 1] });
-    wsSelect([r]); wsCommit();
+    const colours = used.map(k => pal[k]);
+    const o = wsAddObject({ name: wsFreeName(op === 'subtract' ? list[0].name : word), geo: g, color: colours[0], pal: colours.length > 1 ? colours : null, hole: list[0].hole, group, pos: c.toArray(), quat: [0, 0, 0, 1], scale: [1, 1, 1] });
+    wsSelect([o]); wsCommit();
     wsToast({ union: 'Merged into one shape.', subtract: 'Cut done.', intersect: 'Kept the part they share.' }[op], wsUndoAct());
   } catch (err) {
     console.error(err);
@@ -1154,21 +1254,21 @@ async function wsBoolean(op) {
 
 // ---------------------------------------------------------------- undo
 
-function wsSnapshot() {
-  return WS.objs.map(o => ({ id: o.id, name: o.name, cat: o.cat, params: o.params, gen: o.gen, genParams: o.genParams, genState: o.genState, geo: o.geo, color: o.color, locked: o.locked, hidden: o.hidden,
-    pos: o.mesh.position.toArray(), quat: o.mesh.quaternion.toArray(), scale: o.mesh.scale.toArray() }));
-}
+// One shape as plain data, and the whole scene.
+const wsSpec = o => ({ id: o.id, name: o.name, cat: o.cat, params: o.params, gen: o.gen, genParams: o.genParams, genState: o.genState, paints: o.paints, geo: o.geo, color: o.color, pal: o.pal, hole: o.hole, group: o.group, locked: o.locked, hidden: o.hidden,
+  pos: o.mesh.position.toArray(), quat: o.mesh.quaternion.toArray(), scale: o.mesh.scale.toArray() });
+const wsSnapshot = () => WS.objs.map(wsSpec);
 
 function wsRestore(h) {
   WS.objs.slice().forEach(wsRemove);
   h.objs.forEach(s => wsAddObject(s));
-  wsSelect(WS.objs.filter(o => h.sel.includes(o.id)));
-  wsCheckBed(); wsSave();
+  wsSelect(h.sel.map(id => WS.objs.find(o => o.id === id)).filter(Boolean), true);
+  wsRefreshCuts(); wsCheckSoon(); wsCheckBed(); wsSave();
 }
 
 // Call after every finished change: keeps an undo step (unless nothing really changed), refreshes the panels and autosaves.
 function wsCommit() {
-  const objs = wsSnapshot(), sig = JSON.stringify(objs.map(({ geo, genParams, genState, ...s }) => [s, geo.uuid]));
+  const objs = wsSnapshot(), sig = JSON.stringify(objs.map(({ geo, genParams, genState, paints, ...s }) => [s, geo.uuid]));
   const last = WS.hist[WS.hi];
   if (!last || last.sig !== sig) {
     WS.hist = WS.hist.slice(0, WS.hi + 1);
@@ -1176,7 +1276,7 @@ function wsCommit() {
     if (WS.hist.length > 80) WS.hist.shift();
     WS.hi = WS.hist.length - 1;
   }
-  wsRenderSide(); wsCheckBed(); wsSave();
+  wsRefreshCuts(); wsRenderSide(); wsCheckBed(); wsCheckSoon(); wsSave();
 }
 function wsUndo() { if (WS.hi > 0) wsRestore(WS.hist[--WS.hi]); }
 function wsRedo() { if (WS.hi < WS.hist.length - 1) wsRestore(WS.hist[++WS.hi]); }
