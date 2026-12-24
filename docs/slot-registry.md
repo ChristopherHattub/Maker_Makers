@@ -185,6 +185,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 173 | Flexi Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
 | 184 | Flexi Whale | flexi | `flexi-whale.html` (dress-up flexi whale in three species, humpback, orca and beluga: chain of linked bands, two turning flippers, flat fluke, dorsal fin options; prints flat in one piece; built from `tools/flexi-v2`; unprinted) |
 | 178 | Flexi Fish | flexi | `flexi-fish-v2.html` (dress-up flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead, swordfish; straight chain that wiggles side to side, prints in one go; built from `tools/flexi-v2`; unprinted. The older `flexi-fish.html` is slot 81) |
+| 177 | Flexi Seahorse | flexi | `flexi-baby-seahorse.html` (dress-up flexi seahorse: head with a long snout, a ringed torso of 8 plates and a tapering tail, 38 links by default; prints as a flat open spiral, links print in place; built from `tools/flexi-v2`; unprinted) |
 
 ## Groups (BUNDLES)
 
@@ -211,7 +212,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | toys | Toys & Games | 3 |
 | toys | Toys & Games | 2 |
 | garden | Garden | planned (empty) |
-| flexi | Flexi Creatures | 8 |
+| flexi | Flexi Creatures | 9 |
 | animals | Animals & Creatures | 16 |
 | jewelry | Jewellery & Wearables | 1 |
 | tabletop | Tabletop & Gaming | 10 |

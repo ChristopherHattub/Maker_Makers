@@ -1176,6 +1176,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-fish-v2.svg',
     programUrl: 'programs/flexi-fish-v2.html',
     description: 'A big-eyed print-in-place flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body shape, fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side; the head, links and tail print in one go with no supports. Unprinted so far.'
+  },
+  {
+    slot: 177,
+    title: 'Flexi Seahorse',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-seahorse.svg',
+    programUrl: 'programs/flexi-baby-seahorse.html',
+    description: 'A big-eyed seahorse with a long snout, a ringed torso of chunky plates and a slim tail that curls up into a coil. Prints flat in one go as a chain of free-moving links. Pick the body style (smooth, ringed, spiny or knobbly), crest, dorsal fin, snout length, tail tip and markings, from the pygmy to the spiky seahorse. Dress it up with hats, glasses, scarves, body wear and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Unprinted so far.'
   }
 ];
 
