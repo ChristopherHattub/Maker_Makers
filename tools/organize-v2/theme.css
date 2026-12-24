@@ -1,0 +1,16 @@
+/* Home and desk theme: a light, airy room for the organizers. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.tidyhome {
+  --s-bg: #e9eee9; --s-panel: #fdfcf8; --s-panel-a: rgba(253, 252, 248, 0.97); --s-accent: #2f6f62; --s-accent-dim: rgba(47, 111, 98, 0.36);
+  --s-text: #2c3a36; --s-muted: #5d6f69; --s-amber: #8f5a10; --s-green: #22694a; --s-edge: #cfdad3;
+  --s-card: #f1f4ee; --s-card-a: rgba(253, 252, 248, 0.92);
+  --s-stage: radial-gradient(ellipse at 50% 30%, #fbf7ec 0%, #e7ece2 46%, #c5d5cd 80%, #a9c0b7 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+}
+.tidyhome .mm-tab, .tidyhome .mm-btn, .tidyhome .mm-acc-title, .tidyhome .mm-gen-title { letter-spacing: 0.02em; }
+.tidyhome .mm-tab[aria-selected="true"] { background: #2f6f62; color: #fff; }
+.tidyhome .mm-stage canvas { cursor: pointer !important; }
+.tidyhome .mm-swatch { background: #f1f4ee; border-radius: 12px; }
+.tidyhome .mm-printchip, .tidyhome .mm-printlist, .tidyhome .mm-toast, .tidyhome .mm-viewport .mm-btn { background: rgba(253, 252, 248, 0.94); color: #2c3a36; }
+.mm-org-name { display: block; margin: 0.2rem 0 0.9rem; }
+.mm-org-input { width: 100%; box-sizing: border-box; margin-top: 0.3rem; padding: 0.55rem 0.8rem; border: 1px solid var(--s-edge); border-radius: 12px; background: #fff; color: var(--s-text); font: inherit; font-size: 16px; }

@@ -157,13 +157,14 @@
           M = { a: new T.Matrix4(), b: new T.Matrix4(), e: new T.Euler() };
           e.plateMesh.material.color.set('#5a4a3a');
           table = new T.Group();
+          e.scene.add(table);
+          if (typeof STAGE_SET === 'function') { STAGE_SET(table, T); return; } // a page with a room of its own (tools/organize-v2)
           function mat(c) { return new T.MeshStandardMaterial({ color: c, roughness: 0.95 }); }
           function disc(r0, r1, h, y, c) { var m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 96), mat(c)); m.position.y = y; table.add(m); }
           disc(60, 60, 2, -1.05, '#2f7d5b'); disc(71, 69, 6, -4.2, '#8a5a3a'); disc(66, 58, 5, -9.2, '#6d442b');
           function ring(R, r, c, y, flat) { var m = new T.Mesh(new T.TorusGeometry(R, r, 14, 120), mat(c)); m.rotation.x = Math.PI / 2; m.position.y = y; m.scale.z = flat || 1; table.add(m); }
           ring(65, 5.4, '#a56c43', -1, 0.62); ring(55, 0.35, '#e9c766', -0.05, 0.3); ring(52.6, 0.16, '#e9c766', -0.05, 0.3);
           for (var i = 0; i < 24; i++) { var s = new T.Mesh(new T.SphereGeometry(1.15, 14, 10), mat('#f0b93a')); s.position.set(65 * Math.sin(i / 24 * TAU), 2, 65 * Math.cos(i / 24 * TAU)); s.scale.y = 0.6; table.add(s); }
-          e.scene.add(table);
         }
         return {
           start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
