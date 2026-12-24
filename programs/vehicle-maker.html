@@ -482,6 +482,7 @@
       ];
       var STAT_MAX = { length: 160, width: 64, height: 56, wheel: 28 };
 
+      var showIso = null; // the first view is three-quarter, not from the side
       function buildGarage(container, api) {
         function h(tag, attrs, text) {
           var node = document.createElement(tag);
@@ -492,7 +493,7 @@
           if (text) node.textContent = text;
           return node;
         }
-        var root = h('div', { class: 'mm-garage' }), rail = h('div', { class: 'mm-garage-rail', role: 'tablist' }), pages = {}, railBtns = {}, cards = [], typeCards = [], onlyFor = [], stats = {}, title = h('div', { class: 'mm-garage-title' }, 'GARAGE');
+        var root = h('div', { class: 'mm-garage' }), rail = h('div', { class: 'mm-garage-rail', role: 'tablist' }), pages = {}, railBtns = {}, cards = [], typeCards = [], onlyFor = [], stats = {}, reframe = false, title = h('div', { class: 'mm-garage-title' }, 'GARAGE');
         function card(label, iconSvg, onclick) {
           var b = h('button', { class: 'mm-gcard', type: 'button', 'aria-pressed': 'false', onclick: onclick });
           var ic = h('span', { class: 'mm-gcard-ico' });
@@ -527,7 +528,7 @@
             if (sec.only) onlyFor.push([sec.only, head2, grid]);
             if (sec.type) {
               sec.type.forEach(function (ty) {
-                var b = card(ty.label, thumb('type:' + ty.id), function () { api.setParams(valuesOf(ty)); });
+                var b = card(ty.label, thumb('type:' + ty.id), function () { reframe = true; api.setParams(valuesOf(ty)); });
                 b.setAttribute('data-type', ty.id);
                 typeCards.push(b); grid.appendChild(b);
               });
@@ -560,8 +561,10 @@
             var vals = { length: m.L, width: m.W2 * 2, height: m.roof + m.gh, wheel: m.R * 2 };
             Object.keys(stats).forEach(function (k) { stats[k].val.textContent = Math.round(vals[k]) + ' mm'; stats[k].fill.style.width = clamp(vals[k] / STAT_MAX[k], 0.05, 1) * 100 + '%'; });
           }
+          if (reframe) { reframe = false; setTimeout(function () { api.centerCamera('iso'); }, 0); } // another vehicle has another size
         };
         refreshUI();
+        showIso = function () { api.centerCamera('iso'); };
       }
 
       window.MM_GENERATOR = {
@@ -579,6 +582,8 @@
         defaultColor: BODY_COLOR,
         creaseShading: 38,
         tabsFirst: true,
+        coloredTabs: ['garage', 'parts'],
+        onStage: function () { if (showIso) showIso(); },
         // Sculpt tab: a tire, its hub face and its hidden axle pin move and stretch together as one wheel.
         sculptLink: function (name, lo, hi) {
           var m = lastModel, cx = (lo[0] + hi[0]) / 2, cz = (lo[2] + hi[2]) / 2;

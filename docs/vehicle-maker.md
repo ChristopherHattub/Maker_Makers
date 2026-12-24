@@ -4,21 +4,29 @@
 
 Nothing here has been physically printed. The wheel tolerance, the shim gap and the axle heads are unproven until a real print.
 
+## Models (Blender)
+
+All car, kit, wheel and add-on shapes are modelled in Blender by scripts in `tools/vehicle-maker/blender/` and stored in `programs/shared/models-vehicle.js` (3.2 MB, about 2 MB gzipped; generated, never edit it). The page loads that file before its config script, like the shared fonts.
+
+| File | What it does |
+| --- | --- |
+| `kit.py` | Primitives, booleans, the `Skin` class (a body as an implicit surface, so seams, lamps and trim follow it) and render helpers |
+| `specs.py` | The shape numbers of the six vehicles |
+| `cars.py` | `Car` and `detail(c)`: body, cabin, windows, lamps, and every bumper, grille, flare, step, hood, spoiler, roof and bed option, fitted to that car |
+| `wheels.py`, `parts.py` | Nine rims and five tires; the 62 add-on parts (`CATALOG`) |
+| `look.py` | Preview render of one vehicle |
+| `bake.py` | Checks, thins and packs the meshes; `bake.py <car>`, `bake.py common`, then `bake.py pack` |
+| `thumbs.py` | Renders the menu pictures, stored in the same file |
+
+They need Python with `bpy` (Blender as a module, 5.3) and run without a display. Bakes are cached in `/tmp/vehicle-cache`. Only the left half of a symmetric mesh is stored, on a 1/200 mm grid. Modelling axes are x front, y across, z up; the page turns them.
+
+The page stretches the stored meshes with one monotone curve per axis (length, wheelbase, wheel size, body and cabin height, width), so they stay closed at every slider setting. The old hood, trunk, nose, tail, rake and roof-shape sliders are gone: those shapes now belong to each model. What depends on the tolerance is still built in the page: the wheel hub with its blind hole, the axle pins and the shim.
+
 ## Layout
 
 Y up, millimetres, +X is the front, Z is across. The chassis bottom is y = 0; the tire bottoms reach `gh` (ride height) below it. The engine drops the lowest point (the shim) to the bed.
 
-| Mesh | What it is |
-| --- | --- |
-| `body` | One closed lofted surface (`vehicleModel`, `bodySection`, `lowerBody`): rounded sections along X, wheel wells part of the section. Also holds the four hidden axle pins and the fender flares (flares are separate shells that overlap the body). |
-| `cabin`, `windows` | The greenhouse loft and thin proud window skins (unchanged from v1). |
-| `headlights`, `taillights` | Domes moulded to the nose and tail (`lightShells`), four shapes: round, slim, square, wide. |
-| `trim` | Bumpers, grille, side steps, exhaust tips: `endBand` follows the plan of the nose or tail with a 45 degree underside. |
-| `detail` | Mirrors, door handles, hood scoop / vents / bulge (the v1 stamp shapes, placed from the model). |
-| `spoiler`, `gear`, `bed` | Lip, ducktail, wing, tall wing; roof rack, light bar, shark fin, antenna; the pickup bed rails and tailgate. |
-| `tire`, `rim` | Fully round tires (tread: slick, street ribs, off-road lugs, chunky lugs) and raised rim relief on the closed outer face (plain, five, six, split spoke, turbine, steelie, beadlock). |
-| `shim` | The print shim (see below). Snap it off after printing. |
-| `stamp` | Free parts from the Add-ons tab (see below). |
+Meshes: `body` (with the axle pins), `cabin`, `windows`, `headlights`, `taillights`, `trim` (bumpers, grille, flares, steps), `detail` (mirrors, handles, hood), `exhaust`, `spoiler`, `gear` (roof), `bed`, `tire`, `rim`, `shim` and `stamp` (add-on parts). They overlap on purpose; slicers merge them.
 
 ## Rolling and print in place
 
@@ -35,26 +43,25 @@ Printing on its side was considered (round tires with no support and any ride he
 
 ## Garage tab and parameters
 
-The first tab (`tabsFirst`) is the Garage: a vehicle card row (silhouettes drawn from each type's model), and category pages (Wheels, Body kit, Lights, Extras) of picture cards. Cards call `api.setParams`, so they stay in step with the Parametric tab, which keeps every slider and a dropdown for every option. The size bars show the real length, width, height and wheel size. Styles for it are `.mm-garage*` in `programs/shared/generator.css`. Vehicle types are the `TYPES` list; a type is a preset that overrides `DEFAULTS` (it also resets the kit to that type's stock parts). The card icons are inline SVG built in the page (`ICONS`, `rimIcon`, `tireIcon`, `typeIcon`).
+The first tab (`tabsFirst`) is the Garage: vehicle cards, four custom builds (`BUILDS`: Street racer, Rally hatch, Overlander, Baja truck), and pages of picture cards for Wheels, Body kit, Lights and Extras. Cards call `api.setParams`, so they stay in step with the Parametric tab. Picking a vehicle also reframes the camera. The Garage and Add-ons tabs show the part colours (`coloredTabs`). The size bars show the real length, width, height and wheel size. Styles are `.mm-garage*` and `.mm-thumb` in `programs/shared/generator.css`. A type is a preset over `BASE` and resets the kit to that type's stock parts.
 
 Choice parameters must not have digits in their names (the engine shows a slider otherwise), so rims are `Five spoke`, not `5-spoke`.
 
 ## Always functional
 
-`vehicleModel` clamps every option as the Sedan Maker did (see git history): the body widens if the wheels need room, wheel width, axle thickness, tolerance and wheel size are limited, hood, trunk and deck are raised to keep a roof over each well (and over the flares), and the ride height is kept between `tolerance + 0.8` and a third of the wheel radius.
+`vehicleModel` clamps every option: the body widens if the wheels need room, wheel width, axle thickness, tolerance and wheel size are limited, the body is raised to clear the wheels, and the ride height is kept between `tolerance + 0.8` and a third of the wheel radius.
 
-`node tools/vehicle-maker/sweep.mjs [count] [seed]` rebuilds the defaults, every preset and random slider and option sets, and checks that every mesh is watertight, the shim is the lowest part, no tire or rim vertex is inside the body, cabin or shim, and no body, cabin or shim vertex is inside a tire. Rerun it after any change to `vehicleModel`, `wheelLayout`, `tireShell`, `bodySection`, `shimShells` or the flares.
+`node tools/vehicle-maker/sweep.mjs [count] [seed]` rebuilds the defaults, every preset and random slider and option sets, and checks that every mesh is watertight, the shim is the lowest part, and that wheels do not cut into the body, cabin, trim or shim. It also builds every add-on part at three sizes and heights. Rerun it after any change to the models or `vehicleModel`.
 
 ## Checks
 
-`node scripts/ci/check-generator.mjs vehicle-maker`: every mesh is watertight and manifold for the defaults and the six presets. The print check reads "needs supports" on all of them (recorded in `ci/printability-baseline.json`): about 20 to 140 mm² in total, in the round arch rims (a short bridge over each wheel, as in v1), the tire lug flanks at the tire bottom, wing and bed corner details. Nothing has been physically printed.
+`node scripts/ci/check-generator.mjs vehicle-maker`: every mesh is watertight and manifold for the defaults, the six vehicles and the four builds. The print check reads "needs supports" on all of them (in `ci/printability-baseline.json`): 84 to 283 mm² of overhang on the six vehicles and 216 to 384 mm² on the custom builds, mostly wings, mirrors, arch rims, lamp recesses and tire lugs. That is more than the plainer shapes of the first v2 had (20 to 140 mm²).
 
 ## Not done / unproven
 
-- Everything above about printing: the 0.2 mm shim gap, tire cradles, the 0.3 mm wheel tolerance and the thin parts (wing blade, mirrors, antenna, rim spokes at 0.8 mm relief).
-- The hologram tile and side-panel render are the old Sedan Maker's until re-rendered ([hologram-tiles.md](hologram-tiles.md)).
-- The body is still the v1 superellipse loft, so the nose and tail are rounder than the reference photos; a squarer plan and real door cut lines would be the next step toward them.
+- Nothing has been physically printed: the 0.2 mm shim gap, tire cradles, the 0.3 mm wheel tolerance, panel seams, and thin parts (wings, mirrors, antenna, rim spokes).
+- The drawn thumbnail `assets/thumbnails/vehicle-maker.svg` still shows the Sedan Maker; the hologram tile and side-panel render show the new sedan.
 
 ## Add-ons tab (parts catalog)
 
-62 parts in 7 groups (Lights, Mirrors, Wings, Roof & hood, Exhaust, Badges, Fun), registered with `part(id, name, group, defaultSize, fn)` next to `stampLocal`. To add one, add a `part(...)` call: `fn(S, hs)` returns closed shells in the stamp frame (a across, b up, c out of the surface, sunk `SINK` mm), keep side walls steeper than about 45 degrees from flat and use the `pr`, `prFrom`, `dome`, `rrect`, `polar` and `row` helpers. The menu needs nothing else: card thumbnails are drawn from the part's real geometry by `partIcon` (cached, painter's-sorted, lit from the upper left, on a faint patch of surface). Choosing a card sets the part size slider to the part's natural size. The tab also shows the selected part (picture, name, where it goes), a group rail, and a placed-parts list with per-part remove, Undo and Clear. Saved stamps keep their `type` ids, so the original eight ids (mirror, spoiler, scoop, antenna, rack, light, handle, exhaust) must not be renamed. `node tools/vehicle-maker/sweep.mjs` also builds every part at three sizes and three heights and checks each shell is closed and manifold. Parts are decorative and not individually print-checked; unprinted.
+62 parts in 7 groups (Lights, Mirrors, Wings, Roof & hood, Exhaust, Badges, Fun), modelled in `parts.py`. To add one, add an entry to `CATALOG`, then run `bake.py common`, `thumbs.py common` and both `pack` steps. Parts in the page's `HANDED` list are mirrored on the left side of the car. Saved stamps keep their `type` ids, so existing ids must not be renamed. Choosing a card sets the part size slider to the part's natural size. The tab also shows the selected part, a group rail, and a placed-parts list with per-part remove, Undo and Clear. Parts are not individually print-checked.
