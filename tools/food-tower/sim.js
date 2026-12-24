@@ -3,11 +3,11 @@
       // Every food is a rigid body. Once a food rests it gets sticky (strong damping) so odd leaning piles can hold, and foods
       // further down than `loose` are set solid, which keeps tall towers steady and fast.
       // =======================================================================
-      var SINK = 0.55, PS = 0.05, PLATE_R = 36, TABLE_Y = -11;
+      var SINK = 0.3, PS = 0.05, PLATE_R = 36, TABLE_Y = -11;
       var LEVELS = [
-        { name: 'Easy', loose: 2, grip: 1.8, stick: 16, splat: 0.15, swing: 0.8, tilt: 0.08, assist: 0.6 },
-        { name: 'Normal', loose: 4, grip: 1.4, stick: 11, splat: 0.3, swing: 1, tilt: 0.2, assist: 0.35 },
-        { name: 'Wobbly', loose: 7, grip: 1, stick: 5, splat: 0.6, swing: 1.3, tilt: 0.45, assist: 0 }
+        { name: 'Easy', loose: 2, grip: 1.8, stick: 16, splat: 0.15, swing: 0.8, tilt: 0, assist: 0.6 },
+        { name: 'Normal', loose: 4, grip: 1.4, stick: 11, splat: 0.3, swing: 1, tilt: 0, assist: 0.4 },
+        { name: 'Wobbly', loose: 7, grip: 1, stick: 5, splat: 0.6, swing: 1.3, tilt: 0.3, assist: 0.2 }
       ];
       function Sim(R, level) {
         var L = LEVELS[level] || LEVELS[1], world = new R.World({ x: 0, y: -34, z: 0 }), self = this, H = 1 / 120, acc = 0;
@@ -21,8 +21,7 @@
             .setLinvel(v ? v[0] * PS : 0, v ? v[1] * PS : 0, v ? v[2] * PS : 0).setAngvel({ x: spin ? spin[0] : 0, y: spin ? spin[1] : 0, z: spin ? spin[2] : 0 }).setCcdEnabled(true).setAngularDamping(0.6).setLinearDamping(0.05));
           item.body.forEach(function (d) {
             var s = d.s.map(function (n) { return n * PS; }), C = R.ColliderDesc, k, c = d.c;
-            if (d.t === 'b') k = C.cuboid(s[0], s[1], s[2]); else if (d.t === 'c') k = C.cylinder(s[1], s[0]); else if (d.t === 'x') k = C.cylinder(s[1], s[0]).setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 }); else if (d.t === 'o') k = C.ball(s[0]);
-            else { var e = sub(d.b, d.a), l = Math.hypot(e[0], e[1], e[2]), u = unit(e), ax = [u[2], 0, -u[0]], w = 1 + u[1], n = Math.hypot(ax[0], ax[2], w); c = add(d.a, e, 0.5); k = C.capsule(l / 2 * PS, s[0]).setRotation({ x: ax[0] / n, y: 0, z: ax[2] / n, w: w / n }); }
+            k = d.t === 'b' ? C.cuboid(s[0], s[1], s[2]) : C.cylinder(s[1], s[0]);
             world.createCollider(k.setTranslation(c[0] * PS, c[1] * PS, c[2] * PS).setFriction(L.grip).setRestitution(0).setDensity(1), b);
           });
           var o = { item: item, body: b, calm: 0, age: 0, fixed: false, touched: false };
@@ -62,21 +61,20 @@
         };
         self.calm = function () { return self.list.every(function (o) { return o.fixed || (o.touched && o.calm > 0.22); }); };
         self.settle = function () { // set solid whatever lies deep enough
-          self.list.forEach(function (o, i) { if (!o.fixed && i < self.list.length - L.loose && o.calm > 0.2) { o.fixed = true; o.topY = self.span(o)[1]; o.body.setBodyType(R.RigidBodyType.Fixed, false); } });
+          self.list.forEach(function (o, i) { if (!o.fixed && (i === 0 || i < self.list.length - L.loose) && o.calm > 0.2) { o.fixed = true; o.topY = self.span(o)[1]; o.body.setBodyType(R.RigidBodyType.Fixed, false); } });
         };
         self.sweep = function () { self.list.slice().forEach(function (o) { if (!o.fixed && (!o.touched || self.span(o)[0] < -6)) self.remove(o); }); }; // end of a round: clears whatever is in the air or on the table
         self.save = function () { return self.list.filter(function (o) { return o.touched; }).map(function (o) { var s = self.pose(o), f = function (n) { return function (v) { return Math.round(v * n) / n; }; }; return { k: o.item.kind, s: o.item.seed, p: s.p.map(f(100)), q: s.q.map(f(10000)) }; }); };
         self.free = function () { world.free(); };
       }
-      var STEADY = ['pancake', 'toast', 'waffle', 'cookie', 'patty', 'tomato', 'donut', 'melon', 'avocado', 'cheese']; // the first two foods
-      // The next food: a weighted random pick that avoids repeats, with a random turn and sometimes a tilt.
+      // The next food: a weighted random pick that avoids repeats, with a random turn. Wobbly sometimes hands it over at a slant,
+      // never the first one (n = 0), which has to lie flat on the plate.
       function nextFood(rnd, tag, level, last, n) {
-        var pool = KINDS.filter(function (k) { return k !== last && (!tag || FOODS[k].tag.indexOf(tag) >= 0) && (n > 1 || STEADY.indexOf(k) >= 0); }), sum = 0, i, k = pool[0];
+        var pool = KINDS.filter(function (k) { return k !== last && (!tag || FOODS[k].tag.indexOf(tag) >= 0); }), sum = 0, i, k = pool[0];
         pool.forEach(function (n) { sum += FOODS[n].w; });
         var t = rnd() * sum; for (i = 0; i < pool.length; i++) { t -= FOODS[pool[i]].w; if (t <= 0) { k = pool[i]; break; } }
-        var F = FOODS[k], q = qAxis(0, 1, 0, rnd() * TAU), L = LEVELS[level];
-        if (F.tip || (F.side && rnd() < L.tilt * 0.6)) q = qMul(q, qAxis(1, 0, 0, Math.PI / 2));
-        if (rnd() < L.tilt) { var a = rnd() * TAU; q = qMul(qAxis(Math.cos(a), 0, Math.sin(a), (0.08 + rnd() * 0.32)), q); }
+        var q = qAxis(0, 1, 0, rnd() * TAU);
+        if (n && rnd() < LEVELS[level].tilt) { var a = rnd() * TAU; q = qMul(qAxis(Math.cos(a), 0, Math.sin(a), (0.08 + rnd() * 0.2)), q); }
         return { item: makeItem(k, 1 + Math.floor(rnd() * 9999)), q: q };
       }
       function qAxis(x, y, z, a) { var s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; }
@@ -86,7 +84,7 @@
       function autoPlay(R, o) {
         var rnd = rng(o.seed), sim = new Sim(R, o.level === undefined ? 1 : o.level), last = '', n, lives = o.lives || 3, log = [], c = [0, 0];
         for (n = 0; n < o.count && lives > 0; n++) {
-          var f = nextFood(rnd, o.tag, o.level === undefined ? 1 : o.level, last, n), ang = rnd() * TAU, off = (o.aim === undefined ? 5 : o.aim) * Math.sqrt(-2 * Math.log(1 - rnd() * 0.98)), before = sim.lost.length, t = 0, at = sim.aim(c[0] + Math.cos(ang) * off, c[1] + Math.sin(ang) * off); last = f.item.kind;
+          var f = nextFood(rnd, o.tag, o.level === undefined ? 1 : o.level, last, n), ang = rnd() * TAU, off = (o.aim === undefined ? 5 : o.aim) * Math.sqrt(-2 * Math.log(1 - rnd() * 0.98)), before = sim.lost.length, t = 0, at = n ? sim.aim(c[0] + Math.cos(ang) * off, c[1] + Math.sin(ang) * off) : [0, 0]; last = f.item.kind;
           sim.add(f.item, [at[0], sim.top() + 12 + f.item.half[1] * 1.3 + 8, at[1]], f.q, [0, 0, 0], [0, 0, 0]);
           while (t < 5) { sim.step(1 / 60); t += 1 / 60; if (t > 0.5 && sim.calm()) break; }
           sim.settle(); log.push(t);

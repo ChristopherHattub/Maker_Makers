@@ -15,9 +15,9 @@ export async function load() {
   vm.runInContext(read('foods.js') + read('sim.js') + 'var SAMPLES=[];' + read('print.js'), w);
   return w;
 }
-const SAMPLES = [ // seeds picked because every food stayed on
-  { name: 'Everything', seed: 33, count: 9, aim: 5 }, { name: 'Sweet tooth', seed: 40, count: 10, aim: 5, tag: 's' },
-  { name: 'Savoury tower', seed: 67, count: 9, aim: 5, tag: 'v' }, { name: 'Market stall', seed: 57, count: 8, aim: 4, tag: 'f' }, { name: 'Sky high', seed: 11, count: 13, aim: 4 }
+const SAMPLES = [ // seeds picked because every food stayed on and the print check is clean
+  { name: 'Everything', seed: 4, count: 9, aim: 7 }, { name: 'Sweet tooth', seed: 32, count: 9, aim: 5, tag: 's' },
+  { name: 'Savoury tower', seed: 18, count: 9, aim: 5, tag: 'v' }, { name: 'Market stall', seed: 52, count: 8, aim: 7, tag: 'f' }, { name: 'Sky high', seed: 3, count: 13, aim: 7 }
 ];
 if (process.argv[1] && process.argv[1].endsWith('play.mjs')) {
   const w = await load(), a = process.argv.slice(2);

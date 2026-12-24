@@ -110,7 +110,7 @@
         var stat = function (id, label) { S[id] = h('strong', {}, ''); return h('span', { class: 'mm-game-stat mm-game-stat--' + id }, [label + ' ', S[id]]); };
         S.stats = h('div', { class: 'mm-game-stats', 'aria-live': 'off' }, [stat('height', 'Height'), stat('foods', 'Foods'), stat('lives', 'Lives'), stat('best', 'Best')]);
         S.next = h('div', { class: 'mm-game-next' }, '');
-        S.bar = h('div', { class: 'mm-game-bar' }, [b('turn', 'Turn', '', function () { spinHeld(0); }, 'Turn the food (A)'), b('flip', 'Tip over', '', function () { spinHeld(1); }, 'Tip the food on its side (S)'), b('drop', 'Drop', 'mm-btn--solid mm-game-drop', drop, 'Let go (Space, or tap the view)'), b('swap', 'Swap', '', swap, 'Trade this food for another, once per drop (D)'), b('stop', 'Finish', 'mm-btn--green', function () { finish(false); }, 'Stop here and keep this tower')]);
+        S.bar = h('div', { class: 'mm-game-bar' }, [b('turn', 'Turn', '', function () { spinHeld(); }, 'Turn the food (A)'), b('drop', 'Drop', 'mm-btn--solid mm-game-drop', drop, 'Let go (Space, or tap the view)'), b('swap', 'Swap', '', swap, 'Trade this food for another, once per drop (D)'), b('stop', 'Finish', 'mm-btn--green', function () { finish(false); }, 'Stop here and keep this tower')]);
         S.title = h('h2', { class: 'mm-game-title' }, ''); S.text = h('p', { class: 'mm-game-text' }, ''); S.acts = h('div', { class: 'mm-game-acts' });
         S.card = h('div', { class: 'mm-game-card', role: 'dialog', 'aria-label': 'Food Tower' }, [S.title, S.text, S.acts]);
         S.root = h('div', { class: 'mm-game', 'data-phase': 'idle' }, [S.stats, S.next, S.bar, S.card]);
@@ -161,19 +161,18 @@
         var main = env.container.parentNode.parentNode; if (window.innerWidth <= 860 && main.clientHeight) main.style.setProperty('--mm-vp', Math.round(main.clientHeight * part) + 'px');
       }
       function give() {
-        var p = ui.api.params, f = nextFood(G.rnd, TAGS[p.menu], G.level, G.last, G.turn); G.last = f.item.kind;
+        var p = ui.api.params, f = nextFood(G.rnd, TAGS[p.menu], G.level, G.last, G.sim.list.length); G.last = f.item.kind;
         if (G.held) env.world.remove(G.held.mesh);
         G.held = { item: f.item, q: f.q, mesh: mesh(f.item), born: G.t }; G.held.shown = f.q.slice(); G.held.low = lowest(f.item, f.q); stats();
       }
       function lowest(item, q) { var lo = 1e9; item.pts.forEach(function (p) { lo = Math.min(lo, rot(q, p)[1]); }); return lo; }
-      function spinHeld(kind) {
-        if (G.phase !== 'play' || !G.held) return; var H = G.held;
-        if (kind) { var v = new env.T.Vector3(1, 0, 0).applyQuaternion(env.camera.quaternion); H.q = qMul(qAxis(-v.z, 0, v.x, Math.PI / 2), H.q); } else H.q = qMul(qAxis(0, 1, 0, Math.PI / 4), H.q);
-        H.low = lowest(H.item, H.q); blip(500, 640, 0.07, 0.06);
+      function spinHeld() {
+        if (G.phase !== 'play' || !G.held) return; var H = G.held; H.q = qMul(qAxis(0, 1, 0, Math.PI / 4), H.q); blip(500, 640, 0.07, 0.06);
       }
       function swap() { if (G.phase !== 'play' || !G.held || G.swapped) return; G.swapped = true; give(); blip(700, 380, 0.12, 0.08, 'triangle'); }
       function heldAt() { // the hat's path: a new one every food, a little wider and faster as the tower grows
         var L = LEVELS[G.level], p = ui.api.params, y = G.top + 26 - G.held.low;
+        if (!G.sim.list.length) return [0, y, 0]; // the first food hangs still over the plate, so every tower gets a firm base
         if (p.crane === 1) { var q = G.point || [0, 0]; return [q[0], y, q[1]]; }
         var s = (1.15 + Math.min(G.turn, 30) * 0.03) * L.swing, a = 30 + Math.min(G.turn, 20) * 0.7, t = (G.t - G.held.born) * s, k = G.turn % 4, cx = G.mid ? G.mid[0] : 0, cz = G.mid ? G.mid[1] : 0;
         if (k === 0) return [cx - Math.cos(t) * a, y, cz]; if (k === 1) return [cx, y, cz - Math.cos(t) * a];
@@ -212,7 +211,7 @@
         G.sim.sweep();
         G.flying = null; G.top = G.sim.top(); var n = G.sim.save().length, old = readBest(), record = G.top > old && n > 0; if (record) saveBest(Math.round(G.top));
         stats(); G.over = over; phase('result');
-        if (n) { card('Plating up', 'Adding syrup drips so your tower prints in one piece.', []); setTimeout(function () { if (G.phase === 'result') serve(over, record, n); }, 60); } else serve(over, record, n);
+        serve(over, record, n);
       }
       function serve(over, record, n) {
         if (!commit()) return card('Nothing on the plate', 'Every food rolled off the table. Have another go.', [['Try again', start, 'mm-btn--solid']]);
@@ -231,7 +230,7 @@
         el.addEventListener('pointerup', function (e) { if (!down || down[2] !== 0) return; var far = Math.hypot(e.clientX - down[0], e.clientY - down[1]), follow = ui && ui.api.params.crane === 1; down = null; if (onPlayTab() && (far < 8 || (follow && e.pointerType === 'touch'))) drop(); });
         window.addEventListener('keydown', function (e) {
           if (G.phase !== 'play' || !onPlayTab() || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '') || document.getElementById('mm-consent')) return;
-          var k = e.key.toLowerCase(); if (k === ' ' || k === 'enter') { if (e.repeat) return e.preventDefault(); if (k === 'enter' && (e.target || {}).tagName === 'BUTTON') return; drop(); } else if (k === 'a') spinHeld(0); else if (k === 's') spinHeld(1); else if (k === 'd') swap(); else return; e.preventDefault();
+          var k = e.key.toLowerCase(); if (k === ' ' || k === 'enter') { if (e.repeat) return e.preventDefault(); if (k === 'enter' && (e.target || {}).tagName === 'BUTTON') return; drop(); } else if (k === 'a') spinHeld(); else if (k === 'd') swap(); else return; e.preventDefault();
         });
         window.addEventListener('keyup', function (e) { if (e.key === ' ' && G.phase === 'play' && (e.target || {}).tagName === 'BUTTON') e.preventDefault(); });
       }
@@ -294,7 +293,7 @@
 
       function mountPlay(box, api) {
         ui = { api: api };
-        box.appendChild(h('p', { class: 'mm-note' }, 'Tap the view, press Space or use Drop to let go of the food. The red ring shows where it will land. A turns it, S tips it over, D swaps it once per drop. Drag to look around. Three foods on the table end the round.'));
+        box.appendChild(h('p', { class: 'mm-note' }, 'Tap the view, press Space or use Drop to let go of the food. The red ring shows where it will land. A turns it, D swaps it once per drop. Drag to look around. Three foods on the table end the round.'));
         box.appendChild(h('div', { class: 'mm-export-row' }, [h('button', { class: 'mm-btn mm-btn--solid', type: 'button', onclick: function () { start(); } }, 'New game')]));
       }
       function mountPlaque(box, api) {
@@ -325,7 +324,7 @@
         parameters: [
           { group: 'Tower', key: 'stack', label: 'Which tower', unit: '', min: 0, max: 5, step: 1, value: 0, options: ['My last game', 'Sample: everything', 'Sample: sweet tooth', 'Sample: savoury', 'Sample: market stall', 'Sample: sky high'] },
           { group: 'Tower', key: 'base', label: 'Base', unit: '', min: 0, max: 2, step: 1, value: 0, options: ['Plate', 'Wooden board', 'Round table'] },
-          { group: 'Tower', key: 'drips', label: 'Syrup drips (hold up what hangs over, so no supports)', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] },
+          { group: 'Tower', key: 'drips', label: 'Syrup drips (extra hold for a crooked tower)', unit: '', min: 0, max: 1, step: 1, value: 0, options: ['Off', 'On'] },
           { group: 'Tower', key: 'syrup', label: 'Syrup flavor', unit: '', min: 0, max: 3, step: 1, value: 0, options: ['Chocolate', 'Honey', 'Strawberry', 'Vanilla'], showIf: function (p) { return p.drips === 1; } },
           { group: 'Size', key: 'scale', label: 'Print size', unit: '%', min: 40, max: 150, step: 5, value: 100 },
           { group: 'Size', key: 'maxH', label: 'Never taller than (shrinks tall towers to fit)', unit: ' mm', min: 80, max: 320, step: 5, value: 175 },
@@ -336,12 +335,12 @@
           { tab: 'play', group: 'Game', key: 'sound', label: 'Sound', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] }
         ],
         presets: [
-          { label: 'Default (my last game)', values: { stack: 0, base: 0, drips: 1, syrup: 0, scale: 100, maxH: 175, label: 0 } },
-          { label: 'Everything', values: { stack: 1, base: 0, syrup: 0 } },
-          { label: 'Sweet tooth', values: { stack: 2, base: 0, syrup: 2 } },
-          { label: 'Savoury', values: { stack: 3, base: 1, syrup: 1 } },
-          { label: 'Market stall', values: { stack: 4, base: 2, syrup: 1 } },
-          { label: 'Sky high', values: { stack: 5, base: 1, syrup: 0, label: 2 } }
+          { label: 'Default (my last game)', values: { stack: 0, base: 0, drips: 0, syrup: 0, scale: 100, maxH: 175, label: 0 } },
+          { label: 'Everything', values: { stack: 1, base: 0, drips: 0 } },
+          { label: 'Sweet tooth', values: { stack: 2, base: 0, drips: 0 } },
+          { label: 'Savoury', values: { stack: 3, base: 1, drips: 0 } },
+          { label: 'Market stall', values: { stack: 4, base: 2, drips: 0 } },
+          { label: 'Sky high', values: { stack: 5, base: 1, drips: 0, label: 2 } }
         ],
         tabs: EMBED ? [] : [{ id: 'play', label: 'Play', hint: 'Stack the food as high as you can', mount: mountPlay }],
         tabsFirst: !EMBED,

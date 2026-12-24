@@ -2,16 +2,40 @@
       // The printed model: the foods as they came to rest, a base, a name plaque, and syrup drips under everything that hangs
       // over, so the stack prints as one piece without supports.
       // =======================================================================
-      var CELL = 1, DRIP_MIN = 5; // mm grid for the drips; specks of up to DRIP_MIN cells are left out
+      var CELL = 1, DRIP_MIN = 5, SLOPE = 0.9; // mm grid for the drips; specks of up to DRIP_MIN cells are left out
+      // Convex outline [x, z] of a set of points, and the signed distance of a point to it: { d (positive outside), x, z (nearest) }.
+      function hull(pts) {
+        var P = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), half = function (L) { var o = []; L.forEach(function (p) { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (p[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (p[0] - o[o.length - 2][0]) <= 1e-6) o.pop(); o.push(p); }); o.pop(); return o; };
+        return half(P).concat(half(P.reverse()));
+      }
+      function outside(H, x, z) {
+        var best = 1e9, out = false, nx = x, nz = z;
+        for (var i = 0; i < H.length; i++) {
+          var a = H[i], b = H[(i + 1) % H.length], ex = b[0] - a[0], ez = b[1] - a[1], t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez), 0, 1), px = a[0] + ex * t, pz = a[1] + ez * t, d = Math.hypot(x - px, z - pz);
+          if (d < best) { best = d; nx = px; nz = pz; } if (ex * (z - a[1]) - ez * (x - a[0]) < 0) out = true;
+        }
+        return { d: out ? best : -best, x: nx, z: nz };
+      }
+      // The foods as they came to rest. Where a food sticks out past the top of the one below, its own underside is drawn in to a
+      // 45 degree slope that starts at that top. So the foods hold each other up without extra material between them.
       function placeItems(items) { // -> [{ kind, name, c, p }], one entry per colour of each food
-        var out = [];
+        var out = [], under = null;
         items.forEach(function (s, n) {
           if (!FOODS[s.k]) return;
-          var it = makeItem(s.k, s.s), by = {};
-          it.shells.forEach(function (sh) {
-            var o = by[sh.c] || (by[sh.c] = []), p = sh.p;
-            for (var i = 0; i < p.length; i += 3) { var v = rot(s.q, [p[i], p[i + 1], p[i + 2]]); o.push(v[0] + s.p[0], v[1] + s.p[1], v[2] + s.p[2]); }
+          var it = makeItem(s.k, s.s), by = {}, low = 1e9, top = -1e9, rim = [];
+          var shells = it.shells.map(function (sh) {
+            var p = sh.p, o = new Float64Array(p.length);
+            for (var i = 0; i < p.length; i += 3) { var v = rot(s.q, [p[i], p[i + 1], p[i + 2]]); for (var j = 0; j < 3; j++) o[i + j] = v[j] + s.p[j]; if (!sh.soft) { low = Math.min(low, o[i + 1]); top = Math.max(top, o[i + 1]); } }
+            return { c: sh.c, soft: sh.soft, p: o };
           });
+          if (under && Math.abs(low - under.top) < 4) shells.forEach(function (sh) {
+            var p = sh.p; for (var i = 0; i < p.length; i += 3) {
+              var h = outside(under.rim, p[i], p[i + 2]), may = Math.max(0, p[i + 1] - under.top) * SLOPE + 0.3; if (h.d <= may) continue;
+              var f = (may + (h.d - may) * 0.03) / h.d; p[i] = h.x + (p[i] - h.x) * f; p[i + 2] = h.z + (p[i + 2] - h.z) * f; // the 0.03 keeps points apart
+            }
+          });
+          shells.forEach(function (sh) { var o = by[sh.c] || (by[sh.c] = []); for (var i = 0; i < sh.p.length; i += 3) { o.push(sh.p[i], sh.p[i + 1], sh.p[i + 2]); if (!sh.soft && sh.p[i + 1] > top - 0.8) rim.push([sh.p[i], sh.p[i + 2]]); } });
+          under = { top: top, rim: hull(rim) };
           Object.keys(by).forEach(function (c) { out.push({ name: 'food' + (n + 1) + c, label: (n + 1) + '. ' + it.name + ' (' + COLNAME[c] + ')', c: COL[c], p: by[c] }); });
         });
         return out;

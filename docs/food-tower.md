@@ -6,19 +6,19 @@ The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/b
 
 | File | What it holds |
 | --- | --- |
-| `foods.js` | Shape kit, the 35 foods (`FOODS`) and their collision shapes (`body`). `makeItem(kind, seed)` returns a food; the seed picks size, colors and toppings. |
+| `foods.js` | Shape kit, the 28 foods (`FOODS`) and their collision shapes (`body`). `makeItem(kind, seed)` returns a food; the seed picks size, colors and toppings. |
 | `sim.js` | The physics (`Sim`), the three difficulty levels (`LEVELS`), the pick of the next food, and `autoPlay` for tests. |
-| `print.js` | The printed model: foods as they came to rest, base, name plaque, syrup drips. |
+| `print.js` | The printed model: foods as they came to rest, base, name plaque, optional syrup drips. |
 | `samples.js` | The preset towers, written by `node tools/food-tower/play.mjs --samples`. |
 | `game.js` | The stage, input, score, cards and the generator config. |
 | `play.mjs` | Plays without a browser: `node tools/food-tower/play.mjs [count] [seed] [level] [aim mm] [tag]`. |
 
 ## The game
 
-- Tap, click, Space or Drop lets go; A turns, S tips over, D swaps the food (once per drop). `Aiming` picks the swinging hat or following the pointer. Three foods on the table end the round; Finish ends it early.
+- Tap, click, Space or Drop lets go; A turns, D swaps the food (once per drop). `Aiming` picks the swinging hat or following the pointer. Three foods on the table end the round; Finish ends it early.
 - Every tower is different: the order is random, each food's seed changes its size and toppings, and it is saved as `{ k: kind, s: seed, p: position, q: rotation }` exactly where the physics left it.
 - `LEVELS` sets how far a slightly off drop is pulled toward the middle, how sticky foods are, and how many of the top foods stay loose. Deeper foods are fixed in place.
-- The first two foods come from `STEADY`, so a round does not end on the first drop.
+- The first food hangs still over the middle of the plate, lands flat and is fixed there, so every tower has a firm base.
 - The best height is kept in `localStorage` as `mm-food-tower-best`. Nothing is sent anywhere.
 - The result card uses the normal Export buttons, so the consent modal always shows.
 
@@ -26,13 +26,23 @@ The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/b
 
 Rapier 0.14.0 (Apache 2.0) is self-hosted in `vendor/rapier/` with its WebAssembly inlined, about 2 MB. It loads only when a game starts (or in the standalone download, where the engine inlines `vendorScripts`).
 
-Collision shapes are cylinders, boxes, capsules and balls. **Do not use convex hulls**: resting flat on each other they creep and never settle, in every Rapier version tried (0.12 to 0.21).
+Collision shapes are a cylinder or a box with a narrower foot (`bodyOf`). **Do not use convex hulls**: resting flat on each other they creep and never settle, in every Rapier version tried (0.12 to 0.21).
 
-## Syrup drips
+## Foods that stack and print
 
-A free stack is full of overhangs. `makeDrips` grids the tower at 1 mm and works down layer by layer: the outline of everything above continues, shrunk by a fixed amount per layer, which gives a smooth cone under each ledge. Where a cone or a low corner would end in the air, a strand runs on and leans toward the tower. The result is gridded again, and if more than 3 mm² still hangs, steeper cones are tried and the cleanest version is kept.
+Only foods that make a good tower are served. The first version had 35, and 11 of them (apple, orange, strawberry, banana, drumstick and other round or pointed ones) rolled or tipped once something sat on them, so they were dropped or remade as flat slices. The rules for a recipe:
 
-Random towers usually read "No supports needed" or a small warning. In a test of 28 random 12-food towers (14 Easy, 14 Normal), 23 had no red chip; the other five had spots of 3 to 17 mm². `Syrup drips: Off` brings supports back.
+- Flat top and bottom, round or square outline. Toppings stand less than a millimetre proud and are marked soft: the next food covers them.
+- `makeItem` scales every food to about the same width (19.5 to 22.5 mm radius) and bevels its underside.
+- `edge()` bevels the bottom edge instead of rounding it, because a rounded bottom edge starts as a flat overhang.
+
+Where a food sticks out past the one below, `placeItems` draws its underside in to a 45 degree slope that starts at the top edge of the lower food (`SLOPE`). The foods hold each other up with no material between them, and stay separate and recognizable. They overlap by 0.6 mm (`SINK`), which is what fuses them into one print.
+
+In a test of 28 random 12-food towers (14 Easy, 14 Normal), 24 had no red chip; the other four had spots of 8 to 17 mm². Wobbly towers do worse (5 of 14 red).
+
+## Syrup drips (off by default)
+
+`Syrup drips: On` fills the space under every remaining ledge. The first version had them always on, and they made the foods look melted together. `makeDrips` grids the tower at 1 mm and works down layer by layer: the outline of everything above continues, shrunk by a fixed amount per layer, which gives a cone under each ledge. If more than 3 mm² still hangs, steeper cones are tried and the cleanest version is kept.
 
 ## Checks
 
@@ -41,5 +51,5 @@ Random towers usually read "No supports needed" or a small warning. In a test of
 
 ## Unproven (needs a real print)
 
-- Whether slim drips and strands (about 3 mm thick) print cleanly, and thin foods such as the cheese slice.
+- Whether the 0.6 mm overlap holds the foods together well, and whether the 45 degree undersides print cleanly.
 - How well tall towers (up to 175 mm on a 78 mm base) stick to the bed; use a brim.
