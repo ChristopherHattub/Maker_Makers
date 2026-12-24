@@ -18,7 +18,7 @@
             else locks[i % 2].push(any([ell([s * 1.6, yy, zz], [5.4 * mk, r * 0.94, r]), cap([s * 3, yy, zz], [s * (8.6 + 2 * Math.sin(i * 2)) * mk, yy - 7 * mk, zz - 1.4], r * 0.8, r * 0.42)], 2));
           }
           function slabLock(o, r) { return ell(o, [2.7, r * 1.25, r * 1.25]); } // a cropped, upright mane
-          if (wav !== 2) { locks[0].push(path(curve([[2, Y + 34.4 * k, Z + 5 * k, 4.6 * mk], [6 * k, Y + 31 * k, Z + 12.6 * k, 3.8 * mk], [9.4 * k, Y + 26 * k, Z + 13.4 * k, 2 * mk]], 4))); locks[1].push(path(curve([[0, Y + 34.4 * k, Z + 5 * k, 4.6 * mk], [-4 * k, Y + 31.4 * k, Z + 13 * k, 3.6 * mk], [-7.4 * k, Y + 28 * k, Z + 13.6 * k, 1.8 * mk]], 4))); }
+          if (wav !== 2) { locks[0].push(rope(curve([[2, Y + 34.4 * k, Z + 5 * k, 4.6 * mk], [6 * k, Y + 31 * k, Z + 12.6 * k, 3.8 * mk], [9.4 * k, Y + 26 * k, Z + 13.4 * k, 2 * mk]], 4))); locks[1].push(rope(curve([[0, Y + 34.4 * k, Z + 5 * k, 4.6 * mk], [-4 * k, Y + 31.4 * k, Z + 13 * k, 3.6 * mk], [-7.4 * k, Y + 28 * k, Z + 13.6 * k, 1.8 * mk]], 4))); }
           var tail = curve(pose === 'stand' ? [[0, y0 + 3, z0 + 5, 4.6], [0, y0 + 3, z0 - 5, 5.6], [2, y0 * 0.55, z0 - 9 * tl, 6.8 * tl], [4, 8, z0 - 10 * tl, 5.4 * tl], [7, 4, z0 - 15 * tl, 2.8]] : pose === 'beg' ? [[0, y0 + 8, z0 + 5, 5], [0, y0 + 4, z0 - 6, 6.4], [3, 6.4, z0 - 14 * tl, 6.4 * tl], [9, 4.4, z0 - 22 * tl, 3]] : [[0, y0 + 2, z0 + 5, 5], [5, 7, z0 - 6, 6.2 * tl], [18, 6, z0 - 7, 6.2 * tl], [29 * tl, 4, z0 + 2, 3]], 5);
           return {
             q: q, head: [headF, muz], headK: 5, tail: tail, tailColor: c.paint('mane'),

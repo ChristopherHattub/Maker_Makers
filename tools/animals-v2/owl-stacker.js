@@ -12,7 +12,7 @@
           function flap(s, up) { return up ? any([ell2z([17 * w, 26, -2], [6, 7, 7]), cap([18 * w, 26, -2], [28 * w, 41, -3], 6.2 * wg, 4 * wg), cap([18 * w, 24, -2], [31 * w, 33.6, -3], 5.4 * wg, 3.4 * wg)], 3) : any([ell([17.6 * w, 22, -2], [5 * wg, 13 * wg, 10.4 * wg]), cap([17.4 * w, 16, -5], [15.6 * w, 7.6, -10], 5 * wg, 2.6 * wg)], 3); }
           function ell2z(a, b) { return ell(a, b); }
           var lift = function (f) { return shift(f, [0, base, 0]); }, flat = kind === 1;
-          var headF = any([ell([0, Y + 14.6 * k, 0], [20 * k, 15.6 * k, 16.6 * k]), ell([0, Y + 7 * k, 0], [18.4 * k, 9.6 * k, 15 * k])], 4), tuft = mirror(path([[11.4 * k, Y + 24 * k, -1, 5 * k], [16 * k, Y + 24 * k + 8 * tf / k * k, -1.4, 3.4 * k], [18.4 * k, Y + 24 * k + 14 * tf / k * k, -2, 1.2]]));
+          var headF = any([ell([0, Y + 14.6 * k, 0], [20 * k, 15.6 * k, 16.6 * k]), ell([0, Y + 7 * k, 0], [18.4 * k, 9.6 * k, 15 * k])], 4), tuft = mirror(rope([[11.4 * k, Y + 24 * k, -1, 5 * k], [16 * k, Y + 24 * k + 8 * tf / k * k, -1.4, 3.4 * k], [18.4 * k, Y + 24 * k + 14 * tf / k * k, -2, 1.2]]));
           var q = { body: lift(trunk(w)), legs: {}, paws: [], pose: 'beg', upright: true, chin: [Y, 0], neckY: base + 30, tail: [0, base + 6, -14], hand: [n > 1 ? 27 * w : 22 * w, 10], belly: [base + 17, 17 * w, 15], back: [0, base + 24, -10], waist: base + 13, pivot: [0, base + 30, -1] };
           var more = [{ id: 'wingL', f: lift(side(flap(-1, open === 2), -1)), k: 1.4, color: c.paint('wing') }, { id: 'wingR', f: lift(flap(1, open >= 1)), k: 1.4, color: c.paint('wing') }, { id: 'rear', f: lift(cap([0, 9, -12], [0, 3.4, -22], 7, 3.6)), k: 3, color: c.paint('wing') }];
           var tones = ['owl2', 'owl3'], at = [base - H * sc[0], 0];

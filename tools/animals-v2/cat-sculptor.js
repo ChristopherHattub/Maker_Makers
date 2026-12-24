@@ -14,7 +14,7 @@
         var headL = [any([ell([0, Y + 17.6 * hk, Z], [20 * hk, 16.4 * hk, 16.4 * hk]), ell([0, Y + 10.6 * hk, Z + 1], [(19.6 + 2.6 * chk) * hk, 11.6 * hk, 15 * hk]), ell([0, my + 1.2 * hk, Z + 12 * hk], [8.6 * hk, 6.2 * hk, 6.4 * hk])], 5),
           mirror(ell([3.3 * hk, my + 1.7 * hk, Z + 16.2 * hk], [4.4 * hk, 3.5 * hk, 3.4 * hk])), ear.f];
         if (kind === 2) headL.push(mirror(put(ell([0, 6.6, 2.4], [6.6, 3.6, 2.6]), [13.2 * hk, Y + 28 * hk, Z - 2 * hk], -20, eck)));
-        if (kind === 3) headL.push(mirror(put(path([[0.4, 15, 0, 2.4], [1, 21, 0, 1.8], [2, 25, 0, 1.1]]), [13.2 * hk, Y + 28 * hk, Z - 2 * hk], -20, eck)));
+        if (kind === 3) headL.push(mirror(put(rope([[0.4, 15, 0, 2.4], [1, 21, 0, 1.8], [2, 25, 0, 1.1]]), [13.2 * hk, Y + 28 * hk, Z - 2 * hk], -20, eck)));
         if (p.ruff >= 1) headL.push(mirror(any([[13.4, 4.4], [8.4, 4.8]].map(function (f) { return cap([17.4 * hk, Y + f[0] * hk, Z - 1], [(19.4 + f[1] + 2 * chk) * hk, Y + (f[0] + 0.6) * hk, Z - 2], 4 * hk, 1.2 * hk); }))));
         // tail
         var tk = p.tailSize / 100, tl = p.tail / 100, x0 = q.tail[1], z0 = q.tail[2], tip = Math.round(p.tailTip), up = Math.round(p.tailUp) && pose !== 'curl';
@@ -23,7 +23,7 @@
           : [[0, Math.min(x0, 14), z0 + 6, 5.6], [6, 5.4, z0 - 8 * tl, 5.2], [20 * tl, 4.8, z0 - 9 * tl, 4.8], [32 * tl, 4.6, z0 + 2, 4.6], [35 * tl, 4.4, z0 + 15 * tl, 4.2]], 5).map(function (v) { return [v[0], v[1], v[2], v[3] * tk]; }), e = pts[pts.length - 1];
         var pieces = [{ id: 'body', f: q.body, color: fur }, { id: 'head', f: any(headL, 1.2), k: 4, color: fur }];
         Object.keys(q.legs).forEach(function (n) { pieces.push({ id: n, f: q.legs[n], k: 2.4, color: fur }); });
-        pieces.push({ id: 'tail', f: path(pts), k: 3, color: fur });
+        pieces.push({ id: 'tail', f: rope(pts), k: 3, color: fur });
         var tipF = [ell(e, [5 * tk, 4.7 * tk, 5.4 * tk]), any([ell(e, [7 * tk, 6.4 * tk, 7 * tk]), cap(e, [e[0] - 3, e[1] + 0.5, e[2] + 8 * tk], 5 * tk, 1.4)], 2), blob(ball([e[0], e[1] + 2, e[2]], 7.4 * tk), 0.5, 0.8), put(pillow(heart2(9), 1.6, 3), [e[0], e[1] + 1.4, e[2]], 0, tk, up ? 0 : -90)][tip];
         pieces.push({ id: 'tailTip', f: tipF, k: 1.2, color: paint('tipColor') });
         R.fuse(pieces);
@@ -32,7 +32,7 @@
         R.key = R.shape;
         if (kind !== 2) R.add('head', 'earLining', ear.lining, paint('nose'), { drop: 5, reach: 1 });
         if (p.whiskers >= 1) R.add('head', 'whiskers', any([].concat.apply([], [-1, 1].map(function (s) {
-          return [[4.4, 6.8], [2, 2.2], [-0.4, -2.2]].map(function (v) { var l = []; for (var k = 0; k <= 4; k++) { var x = s * (8.6 + k * 1.75) * hk, y = my + lerp(v[0], v[1], k / 4) * hk; l.push([x, y, R.front('head', x, y).p[2] + 0.1, 0.62]); } return path(l); });
+          return [[4.4, 6.8], [2, 2.2], [-0.4, -2.2]].map(function (v) { var l = []; for (var k = 0; k <= 4; k++) { var x = s * (8.6 + k * 1.75) * hk, y = my + lerp(v[0], v[1], k / 4) * hk; l.push([x, y, R.front('head', x, y).p[2] + 0.1, 0.62]); } return rope(l); });
         }))), Math.round(p.whiskers) === 2 ? '#ffffff' : mix(fur, '#ffffff', 0.3), { reach: 1, drop: 4 });
         toes(R, q, paint('nose'));
         // coat

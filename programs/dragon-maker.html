@@ -1086,9 +1086,13 @@
       };
       Fig.prototype.front = function (bone, x, y) {
         var at = this.bones[bone].at, z = 95, v, e = 0.8;
-        while (z > -60 && (v = at(x, y, z)) > 0) z -= Math.max(Math.min(v, 9) * 0.6, 0.05);
+        for (var y0 = y, tries = 0; tries < 24; tries++) { // a point past the edge slides in to the nearest skin
+          while (z > -60 && (v = at(x, y, z)) > 0) z -= Math.max(Math.min(v, 9) * 0.6, 0.05);
+          if (z > -60) break;
+          z = 95; if (y < 1.6) y = 1.6; else x -= clamp(x, -0.8, 0.8);
+        }
         var n = [at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)], l = Math.hypot(n[0], n[1], n[2]) || 1;
-        return { p: [x, y, z], n: [n[0] / l, n[1] / l, n[2] / l] };
+        return { p: [x, y0, z], n: [n[0] / l, n[1] / l, n[2] / l] };
       };
       // The skin met when walking from far out towards point c along direction d, and the outward normal there.
       Fig.prototype.hit = function (c, d, bone) {
@@ -1113,15 +1117,15 @@
         function foot(x, z, l) { return ell([x, 3.2 * k, z], [6.2 * k, 5.2 * k, (l || 7.6) * k]); }
         if (pose === 'sit') {
           q.body = any([ell([0, 18.5, 2], [15.4 * w, 21, 14 * w]), cap([0, 30, 0.6], [0, 45, 2.4], 12.6 * w, 10.8), cap([0, 32, -5], [0, 20, -18], 13.4 * w, 15.6 * w), ell([0, 14.6, -17], [16.4 * w, 17.8, 15.4 * w])], 6);
-          F = any([path([[10 * w, 27, 5, 6.4 * r], [11 * w, 14, 9.6, 5.8 * r], [10.8 * w, 5, 12, 5.2 * r]]), foot(10.8 * w, 14.6)], 2);
+          F = any([rope([[10 * w, 27, 5, 6.4 * r], [11 * w, 14, 9.6, 5.8 * r], [10.8 * w, 5, 12, 5.2 * r]]), foot(10.8 * w, 14.6)], 2);
           H = any([ell([12.6 * w, 13, -14], [8.6 * r, 13.4, 12.8]), cap([15 * w, 4, -9], [16.4 * w, 3.6, 0], 5 * k, 5 * k), foot(16.4 * w, 1.4, 7)], 2);
           pair('F', 0, F, [10.8 * w, 12, 11]); pair('H', 1, H, [16.4 * w, 0, 7.6]);
           q.chin = [46, 3]; q.neckY = 42; q.tail = [0, 6, -29 * w]; q.seat = { z: -23, drop: 4, front: -9 }; q.hand = [17.6 * w, 16]; q.belly = [22, 15 * w, 20]; q.back = [0, 26, -22];
         } else if (pose === 'stand') {
           var y = 25 + up;
           q.body = any([cap([0, y, -21], [0, y + 1, 5], 15 * w, 14.4 * w), cap([0, y + 3, 5], [0, y + 16, 11], 12.4 * w, 10.8)], 6);
-          F = any([path([[8.4 * w, y - 2, 6, 7.4 * r], [9 * w, 11, 7.4, 6.2 * r], [9 * w, 5, 7.6, 5.8 * r]]), foot(9 * w, 9.4, 7.4)], 2);
-          H = any([path([[8.6 * w, y - 1, -21, 9 * r], [9.4 * w, 12, -24, 6.4 * r], [9.4 * w, 5, -23, 5.8 * r]]), foot(9.4 * w, -21, 7.4)], 2);
+          F = any([rope([[8.4 * w, y - 2, 6, 7.4 * r], [9 * w, 11, 7.4, 6.2 * r], [9 * w, 5, 7.6, 5.8 * r]]), foot(9 * w, 9.4, 7.4)], 2);
+          H = any([rope([[8.6 * w, y - 1, -21, 9 * r], [9.4 * w, 12, -24, 6.4 * r], [9.4 * w, 5, -23, 5.8 * r]]), foot(9.4 * w, -21, 7.4)], 2);
           pair('F', 0, F, [9 * w, 7, 11]); pair('H', 1, H, [9.4 * w, -23, 9]);
           q.chin = [y + 17, 12]; q.neckY = y + 13; q.tail = [0, y + 5, -34 * w]; q.seat = { z: -13, drop: -10 - up, front: -2 }; q.hand = [15.6 * w, 12]; q.belly = [y - 4, 13 * w, 14]; q.back = [0, y, -20];
         } else if (pose === 'lie') {
@@ -1140,7 +1144,7 @@
           var t = pose === 'teddy';
           q.body = t ? any([ell([0, 20, -3], [17 * w, 23, 15 * w]), cap([0, 32, -2], [0, 42, 0], 12.6 * w, 11)], 5) : any([ell([0, 24, -4], [16 * w, 24, 14.6 * w]), cap([0, 36, -2], [0, 46, 0], 12.4 * w, 10.8)], 5);
           H = t ? any([cap([11.4 * w, 8, 0], [14 * w, 7.4, 15], 8.4 * r, 7.6 * r), ell([14.2 * w, 7.6, 18.6], [7.8 * k, 9 * k, 5.4 * k])], 2) : any([ell([9.8 * w, 11, -1], [8.4 * r, 11.4, 9.6]), foot(10.6 * w, 7.4, 9.4)], 2);
-          var up1 = path([[12.6 * w, 35, -1, 6.4 * r], [21 * w, 41, 2, 5.8 * r], [24.4 * w, 52, 4, 6.2 * r]]), low = t ? path([[12.6 * w, 34, -1, 6.4 * r], [18.4 * w, 24, 4, 6 * r], [17.4 * w, 15.4, 11, 6.2 * r]]) : path([[12 * w, 36, 0, 6.2 * r], [16 * w, 28, 6, 5.6 * r], [11.4 * w, 29.6, 14.6, 5.4 * r]]);
+          var up1 = rope([[12.6 * w, 35, -1, 6.4 * r], [21 * w, 41, 2, 5.8 * r], [24.4 * w, 52, 4, 6.2 * r]]), low = t ? rope([[12.6 * w, 34, -1, 6.4 * r], [18.4 * w, 24, 4, 6 * r], [17.4 * w, 15.4, 11, 6.2 * r]]) : rope([[12 * w, 36, 0, 6.2 * r], [16 * w, 28, 6, 5.6 * r], [11.4 * w, 29.6, 14.6, 5.4 * r]]);
           pair('F', 0, low); if (d.arm === 'wave') q.legs.legFR = up1;
           pair('H', 1, H, t ? [14.2 * w, 16, 12] : [10.6 * w, 6, 7.6]);
           q.chin = [t ? 42 : 47, 1]; q.neckY = t ? 38 : 43; q.tail = [0, 7, -16 * w]; q.upright = true; q.seat = { z: -14 }; q.hand = t ? [22.6 * w, 11] : [17 * w, 12]; q.belly = [t ? 19 : 24, 15.4 * w, 20]; q.back = [0, 26, -12]; q.waist = t ? 22 : 16;
@@ -1173,10 +1177,16 @@
       function face(p, R, h) {
         var k = h.k, ex = h.ex * p.eyeGap / 100, ey = h.ey, es = (h.es || 1.02) * k * p.eyeSize / 100, st = Math.round(p.eyes), i, dec = { reach: 1, drop: 4, cell: R.fine - 0.12 };
         R.key = R.shape + '|' + [p.eyes, p.eyeSize, p.eyeGap].join();
-        var open = [-1, 1].filter(function (s) { return st === 0 || (st === 3 && s < 0); }), e = eyeShapes(R, st, ex, ey, es);
-        if (open.length && h.iris) R.add('head', 'eyeWhites', any(open.map(function (s) { return R.onFront('head', ell([0, 0, 0], [5 * es, 5.6 * es, 0.9]), s * ex, ey, 0); })), h.iris, dec);
-        R.add('head', 'eyes', any(e.ink), '#24222c', dec);
-        if (e.shine.length) R.add('head', 'shine', any(e.shine), '#ffffff', dec);
+        // h.groups: [[ex, ey, size], ...] for creatures with other than two eyes; ex 0 is a single eye in the middle
+        var rims = [], ink = [], shine = [];
+        (h.groups || [[ex, ey, 1]]).forEach(function (g) {
+          var x = h.groups ? g[0] * p.eyeGap / 100 : g[0], z = es * g[2], how = st === 3 && !x ? 0 : st, e = eyeShapes(R, how, x, g[1], z);
+          [-1, 1].forEach(function (s) { if (how === 0 || (how === 3 && s < 0)) rims.push(R.onFront('head', ell([0, 0, 0], [5 * z, 5.6 * z, 0.9]), s * x, g[1], 0)); });
+          ink = ink.concat(e.ink); shine = shine.concat(e.shine);
+        });
+        if (rims.length && h.iris) R.add('head', 'eyeWhites', any(rims), h.iris, dec);
+        R.add('head', 'eyes', any(ink), '#24222c', dec);
+        if (shine.length) R.add('head', 'shine', any(shine), '#ffffff', dec);
         if (p.brows >= 1) R.add('head', 'brows', any([-1, 1].map(function (s) { return R.onFront('head', ell([0, 0, 0], [2.8 * k, 1 * k, 0.9]), s * ex * 0.94, ey + 8.2 * es, -s * 8); })), h.brow || h.dark, dec);
         R.key = R.shape;
         if (h.nose) {
@@ -1192,7 +1202,7 @@
           R.key = R.shape + '|m' + m;
           for (i = -8; i <= 8; i++) { var x = i / 8 * mw; arc.push([x, lip(x), R.front('head', x, lip(x)).p[2], 0.62]); }
           if (m === 2 || m === 3) R.add('head', 'tongue', R.onFront('head', m === 2 ? function (x, y, z) { return Math.max(ell([0, 0.4 * k, 0], [2.9 * k, 3.1 * k, 1])(x, y, z), y - 1.5 * k); } : ell([0, -0.5 * k, 0], [2 * k, 2.8 * k, 1.3]), 0, lip(0) - 1.6 * k, 0), m === 2 ? '#d9503f' : '#f2668b', dec);
-          R.add('head', 'mouth', path(arc), h.dark, dec);
+          R.add('head', 'mouth', rope(arc), h.dark, dec);
           if (m === 4) R.add('head', 'fangs', any([-1, 1].map(function (s) { var x = s * mw * 0.5, y = lip(x) + 0.3 * k, z = R.front('head', x, y - 1).p[2]; return cap([x, y, z], [x, y - 2.2 * k, z + 0.2], 1 * k, 0.5 * k); })), '#ffffff', dec);
         }
         if (p.blush >= 1 && h.blush) { R.key = R.shape; R.add('head', 'blush', any([-1, 1].map(function (s) { return R.onFront('head', ell([0, 0, 0], [2.8 * k, 1.8 * k, 0.75]), s * h.blush[0], h.blush[1], 0); })), '#ff8f9f', dec); }
@@ -1222,6 +1232,35 @@
         round: disc2(8), flop: grow2(rod2([0, 3], [2, -11], 4.6, 5.2), 0), leaf: grow2(poly2([[-3.4, -3], [3.4, -3], [4.6, 5], [0.6, 14], [-3.8, 6]]), 1.4)
       };
       function grow2(f, r) { return function (x, y) { return f(x, y) - r; }; }
+      // A chain of rods whose radii change smoothly: true cones, so a tapering tail has no rings on it.
+      function rope(pts) {
+        var l = [];
+        for (var i = 1; i < pts.length; i++) l.push((function (a, b) {
+          var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, k = clamp((b[3] - a[3]) / L, -0.9, 0.9), m = k / Math.sqrt(1 - k * k);
+          return function (x, y, z) {
+            x -= a[0]; y -= a[1]; z -= a[2];
+            var h = (x * dx + y * dy + z * dz) / L, t = clamp((h + Math.sqrt(Math.max(x * x + y * y + z * z - h * h, 0)) * m) / L, 0, 1), u = x - dx * t, v = y - dy * t, w = z - dz * t;
+            return Math.sqrt(u * u + v * v + w * w) - (a[3] + (b[3] - a[3]) * t);
+          };
+        })(pts[i - 1], pts[i]));
+        return any(l);
+      }
+      // Roughens a shape with rows of overlapping tufts. h: how far they stand out, n: tufts around, row: their height, bald: where there is none (negative there).
+      function shaggy(f, h, n, row, cz, bald) {
+        return function (x, y, z) {
+          var d = f(x, y, z); if (d > 6 || d < -6) return d;
+          var t = Math.atan2(x, z - cz) * n / 2, best = 0;
+          for (var q = 0; q < 2; q++) { // two sets of pointed locks, half a row and half a lock apart
+            var u = Math.abs(((t / Math.PI + q / 2) % 1 + 1) % 1 - 0.5) * 2, v = y / (row * 1.7) + q / 2 - 0.34 * u, w = v - Math.floor(v);
+            best = Math.max(best, (1 - w) * (1 - 0.35 * u) * Math.min(w * 7, 1));
+          }
+          return d * 0.8 - h * best * (bald ? clamp(bald(x, y, z) / 2.5, 0, 1) : 1);
+        };
+      }
+      // An upright plate in the plane of the spine, such as a fin: outline g over (z, y), standing at [x, y, z].
+      function upPlate(g, at, half, e) { var s = slab(g, half || 1.8, e || 1.3); return function (x, y, z) { return s(z - at[2], y - at[1], x - at[0]); }; }
+      // The neck of a creature lying flat: its skin cut off behind z, so a collar goes round the neck and not along the back.
+      function napeOf(f, z0) { return function (x, y, z) { return Math.max(f(x, y, z), z0 - z); }; }
       function curve(pts, n) { // a smooth line through points [x, y, z, r]
         var out = [], m = pts.length - 1;
         for (var i = 0; i < m; i++) for (var j = 0; j < n; j++) {
@@ -1244,7 +1283,7 @@
         c.fur = fur; c.q = q; c.legs = Object.keys(q.legs);
         var pieces = [{ id: 'body', f: q.body, color: d.bodyColor || fur }, { id: 'head', f: any(d.head, d.headK || 1.2), k: d.neckK || 4, color: d.headColor || fur }];
         c.legs.forEach(function (n) { pieces.push({ id: n, f: q.legs[n], k: d.legK || 2.4, color: d.legColor ? d.legColor(n) : fur }); });
-        if (d.tail) pieces.push({ id: 'tail', f: path(d.tail), k: 3, color: d.tailColor || fur });
+        if (d.tail) pieces.push({ id: 'tail', f: rope(d.tail), k: 3, color: d.tailColor || fur });
         if (d.tip) pieces.push({ id: 'tailTip', f: d.tip.f, k: d.tip.k || 1.2, color: d.tip.color });
         (d.more || []).forEach(function (m) { pieces.push(m); });
         R.fuse(pieces, { cut: d.cut });
@@ -1337,7 +1376,7 @@
       }
       // Along a tail given as points: rings are slices of a slightly thicker tail.
       function wearTail(p, R, pts, o, bone, nr) {
-        var it = Math.round(p.tailwear), c1 = o.col('tailwear'), c2 = o.col('tailwear' + nr, 1), n = pts.length - 1, thick = path(pts), dec = { reach: 1 };
+        var it = Math.round(p.tailwear), c1 = o.col('tailwear'), c2 = o.col('tailwear', 1), n = pts.length - 1, thick = rope(pts), dec = { reach: 1 };
         function at(t) { var i = Math.min(Math.floor(t * n), n - 1), a = pts[i], b = pts[i + 1], u = t * n - i, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1; return { p: a.map(function (v, q) { return lerp(v, b[q], u); }), d: [d[0] / l, d[1] / l, d[2] / l] }; }
         function band(t, half, e) { var q = at(t); return function (x, y, z) { var a = (x - q.p[0]) * q.d[0] + (y - q.p[1]) * q.d[1] + (z - q.p[2]) * q.d[2], far = Math.hypot(x - q.p[0], y - q.p[1], z - q.p[2]) - q.p[3] - 5; return Math.max(thick(x, y, z) - e, Math.abs(a) - half, far); }; }
         var m = at(0.66), k = clamp(m.p[3] / 5.4, 0.7, 1.4), top = [m.p[0], m.p[1] + m.p[3] + 2.6 * k, m.p[2]], yaw = Math.atan2(m.d[0], m.d[2]) / TAU * 360;
@@ -1366,8 +1405,8 @@
           R.add('body', 'saddleTrim', put(function (x, y, z) { x = Math.abs(x); return Math.max(Math.min(Math.hypot(x - 13.4, y - 16) - 5.4, Math.hypot(x - 11.8, y - 1.6) - 3.4), Math.abs(z) - 2.4); }, pos, 0, k), c2, { drop: 4 });
         } else if (it === 4) {
           var hem = fit.hem || 9, knit = function (t) { return function (x, y, z) { return Math.max(at(x, y, z) - t, hem - y, y - ny + 1); }; };
-          R.add('body', 'saddle', knit(1), c1, { reach: 1.2 });
-          R.add('body', 'saddleTrim', any([function (x, y, z) { return Math.max(knit(1.4)(x, y, z), Math.abs(((y - hem) / 7 % 1 + 1) % 1 - 0.5) * 7 - 1.7); }]), c2, { reach: 1.2 });
+          R.add('body', 'saddle', knit(1.3), c1, { reach: 1.2 });
+          R.add('body', 'saddleTrim', any([function (x, y, z) { return Math.max(knit(1.75)(x, y, z), Math.abs(((y - hem) / 7 % 1 + 1) % 1 - 0.5) * 7 - 1.7); }]), c2, { reach: 1.2 });
         } else if (it === 6) { // a bow on the back
           R.add('body', 'saddle', any([put(pillow(poly2([[0, 3], [9, 8.4], [13.6, 7.4], [14.4, 0], [13.6, -7.4], [9, -8.4], [0, -3], [-9, -8.4], [-13.6, -7.4], [-14.4, 0], [-13.6, 7.4], [-9, 8.4]]), 1.8, 2.6), [0, by, bz - 2.4], 0, k), function (x, y, z) { return Math.max(at(x, y, z) - 1, Math.abs(y - by) - 2.6); }]), c1, { drop: 30 });
           R.add('body', 'saddleTrim', ell([0, by, bz - 2.6], [3.4 * k, 4.2 * k, 5 * k]), c2, { drop: 30 });
@@ -1411,9 +1450,9 @@
               if (lining) R.add('ears', 'earLining', lining, c.paint('wing'), { drop: 5, reach: 1 });
               if (hk < 5) {
                 var h = [curve([[9 * k, Y + 31 * k, Z - 2, 3.6 * k], [11.6 * k, Y + 31 * k + 9 * hs, Z - 4, 2.9 * k], [10.4 * k, Y + 31 * k + 18 * hs, Z - 7, 1.9 * k], [8.6 * k, Y + 31 * k + 24 * hs, Z - 6, 0.9 * k]], 5), [[8 * k, Y + 31 * k, Z - 1, 3.4 * k], [12 * k, Y + 31 * k + 17 * hs, Z - 9 * hs, 1]], null, [[8.6 * k, Y + 31 * k, Z, 3.6 * k], [9.4 * k, Y + 31 * k + 6 * hs, Z, 3 * k]], null][hk];
-                if (hk === 2) h = any([path([[8 * k, Y + 31 * k, Z - 1, 2.4 * k], [12 * k, Y + 31 * k + 11 * hs, Z - 3, 2], [12 * k, Y + 31 * k + 22 * hs, Z - 4, 1.4]]), path([[12 * k, Y + 31 * k + 10 * hs, Z - 3, 1.9], [18 * k, Y + 31 * k + 17.6 * hs, Z - 2, 1.4]]), path([[12 * k, Y + 31 * k + 14 * hs, Z - 3, 1.7], [7.6 * k, Y + 31 * k + 19 * hs, Z - 1, 1.3]])]);
-                else if (hk === 4) h = path([[0, Y + 32 * k, Z + 6 * k, 4 * k], [0, Y + 32 * k + 21 * hs, Z + 12 * k, 1]]); // one horn, like a unicorn
-                else { h = path(h); h = (function (f) { return function (x, y, z) { var d = f(x, y, z); return d > 2 ? d : d + 0.3 * Math.cos(y * 1.9); }; })(h); }
+                if (hk === 2) h = any([rope([[8 * k, Y + 31 * k, Z - 1, 2.4 * k], [12 * k, Y + 31 * k + 11 * hs, Z - 3, 2], [12 * k, Y + 31 * k + 22 * hs, Z - 4, 1.4]]), rope([[12 * k, Y + 31 * k + 10 * hs, Z - 3, 1.9], [18 * k, Y + 31 * k + 17.6 * hs, Z - 2, 1.4]]), rope([[12 * k, Y + 31 * k + 14 * hs, Z - 3, 1.7], [7.6 * k, Y + 31 * k + 19 * hs, Z - 1, 1.3]])]);
+                else if (hk === 4) h = rope([[0, Y + 32 * k, Z + 6 * k, 4 * k], [0, Y + 32 * k + 21 * hs, Z + 12 * k, 1]]); // one horn, like a unicorn
+                else { h = rope(h); h = (function (f) { return function (x, y, z) { var d = f(x, y, z); return d > 2 ? d : d + 0.3 * Math.cos(y * 1.9); }; })(h); }
                 R.add('head', 'horns', mirror(h), hc, { drop: 8 });
               }
               var sk = Math.round(p.spikes);
@@ -2159,7 +2198,7 @@
       function figurePage(o) {
         var W = o.wardrobe, wear = looksFor(W), F = Object.assign({ size: 100, headSize: 100, chub: 100, eyes: 0, eyeSize: 100, eyeGap: 100, brows: 1, mouth: 1, blush: 1 }, o.face), paints = Object.keys(o.paints);
         paints.forEach(function (k) { F[k] = -1; });
-        o.params.forEach(function (q) { if (o.paints[q.key]) throw new Error('setting and colour share the name ' + q.key); if (F[q.key] === undefined) F[q.key] = q.value; else q.value = F[q.key]; });
+        o.params.forEach(function (q) { if (o.paints[q.key] || o.wardrobe.some(function (w) { return w.id === q.key; })) throw new Error('setting and colour share the name ' + q.key); if (F[q.key] === undefined) F[q.key] = q.value; else q.value = F[q.key]; });
         (o.without || []).forEach(function (k) { delete F[k]; });
         function tint(v) { var r = {}; Object.keys(v).forEach(function (k) { r[k] = typeof v[k] === 'string' ? hue(v[k]) : v[k]; }); return r; } // colours may be given by name
         var has = {}; W.forEach(function (w) { has[w.id] = w; });

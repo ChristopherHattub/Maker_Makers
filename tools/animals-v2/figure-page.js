@@ -6,7 +6,7 @@
       function figurePage(o) {
         var W = o.wardrobe, wear = looksFor(W), F = Object.assign({ size: 100, headSize: 100, chub: 100, eyes: 0, eyeSize: 100, eyeGap: 100, brows: 1, mouth: 1, blush: 1 }, o.face), paints = Object.keys(o.paints);
         paints.forEach(function (k) { F[k] = -1; });
-        o.params.forEach(function (q) { if (o.paints[q.key]) throw new Error('setting and colour share the name ' + q.key); if (F[q.key] === undefined) F[q.key] = q.value; else q.value = F[q.key]; });
+        o.params.forEach(function (q) { if (o.paints[q.key] || o.wardrobe.some(function (w) { return w.id === q.key; })) throw new Error('setting and colour share the name ' + q.key); if (F[q.key] === undefined) F[q.key] = q.value; else q.value = F[q.key]; });
         (o.without || []).forEach(function (k) { delete F[k]; });
         function tint(v) { var r = {}; Object.keys(v).forEach(function (k) { r[k] = typeof v[k] === 'string' ? hue(v[k]) : v[k]; }); return r; } // colours may be given by name
         var has = {}; W.forEach(function (w) { has[w.id] = w; });

@@ -24,9 +24,9 @@
               if (lining) R.add('ears', 'earLining', lining, c.paint('wing'), { drop: 5, reach: 1 });
               if (hk < 5) {
                 var h = [curve([[9 * k, Y + 31 * k, Z - 2, 3.6 * k], [11.6 * k, Y + 31 * k + 9 * hs, Z - 4, 2.9 * k], [10.4 * k, Y + 31 * k + 18 * hs, Z - 7, 1.9 * k], [8.6 * k, Y + 31 * k + 24 * hs, Z - 6, 0.9 * k]], 5), [[8 * k, Y + 31 * k, Z - 1, 3.4 * k], [12 * k, Y + 31 * k + 17 * hs, Z - 9 * hs, 1]], null, [[8.6 * k, Y + 31 * k, Z, 3.6 * k], [9.4 * k, Y + 31 * k + 6 * hs, Z, 3 * k]], null][hk];
-                if (hk === 2) h = any([path([[8 * k, Y + 31 * k, Z - 1, 2.4 * k], [12 * k, Y + 31 * k + 11 * hs, Z - 3, 2], [12 * k, Y + 31 * k + 22 * hs, Z - 4, 1.4]]), path([[12 * k, Y + 31 * k + 10 * hs, Z - 3, 1.9], [18 * k, Y + 31 * k + 17.6 * hs, Z - 2, 1.4]]), path([[12 * k, Y + 31 * k + 14 * hs, Z - 3, 1.7], [7.6 * k, Y + 31 * k + 19 * hs, Z - 1, 1.3]])]);
-                else if (hk === 4) h = path([[0, Y + 32 * k, Z + 6 * k, 4 * k], [0, Y + 32 * k + 21 * hs, Z + 12 * k, 1]]); // one horn, like a unicorn
-                else { h = path(h); h = (function (f) { return function (x, y, z) { var d = f(x, y, z); return d > 2 ? d : d + 0.3 * Math.cos(y * 1.9); }; })(h); }
+                if (hk === 2) h = any([rope([[8 * k, Y + 31 * k, Z - 1, 2.4 * k], [12 * k, Y + 31 * k + 11 * hs, Z - 3, 2], [12 * k, Y + 31 * k + 22 * hs, Z - 4, 1.4]]), rope([[12 * k, Y + 31 * k + 10 * hs, Z - 3, 1.9], [18 * k, Y + 31 * k + 17.6 * hs, Z - 2, 1.4]]), rope([[12 * k, Y + 31 * k + 14 * hs, Z - 3, 1.7], [7.6 * k, Y + 31 * k + 19 * hs, Z - 1, 1.3]])]);
+                else if (hk === 4) h = rope([[0, Y + 32 * k, Z + 6 * k, 4 * k], [0, Y + 32 * k + 21 * hs, Z + 12 * k, 1]]); // one horn, like a unicorn
+                else { h = rope(h); h = (function (f) { return function (x, y, z) { var d = f(x, y, z); return d > 2 ? d : d + 0.3 * Math.cos(y * 1.9); }; })(h); }
                 R.add('head', 'horns', mirror(h), hc, { drop: 8 });
               }
               var sk = Math.round(p.spikes);
