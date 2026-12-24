@@ -24,7 +24,7 @@ The second generation of flexi animals. Slots 166-173 are the **Chick**, **Octop
 | `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
 | `baby-whale.js`, `baby-whale-page.js` | The same for the whale (humpback, orca, beluga). |
 | `baby-fish.js`, `baby-fish-page.js` | The Flexi Fish (slot 178, `programs/flexi-fish-v2.html`): nine species in one page, see below. |
-| `baby-seahorse.js`, `baby-seahorse-page.js` | The seahorse (slot 177): head with a snout, a ringed torso of eight plates and a tapering tail. |
+| `baby-seahorse.js`, `baby-seahorse-page.js` | The seahorse (slot 177): a standing ringed torso, a head that turns on it and a coiling tail. |
 | `bug.js`, `bug-page.js`, `bug-<name>*.js`, `baby-caterpillar*.js` | The shared body and page of the beetle, ant and grasshopper, their species files, and the caterpillar. |
 | `bird.js`, `bird-page.js` | The shared bird body and page for slots 179-183 (see [How the birds print](#how-the-birds-print)). |
 | `bird-crow*.js`, `bird-seagull*.js`, `bird-chicken*.js`, `bird-falcon*.js`, `bird-pigeon*.js` | Each bird's `SPECIES` (base proportions and its styles, called kinds) and page config (looks, presets, labels). |
@@ -166,6 +166,7 @@ Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
 - **Jointed segments:** two or three slices of the mane on each cheek, each on a ball on the one below, with the head and beard as the anchor. Four segments fused, so the slider stops at three; below 94% mane size the balls no longer fit, so the mane stays at 94%. Cheek fluff is left off with this mane, because it filled the gap behind the segments.
 - A looser fit than 0.4 mm needs deeper sockets, or the waist and paws come apart: `wide` in `layout` raises them.
 - Styles are presets: Default lion cub, Maned king, Jointed mane, Lioness, White lion, Spotted cub, Tiger-striped cub, Mohawk punk, Barbary lion, Shadow lion, plus the twelve dress-up looks shared with the cat.
+- Checks: all 22 presets and 28 slider extremes are watertight with nothing floating; overhang is 150 to 750 mm² on presets, up to about 2100 mm² with the biggest head and mane together. `check-joints.mjs`: every joint moves and holds on the default, five presets and 14 extremes, including clearance 0.5 mm; smallest gap 0.31 mm at the 0.4 mm setting, weakest hold 0.35 mm. The jointed mane's balls have gaps of about 0.32 mm. All by calculation. Test first: the jointed mane and the neck.
 
 ## Editing notes
 
@@ -204,7 +205,7 @@ Scorpion, snake, cat and crocodile: every preset, option and slider extreme (abo
 | Dog | 11 | 0.43 | 0.33 |
 | Lion | 23 | 0.35 | 0.36 |
 | Monkey | 20 | 0.42 | 0.33 |
-| Seahorse | 30 | 0.39 | 0.36 |
+| Seahorse | 20 | 0.33 | 0.33 |
 | Fish (clownfish) | 3 | 0.48 | 0.36 |
 | Crow | 4 | 0.51 | 0.38 |
 | Seagull | 4 | 0.51 | 0.35 |
@@ -221,10 +222,11 @@ Every preset is watertight. The defaults print without supports in the check exc
 
 ## How the seahorse prints
 
-- One flat piece, a chain like the snake's: a big head with a short flared snout, then 30 links by default (20 to 40), printed as an open spiral. The first links are the round torso, the rest taper into the tail (balls 3 mm or more, links 9.3 mm high or more). The dorsal fin sits on links 3 to 6, a slice on each; the cheek fins stand on the bed.
-- On screen `skeleton` in `baby-seahorse-page.js` stands the torso up and coils the tail on the floor. That is a pose.
-- Styles: body (smooth, ringed, spiny, knobbly), back crest, dorsal fin (fan, frill, spiky; a thin plate carried on links 6 to 10, each link holds its own slice), crest (coronet, spines, fan, horns), cheek fins, snout length, mouth, eyes, patterns, tail tip. Eight presets mix them.
-- The snout is a tube with its underside chamfered at 45 degrees (`snoutF`) so it prints without supports. Side dots (`gems`) are flatter on small tail links and the lower dot is left off links under 6 mm half width; round dots there made the print check flag overhangs.
-- Dress Up uses the snake's wardrobe (hat, glasses, neckwear, body wear on the torso, tail wear, tail holds). The Dress Up cards show the printed layout, so `shot` in the page file is in that layout's own coordinates (the head sits at the origin).
+Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
 
-Lion (2026-12-24, rebuilt): all 22 presets and 28 slider extremes are watertight with nothing floating; overhang is 150 to 750 mm² on presets, up to about 2100 mm² with the biggest head and mane together. `check-joints.mjs`: every joint moves and holds on the default, five presets and 14 extremes, including clearance 0.5 mm; smallest gap 0.31 mm at the 0.4 mm setting, weakest hold 0.35 mm. The jointed mane's balls have gaps of about 0.32 mm. All by calculation. Test first: the jointed mane and the neck.
+- It prints standing up as shown. The torso is one rigid piece that rises from the bed; `SPINE` in `baby-seahorse.js` gives its middle line, depth and width at each height, and `TORSO` is a lookup table of that curve. The belly leans forward by 45 degrees at most, and the centre of mass of body and head is about 3 mm inside the front edge of the foot (calculated), so it should stand without the tail.
+- **Rings:** `torso()` adds a ridge every 6.7 mm with a point on each edge (`EDGES`: a flat belly, wide sides, a narrow back). Each ridge climbs gently from below and drops sharply above, so it needs no support. The seam down each side is a groove.
+- **Fins:** the back crest, dorsal fin and head crest are flat plates in the middle plane (`web()`), with spines and round tips on top. The lower edge of the dorsal fin climbs at 45 degrees.
+- **Head:** turns on an upright `ballPin()` in the neck, 60 degrees each way and further, and nods about 9 degrees. The rings of the back carry on up the back of the head (`nape`). The jaw and snout overhang by about 80 mm²: use a small tree support, "on build plate only".
+- **Tail:** a chain of links on the bed that starts inside the foot (`foreLeg` in `kit.js`), 12 to 26 links. It prints in a wide curve; on screen `skeleton` winds it into a coil. The curled tip is one solid piece.
+- Checks: all 20 presets and 12 slider extremes are watertight with nothing floating, 64 to 180 mm² of overhang. `check-joints.mjs`: every joint moves and holds on the default, nine presets and ten extremes; smallest gap 0.33 mm at the 0.4 mm setting (0.26 at 0.35), weakest hold 0.40 mm (0.34 at 0.5). All by calculation. Test first: the neck, and the first tail joint inside the foot.

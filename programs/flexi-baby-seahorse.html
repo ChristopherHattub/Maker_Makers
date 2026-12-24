@@ -160,6 +160,68 @@
       function less(f, g) { return function (x, y, z) { return Math.max(f(x, y, z), -g(x, y, z)); }; }
       function grow(f, t) { return function (x, y, z) { return f(x, y, z) - t; }; }
 
+      // ---- Sculpting ----
+      // The skin of f at (x, y), seen from the front.
+      function facing(f, x, y) { var z = 40, v; while (z > -20 && (v = f(x, y, z)) > 0.01) z -= Math.max(v * 0.6, 0.02); return z; }
+      // Raises (deep < 0: sinks) the skin of f by `deep` along a line of points on it.
+      function ridge(f, lines, deep, wide) {
+        var near = any(lines);
+        return function (x, y, z) { var d = f(x, y, z); if (d > 4 || d < -4 || z < 0) return d; var q = near(x, y, z) / wide; return q > 3 ? d : d - deep * Math.exp(-q * q); };
+      }
+      function onto(f, pts) { return path(pts.map(function (q) { return [q[0], q[1], facing(f, q[0], q[1]), 0]; })); } // [x, y] points laid on the skin of f
+      function twin(f) { return function (x, y, z) { return f(Math.abs(x), y, z); }; } // the same on both sides
+      function saw(t) { return Math.abs(((t % 1) + 1) % 1 - 0.5) * 2; } // 0..1..0
+      // A closed outline through the points, rounded between them.
+      function curve(p) {
+        var out = [], n = p.length;
+        p.forEach(function (b, i) { var a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n]; for (var k = 0; k < 5; k++) { var t = k / 5, u = t * t, v = u * t; out.push([0, 1].map(function (q) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v); })); } });
+        return poly2(out);
+      }
+      // A lock of hair: a leaf with a ridge down its back, along a bent line from a to b (pulled towards m), its flat side facing n. w, h: half width and height at the widest.
+      function lock(a, m, b, n, w, h) {
+        var N = 6, P = [], i, j, axis = cap(a, b, 0), reach = 0;
+        for (i = 0; i <= N; i++) { var t = i / N; P.push([0, 1, 2].map(function (q) { return (1 - t) * (1 - t) * a[q] + 2 * t * (1 - t) * m[q] + t * t * b[q]; })); reach = Math.max(reach, axis(P[i][0], P[i][1], P[i][2])); }
+        var S = [];
+        for (i = 0; i < N; i++) {
+          var p = P[i], d = [P[i + 1][0] - p[0], P[i + 1][1] - p[1], P[i + 1][2] - p[2]], l = Math.hypot(d[0], d[1], d[2]), k = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]) / l / l, u = [n[0] - k * d[0], n[1] - k * d[1], n[2] - k * d[2]], v = Math.hypot(u[0], u[1], u[2]) || 1;
+          S.push([p[0], p[1], p[2], d[0], d[1], d[2], 1 / (l * l), u[0] / v, u[1] / v, u[2] / v]);
+        }
+        reach += Math.max(w, h);
+        return function (x, y, z) {
+          var far = axis(x, y, z) - reach; // never more than the real distance
+          if (far > 1) return far;
+          var best = BIG, bi = 0, bt = 0, bx, by, bz;
+          for (j = 0; j < N; j++) { var s = S[j], X = x - s[0], Y = y - s[1], Z = z - s[2], t = clamp((X * s[3] + Y * s[4] + Z * s[5]) * s[6], 0, 1); X -= t * s[3]; Y -= t * s[4]; Z -= t * s[5]; var q = X * X + Y * Y + Z * Z; if (q < best) { best = q; bi = j; bt = t; bx = X; by = Y; bz = Z; } }
+          var r = S[bi], up = bx * r[7] + by * r[8] + bz * r[9], side = Math.sqrt(Math.max(best - up * up, 0)), T = (bi + bt) / N, f = T < 0.42 ? 0.72 + 0.28 * Math.sin(T / 0.42 * Math.PI / 2) : Math.max(1 - Math.pow((T - 0.42) / 0.58, 1.3), 0.05);
+          var e = side / (w * f), g = Math.abs(up) / (h * f), k = Math.pow(Math.pow(e, 1.12) + Math.pow(g, 1.12), 0.8929);
+          return k < 1e-6 ? -Math.min(w, h) * f : (k - 1) * Math.sqrt(best) / k * 0.86;
+        };
+      }
+
+      // A flat outline looked up from a table of samples 0.5 mm apart, for outlines with many corners. r: how far out it is needed exactly.
+      function table2(g, r) {
+        var n = Math.ceil(r * 4) + 1, v = new Float32Array(n * n), i, j;
+        for (j = 0; j < n; j++) for (i = 0; i < n; i++) v[i + j * n] = g(i / 2 - r, j / 2 - r);
+        return function (x, y) {
+          var a = clamp((x + r) * 2, 0, n - 1.001), b = clamp((y + r) * 2, 0, n - 1.001), i = a | 0, j = b | 0, p = i + j * n, s = a - i, t = b - j, off = Math.hypot(Math.max(Math.abs(x) - r, 0), Math.max(Math.abs(y) - r, 0));
+          return (v[p] + (v[p + 1] - v[p]) * s) * (1 - t) + (v[p + n] + (v[p + n + 1] - v[p + n]) * s) * t + off;
+        };
+      }
+      // Many small shapes joined at once. Each 6 mm cube of space remembers which of them can matter in it.
+      function crowd(list, k) {
+        var S = 6, seen = new Map();
+        return function (x, y, z) {
+          var a = Math.floor(x / S), b = Math.floor(y / S), c = Math.floor(z / S), id = (a + 50) * 1e6 + (b + 50) * 1e3 + c + 50, near = seen.get(id), d, e, i;
+          if (!near) {
+            var v = list.map(function (f) { return f((a + 0.5) * S, (b + 0.5) * S, (c + 0.5) * S); }), m = Math.min.apply(null, v) + 11.5;
+            near = list.filter(function (f, n) { return v[n] <= m; }); seen.set(id, near);
+          }
+          d = near[0](x, y, z);
+          for (i = 1; i < near.length; i++) { e = near[i](x, y, z); if (e < d + k) d = smin(d, e, k); else if (e < d) d = e; }
+          return d;
+        };
+      }
+
       // ---- Marching cubes (case table worked out here instead of typed in) ----
       var CORNER = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
       var EDGE = [[0, 1], [1, 2], [3, 2], [0, 3], [4, 5], [5, 6], [7, 6], [4, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -330,6 +392,21 @@
         };
       }
 
+      // A ball on a stem. u: from the ball towards the piece it belongs to. The socket closes with a 45 degree roof when it opens downward.
+      function ballPin(c, u, R, stem, g, lean) {
+        function along(x, y, z) { return (x - c[0]) * u[0] + (y - c[1]) * u[1] + (z - c[2]) * u[2]; }
+        function dist(x, y, z) { return Math.hypot(x - c[0], y - c[1], z - c[2]); }
+        return {
+          c: c, R: R,
+          pin: function (len) { var s = cap(c, [c[0] + u[0] * len, c[1] + u[1] * len, c[2] + u[2] * len], stem, stem * 1.12); return function (x, y, z) { return smin(dist(x, y, z) - R, Math.max(s(x, y, z), along(x, y, z) - len), 0.8); }; }, // len: how far the stem goes, from the middle of the ball
+          cut: function (x, y, z) {
+            var d = dist(x, y, z), t = along(x, y, z), q = Math.sqrt(Math.max(d * d - t * t, 0)), w = y - c[1], s = d - R - g;
+            if (u[1] < 0.3 && w > 0) s = Math.min(s, Math.max((Math.hypot(x - c[0], z - c[2]) + w) * 0.7071 - R - g, w - (R + g) * 1.3));
+            return -Math.min(s, Math.max((q - stem - g - lean * Math.max(t, 0)) * 0.95, -t));
+          }
+        };
+      }
+
       // Solid all round the socket for ball r of joint J, up to the gap plane. A rounded head or stub curves away before it gets there
       // and leaves the ball nothing to hold on to, so its shape needs this added. Drawn like the socket, along +z.
       function cuff(J, r, g, wall, high) { // wall: thickness beside the cavity, high: not taller than this
@@ -399,7 +476,7 @@
         var lo = o.box[0], hi = o.box[1], g = lying ? new Grid([lo[0], lo[1], 0], [hi[0], hi[1], hi[2] - bed], o.cell || this.cell) : new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
         var cuts = B.cuts.map(function (c) { var b = worn ? Math.max(c[1], 0) : Math.max(-c[1], 0); return function (x, y, z) { return c[0](x, y, z) + b + (o.under || 0); }; });
         g.sample(print(f));
-        g.prop(o.reach || 0.9);
+        if (!o.free) g.prop(o.reach || 0.9); // free: hangs clear of the bed, as drawn
         (o.avoid || []).forEach(function (a) {
           var at = self.bones[a[0]] && self.bones[a[0]].at;
           if (at) cuts.push(function (x, y, z) { return (typeof a[1] === 'function' ? a[1](x, y, z) : a[1]) - at(x, y, z); });
@@ -450,6 +527,18 @@
           return f((c * a + q * b) / k, (c * b - q * a) / k, w / k) * k;
         };
       };
+
+      // Lets things drawn for an upright neck or a level tail be worn on a leaning one: a look at the rig turned about the x axis. o: origin, a: lean in radians.
+      function leaning(R, bone, o, a) {
+        var c = Math.cos(a), s = Math.sin(a), V = Object.create(Rig.prototype), at = R.bones[bone].at;
+        V.bones = {}; V.bones[bone] = { at: function (x, y, z) { return at(x, o[1] + y * c - z * s, o[2] + y * s + z * c); } };
+        Object.defineProperty(V, 'key', { get: function () { return R.key; }, set: function (v) { R.key = v; } });
+        V.add = function (b, name, f, color, q) {
+          var r = 0; q.box.forEach(function (v) { r = Math.max(r, Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])); });
+          R.add(b, name, function (x, y, z) { y -= o[1]; z -= o[2]; return f(x, y * c + z * s, z * c - y * s); }, color, Object.assign({}, q, { box: q.world || [[q.box[0][0], Math.max(o[1] - r, R.bones[b].bed), o[2] - r], [q.box[1][0], o[1] + r, o[2] + r]] }));
+        };
+        return V;
+      }
 
       // ---- Chains of links (arms, tails), printed in place ----
       // A link is drawn on its own with the middle of its inner ball at the origin and the chain running along +z.
@@ -610,7 +699,7 @@
         ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
         ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
         ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
-        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a']
+        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a'], ['Espresso', '#4d403c'], ['Pumpkin', '#f07f2e'], ['Lagoon', '#2a74a8']
       ];
       function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
 
@@ -772,7 +861,7 @@
             R.add(B, 'neck', wrap(ny, 2.7, 2.6), c1, nb);
             R.add(B, 'neckTrim', any([R.onFront(B, less(slab(box2(3.6, 3.3, 0.9), 1.6, 0.6), box2(1.9, 1.6, 0.4)), 0, ny, 0, 1, 2.2 + ex2), R.onFront(B, slab(box2(0.7, 2.6, 0.4), 1.4, 0.4), 0, ny, 90, 1, 2.2 + ex2)]), c2, nb);
           } else if (neck === 4 || neck === 6) {
-            var n = neck === 4 ? 8 : 4, cs = [];
+            var n = neck === 4 ? (n0.round ? 16 : 8) : 4, cs = []; // round: beads go all the way round
             for (i = -n; i <= n; i++) {
               a = i * (neck === 4 ? 0.19 : 0.31);
               var yy = ny - 3.4 * Math.max(0, Math.cos(a)), q = R.around(B, yy, a, zc);
@@ -1000,190 +1089,291 @@
       }
 
       // -----------------------------------------------------------------------
-      // Seahorse: a big-eyed head with a long snout on a chain of links, a fat ringed torso that tapers into a slim tail. Printed in place as a flat spiral.
+      // Seahorse: stands up and prints like that, in one piece. A rigid ringed torso rises from the bed, the head turns on a ball in the neck,
+      // and the tail is a chain of links that lies on the bed round it. Only the jaw and snout need supports.
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, SLIM_BACK, RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1)) }];
-      var PATTERNS = ['Plain', 'Patches', 'Diamonds', 'Stripes', 'Hearts', 'Dots', 'Saddles'], CRESTS = ['Coronet', 'Spines', 'Fan', 'Horns', 'Plain'], MOUTHS = ['Round tip', 'Smile', 'Open O', 'Plain'];
-      var BODIES = ['Smooth', 'Ringed', 'Spiny', 'Knobbly'], FINS = ['Fan', 'Frill', 'Spiky', 'Off'], RIDGES = ['Off', 'Spikes', 'Bumps'], TAILS = ['Curl', 'Pointed', 'Heart', 'Star', 'Bobble'];
-      var TORSO = 8, FIN0 = 3, FIN_N = 4; // links in the torso; the dorsal fin spans links FIN0 .. FIN0 + FIN_N - 1
+      var PATTERNS = ['Plain', 'Patches', 'Diamonds', 'Stripes', 'Hearts', 'Dots', 'Saddles'], CRESTS = ['Coronet', 'Spines', 'Webbed', 'Horns', 'Plain'], MOUTHS = ['Trumpet', 'Smile', 'Open O', 'Plain'];
+      var BODIES = ['Smooth', 'Ringed', 'Spiny', 'Knobbly'], FINS = ['Fan', 'Frill', 'Spiky', 'Off'], RIDGES = ['Off', 'Webbed', 'Spikes', 'Bumps'], TAILS = ['Curl', 'Pointed', 'Heart', 'Star', 'Bobble'];
+      // The torso from the bed up: z and y of its middle, half depth, half width. RING: mm between two rings, SEAT: where the head sits on the neck, NZ: the neck's axis.
+      var SPINE = [[-0.6, -3, 8.6, 7.6], [-0.4, 2, 8.6, 7.6], [0.8, 9, 9.2, 8.2], [4, 16.5, 11.4, 9.7], [8, 24, 13.9, 11.3], [10, 32, 14.8, 12], [9.7, 39.5, 13.9, 11.4], [7, 46.5, 12.1, 10.1], [3.6, 52.5, 9.9, 8.6], [1.6, 57, 7.8, 7.3], [1, 62, 6.4, 6.4], [1, 68, 6, 6]];
+      var RING = 6.7, SEAT = 59, NZ = 1, HEAD = [0, 70, 12.5], SKULL = [10.4, 10.8, 12.6];
 
-      // Sizes for the current sliders, in mm at 100% size. The head sits in front (z > 0); the links start behind it and spiral inwards.
+      // Sizes for the current sliders, in mm at 100% size.
       function layout(p) {
-        var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, chin: 0, links: [] }, i, l = L.links, n = Math.round(p.links), kind = Math.round(p.tailTip), T = TORSO;
-        L.hr = [9.2 * hk, 9.4 * hk, 10.6 * hk]; L.hc = [0, 9.6 * hk, -2.3 * hk]; L.top = L.hc[1] + L.hr[1]; L.hk = 0.5 * hk; L.wreath = true; L.ck = ck;
-        for (i = 0; i < n; i++) {
-          var a;
-          if (i < T) { // the torso: widest at the chest
-            var fat = [0.62, 0.72, 0.88, 1, 1, 0.9, 0.74, 0.62][i]; // slim neck, round belly, slim waist
-            a = { r: 3.2, w: 14 * fat * ck, h: 21.5 * lerp(fat, 1, 0.12) * ck, wall: 2.6, slope: 0.1, lift: i ? 0.14 : 0 };
-          } else { // the tail, thinner towards the tip
-            var t = (i - T) / Math.max(n - 1 - T, 1), f = lerp(1, 0.46, Math.pow(t, 0.85));
-            a = { r: 3, w: lerp(5.1, 8.2, (f - 0.46) / 0.54) * lerp(1, ck, 0.6), h: Math.max(lerp(9.4, 12.6, (f - 0.46) / 0.54) * lerp(1, ck, 0.6), 9.3), wall: 2.4, slope: 0.4, lift: i < T + 2 ? 0.22 : 0 };
-          }
-          a.round = 1; a.len = kind === 0 ? 17 : kind > 1 && kind < 4 ? 15 : 14; a.w = Math.round(a.w * 20) / 20; a.h = Math.round(a.h * 20) / 20; a.r = Math.round(a.r * 20) / 20;
-          l.push(a);
+        var g = p.gap / (p.size / 100), wide = Math.max(g - 0.5, 0), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i, l = L.links, n = Math.round(p.links), kind = Math.round(p.tailTip);
+        for (i = 0; i < n; i++) { // the tail, thinner towards the tip
+          var t = i / Math.max(n - 1, 1), f = 1 - Math.pow(t, 0.85), k = lerp(1, ck, 0.6);
+          var a = { r: 3 + 0.8 * wide, w: lerp(5.1, 7.4, f) * k, h: Math.max(lerp(9.4, 12, f) * k, 9.3) + 1.6 * wide, wall: 2.4, slope: 0.4, round: 1, len: kind === 0 ? 17 : kind > 1 && kind < 4 ? 15 : 14 };
+          a.w = Math.round(a.w * 20) / 20; a.h = Math.round(a.h * 20) / 20; if (kind === 0 && i === n - 1) a.side = 17; l.push(a);
         }
         sizeLinks(l, g);
-        L.r0 = 8.4 * hk; L.end = L.r0 + l[0].from; L.joint0 = hitch(l[0].from, l[0].r, g, 0);
-        // the printed spiral: rings `lane` apart, from the outside in
-        var tight = 0.23, hub = Math.max.apply(null, l.map(function (a) { return a.next; })) / tight, lane = 21 * ck + 4, len = l.reduce(function (s, a) { return s + a.next; }, 0), R = Math.sqrt(hub * hub + (len + 14) * lane / Math.PI);
-        L.chain = runLinks(l, 0, -L.r0, Math.PI, function (i) { if (i < 4) return 0.03; var b = Math.min(l[i - 1].next / Math.max(R, 22), tight); R -= lane * b / TAU / 2; return i < T ? Math.min(b, 0.1) : b; });
+        L.at = { x: 1.6, z: -2.6, turn: Math.PI - 0.68 }; // the first ball of the tail, inside the foot of the torso; the tail leaves backwards and to the side
+        L.tail = foreLeg(l, g, L.at);
+        L.chain = runLinks(l, L.at.x, L.at.z, L.at.turn, function (i) { return -lerp(0.2, 0.23, i / n); });
+        L.ball = [0, SEAT + 5.7, NZ]; L.jNeck = ballPin(L.ball, [0, -1, 0], 4.6, 2.4, g, 0.24);
+        L.hc = [0, SEAT + (HEAD[1] - SEAT) * hk, NZ + (HEAD[2] - NZ) * hk]; L.hr = [SKULL[0] * hk, SKULL[1] * hk, SKULL[2] * hk]; L.top = L.hc[1] + L.hr[1]; L.chin = SEAT - 8 * hk; L.wreath = true;
         return L;
       }
+      // Where a point of the middle plane lies along the torso (s, mm from the foot) and how far in front of its middle line (v), looked up in a table.
+      var TORSO = (function () {
+        var P = [], i, k, n = SPINE.length;
+        for (i = 0; i < n - 1; i++) for (k = 0; k < 8; k++) {
+          var a = SPINE[Math.max(i - 1, 0)], b = SPINE[i], c = SPINE[i + 1], d = SPINE[Math.min(i + 2, n - 1)], t = k / 8;
+          P.push([0, 1, 2, 3].map(function (q) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t); }));
+        }
+        P.push(SPINE[n - 1]);
+        P[0].push(0); for (i = 1; i < P.length; i++) P[i].push(P[i - 1][4] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+        var Z0 = -20, Y0 = -4, W = 116, H = 156, T = new Float32Array(W * H * 4);
+        for (var j = 0; j < H; j++) for (i = 0; i < W; i++) {
+          var z = Z0 + i / 2, y = Y0 + j / 2, best = 1e9, o = (i + j * W) * 4;
+          for (k = 0; k < P.length - 1; k++) {
+            var A = P[k], B = P[k + 1], dz = B[0] - A[0], dy = B[1] - A[1], u = clamp(((z - A[0]) * dz + (y - A[1]) * dy) / (dz * dz + dy * dy), 0, 1), ez = z - A[0] - u * dz, ey = y - A[1] - u * dy, q = ez * ez + ey * ey;
+            if (q < best) { best = q; T[o] = lerp(A[4], B[4], u); T[o + 1] = Math.sqrt(q) * (ez * dy - ey * dz < 0 ? -1 : 1); T[o + 2] = lerp(A[2], B[2], u); T[o + 3] = lerp(A[3], B[3], u); }
+          }
+        }
+        var out = [0, 0, 0, 0];
+        function look(y, z) { // [s, v, half depth, half width]; the same array every time
+          var a = clamp((z - Z0) * 2, 0, W - 1.001), b = clamp((y - Y0) * 2, 0, H - 1.001), i = a | 0, j = b | 0, o = (i + j * W) * 4, f = a - i, h = b - j, w = W * 4;
+          for (var q = 0; q < 4; q++) out[q] = (T[o + q] * (1 - f) + T[o + 4 + q] * f) * (1 - h) + (T[o + w + q] * (1 - f) + T[o + w + 4 + q] * f) * h;
+          return out;
+        }
+        return { look: look, long: P[P.length - 1][4], ring: function (n) { // the back of ring n: { z, y } on the middle line's rear, and which way is out
+          var s = n * RING, k = 0; while (k < P.length - 2 && P[k + 1][4] < s) k++;
+          var A = P[k], B = P[k + 1], u = clamp((s - A[4]) / (B[4] - A[4]), 0, 1), dz = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dz, dy), b = lerp(A[2], B[2], u);
+          return { z: lerp(A[0], B[0], u) - b * dy / l, y: lerp(A[1], B[1], u) + b * dz / l, nz: -dy / l, ny: dz / l, mz: lerp(A[0], B[0], u), my: lerp(A[1], B[1], u) };
+        } };
+      })();
+      function slope(t) { return ((t % 1) + 1.5) % 1 - 0.5; } // -0.5..0.5, 0 on every whole number
 
       function buildSeahorse(p, draft) {
-        var L = layout(p), g = L.g, R = new Rig(draft ? 1.2 : 0.6), S = new Rig(draft ? 1.3 : 0.68), fine = draft ? 1 : 0.55, hk = p.headSize / 100, sn = p.snout / 100, T = TORSO;
+        var L = layout(p), g = L.g, R = new Rig(draft ? 1.3 : 0.6), S = new Rig(draft ? 1.3 : 0.62), fine = draft ? 1 : 0.5, hk = L.hk, ck = L.ck, sn = p.snout / 100, i;
         function paint(k) { return COLORS[Math.round(p[k])][1]; }
         function col(slot, trim) { return itemColor(WARDROBE, p, slot, trim); }
         function skin(b, t) { var at = R.bones[b].at; return function (x, y, z) { return at(x, y, z) - t; }; }
-        var base = [p.size, p.gap, p.chub, draft ? 1 : 0].join(','), hide = paint('skin'), mark = paint('mark'), pat = Math.round(p.pattern), last = L.links.length - 1, back = Math.round(p.saddle), kind = Math.round(p.tailTip);
-        var bs = Math.round(p.body), ridge = Math.round(p.ridge), fin = Math.round(p.fin);
+        var base = [p.size, p.gap, p.chub, draft ? 1 : 0].join(','), hide = paint('skin'), mark = paint('mark'), pat = Math.round(p.pattern), last = L.links.length - 1, wear = Math.round(p.saddle), kind = Math.round(p.tailTip);
+        var bs = Math.round(p.body), ridgeKind = Math.round(p.ridge), fin = wear === 2 ? 3 : Math.round(p.fin);
         function key() { R.key = [base, p.headSize, p.snout].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
-        var dress0 = 2, dress1 = Math.min(last - 5, dress0 + (back === 1 ? 16 : 99)), seatLink = 4;
-        var blot = [null, any([rod2([0, 2.4], [-3, -1.6], 1.7, 1.5), rod2([-3, -1.6], [3, -1.6], 1.5), rod2([3, -1.6], [0, 2.4], 1.5, 1.7), disc2(2.4)], 1), poly2([[0, 3.7], [5, 0], [0, -3.7], [-5, 0]]), null, function (x, y) { return heart2(4)(x, y + 0.4); }, null, any([rod2([-4.6, 0], [4.6, 0], 2.2), disc2(3)], 1)][pat];
-        var ringed = function (a, i) { return i < T + 2; };
 
+        // ---- torso ----
+        function hub(x, z) { return Math.hypot(x, z - NZ); }
+        function dish(x, y, z) { return (y - SEAT + g - 0.86 * Math.max(hub(x, z) - 3, 0)) * 0.75; }
+        // d: distance to the torso; q: where the point is on it: [mm along it, angle round it from the front, how close to an edge, 0 to 1]
+        var Q = [0, 0, 0], EDGES = [-0.52, 0.52, 1.86, 2.7, 3.6]; // the angles of its edges: a flat belly, wide sides with the seam down the middle, and a narrow back
+        function torso(x, y, z) {
+          var t = TORSO.look(y, z), s = t[0], v = t[1], m = 1 + (ck - 1) * clamp((s - 8) / 14, 0, 1) * clamp((62 - s) / 12, 0, 1), B = t[2] * m, A = t[3] * m, ax = Math.abs(x) / A, av = v / B, rho = Math.hypot(ax, av), len = Math.hypot(x, v);
+          if (rho > 1.9) return len * (1 - 1.35 / rho);
+          var ph = Math.atan2(ax, av), k = ph < EDGES[1] ? 0 : ph < EDGES[2] ? 1 : ph < EDGES[3] ? 2 : 3, mid = (EDGES[k] + EDGES[k + 1]) / 2, half = EDGES[k + 1] - mid, edge = Math.abs(ph - mid) / half;
+          var flatness = bs === 0 ? 1 : 0.99 * lerp(1, Math.cos(half) / Math.cos(ph - mid), 0.5);
+          Q[0] = s; Q[1] = ph; Q[2] = edge;
+          var d = rho > 0.02 ? len * (1 - flatness / rho) : -Math.min(A, B);
+          if (bs && d < 4 && d > -4) {
+            var ds = slope(s / RING) * RING, on = clamp((s - 3) / 3, 0, 1) * clamp(((bs === 1 ? 61.5 : 57) - s) / 2, 0, 1), c = edge * edge; c *= c;
+            var up = Math.exp(-Math.pow(ds / (ds < 0 ? 2 : 0.85), 2)); // a gentle climb below each ring, so that it prints
+            d -= on * (bs === 1 ? up * (0.95 + 0.85 * c * edge) - 0.35 : bs === 2 ? up * (0.45 + 2.2 * c * c) - 0.2 : Math.exp(-ds * ds / 3.4) * 1.7 * c - 0.15);
+            var w = (ph - 1.16 - 0.04 * Math.sin(s / RING * TAU)) * 12; // the seam between belly and back
+            if (w < 3 && w > -3) d += 1.4 * Math.exp(-w * w / 0.4) * clamp((s - 12) / 4, 0, 1) * clamp((58 - s) / 4, 0, 1);
+          }
+          return d * 0.8;
+        }
+        function foot(x, y, z) { return smax((Math.hypot(x / 7.6, (z - 0.6) / 10) - 1) * 7.6, y - 4, 4); }
+        var bw = 15 * ck + 2, BB = { box: [[-bw, 0, -13], [bw, SEAT + 8, 29 * ck]] };
+        R.bone('chest', 0, [[dish, -0.2], L.tail.cuts[0], L.tail.cuts[1]]);
+        key('body');
+        R.add('chest', 'chest', any([function (x, y, z) { return smax(torso(x, y, z), dish(x, y, z), 1.2); }, foot, L.tail.host], 2), hide, Object.assign({ add: L.jNeck.pin(12), cell: draft ? 1.2 : 0.5 }, BB));
+        var chestAt = R.bones.chest.at, skinBox = { box: BB.box, cell: draft ? 1 : 0.5, reach: 1.2 };
+        function plate(name, f, half, color, bone, box) { R.add(bone || 'chest', name, function (x, y, z) { return smax(f(z, y), Math.abs(x) - half, 0.6) * 0.9; }, color, { box: box, cell: draft ? 0.8 : 0.42, free: true }); }
+        function bar(a, b, r0, r1) { return cap([0, a[1], a[0]], [0, b[1], b[0]], r0, r1); }
+        function between(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; }
+        // A web over spines: from start, over each tip with a hollow between them, to end. In the middle plane, [z, y].
+        function web(start, tips, end, roots, sag) {
+          var o = [start];
+          tips.forEach(function (t, i) {
+            o.push(t);
+            if (i < tips.length - 1) { var m = between(t, tips[i + 1], 0.5), r = between(roots[i], roots[i + 1], 0.5); [0.2, 0.5, 0.8].forEach(function (u) { var q = between(t, tips[i + 1], u); o.push(between(q, r, sag * (u === 0.5 ? 1 : 0.72) * (m ? 1 : 1))); }); }
+          });
+          return poly2(o.concat([end]));
+        }
+
+        // ---- down the back: a webbed crest, then the dorsal fin, then knobs ----
+        var SB = [[-3, 0, -24], [3, SEAT + 12, 12]], rings = [8, 7].map(TORSO.ring), low = [3, 2].map(TORSO.ring);
+        if (wear !== 1) {
+          key('body', 'ridge', 'saddle');
+          if (ridgeKind === 1) {
+            var tips = [[-12.6, 60.6], [-12.2, 54], [-10.8, 47.4], [-8.8, 41.4]], roots = [[-3, 57], [-3.8, 52.4], [-3, 46.8], [-2.2, 41]];
+            plate('ridge', web([-3, 57.6], tips, [0, 36], roots, 0.17), 0.95, mark, 'chest', SB);
+            R.add('chest', 'ridgeTip', any(tips.map(function (t) { return ball([0, t[1], t[0] + 0.6], 1.6); })), mark, { box: SB, cell: fine, free: true });
+            R.add('chest', 'ridgeSpine', any(tips.map(function (t, i) { return bar(roots[i], between(roots[i], t, 0.74), 1.6, 1.15); })), paint('gemA'), { box: SB, cell: fine, free: true });
+          } else if (ridgeKind) R.add('chest', 'ridge', any(rings.map(function (q) { return ridgeKind === 2 ? cap([0, q.y, q.z + 1], [0, q.y + 2.4, q.z - 5], 2, 0.6) : ell([0, q.y, q.z - 0.2], [2.4, 2.3, 2.2]); })), mark, { box: SB, cell: fine, free: true });
+          if (ridgeKind) {
+            R.add('chest', 'ridgeLow', any(low.map(function (q) { return ball([0, q.y + 1.3, q.z - 1.9], 1.5); })), mark, { box: SB, cell: fine, free: true, avoid: [] });
+            R.add('chest', 'ridgeLowBase', any(low.map(function (q) { return cap([0, q.y - 0.4, q.z + 1], [0, q.y + 0.8, q.z - 1.2], 1.9, 1.5); })), paint('gemA'), { box: SB, cell: fine, free: true });
+          }
+        }
+        if (fin < 3) { // stands on the back, its lower edge climbing at 45 degrees so that it prints without supports
+          key('body', 'fin');
+          var F0 = [-3.4, 32], N = 5, tipsF = [], rootsF = [];
+          for (i = 0; i < N; i++) { var an = lerp(0.22, 1.44, i / (N - 1)), len = (fin === 2 ? [11, 13.8, 14.8, 13.6, 10.6] : [13.8, 15.2, 15.6, 14.8, 13])[i]; tipsF.push([F0[0] - len * Math.cos(an), F0[1] + len * Math.sin(an)]); rootsF.push([F0[0] - 2 * Math.cos(an), F0[1] + 2 * Math.sin(an)]); }
+          plate('fin', web([2, 16.8], tipsF, [2, 40], rootsF, fin === 0 ? 0.13 : fin === 1 ? -0.1 : 0.45), 0.95, mark, 'chest', SB);
+          R.add('chest', 'finRays', any(tipsF.map(function (t, i) { return bar(rootsF[i], between(rootsF[i], t, i % 2 ? 0.66 : 0.52), 1.7, 0.95); }).concat([ell([0, F0[1] + 1, F0[0] + 1], [2.2, 5.4, 3])]), 0.8), hide, { box: SB, cell: draft ? 0.9 : 0.42, free: true });
+        }
+
+        // ---- markings: between the rings, on both sides of the belly and the back ----
+        var blot = [null, any([disc2(2.5), rod2([-1.6, -1], [1.8, 1.2], 1.7)], 1), poly2([[0, 2.7], [3.1, 0], [0, -2.7], [-3.1, 0]]), null, function (x, y) { return heart2(2.7)(x, y + 0.3); }, disc2(1.5), null][pat];
+        if (pat) {
+          key('body', 'pattern', 'saddle');
+          R.add('chest', 'marks', function (x, y, z) {
+            var d = chestAt(x, y, z) - 0.42; if (d > 1.5) return d;
+            torso(x, y, z); var s = Q[0], ph = Q[1], m = slope(s / RING - 0.5) * RING, n = Math.round(s / RING - 0.5), e;
+            if (pat === 3) e = (n % 2 ? 9 : Math.abs(m) - 1.5);
+            else if (pat === 6) e = Math.max(n % 2 ? 9 : Math.abs(m) - 2.2, 1.95 - ph > 0 ? (1.95 - ph) * 9 : -9);
+            else e = Math.min(blot((ph - 0.84) * 11, m), blot((ph - 1.85) * 11, m));
+            return Math.max(d, e, (9 - s) * 0.7, (s - 56) * 0.7);
+          }, mark, skinBox);
+        }
+
+        // ---- tail ----
+        var tailMark = [null, any([rod2([0, 2.4], [-3, -1.6], 1.7, 1.5), rod2([-3, -1.6], [3, -1.6], 1.5), rod2([3, -1.6], [0, 2.4], 1.5, 1.7), disc2(2.4)], 1), poly2([[0, 3.7], [5, 0], [0, -3.7], [-5, 0]]), null, function (x, y) { return heart2(4)(x, y + 0.4); }, null, any([rod2([-4.6, 0], [4.6, 0], 2.2), disc2(3)], 1)][pat];
+        var tint = kind === 0 ? last - 3 : last; // the end of a curled tail is in the marking colour
         buildLinks(S, L.links, {
-          g: g, id: 'link', first: false, fine: fine, color: function (i) { return i === last && kind !== 1 ? mark : hide; }, key: function (i) { return [base, p.links, i === last ? kind : 0, bs, i < T ? 0 : 1].join(','); },
-          same: function (i) { // what a link wears besides its sizes
-            var on = back && i >= dress0 && i <= dress1, fi = fin < 3 && i >= FIN0 && i < FIN0 + FIN_N;
-            return [i === last, i === 1, on ? back === 3 ? (i - dress0) % 3 : back + (i - dress0) % 2 : '', pat === 3 ? i % 2 : '', p.tailwear && i > last - 6 ? i : '', fi ? i : '', ridge && i < T + 5 ? i : '', bs === 3 ? i % 2 : ''].join();
-          },
-          sole: function (a, i) { return i < T || (i === last && kind !== 1) ? null : { y: 0.17 * a.h, name: 'belly' + (i + 1), color: paint('tummy') }; },
+          g: g, id: 'link', first: false, fine: fine, color: function (i) { return i >= tint && kind !== 1 ? mark : hide; }, key: function (i) { return [base, p.links, i === last ? kind : 0, bs].join(','); },
+          same: function (i) { return [i === last, i >= tint, pat === 3 ? i % 2 : '', p.tailwear && i > last - 6 ? i : '', ridgeKind && i < 3 ? i : ''].join(); }, // what a link wears besides its sizes
+          sole: function (a, i) { return i >= tint ? null : { y: 0.17 * a.h, name: 'belly' + (i + 1), color: paint('tummy') }; },
           shape: function (a, i, tip) {
             var c = a.from, k = a.w / 4.8, l = [], j, body;
             if (!tip) {
               body = linkBody(a, false, 0.3);
-              var m = lerp(a.from, a.to, 0.52);
-              if (i < T && bs === 1) return function (x, y, z) { var c2 = Math.cos(4 * Math.atan2(x / a.w, (y - a.h * 0.44) / (a.h * 0.56))); return Math.max(body(x, y, z) - (0.8 + 1.1 * c2 * c2 * c2 * c2) * Math.exp(-Math.pow((z - m) / 2.4, 2)), -y); }; // a raised ring round the plate, with a point at every corner
-              if (i < T && bs === 3) { // knobs along the shoulders of every plate, sitting on the skin
-                var knobs = [], hh = a.h * 0.56, kr = 1.7 * Math.sqrt(a.w / 9.8);
-                [-1, 1].forEach(function (s) { [0.4, 0.74].forEach(function (u) { knobs.push(ball([s * a.w * u, hh * (0.78 + Math.sqrt(1 - u * u)) - 0.3, m], kr)); }); });
-                knobs.push(ball([0, hh * 1.78 - 0.3, m], kr * 1.05));
-                return any([body, any(knobs)], 0.5);
-              }
-              return body;
+              if (!bs) return body;
+              var m = lerp(a.from, a.to, 0.6), high = bs === 2 ? 1.7 : 1, hh = a.h * 0.56;
+              return function (x, y, z) { // a raised ring with a point on every edge, and a small button on top
+                var d = body(x, y, z); if (d > 4) return d;
+                var ph = Math.atan2(x / a.w, (y - a.h * 0.44) / hh), c2 = Math.cos(4 * ph), e = c2 * c2 * c2 * c2; if (Math.abs(ph) > 1.9) e = 0;
+                return Math.max(d - (0.35 + high * e) * Math.exp(-Math.pow((z - m) / (z < m ? 1.9 : 1.2), 2)), -y);
+              };
             }
             if (kind === 1) return function (x, y, z) { var u = clamp((z - c) / a.len, 0, 1), w = a.w * (1.05 - 0.72 * u), h = a.h * (0.56 - 0.36 * u); return (Math.hypot(x / w, (y - h * 0.78) / h) - 1) * Math.min(w, h) * 0.9; };
-            if (kind === 0) { for (j = 0; j < 4; j++) { var q = (3.8 - j * 0.6) * Math.min(k * 1.3, 1.1); l.push(ell([0, q * 0.85, c + 2.4 + j * 3.4], [q, q * 0.95, 2.6 - 0.2 * j])); } return any(l, 0.5); }
+            if (kind === 0) { var hx = 0, hz = c + 1.6, hd = 0; for (j = 0; j < 9; j++) { var q = 4.1 - j * 0.24; l.push(put(ell([0, q * 0.86, 0], [q, q, 1.9]), [hx, 0, hz], 0, 1, 0, hd * 360 / TAU)); hd -= 0.36; hx += 2.5 * Math.sin(hd); hz += 2.5 * Math.cos(hd); } return any(l, 0.7); }
             if (kind === 4) return ell([0, 4.2, c + 5], [5, 4.6, 5.4]);
             return any([linkBody(Object.assign({}, a, { to: c + 7 }), true), put(pillow(kind === 2 ? heart2(6) : star2(5, 7.6, 4), 1.2, 1.8), [0, 2.6, c + 7.4], 0, 1, kind === 2 ? 90 : -90)], 1);
           },
           deco: function (a, i, c) {
             if (c.tip) return tailWear(p, S, c.id, i, a, last, { col: col, fine: fine, mid: c.mid, top: c.top(c.mid) });
-            var n = i + 1, k = a.w / 7.7, thin = Object.assign({}, c.box, { reach: 1.4, under: 0.1 }), dressed = back && i >= dress0 && i <= dress1, bare = dressed && back === 1, m = c.mid, at = c.at, ty = c.top(m);
-            S.key += '|' + [pat, p.gems, p.scales, bare, bs, ridge, fin].join(',');
-            if (pat && !bare) S.add(c.id, 'mark' + n, function (x, y, z) {
-              var d = pat === 3 ? Math.abs(z - m) - 1.9 * k : pat === 5 ? Math.min(Math.hypot(Math.abs(x) - 3.4 * k, z - m), Math.hypot(Math.abs(x) - 6.2 * k, z - m - 0.6 * k) + 0.4) - 1.6 * k : blot(x / k, (m - z) / k) * k;
+            var n = i + 1, k = a.w / 7.7, thin = Object.assign({}, c.box, { reach: 1.4, under: 0.1 }), m = c.mid, at = c.at, ty = c.top(m);
+            S.key += '|' + [pat, p.gems, bs, ridgeKind].join(',');
+            if (pat && i < tint) S.add(c.id, 'mark' + n, function (x, y, z) {
+              var d = pat === 3 ? Math.abs(z - m) - 1.9 * k : pat === 5 ? Math.min(Math.hypot(Math.abs(x) - 3.4 * k, z - m), Math.hypot(Math.abs(x) - 6.2 * k, z - m - 0.6 * k) + 0.4) - 1.6 * k : tailMark(x / k, (m - z) / k) * k;
               return Math.max(at(x, y, z) - 0.45, d, a.h * (pat === 3 ? 0.24 : 0.5) - y, a.front(x, y, z) + 0.5);
             }, pat === 3 && i % 2 ? paint('gemB') : mark, thin);
-            function side(y, z, r) { return any([-1, 1].map(function (s) { var x = a.w + 2; while (x > 0 && at(s * x, y, z) > 0) x -= 0.1; return ell([s * (x - 0.15), y, z], r); })); }
-            if (p.gems >= 1 && !bare && i >= T) { // along the tail only
-              var gx = 0.8 * Math.min(1, k * 1.5); // small links get flatter dots, so their undersides are not overhangs
-              S.add(c.id, 'gemA' + n, side(a.h * 0.42, m + 1.2 * k, [gx, Math.max(1.6 * k, 1.1), Math.max(1.05 * k, 0.8)]), paint('gemA'), thin);
-              if (a.w >= 6) S.add(c.id, 'gemB' + n, side(a.h * 0.235, m - 0.2 * k, [gx * 0.9, Math.max(0.85 * k, 0.9), Math.max(1.35 * k, 0.9)]), paint('gemB'), thin);
+            if (p.gems >= 1 && i < tint) S.add(c.id, 'gemA' + n, any([-1, 1].map(function (s) { var y = a.h * 0.3, x = a.w + 3; while (x > 0 && at(s * x, y, m + 0.6) > 0) x -= 0.1; return ell([s * (x - 0.1), y, m + 0.6], [0.9, Math.max(1.3 * k, 1.1), Math.max(1.3 * k, 1.1)]); })), paint('gemA'), thin);
+            if (ridgeKind && i < 3) { // the knobs of the back run on over the first links
+              S.add(c.id, 'knob' + n, ball([0, ty + 0.9, m], 1.5 - 0.15 * i), i % 2 ? paint('gemB') : mark, thin);
+              S.add(c.id, 'knobBase' + n, cap([0, ty - 1.4, m], [0, ty + 0.1, m], 1.9 - 0.15 * i, 1.6 - 0.15 * i), paint('gemA'), thin);
             }
-            if (p.scales >= 1 && !bare) S.add(c.id, 'scales' + n, any([[0.72, -1.7], [0.72, 0.5], [0.6, -0.6], [0.6, 1.7]].map(function (q) { return side(a.h * q[0], m + q[1] * k, [0.45, 1 * k, 1.05 * k]); })), hide, thin);
-            // the crest down the back: orange spikes or bumps, smaller towards the tail
-            var j, finned = fin < 3 && i >= FIN0 && i < FIN0 + FIN_N;
-            if (ridge && i < T + 5 && !bare && !finned) {
-              var kk = clamp(a.w / 9.8, 0.5, 1.1), hh = (bs === 2 && i < T ? 7.4 : 5.4) * lerp(1, 0.5, clamp((i - 2) / (T + 4), 0, 1)) * kk;
-              S.add(c.id, 'ridge' + n, ridge === 1 ? cap([0, ty - 1.4, m], [0, ty + hh, m - 0.9 * kk], 2.2 * kk, 0.55 * kk) : ell([0, ty + 0.2 * kk, m], [2.7 * kk, 2.2 * kk + 0.3, 2.7 * kk]), mark, thin);
-            } else if (bs === 2 && i < T && !bare && !finned) { // spiny: a row of spikes whatever the back crest says
-              var ks = clamp(a.w / 9.8, 0.5, 1.1);
-              S.add(c.id, 'ridge' + n, cap([0, ty - 1.4, m], [0, ty + 6.6 * ks, m - 1 * ks], 2.2 * ks, 0.5 * ks), mark, thin);
-            }
-            // the dorsal fin: a thin plate standing on the lower back, its outline running on across five links
-            if (fin < 3 && i >= FIN0 && i < FIN0 + FIN_N) {
-              j = i - FIN0; var z0 = a.from - 2, z1 = a.to + 1, ft = Object.assign({}, c.box, { reach: 1.6, cell: draft ? 0.7 : 0.4, under: 0.1 });
-              S.add(c.id, 'fin' + n, function (x, y, z) {
-                var u = (j + clamp((z - z0) / (z1 - z0), 0, 1)) / FIN_N, h0 = ty - 1.6, H = 13 * Math.pow(Math.sin(Math.PI * clamp(u * 0.92 + 0.04, 0, 1)), 0.75) + 2.2, top = h0 + H;
-                if (fin === 0) top -= 2 * Math.abs(Math.sin(u * Math.PI * 5)) * (H > 5 ? 1 : 0); // rays
-                else if (fin === 1) top += 1.2 * Math.sin(u * Math.PI * 10); // a ruffled edge
-                else top = h0 + 2 + (H - 2) * (Math.abs(((u * 10) % 1) - 0.5) * 2) * 0.5 + (H - 2) * 0.5; // spiky: a saw
-                return Math.max(Math.abs(x) - 0.8, y - top, h0 - y - 3, z0 - z, z - z1) * 0.9;
-              }, mark, ft);
-            }
-            if (i === 1) collar(p, S, a, c, { col: col });
-            if (dressed && back !== 2) slimWear(p, S, a, c, i - dress0, { col: col });
             if (i > last - 6) tailWear(p, S, c.id, i, a, last, { col: col, fine: fine, mid: m, top: ty });
           }
         });
         placeLinks(R, S, 'link', L.chain);
         L.links.forEach(function (a, i) { shareLink(R, S, 'link' + i, L.chain[i]); });
 
-        // ---- head: a round skull, a long snout with a flat underside, a crest on top ----
-        var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 19 * hk, ex = 5.9 * hk * eg, ey = 11.6 * hk, es = p.eyeSize / 100 * hk * 0.92, sl = (8 + 12 * sn) * hk, HB = { box: [[-W, 0, -L.end - 2], [W, 38 * hk, sl + 6 * hk]] };
-        var skull = ell([0, 9.6 * hk, -2.3 * hk], [9.2 * hk, 9.4 * hk, 10.6 * hk]);
-        var tube = any([cap([0, 5.4 * hk, 3 * hk], [0, 3.6 * hk, sl - 1.5 * hk], 5.8 * hk, 3.1 * hk), ell([0, 3.9 * hk, sl], [4.3 * hk, 4 * hk, 2.3 * hk])], 1.6), snoutF = function (x, y, z) { // the underside is chamfered at 45 degrees so the snout needs no supports
-          var t = clamp((z - 3 * hk) / (sl - 3 * hk), 0, 1); return Math.max(tube(x, y, z), (Math.abs(x) - (lerp(2.6, 1.7, t) * hk + y)) * 0.7071);
-        };
-        var headF = any([skull, snoutF, ell([0, 5 * hk, -5.5 * hk], [8.4 * hk, 5.4 * hk, 8 * hk])].concat([-1, 1].map(function (s) { return ell([s * 5.4 * hk, 6.2 * hk, 0.2 * hk], [(3.4 + 3.4 * chk) * hk, 5.2 * hk, 6.5 * hk]); }), [around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)]), 4.2 * hk);
-        var wall = L.end - g / 2, sock = around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0);
-        R.bone('head', 0, [[sock, 0.3], [function (x, y, z) { return -z - wall; }, 0]]);
-        key('cheeks');
-        R.add('head', 'head', function (x, y, z) { return smax(headF(x, y, z), -z - wall + 0.1, 2.4); }, hide, HB);
-        var at = R.bones.head.at, thin = { box: HB.box, cell: draft ? 0.8 : 0.45, reach: 1.4 };
-        function topAt(x, z) { var y = 40 * hk; while (y > 0 && at(x, y, z) > 0) y -= 0.1; return y; }
-        var crest = Math.round(p.crest);
-        if (crest < 4) {
-          key('cheeks', 'crest');
-          var sp = [], cr = [];
-          if (crest === 0) [-2, -1, 0, 1, 2].forEach(function (q) { // a coronet of five spikes across the skull
-            var x = q * 3.3 * hk, z = (-1.6 - 0.7 * Math.abs(q)) * hk, y = topAt(x, z) - 1.8 * hk, len = (8.8 - 1.5 * Math.abs(q)) * hk;
-            sp.push(cap([x, y, z], [x * 1.3, y + len, z - 0.9 * hk], 2.3 * hk, 0.6 * hk));
-          });
-          else if (crest === 1) [[3.6, 4.6], [0.4, 6.6], [-2.8, 7.8], [-6, 6.4], [-9, 4.6]].forEach(function (q) { // spines swept back along the middle
-            var z = q[0] * hk, y = topAt(0, z) - 1.6 * hk, len = q[1] * hk;
-            sp.push(cap([0, y, z], [0, y + len, z - len * 0.55], 2.1 * hk, 0.55 * hk));
-          });
-          else if (crest === 2) { // a scalloped fan standing on the skull
-            var zc = -3.4 * hk, yc = topAt(0, zc) - 3 * hk;
-            cr.push(function (x, y, z) { var dz = z - zc, dy = y - yc, an = Math.atan2(dy, dz), ray = Math.cos(an * 7), d = Math.hypot(dz, dy) - (10.4 + 1.5 * ray + (ray > 0.8 ? 0.5 : 0)) * hk; return Math.max(Math.abs(x) - (1 + 0.35 * Math.max(ray, 0)) * hk, d, yc - 2 * hk - y) * 0.9; });
-          } else [-1, 1].forEach(function (s) { // two curved horns
-            var y = topAt(s * 4.2 * hk, -1.8 * hk) - 1.8 * hk;
-            sp.push(path([[s * 3.6 * hk, y, -1.8 * hk, 2.6 * hk], [s * 6 * hk, y + 4.4 * hk, -2.4 * hk, 1.8 * hk], [s * 7.4 * hk, y + 9 * hk, -3.2 * hk, 0.8 * hk]]));
-          });
-          R.add('head', 'crown', any(sp.concat(cr), 0.7 * hk), mark, thin);
+        // ---- head, drawn at 100% round the neck: a round skull, a long snout that flares at the tip, brows and cheeks ----
+        function H1(f) { return function (x, y, z) { return f(x / hk, (y - SEAT) / hk + SEAT, (z - NZ) / hk + NZ) * hk; }; }
+        function P1(q) { return [q[0] * hk, SEAT + (q[1] - SEAT) * hk, NZ + (q[2] - NZ) * hk]; }
+        function onSkull(az, el, r) { return [HEAD[0] + (SKULL[0] + (r || 0)) * Math.sin(az) * Math.cos(el), HEAD[1] + (SKULL[1] + (r || 0)) * Math.sin(el), HEAD[2] + (SKULL[2] + (r || 0)) * Math.cos(az) * Math.cos(el)]; }
+        var chk = p.cheeks / 100, mouth = Math.round(p.mouth), eg = p.eyeGap / 100;
+        var sd = [0, -0.36, 0.933], s0 = [0, 64.4, 21.6], sl = 5 + 8.6 * sn, tipC = [0, s0[1] + sd[1] * sl, s0[2] + sd[2] * sl];
+        function snoutPart(x, y, z) { // along the snout: u from the head, w off its middle line
+          var dy = y - s0[1], dz = z - s0[2], u = dy * sd[1] + dz * sd[2], v = dy * sd[2] - dz * sd[1], w = Math.hypot(x, v), t = clamp(u / sl, 0, 1), r = lerp(5.4, 3.6, Math.sqrt(t)) + (mouth === 3 ? 0 : 1.5 * Math.exp(-Math.pow((u - sl) / 1.7, 2)));
+          var d = smax((w - r) * 0.9, u - sl - 1.2, 1.4); d = Math.max(d, -u - 8);
+          return mouth === 3 ? d : smax(d, (mouth === 2 ? 2.5 : 1.9) - w - 0.35 * Math.max(sl + 1.2 - u, 0) * 1.6, 0.6); // a round mouth, narrowing inwards
         }
-        if (p.fins >= 1) { // small fan fins behind the cheeks, flaring out
+        function nape(x, y, z) { // the rings of the back run on up behind the head
+          var q = (Math.hypot(x / 8.2, (y - 69) / 10.5, (z - 0.4) / 9) - 1) * 8, e = slope((y - 63.5) / RING) * RING, w = Math.abs(Math.sin(2 * Math.atan2(x, 1 - z)));
+          return q > 4 || q < -4 ? q : q - (0.8 + 0.8 * Math.pow(1 - w, 4)) * Math.exp(-Math.pow(e / (e < 0 ? 2.1 : 0.95), 2)) * clamp((2.6 - z) / 4, 0, 1) * clamp((75 - y) / 4, 0, 1);
+        }
+        var HF = any([ell(HEAD, SKULL), nape, snoutPart, cap([0, 62, 14], [0, 61.6, 22], 5.8, 4), twin(ell([5.2, 65, 13.6], [4.2 + 1.8 * chk, 5.6, 7.4]))], 3);
+        HF = any([HF, ball([0, L.ball[1], NZ], 4.6 + g + 1.8)], 1.5);
+        var eye = onSkull(0.94 * eg, 0.16), brow = [];
+        for (i = 0; i <= 6; i++) { var ba = lerp(0.2, 1.75, i / 6), bq = onSkull(0.94 * eg, 0.16); brow.push([bq[0] + (Math.cos(ba) * 4.5) * 0.62, bq[1] + 4.9 * Math.sin(ba), bq[2] - Math.cos(ba) * 4.3 * 0.78, 0]); }
+        HF = (function (f) { var b = twin(path(brow)), ch = twin(any([[1.62, -0.24], [1.78, -0.4], [1.5, -0.44]].map(function (q) { return ball(onSkull(q[0], q[1], 0.9), 1.05); }), 0.3)); return function (x, y, z) { var d = f(x, y, z); if (d > 4 || d < -4) return d; var q = b(x, y, z) / 1.5; return smin(d - (q < 3 ? 1.5 * Math.exp(-q * q) : 0), ch(x, y, z), 0.5); }; })(HF);
+        if (mouth === 1 || mouth === 0) HF = ridge(HF, [twin(onto(HF, [[3.6, 60.4], [5.6, 61], [7.4, 62.6], [8.4, 64.6]]))], mouth === 1 ? -0.9 : -0.7, 0.8);
+        // the underside: a cone over the neck, then falling away towards the jaw at 45 degrees
+        function under(x, y, z) { var r = hub(x, z); return (SEAT + (r < 7.4 ? Math.max(r - 3, 0) : 4.4 - (r - 7.4) * 1.08) - y) * 0.68; }
+        var HB = { box: [P1([-18, SEAT - 10, -17]), P1([18, 92, 41 + 9 * Math.max(sn - 1, 0)])], cell: draft ? 1.1 : 0.5, free: true };
+        R.bone('head', L.chin - 2, [[under, -0.2], [L.jNeck.cut, 0.3]]);
+        key('cheeks', 'mouth', 'eyeGap');
+        R.add('head', 'head', H1(function (x, y, z) { return HF(x, y, z) * 0.85; }), hide, HB);
+        var thin = { box: HB.box, cell: draft ? 0.8 : 0.42, free: true };
+        function headPlate(name, f, half, color) { R.add('head', name, H1(function (x, y, z) { return smax(f(z, y), Math.abs(x) - half, 0.6) * 0.9; }), color, thin); }
+
+        // ---- crest and cheek fins ----
+        var crest = p.hat ? 4 : Math.round(p.crest);
+        key('cheeks', 'crest', 'hat');
+        if (crest === 2) {
+          var ct = [[22.4, 81.6], [15.6, 87.4], [7.2, 87.6], [-1.4, 83.8], [-8.6, 77.4], [-12, 69.6]], cr = [[19, 74], [14.6, 76], [9, 76], [4, 74.6], [-1.6, 72], [-4, 67.8]];
+          headPlate('crown', web([23, 74], ct, [-2, 61], cr, 0.17), 1, mark);
+          R.add('head', 'crownTip', H1(any(ct.map(function (t) { return ball([0, t[1] - 0.5, lerp(t[0], 6, 0.04)], 1.75); }))), mark, thin);
+          R.add('head', 'crownSpine', H1(any(ct.map(function (t, i) { return bar(cr[i], between(cr[i], t, 0.78), 2.4, 1.2); }), 0.4)), hide, thin);
+        } else if (crest < 4) {
+          var sp = [];
+          if (crest === 0) [-2, -1, 0, 1, 2].forEach(function (q) { var a = onSkull(q * 0.5, 1.12 - Math.abs(q) * 0.12, -1.6), y = 9.4 - 1.5 * Math.abs(q); a[2] = HEAD[2] - 1.2; sp.push(cap([q * 3.3, a[1] - Math.abs(q) * 0.8, a[2]], [q * 4.3, a[1] + y - Math.abs(q) * 0.8, a[2] - 1.4], 2.3, 0.7)); });
+          else if (crest === 1) [[20, 6], [15.5, 7.6], [10.6, 8.6], [5.8, 7.6], [1.4, 6]].forEach(function (q) { var u = (q[0] - HEAD[2]) / SKULL[2], y = HEAD[1] + SKULL[1] * Math.sqrt(1 - u * u) - 2; sp.push(cap([0, y, q[0]], [0, y + q[1], q[0] - q[1] * 0.5], 2.2, 0.65)); });
+          else [-1, 1].forEach(function (s) { sp.push(path([[s * 3.8, 78, 13, 2.7], [s * 6.2, 83.6, 12.2, 1.9], [s * 7.8, 89, 11, 0.8]])); });
+          R.add('head', 'crown', H1(any(sp, 0.7)), mark, thin);
+        }
+        if (p.fins >= 1) { // a fan on each cheek, pointing back and out
           key('cheeks', 'fins');
-          var fk = hk * (p.fins >= 2 ? 1.25 : 1), tg = 1.05, cg = 1 / Math.sqrt(1 + tg * tg);
-          R.add('head', 'sidefins', any([-1, 1].map(function (s) {
-            var z0 = -2.4 * hk, y0 = 9.4 * hk;
-            return function (x, y, z) {
-              var xc = s * (7.4 * hk + Math.max(z0 - z, 0) * tg), dz = z0 - z, dy = Math.max(y - y0, 0), out = dz / cg, an = Math.atan2(dy, out), d = Math.hypot(out, dy) - (7.6 * fk + 1.5 * fk * Math.cos(an * 8));
-              return Math.max(Math.abs(x - xc) * cg - 0.85, d, -dz - 1.2 * hk) * 0.9;
-            };
-          })), mark, thin);
+          var fk = p.fins >= 2 ? 0.92 : 0.74, fc = Math.cos(0.62), fs = Math.sin(0.62), rayT = [], rayR = [];
+          for (i = 0; i < 5; i++) { var fa = lerp(-0.12, 1.3, i / 4), fl = [9.8, 11, 11.4, 10.8, 9.2][i] * fk; rayT.push([fl * Math.cos(fa), fl * Math.sin(fa)]); rayR.push([1.4 * Math.cos(fa), 1.4 * Math.sin(fa)]); }
+          var fanF = web([-4, -9.4 * fk], rayT, [-4, 8.6 * fk], rayR, 0.16), rays = any(rayT.map(function (t, i) { return cap([rayR[i][0] - 1.6, rayR[i][1], 0], [t[0] * 0.66, t[1] * 0.66, 0], 1.6, 0.85); }), 0.7);
+          var place = function (f) { return H1(twin(function (x, y, z) { x -= 7.6; y -= 68; z -= 6.2; return f(x * fs - z * fc, y, x * fc + z * fs); })); }; // the plate runs back and outwards from the cheek
+          R.add('head', 'sidefins', place(function (a, b, c) { return smax(fanF(a, b), Math.abs(c) - 0.9, 0.5) * 0.9; }), mark, thin);
+          R.add('head', 'sideRays', place(rays), hide, thin);
         }
-        var mouth = Math.round(p.mouth), my = 2.8 * hk;
-        key('cheeks', 'mouth');
-        if (mouth === 0) R.add('head', 'mouth', R.onFront('head', function (x, y, z) { return Math.hypot(Math.hypot(x, y) - 1.5 * hk, z) - 0.55; }, 0, my, 0, 1, -0.2), '#8a3b2e', thin);
-        else if (mouth === 1) R.add('head', 'mouth', R.onFront('head', path([[-1.9 * hk, 0.9 * hk, 0, 0.5], [-0.9 * hk, -0.2 * hk, 0, 0.5], [0.9 * hk, -0.2 * hk, 0, 0.5], [1.9 * hk, 0.9 * hk, 0, 0.5]]), 0, my, 0, 1, -0.1), '#8a3b2e', thin);
-        else if (mouth === 2) R.add('head', 'mouth', R.onFront('head', ell([0, 0, 0], [1.2 * hk, 1.5 * hk, 0.8]), 0, my, 0, 1, -0.1), '#8a3b2e', thin);
 
         // ---- eyes ----
-        key('eyes', 'eyeSize', 'eyeGap', 'cheeks');
-        var eyes = eyeShapes(R, Math.round(p.eyes), ex, ey, es), eb = { box: [[-W, 0, -6], [W, ey + 9 * es, 24]], cell: draft ? 0.8 : 0.45, reach: 3 };
+        key('eyes', 'eyeSize', 'eyeGap', 'cheeks', 'mouth');
+        var E = P1(eye), ex = E[0], ey = E[1], es = p.eyeSize / 100 * hk * 0.81, eyes = eyeShapes(R, Math.round(p.eyes), ex, ey, es), eb = { box: [[-13 * hk, ey - 8 * es, NZ], [13 * hk, ey + 9 * es, 32 * hk]], cell: draft ? 0.8 : 0.4, free: true };
         R.add('head', 'eyes', any(eyes.ink), '#24222c', eb);
         if (eyes.shine.length) R.add('head', 'shine', any(eyes.shine), '#ffffff', eb);
-        if (p.blush >= 1) R.add('head', 'blush', any([-1, 1].map(function (s) { return R.onFront('head', ell([0, 0, 0], [1.8 * hk, 1.2 * hk, 0.75]), s * 7.6 * hk, 6.4 * hk, 0); })), '#ff8f9f', thin);
+        if (p.blush >= 1) R.add('head', 'blush', any([-1, 1].map(function (s) { return R.onFront('head', ell([0, 0, 0], [1.9 * hk, 1.3 * hk, 0.75]), s * 6.6 * hk, ey - 6.6 * hk, 0); })), '#ff8f9f', thin);
 
         // ---- wardrobe ----
-        function onTop(b, z) { var y = 40; while (y > 0 && R.bones[b].at(0, y, z) > 0) y -= 0.1; return y; }
+        function onTop(b, z) { var y = 95; while (y > 0 && R.bones[b].at(0, y, z) > 0) y -= 0.1; return y; }
         var o = { col: col, skin: skin, fine: fine, draft: draft, key: key, onTop: onTop };
-        L.eye = [ex, ey]; L.temple = 10 * hk; L.eyeLift = 1;
+        L.hk = 0.5 * hk; L.eye = [ex, ey]; L.temple = 10 * hk; L.eyeLift = 1;
         wearHead(p, R, L, o);
-        if (back === 2) { // drawn on its own link, then placed like the link
-          S.key = [base, p.links].join(','); S.entries = [];
-          var a = L.links[seatLink];
-          S.bones['link' + seatLink].cuts = [S.bones['link' + seatLink].cuts[1], [above(a, a.h + 1, g), 0]]; // keeps the socket clear
-          backWings(p, S, { bone: 'link' + seatLink, z: lerp(a.from, a.to, 0.55) }, { col: col, fine: fine, onTop: function (b, z) { var y = 30; while (y > 0 && S.bones[b].at(0, y, z) > 0) y -= 0.1; return y; } }, 0.72, 7);
-          placeLinks(R, S, 'link', L.chain);
-        }
+        key('neck', 'body', 'ridge', 'saddle');
+        wearNeck(p, R, { bone: 'chest', y: 50.5, z: 5, lift: 0.8, round: true, box: { box: [[-17, 30, -12], [17, SEAT + 3, 26]], cell: fine, reach: 1.4, avoid: [['head', g + 0.8]] } }, o);
+        if (wear) torsoWear(p, R, L, o, { torso: torso, Q: Q, box: BB.box });
         if (p.hold) { key('hold', 'holdSize', 'links', 'tailTip'); tailHold(p, R, L, last, L.links[last].from + 5, o); }
         return { rig: R, L: L };
+      }
+
+      // The body slot on a standing torso: a jumper, wings, bows, lights, flowers.
+      function torsoWear(p, R, L, o, T) {
+        var it = Math.round(p.saddle), c1 = o.col('saddle'), c2 = o.col('saddle', 1), at = R.bones.chest.at, bx = { box: [[T.box[0][0] - 2, 0, -14], [T.box[1][0] + 2, 60, T.box[1][2] + 3]], cell: o.fine, reach: 1.6 };
+        o.key('saddle', 'body', 'ridge');
+        function along(x, y, z) { T.torso(x, y, z); return T.Q[0]; }
+        if (it === 1) {
+          R.add('chest', 'saddle', function (x, y, z) { var d = at(x, y, z) - 1.1; if (d > 2) return d; var s = along(x, y, z); return smax(d, Math.max(14 - s, s - 49), 0.8); }, c1, bx);
+          R.add('chest', 'saddleTrim', function (x, y, z) { var d = at(x, y, z) - 1.6; if (d > 2) return d; var s = along(x, y, z), m = Math.min(Math.abs(s - 15) - 1.5, Math.abs(s - 48) - 1.5, Math.abs(s - 23) - 1.2, Math.abs(s - 31.5) - 1.2, Math.abs(s - 40) - 1.2); return smax(d, m, 0.6); }, c2, bx);
+        } else if (it === 2) {
+          var V = leaning(R, 'chest', [0, 36, 2], -1.36), vat = V.bones.chest.at;
+          backWings(p, V, { bone: 'chest', z: 2 }, { col: o.col, fine: o.fine, onTop: function (b, z) { var y = 40; while (y > 0 && vat(0, y, z) > 0) y -= 0.1; return y; } }, 0.78, 2);
+        } else if (it === 3) {
+          var bow = pillow(poly2([[0, 1.4], [5.4, 5.4], [7.8, 4.6], [8.2, 0], [7.8, -4.6], [5.4, -5.4], [0, -1.4], [-5.4, -5.4], [-7.8, -4.6], [-8.2, 0], [-7.8, 4.6], [-5.4, 5.4]]), 1, 1.7), ys = [42, 31, 20.5];
+          R.add('chest', 'saddle', any(ys.map(function (y, i) { return R.onFront('chest', bow, 0, y, 0, [0.72, 0.8, 0.66][i], 1.2); })), c1, bx);
+          R.add('chest', 'saddleTrim', any(ys.map(function (y, i) { return R.onFront('chest', ell([0, 0, 0.4], [1.7, 1.9, 2.4]), 0, y, 0, 1, 1); })), c2, bx);
+        } else if (it === 4) {
+          var lights = [[], []];
+          R.add('chest', 'saddle', function (x, y, z) { var d = at(x, y, z) - 0.7; if (d > 2) return d; var s = along(x, y, z), w = s - 32 - 3 * Math.cos(3 * T.Q[1]); return Math.max(d, Math.min(Math.abs(w), Math.abs(w - 12), Math.abs(w + 12)) - 0.8); }, '#4fb86a', bx);
+          [44, 32, 20].forEach(function (y, i) { [-6.4, 0, 6.4].forEach(function (x, j) { lights[(i + j) % 2].push(R.onFront('chest', ell([0, 0, 0.4], [1.7, 2.3, 1.9]), x, y - (x ? 1.6 : -1.4), 0, 1, 0.6)); }); });
+          R.add('chest', 'saddleTrim', any(lights[0]), c1, bx); R.add('chest', 'saddleBulbs', any(lights[1]), c2, bx);
+        } else if (it === 5) {
+          var spots = [[-6.6, 44], [-3.4, 38], [0.2, 32], [3.8, 26], [6.4, 20]];
+          R.add('chest', 'saddle', any(spots.map(function (q, i) { return R.onFront('chest', slab(flower2(5, 4.2, 1.5), 1.4, 0.8), q[0], q[1], i * 20, 1, 0.9); })), c1, bx);
+          R.add('chest', 'saddleTrim', any(spots.map(function (q) { return R.onFront('chest', ell([0, 0, 0], [1.5, 1.5, 1.4]), q[0], q[1], 0, 1, 2.2); })), c2, bx);
+        }
       }
 
       // =======================================================================
@@ -1768,7 +1958,7 @@
         });
         var hidden = [];
         o.wardrobe.forEach(function (w) {
-          hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id, label: w.label, unit: '', min: 0, max: w.items.length - 1, step: 1, value: 0, showIf: never });
+          hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id, label: w.label, unit: '', min: 0, max: w.items.length - 1, step: 1, value: o.face[w.id] || 0, showIf: never });
           ['Color', 'Trim'].forEach(function (c) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id + c, label: w.label + ' ' + c.toLowerCase(), unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }); });
         });
         o.paints.forEach(function (k) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: k, label: k, unit: '', min: Math.min(0, o.face[k]), max: COLORS.length - 1, step: 1, value: o.face[k], showIf: never }); });
@@ -1919,7 +2109,7 @@
         { label: 'Just hatched', values: wear({ hat: 11, tailwear: 1, tailwearColor: 12 }) }
       ];
       var FACE = {
-        size: 100, headSize: 112, chub: 100, links: 30, snout: 100, cheeks: 50, crest: 2, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0, pattern: 0, gems: 1, scales: 0, tailTip: 0, body: 1, ridge: 1, fin: 0, fins: 2, coil: 100, rear: 100, gap: 0.4,
+        size: 100, headSize: 100, chub: 100, links: 20, snout: 100, cheeks: 50, crest: 2, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0, pattern: 0, gems: 1, tailTip: 0, body: 1, ridge: 1, fin: 0, fins: 2, coil: 100, gap: 0.4,
         skin: hue('Chick Yellow'), mark: hue('Tangerine'), tummy: hue('Tangerine'), gemA: hue('Teal'), gemB: hue('Bubblegum')
       };
       function dye(skin, mark, tummy, a, b) { return { skin: hue(skin), mark: hue(mark), tummy: hue(tummy), gemA: hue(a), gemB: hue(b) }; }
@@ -1930,65 +2120,54 @@
       function horse(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
         { label: 'Sunny seahorse', values: Object.assign({}, FACE, wear({})) },
-        horse('Pygmy', 1, { links: 22, snout: 60, headSize: 120, eyeSize: 112, chub: 96, body: 3, crest: 4, ridge: 2, fin: 3, fins: 2, mouth: 3, blush: 1, tailTip: 4 }),
-        horse('Spiky', 2, { body: 2, crest: 1, ridge: 1, fin: 2, links: 34, snout: 120, tailTip: 1, gems: 0, mouth: 1 }),
-        horse('Fancy fan', 3, { crest: 2, body: 0, ridge: 0, fin: 1, fins: 2, links: 32, pattern: 2, tailTip: 3, snout: 90 }),
-        horse('Unicorn', 4, { crest: 3, body: 1, ridge: 2, fin: 0, pattern: 4, tailTip: 2, blush: 1, mouth: 1, snout: 80 }),
-        horse('Pot belly', 5, { chub: 112, headSize: 114, body: 0, crest: 0, ridge: 0, pattern: 6, links: 28, snout: 90, fin: 1 }),
-        horse('Leafy', 6, { crest: 2, body: 3, ridge: 1, fin: 1, pattern: 5, links: 34, snout: 110, tailTip: 0, gems: 0, scales: 1 }),
-        horse('Big eyes', 7, { eyeSize: 115, headSize: 120, snout: 70, crest: 0, body: 1, ridge: 2, fin: 0, fins: 2, pattern: 5, blush: 1, mouth: 2 })
+        horse('Pygmy', 1, { links: 14, snout: 60, headSize: 110, eyeSize: 112, chub: 96, body: 3, crest: 4, ridge: 3, fin: 3, fins: 2, mouth: 3, blush: 1, tailTip: 4 }),
+        horse('Spiky', 2, { body: 2, crest: 1, ridge: 2, fin: 2, links: 24, snout: 120, tailTip: 1, gems: 0, mouth: 1 }),
+        horse('Fancy fan', 3, { crest: 2, body: 0, ridge: 0, fin: 1, fins: 2, links: 22, pattern: 2, tailTip: 3, snout: 90 }),
+        horse('Unicorn', 4, { crest: 3, body: 1, ridge: 3, fin: 0, pattern: 4, tailTip: 2, blush: 1, mouth: 1, snout: 80 }),
+        horse('Pot belly', 5, { chub: 112, headSize: 106, body: 0, crest: 0, ridge: 0, pattern: 6, links: 18, snout: 90, fin: 1 }),
+        horse('Leafy', 6, { crest: 2, body: 3, ridge: 1, fin: 1, pattern: 5, links: 24, snout: 110, tailTip: 0, gems: 0 }),
+        horse('Big eyes', 7, { eyeSize: 115, headSize: 110, snout: 70, crest: 0, body: 1, ridge: 3, fin: 0, fins: 2, pattern: 5, blush: 1, mouth: 2 })
       ].concat(LOOKS);
 
       function slotOf(name) { return /^hat/.test(name) ? 'hat' : /^glasses/.test(name) ? 'eyewear' : /^neck/.test(name) ? 'neck' : /^saddle/.test(name) ? 'saddle' : /^tailwear/.test(name) ? 'tailwear' : /^hold/.test(name) ? 'hold' : null; }
 
       // What to do for each edited setting.
       var REACT = {
-        size: 'hop', headSize: 'nod', chub: 'shimmy', links: 'shimmy', snout: 'nod', cheeks: 'nod', crest: 'nod', eyes: 'tilt', eyeSize: 'tilt', eyeGap: 'tilt', mouth: 'nod', blush: 'tilt', pattern: 'shimmy', gems: 'shimmy', scales: 'shimmy', body: 'shimmy', ridge: 'shimmy', fin: 'wave', fins: 'wave', tailTip: 'wave', coil: 'shimmy', rear: 'nod', gap: 'shimmy',
+        size: 'hop', headSize: 'nod', chub: 'shimmy', links: 'shimmy', snout: 'nod', cheeks: 'nod', crest: 'nod', eyes: 'tilt', eyeSize: 'tilt', eyeGap: 'tilt', mouth: 'nod', blush: 'tilt', pattern: 'shimmy', gems: 'shimmy', body: 'shimmy', ridge: 'shimmy', fin: 'wave', fins: 'wave', tailTip: 'wave', coil: 'shimmy', gap: 'shimmy',
         hatSize: 'nod', hatTilt: 'tilt', holdSize: 'wave', skin: 'fluffUp', mark: 'shimmy', tummy: 'nod', gemA: 'shimmy', gemB: 'shimmy'
       };
       var WEAR = { // slot: [how it arrives, move, sprites, where]
-        hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'link1'], saddle: ['drop', 'shimmy', ['spark', 'star'], 'link5'],
-        tailwear: ['slide', 'wave', ['heart', 'spark'], 'link20'], hold: ['pop', 'wave', ['heart', 'star'], 'link22']
+        hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'chest'], saddle: ['drop', 'shimmy', ['spark', 'star'], 'chest'],
+        tailwear: ['slide', 'wave', ['heart', 'spark'], 'link14'], hold: ['pop', 'wave', ['heart', 'star'], 'link16']
       };
-      // The joints for the stage: the tail coiled flat on the floor (the other way round from the print), the torso standing up out of its middle, the head level.
+      // The joints for the stage: shown as printed, with the tail wound closer round the foot.
       function skeleton(L, piv, p) {
-        var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, up = p.rear / 100, R = 18 * p.chub / 100, lane = (15 * p.chub / 100 + 2.4), bends = [], i;
-        for (i = 0; i < n; i++) { // from the inside out
-          var b = i ? L.links[i - 1].next / R : 0;
-          bends.push(i < TORSO + 1 ? 0 : -Math.min(b, 0.42) * p.coil / 100);
-          if (i >= TORSO + 1) R += lane * b / TAU;
-        }
-        function rest(i) { return bends[i]; }
-        function lift(i) { return ([-1.05, -0.12, -0.1, -0.06, 0.06, 0.16, 0.36, 0.42, 0.42, 0.3][i] || 0) * up; }
-        var span = chainSpan(J, TORSO + 1, rest, 16 * k, 0.42, 6 * k, lift);
+        var J = chainJoints(piv, L.chain, L.links), n = J.length, neck = piv({ c: L.ball }), k = p.size / 100, long = Math.max(n / 20, 1), wide = 0.28 * Math.pow(long, -1.6), much = 2 * Math.pow(long, 1.5);
+        function rest(i) { return i ? -lerp(0.2, wide + (0.65 - wide) * Math.pow(i / n, much), p.coil / 100) : -0.1 * p.coil / 100; } // winds inwards, so that the tip ends up inside the ring
         return {
-          chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 10 * k) / 60, 0.7),
+          off: [3 * k, 0, 0], stand: piv({ c: [0, 0, 10] })[2], turn: -1.02, podium: 0.8,
           pose: function (o, root, about, t) {
             var live = Pet.dancing() ? 1 : 0, sway = clamp(o.waist, -0.4, 0.4), rattle = Math.max(o.wingR, 0) + Math.max(o.wing, 0) * 0.5, B = {};
-            var M = poseChain(J, TORSO + 1, root, about, function (i) {
-              if (i === 0) return rest(0) - o.yawHead * 0.5 - o.head * 0.4;
-              if (i <= TORSO + 1) return rest(i) - (i === 3 ? 0.3 * o.yawHead : 0) + sway * 0.1 + live * 0.02 * Math.sin(t * 1.2 - i * 0.6);
-              return rest(i) + live * 0.035 * Math.sin(t * 1.5 - i * 0.75) + sway * 0.1 * Math.sin(i * 0.8) + (i > n - 5 ? 0.3 * rattle * Math.sin(t * 24) : 0);
-            }, function (i) { return lift(i) + (i === 0 ? -o.nod * 0.8 : i < TORSO ? 0.012 * live * Math.sin(t * 1.3 + i * 0.5) + 0.03 * (o.y > 0 ? 1 : 0) : i > n - 5 ? Math.min(rattle * 0.3, 0.16) : 0); });
+            var M = poseChain(J, -1, root, about, function (i) { return rest(i) + live * 0.035 * Math.sin(t * 1.5 - i * 0.75) + sway * 0.1 * Math.sin(i * 0.8) + (i > n - 5 ? 0.3 * rattle * Math.sin(t * 24) : 0); }, function (i) { return i > n - 5 ? Math.min(rattle * 0.3, 0.16) : 0; });
             for (var i = 0; i < n; i++) B['link' + i] = M[i];
-            B.head = M[-1].clone(); about(B.head, J[0].p, 0, 0, o.head * 0.6);
+            B.chest = root; B.head = about(root.clone(), neck, clamp(o.nod * 0.5, -0.16, 0.16), clamp(o.yawHead + 0.14, -0.8, 0.8), clamp(o.head * 0.4, -0.14, 0.14));
             return B;
           }
         };
       }
       var page = petPage({
-        pet: 'seahorse', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'tummy', 'gemA', 'gemB'], chest: 'link4', build: buildSeahorse, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB']] }],
-        shot: function (s) { return { looks: [-50, 8, 200, -40, [20, 170, 60]], hat: [0, 13, 54, 7, [45, 40, 120]], eyewear: [0, 13, 46, 9, [45, 40, 120]], neck: [0, 10, 56, -17, [70, 55, 110]], saddle: [-7, 8, 104, -61, [80, 120, 90]], tailwear: [-79, 6, 46, -5, [10, 90, 60]], hold: [-67, 12, 58, -3, [40, 70, 110]] }[s]; }, // centre x, y and height, then z of the centre and the way to the camera, all in the printed layout before it is centred on the bed
+        pet: 'seahorse', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'tummy', 'gemA', 'gemB'], chest: 'chest', build: buildSeahorse, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
+        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots and spines', 'gemA'], ['Second spot colour', 'gemB']] }],
+        shot: function (s) { return { looks: [30, 42, 150, 20, [-70, 60, 150]], hat: [0, 82, 50, 10, [-60, 40, 120]], eyewear: [0, 71, 42, 14, [-80, 30, 110]], neck: [0, 51, 46, 6, [-70, 25, 110]], saddle: [0, 32, 76, 4, [-90, 30, 90]], tailwear: [42, 6, 60, 62, [10, 90, 60]], hold: [22, 20, 66, 66, [-30, 60, 120]] }[s]; }, // centre x, y and height, then z of the centre and the way to the camera, all in the printed layout before it is centred on the bed
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([0, 0, 1, 2, 3, 4, 5, 6]), crest: pick([0, 1, 2, 3, 4]), body: pick([0, 1, 1, 2, 3]), ridge: pick([0, 1, 2]), fin: pick([0, 0, 1, 2, 3]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]), snout: pick([70, 85, 100, 100, 120]) });
         },
         often: { hat: 0.85, eyewear: 0.35, neck: 0.7, saddle: 0.6, tailwear: 0.5, hold: 0.35 },
-        boop: function (bone) { return bone === 'head' ? 'tilt' : +bone.slice(4) > 30 ? 'wave' : 'shimmy'; }
+        boop: function (bone) { return bone === 'head' ? 'tilt' : +bone.slice(4) > 14 ? 'wave' : 'shimmy'; }
       });
       var PARTS = Object.assign({
-        head: 'Head', crown: 'Crest', sidefins: 'Cheek fins', mouth: 'Mouth', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
-      }, WORN, linkParts(54, { belly: 'Belly plate', mark: 'Marking', gemA: 'Upper spots', gemB: 'Lower spots', scales: 'Scales', ridge: 'Back crest', fin: 'Dorsal fin' }));
+        head: 'Head', chest: 'Body', crown: 'Crest', crownTip: 'Crest tips', crownSpine: 'Crest spines', sidefins: 'Cheek fins', sideRays: 'Cheek fin rays', ridge: 'Back crest', ridgeTip: 'Back crest tips', ridgeSpine: 'Back crest spines', ridgeLow: 'Back knobs', ridgeLowBase: 'Back knob rings', fin: 'Dorsal fin', finRays: 'Dorsal fin rays', marks: 'Body markings', saddleBulbs: 'More lights', mouth: 'Mouth', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
+      }, WORN, linkParts(54, { belly: 'Belly plate', mark: 'Marking', gemA: 'Spots', knob: 'Knob', knobBase: 'Knob ring' }));
       window.MM_GENERATOR = {
         code: 'MM-177',
         category: 'FLEXI // DRESS UP',
@@ -2001,15 +2180,17 @@
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: PARTS,
         parameters: [
-          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Links', unit: '', min: 20, max: 40, step: 2, value: 30 },
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Tail links', unit: '', min: 12, max: 26, step: 1, value: 20 },
           select(FACE, 'Body', 'body', 'Body style', BODIES), select(FACE, 'Body', 'ridge', 'Back crest', RIDGES), select(FACE, 'Body', 'fin', 'Dorsal fin', FINS), select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
-          select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']), select(FACE, 'Markings', 'scales', 'Scales', ['Off', 'On']),
-          dial(FACE, 'Head', 'headSize', 'Head size', 95, 130), dial(FACE, 'Head', 'snout', 'Snout length', 50, 130), select(FACE, 'Head', 'crest', 'Crest', CRESTS), select(FACE, 'Head', 'fins', 'Cheek fins', ['Off', 'Small', 'Big']), dial(FACE, 'Head', 'cheeks', 'Cheeks', 0, 100),
-          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 106), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
-          dial(FACE, 'Pose on screen', 'coil', 'Coil', 30, 100), dial(FACE, 'Pose on screen', 'rear', 'Raised body', 0, 100),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
+          select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']),
+          dial(FACE, 'Head', 'headSize', 'Head size', 90, 115), dial(FACE, 'Head', 'snout', 'Snout length', 50, 130), select(FACE, 'Head', 'crest', 'Crest', CRESTS), select(FACE, 'Head', 'fins', 'Cheek fins', ['Off', 'Small', 'Big']), dial(FACE, 'Head', 'cheeks', 'Cheeks', 0, 100),
+          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 110), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
+          dial(FACE, 'Pose on screen', 'coil', 'Coil', 30, 100),
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.35, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
+        supportAdvice: 'The seahorse prints standing up as shown, in one piece. Only the jaw and the snout need support: use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
+        printMeshes: function (p, api, built) { return plateUp(page.meshes() || built, function () { return 'seahorse'; }, never); }, // as shown, with the tail in a wide curve
         tabs: [page.tab],
         build: page.build,
         buildLater: page.buildLater,

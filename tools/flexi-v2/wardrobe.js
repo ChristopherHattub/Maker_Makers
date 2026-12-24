@@ -168,7 +168,7 @@
             R.add(B, 'neck', wrap(ny, 2.7, 2.6), c1, nb);
             R.add(B, 'neckTrim', any([R.onFront(B, less(slab(box2(3.6, 3.3, 0.9), 1.6, 0.6), box2(1.9, 1.6, 0.4)), 0, ny, 0, 1, 2.2 + ex2), R.onFront(B, slab(box2(0.7, 2.6, 0.4), 1.4, 0.4), 0, ny, 90, 1, 2.2 + ex2)]), c2, nb);
           } else if (neck === 4 || neck === 6) {
-            var n = neck === 4 ? 8 : 4, cs = [];
+            var n = neck === 4 ? (n0.round ? 16 : 8) : 4, cs = []; // round: beads go all the way round
             for (i = -n; i <= n; i++) {
               a = i * (neck === 4 ? 0.19 : 0.31);
               var yy = ny - 3.4 * Math.max(0, Math.cos(a)), q = R.around(B, yy, a, zc);
