@@ -563,7 +563,7 @@ const GENERATORS = [
     category: 'TABLETOP // DICE',
     thumbnailUrl: 'assets/thumbnails/dice-tower.svg',
     programUrl: 'programs/dice-tower.html',
-    description: 'A tall tower with 2 to 6 angled baffle ramps and a landing tray, in a classic, castle, pagoda, tavern or sci-fi theme. Set the die size, tower height, ramp steepness, wall thickness and tray length and rim. Ramps default to 45 degrees so it prints upright with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A dice tower in five detailed styles: a weathered medieval keep with turrets, a classic cabinet, a tiled pagoda, a timbered tavern and a sci-fi reactor, each square or round. Dice drop through a flared mouth, tumble down zigzag ramps and roll out into a themed tray. Set the largest die, tower height, ramps, tray shape and width, and the details of each style, then add stamps. Prints upright in one piece, designed to need no supports.'
   },
   {
     slot: 67,

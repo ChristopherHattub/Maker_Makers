@@ -311,34 +311,40 @@
     "defaults": [
       "overhang"
     ],
-    "Pocket tower": [
+    "Medieval keep": [
       "overhang"
     ],
-    "Tall tower": [
+    "Square castle": [
       "overhang"
     ],
-    "Big dice tower": [
+    "Classic cabinet": [
       "overhang"
     ],
-    "Castle keep": [
+    "Fluted column": [
       "overhang"
     ],
     "Pagoda": [
       "overhang"
     ],
+    "Round pagoda": [
+      "overhang"
+    ],
     "Tavern": [
+      "overhang"
+    ],
+    "Round inn": [
       "overhang"
     ],
     "Sci-fi pylon": [
       "overhang"
     ],
-    "Round tower": [
+    "Reactor core": [
       "overhang"
     ],
-    "Round keep": [
+    "Pocket keep": [
       "overhang"
     ],
-    "Default tower": [
+    "Big dice keep": [
       "overhang"
     ]
   },

@@ -306,7 +306,7 @@
         }
 
         return {
-          TAU: TAU, area2: area2, orient: orient, push: push, extrude: extrude, rings: rings, box: box, lathe: lathe,
+          TAU: TAU, area2: area2, orient: orient, push: push, extrude: extrude, triangulate: triangulate, rings: rings, box: box, lathe: lathe,
           circle: circle, ellipse: ellipse, rrect: rrect, rect: rect, strokeQuad: strokeQuad, inset: inset, inside: inside,
           centroid: centroid, xf: xf, rotate2: rotate2, map: map, move: move, spinY: spinY, place: place, standUp: standUp,
           f32: f32, rng: rng, numberStrokes: numberStrokes, DIGITS: DIGITS
@@ -321,18 +321,19 @@
       }
 
       // -----------------------------------------------------------------------
-      // Themes: decoration added around the plain tower. The dice path, baffles and tray stay the same.
-      // Built before the final turn: the exit window faces -z, the tray lies at z < -D / 2.
+      // Themes: decoration around one shared tower body (square or round). The dice path is the same in all of them.
+      // Built before the final turn: the exit faces -z, the tray lies in front of it.
       // -----------------------------------------------------------------------
-      var THEMES = ['Classic', 'Castle', 'Pagoda', 'Tavern', 'Sci-fi'];
-      // Default colours per theme: tower body, trim, accents.
+      var THEMES = ['Classic', 'Medieval', 'Pagoda', 'Tavern', 'Sci-fi'];
+      // Default colours per theme and part.
       var THEME_COLORS = [
-        null,
-        ['#94a3b8', '#cbd5e1', '#475569'],
-        ['#f87171', '#334155', '#fde047'],
-        ['#f1f5f9', '#b45309', '#7c2d12'],
-        ['#64748b', '#334155', '#22d3ee']
+        { tower: '#f1f5f9', baffles: '#f1f5f9', tray: '#f1f5f9', trim: '#334155', accent: '#fde047', floor: '#334155' },
+        { tower: '#a8a090', baffles: '#a8a090', tray: '#a8a090', trim: '#a8a090', accent: '#414b59', floor: '#a8a090' },
+        { tower: '#f1f5f9', baffles: '#f1f5f9', tray: '#b45309', trim: '#b91c1c', accent: '#fde047', roof: '#334155', floor: '#b45309' },
+        { tower: '#f1f5f9', baffles: '#b45309', tray: '#b45309', trim: '#7c4a21', accent: '#94a3b8', roof: '#b91c1c', floor: '#b45309' },
+        { tower: '#334155', baffles: '#334155', tray: '#334155', trim: '#94a3b8', accent: '#22d3ee', floor: '#94a3b8' }
       ];
+      var FRONT = -Math.PI / 2;
 
       // Outer wall faces: o on the face, n outward, u along the face (u x up = n, so placing keeps triangles outward).
       function towerFaces(W, D) {
@@ -349,56 +350,6 @@
         K.extrude(out, flip(poly), (holes || []).map(flip), z0, z1);
         K.standUp(out, from);
         K.place(out, from, f.o, f.u, [0, 1, 0], f.n);
-      }
-      // Running-bond blocks over u0..u1, y0..y1 of a face, raised by d (bricks, stones, hull panels).
-      function courses(out, f, u0, u1, y0, y1, bh, bl, d, gap) {
-        for (var row = 0, y = y0; y + bh * 0.6 <= y1; y += bh, row++) {
-          var top = Math.min(y1, y + bh) - gap;
-          for (var u = u0 - (row % 2) * bl / 2; u < u1; u += bl) {
-            var a = Math.max(u0, u) + gap / 2, b = Math.min(u1, u + bl) - gap / 2;
-            if (b - a > 1) onFace(out, f, [[a, y], [b, y], [b, top], [a, top]], -0.4, d);
-          }
-        }
-      }
-      // Evenly spaced blocks with equal gaps, a block at each end (battlements).
-      function teeth(len, m, fn) {
-        var n = Math.max(2, Math.round((len + m) / (2 * m))), w = len / (2 * n - 1);
-        for (var i = 0; i < n; i++) fn(-len / 2 + 2 * i * w, -len / 2 + (2 * i + 1) * w);
-      }
-      // A flared skirt around the tower: 45° underside out by e, an edge, then a top that slopes back in
-      // to `topW` x `topD` (the tower outline, or the dice opening for a roof). The hole runs inside the walls.
-      function skirt(out, c, y, e, edge, topW, topD, rise, holeW, holeD) {
-        var r = Math.min(e * 0.6, 4);
-        var rs = [
-          { p: K.rrect(0, 0, c.W + 0.6, c.D + 0.6, 1), y: y },
-          { p: K.rrect(0, 0, c.W + 2 * e, c.D + 2 * e, r), y: y + e },
-          { p: K.rrect(0, 0, c.W + 2 * e, c.D + 2 * e, r), y: y + e + edge }
-        ];
-        if (rise > 0) rs.push({ p: K.rrect(0, 0, topW, topD, 1), y: y + e + edge + rise });
-        K.rings(out, rs, [K.rect(0, 0, holeW, holeD)]);
-        return y + e + edge;
-      }
-
-      // -----------------------------------------------------------------------
-      // Round tower: same themes, wrapped around the cylinder. Angles are measured from the exit (rel = 0),
-      // which faces -z; c.R is the outer radius and c.wa the half angle the exit window takes up.
-      // -----------------------------------------------------------------------
-      var FRONT = -Math.PI / 2;
-      // A curved block on the wall between angles a0 < a1, from radius R + w0 to R + w1 (w0 < 0 sinks it in).
-      function arcBlock(out, c, a0, a1, y0, y1, w0, w1) {
-        var n = Math.max(1, Math.ceil((a1 - a0) / (K.TAU / 48))), loop = [], i;
-        for (i = 0; i <= n; i++) { var A = FRONT + a0 + (a1 - a0) * i / n; loop.push([(c.R + w1) * Math.cos(A), (c.R + w1) * Math.sin(A)]); }
-        for (i = n; i >= 0; i--) { var B = FRONT + a0 + (a1 - a0) * i / n; loop.push([(c.R + w0) * Math.cos(B), (c.R + w0) * Math.sin(B)]); }
-        K.extrude(out, loop, null, y0, y1);
-      }
-      // The same block with the exit window cut out of it, for anything below the top of the window.
-      function arcClear(out, c, a0, a1, y0, y1, w0, w1) {
-        while (a0 >= Math.PI) { a0 -= K.TAU; a1 -= K.TAU; }
-        while (a0 < -Math.PI) { a0 += K.TAU; a1 += K.TAU; }
-        var minA = 1.5 / c.R;
-        if (y0 >= c.floorT + c.winH) { arcBlock(out, c, a0, a1, y0, y1, w0, w1); return; }
-        if (Math.min(a1, -c.wa) - a0 > minA) arcBlock(out, c, a0, Math.min(a1, -c.wa), y0, y1, w0, w1);
-        if (a1 - Math.max(a0, c.wa) > minA) arcBlock(out, c, Math.max(a0, c.wa), a1, y0, y1, w0, w1);
       }
       // Split triangles from `from` on until no edge is longer than L. An edge is split by its length alone,
       // so the two triangles sharing it always agree and the surface stays closed.
@@ -434,43 +385,357 @@
           return [r * Math.cos(A), y, r * Math.sin(A)];
         });
       }
-      // A straight beam in [u, y], chopped into short overlapping pieces so it follows the curve.
-      function curveBeam(out, c, rel, a, b, bw, w0, w1) {
-        var len = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
-        var n = Math.max(1, Math.ceil(len / 5));
-        for (var i = 0; i < n; i++) {
-          var p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n];
-          var q = [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n];
-          onCurve(out, c, rel, K.strokeQuad(p, q, bw, true), w0, w1);
+
+      // -----------------------------------------------------------------------
+      // Surfaces. A surface maps (u, y, w) to the model: u along the wall, y up, w outward. Everything decorative is
+      // drawn on a surface, so one piece of theme code covers flat walls, the round wall, tray rims, turrets and roofs.
+      // -----------------------------------------------------------------------
+      // Join a list of equal-length loops of [x, y, z] into one closed solid. Ends are fanned from point 0.
+      function loft(out, secs, closed) {
+        var n = secs[0].length, m = secs.length, i, k;
+        for (i = 0; i < (closed ? m : m - 1); i++) {
+          var A = secs[i], B = secs[(i + 1) % m];
+          for (k = 0; k < n; k++) {
+            var j = (k + 1) % n;
+            K.push(out, A[k], B[k], B[j]);
+            K.push(out, A[k], B[j], A[j]);
+          }
+        }
+        if (closed) return;
+        for (k = 1; k + 1 < n; k++) {
+          K.push(out, secs[0][0], secs[0][k], secs[0][k + 1]);
+          K.push(out, secs[m - 1][0], secs[m - 1][k + 1], secs[m - 1][k]);
         }
       }
-      // Running-bond blocks all the way round, y0..y1, raised by d. The exit stays clear.
-      function roundCourses(out, c, y0, y1, bh, bl, d, gap) {
-        var n = Math.max(6, Math.round(K.TAU * c.R / bl)), da = K.TAU / n, ga = gap / c.R;
-        for (var row = 0, y = y0; y + bh * 0.6 <= y1; y += bh, row++) {
-          var top = Math.min(y1, y + bh) - gap;
-          for (var i = 0; i < n; i++) {
-            var a0 = -Math.PI + (i + (row % 2) / 2) * da;
-            arcClear(out, c, a0 + ga / 2, a0 + da - ga / 2, y, top, -0.4, d);
+      // Tiny per-block offsets, so blocks that touch never share an edge exactly.
+      var blockNo = 0;
+      // A block on a surface from four [u, y] corners (bottom left, bottom right, top right, top left), standing out from w0 to w1.
+      // opt: bev = rounded front edge, jit = weathered front face, rnd = random source.
+      function block(out, S, q, w0, w1, opt) {
+        opt = opt || {};
+        if (K.area2(q) < 0) q = [q[1], q[0], q[3], q[2]];
+        var bev = opt.bev || 0, jit = opt.jit || 0, rnd = opt.rnd;
+        blockNo++;
+        w0 -= (blockNo % 61) * 0.003;
+        w1 += (blockNo % 17) * 0.0023;
+        var d = function (a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); };
+        var lu = Math.max(0.05, (d(q[0], q[1]) + d(q[3], q[2])) / 2), lv = Math.max(0.05, (d(q[0], q[3]) + d(q[1], q[2])) / 2);
+        if (jit) q = q.map(function (e) { return [e[0] + (rnd() - 0.5) * jit * 0.6, e[1] < 0.3 ? e[1] : e[1] + (rnd() - 0.5) * jit * 0.5]; });
+        bev = Math.min(bev, lu * 0.3, lv * 0.3, (w1 - w0) * 0.7);
+        var at = function (s, t, w) {
+          var u = (q[0][0] * (1 - s) + q[1][0] * s) * (1 - t) + (q[3][0] * (1 - s) + q[2][0] * s) * t;
+          var y = (q[0][1] * (1 - s) + q[1][1] * s) * (1 - t) + (q[3][1] * (1 - s) + q[2][1] * s) * t;
+          return S.map(u, y, w);
+        };
+        var ss = [], i, span = S.curved ? Math.max(1, Math.ceil(lu / (S.step || 5))) : 1;
+        if (jit && span < 2 && lu > 6) span = 2;
+        var sb = bev / lu, tb = bev / lv;
+        if (bev) ss.push([0, 1]);
+        for (i = 0; i <= span; i++) ss.push([sb + (1 - 2 * sb) * i / span, 0]);
+        if (bev) ss.push([1, 1]);
+        var J = function () { return jit ? (rnd() - 0.6) * jit : 0; };
+        loft(out, ss.map(function (e) {
+          var s = e[0];
+          if (!bev) return [at(s, 0, w0), at(s, 0, w1), at(s, 1, w1), at(s, 1, w0)];
+          var f = e[1] ? w1 - bev * 0.7 : w1;
+          return [at(s, 0, w0), at(s, 0, w1 - bev), at(s, tb, f + J()), at(s, 1 - tb, f + J()), at(s, 1, w1 - bev), at(s, 1, w0)];
+        }));
+      }
+      function rectQ(u0, y0, u1, y1) { return [[u0, y0], [u1, y0], [u1, y1], [u0, y1]]; }
+      // A straight beam between two [u, y] points.
+      function beam(out, S, a, b, width, w0, w1, opt) {
+        var q = K.strokeQuad(a, b, width, true);
+        block(out, S, [q[0], q[1], q[2], q[3]], w0, w1, opt);
+      }
+      // A ledge (sill, lintel, sign board) with a 45 degree underside, so it prints without supports. lift(u) bends it upwards.
+      function ledge(out, S, u0, u1, y0, y1, w1, lift) {
+        blockNo++;
+        var n = Math.max(1, Math.ceil((u1 - u0) / (lift || S.curved ? 3 : 1000))), secs = [], e = (blockNo % 13) * 0.003;
+        for (var i = 0; i <= n; i++) {
+          var u = u0 + (u1 - u0) * i / n, L = lift ? lift(u) : 0;
+          secs.push([S.map(u, y0 - w1 + L * 0.5 - 0.4, -0.4 - e), S.map(u, y0 + L, w1 + e), S.map(u, y1 + L, w1 + e), S.map(u, y1 + L, -0.4 - e)]);
+        }
+        loft(out, secs);
+      }
+      // Any outline (with holes) drawn on a surface.
+      function shapeOn(out, S, poly, w0, w1, holes) {
+        var from = out.length, flip = function (l) { return l.map(function (q) { return [q[0], -q[1]]; }); };
+        blockNo++;
+        K.extrude(out, flip(poly), (holes || []).map(flip), w0 - (blockNo % 61) * 0.003, w1 + (blockNo % 17) * 0.0023);
+        K.standUp(out, from);
+        if (S.curved) splitLong(out, from, 6);
+        K.map(out, from, S.map);
+      }
+      // The same surface pushed outwards by d.
+      function outset(S, d) {
+        return { len: S.len, u0: S.u0, u1: S.u1, curved: S.curved, step: S.step, closed: S.closed, front: S.front,
+          map: function (u, y, w) { return S.map(u, y, w + d); } };
+      }
+      // Cut a path of [x, z] points (front view: right to left) into surfaces at its sharp corners.
+      function pathSurfaces(path) {
+        var seg = [], runs = [], i;
+        for (i = 0; i + 1 < path.length; i++) {
+          var dx = path[i + 1][0] - path[i][0], dz = path[i + 1][1] - path[i][1], l = Math.sqrt(dx * dx + dz * dz);
+          if (l > 0.02) seg.push({ a: path[i], dx: dx / l, dz: dz / l, l: l });
+        }
+        seg.forEach(function (s, k) {
+          var p = seg[k - 1];
+          if (p && p.dx * s.dx + p.dz * s.dz > 0.9) runs[runs.length - 1].push(s); else runs.push([s]);
+        });
+        return runs.map(function (r) {
+          var total = r.reduce(function (t, s) { return t + s.l; }, 0);
+          // outward normal of a segment heading (dx, dz)
+          var nrm = r.map(function (s) { return [-s.dz, s.dx]; });
+          var vn = [nrm[0]];
+          for (var v = 1; v < r.length; v++) { var a = nrm[v - 1], b = nrm[v], k = 1 + a[0] * b[0] + a[1] * b[1]; vn.push([(a[0] + b[0]) / k, (a[1] + b[1]) / k]); }
+          vn.push(nrm[r.length - 1]);
+          var at = function (u) {
+            var s = u + total / 2, q = 0;
+            while (q < r.length - 1 && s > r[q].l) { s -= r[q].l; q++; }
+            var f = Math.max(0, Math.min(1, s / r[q].l));
+            return { x: r[q].a[0] + r[q].dx * s, z: r[q].a[1] + r[q].dz * s, nx: vn[q][0] * (1 - f) + vn[q + 1][0] * f, nz: vn[q][1] * (1 - f) + vn[q + 1][1] * f };
+          };
+          return { len: total, u0: -total / 2, u1: total / 2, curved: r.length > 1, step: 3, at: at,
+            map: function (u, y, w) { var p = at(u); return [p.x + p.nx * w, y, p.z + p.nz * w]; } };
+        });
+      }
+      // The tower wall: one closed surface when round, four faces when square. u = 0 on the front is the middle of the exit.
+      function wallSurfaces(c) {
+        if (c.round) {
+          var half = Math.PI * c.R;
+          return [{ len: 2 * half, u0: -half, u1: half, curved: true, step: 5, closed: true, front: true,
+            map: function (u, y, w) { var A = FRONT - u / c.R; return [(c.R + w) * Math.cos(A), y, (c.R + w) * Math.sin(A)]; } }];
+        }
+        var F = towerFaces(c.W, c.D);
+        return [F.front, F.left, F.back, F.right].map(function (f, i) {
+          return { len: f.len, u0: -f.len / 2, u1: f.len / 2, front: i === 0,
+            map: function (u, y, w) { return [f.o[0] + f.u[0] * u + f.n[0] * w, y, f.o[2] + f.u[2] * u + f.n[2] * w]; } };
+        });
+      }
+      // The wall cut into equal panels (n of them on a round tower, the faces of a square one), each centred on u = 0.
+      function wallPanels(c, n) {
+        if (!c.round) return wallSurfaces(c);
+        var S = wallSurfaces(c)[0], out = [], len = S.len / n;
+        for (var i = 0; i < n; i++) {
+          (function (mid, first) {
+            out.push({ len: len, u0: -len / 2, u1: len / 2, curved: true, step: 5, front: first, mid: mid > S.len / 2 ? mid - S.len : mid, map: function (u, y, w) { return S.map(u + mid, y, w); } });
+          })(i * len, i === 0);
+        }
+        return out;
+      }
+
+      // ---- exit opening: straight jambs, then an arch or a gable. Neither ever gets flatter than 45 degrees, so the
+      // opening needs no supports: 'arch' is a round arch that runs into a slight point, 'gable' is two 45 degree slopes.
+      var ARCH_T = 45 * Math.PI / 180, ARCH_S = Math.sin(ARCH_T), ARCH_C = Math.cos(ARCH_T), ARCH_LEN = ARCH_T + ARCH_C / ARCH_S;
+      function archHalf(kind, r, ys, y) {
+        var d = y - ys;
+        if (d <= 0) return r;
+        if (kind === 'gable') return Math.max(0, r - d);
+        return d <= r * ARCH_S ? Math.sqrt(r * r - d * d) : Math.max(0, (r - d * ARCH_S) / ARCH_C);
+      }
+      function archRise(kind, r) { return kind === 'gable' ? r : r / ARCH_S; }
+      // Point [x, y] on the right half of the arch, f = 0 at the spring, 1 at the top.
+      function archPoint(kind, r, ys, f) {
+        if (kind === 'gable') return [r * (1 - f), ys + r * f];
+        var s = f * ARCH_LEN;
+        if (s <= ARCH_T) return [r * Math.cos(s), ys + r * Math.sin(s)];
+        s -= ARCH_T;
+        return [r * (ARCH_C - s * ARCH_S), ys + r * (ARCH_S + s * ARCH_C)];
+      }
+      // Outer edge of the surround: a plain round (slightly tall) arch, so the exit reads as round from outside.
+      function surroundPoint(c, g, f) {
+        var r = c.iw / 2;
+        if (c.door === 'gable') return archPoint('gable', r + g, c.springY, f);
+        var p = archPoint(c.door, r, c.springY, f), a = Math.atan2((p[1] - c.springY) / archRise(c.door, r), p[0] / r);
+        return [(r + g) * Math.cos(a), c.springY + (archRise(c.door, r) + g) * Math.sin(a)];
+      }
+      function xToU(c, x) { return c.round ? c.R * Math.asin(Math.max(-1, Math.min(1, x / c.R))) : x; }
+      // Half width (along the wall) that decoration must leave free for the exit and its surround of width g.
+      function doorHalf(c, y, g) {
+        var r = c.iw / 2 + g, d = Math.max(0, y - c.springY) / (archRise(c.door, c.iw / 2) + g);
+        var h = c.door === 'gable' ? archHalf('gable', r, c.springY, y) : d >= 1 ? 0 : r * Math.sqrt(1 - d * d);
+        return h <= 0 ? 0 : Math.min(xToU(c, h), c.round ? 1e9 : c.W / 2 - 0.2);
+      }
+      // Stones or boards round the exit. n = pieces per half of the arch, g = ring width.
+      function doorSurround(c, out, jambOut, g, w1, n, rows, opt, keyOut) {
+        var S = c.walls[0], r = c.iw / 2, ys = c.springY, k = function (p) { return [xToU(c, p[0]), p[1]]; }, s, i;
+        var top = c.floorT + archRise(c.door, r) + ys - c.floorT, gapF = 0.35 / (r * ARCH_LEN), maxU = c.round ? 1e9 : c.W / 2 - 0.25;
+        for (s = -1; s <= 1; s += 2) {
+          for (i = 0; i < n; i++) {
+            var f0 = i / n + gapF, f1 = Math.min((i + 1) / n - gapF, keyOut ? 0.93 : 1);
+            var q = [archPoint(c.door, r, ys, f0), surroundPoint(c, g, f0), surroundPoint(c, g, f1), archPoint(c.door, r, ys, f1)].map(k);
+            block(out, S, q.map(function (p) { return [s * Math.min(p[0], maxU), p[1]]; }), -0.4, w1, opt);
+          }
+          var h = (ys - 0.3) / rows, u0 = xToU(c, r), u1 = Math.min(xToU(c, r + g), maxU);
+          for (i = 0; i < rows; i++) block(jambOut, S, rectQ(s * u0, i * h, s * u1, (i + 1) * h - (opt.gap || 0)), -0.4, w1, opt);
+        }
+        if (keyOut) {
+          var a = 1.5, b = Math.max(2.4, g * 0.6);
+          block(keyOut, S, [[-a, top - 0.2], [a, top - 0.2], [b, top + g + 1.4], [-b, top + g + 1.4]], -0.4, w1 + 0.7, { bev: 0.5 });
+        }
+      }
+
+      // Rows of blocks in running bond. door(y) gives the half width to keep clear; cut ends follow it.
+      function courses(out, S, y0, y1, bh, bl, w1, opt) {
+        var gap = opt.gap, rows = Math.max(1, Math.round((y1 - y0) / bh)), h = (y1 - y0) / rows, rnd = opt.rnd || function () { return 0.5; };
+        for (var r = 0; r < rows; r++) {
+          var ya = y0 + r * h, yb = ya + h - gap, cuts = [], i, odd = (r % 2) * 0.5;
+          if (S.closed) {
+            var n = Math.max(6, Math.round(S.len / bl));
+            for (i = 0; i <= n; i++) cuts.push(S.u0 + (i + odd + (i % n ? (rnd() - 0.5) * (opt.vary || 0) : 0)) * S.len / n);
+          } else {
+            var a = S.u0 + (opt.margin || 0), b = S.u1 - (opt.margin || 0), m = Math.max(1, Math.round((b - a) / bl)), w = (b - a) / m;
+            cuts.push(a);
+            for (i = odd ? 0 : 1; i < m; i++) cuts.push(a + (i + odd + (rnd() - 0.5) * (opt.vary || 0)) * w);
+            cuts.push(b);
+          }
+          var ha = opt.door ? opt.door(ya) : 0, hb = opt.door ? opt.door(yb) : 0;
+          for (i = 0; i + 1 < cuts.length; i++) {
+            var L = cuts[i] + gap / 2, R = cuts[i + 1] - gap / 2, lo = opt.w0 === undefined ? -0.4 : opt.w0;
+            var put = function (q) {
+              if (q[1][0] - q[0][0] > 1.1 && q[2][0] - q[3][0] > 1.1) block(out, S, q, lo, w1, opt);
+            };
+            if (opt.skip && opt.skip((L + R) / 2, (ya + yb) / 2)) continue;
+            if (!opt.door || ha <= 0 || L >= ha || R <= -ha) { put(rectQ(L, ya, R, yb)); continue; }
+            // the exit cuts this block: keep what is left on either side, sloped along the arch
+            if (L < -hb - 1.2) put([[L, ya], [Math.max(L + 1.15, Math.min(R, -ha)), ya], [Math.min(R, -hb), yb], [L, yb]]);
+            if (R > hb + 1.2) put([[Math.min(R - 1.15, Math.max(L, ha)), ya], [R, ya], [R, yb], [Math.max(L, hb), yb]]);
           }
         }
       }
-      // The round skirt: same profile as skirt(), rising to a circle of radius topR. The hole is the dice channel.
-      function roundSkirt(out, c, y, e, edge, topR, rise) {
-        var N = 64;
-        var rs = [
-          { p: K.circle(0, 0, c.R + 0.3, N), y: y },
-          { p: K.circle(0, 0, c.R + e, N), y: y + e },
-          { p: K.circle(0, 0, c.R + e, N), y: y + e + edge }
-        ];
-        if (rise > 0) rs.push({ p: K.circle(0, 0, topR, N), y: y + e + edge + rise });
-        K.rings(out, rs, [K.rect(0, 0, c.iw + 0.2, c.idp + 0.2)]);
-        return y + e + edge;
+
+      // ---- bands and roofs that run round the tower
+      // Points round the tower wall in the direction of u, starting in the middle of the front. opt.mitre: square corners stay sharp.
+      function around(c, step, opt) {
+        var pts = [], i, k;
+        opt = opt || {};
+        if (c.round) {
+          var n = opt.n || Math.max(48, Math.round(K.TAU * c.R / step));
+          for (i = 0; i < n; i++) {
+            var A = FRONT - i / n * K.TAU;
+            pts.push({ x: c.R * Math.cos(A), z: c.R * Math.sin(A), nx: Math.cos(A), nz: Math.sin(A), u: i / n * K.TAU * c.R, cw: Math.pow(Math.abs(Math.cos(4 * i / n * Math.PI)), 5) });
+          }
+          pts.len = K.TAU * c.R;
+          return pts;
+        }
+        var F = towerFaces(c.W, c.D), order = [F.front, F.left, F.back, F.right], u = 0;
+        var side = function (f, a, b, last) {
+          var m = Math.max(1, Math.round((b - a) / step));
+          for (k = 0; k < m + (last ? 1 : 0); k++) {
+            var v = a + (b - a) * k / m, e = Math.abs(v) / (f.len / 2);
+            // the corner point leans both ways, which keeps the corner sharp
+            var nx = f.n[0], nz = f.n[2];
+            if (e > 0.9999) { nx += f.u[0] * (v < 0 ? -1 : 1); nz += f.u[2] * (v < 0 ? -1 : 1); }
+            pts.push({ x: f.o[0] + f.u[0] * v, z: f.o[2] + f.u[2] * v, nx: nx, nz: nz, u: u + v - a, cw: Math.pow(e, 5), lean: e });
+          }
+          u += b - a;
+        };
+        side(order[0], 0, c.W / 2);
+        for (i = 1; i < 4; i++) side(order[i], -order[i].len / 2, order[i].len / 2);
+        side(order[0], -c.W / 2, 0);
+        pts.len = u;
+        return pts;
+      }
+      // Sweep a profile [[w, y], ...] (start at the inside bottom, go out, then up) round the tower. gapU leaves the exit free.
+      // prof can be a function of the point, for eaves that lift at the corners.
+      function band(out, c, prof, gapU, step, opt) {
+        var pts = around(c, step || 1000, opt), sec = function (p) {
+          return (typeof prof === 'function' ? prof(p) : prof).map(function (q) { return [p.x + p.nx * q[0], q[1], p.z + p.nz * q[0]]; });
+        };
+        if (!gapU) { loft(out, pts.map(sec), true); return; }
+        var at = function (u) {
+          for (var i = 0; i < pts.length; i++) {
+            var a = pts[i], b = pts[(i + 1) % pts.length], ub = i + 1 < pts.length ? b.u : pts.len;
+            if (u >= a.u && u <= ub) {
+              var f = (u - a.u) / (ub - a.u), nx = a.nx + (b.nx - a.nx) * f, nz = a.nz + (b.nz - a.nz) * f;
+              if (!c.round) { nx = 0; nz = -1; }
+              return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, nx: nx, nz: nz, cw: 0, u: u };
+            }
+          }
+        };
+        var list = [at(gapU)].concat(pts.filter(function (p) { return p.u > gapU + 0.05 && p.u < pts.len - gapU - 0.05; }), [at(pts.len - gapU)]);
+        loft(out, list.map(sec));
+      }
+      // Moulding with a 45 degree underside: out by e at height y, hgt tall.
+      function mould(e, y, hgt) { return [[-0.4, y - e - 0.4], [e, y], [e, y + hgt - 0.4], [e - 0.4, y + hgt], [-0.4, y + hgt]]; }
+      // Roof slopes as surfaces: u along the eave, y up the slope from its edge, w out of the roof.
+      function roofSurfaces(c, off, yEave, run, rise) {
+        var L = Math.sqrt(run * run + rise * rise), ca = run / L, sa = rise / L;
+        return wallSurfaces(c).map(function (S) {
+          return { u0: S.u0, u1: S.u1, len: S.len, curved: S.curved, step: 5, closed: S.closed, slope: L,
+            half: function (v) { return S.len / 2 + off - v * ca; },
+            map: function (u, v, w) { return S.map(u, yEave + v * sa + w * ca, off - v * ca + w * sa); } };
+        });
+      }
+
+      // ---- tray floor tiles
+      function clipHalf(poly, p, n) {
+        var out = [], side = function (q) { return (q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1]; };
+        for (var i = 0; i < poly.length; i++) {
+          var a = poly[i], b = poly[(i + 1) % poly.length], da = side(a), db = side(b);
+          if (da <= 0) out.push(a);
+          if ((da < 0 && db > 0) || (da > 0 && db < 0)) { var f = da / (da - db); out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); }
+        }
+        return out;
+      }
+      function tidy(p) {
+        return p.filter(function (q, i) { var n = p[(i + 1) % p.length]; return Math.abs(q[0] - n[0]) + Math.abs(q[1] - n[1]) > 0.25; });
+      }
+      // One raised tile from a convex outline.
+      function tile(c, out, poly, gap, soft) {
+        poly = tidy(poly);
+        if (poly.length < 3 || Math.abs(K.area2(poly)) / 2 < 5) return;
+        if (soft) {
+          var r = [];
+          poly.forEach(function (a, i) { var b = poly[(i + 1) % poly.length]; r.push([a[0] * 0.78 + b[0] * 0.22, a[1] * 0.78 + b[1] * 0.22], [a[0] * 0.22 + b[0] * 0.78, a[1] * 0.22 + b[1] * 0.78]); });
+          poly = r;
+        }
+        var per = 0;
+        poly.forEach(function (a, i) { var b = poly[(i + 1) % poly.length]; per += Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); });
+        if (Math.abs(K.area2(poly)) / per < gap / 2 + 0.75) return;
+        var base = K.inset(poly, gap / 2), top = K.inset(poly, gap / 2 + 0.3), y = c.floorT;
+        if (K.area2(base) * K.area2(top) <= 0) return;
+        K.rings(out, [{ p: base, y: y - 0.5 }, { p: base, y: y + 0.4 }, { p: top, y: y + 0.7 }]);
+      }
+      // Cells round scattered points (cobbles, hexagons, diamonds, depending on where the points are).
+      function cellFloor(c, out, sites, gap, soft) {
+        sites.forEach(function (s, i) {
+          var p = c.trayFloor;
+          sites.forEach(function (t, j) {
+            if (i === j || p.length < 3) return;
+            var dx = t[0] - s[0], dz = t[1] - s[1];
+            if (dx * dx + dz * dz > 900) return;
+            p = clipHalf(p, [(s[0] + t[0]) / 2, (s[1] + t[1]) / 2], [dx, dz]);
+          });
+          if (p.length >= 3) tile(c, out, p, gap, soft);
+        });
+      }
+      function latticeSites(c, sx, sz, jit, rnd) {
+        var b = [1e9, 1e9, -1e9, -1e9], out = [];
+        c.trayFloor.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; });
+        for (var r = 0, z = b[3] - sz / 2; z > b[1] - sz; z -= sz, r++) {
+          for (var i = -Math.ceil(b[2] / sx) - 1; i <= Math.ceil(b[2] / sx) + 1; i++) {
+            out.push([(i + (r % 2) / 2) * sx + (jit ? (rnd() - 0.5) * jit * sx : 0), z + (jit ? (rnd() - 0.5) * jit * sz : 0)]);
+          }
+        }
+        return out;
+      }
+      function plankFloor(c, out, w, rnd) {
+        var b = [1e9, 1e9, -1e9, -1e9];
+        c.trayFloor.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; });
+        var n = Math.max(3, Math.round((b[2] - b[0]) / w)), pw = (b[2] - b[0]) / n;
+        for (var i = 0; i < n; i++) {
+          var x0 = b[0] + i * pw, cut = b[1] + (b[3] - b[1]) * (0.2 + 0.6 * rnd());
+          [[b[1] - 1, cut], [cut, b[3] + 1]].forEach(function (z) {
+            var p = clipHalf(clipHalf(clipHalf(clipHalf(c.trayFloor, [x0, 0], [-1, 0]), [x0 + pw, 0], [1, 0]), [0, z[0]], [0, -1]), [0, z[1]], [0, 1]);
+            if (p.length >= 3) tile(c, out, p, 0.6, false);
+          });
+        }
       }
 
       // Stand-out of the theme's wall detail, so a stamp always rises clear of it.
       function themeRelief(style, p) {
-        return [0, p.castleRelief, 0.7, 1.2, Math.max(1.6, p.sciRelief)][style] || 0;
+        return [p.classicWalls ? 1.3 : 0, p.castleRelief + 0.1, 1.1, 1.4, p.sciRelief + 0.9][style] || 0;
       }
       // Turret centre pushed outwards until it clears the dice channel and the exit.
       function clearCentre(c, x, z, r) {
@@ -482,391 +747,495 @@
         }
         return [x, z];
       }
-      function turret(acc, c, cx, cz, R) {
-        var yt = c.H + 3, roof = (R + 2.4) * 1.5, q = clearCentre(c, cx, cz, R);
-        K.lathe(acc, [[R, 0], [R, c.H - 5], [R + 1.8, c.H - 3.2], [R + 1.8, yt], [R + 2.4, yt], [0, yt + roof]], 24, q[0], q[1]);
+      // Where the four corner turrets, fins or posts stand: beside the exit and mirrored at the back.
+      function cornerSpots(c, r, stand) {
+        if (!c.round) {
+          return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(function (s) { return clearCentre(c, s[0] * (c.W / 2 + stand), s[1] * (c.D / 2 + stand), r); });
+        }
+        var a = Math.min(1.12, c.wa + (3 + r) / c.R), d = c.R + stand;
+        return [a, -a, Math.PI - a, a - Math.PI].map(function (rel) { return clearCentre(c, d * Math.cos(FRONT + rel), d * Math.sin(FRONT + rel), r); });
       }
-      // Battlements on the tray rim: straight along a rectangle's front, following the rim on the other shapes.
-      function trayTeeth(trim, c, m) {
-        var y0 = c.floorT + c.rimH - 0.5, y1 = c.floorT + c.rimH + m * 0.8;
-        if (!c.rimPath) {
-          teeth(c.trayW, m, function (x0, x1) { K.box(trim, x0, y0, c.zt0, x1, y1, c.zt0 + c.rim); });
-          return;
-        }
-        var pts = c.rimPath.filter(function (q) { return q[1] < c.rimBack - 6; }), dist = [0], i;
-        for (i = 1; i < pts.length; i++) {
-          dist.push(dist[i - 1] + Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2)));
-        }
-        var L = dist[dist.length - 1], n = Math.max(2, Math.round((L + m) / (2 * m))), w = L / (2 * n - 1);
-        var at = function (s) {
-          for (var k = 1; k < pts.length; k++) {
-            if (s <= dist[k] + 1e-9) {
-              var f = (s - dist[k - 1]) / Math.max(1e-6, dist[k] - dist[k - 1]);
-              return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f];
-            }
-          }
-          return pts[pts.length - 1];
+
+      // -----------------------------------------------------------------------
+      // Medieval: weathered brickwork, arched corbel table, parapet, six-sided slate turrets, cobbled tray
+      // -----------------------------------------------------------------------
+      function castleTurret(c, acc, q, r, bh, rnd) {
+        var p = c.p, sides = 6, face = Math.atan2(q[1], q[0]), hex = function (k) {
+          return K.circle(q[0], q[1], r * k, sides, face + Math.PI / 6);
         };
-        for (i = 0; i < n; i++) K.extrude(trim, K.strokeQuad(at(2 * i * w), at((2 * i + 1) * w), c.rim, false), null, y0, y1);
-      }
-
-      // -----------------------------------------------------------------------
-      // Pagoda detail, shared by both shapes: the wall is cut into panels that draw in [u, y].
-      // -----------------------------------------------------------------------
-      function wallPanels(c) {
-        if (c.round) {
-          var out = [];
-          for (var i = 0; i < 8; i++) {
-            (function (rel, idx) {
-              out.push({ len: K.TAU * c.R / 8, win: idx === 0 ? c.wa * c.R : 0, draw: function (o, poly, w0, w1) { onCurve(o, c, rel, poly, w0, w1); } });
-            })(i * K.TAU / 8, i);
-          }
-          return out;
+        var yh = c.yc + 1.5, f = 1.7 / r, hb = 1.15, lv = [[1.2, 0], [1.2, bh * 1.3], [1, bh * 1.3 + r * 0.2]], bands = [];
+        // three stepped string courses share out the shaft
+        for (var b = 1; b <= 3; b++) {
+          var y = bh * 1.5 + (yh - bh * 1.5) * b / 4;
+          bands.push(y);
+          lv.push([1, y - 1.7], [1 + 0.6 / r, y - 1.1], [1 + 0.6 / r, y - 0.35], [1 + 1.2 / r, y + 0.25], [1 + 1.2 / r, y + 1], [1, y + 1.8]);
         }
-        var F = towerFaces(c.W, c.D);
-        return [F.front, F.left, F.back, F.right].map(function (f, idx) {
-          return { len: f.len, win: idx === 0 ? c.iw / 2 : 0, draw: function (o, poly, w0, w1) { onFace(o, f, poly, w0, w1); } };
-        });
-      }
-      function bar(u0, y0, u1, y1) { return [[u0, y0], [u1, y0], [u1, y1], [u0, y1]]; }
-      // A thin bar lying on a sloped roof, from a to b ([x, y, z]), sunk a little into the slope.
-      function roofRib(out, a, b, w, h) {
-        var dx = b[0] - a[0], dz = b[2] - a[2], l = Math.sqrt(dx * dx + dz * dz) || 1e-6, nx = -dz / l * w / 2, nz = dx / l * w / 2;
-        var from = out.length;
-        var v = [[a[0] + nx, a[2] + nz], [b[0] + nx, b[2] + nz], [b[0] - nx, b[2] - nz], [a[0] - nx, a[2] - nz]];
-        var ya = [a[1], b[1], b[1], a[1]];
-        var P = function (i, up) { return [v[i][0], ya[i] + (up ? h : -0.5), v[i][1]]; };
-        for (var i = 0; i < 4; i++) {
-          var j = (i + 1) % 4;
-          K.push(out, P(i, false), P(j, false), P(j, true));
-          K.push(out, P(i, false), P(j, true), P(i, true));
-        }
-        K.push(out, P(0, true), P(1, true), P(2, true));
-        K.push(out, P(0, true), P(2, true), P(3, true));
-        K.push(out, P(0, false), P(2, false), P(1, false));
-        K.push(out, P(0, false), P(3, false), P(2, false));
-        // wind every triangle outwards whichever way the rib runs
-        var vol = 0;
-        for (var t = from; t < out.length; t += 9) {
-          vol += out[t] * (out[t + 4] * out[t + 8] - out[t + 5] * out[t + 7]) - out[t + 1] * (out[t + 3] * out[t + 8] - out[t + 5] * out[t + 6]) + out[t + 2] * (out[t + 3] * out[t + 7] - out[t + 4] * out[t + 6]);
-        }
-        if (vol < 0) {
-          for (var s = from; s < out.length; s += 9) {
-            for (var q = 0; q < 3; q++) { var tmp = out[s + 3 + q]; out[s + 3 + q] = out[s + 6 + q]; out[s + 6 + q] = tmp; }
-          }
-        }
-      }
-      // Ribs down one eave. y = eave edge top; the slope rises by `rise` to an outline at distance topX / topZ from the axis.
-      function eaveRibs(out, c, y, ee, rise, topX, topZ) {
-        var h = 0.9, w = 1.3;
-        if (c.round) {
-          for (var i = 0; i < 16; i++) {
-            var A = (i + 0.5) * K.TAU / 16, ca = Math.cos(A), sa = Math.sin(A), ro = c.R + ee - 0.3;
-            roofRib(out, [ro * ca, y, ro * sa], [topX * ca, y + rise, topX * sa], w, h);
-          }
-          return;
-        }
-        var ox = c.W / 2 + ee - 0.3, oz = c.D / 2 + ee - 0.3;
-        [-0.5, 0, 0.5].forEach(function (f) {
-          [-1, 1].forEach(function (s) {
-            roofRib(out, [f * c.W, y, s * oz], [f * c.W * Math.min(1, topX / (c.W / 2)), y + rise, s * topZ], w, h);
-            roofRib(out, [s * ox, y, f * c.D], [s * topX, y + rise, f * c.D * Math.min(1, topZ / (c.D / 2))], w, h);
-          });
-        });
-      }
-      // Stepped brackets under an eave. Each step goes out as far as it goes up (45°), so they print without supports.
-      function eaveBrackets(out, panels, y, ee, count, die) {
-        if (count < 1) return;
-        var s = Math.min(1.2, ee * 0.2), bw = Math.max(2, die * 0.12);
-        panels.forEach(function (pn) {
-          for (var i = 0; i < count; i++) {
-            var u = -pn.len / 2 + (i + 0.5) * pn.len / count;
-            for (var st = 0; st < 3; st++) pn.draw(out, bar(u - bw / 2 + st * 0.001, y - (3 - st) * s, u + bw / 2 - st * 0.001, y + 3 * s + 0.2), -0.4 - st * 0.01, (st + 1) * s);
-          }
-        });
-      }
-      // A lattice screen on one storey of each panel: frame, uprights every `step` mm, rails across.
-      function storeyLattice(out, c, panels, y0, y1, step) {
-        if (step < 1) return;
-        var fw = 1.2, winTop = c.floorT + c.winH;
-        panels.forEach(function (pn) {
-          var a = y0, b = y1;
-          if (pn.win && a < winTop + 5) a = winTop + 5;
-          if (b - a < 8) return;
-          var um = pn.len / 2 - 1.8;
-          pn.draw(out, bar(-um, a, um, a + fw), -0.4, 0.7);
-          pn.draw(out, bar(-um, b - fw, um, b), -0.41, 0.71);
-          pn.draw(out, bar(-um, a + 0.1, -um + fw, b - 0.1), -0.42, 0.72);
-          pn.draw(out, bar(um - fw, a + 0.1, um, b - 0.1), -0.42, 0.72);
-          var n = Math.max(1, Math.round(2 * um / step));
-          for (var i = 1; i < n; i++) {
-            var u = -um + i * 2 * um / n;
-            pn.draw(out, bar(u - 0.4, a + 0.2, u + 0.4, b - 0.2), -0.43, 0.5);
-          }
-          var rails = Math.max(1, Math.round((b - a) / (step * 2.2)));
-          for (var r = 1; r < rails; r++) {
-            var yr = a + r * (b - a) / rails;
-            pn.draw(out, bar(-um + 0.3, yr - 0.4, um - 0.3, yr + 0.4), -0.44, 0.45);
-          }
-        });
-      }
-      function pagodaTiers(c) {
-        var p = c.p, e = Math.max(5, Math.min(9, c.die * 0.45)) * p.pagodaFlare / 100, roofY = c.H - e - 1.4;
-        var lo = c.floorT + c.winH + 6, hiY = roofY - e * 2.4;
-        var auto = Math.max(1, Math.min(4, Math.round((hiY - lo) / 38) + 1));
-        var most = Math.max(1, 1 + Math.floor((hiY - lo) / (e * 1.7 + 5)));
-        var nT = Math.min(p.pagodaTiers > 0 ? p.pagodaTiers : auto, most), ys = [];
-        for (var k = 0; k < nT; k++) ys.push(nT > 1 && hiY >= lo ? lo + k * (hiY - lo) / (nT - 1) : lo);
-        return { e: e, roofY: roofY, ys: ys };
-      }
-      function pagodaDetail(trim, acc, c, t) {
-        var p = c.p, panels = wallPanels(c), s = Math.min(1.2, t.e * 0.2);
-        // plinth round the foot of the wall, stopping at the exit
-        if (c.round) {
-          arcClear(trim, c, -Math.PI, 0.02, c.floorT - 0.5, c.floorT + 3, -0.4, 1.3);
-          arcClear(trim, c, -0.02, Math.PI + 0.04, c.floorT - 0.5, c.floorT + 3, -0.4, 1.3);
-        } else {
-          panels.forEach(function (pn) {
-            var u = pn.len / 2 + 1.1;
-            if (pn.win) {
-              pn.draw(trim, bar(-u, c.floorT - 0.5, -pn.win, c.floorT + 3), -0.4, 1.3);
-              pn.draw(trim, bar(pn.win, c.floorT - 0.5, u, c.floorT + 3), -0.4, 1.3);
-            } else pn.draw(trim, bar(-u, c.floorT - 0.5, u, c.floorT + 3), -0.4, 1.3);
-          });
-        }
-        var bottom = c.floorT + 3.6, ee = t.e * 0.85;
-        t.ys.forEach(function (yk) {
-          storeyLattice(trim, c, panels, bottom, yk - 3 * s - 0.6, p.pagodaLattice);
-          eaveBrackets(trim, panels, yk, ee, p.pagodaBrackets, c.die);
-          bottom = yk + ee + 1.4 + ee * 0.4 + 1;
-        });
-        storeyLattice(trim, c, panels, bottom, t.roofY - 3 * s - 0.6, p.pagodaLattice);
-        eaveBrackets(trim, panels, t.roofY, t.e + 1, p.pagodaBrackets, c.die);
-        if (p.pagodaRibs) {
-          t.ys.forEach(function (yk) {
-            var top = yk + ee + 1.4;
-            if (c.round) eaveRibs(acc, c, top, ee, ee * 0.4, c.R + 0.8);
-            else eaveRibs(acc, c, top, ee, ee * 0.4, c.W / 2 + 0.8, c.D / 2 + 0.8);
-          });
-          var rt = t.roofY + t.e + 1 + 1.4, rr = t.e * 0.55;
-          if (c.round) eaveRibs(acc, c, rt, t.e + 1, rr, c.R - c.t + 1.6);
-          else eaveRibs(acc, c, rt, t.e + 1, rr, c.iw / 2 + 1.2, c.idp / 2 + 1.2);
-        }
-      }
-
-      function decorateRound(style, c) {
-        var trim = [], acc = [], winTop = c.floorT + c.winH, p = c.p;
-        var roofR = c.R - c.t + 1.2;
-
-        if (style === 1) {
-          // Castle: stone courses, an arch over the exit, a corbelled parapet with battlements, round turrets
-          var bh = Math.max(3, Math.max(4.5, c.die * 0.32) * p.castleBrick / 100), top = c.H - 6, cb = 2;
-          roundCourses(trim, c, c.floorT, top, bh, bh * 2.1 * p.castleBrickLen / 100, p.castleRelief, 0.8);
-          var ri = c.wa * c.R, ro = ri + Math.max(3.5, c.die * 0.25), ns = 9;
-          for (var i = 0; i < ns; i++) {
-            var a0 = Math.PI * i / ns + 0.025, a1 = Math.PI * (i + 1) / ns - 0.025, grow = i === 4 ? 1.2 : 0;
-            onCurve(trim, c, 0, [[ri * Math.cos(a0), winTop + ri * Math.sin(a0)], [(ro + grow) * Math.cos(a0), winTop + (ro + grow) * Math.sin(a0)],
-              [(ro + grow) * Math.cos(a1), winTop + (ro + grow) * Math.sin(a1)], [ri * Math.cos(a1), winTop + ri * Math.sin(a1)]], -0.4, Math.max(1.4, p.castleRelief + 0.6));
-          }
-          roundSkirt(trim, c, top, cb, c.H - top - cb, 0, 0);
-          var m = Math.max(3.5, c.die * 0.3) * p.castleMerlon / 100, nm = Math.max(4, Math.round(K.TAU * (c.R + cb) / (2 * m))), dm = K.TAU / nm;
-          for (var mi = 0; mi < nm; mi++) {
-            arcBlock(trim, c, (mi + 0.25) * dm, (mi + 0.75) * dm, c.H - 0.5, c.H + m * 1.1, -c.t + 0.2, cb);
-          }
-          // turrets stand either side of the tower, turned away from the exit
-          var R = Math.max(5, Math.min(8, c.die * 0.38)) * p.castleTurretSize / 100, rr = c.R + R * 0.35;
-          ({ 0: [], 2: [90], 4: [60, 120], 6: [60, 105, 150] })[p.castleTurrets].forEach(function (deg) {
-            [-1, 1].forEach(function (s) {
-              var A = FRONT + s * deg * Math.PI / 180;
-              turret(acc, c, rr * Math.cos(A), rr * Math.sin(A), R);
-            });
-          });
-          if (p.castleTrayTeeth) trayTeeth(trim, c, m);
-        }
-
-        if (style === 2) {
-          // Pagoda: stacked round eaves with upturned tips, brackets, roof ribs, lattice screens and a gate at the exit
-          var tiers = pagodaTiers(c), e = tiers.e, edge = 1.4, roofRise = e * 0.55;
-          var tips = function (y, ee) {
-            if (p.pagodaTips <= 0) return;
-            for (var q = 0; q < 8; q++) {
-              var A = Math.PI / 8 + q * Math.PI / 4, tr = c.R + ee - 1;
-              K.lathe(acc, [[1.6, y - 0.6], [0, y + ee * 0.75 * p.pagodaTips / 100]], 12, tr * Math.cos(A), tr * Math.sin(A));
+        var roofY = yh + f * r + r * 0.75, rk = 1 + f;
+        lv.push([1, yh], [rk, yh + f * r], [rk, roofY], [rk + 0.6 / r, roofY + 0.6], [rk + 0.6 / r, roofY + 1.5], [0.05, roofY + 1.5 + r * 2.5]);
+        K.rings(acc, lv.map(function (e) { return { p: hex(e[0]), y: e[1] }; }));
+        // slate blocks on the faces that show
+        var loop = hex(1).reverse(), edges = [0].concat(bands, [yh + 1.7]);
+        pathSurfaces(loop.concat([loop[0]])).forEach(function (S, si) {
+          var m = S.map(0, 0, 0);
+          if (c.round ? Math.sqrt(m[0] * m[0] + m[2] * m[2]) < c.R - 0.4 : Math.abs(m[0]) < c.W / 2 - 0.2 && Math.abs(m[2]) < c.D / 2 - 0.2) return;
+          for (var e = 0; e < 4; e++) {
+            var a = e ? edges[e] + 2 : bh * 1.3 + r * 0.2 + 0.2, z = edges[e + 1] - 1.9, rows = Math.max(1, Math.round((z - a) / bh)), h = (z - a) / rows;
+            for (var k = 0; k < rows; k++) {
+              var y0 = a + k * h, y1 = y0 + h - 0.6, u = S.len / 2 - 0.25, cut = ((k + si) % 3 - 1) * u * 0.4, o = { bev: 0.4, jit: 0.35 * p.castleWear / 100, rnd: rnd };
+              if ((k + si) % 2) block(acc, S, rectQ(-u, y0, u, y1), -0.4, 0.55, o);
+              else { block(acc, S, rectQ(-u, y0, cut - 0.3, y1), -0.4, 0.55, o); block(acc, S, rectQ(cut + 0.3, y0, u, y1), -0.4, 0.55, o); }
             }
-          };
-          tiers.ys.forEach(function (yk) { tips(roundSkirt(trim, c, yk, e * 0.85, edge, c.R + 0.6, e * 0.4), e * 0.85); });
-          tips(roundSkirt(trim, c, tiers.roofY, e + 1, edge, roofR, roofRise), e + 1);
-          pagodaDetail(trim, acc, c, tiers);
-          [-1, 1].forEach(function (sx) {
-            var px = c.iw / 2 + 2.8;
-            K.lathe(acc, [[2.6, c.floorT - 0.5], [2.6, c.floorT + 1], [1.7, c.floorT + 2], [1.7, winTop - 1], [2.6, winTop], [2.6, winTop + 3]], 16, sx * px, -Math.sqrt(c.R * c.R - px * px) - 0.5);
+          }
+        });
+      }
+      function decorCastle(c, m) {
+        var p = c.p, rnd = K.rng(41), wear = p.castleWear / 100, d = p.castleRelief;
+        var bh = Math.max(3.2, Math.max(4.6, c.die * 0.33) * p.castleBrick / 100), bl = bh * 2.15 * p.castleBrickLen / 100;
+        var opt = { gap: 0.75, bev: Math.min(0.7, d * 0.8), jit: 0.45 * wear, vary: 0.22 * wear, rnd: rnd };
+        var g = Math.max(3.6, c.die * 0.25);
+        var brick = Object.assign({}, opt, { margin: 0.15, door: function (y) { return doorHalf(c, y, g - 0.6); } });
+        c.walls.forEach(function (S) { courses(m.trim, S, 0, c.yc - 0.3, bh, bl, d, Object.assign({}, brick, S.front ? {} : { door: null })); });
+        doorSurround(c, m.trim, m.trim, g, d + 0.9, 5, Math.max(2, Math.round(c.springY / bh)), { bev: 0.6, jit: 0.4 * wear, rnd: rnd, gap: 0.5 }, m.trim);
+
+        // arched corbel table under the parapet
+        var cb = c.cb, y0 = c.yc, yT = y0 + cb + 1.3;
+        c.walls.forEach(function (S) {
+          var span = S.closed ? S.len : S.len + 2 * cb, n = Math.max(3, Math.round(span / 7.4)), w = span / n;
+          for (var i = 0; i < n; i++) {
+            var u = -span / 2 + (i + 0.5) * w, k;
+            for (k = 0; k < 3; k++) block(m.trim, S, rectQ(u - 1.35, y0 - 4.6 + k * 1.7, u + 1.35, yT - 0.2 - k * 0.1), -0.4, (k + 1) * (cb + 0.5) / 3, { bev: 0.25 });
+            // small round arches between the corbels; they are narrow enough to bridge
+            var hs = w / 2 - 1.2, ya = y0 - 0.8, pts = [[u + w / 2, yT], [u - w / 2, yT]];
+            for (k = 0; k <= 5; k++) pts.push([u - w / 2 + hs * Math.cos((5 - k) / 5 * Math.PI / 2), ya + hs * 1.25 * Math.sin((5 - k) / 5 * Math.PI / 2)]);
+            for (k = 0; k <= 5; k++) pts.push([u + w / 2 - hs * Math.cos(k / 5 * Math.PI / 2), ya + hs * 1.25 * Math.sin(k / 5 * Math.PI / 2)]);
+            if (hs > 0.6 && ya + hs * 1.25 < yT - 0.5) shapeOn(m.trim, S, pts.map(function (e) { return [u + (e[0] - u) * 0.9995, e[1]]; }), 0, cb + 0.25);
+          }
+        });
+        band(m.trim, c, mould(cb + 1.1, yT + 0.9, 1.6), 0, 1000);
+        // turrets: 2 = back pair, 4 = all corners, 6 adds the sides
+        var r = Math.max(5.6, Math.min(9, c.die * 0.44)) * p.castleTurretSize / 100;
+        var spots = cornerSpots(c, r * 0.92, r * 0.3), n = p.castleTurrets;
+        spots = n >= 4 ? spots : n >= 2 ? spots.slice(2) : [];
+        if (n >= 6) spots.push(clearCentre(c, -c.W / 2 - r * 0.4, 0, r), clearCentre(c, c.W / 2 + r * 0.4, 0, r));
+
+        // parapet stones and battlements with coping, leaving out any that a turret would swallow
+        var yp = yT + 2.6, par = c.walls.map(function (S) {
+          var o = outset(S, cb);
+          if (!S.closed) { o.u0 -= cb; o.u1 += cb; o.len += 2 * cb; }
+          return o;
+        });
+        par.forEach(function (S) { courses(m.trim, S, yp, c.H + 0.2, c.H - yp, bl * 1.15, d * 0.8, Object.assign({}, opt, { margin: 0.1 })); });
+        var mw = Math.max(4, c.die * 0.33) * p.castleMerlon / 100;
+        par.forEach(function (S, si) {
+          var L = S.len, count = Math.max(3, Math.round(L / (2 * mw))), w = L / count, i;
+          for (i = 0; i < count; i++) {
+            var u = S.u0 + (i + 0.5) * w, h = mw * 0.95, at = S.map(u, 0, -c.t / 2);
+            if (spots.some(function (q) { return Math.sqrt((q[0] - at[0]) * (q[0] - at[0]) + (q[1] - at[2]) * (q[1] - at[2])) < r + w * 0.2; })) continue;
+            block(m.trim, S, rectQ(u - w * 0.26, c.H - 0.6, u + w * 0.26, c.H + h), -c.t + 0.15 + si * 0.02, 0.25, { bev: 0.4, jit: 0.3 * wear, rnd: rnd });
+            block(m.trim, S, rectQ(u - w * 0.26 - 0.45, c.H + h - 0.3, u + w * 0.26 + 0.45, c.H + h + 1.5), -c.t - 0.2 + si * 0.02, 0.75, { bev: 0.5, jit: 0.3 * wear, rnd: rnd });
+          }
+        });
+
+        spots.forEach(function (q) { castleTurret(c, m.accent, q, r, bh, rnd); });
+
+        // tray: brick rim, coping stones, battlements at the front, cobbles
+        var rimTop = c.floorT + c.rimH, th = Math.max(2.6, bh * 0.62);
+        c.rimRuns.forEach(function (S) {
+          courses(m.trim, S, 0, rimTop - 0.2, th, th * 2.2, 0.6, Object.assign({}, opt, { gap: 0.6, bev: 0.35, jit: 0.3 * wear, margin: 0.1 }));
+          var k = Math.max(1, Math.round(S.len / (bl * 0.8))), w = S.len / k;
+          for (var i = 0; i < k; i++) block(m.trim, S, rectQ(S.u0 + i * w + 0.25, rimTop - 0.4, S.u0 + (i + 1) * w - 0.25, rimTop + 1.3), -c.rim - 0.3, 0.75, { bev: 0.45, jit: 0.25 * wear, rnd: rnd });
+        });
+        c.innerRuns.forEach(function (S) { courses(m.trim, S, c.floorT, rimTop - 0.2, th, th * 2.2, 0.45, Object.assign({}, opt, { gap: 0.6, bev: 0.3, jit: 0.2 * wear, margin: 0.3 })); });
+        if (p.castleTrayTeeth) c.rimRuns.forEach(function (S) {
+          var tw = Math.max(3.6, mw * 0.8), k = Math.max(2, Math.round((S.len + tw) / (2.1 * tw))), i;
+          for (i = 0; i < k; i++) {
+            var u = S.u0 + tw / 2 + 0.05 + (S.len - tw - 0.1) * i / (k - 1), a = S.at(u);
+            if (a.nz < -0.45) block(m.trim, S, rectQ(u - tw / 2, rimTop + 0.8, u + tw / 2, rimTop + 1.3 + tw * 0.75), -c.rim - 0.1, 0.55, { bev: 0.55, jit: 0.3 * wear, rnd: rnd });
+          }
+        });
+        if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 7.4, 6.4, 0.55, rnd), 0.9, true);
+      }
+
+      // -----------------------------------------------------------------------
+      // Classic: a cabinet maker's tower with plinth, cornice, framed panels (or flutes) and D20 medallions
+      // -----------------------------------------------------------------------
+      function decorClassic(c, m) {
+        var p = c.p, top = c.H, gapU = doorHalf(c, 0, 3.2), g = Math.max(2.6, c.die * 0.17);
+        var plinth = [[-0.4, 0], [2.6, 0], [2.6, 5], [1.9, 5.8], [1.9, 7], [0.7, 8.4], [0.7, 9.4], [-0.4, 9.4]];
+        band(m.trim, c, plinth, c.round ? gapU : Math.min(gapU, c.W / 2 - 0.3));
+        band(m.trim, c, mould(1, c.yc - 3.4, 1.6), 0);
+        band(m.trim, c, [[-0.4, c.yc - 1.4], [c.cb + 0.4, c.yc + c.cb - 0.6], [c.cb + 0.4, top - 3.4], [c.cb + 1.6, top - 2.2], [c.cb + 1.6, top - 0.5], [c.cb + 1.1, top], [c.cb - 1.4, top]], 0);
+        doorSurround(c, m.trim, m.trim, g, 1.7, 8, 1, { bev: 0.5, gap: 0 }, m.accent);
+
+        var y0 = 12, y1 = c.yc - 6.5, doorTop = c.doorTop + g * 1.45 + 4;
+        wallPanels(c, 4).forEach(function (S) {
+          var a = S.front ? doorTop : y0, half = S.len / 2 - (c.round ? 2.2 : 2);
+          if (y1 - a < 12) return;
+          if (p.classicWalls === 2) {
+            var n = Math.max(3, Math.round(2 * half / 4.4)), w = 2 * half / n;
+            for (var i = 0; i < n; i++) {
+              var u = -half + (i + 0.5) * w, low = S.front ? a : y0;
+              block(m.trim, S, rectQ(u - w * 0.3, low, u + w * 0.3, y1), -0.4, 1.2, { bev: 0.8 });
+            }
+            return;
+          }
+          if (!p.classicWalls) { if (p.classicMedal) medallion(S, (a + y1) / 2, Math.min(half * 0.62, 12)); return; }
+          var parts = Math.max(1, Math.round((y1 - a) / 52)), h = (y1 - a + 4) / parts;
+          for (var k = 0; k < parts; k++) {
+            var b0 = a + k * h, b1 = b0 + h - 4;
+            frame(m.trim, S, -half, b0, half, b1, 1.8, 1.3);
+            frame(m.trim, S, -half + 3, b0 + 3, half - 3, b1 - 3, 0.9, 0.7);
+            if (!p.classicMedal) continue;
+            medallion(S, (b0 + b1) / 2, Math.min(half - 5.5, (b1 - b0) / 2 - 5.5, 13));
+          }
+        });
+        function medallion(S, y, r) {
+          if (r < 3) return;
+          var mv = function (l) { return l.map(function (q) { return [q[0] * r, q[1] * r + y]; }); };
+          // a D20 seen face on: rim, front face and the lines between them
+          var hexa = K.circle(0, 0, 1, 6, Math.PI / 6), tri = K.circle(0, 0, 0.58, 3, Math.PI / 2), lw = Math.max(0.9, r * 0.1);
+          shapeOn(m.accent, S, mv(hexa), -0.4, 0.85, [mv(K.circle(0, 0, 1 - 1.25 * lw / r, 6, Math.PI / 6))]);
+          for (var i = 0; i < 3; i++) {
+            var A = mv([tri[i], tri[(i + 1) % 3]]);
+            beam(m.accent, S, A[0], A[1], lw, -0.4, 0.95);
+            [-1, 0, 1].forEach(function (e) {
+              var t = Math.PI / 2 + i * K.TAU / 3 + e * Math.PI / 3, H = mv([tri[i], [0.93 * Math.cos(t), 0.93 * Math.sin(t)]]);
+              beam(m.accent, S, H[0], H[1], lw * 0.8, -0.4, 0.75);
+            });
+          }
+        }
+        c.rimRuns.forEach(function (S) {
+          var t = c.floorT + c.rimH;
+          block(m.trim, S, rectQ(S.u0 - (S.curved ? 0 : 0.9), 0, S.u1 + (S.curved ? 0 : 0.9), 2.2), -0.4, 1, { bev: 0.4 });
+          block(m.trim, S, rectQ(S.u0 - (S.curved ? 0 : 0.6), t - 0.6, S.u1 + (S.curved ? 0 : 0.6), t + 1), -c.rim - 0.4, 0.7, { bev: 0.5 });
+        });
+        if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 11, 5.5, 0, null), 0.7, false);
+      }
+      function frame(out, S, u0, y0, u1, y1, w, d) {
+        ledge(out, S, u0, u1, y0 + 0.2, y0 + w, d);
+        ledge(out, S, u0, u1, y1 - w + 0.2, y1, d);
+        block(out, S, rectQ(u0, y0 + 0.1, u0 + w, y1 - 0.1), -0.4, d - 0.06, { bev: 0.4 });
+        block(out, S, rectQ(u1 - w, y0 + 0.1, u1, y1 - 0.1), -0.4, d - 0.06, { bev: 0.4 });
+      }
+
+      // -----------------------------------------------------------------------
+      // Pagoda: swept tile roofs with lifted corners, round columns, brackets, lattice windows, railings and a gate
+      // -----------------------------------------------------------------------
+      function decorPagoda(c, m) {
+        var p = c.p, e = Math.max(6.5, Math.min(12, c.die * 0.55)) * p.pagodaFlare / 100, lift = e * 0.42 * p.pagodaTips / 100;
+        var topE = e * 0.9, topRise = topE * 0.62 + lift * 0.3, topY = c.H - 1.6 - topRise - topE - 1.2;
+        var lo = Math.max(c.doorTop + 9, 34), hiY = topY - e * 1.9 - 12;
+        var auto = Math.max(1, Math.min(4, Math.round((hiY - lo) / 36) + 1)), most = Math.max(1, 1 + Math.floor((hiY - lo) / (e * 1.9 + 9)));
+        var n = Math.min(p.pagodaTiers || auto, most), ys = [], k;
+        for (k = 0; k < n; k++) ys.push(n > 1 && hiY > lo ? lo + k * (hiY - lo) / (n - 1) : lo);
+        var roof = function (y, ee, rise, end) {
+          band(m.roof, c, function (q) {
+            var cw = q.cw, o = ee * (c.round ? 1 + 0.12 * cw : 1), L = lift * cw, ye = y + o + L;
+            var bump = p.pagodaRibs ? 0.35 + 0.4 * Math.cos(q.u / 3.1 * K.TAU) : 0;
+            if (p.pagodaRibs && cw > (c.round ? 0.9 : 0.93)) bump = 1.5;
+            var pts = [[-0.4, y - 0.4], [0, y], [o, ye], [o, ye + 1.2 + bump * 0.8]], yt = y + ee + 1.2 + rise;
+            [0.2, 0.42, 0.66, 0.88].forEach(function (f) { pts.push([o + (end - o) * f, ye + 1.2 + (yt - ye - 1.2) * Math.pow(f, 1.7) + bump]); });
+            pts.push([end, yt + bump * 0.5], [end - 0.6, yt], [Math.min(-0.4, end - 0.7), yt]);
+            return pts;
+          }, 0, p.pagodaRibs ? 0.62 : 3);
+          // gold caps on the corner ridges
+          if (p.pagodaTips > 0) around(c, 0.62).filter(function (q, i, a) {
+            return c.round ? q.cw >= 0.999 && Math.abs(q.u / a.len * 8 - Math.round(q.u / a.len * 8)) < 0.02 : q.lean > 0.9999;
+          }).forEach(function (q) {
+            var o = ee * (c.round ? 1.12 : 1) - 1.1, yb = y + ee + lift, h = Math.max(1.5, lift * 0.9);
+            K.lathe(m.accent, [[0.9, yb], [1.35, yb + 1.6], [1.35, yb + 2.4], [0.75, yb + 3], [0.25, yb + 3 + h]], 10, q.x + q.nx * o, q.z + q.nz * o);
           });
-          arcBlock(acc, c, -c.wa - 0.16, c.wa + 0.16, winTop, winTop + 3, -0.4, 3);
-          arcBlock(acc, c, -c.wa + 0.02, c.wa - 0.02, winTop + 3.6, winTop + 5, -0.4, 1.6);
+          return y + ee + 1.2 + rise;
+        };
+        var panels = wallPanels(c, 8), bottoms = [0], tops = [];
+        ys.forEach(function (y, i) { var ee = e * (1 - 0.05 * i); tops.push(y); bottoms.push(roof(y, ee, ee * 0.72 + lift * 0.3, 0.5)); });
+        tops.push(topY);
+        roof(topY, topE, topRise, c.cb - c.t + 1.4);
+
+        // stone base, storeys between the roofs
+        band(m.trim, c, [[-0.4, 0], [2.2, 0], [2.2, 3.6], [1.6, 4.4], [-0.4, 4.4]], Math.min(doorHalf(c, 0, 1), c.round ? 1e9 : c.W / 2 - 0.3));
+        bottoms.forEach(function (b, s) {
+          var y0 = s ? b - 0.8 : 4, y1 = tops[s];
+          if (y1 - y0 < 3) return;
+          panels.forEach(function (S) {
+            var L = S.len / 2, blocked = S.front && s === 0, nb = p.pagodaBrackets, i, st;
+            // round columns on the panel lines; the exit's own posts replace the front pair at the bottom
+            var cu = c.round ? -L : -L + 0.9;
+            // on a round tower the exit reaches into the panels beside it: everything there starts clear of the gate posts
+            var from = -L, to = L, clear = doorHalf(c, 0, 0) + 5.5;
+            if (c.round && s === 0) { if (S.mid > 0) from = Math.max(-L, clear - S.mid); if (S.mid < 0) to = Math.min(L, -clear - S.mid); }
+            if (!(c.round && s === 0 && Math.abs(S.mid + cu) < clear)) {
+              var q = S.map(cu, 0, -0.2);
+              K.lathe(m.trim, [[1.7, y0 - 0.6], [1.7, y1 + 1.5]], 12, q[0], q[2]);
+              if (!c.round) { q = S.map(-cu, 0, -0.25); K.lathe(m.trim, [[1.68, y0 - 0.55], [1.68, y1 + 1.45]], 12, q[0], q[2]); }
+            }
+            for (i = 0; i < nb; i++) {
+              var u = -L + (i + 0.5) * 2 * L / nb, bw = Math.max(2.2, c.die * 0.13);
+              if (y1 - y0 > 7) for (st = 0; st < 3; st++) block(m.trim, S, rectQ(u - bw / 2 - st * 0.45, y1 - 3.6 + st * 1.2, u + bw / 2 + st * 0.45, y1 + 1.5 + st * 1.2), -0.4, 0.9 + st * 1.15, { bev: 0.2 });
+            }
+            block(m.trim, S, rectQ(-L + 0.4, y1 - 5.6, L - 0.4, y1 - 4), -0.4, 1, { bev: 0.25 });
+            if (blocked) return;
+            // railing, then the window
+            var yr = y0 + 1, um = (to - from) / 2 - (c.round ? 2.6 : 3.2), uc = (from + to) / 2, step = p.pagodaLattice, rail = s > 0 && y1 - y0 > 17;
+            if (rail) {
+              ledge(m.trim, S, -L + 0.5, L - 0.5, yr + 4.2, yr + 5.3, 1.8);
+              block(m.trim, S, rectQ(-L + 0.5, yr - 1.2, L - 0.5, yr + 0.3), -0.4, 1.8, { bev: 0.25 });
+              var posts = Math.max(2, Math.round(2 * L / 5));
+              for (i = 0; i <= posts; i++) block(m.trim, S, rectQ(-L + 1 + (2 * L - 2) * i / posts - 0.55, yr - 0.4, -L + 1 + (2 * L - 2) * i / posts + 0.55, yr + 4.6), -0.4, 1.5);
+              yr += 7;
+            } else yr += 1.5;
+            var a = yr, b1 = y1 - 7.2;
+            if (step < 1 || b1 - a < 7 || um < 4) return;
+            frame(m.trim, S, uc - um, a, uc + um, b1, 1.3, 1);
+            var cols = Math.max(2, Math.round(2 * um / step)), rows = Math.max(1, Math.round((b1 - a) / (step * 1.7)));
+            for (i = 1; i < cols; i++) { var ui = uc - um + i * 2 * um / cols; block(m.trim, S, rectQ(ui - 0.42, a + 0.5, ui + 0.42, b1 - 0.5), -0.4, 0.65); }
+            for (i = 1; i < rows; i++) { var yi = a + i * (b1 - a) / rows; block(m.trim, S, rectQ(uc - um + 0.5, yi - 0.42, uc + um - 0.5, yi + 0.42), -0.4, 0.55); }
+          });
+        });
+
+        // gate: posts and two beams with upturned ends
+        var F = c.walls[0], r = c.iw / 2, px = r + 2.3, yg = c.doorTop + 1.2, U = xToU(c, Math.min(px + 4, c.round ? c.R * 0.96 : 1e9));
+        [-1, 1].forEach(function (s) {
+          var q = c.round ? F.map(s * xToU(c, px), 0, 0.6) : [s * px, 0, -c.D / 2 - 0.4];
+          K.lathe(m.trim, [[2.7, 0], [2.7, c.floorT + 1.6], [2, c.floorT + 2.6], [2, yg + 2], [0.4, yg + 3.6]], 16, q[0], q[2]);
+          block(m.trim, F, [[s * xToU(c, r), c.springY], [s * xToU(c, px), c.springY], [0.8 * s, yg + 0.6], [0.05 * s, c.doorTop + 0.1]], -0.4, 1.1);
+        });
+        ledge(m.trim, F, -U + 2, U - 2, yg - 0.4, yg + 1.6, 2.2);
+        ledge(m.accent, F, -U, U, yg + 5, yg + 7.4, 3, function (u) { return Math.pow(Math.abs(u) / U, 3) * 2.2; });
+        block(m.accent, F, rectQ(-2.6, yg + 0.8, 2.6, yg + 5.2), -0.4, 2.5, { bev: 0.4 });
+
+        // deck tray with posts and rail
+        c.rimRuns.forEach(function (S) {
+          var t = c.floorT + c.rimH, ov = S.curved ? 0 : 1, k = Math.max(1, Math.round(S.len / 9)), i;
+          block(m.trim, S, rectQ(S.u0 - ov * 0.7, 0, S.u1 + ov * 0.7, 2.4), -0.4, 0.8, { bev: 0.3 });
+          block(m.trim, S, rectQ(S.u0 - ov * 0.7, t - 1, S.u1 + ov * 0.7, t + 0.9), -c.rim - 0.35, 0.8, { bev: 0.4 });
+          for (i = 0; i <= k; i++) {
+            var u = S.u0 + 0.9 + (S.len - 1.8) * i / k;
+            block(m.trim, S, rectQ(u - 0.8, 1, u + 0.8, t), -0.4, 0.65);
+            if (i === 0 || i === k) { var q = S.map(u, 0, -c.rim / 2 + 0.2); K.lathe(m.accent, [[1.5, t + 0.5], [1.5, t + 1.5], [1.9, t + 2], [1.2, t + 3.4], [0.2, t + 4.8]], 12, q[0] + (blockNo % 7) * 0.003, q[2]); }
+          }
+        });
+        if (p.trayTexture) plankFloor(c, m.floor, 6.5, K.rng(5));
+      }
+
+      // -----------------------------------------------------------------------
+      // Tavern: fieldstone ground floor, timber frame, leaded windows, shingle roof, stone chimney and a hanging board
+      // -----------------------------------------------------------------------
+      function decorTavern(c, m) {
+        var p = c.p, rnd = K.rng(17), bw = Math.max(2.4, c.die * 0.16) * p.tavernBeam / 100, g = Math.max(3, c.die * 0.2);
+        var stoneTop = c.doorTop + g * 1.5 + 2.6, i, k;
+        // ground floor
+        if (p.tavernStone) c.walls.forEach(function (S) {
+          courses(m.accent, S, 0, stoneTop - 1, 5.2, 9, 0.9, { gap: 0.8, bev: 0.7, jit: 0.5, vary: 0.5, rnd: rnd, margin: 0.15, door: S.front ? function (y) { return doorHalf(c, y, g - 0.6); } : null });
+        });
+        doorSurround(c, m.trim, m.trim, g, 1.8, 4, 1, { bev: 0.5, gap: 0 }, m.trim);
+
+        // roof: eave, solid slope, shingles, hip caps
+        var ee = Math.max(5, c.die * 0.36) * p.tavernEave / 100, end = c.cb - c.t + 1.3, run = ee - end, rise = run * 1.15, yE = c.H - rise - ee - 1.4;
+        var yEave = yE + ee + 1.4;
+        band(m.roof, c, [[-0.4, yE - 0.4], [ee, yE + ee], [ee, yEave], [end, c.H], [Math.min(-0.4, end - 0.6), c.H]], 0, 1000, {});
+        roofSurfaces(c, ee, yEave, run, rise).forEach(function (S) {
+          var rows = Math.max(2, Math.round(S.slope / 3.6)), h = S.slope / rows, n = Math.max(4, Math.round((S.len + 2 * ee) / 5));
+          for (var r = 0; r < rows; r++) {
+            var v0 = r * h, v1 = Math.min(S.slope, v0 + h * 1.02), a = S.closed ? S.len / 2 : S.half(v0), b = S.closed ? a : S.half(v1), w = 2 * S.half(0) / n;
+            if (S.closed) w = S.len / n;
+            for (var j = -1; j <= n; j++) {
+              var u0 = -n * w / 2 + (j + (r % 2) / 2) * w + 0.2, u1 = u0 + w - 0.4;
+              if (S.closed) { if (j < 0 || j >= n) continue; block(m.roof, S, rectQ(u0, v0, u1, v1), -0.5, 0.85 + 0.35 * rnd(), { bev: 0.3 }); continue; }
+              var q = [[Math.max(u0, -a + 0.1), v0], [Math.min(u1, a - 0.1), v0], [Math.min(u1, b - 0.1), v1], [Math.max(u0, -b + 0.1), v1]];
+              if (q[1][0] - q[0][0] > 0.9 && q[2][0] - q[3][0] > 0.9) block(m.roof, S, q, -0.5, 0.85 + 0.35 * rnd(), { bev: 0.3 });
+            }
+          }
+        });
+        band(m.trim, c, [[end - 1, c.H - 1.6], [end + 1.1, c.H - 1.6], [end + 1.1, c.H + 0.5], [end + 0.6, c.H + 1], [end - 0.2, c.H + 1], [end - 1, c.H]], 0);
+
+        // timber frame above the stone
+        var y0 = stoneTop, yT = yE - 0.4, ns = p.tavernStories || Math.max(1, Math.round((yT - y0) / 38)), sh = (yT - y0) / ns;
+        for (k = 0; k <= ns; k++) {
+          var yb = y0 + k * sh;
+          band(m.trim, c, mould(k === ns ? 1.3 : 1.9, yb, bw), 0);
+        }
+        wallPanels(c, 4).forEach(function (S, si) {
+          var L = S.len / 2, o = { bev: 0.4 }, hw = Math.min(L * 0.44, c.die * 0.55);
+          for (k = 0; k < ns; k++) {
+            var a = y0 + k * sh + bw * 0.6, b = y0 + (k + 1) * sh + 0.3;
+            if (b - a < 5) continue;
+            // storey posts, joist ends under the next floor
+            block(m.trim, S, rectQ(-L + (c.round ? -bw / 2 : 0.1), a, -L + (c.round ? bw / 2 : bw), b), -0.4, 1.4, o);
+            if (!c.round) block(m.trim, S, rectQ(L - bw, a, L - 0.1, b), -0.4, 1.4, o);
+            var js = Math.max(3, Math.round(S.len / 7));
+            for (i = 0; i < js; i++) { var uj = -L + (i + 0.5) * S.len / js; ledge(m.trim, S, uj - 0.9, uj + 0.9, y0 + (k + 1) * sh - (k + 1 === ns ? 0.6 : 1.2), y0 + (k + 1) * sh + 0.4, k + 1 === ns ? 1.6 : 2.4); }
+            var signed = p.tavernSign && S.front && k === 0, win = p.tavernWindows && !signed && b - a > 17 && L > 9, ya = a + (b - a) * 0.3, yz = b - (b - a) * 0.22, inL = L - bw + (c.round ? bw / 2 : 0);
+            if (win) {
+              block(m.trim, S, rectQ(-hw - bw * 0.8, a, -hw, b), -0.4, 1.2, o);
+              block(m.trim, S, rectQ(hw, a, hw + bw * 0.8, b), -0.4, 1.2, o);
+              block(m.trim, S, rectQ(-hw - 0.2, yz, hw + 0.2, yz + bw * 0.75), -0.4, 1.15, o);
+              ledge(m.trim, S, -hw - bw * 0.8 - 0.6, hw + bw * 0.8 + 0.6, ya - 0.8, ya + 0.8, 2.6);
+              // leaded panes and a stone-coloured flower box of knobs
+              var steps = 3, sw = 2 * hw / steps, hgt = yz - ya - 0.8, sv = Math.max(1, Math.round(hgt / (sw * 1.5)));
+              for (i = 0; i < steps; i++) for (var v = 0; v < sv; v++) {
+                var ua = -hw + i * sw, va = ya + 0.8 + v * hgt / sv, ub = ua + sw, vb = va + hgt / sv;
+                beam(m.accent, S, [ua + 0.3, va + 0.3], [ub - 0.3, vb - 0.3], 0.8, -0.4, 0.7);
+                beam(m.accent, S, [ua + 0.3, vb - 0.3], [ub - 0.3, va + 0.3], 0.8, -0.4, 0.62);
+              }
+            }
+            if (p.tavernBraces) {
+              var s0 = win || signed ? hw + bw * 0.8 : 0;
+              [-1, 1].forEach(function (s) {
+                if (inL - s0 < 3) { return; }
+                var up = (k + si) % 2 === 0, x0 = s * (s0 + bw * 0.3), x1 = s * (inL - bw * 0.1);
+                beam(m.trim, S, [x0, up ? a + bw * 0.4 : b - bw * 0.6], [x1, up ? b - bw * 0.6 : a + bw * 0.4], bw * 0.8, -0.4, 1, o);
+                if (!win && !signed && s > 0) block(m.trim, S, rectQ(-bw / 2, a, bw / 2, b), -0.4, 1.1, o);
+              });
+            }
+          }
+        });
+
+        // inn sign over the door: a board with a D20
+        if (p.tavernSign) {
+          var S = c.walls[0], sr = Math.max(4, Math.min(c.iw * 0.3, sh * 0.36)), sy = y0 + bw * 0.5 + (sh - bw) / 2;
+          var inner = K.circle(0, sy, sr * 0.84, 6, Math.PI / 6);
+          // stepped edge: each layer stands out less than 1 mm past the one below
+          for (i = 0; i < 3; i++) shapeOn(m.trim, S, K.circle(0, sy, sr + 1.8 - i * 0.9, 6, Math.PI / 6), -0.4, 0.8 + i * 0.8);
+          shapeOn(m.accent, S, inner, 1, 3, [K.circle(0, sy, sr * 0.5, 3, Math.PI / 2)]);
         }
 
-        if (style === 3) {
-          // Tavern: half-timbered walls (posts, story beams, braces), a conical roof skirt and a chimney
-          var bw = Math.max(2.2, c.die * 0.15) * p.tavernBeam / 100, d = 1.2, y0 = c.floorT + bw / 2, yE = c.H - 6;
-          var nP = 2 * Math.max(3, Math.round(K.TAU * c.R / 60)), dP = K.TAU / nP, baw = bw / 2 / c.R;
-          var ns2 = p.tavernStories > 0 ? p.tavernStories : Math.max(1, Math.round((yE - y0) / 42)), sh = (yE - y0) / ns2;
-          for (var pi = 0; pi < nP; pi++) {
-            var rel = pi * dP, wrapped = rel > Math.PI ? rel - K.TAU : rel;
-            // a post that would land in the window starts above it
-            var py = Math.abs(wrapped) < c.wa + baw ? winTop + bw / 2 : y0;
-            arcBlock(trim, c, rel - baw, rel + baw, py, yE, -0.4, d);
+        // chimney: a stone stack from the ground up, so it needs no supports
+        if (p.tavernChimney > 0) {
+          var cw = Math.max(8, c.die * 0.55), cd = ee + 2.6, zb = (c.round ? c.R : c.D / 2), H = c.H + p.tavernChimney, x0 = -cw / 2;
+          var loop = [[x0 + cw, zb - 1.6], [x0, zb - 1.6], [x0, zb + cd], [x0 + cw, zb + cd]];
+          K.extrude(m.accent, [[x0, zb - 1.6], [x0 + cw, zb - 1.6], [x0 + cw, zb + cd], [x0, zb + cd]], null, 0, H);
+          pathSurfaces(loop.concat([loop[0]])).forEach(function (S, i) {
+            if (i !== 0) courses(m.accent, S, 0, H - 2.4, 5, 7.5, 0.8, { gap: 0.8, bev: 0.6, jit: 0.4, vary: 0.4, rnd: rnd, margin: 0.1 });
+            else courses(m.accent, S, c.H + 1.5, H - 2.4, 5, 7.5, 0.8, { gap: 0.8, bev: 0.6, jit: 0.4, vary: 0.4, rnd: rnd, margin: 0.1 });
+          });
+          var cap2 = function (e) { return [[x0 - e, zb - 1.6 - e], [x0 + cw + e, zb - 1.6 - e], [x0 + cw + e, zb + cd + e], [x0 - e, zb + cd + e]]; };
+          K.rings(m.accent, [{ p: cap2(0), y: H - 2.5 }, { p: cap2(1.6), y: H - 0.9 }, { p: cap2(1.6), y: H + 0.9 }, { p: cap2(1.1), y: H + 1.4 }]);
+          [-1, 1].forEach(function (s) { K.lathe(m.trim, [[1.9, H + 1], [1.6, H + 4], [2.1, H + 4.5], [2.1, H + 5.3]], 14, s * cw * 0.24, zb + (cd - 1.6) / 2); });
+        }
+
+        // tray: planked rim held by posts, plank floor
+        c.rimRuns.forEach(function (S) {
+          var t = c.floorT + c.rimH, ov = S.curved ? 0 : 0.7, n = Math.max(1, Math.round((t + 0.4) / 3.6)), h = (t + 0.4) / n, k = Math.max(1, Math.round(S.len / 17)), i;
+          for (i = 0; i < n; i++) block(m.tray, S, rectQ(S.u0, i * h, S.u1, (i + 1) * h - 0.45), -0.4, 0.55, { bev: 0.3 });
+          for (i = 0; i <= k; i++) {
+            var u = S.u0 + (S.len - 2.2) * i / k + 1.1;
+            block(m.trim, S, rectQ(u - 1.3, 0, u + 1.3, t + 1.2), -c.rim - 0.3, 1.1, { bev: 0.4 });
           }
-          for (var j = 0; j <= ns2; j++) {
-            var yr = y0 + j * sh;
-            // two overlapping halves, so the ring has no seam where its ends would share an edge
-            arcClear(trim, c, -Math.PI, 0.02, yr - bw / 2, yr + bw / 2, -0.5, d - 0.15);
-            arcClear(trim, c, -0.02, Math.PI + 0.04, yr - bw / 2, yr + bw / 2, -0.5, d - 0.15);
-          }
-          arcBlock(trim, c, -c.wa - 0.1, c.wa + 0.1, winTop, winTop + bw, -0.5, d - 0.15);
-          var halfU = dP / 2 * c.R;
-          if (p.tavernBraces) {
-            for (var bay = 0; bay < nP; bay++) {
-              var mid = (bay + 0.5) * dP, wm = mid > Math.PI ? mid - K.TAU : mid;
-              for (var j2 = 0; j2 < ns2; j2++) {
-                var yb = y0 + j2 * sh, yt2 = yb + sh;
-                // the bays either side of the exit only brace above the window
-                if (yb < winTop && Math.abs(wm) < c.wa + dP / 2) continue;
-                var up = (bay + j2) % 2 === 0;
-                curveBeam(trim, c, mid, [-halfU, up ? yb : yt2], [halfU, up ? yt2 : yb], bw, -0.6, d - 0.3);
+          block(m.trim, S, rectQ(S.u0 - ov, t - 0.3, S.u1 + ov, t + 0.9), -c.rim - 0.15, 0.7, { bev: 0.35 });
+        });
+        if (p.trayTexture) plankFloor(c, m.floor, 6, rnd);
+      }
+
+      // -----------------------------------------------------------------------
+      // Sci-fi: armour plates, buttress fins, light strips, a gabled blast door, a reactor collar and a hex deck
+      // -----------------------------------------------------------------------
+      // A flat plate standing out from the tower: outline in [distance out, y], thickness th, at angle dir from point o.
+      function finPlate(out, o, dir, poly, th, bev) {
+        var from = out.length, inn = K.inset(poly, bev), ca = Math.cos(dir), sa = Math.sin(dir);
+        var flip = function (l) { return l.map(function (q) { return [q[0], -q[1]]; }); };
+        K.rings(out, [{ p: flip(inn), y: -th / 2 }, { p: flip(poly), y: -th / 2 + bev }, { p: flip(poly), y: th / 2 - bev }, { p: flip(inn), y: th / 2 }]);
+        K.standUp(out, from);
+        K.map(out, from, function (x, y, z) { return [o[0] + ca * x - sa * z, y, o[1] + sa * x + ca * z]; });
+      }
+      function decorSci(c, m) {
+        var p = c.p, rnd = K.rng(29), d = p.sciRelief, g = Math.max(3, c.die * 0.2), yT = c.yc - 1.5;
+        var ph = Math.max(15, c.die * 1.25) * p.sciPanel / 100, rows = Math.max(2, Math.round((yT - 5) / ph)), h = (yT - 5) / rows;
+        var cols = Math.max(1, Math.round(p.sciColumns / 4)), vents = p.sciVents, fins = p.sciFins;
+        var clearTop = c.doorTop + g * 1.5 + 1.5;
+        wallPanels(c, 4).forEach(function (S, si) {
+          var L = S.len / 2 - (c.round ? 0.35 : fins ? 2.6 : 1), w = 2 * L / cols;
+          for (var r = 0; r < rows; r++) {
+            var y0 = 5 + r * h, y1 = y0 + h - 1;
+            if (S.front && y0 < clearTop) y0 = clearTop;
+            if (y1 - y0 < 4) continue;
+            for (var i = 0; i < cols; i++) {
+              var a = -L + i * w + 0.45, b = a + w - 0.9, kind = (i + r * 2 + si) % 4, mid = (a + b) / 2, yh = y0 + (y1 - y0) * 0.36, j;
+              if (kind === 0 || b - a < 7 || y1 - y0 < 11) { plate(S, a, y0, b, y1, d); studs(S, a, y0, b, y1, d); continue; }
+              if (kind === 1) {
+                plate(S, a, y0, b, yh - 0.45, d); plate(S, a, yh + 0.45, b, y1, d);
+                plate(S, a + 2, yh + 2.2, b - 2, y1 - 2, d + 0.7);
+              } else if (kind === 2) {
+                // recessed vent between two plates
+                var n = Math.min(vents, Math.floor((y1 - yh - 2) / 2.5)), top = yh + 1 + n * 2.5;
+                plate(S, a, y0, b, yh, d);
+                for (j = 0; j < n; j++) ledge(m.trim, S, a + 0.8, b - 0.8, yh + 2.2 + j * 2.5, yh + 3 + j * 2.5, d + 0.35);
+                if (y1 - top > 3) plate(S, a, top + 0.8, b, y1, d);
+              } else {
+                plate(S, a, y0, mid - 0.45, y1, d); plate(S, mid + 0.45, y0, b, yh + 3, d); plate(S, mid + 0.45, yh + 3.9, b, y1, d + 0.5);
+                if (p.sciStrips) block(m.accent, S, rectQ(a + 2, y0 + 3, a + 3.4, y1 - 3), 0, d + 0.45, { bev: 0.25 });
               }
             }
           }
-          var ee2 = Math.max(4, c.die * 0.3) * p.tavernEave / 100;
-          roundSkirt(trim, c, yE, ee2, 1.2, roofR, ee2 * 0.8);
-          if (p.tavernChimney > 0) {
-            var cw = Math.max(6, c.die * 0.4), cz0 = c.idp / 2 + 0.3;
-            K.box(acc, -cw / 2, c.H - 2.5, cz0, cw / 2, c.H + p.tavernChimney, cz0 + cw);
-            K.box(acc, -cw / 2 - 0.8, c.H + p.tavernChimney, cz0 - 0.8, cw / 2 + 0.8, c.H + p.tavernChimney + 2, cz0 + cw + 0.8);
-          }
+        });
+        function plate(S, a, y0, b, y1, w) {
+          // hull plate with two cut corners
+          var k = Math.min(2.4, (b - a) * 0.25, (y1 - y0) * 0.25);
+          if (b - a < 1.6 || y1 - y0 < 1.6) return;
+          blockNo++;
+          var us = [a, a + k], n = S.curved ? Math.max(1, Math.ceil((b - a - 2 * k) / 3)) : 1, lo = -0.4 - (blockNo % 61) * 0.003, hi = w + (blockNo % 17) * 0.0023;
+          for (var i = 1; i <= n; i++) us.push(a + k + (b - a - 2 * k) * i / n);
+          us.push(b);
+          loft(m.trim, us.map(function (u) {
+            var yl = y0 + Math.max(0, u - (b - k)), yh = y1 - Math.max(0, a + k - u);
+            return [S.map(u, yl, lo), S.map(u, yl, hi), S.map(u, yh, hi), S.map(u, yh, lo)];
+          }));
+        }
+        function studs(S, a, y0, b, y1, w) {
+          var n = 1 + Math.floor(rnd() * 3), bx = a + 2.2 + rnd() * Math.max(0, b - a - 9);
+          for (var i = 0; i < n; i++) block(m.trim, S, rectQ(bx, y0 + 2.5 + i * 2.6, Math.min(b - 1.5, bx + 3 + rnd() * 4), y0 + 4.2 + i * 2.6), 0, w + 0.7, { bev: 0.4 });
+        }
+        doorSurround(c, m.trim, m.trim, g, d + 1.5, 2, 2, { bev: 0.8, gap: 0.6 }, null);
+        if (p.sciStrips) {
+          var S0 = c.walls[0], r = c.iw / 2, k = function (q) { return [xToU(c, q[0]), q[1]]; };
+          [-1, 1].forEach(function (s) {
+            var P = [archPoint(c.door, r + g * 0.35, c.springY, 0.06), archPoint(c.door, r + g * 0.62, c.springY, 0.06), archPoint(c.door, r + g * 0.62, c.springY, 0.9), archPoint(c.door, r + g * 0.35, c.springY, 0.9)].map(k);
+            block(m.accent, S0, P.map(function (q) { return [s * Math.min(q[0], c.round ? 1e9 : c.W / 2 - 0.4), q[1]]; }), 0, d + 1.95, { bev: 0.25 });
+          });
         }
 
-        if (style === 4) {
-          // Sci-fi: hull panels, light strips, vents, an armoured collar and an antenna
-          var ph = Math.max(14, c.die * 1.3) * p.sciPanel / 100, sa = 0.9 / c.R;
-          roundCourses(trim, c, c.floorT, c.H - 6, ph, K.TAU * c.R / p.sciColumns, p.sciRelief, 1.2);
-          [Math.PI / 2, Math.PI, -Math.PI / 2].forEach(function (rel) {
-            if (p.sciStrips) arcBlock(acc, c, rel - sa, rel + sa, c.floorT + 4, c.H - 8, -0.4, p.sciRelief + 0.6);
-            for (var v = 0; v < p.sciVents; v++) {
-              var yv = c.floorT + 10 + v * 2.6, va = rel + K.TAU / 16;
-              if (yv + 1.3 < c.H - 7) arcBlock(trim, c, va - 5 / c.R, va + 5 / c.R, yv, yv + 1.3, -0.4, p.sciRelief + 0.8);
+        // foot, collar with lit segments
+        band(m.trim, c, [[-0.4, 0], [2, 0], [2, 2.6], [0.6, 4], [-0.4, 4]], Math.min(doorHalf(c, 0, g), c.round ? 1e9 : c.W / 2 - 0.3));
+        band(m.trim, c, [[-0.4, c.yc - 1.2], [c.cb + 0.5, c.yc + c.cb - 0.3], [c.cb + 0.5, c.yc + c.cb + 1.2], [-0.4, c.yc + c.cb + 1.2]], 0);
+        band(m.trim, c, [[c.cb - 1.2, c.H - 3.2], [c.cb + 1, c.H - 1.4], [c.cb + 1, c.H + 0.4], [c.cb, c.H + 1.4], [c.cb - 1.2, c.H + 1.4]], 0);
+        c.walls.forEach(function (S) {
+          var o = outset(S, c.cb), L = S.len + (S.closed ? 0 : 1.6 * c.cb), n = Math.max(3, Math.round(L / 8)), w = L / n;
+          for (var i = 0; i < n; i++) block(i % 2 && p.sciStrips ? m.accent : m.trim, o, rectQ(-L / 2 + i * w + 0.9, c.yc + c.cb + 0.8, -L / 2 + (i + 1) * w - 0.9, c.H - 1.8), -0.4, i % 2 ? 0.4 : 0.9, { bev: 0.2 });
+        });
+
+        // buttress fins at the corners
+        if (fins) {
+          var reach = Math.max(7, c.die * 0.5) * fins / 100, th = Math.max(4, c.die * 0.26), top = c.yc - 2, y2 = c.H * 0.3, y3 = c.H * 0.62;
+          cornerSpots(c, th * 0.72, 0).forEach(function (q) {
+            var dir = Math.atan2(q[1], q[0]);
+            // grow straight out of the wall (round) or its corner (square)
+            q = c.round ? [c.R * Math.cos(dir), c.R * Math.sin(dir)] : [q[0] > 0 ? c.W / 2 : -c.W / 2, q[1] > 0 ? c.D / 2 : -c.D / 2];
+            if (!c.round) dir = Math.atan2(q[1] > 0 ? 1 : -1, q[0] > 0 ? 1 : -1);
+            var poly = [[-1.5, 0], [reach, 0], [reach, y2 * 0.42], [reach * 0.55, y2], [reach * 0.55, y3], [0.6, top], [-1.5, top]];
+            finPlate(m.trim, q, dir, poly, th, 0.8);
+            if (p.sciStrips) {
+              finPlate(m.accent, q, dir, [[reach * 0.55 - 1, y2 + 3], [reach * 0.55 + 0.6, y2 + 3.4], [reach * 0.55 + 0.6, y3 - 3], [reach * 0.55 - 1, y3 - 2]], 1.5, 0.3);
+              finPlate(m.accent, q, dir, [[reach - 1, 3], [reach + 0.6, 3], [reach + 0.6, y2 * 0.42 - 2], [reach - 1, y2 * 0.42 - 1]], 1.5, 0.3);
             }
           });
-          if (p.sciStrips) arcBlock(acc, c, -c.wa, c.wa, winTop, winTop + 2.6, -0.4, p.sciRelief + 0.6);
-          roundSkirt(trim, c, c.H - 6, 3, 3.5, c.R, 2);
-          if (p.sciAntenna > 0) K.lathe(acc, [[1.8, c.H - 2], [1.2, c.H + p.sciAntenna], [2, c.H + p.sciAntenna + 1], [0, c.H + p.sciAntenna + 3.5]], 14, 0, c.R + 1.2);
         }
-        return { trim: trim, accent: acc };
+        if (p.sciAntenna > 0) {
+          var az = (c.round ? c.R : c.D / 2) + c.cb - 1.2, A = c.H + p.sciAntenna;
+          K.lathe(m.accent, [[1.9, c.H - 0.5], [1.9, c.H + 3], [1.2, c.H + 4], [1, Math.max(c.H + 5, A - 2)], [2, Math.max(c.H + 6.2, A - 0.8)], [2, Math.max(c.H + 7.4, A + 0.6)], [0.4, Math.max(c.H + 9, A + 2.2)]], 14, 0, az);
+        }
+
+        c.rimRuns.forEach(function (S) {
+          var t = c.floorT + c.rimH, n = Math.max(1, Math.round(S.len / 15)), w = S.len / n;
+          for (var i = 0; i < n; i++) {
+            var a = S.u0 + i * w + 0.4, b = S.u0 + (i + 1) * w - 0.4;
+            plate(S, a, 0.01, b, t - 0.2, Math.min(1, d));
+            block(i % 2 === n % 2 || !p.sciStrips ? m.trim : m.accent, S, rectQ(a, t - 0.4, b, t + 1), -c.rim + 0.4, 0, { bev: 0.4 });
+          }
+        });
+        if (p.trayTexture) cellFloor(c, m.floor, latticeSites(c, 8.4, 7.275, 0, null), 0.9, false);
       }
 
-      function decorate(style, c) {
-        if (c.round) return decorateRound(style, c);
-        var trim = [], acc = [], p = c.p;
-        var F = towerFaces(c.W, c.D), winTop = c.floorT + c.winH;
-        var sides = [F.left, F.right, F.back];
-
-        if (style === 1) {
-          // Castle: stone courses, an arch over the exit, a corbelled parapet with battlements, round corner turrets
-          var bh = Math.max(3, Math.max(4.5, c.die * 0.32) * p.castleBrick / 100), bl = bh * 2.1 * p.castleBrickLen / 100, top = c.H - 6, cb = 2;
-          sides.forEach(function (f) { courses(trim, f, -f.len / 2 + 0.6, f.len / 2 - 0.6, c.floorT, top, bh, bl, p.castleRelief, 0.8); });
-          courses(trim, F.front, -c.W / 2 + 0.6, c.W / 2 - 0.6, winTop + 0.8, top, bh, bl, p.castleRelief, 0.8);
-          var ri = c.iw / 2, ro = ri + Math.max(3.5, c.die * 0.25), ns = 9;
-          for (var i = 0; i < ns; i++) {
-            var a0 = Math.PI * i / ns + 0.025, a1 = Math.PI * (i + 1) / ns - 0.025, grow = i === 4 ? 1.2 : 0;
-            onFace(trim, F.front, [[ri * Math.cos(a0), winTop + ri * Math.sin(a0)], [(ro + grow) * Math.cos(a0), winTop + (ro + grow) * Math.sin(a0)],
-              [(ro + grow) * Math.cos(a1), winTop + (ro + grow) * Math.sin(a1)], [ri * Math.cos(a1), winTop + ri * Math.sin(a1)]], -0.4, Math.max(1.4, p.castleRelief + 0.6));
-          }
-          skirt(trim, c, top, cb, c.H - top - cb, c.W + 2 * cb, c.D + 2 * cb, 0, c.W - c.t, c.D - c.t);
-          var m = Math.max(3.5, c.die * 0.3) * p.castleMerlon / 100;
-          // side merlons a hair shorter and shallower so no edge coincides with a front / back merlon at the corners
-          [F.front, F.back, F.left, F.right].forEach(function (f, fi) {
-            var trimD = fi < 2 ? 0 : 0.15;
-            teeth(f.len + 2 * cb - 2 * trimD, m, function (u0, u1) {
-              onFace(trim, f, [[u0, c.H - 0.5], [u1, c.H - 0.5], [u1, c.H + m * 1.1], [u0, c.H + m * 1.1]], -c.t, cb - trimD);
-            });
-          });
-          // turrets sit off the corners far enough to stay out of the dice channel and the exit
-          var R = Math.max(5, Math.min(8, c.die * 0.38)) * p.castleTurretSize / 100, Rc = R + 0.3;
-          var off = Math.max(0, (-c.t + Math.sqrt(2 * Rc * Rc - c.t * c.t)) / 2);
-          var spots = p.castleTurrets >= 4 ? [[1, 1], [-1, 1], [1, -1], [-1, -1]] : p.castleTurrets >= 2 ? [[1, 1], [-1, 1]] : [];
-          spots.forEach(function (s) { turret(acc, c, s[0] * (c.W / 2 + off), s[1] * (c.D / 2 + off), R); });
-          if (p.castleTurrets >= 6) [-1, 1].forEach(function (s) { turret(acc, c, s * (c.W / 2 + R - 0.5), 0, R); });
-          if (p.castleTrayTeeth) trayTeeth(trim, c, m);
-        }
-
-        if (style === 2) {
-          // Pagoda: stacked flared eaves with upturned corner tips, brackets, roof ribs, lattice screens and a gate at the exit
-          var tiers = pagodaTiers(c), e = tiers.e, edge = 1.4, roofRise = e * 0.55;
-          var tips = function (y, ee) {
-            if (p.pagodaTips <= 0) return;
-            var rr = Math.min(ee * 0.6, 4);
-            [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (s) {
-              var x = s[0] * (c.W / 2 + ee - rr + rr * 0.7071), z = s[1] * (c.D / 2 + ee - rr + rr * 0.7071);
-              K.lathe(acc, [[1.6, y - 0.6], [0, y + ee * 0.75 * p.pagodaTips / 100]], 12, x, z);
-            });
-          };
-          tiers.ys.forEach(function (yk) {
-            tips(skirt(trim, c, yk, e * 0.85, edge, c.W + 1.2, c.D + 1.2, e * 0.4, c.W - c.t, c.D - c.t), e * 0.85);
-          });
-          tips(skirt(trim, c, tiers.roofY, e + 1, edge, c.iw + 1.6, c.idp + 1.6, roofRise, c.iw + 0.2, c.idp + 0.2), e + 1);
-          pagodaDetail(trim, acc, c, tiers);
-          [-1, 1].forEach(function (sx) {
-            K.lathe(acc, [[2.6, c.floorT - 0.5], [2.6, c.floorT + 1], [1.7, c.floorT + 2], [1.7, winTop - 1], [2.6, winTop], [2.6, winTop + 3]], 16, sx * (c.W / 2 + 0.2), -c.D / 2 - 1.3);
-          });
-          onFace(acc, F.front, [[-c.W / 2 - 3, winTop], [c.W / 2 + 3, winTop], [c.W / 2 + 3, winTop + 3], [-c.W / 2 - 3, winTop + 3]], -0.4, 3);
-          onFace(acc, F.front, [[-c.iw / 2, winTop + 3.6], [c.iw / 2, winTop + 3.6], [c.iw / 2, winTop + 5], [-c.iw / 2, winTop + 5]], -0.4, 1.6);
-        }
-
-        if (style === 3) {
-          // Tavern: half-timbered walls (posts, story beams, braces), a hipped roof skirt and a chimney
-          var bw = Math.max(2.2, c.die * 0.15) * p.tavernBeam / 100, d = 1.2;
-          // posts, rails and braces sit at slightly different depths so their ends never share an edge
-          var beam = function (f, a, b, k) { onFace(trim, f, K.strokeQuad(a, b, bw, true), -0.4 - 0.1 * k, d - 0.15 * k); };
-          var frame = function (f, y0) {
-            var L = f.len / 2 - bw / 2, ns2 = p.tavernStories > 0 ? p.tavernStories : Math.max(1, Math.round((c.H - 6 - y0) / 42));
-            var sh = (c.H - 6 - y0) / ns2;
-            [-L, 0, L].forEach(function (u) { beam(f, [u, y0], [u, c.H - 6], 0); });
-            for (var j = 0; j <= ns2; j++) beam(f, [-L, y0 + j * sh], [L, y0 + j * sh], 1);
-            if (!p.tavernBraces) return;
-            for (var j2 = 0; j2 < ns2; j2++) {
-              var yb = y0 + j2 * sh, yt2 = yb + sh;
-              if (j2 % 2 === 0) { beam(f, [-L, yb], [0, yt2], 2); beam(f, [L, yb], [0, yt2], 2); }
-              else { beam(f, [0, yb], [-L, yt2], 2); beam(f, [0, yb], [L, yt2], 2); }
-            }
-          };
-          sides.forEach(function (f) { frame(f, c.floorT + bw / 2); });
-          frame(F.front, winTop + bw / 2);
-          var ee2 = Math.max(4, c.die * 0.3) * p.tavernEave / 100;
-          skirt(trim, c, c.H - 6, ee2, 1.2, c.iw + 1.6, c.idp + 1.6, ee2 * 0.8, c.iw + 0.2, c.idp + 0.2);
-          if (p.tavernChimney > 0) {
-            var cw = Math.max(6, c.die * 0.4), cx2 = c.W / 4;
-            K.box(acc, cx2 - cw / 2, c.H - 2.5, c.D / 2 - c.t + 0.3, cx2 + cw / 2, c.H + p.tavernChimney, c.D / 2 - c.t + 0.3 + cw);
-            K.box(acc, cx2 - cw / 2 - 0.8, c.H + p.tavernChimney, c.D / 2 - c.t - 0.5, cx2 + cw / 2 + 0.8, c.H + p.tavernChimney + 2, c.D / 2 - c.t + 1.1 + cw);
-          }
-        }
-
-        if (style === 4) {
-          // Sci-fi: hull panels, light strips, vents, an armoured collar and an antenna
-          var ph = Math.max(14, c.die * 1.3) * p.sciPanel / 100, cols = Math.max(1, Math.round(p.sciColumns / 4));
-          sides.forEach(function (f) {
-            courses(trim, f, -f.len / 2 + 0.6, f.len / 2 - 0.6, c.floorT, c.H - 6, ph, f.len / cols, p.sciRelief, 1.2);
-            if (p.sciStrips) onFace(acc, f, [[-0.9, c.floorT + 4], [0.9, c.floorT + 4], [0.9, c.H - 8], [-0.9, c.H - 8]], -0.4, p.sciRelief + 0.6);
-            for (var v = 0; v < p.sciVents; v++) {
-              var yv = c.floorT + 10 + v * 2.6;
-              if (yv + 1.3 < c.H - 7) onFace(trim, f, [[f.len / 4 - 5, yv], [f.len / 4 + 5, yv], [f.len / 4 + 5, yv + 1.3], [f.len / 4 - 5, yv + 1.3]], -0.4, p.sciRelief + 0.8);
-            }
-          });
-          courses(trim, F.front, -c.W / 2 + 0.6, c.W / 2 - 0.6, winTop + 4, c.H - 6, ph, c.W / cols, p.sciRelief, 1.2);
-          if (p.sciStrips) onFace(acc, F.front, [[-c.W / 2 + 0.6, winTop], [c.W / 2 - 0.6, winTop], [c.W / 2 - 0.6, winTop + 2.6], [-c.W / 2 + 0.6, winTop + 2.6]], -0.4, p.sciRelief + 0.6);
-          skirt(trim, c, c.H - 6, 3, 3.5, c.iw + 3, c.idp + 3, 2, c.iw + 0.2, c.idp + 0.2);
-          if (p.sciAntenna > 0) K.lathe(acc, [[1.8, c.H - 2], [1.2, c.H + p.sciAntenna], [2, c.H + p.sciAntenna + 1], [0, c.H + p.sciAntenna + 3.5]], 14, c.W / 2 - c.t / 2, c.D / 2 + 1.2);
-        }
-        return { trim: trim, accent: acc };
-      }
+      var DECOR = [decorClassic, decorCastle, decorPagoda, decorTavern, decorSci];
 
       // -----------------------------------------------------------------------
       // Stamps: raised shapes and text on the tower wall. A stamp keeps its angle around the tower and its height,
@@ -982,7 +1351,7 @@
         maxU *= fit; maxY *= fit;
         if (face) centreU = Math.max(-face.len / 2 + 1 + maxU, Math.min(face.len / 2 - 1 - maxU, wallU));
         // keep it on the wall, and lift it clear if it would cover the exit
-        var winTop = c.floorT + c.winH, y = Math.max(c.floorT + maxY + 0.5, Math.min(c.H - maxY - 1, st.y));
+        var winTop = c.floorT + c.winH, y = Math.max(c.floorT + maxY + 0.5, Math.min(c.yc - maxY - 1, st.y));
         var rel = Math.atan2(Math.sin(st.rel), Math.cos(st.rel));
         var overExit = c.round ? Math.abs(rel) - maxU / c.R < c.wa : face.n[2] < 0 && Math.abs(centreU) - maxU < c.iw / 2;
         if (overExit && y - maxY < winTop + 1) y = winTop + 1 + maxY;
@@ -1004,7 +1373,7 @@
       // A viewport hit on the outside of the tower wall, as an angle and a height. Null anywhere else.
       function wallSpot(hit) {
         var c = lastC;
-        if (!hit || !c || (hit.meshName !== 'tower' && hit.meshName !== 'trim' && hit.meshName !== 'stamp')) return null;
+        if (!hit || !c || (hit.meshName !== 'tower' && hit.meshName !== 'trim' && hit.meshName !== 'accent' && hit.meshName !== 'stamp')) return null;
         if (Math.abs(hit.normal.y) > 0.7) return null;
         var x = -hit.point.x, z = lastZMid - hit.point.z;
         var onWall = c.round ? Math.sqrt(x * x + z * z) > c.R - 0.6 : Math.abs(x) > c.W / 2 - 0.6 || Math.abs(z) > c.D / 2 - 0.6;
@@ -1016,115 +1385,185 @@
         return { type: stampType, text: stampText, size: p.stampSize, rotation: p.stampRotation, raise: p.stampRaise, rel: spot.rel, y: spot.y };
       }
 
+      // Rounded-off outline of the tower from half width h left of the exit, all the way round to h right of it.
+      function outlineFrom(c, h, off, hMax) {
+        var pts = [], i;
+        if (c.round) {
+          var R = c.R + off, a0 = Math.asin(Math.min(0.999, h / R)), aMax = Math.asin(hMax / c.R) + 0.02, N = 72;
+          var at = function (a) { return [R * Math.cos(FRONT - a), R * Math.sin(FRONT - a)]; };
+          pts.push(at(a0));
+          for (i = 0; i <= N; i++) pts.push(at(aMax + (K.TAU - 2 * aMax) * i / N));
+          pts.push(at(-a0));
+          return pts;
+        }
+        var w = c.W / 2 + off, d = c.D / 2 + off, k = c.chamfer;
+        return [[-h, -d], [-w + k, -d], [-w, -d + k], [-w, d - k], [-w + k, d], [w - k, d], [w, d - k], [w, -d + k], [w - k, -d], [h, -d]];
+      }
+      function outlineLoop(c, off) {
+        if (c.round) return K.circle(0, 0, c.R + off, 72);
+        return outlineFrom(c, 0.01, off, 1).slice(1, 9);
+      }
+      // A ring that may change its outside and inside from level to level. Both start and end at the same heights.
+      function shell(out, outer, inner) {
+        outer = outer.map(function (l) { return { p: K.orient(l.p, true), y: l.y }; });
+        inner = inner.map(function (l) { return { p: K.orient(l.p, false), y: l.y }; });
+        var last = function (l) { return l[l.length - 1]; };
+        var ends = function (o, h, y, up) {
+          K.triangulate(o, [h]).forEach(function (t) {
+            var a = [t[0][0], y, t[0][1]], b = [t[1][0], y, t[1][1]], d = [t[2][0], y, t[2][1]];
+            if (up) K.push(out, a, b, d); else K.push(out, a, d, b);
+          });
+        };
+        ends(outer[0].p, inner[0].p, outer[0].y, false);
+        ends(last(outer).p, last(inner).p, last(outer).y, true);
+        [outer, inner].forEach(function (lv) {
+          for (var r = 0; r + 1 < lv.length; r++) {
+            var A = lv[r], B = lv[r + 1], n = A.p.length;
+            for (var i = 0; i < n; i++) {
+              var j = (i + 1) % n;
+              K.push(out, [A.p[i][0], A.y, A.p[i][1]], [A.p[j][0], A.y, A.p[j][1]], [B.p[j][0], B.y, B.p[j][1]]);
+              K.push(out, [A.p[i][0], A.y, A.p[i][1]], [B.p[j][0], B.y, B.p[j][1]], [B.p[i][0], B.y, B.p[i][1]]);
+            }
+          }
+        });
+      }
+
+      // How each theme ends at the top: cb = how far the wall flares out to carry the hopper mouth, over = height above that flare.
+      var TOPS = [{ cb: 3, over: 4.5 }, { cb: 3, over: 9.5 }, { cb: 2, over: 0, tuck: true }, { cb: 2.5, over: 0, tuck: true }, { cb: 3, over: 7.5 }];
+
       function buildTower(p) {
-        var t = p.wall, die = p.dieSize;
-        var iw = die * 1.75, idp = die * 2.3;
+        blockNo = 0;
+        var t = p.wall, die = p.dieSize, style = Math.round(p.style || 0), top = TOPS[style];
+        // The dice channel. Sized by a rigid-body simulation: a die's diagonal is 1.41 times its width, and gaps near that wedge it.
+        var iw = die * 1.9, idp = die * 2.8, gap = die * 2;
         var round = Math.round(p.shape || 0) === 1;
         // Round: the same rectangular dice channel inside a cylinder, thinnest (the wall setting) at its corners.
         var R = Math.sqrt(iw * iw + idp * idp) / 2 + t;
         var W = round ? 2 * R : iw + 2 * t, D = round ? 2 * R : idp + 2 * t, H = p.height;
-        var floorT = 3, winH = die * 1.7;
-        var tower = [], baffles = [], tray = [];
+        var floorT = 3, cb = top.cb;
+        var c = { p: p, style: style, W: W, D: D, H: H, t: t, die: die, iw: iw, idp: idp, floorT: floorT, round: round, R: R, cb: cb,
+          yc: H - cb - top.over, chamfer: style === 4 ? 2.4 : 0.6, door: style === 2 || style === 4 ? 'gable' : 'arch', wa: round ? Math.asin(iw / 2 / R) + 0.03 : 0 };
+        // Straight jambs, then a pointed arch: the top of the opening never lies flat, so it needs no supports.
+        c.springY = floorT + die * (c.door === 'gable' ? 1.15 : 0.95);
+        c.doorTop = c.springY + archRise(c.door, iw / 2);
+        c.winH = c.doorTop - floorT;
+        c.walls = wallSurfaces(c);
+        var m = { tower: [], baffles: [], tray: [], floor: [], trim: [], roof: [], accent: [] }, tower = m.tower, i, k;
 
-        if (round) {
-          // floor, the wall beside the exit window (a C seen from above), the full ring above the window
-          var N = 64, halfW = Math.asin(iw / 2 / R), cLoop = [];
-          K.extrude(tower, K.circle(0, 0, R, N), null, 0, floorT);
-          for (var q = 0; q <= N; q++) {
-            var A = FRONT + halfW + (K.TAU - 2 * halfW) * q / N;
-            cLoop.push([R * Math.cos(A), R * Math.sin(A)]);
+        // ---- body: floor, a C-shaped wall that closes over the exit, a full ring with a flared hopper mouth
+        K.extrude(tower, outlineLoop(c, 0), null, 0, floorT);
+        var zin = -idp / 2, xi = iw / 2, levels = [], cut = function (y) { return Math.max(0.04, Math.min(xi - 0.02, archHalf(c.door, xi, c.springY, y))); };
+        var ys = [floorT * 0.5, c.springY];
+        for (i = 1; i <= 10; i++) ys.push(archPoint(c.door, xi, c.springY, i / 10)[1]);
+        ys.forEach(function (y) {
+          var h = cut(y);
+          levels.push({ y: y, p: outlineFrom(c, h, 0, xi).concat([[h, zin], [xi, zin], [xi, idp / 2], [-xi, idp / 2], [-xi, zin], [-h, zin]]) });
+        });
+        K.rings(tower, levels);
+        var grow = round ? Math.min(R + cb - t - xi, H * 0.12) : cb, fr = Math.max(cb + 1, grow * 1.15), hole = function (f) {
+          // the channel, opening out into the mouth as f goes from 0 to 1
+          if (!round) return K.rect(0, 0, iw + 2 * cb * f, idp + 2 * cb * f);
+          var N = 64, ca = Math.atan2(idp, iw), angs = [], j;
+          [[-ca, ca], [ca, Math.PI - ca], [Math.PI - ca, Math.PI + ca], [Math.PI + ca, K.TAU - ca]].forEach(function (s) { for (j = 0; j < N / 4; j++) angs.push(s[0] + (s[1] - s[0]) * j * 4 / N); });
+          return angs.map(function (a) {
+            var x = Math.cos(a), z = Math.sin(a), rr = Math.min(xi / Math.max(1e-6, Math.abs(x)), idp / 2 / Math.max(1e-6, Math.abs(z))), rt = Math.max(rr, Math.min(rr + grow, R + cb - t));
+            return [x * (rr + (rt - rr) * f), z * (rr + (rt - rr) * f)];
+          });
+        };
+        var outer = [{ p: outlineLoop(c, 0), y: c.doorTop - 0.4 }];
+        if (top.tuck) {
+          // the roof sits on this wall: flare inside the roof, then lean back in under its slope
+          outer.push({ p: outlineLoop(c, 0), y: H - 2 * cb - 1.2 }, { p: outlineLoop(c, cb - t + 1.2), y: H - 0.3 });
+          if (cb - t + 1.2 < 0) outer.splice(1, 1, { p: outlineLoop(c, 0), y: H - 1.6 });
+        } else outer.push({ p: outlineLoop(c, 0), y: c.yc }, { p: outlineLoop(c, cb), y: c.yc + cb }, { p: outlineLoop(c, cb), y: H });
+        var hTop = outer[outer.length - 1].y;
+        shell(tower, outer, [{ p: hole(0), y: c.doorTop - 0.4 }, { p: hole(0), y: hTop - fr }, { p: hole(top.tuck ? 0.88 : 1), y: hTop }]);
+
+        // ---- ramps, alternating back and front
+        var ang = p.angle * Math.PI / 180, tan = Math.tan(ang), zBack = idp / 2, zFront = -idp / 2;
+        var zDoor = round ? -Math.sqrt(R * R - xi * xi) : -D / 2;
+        // the exit ramp is solid to the floor and curls out level with the tray, which turns the fall into a roll
+        var lip = floorT + 0.8, curl = Math.min(die * 1.1, (zBack - zDoor) * 0.4), prof = [[zBack + 1.2, floorT * 0.5], [zDoor + 0.2, floorT * 0.5], [zDoor + 0.2, lip]];
+        var turn = ang - 0.42, rad = curl / (Math.sin(ang) - Math.sin(0.42)), zc = zDoor + 0.2, yy = lip;
+        for (i = 1; i <= 8; i++) {
+          var b0 = 0.42 + turn * (i - 1) / 8, b1 = 0.42 + turn * i / 8;
+          zc += rad * (Math.sin(b1) - Math.sin(b0)); yy += rad * (Math.cos(b0) - Math.cos(b1));
+          prof.push([zc, yy]);
+        }
+        var yA0 = yy + (zBack - zc) * tan;
+        prof.push([zBack, yA0], [zBack + 1.2, yA0]);
+        prismX(m.baffles, prof, -xi - 0.9, xi + 0.9);
+        // Each upper ramp is a wedge: its underside climbs away from the wall at 45 degrees, so it prints without supports.
+        // Wedge and ramp below then form a zigzag chute that is wider than a die's diagonal everywhere.
+        var run = idp - gap, nose = 1.6, under = Math.tan(46 * Math.PI / 180), chute = 1.8 * die / Math.cos(ang);
+        var pitchMin = chute + nose - (idp - 2 * run) * tan, hopper = H - (round ? 0.75 : 0.55) * die - 0.85 * die;
+        var first = Math.max(c.doorTop + 1 + run * under + nose + run * tan, yA0 - idp * tan + run * tan + chute + nose), span = hopper - first;
+        var n = 1 + (Math.round(p.baffles) < 2 ? 0 : Math.max(1, Math.min(Math.round(p.baffles) - 1, 1 + Math.floor(span / pitchMin + 1e-6))));
+        for (k = 1; k < n; k++) {
+          var s = k % 2 === 0 ? 1 : -1, zw = s > 0 ? zBack : zFront, ya = first + (n > 2 ? (k - 1) * span / (n - 2) : Math.max(0, span) * 0.5);
+          var zf = zw - s * run, yf = ya - run * tan, back = Math.min(1.4, t - 0.6);
+          prismX(m.baffles, [[zw + s * back, ya], [zw, ya], [zf + s * 0.6, yf + 0.6 * tan], [zf, yf - 0.4], [zf, yf - nose], [zw, yf - nose - run * under], [zw + s * back, yf - nose - run * under]], -xi - 0.9, xi + 0.9);
+          // low ribs across the ramp trip a sliding die into a tumble
+          if (p.ridges) for (i = 1; i <= 2; i++) {
+            var f = i / 3, zr = zw - s * run * f, yr = ya - run * f * tan, e = Math.max(0.8, die * 0.055), ux = -s * Math.cos(ang), uy = -Math.sin(ang), nx = -s * Math.sin(ang), ny = Math.cos(ang);
+            prismX(m.baffles, [[zr - ux * e * 2.6 - nx * 0.6, yr - uy * e * 2.6 - ny * 0.6], [zr + nx * e, yr + ny * e], [zr + ux * e * 1.1 - nx * 0.6, yr + uy * e * 1.1 - ny * 0.6]], -xi - 0.5, xi + 0.5);
           }
-          cLoop.push([-iw / 2, idp / 2], [iw / 2, idp / 2]);
-          K.extrude(tower, cLoop, null, floorT * 0.5, floorT + winH + 0.5);
-          K.extrude(tower, K.circle(0, 0, R, N), [K.rect(0, 0, iw, idp)], floorT + winH, H);
-        } else {
-          // floor, side walls, back wall, front wall above the exit window
-          K.box(tower, -W / 2, 0, -D / 2, W / 2, floorT, D / 2);
-          K.box(tower, -W / 2, floorT * 0.5, -D / 2, -W / 2 + t, H, D / 2);
-          K.box(tower, W / 2 - t, floorT * 0.5, -D / 2, W / 2, H, D / 2);
-          K.box(tower, -W / 2 + t - 0.6, floorT * 0.5, D / 2 - t, W / 2 - t + 0.6, H, D / 2);
-          K.box(tower, -W / 2 + t - 0.6, floorT + winH, -D / 2, W / 2 - t + 0.6, H, -D / 2 + t);
         }
+        c.ramps = n;
 
-        // baffle ramps, alternating back / front, the lowest one runs out through the window
-        var tan = Math.tan(p.angle * Math.PI / 180);
-        var tkv = 2.4 / Math.cos(p.angle * Math.PI / 180);
-        var zBack = idp / 2, zFront = -idp / 2;
-        var yA0 = floorT + 2 + idp * tan;
-        var gap = die * 1.25;
-        var span = H - 1.2 * die - yA0;
-        var minPitch = (idp - gap) * tan + 1.3 * die;
-        var n = Math.max(1, Math.min(Math.round(p.baffles), 1 + Math.floor(span / minPitch)));
-        var pitch = n > 1 ? span / (n - 1) : 0;
-        for (var k = 0; k < n; k++) {
-          var fromBack = k % 2 === 0;
-          var s = fromBack ? 1 : -1;
-          var zw = fromBack ? zBack : zFront;
-          var run = k === 0 ? idp : Math.max(die * 0.8, Math.min(idp - gap, (pitch - 1.3 * die) / tan));
-          var ya = yA0 + k * pitch;
-          var zf = zw - s * run, yf = ya - run * tan;
-          prismX(baffles, [[zw + s * 1.4, ya], [zw, ya], [zf, yf], [zf, yf - tkv], [zw, ya - tkv], [zw + s * 1.4, ya - tkv]], -iw / 2 - 1, iw / 2 + 1);
-        }
+        // ---- landing tray. The rim starts behind the wall line, so dice can't slip past the sides.
+        var rim = 2.8, Tw = (iw + 2 * t + 9) / 2 * p.trayWide / 100, zt0 = -D / 2 - p.trayLen;
+        var backX = round ? Math.min(Tw, R * 0.9) : Math.min(Tw, W / 2 - 0.6), wide = Tw > backX + 0.5;
+        var zMeet = round ? -Math.sqrt(R * R - backX * backX) + 1 : -D / 2 + 1;
+        var shape = Math.round(p.trayShape || 0), arcN = 14, ia, path, zs = wide ? zMeet - 1.4 - rim : zMeet;
+        path = wide ? [[Math.max(xi + 0.3, backX - rim), zs + rim], [Tw, zs + rim]] : [[Tw, zMeet]];
+        if (shape === 0) path.push([Tw, zt0], [-Tw, zt0]);
+        else if (shape === 1) {
+          var rr = Math.min(Tw * 0.7, p.trayLen * 0.7);
+          for (ia = 0; ia <= arcN; ia++) { var a1 = -ia / arcN * Math.PI / 2; path.push([Tw - rr + rr * Math.cos(a1), zt0 + rr + rr * Math.sin(a1)]); }
+          for (ia = 0; ia <= arcN; ia++) { var a2 = -Math.PI / 2 - ia / arcN * Math.PI / 2; path.push([-Tw + rr + rr * Math.cos(a2), zt0 + rr + rr * Math.sin(a2)]); }
+        } else if (shape === 2) {
+          var rz = Math.min(p.trayLen - 1, Tw * 1.3);
+          for (ia = 0; ia <= 2 * arcN; ia++) { var a3 = -ia / (2 * arcN) * Math.PI; path.push([Tw * Math.cos(a3), zt0 + rz + rz * Math.sin(a3)]); }
+        } else if (shape === 3) path.push([Tw, zt0 + p.trayLen * 0.4], [Tw * 0.35, zt0], [-Tw * 0.35, zt0], [-Tw, zt0 + p.trayLen * 0.4]);
+        else path.push([Tw * 1.45, zt0], [-Tw * 1.45, zt0]);
+        if (wide) path.push([-Tw, zs + rim], [-Math.max(xi + 0.3, backX - rim), zs + rim]); else path.push([-Tw, zMeet]);
+        var zEnd = round ? Math.max(zMeet, zDoor + 1) : zMeet + 0.4, inner = K.inset(path, rim), li = path.length - 1;
+        if (wide) { inner[0] = [path[0][0], zs]; inner[li] = [path[li][0], zs]; } else { inner[0] = [Tw - rim, zMeet]; inner[li] = [-Tw + rim, zMeet]; }
+        var foot = path.slice();
+        if (wide) foot = [[foot[0][0], zEnd]].concat(foot, [[foot[li][0], zEnd]]);
+        else { foot[0] = [Tw, zEnd]; foot[li] = [-Tw, zEnd]; }
+        K.extrude(m.tray, foot, null, 0, floorT);
+        K.extrude(m.tray, path.concat(inner.slice().reverse()), null, floorT * 0.5, floorT + p.rimH);
+        // where tiles may lie: inside the rim, up to the foot of the exit ramp
+        c.trayFloor = K.inset(inner, 0.25);
+        c.trayFloor[0] = [c.trayFloor[0][0], inner[0][1]]; c.trayFloor[li] = [c.trayFloor[li][0], inner[li][1]];
+        if (wide) c.trayFloor = [[xi, zDoor - 0.3], [xi, zs - 0.2], [Tw - rim, zs - 0.2]].concat(c.trayFloor.slice(2, li - 1), [[-Tw + rim, zs - 0.2], [-xi, zs - 0.2], [-xi, zDoor - 0.3]]);
+        if (wide) c.trayFloor = clipHalf(c.trayFloor.slice(2, -2), [0, zs - 0.2], [0, 1]);
+        c.trayFloor = clipHalf(c.trayFloor, [0, zDoor - 0.3], [0, 1]);
+        c.rim = rim; c.rimH = p.rimH; c.rimRuns = pathSurfaces(path); c.innerRuns = pathSurfaces(inner.slice().reverse());
 
-        // landing tray in front of the window
-        // on a round tower the floor and side rims run back until they meet the curved wall, so dice can't slip past
-        var trayW = iw + 2 * t + 10, rim = 2.4;
-        var zt0 = -D / 2 - p.trayLen;
-        var zMeet = round ? -Math.sqrt(R * R - trayW * trayW / 4) + 1 : 0;
-        var shape = Math.round(p.trayShape || 0), rimPath = null, rimBack = round ? zMeet : -D / 2 - 0.5;
-        if (shape === 0) {
-          K.box(tray, -trayW / 2, 0, zt0, trayW / 2, floorT, round ? zMeet : -D / 2 + 1.5);
-          K.box(tray, -trayW / 2, floorT * 0.5, zt0, trayW / 2, floorT + p.rimH, zt0 + rim);
-          K.box(tray, -trayW / 2, floorT * 0.5, zt0 + rim - 0.6, -trayW / 2 + rim, floorT + p.rimH, round ? zMeet : -D / 2 - 0.5);
-          K.box(tray, trayW / 2 - rim, floorT * 0.5, zt0 + rim - 0.6, trayW / 2, floorT + p.rimH, round ? zMeet : -D / 2 - 0.5);
-        } else {
-          // the outline from one back corner, round the front, to the other; the tower closes the back
-          var Tw = trayW / 2, path = [[Tw, rimBack]], arcN = 14, ia;
-          if (shape === 1) {
-            var rr = Math.min(Tw * 0.7, p.trayLen * 0.7);
-            for (ia = 0; ia <= arcN; ia++) { var a1 = -ia / arcN * Math.PI / 2; path.push([Tw - rr + rr * Math.cos(a1), zt0 + rr + rr * Math.sin(a1)]); }
-            for (ia = 0; ia <= arcN; ia++) { var a2 = -Math.PI / 2 - ia / arcN * Math.PI / 2; path.push([-Tw + rr + rr * Math.cos(a2), zt0 + rr + rr * Math.sin(a2)]); }
-          } else if (shape === 2) {
-            var rz = Math.min(p.trayLen - 1, Tw * 1.3);
-            for (ia = 0; ia <= 2 * arcN; ia++) { var a3 = -ia / (2 * arcN) * Math.PI; path.push([Tw * Math.cos(a3), zt0 + rz + rz * Math.sin(a3)]); }
-          } else if (shape === 3) {
-            path.push([Tw, zt0 + p.trayLen * 0.4], [Tw * 0.35, zt0], [-Tw * 0.35, zt0], [-Tw, zt0 + p.trayLen * 0.4]);
-          } else {
-            path.push([Tw * 1.5, zt0], [-Tw * 1.5, zt0]);
-          }
-          path.push([-Tw, rimBack]);
-          var floorBack = round ? zMeet : -D / 2 + 1.5;
-          K.extrude(tray, path.map(function (q, i) { return i === 0 || i === path.length - 1 ? [q[0], floorBack] : q; }), null, 0, floorT);
-          var innerLoop = K.inset(path, rim);
-          innerLoop[0] = [Tw - rim, rimBack];
-          innerLoop[innerLoop.length - 1] = [-Tw + rim, rimBack];
-          K.extrude(tray, path.concat(innerLoop.slice().reverse()), null, floorT * 0.5, floorT + p.rimH);
-          rimPath = path.map(function (q, i) { return [(q[0] + innerLoop[i][0]) / 2, (q[1] + innerLoop[i][1]) / 2]; });
-        }
-
-        var style = Math.round(p.style || 0);
-        var zMid = (zt0 + D / 2) / 2;
-        var ctx = { p: p, style: style, rimPath: rimPath, rimBack: rimBack, W: W, D: D, H: H, t: t, die: die, iw: iw, idp: idp, floorT: floorT, winH: winH,
-          trayW: trayW, rim: rim, rimH: p.rimH, zt0: zt0, round: round, R: R, wa: Math.asin(iw / 2 / R) + 0.03 };
-        lastC = ctx; lastZMid = zMid;
-        var deco = decorate(style, ctx);
-        var all = [tower, baffles, tray, deco.trim, deco.accent];
-        all.forEach(function (a) { K.move(a, 0, 0, 0, -zMid); K.spinY(a, 0, Math.PI); });
-        var col = THEME_COLORS[style] || [];
-        var meshes = [
-          { name: 'tower', positions: K.f32(tower), color: col[0] },
-          { name: 'baffles', positions: K.f32(baffles), color: col[0] },
-          { name: 'tray', positions: K.f32(tray), color: col[0] }
-        ];
-        // hundreds of bricks / beams: paint each theme layer as one part
-        if (deco.trim.length) meshes.push({ name: 'trim', positions: K.f32(deco.trim), color: col[1], singlePart: true });
-        if (deco.accent.length) meshes.push({ name: 'accent', positions: K.f32(deco.accent), color: col[2], singlePart: true });
+        DECOR[style](c, m);
+        var zMid = (zt0 + D / 2) / 2, col = THEME_COLORS[style];
+        lastC = c; lastZMid = zMid;
+        var meshes = [];
+        ['tower', 'baffles', 'tray', 'floor', 'trim', 'roof', 'accent'].forEach(function (name) {
+          var a = m[name];
+          if (!a.length) return;
+          K.move(a, 0, 0, 0, -zMid);
+          K.spinY(a, 0, Math.PI);
+          // hundreds of bricks / beams: paint each layer as one part
+          meshes.push({ name: name, positions: K.f32(a), color: col[name], singlePart: true });
+        });
         stamps.forEach(function (st) {
-          var pos = stampPositions(st, ctx);
+          var pos = stampPositions(st, c);
           if (pos.length) meshes.push({ name: 'stamp', positions: K.f32(pos), singlePart: true });
         });
         return meshes;
       }
+
+      function theme(n) { return function (p) { return Math.round(p.style) === n; }; }
+      var BASE = { dieSize: 17, height: 160, baffles: 4, angle: 50, ridges: 1, wall: 2.4, trayShape: 0, trayLen: 70, trayWide: 100, rimH: 10, trayTexture: 1 };
 
       window.MM_GENERATOR = {
         code: 'MM-066',
@@ -1132,70 +1571,84 @@
         title: 'Dice Tower',
         fileName: 'Dice_Tower',
         printerLink: '../index.html#map-screen',
-        defaultColor: '#f1f5f9',
+        defaultColor: '#a8a090',
         palette: [
+          { name: 'Weathered Stone', color: '#a8a090' },
+          { name: 'Turret Slate', color: '#414b59' },
           { name: 'Bone White', color: '#f1f5f9' },
-          { name: 'Dungeon Stone', color: '#94a3b8' },
+          { name: 'Steel Gray', color: '#94a3b8' },
           { name: 'Oak Brown', color: '#b45309' },
-          { name: 'Dragon Red', color: '#f87171' },
-          { name: 'Arcane Violet', color: '#a78bfa' },
-          { name: 'Forest Green', color: '#4ade80' },
+          { name: 'Dark Timber', color: '#7c4a21' },
+          { name: 'Lacquer Red', color: '#b91c1c' },
           { name: 'Shadow Black', color: '#334155' },
           { name: 'Gold Trim', color: '#fde047' },
           { name: 'Neon Cyan', color: '#22d3ee' }
         ],
-        partNames: { tower: 'Tower walls', baffles: 'Baffle ramps', tray: 'Landing tray', trim: 'Theme trim', accent: 'Theme accents', stamp: 'Stamp' },
-        openGroups: ['Style', 'Castle details', 'Pagoda details', 'Tavern details', 'Sci-fi details', 'Tower'],
+        partNames: { tower: 'Tower walls', baffles: 'Ramps', tray: 'Landing tray', floor: 'Tray tiles', trim: 'Theme trim', roof: 'Roofs', accent: 'Theme accents', stamp: 'Stamp' },
+        openGroups: ['Style', 'Classic details', 'Medieval details', 'Pagoda details', 'Tavern details', 'Sci-fi details', 'Tower'],
         parameters: [
-          { group: 'Style', key: 'style', label: 'Theme', unit: '', min: 0, max: 4, step: 1, value: 0, options: THEMES },
-          { group: 'Style', key: 'shape', label: 'Tower shape', unit: '', min: 0, max: 1, step: 1, value: 0, options: ['Square', 'Round'] },
-          { group: 'Castle details', key: 'castleBrick', label: 'Brick height (more or fewer courses)', unit: '%', min: 60, max: 200, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 1; } },
-          { group: 'Castle details', key: 'castleBrickLen', label: 'Brick length', unit: '%', min: 60, max: 200, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 1; } },
-          { group: 'Castle details', key: 'castleRelief', label: 'Brick depth', unit: ' mm', min: 0.4, max: 1.6, step: 0.1, value: 0.8, showIf: function (p) { return Math.round(p.style) === 1; } },
-          { group: 'Castle details', key: 'castleTurrets', label: 'Turrets (6 adds two at the sides)', unit: ' turrets', min: 0, max: 6, step: 2, value: 4, showIf: function (p) { return Math.round(p.style) === 1; } },
-          { group: 'Castle details', key: 'castleTurretSize', label: 'Turret size', unit: '%', min: 70, max: 140, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 1; } },
-          { group: 'Castle details', key: 'castleMerlon', label: 'Battlement size', unit: '%', min: 70, max: 170, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 1; } },
-          { group: 'Castle details', key: 'castleTrayTeeth', label: 'Battlements on the tray', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: function (p) { return Math.round(p.style) === 1; } },
-          { group: 'Pagoda details', key: 'pagodaTiers', label: 'Roof tiers (as many as fit)', unit: '', min: 0, max: 6, step: 1, value: 0, format: function (v) { return v === 0 ? 'Auto' : String(v); }, showIf: function (p) { return Math.round(p.style) === 2; } },
-          { group: 'Pagoda details', key: 'pagodaFlare', label: 'Eave width', unit: '%', min: 70, max: 130, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 2; } },
-          { group: 'Pagoda details', key: 'pagodaBrackets', label: 'Eave brackets per wall section', unit: '', min: 0, max: 5, step: 1, value: 2, showIf: function (p) { return Math.round(p.style) === 2; } },
-          { group: 'Pagoda details', key: 'pagodaLattice', label: 'Lattice spacing (0 = plain walls)', unit: ' mm', min: 0, max: 10, step: 1, value: 5, showIf: function (p) { return Math.round(p.style) === 2; } },
-          { group: 'Pagoda details', key: 'pagodaRibs', label: 'Roof ribs', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: function (p) { return Math.round(p.style) === 2; } },
-          { group: 'Pagoda details', key: 'pagodaTips', label: 'Upturned tips (height)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: function (p) { return Math.round(p.style) === 2; } },
-          { group: 'Tavern details', key: 'tavernBeam', label: 'Beam width', unit: '%', min: 70, max: 170, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 3; } },
-          { group: 'Tavern details', key: 'tavernStories', label: 'Stories', unit: '', min: 0, max: 6, step: 1, value: 0, format: function (v) { return v === 0 ? 'Auto' : String(v); }, showIf: function (p) { return Math.round(p.style) === 3; } },
-          { group: 'Tavern details', key: 'tavernBraces', label: 'Diagonal braces', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: function (p) { return Math.round(p.style) === 3; } },
-          { group: 'Tavern details', key: 'tavernEave', label: 'Roof overhang', unit: '%', min: 70, max: 160, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 3; } },
-          { group: 'Tavern details', key: 'tavernChimney', label: 'Chimney height (0 = none)', unit: ' mm', min: 0, max: 30, step: 1, value: 12, showIf: function (p) { return Math.round(p.style) === 3; } },
-          { group: 'Sci-fi details', key: 'sciPanel', label: 'Hull panel height', unit: '%', min: 50, max: 200, step: 5, value: 100, showIf: function (p) { return Math.round(p.style) === 4; } },
-          { group: 'Sci-fi details', key: 'sciColumns', label: 'Hull panels around the tower', unit: '', min: 4, max: 16, step: 4, value: 8, showIf: function (p) { return Math.round(p.style) === 4; } },
-          { group: 'Sci-fi details', key: 'sciRelief', label: 'Panel depth', unit: ' mm', min: 0.4, max: 1.6, step: 0.1, value: 0.8, showIf: function (p) { return Math.round(p.style) === 4; } },
-          { group: 'Sci-fi details', key: 'sciVents', label: 'Vent slats', unit: '', min: 0, max: 10, step: 1, value: 5, showIf: function (p) { return Math.round(p.style) === 4; } },
-          { group: 'Sci-fi details', key: 'sciStrips', label: 'Light strips', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: function (p) { return Math.round(p.style) === 4; } },
-          { group: 'Sci-fi details', key: 'sciAntenna', label: 'Antenna height (0 = none)', unit: ' mm', min: 0, max: 40, step: 1, value: 16, showIf: function (p) { return Math.round(p.style) === 4; } },
+          { group: 'Style', key: 'style', label: 'Theme', unit: '', min: 0, max: 4, step: 1, value: 1, options: THEMES },
+          { group: 'Style', key: 'shape', label: 'Tower shape', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Square', 'Round'] },
+          { group: 'Classic details', key: 'classicWalls', label: 'Walls', unit: '', min: 0, max: 2, step: 1, value: 1, options: ['Plain', 'Framed panels', 'Fluted'], showIf: theme(0) },
+          { group: 'Classic details', key: 'classicMedal', label: 'D20 medallions', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: function (p) { return Math.round(p.style) === 0 && Math.round(p.classicWalls) !== 2; } },
+          { group: 'Medieval details', key: 'castleBrick', label: 'Brick height (more or fewer courses)', unit: '%', min: 70, max: 200, step: 5, value: 100, showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleBrickLen', label: 'Brick length', unit: '%', min: 60, max: 200, step: 5, value: 100, showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleRelief', label: 'Brick depth', unit: ' mm', min: 0.4, max: 1.6, step: 0.1, value: 0.9, showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleWear', label: 'Weathering (0 = clean bricks)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleTurrets', label: 'Turrets (6 adds two at the sides)', unit: ' turrets', min: 0, max: 6, step: 2, value: 4, showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleTurretSize', label: 'Turret size', unit: '%', min: 70, max: 140, step: 5, value: 100, showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleMerlon', label: 'Battlement size', unit: '%', min: 70, max: 170, step: 5, value: 100, showIf: theme(1) },
+          { group: 'Medieval details', key: 'castleTrayTeeth', label: 'Battlements on the tray', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(1) },
+          { group: 'Pagoda details', key: 'pagodaTiers', label: 'Roof tiers (as many as fit)', unit: '', min: 0, max: 6, step: 1, value: 0, format: function (v) { return v === 0 ? 'Auto' : String(v); }, showIf: theme(2) },
+          { group: 'Pagoda details', key: 'pagodaFlare', label: 'Eave width', unit: '%', min: 70, max: 130, step: 5, value: 100, showIf: theme(2) },
+          { group: 'Pagoda details', key: 'pagodaTips', label: 'Upturned corners', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(2) },
+          { group: 'Pagoda details', key: 'pagodaRibs', label: 'Roof tiles', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(2) },
+          { group: 'Pagoda details', key: 'pagodaBrackets', label: 'Eave brackets per wall section', unit: '', min: 0, max: 5, step: 1, value: 2, showIf: theme(2) },
+          { group: 'Pagoda details', key: 'pagodaLattice', label: 'Lattice spacing (0 = plain walls)', unit: ' mm', min: 0, max: 10, step: 1, value: 4, showIf: theme(2) },
+          { group: 'Tavern details', key: 'tavernStone', label: 'Stone ground floor', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernWindows', label: 'Windows', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernSign', label: 'D20 inn sign', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernBeam', label: 'Beam width', unit: '%', min: 70, max: 170, step: 5, value: 100, showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernStories', label: 'Timber stories', unit: '', min: 0, max: 6, step: 1, value: 0, format: function (v) { return v === 0 ? 'Auto' : String(v); }, showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernBraces', label: 'Diagonal braces', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernEave', label: 'Roof overhang', unit: '%', min: 70, max: 160, step: 5, value: 100, showIf: theme(3) },
+          { group: 'Tavern details', key: 'tavernChimney', label: 'Chimney above the roof (0 = none)', unit: ' mm', min: 0, max: 30, step: 1, value: 12, showIf: theme(3) },
+          { group: 'Sci-fi details', key: 'sciPanel', label: 'Hull panel height', unit: '%', min: 50, max: 200, step: 5, value: 100, showIf: theme(4) },
+          { group: 'Sci-fi details', key: 'sciColumns', label: 'Hull panels around the tower', unit: '', min: 4, max: 16, step: 4, value: 8, showIf: theme(4) },
+          { group: 'Sci-fi details', key: 'sciRelief', label: 'Panel depth', unit: ' mm', min: 0.4, max: 1.6, step: 0.1, value: 0.8, showIf: theme(4) },
+          { group: 'Sci-fi details', key: 'sciFins', label: 'Buttress fins (0 = none)', unit: '%', min: 0, max: 150, step: 10, value: 100, showIf: theme(4) },
+          { group: 'Sci-fi details', key: 'sciVents', label: 'Vent slats', unit: '', min: 0, max: 10, step: 1, value: 4, showIf: theme(4) },
+          { group: 'Sci-fi details', key: 'sciStrips', label: 'Light strips', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'], showIf: theme(4) },
+          { group: 'Sci-fi details', key: 'sciAntenna', label: 'Antenna height (0 = none)', unit: ' mm', min: 0, max: 40, step: 1, value: 16, showIf: theme(4) },
           { group: 'Tower', key: 'dieSize', label: 'Largest die (width)', unit: ' mm', min: 12, max: 26, step: 1, value: 17 },
-          { group: 'Tower', key: 'height', label: 'Tower height', unit: ' mm', min: 80, max: 200, step: 5, value: 150 },
-          { group: 'Tower', key: 'baffles', label: 'Baffle ramps (as many as fit)', unit: ' ramps', min: 1, max: 6, step: 1, value: 3 },
-          { group: 'Tower', key: 'angle', label: 'Ramp steepness (45° prints without supports)', unit: '°', min: 35, max: 55, step: 1, value: 45 },
+          { group: 'Tower', key: 'height', label: 'Tower height', unit: ' mm', min: 100, max: 220, step: 5, value: 160 },
+          { group: 'Tower', key: 'baffles', label: 'Ramps (as many as fit)', unit: ' ramps', min: 1, max: 6, step: 1, value: 4 },
+          { group: 'Tower', key: 'angle', label: 'Ramp steepness (45° or more prints without supports)', unit: '°', min: 40, max: 55, step: 1, value: 50 },
+          { group: 'Tower', key: 'ridges', label: 'Tumble ribs on the ramps', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] },
           { group: 'Tower', key: 'wall', label: 'Wall thickness', unit: ' mm', min: 2, max: 4, step: 0.2, value: 2.4 },
           { group: 'Tray', key: 'trayShape', label: 'Tray shape', unit: '', min: 0, max: 4, step: 1, value: 0, options: ['Rectangle', 'Rounded', 'Half round', 'Angled', 'Flared'] },
-          { group: 'Tray', key: 'trayLen', label: 'Tray length', unit: ' mm', min: 30, max: 110, step: 5, value: 65 },
-          { group: 'Tray', key: 'rimH', label: 'Tray rim height', unit: ' mm', min: 3, max: 14, step: 1, value: 7 },
+          { group: 'Tray', key: 'trayLen', label: 'Tray length', unit: ' mm', min: 40, max: 110, step: 5, value: 70 },
+          { group: 'Tray', key: 'trayWide', label: 'Tray width', unit: '%', min: 100, max: 200, step: 5, value: 100 },
+          { group: 'Tray', key: 'rimH', label: 'Tray rim height', unit: ' mm', min: 3, max: 16, step: 1, value: 10 },
+          { group: 'Tray', key: 'trayTexture', label: 'Tray floor', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Smooth', 'Themed tiles'] },
           { tab: 'stamp', group: 'Stamp size', key: 'stampSize', label: 'Stamp height', unit: ' mm', min: 6, max: 40, step: 1, value: 12 },
           { tab: 'stamp', group: 'Stamp size', key: 'stampRotation', label: 'Rotation', unit: '°', min: 0, max: 355, step: 5, value: 0 },
           { tab: 'stamp', group: 'Stamp size', key: 'stampRaise', label: 'Stands out from the wall by', unit: ' mm', min: 0.8, max: 3, step: 0.1, value: 1.5 }
         ],
         presets: [
-          { label: 'Pocket tower', values: { dieSize: 14, height: 110, baffles: 3, angle: 45, wall: 2.4, trayLen: 50, rimH: 6 } },
-          { label: 'Tall tower', values: { dieSize: 18, height: 190, baffles: 5, angle: 45, wall: 2.6, trayLen: 85, rimH: 9 } },
-          { label: 'Big dice tower', values: { dieSize: 24, height: 190, baffles: 3, angle: 48, wall: 3, trayLen: 100, rimH: 12 } },
-          { label: 'Castle keep', values: { style: 1, dieSize: 18, height: 160, baffles: 3, angle: 45, wall: 2.6, trayLen: 70, rimH: 8 } },
-          { label: 'Pagoda', values: { style: 2, dieSize: 17, height: 170, baffles: 4, angle: 45, wall: 2.4, trayLen: 65, rimH: 7 } },
-          { label: 'Tavern', values: { style: 3, dieSize: 17, height: 140, baffles: 3, angle: 45, wall: 2.4, trayLen: 65, rimH: 7 } },
-          { label: 'Sci-fi pylon', values: { style: 4, dieSize: 17, height: 160, baffles: 3, angle: 45, wall: 2.4, trayLen: 65, rimH: 7 } },
-          { label: 'Round tower', values: { style: 0, shape: 1, dieSize: 17, height: 150, baffles: 3, angle: 45, wall: 2.4, trayLen: 65, rimH: 7 } },
-          { label: 'Round keep', values: { style: 1, shape: 1, dieSize: 18, height: 160, baffles: 3, angle: 45, wall: 2.6, trayLen: 70, rimH: 8 } },
-          { label: 'Default tower', values: { style: 0, shape: 0, dieSize: 17, height: 150, baffles: 3, angle: 45, wall: 2.4, trayLen: 65, rimH: 7 } }
+          { label: 'Medieval keep', values: Object.assign({ style: 1, shape: 1 }, BASE) },
+          { label: 'Square castle', values: Object.assign({}, BASE, { style: 1, shape: 0 }) },
+          { label: 'Classic cabinet', values: Object.assign({}, BASE, { style: 0, shape: 0, classicWalls: 1, classicMedal: 1 }) },
+          { label: 'Fluted column', values: Object.assign({}, BASE, { style: 0, shape: 1, classicWalls: 2 }) },
+          { label: 'Pagoda', values: Object.assign({}, BASE, { style: 2, shape: 0, height: 180 }) },
+          { label: 'Round pagoda', values: Object.assign({}, BASE, { style: 2, shape: 1, height: 180 }) },
+          { label: 'Tavern', values: Object.assign({}, BASE, { style: 3, shape: 0 }) },
+          { label: 'Round inn', values: Object.assign({}, BASE, { style: 3, shape: 1 }) },
+          { label: 'Sci-fi pylon', values: Object.assign({}, BASE, { style: 4, shape: 0 }) },
+          { label: 'Reactor core', values: Object.assign({}, BASE, { style: 4, shape: 1 }) },
+          { label: 'Pocket keep', values: Object.assign({}, BASE, { style: 1, shape: 1, dieSize: 13, height: 125, baffles: 4, trayLen: 50, rimH: 7 }) },
+          { label: 'Tall tower', values: Object.assign({}, BASE, { height: 210, baffles: 5, trayLen: 85, rimH: 11 }) },
+          { label: 'Big dice keep', values: Object.assign({}, BASE, { style: 1, shape: 1, dieSize: 24, height: 210, wall: 3, trayLen: 100, rimH: 13 }) }
         ],
         // Stamps tab: pick a shape or type some text, then tap the tower to place it.
         tabs: [{

@@ -542,9 +542,12 @@
  },
  "dice-tower": {
   "colors": {
-   "tower": "#7b3fe4",
-   "baffles": "#5b2fb0",
-   "tray": "#2f3a52"
+   "tower": "#a8a090",
+   "baffles": "#a8a090",
+   "tray": "#a8a090",
+   "floor": "#968e7e",
+   "trim": "#a8a090",
+   "accent": "#414b59"
   }
  },
  "dice-vault": {
