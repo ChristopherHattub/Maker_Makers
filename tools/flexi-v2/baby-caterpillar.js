@@ -56,10 +56,13 @@
         // The hinge of a leg or an arm on both sides of a piece: f is drawn at |x| = x0, z = m
         function side(f, x0, m) { return function (x, y, z) { return f(z - m, y, Math.abs(x) - x0); }; }
         function slit(x, y, z) { return Math.min(kn.slot(x, y, z), (kn.y + kn.R + g + 1.9 - Math.abs(x) - y) * 0.7071); } // roofed over just above the hinge
-        function forked(f, x0, m) { // a pointed arch in the flank with the fork in it
-          var fork = side(kn.cheeks, x0, m), half = kn.w + 1.2;
+        function arch(x0, m, low) { // positive inside a pointed arch in the flank, where a leg goes through
+          return function (x, y, z) { var u = Math.abs(x) - x0 + kn.far, v = kn.w + 1.2 - Math.abs(z - m); return Math.min(u, v, (low + Math.min(Math.max(v, 0), Math.max(u, 0) + 1.6) - y) * 0.7071); };
+        }
+        function forked(f, x0, m) { // the arch with the fork in it
+          var fork = side(kn.cheeks, x0, m), open = arch(x0, m, kn.y + kn.R - 0.6);
           return function (x, y, z) {
-            var u = Math.abs(x) - x0 + kn.far, v = half - Math.abs(z - m), d = smax(f(x, y, z), Math.min(u, v, (kn.y + kn.R - 0.6 + Math.min(Math.max(v, 0), Math.max(u, 0) + 1.6) - y) * 0.7071), 0.8);
+            var d = smax(f(x, y, z), open(x, y, z), 0.8);
             return smin(d, Math.max(fork(x, y, z), x0 - 6 - Math.abs(x)), 0.8);
           };
         }
@@ -88,6 +91,7 @@
           S.key = [base, tip ? kind : '', a.w, a.h].join(',');
           var plain = trimmed(plump), whole = tip ? plain : forked(plain, a.x0, L.m);
           S.add(id, id, whole, tone(i), { box: [[-a.w - 3, 0, a.from - 1], [a.w + 3, a.h + (tip ? 6 : 2), tip ? a.to + 9 : PITCH + 5]], add: tip ? undefined : cut.pin(k) });
+          if (!tip) S.bones[id].cuts.push([arch(a.x0, L.m, kn.y + kn.R + 0.4), 0]); // whatever the ring wears leaves room for its legs
           var at = S.bones[id].at, top = function (z, x) { var y = a.h + 8; while (y > 0 && at(x || 0, y, z) > 0) y -= 0.1; return y; };
           var c = { id: id, tip: tip, at: at, mid: m, top: top, box: { box: [[-a.w - 9, 0, a.from - 1], [a.w + 9, a.h + 14, a.to + 1]], cell: fine } }, worn = Object.assign({}, c, { at: function (x, y, z) { return Math.max(plain(x, y, z), z - a.to, a.from - z); } }), thin = Object.assign({}, c.box, { reach: 1.4, under: 0.1 }), q = a.w / 13;
           S.key += '|' + [sig, pat, p.gems, p.scales, p.links].join(',');
@@ -195,6 +199,6 @@
           backWings(p, S, { bone: 'link' + seatLink, z: L.m }, { col: col, fine: fine, onTop: function (b, z) { var y = 40; while (y > 0 && keep.at(0, y, z) > 0) y -= 0.1; return y; } }, 0.9, 5);
           placeLinks(R, S, 'link', L.chain);
         }
-        if (p.hold) { key('hold', 'holdSize', 'links', 'tailTip'); tailHold(p, R, L, last, L.links[last].from + 9, o); }
+        if (p.hold) { key('hold', 'holdSize', 'links', 'tailTip'); tailHold(p, R, L, last, L.links[last].from + 13.5, o); }
         return { rig: R, L: L };
       }

@@ -162,7 +162,10 @@
             if (d.deco && i) d.deco(i, function (name, t, f) { S.add(id, name, function (x, y, z) { return Math.max(at(x, y, z) - t, f(x, y, z)); }, hide, thin); });
             S.key += '|' + feet;
             if (i === 3) at = function (x, y, z) { return Math.min(S.bones[id].at(x, y, z), claw(x, y, z)); };
-            if (feet === 1 && i > 1) { S.add(id, 'paw' + i, grow(at, 0.6), c1, bx); S.add(id, 'paw' + i + 'Trim', function (x, y, z) { return Math.max(at(x, y, z) - 0.95, Math.abs(((z / 3.6) % 1 + 1) % 1 - 0.5) * 3.6 - 0.8, 6 - z); }, c2, Object.assign({}, bx, { under: 0.24 })); }
+            if (feet === 1 && i > 1) {
+              var sock = i === 3 ? at : function (x, y, z) { return Math.max(at(x, y, z), Math.min(z - next, Math.hypot(y - kn.y, z - next) - kn.far + L.g + 0.95)); }; // thinner round the ankle, which has to turn
+              S.add(id, 'paw' + i, grow(sock, 0.6), c1, bx);
+              S.add(id, 'paw' + i + 'Trim', function (x, y, z) { return Math.max(sock(x, y, z) - 0.95, Math.abs(((z / 3.6) % 1 + 1) % 1 - 0.5) * 3.6 - 0.8, 6 - z); }, c2, Object.assign({}, bx, { under: 0.24 })); }
             if (feet === 2 && i === 3) {
               var boot = any([ell([0, 2.6, d.foot - 1.6], [4.8, 4.4, 6.4]), cap([0, 3.2, 6.6], [0, 3.4, d.foot - 5], 4.1)], 1);
               S.add(id, 'paw3', boot, c1, bx);
