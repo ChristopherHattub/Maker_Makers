@@ -134,7 +134,7 @@
         L.hr = [19.5 * hk * K.hw, 17.5 * hk * K.hh, 16.5 * hk * K.hd]; L.hc = [0, CHIN + 19.5 * hk * K.hh, L.hz];
         L.top = L.hc[1] + L.hr[1]; L.cc = [0, 27.6, 4];
         L.seam = [-5, -19];
-        L.jWaist = hitch(L.seam[0], 4.8, g, BED); L.jTail = hitch(L.seam[1], 4.1, g, BED);
+        L.jWaist = hitch(L.seam[0], 4.8, g, BED); L.jTail = hitch(L.seam[1], 4.8, g, BED);
         L.jNeck = snap([0, CHIN + 6.6, L.hz], 5, 3, 11.5, 0.52);
         L.fx = 7.8 * Math.sqrt(ck); L.fz = 1;
         L.jFoot = [-1, 1].map(function (s) { return snap([s * L.fx, BED + 7.5, L.fz], 3.8, 2.4, 8.5, 0.24); });
