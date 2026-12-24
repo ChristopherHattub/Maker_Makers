@@ -41,8 +41,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [fidget-spinner.md](fidget-spinner.md) | The Fidget Spinner (slot 114): six outline styles, print-in-place hub or 608 bearing, arm pockets, raised name |
 | [hanukkah.md](hanukkah.md) | The six Hanukkah generators (slots 155-159 and 161): dreidel, menorah, gelt chain, gear toy, fidget spinner, infinity cube |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): eleven item-shaped clickers on an MX-style switch, loft geometry, estimated switch dimensions |
-| [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slot 166 Flexi Chick, slot 167 Flexi Octopus, slot 168 Flexi Penguin, slot 169 Flexi Dragon, slot 170 Scorpion, slot 171 Snake, slot 172 Cat, slot 173 Crocodile, slot 174 Dog): the shape kit, joints, wardrobe, reactions and checks |
-| [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slot 166 Flexi Chick, slot 167 Flexi Octopus, slot 168 Flexi Penguin, slot 169 Flexi Dragon, slot 170 Scorpion, slot 171 Snake, slot 172 Cat, slot 173 Crocodile, slot 175 Lion): the shape kit, joints, wardrobe, reactions and checks |
+| [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
 | [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |
 | [zoetrope.md](zoetrope.md) | The Zoetrope (slot 121): slotted drum on a print-in-place pin, picture strip pieces, the four picture sets, how to add one |
 | [wall-panel.md](wall-panel.md) | The Wall Panel Maker (slot 116): text panel with a drag-and-drop Elements tab, print-in-place checkboxes, sliders, progress bars and dials |

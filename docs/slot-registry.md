@@ -56,7 +56,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 175 | Built: Flexi Lion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 125+ | Free (check open PRs first). Any number works. |
 
-Total built: 129 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -232,7 +232,7 @@ Total built: 129 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | toys | Toys & Games | 3 |
 | toys | Toys & Games | 2 |
 | garden | Garden | planned (empty) |
-| flexi | Flexi Creatures | 9 |
+| flexi | Flexi Creatures | 23 |
 | animals | Animals & Creatures | 16 |
 | jewelry | Jewellery & Wearables | 1 |
 | tabletop | Tabletop & Gaming | 10 |
