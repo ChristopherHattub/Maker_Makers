@@ -1307,7 +1307,7 @@
           if (BUG.deco) BUG.deco({ p: p, L: L, a: a, i: i, k: k, c: c, coat: coat, back: back, bare: bare, body: body });
           if (!tip && !waist && marks && marks < 6 && !bare && !(i === 0 && p.neck)) {
             var f = flatShape(marks), q = a.w / 17, m = c.mid;
-            S.add(id, 'mark' + n1, function (x, y, z) {
+            S.add(id, 'pattern' + n1, function (x, y, z) {
               var d = marks === 1 ? Math.abs(z - m) - 1.7 : marks === 2 ? Math.min(Math.hypot(x, z - m) - 2.6 * q, Math.hypot(Math.abs(x) - 6.8 * q, z - m) - 1.9 * q) : f(x, m - z);
               return Math.max(at(x, y, z) - 0.45, d, a.h * (marks === 1 ? 0.62 : 0.6) - y, a.front(x, y, z) + 0.4);
             }, paint('mark'), thin);

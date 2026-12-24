@@ -295,7 +295,7 @@
             var f = function (x, y, s) {
               var d = skinny(x, y, s);
               if (k === n) d = smax(smin(d, knuckle(x, y, s), 1.6), s - L.end + 1, 3);
-              if (k && keel > 0.4 && keel < 5.5) d = smin(d, Math.max(Math.abs(x) - 1.1, y - keel - 3, s - L.face[k - 1] - 7), 1); // the belly of a tail piece hangs just above the bed: a low keel to stand on
+              if (k && keel > 0.4 && keel < 7) d = smin(d, Math.max(Math.abs(x) - 1.1, y - keel - 3, s - L.face[k - 1] - 7), 1); // the belly of a tail piece hangs just above the bed: a low keel to stand on
               if (k) d = smax(d, f1(x, y, s) + 0.1, 1.3);
               return k < n ? smax(d, f2(x, y, s) + 0.1, 1.3) : d;
             };

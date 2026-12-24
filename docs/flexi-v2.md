@@ -106,7 +106,8 @@ Rebuilt on 2026-12-24 to match the reference photo.
 
 - One page, nine species (`KINDS` in `baby-fish.js`): clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. A species is a table of numbers in mm: body rows `[s, belly, back, half width]` from the nose to the tail, where it is cut, the eye and mouth, and the outline of every fin with its colour zones. The comment above the table explains each field.
 - Everything prints in one go, straight, belly on the bed. The body is one smooth shape cut across into 3 to 5 pieces (`slices` in `kit.js`), which turn sideways on cone pins (`conePin`): a double cone on a stem inside a matching cavity, all at 45 degrees, so nothing inside the joint needs support. The front face of each piece is a shallow cone, which leaves room to bend.
-- Fins are ribbed plates that stand on the pieces. A fin that passes over a joint is cut with it, and the part that leans past the cut stays with the piece it grows from. Low side fins slope down to a strip on the bed (`slopingFin`); high ones stand up beside the body.
+- Fins are ribbed plates that stand on the pieces. A fin that passes over a joint is cut with it, and the part that leans past the cut stays with the piece it grows from. Low side fins slope down to a strip on the bed (`slopingFin`); high ones stand up beside the body, and one that would end less than 3.6 mm above the bed is lowered to stand on it. A tail piece whose belly hangs just above the bed stands on a low keel (`keel`).
+- Print check: the clownfish, koi, goldfish, angelfish and manta stay under the 8 mm² limit; the blue tang, betta, hammerhead and swordfish have 9 to 15 mm² of small spots under the side fins, bill or back fin.
 - The manta has its own layout: a disc head, two jointed wing links on each side and a tail of small ball-joint links.
 - Wardrobe: hats, glasses, neckwear, a body outfit (`SLIM_BACK`) and tail bows. Nothing is held (no hands).
 

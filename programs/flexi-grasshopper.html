@@ -1307,7 +1307,7 @@
           if (BUG.deco) BUG.deco({ p: p, L: L, a: a, i: i, k: k, c: c, coat: coat, back: back, bare: bare, body: body });
           if (!tip && !waist && marks && marks < 6 && !bare && !(i === 0 && p.neck)) {
             var f = flatShape(marks), q = a.w / 17, m = c.mid;
-            S.add(id, 'mark' + n1, function (x, y, z) {
+            S.add(id, 'pattern' + n1, function (x, y, z) {
               var d = marks === 1 ? Math.abs(z - m) - 1.7 : marks === 2 ? Math.min(Math.hypot(x, z - m) - 2.6 * q, Math.hypot(Math.abs(x) - 6.8 * q, z - m) - 1.9 * q) : f(x, m - z);
               return Math.max(at(x, y, z) - 0.45, d, a.h * (marks === 1 ? 0.62 : 0.6) - y, a.front(x, y, z) + 0.4);
             }, paint('mark'), thin);
@@ -1460,7 +1460,7 @@
             return any([ell(L.hc, L.hr), ell([0, 10 * k, 1.6 * k], [(11.4 + chk) * k, 10 * k, 11.4 * k])].concat([-1, 1].map(function (s) { return ell([s * 4.8 * k, 8.6 * k, 5.2 * k], [(5 + 0.8 * chk) * k, 6.2 * k, 6.2 * k]); }), [ell([0, 4.8 * k, 7.4 * k], [4 * k, 3.8 * k, 3.8 * k])]), 1.2);
           },
           jaws: function (s, k, z) { return [[s * 6 * k, 3.4 * k, z - 2.6, 1.6 * k], [s * 7 * k, 1.8 * k, z + 0.6 * k, 1.5 * k], [s * 5.6 * k, 1.2 * k, z + 3 * k, 1.1 * k]]; },
-          antenna: [[5.2, 34, 3, 2.2], [7, 42, 5, 1.6], [10.4, 49, 6.6, 1.5], [15.4, 55, 8, 1.5], [21.4, 60.6, 9, 1.7]]
+          antenna: [[5.2, 34, 3, 2.2], [7, 42, 5, 1.6], [10.4, 49, 6.6, 1.5], [14.8, 55.4, 8, 1.5], [19.8, 62, 9, 1.7]]
         },
         deco: function (o) {
           var p = o.p, L = o.L, k = o.k, w = Math.round(p.wings);
