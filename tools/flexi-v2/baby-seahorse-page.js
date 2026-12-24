@@ -17,7 +17,7 @@
         { label: 'Just hatched', values: wear({ hat: 11, tailwear: 1, tailwearColor: 12 }) }
       ];
       var FACE = {
-        size: 100, headSize: 92, chub: 100, links: 38, snout: 100, cheeks: 50, crest: 0, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0, pattern: 0, gems: 1, scales: 0, tailTip: 0, body: 1, ridge: 1, fin: 0, fins: 1, coil: 100, rear: 100, gap: 0.4,
+        size: 100, headSize: 112, chub: 100, links: 30, snout: 100, cheeks: 50, crest: 2, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 0, blush: 0, pattern: 0, gems: 1, scales: 0, tailTip: 0, body: 1, ridge: 1, fin: 0, fins: 2, coil: 100, rear: 100, gap: 0.4,
         skin: hue('Chick Yellow'), mark: hue('Tangerine'), tummy: hue('Tangerine'), gemA: hue('Teal'), gemB: hue('Bubblegum')
       };
       function dye(skin, mark, tummy, a, b) { return { skin: hue(skin), mark: hue(mark), tummy: hue(tummy), gemA: hue(a), gemB: hue(b) }; }
@@ -28,13 +28,13 @@
       function horse(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
         { label: 'Sunny seahorse', values: Object.assign({}, FACE, wear({})) },
-        horse('Pygmy', 1, { links: 26, snout: 60, headSize: 106, eyeSize: 112, chub: 96, body: 3, crest: 4, ridge: 2, fin: 3, fins: 2, mouth: 3, blush: 1, tailTip: 4 }),
-        horse('Spiky', 2, { body: 2, crest: 1, ridge: 1, fin: 2, links: 42, snout: 120, tailTip: 1, gems: 0, mouth: 1 }),
-        horse('Fancy fan', 3, { crest: 2, body: 0, ridge: 0, fin: 1, fins: 2, links: 40, pattern: 2, tailTip: 3, snout: 90 }),
+        horse('Pygmy', 1, { links: 22, snout: 60, headSize: 120, eyeSize: 112, chub: 96, body: 3, crest: 4, ridge: 2, fin: 3, fins: 2, mouth: 3, blush: 1, tailTip: 4 }),
+        horse('Spiky', 2, { body: 2, crest: 1, ridge: 1, fin: 2, links: 34, snout: 120, tailTip: 1, gems: 0, mouth: 1 }),
+        horse('Fancy fan', 3, { crest: 2, body: 0, ridge: 0, fin: 1, fins: 2, links: 32, pattern: 2, tailTip: 3, snout: 90 }),
         horse('Unicorn', 4, { crest: 3, body: 1, ridge: 2, fin: 0, pattern: 4, tailTip: 2, blush: 1, mouth: 1, snout: 80 }),
-        horse('Pot belly', 5, { chub: 112, headSize: 98, body: 0, crest: 0, ridge: 0, pattern: 6, links: 34, snout: 90, fin: 1 }),
-        horse('Leafy', 6, { crest: 2, body: 3, ridge: 1, fin: 1, pattern: 5, links: 44, snout: 110, tailTip: 0, gems: 0, scales: 1 }),
-        horse('Big eyes', 7, { eyeSize: 115, headSize: 104, snout: 70, crest: 0, body: 1, ridge: 2, fin: 0, fins: 2, pattern: 5, blush: 1, mouth: 2 })
+        horse('Pot belly', 5, { chub: 112, headSize: 114, body: 0, crest: 0, ridge: 0, pattern: 6, links: 28, snout: 90, fin: 1 }),
+        horse('Leafy', 6, { crest: 2, body: 3, ridge: 1, fin: 1, pattern: 5, links: 34, snout: 110, tailTip: 0, gems: 0, scales: 1 }),
+        horse('Big eyes', 7, { eyeSize: 115, headSize: 120, snout: 70, crest: 0, body: 1, ridge: 2, fin: 0, fins: 2, pattern: 5, blush: 1, mouth: 2 })
       ].concat(LOOKS);
 
       function slotOf(name) { return /^hat/.test(name) ? 'hat' : /^glasses/.test(name) ? 'eyewear' : /^neck/.test(name) ? 'neck' : /^saddle/.test(name) ? 'saddle' : /^tailwear/.test(name) ? 'tailwear' : /^hold/.test(name) ? 'hold' : null; }
@@ -50,14 +50,14 @@
       };
       // The joints for the stage: the tail coiled flat on the floor (the other way round from the print), the torso standing up out of its middle, the head level.
       function skeleton(L, piv, p) {
-        var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, up = p.rear / 100, R = 13 * p.chub / 100, lane = (11.6 * p.chub / 100 + 2.4), bends = [], i;
+        var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, up = p.rear / 100, R = 18 * p.chub / 100, lane = (15 * p.chub / 100 + 2.4), bends = [], i;
         for (i = 0; i < n; i++) { // from the inside out
           var b = i ? L.links[i - 1].next / R : 0;
           bends.push(i < TORSO + 1 ? 0 : -Math.min(b, 0.42) * p.coil / 100);
           if (i >= TORSO + 1) R += lane * b / TAU;
         }
         function rest(i) { return bends[i]; }
-        function lift(i) { return ([-0.8, -0.18, -0.18, -0.18, 0.1, 0.1, 0.3, 0.3, 0.3, 0.3][i] || 0) * up; }
+        function lift(i) { return ([-1.05, -0.12, -0.1, -0.06, 0.06, 0.16, 0.36, 0.42, 0.42, 0.3][i] || 0) * up; }
         var span = chainSpan(J, TORSO + 1, rest, 16 * k, 0.42, 6 * k, lift);
         return {
           chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 10 * k) / 60, 0.7),
@@ -99,13 +99,13 @@
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: PARTS,
         parameters: [
-          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Links', unit: '', min: 24, max: 52, step: 2, value: 38 },
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Links', unit: '', min: 20, max: 40, step: 2, value: 30 },
           select(FACE, 'Body', 'body', 'Body style', BODIES), select(FACE, 'Body', 'ridge', 'Back crest', RIDGES), select(FACE, 'Body', 'fin', 'Dorsal fin', FINS), select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
           select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']), select(FACE, 'Markings', 'scales', 'Scales', ['Off', 'On']),
-          dial(FACE, 'Head', 'headSize', 'Head size', 80, 125), dial(FACE, 'Head', 'snout', 'Snout length', 50, 130), select(FACE, 'Head', 'crest', 'Crest', CRESTS), select(FACE, 'Head', 'fins', 'Cheek fins', ['Off', 'Small', 'Big']), dial(FACE, 'Head', 'cheeks', 'Cheeks', 0, 100),
+          dial(FACE, 'Head', 'headSize', 'Head size', 95, 130), dial(FACE, 'Head', 'snout', 'Snout length', 50, 130), select(FACE, 'Head', 'crest', 'Crest', CRESTS), select(FACE, 'Head', 'fins', 'Cheek fins', ['Off', 'Small', 'Big']), dial(FACE, 'Head', 'cheeks', 'Cheeks', 0, 100),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 106), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           dial(FACE, 'Pose on screen', 'coil', 'Coil', 30, 100), dial(FACE, 'Pose on screen', 'rear', 'Raised body', 0, 100),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
         tabs: [page.tab],

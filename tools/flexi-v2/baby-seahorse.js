@@ -4,7 +4,7 @@
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, SLIM_BACK, RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1)) }];
       var PATTERNS = ['Plain', 'Patches', 'Diamonds', 'Stripes', 'Hearts', 'Dots', 'Saddles'], CRESTS = ['Coronet', 'Spines', 'Fan', 'Horns', 'Plain'], MOUTHS = ['Round tip', 'Smile', 'Open O', 'Plain'];
       var BODIES = ['Smooth', 'Ringed', 'Spiny', 'Knobbly'], FINS = ['Fan', 'Frill', 'Spiky', 'Off'], RIDGES = ['Off', 'Spikes', 'Bumps'], TAILS = ['Curl', 'Pointed', 'Heart', 'Star', 'Bobble'];
-      var TORSO = 8, FIN0 = 5, FIN_N = 5; // links in the torso; the dorsal fin spans links FIN0 .. FIN0 + FIN_N - 1
+      var TORSO = 8, FIN0 = 3, FIN_N = 4; // links in the torso; the dorsal fin spans links FIN0 .. FIN0 + FIN_N - 1
 
       // Sizes for the current sliders, in mm at 100% size. The head sits in front (z > 0); the links start behind it and spiral inwards.
       function layout(p) {
@@ -13,11 +13,11 @@
         for (i = 0; i < n; i++) {
           var a;
           if (i < T) { // the torso: widest at the chest
-            var q = (i + 0.5) / T, bulge = Math.sin(Math.PI * clamp(0.12 + q * 0.82, 0, 1));
-            a = { r: 2.8 * lerp(0.92, 1, bulge) * lerp(1, ck, 0.4), w: 11.2 * lerp(0.72, 1, bulge) * ck, h: 18 * lerp(0.8, 1, bulge) * ck, wall: 2.4, slope: 0.12, lift: i ? 0.22 : 0 };
+            var fat = [0.62, 0.72, 0.88, 1, 1, 0.9, 0.74, 0.62][i]; // slim neck, round belly, slim waist
+            a = { r: 3.2, w: 14 * fat * ck, h: 21.5 * lerp(fat, 1, 0.12) * ck, wall: 2.6, slope: 0.1, lift: i ? 0.14 : 0 };
           } else { // the tail, thinner towards the tip
             var t = (i - T) / Math.max(n - 1 - T, 1), f = lerp(1, 0.46, Math.pow(t, 0.85));
-            a = { r: Math.max(2.1, 2.7 * lerp(1, f, 0.5)), w: Math.max(3.7, 5.8 * f * lerp(1, ck, 0.6)), h: Math.max(7, 10 * f * lerp(1, ck, 0.6)), wall: 2, slope: 0.5, lift: i < T + 2 ? 0.22 : 0 };
+            a = { r: 3, w: lerp(5.1, 8.2, (f - 0.46) / 0.54) * lerp(1, ck, 0.6), h: Math.max(lerp(9.4, 12.6, (f - 0.46) / 0.54) * lerp(1, ck, 0.6), 9.3), wall: 2.4, slope: 0.4, lift: i < T + 2 ? 0.22 : 0 };
           }
           a.round = 1; a.len = kind === 0 ? 17 : kind > 1 && kind < 4 ? 15 : 14; a.w = Math.round(a.w * 20) / 20; a.h = Math.round(a.h * 20) / 20; a.r = Math.round(a.r * 20) / 20;
           l.push(a);
@@ -25,7 +25,7 @@
         sizeLinks(l, g);
         L.r0 = 8.4 * hk; L.end = L.r0 + l[0].from; L.joint0 = hitch(l[0].from, l[0].r, g, 0);
         // the printed spiral: rings `lane` apart, from the outside in
-        var tight = 0.23, hub = Math.max.apply(null, l.map(function (a) { return a.next; })) / tight, lane = 2 * 11.2 * ck + 4, len = l.reduce(function (s, a) { return s + a.next; }, 0), R = Math.sqrt(hub * hub + (len + 14) * lane / Math.PI);
+        var tight = 0.23, hub = Math.max.apply(null, l.map(function (a) { return a.next; })) / tight, lane = 21 * ck + 4, len = l.reduce(function (s, a) { return s + a.next; }, 0), R = Math.sqrt(hub * hub + (len + 14) * lane / Math.PI);
         L.chain = runLinks(l, 0, -L.r0, Math.PI, function (i) { if (i < 4) return 0.03; var b = Math.min(l[i - 1].next / Math.max(R, 22), tight); R -= lane * b / TAU / 2; return i < T ? Math.min(b, 0.1) : b; });
         return L;
       }
@@ -54,7 +54,7 @@
             if (!tip) {
               body = linkBody(a, false, 0.3);
               var m = lerp(a.from, a.to, 0.52);
-              if (i < T && bs === 1) return function (x, y, z) { return Math.max(body(x, y, z) - 1.15 * Math.exp(-Math.pow((z - m) / 2.7, 2)), -y); }; // a raised ring round the plate
+              if (i < T && bs === 1) return function (x, y, z) { var c2 = Math.cos(4 * Math.atan2(x / a.w, (y - a.h * 0.44) / (a.h * 0.56))); return Math.max(body(x, y, z) - (0.8 + 1.1 * c2 * c2 * c2 * c2) * Math.exp(-Math.pow((z - m) / 2.4, 2)), -y); }; // a raised ring round the plate, with a point at every corner
               if (i < T && bs === 3) { // knobs along the shoulders of every plate, sitting on the skin
                 var knobs = [], hh = a.h * 0.56, kr = 1.7 * Math.sqrt(a.w / 9.8);
                 [-1, 1].forEach(function (s) { [0.4, 0.74].forEach(function (u) { knobs.push(ball([s * a.w * u, hh * (0.78 + Math.sqrt(1 - u * u)) - 0.3, m], kr)); }); });
@@ -77,25 +77,26 @@
               return Math.max(at(x, y, z) - 0.45, d, a.h * (pat === 3 ? 0.24 : 0.5) - y, a.front(x, y, z) + 0.5);
             }, pat === 3 && i % 2 ? paint('gemB') : mark, thin);
             function side(y, z, r) { return any([-1, 1].map(function (s) { var x = a.w + 2; while (x > 0 && at(s * x, y, z) > 0) x -= 0.1; return ell([s * (x - 0.15), y, z], r); })); }
-            if (p.gems >= 1 && !bare) {
+            if (p.gems >= 1 && !bare && i >= T) { // along the tail only
               var gx = 0.8 * Math.min(1, k * 1.5); // small links get flatter dots, so their undersides are not overhangs
               S.add(c.id, 'gemA' + n, side(a.h * 0.42, m + 1.2 * k, [gx, Math.max(1.6 * k, 1.1), Math.max(1.05 * k, 0.8)]), paint('gemA'), thin);
               if (a.w >= 6) S.add(c.id, 'gemB' + n, side(a.h * 0.235, m - 0.2 * k, [gx * 0.9, Math.max(0.85 * k, 0.9), Math.max(1.35 * k, 0.9)]), paint('gemB'), thin);
             }
             if (p.scales >= 1 && !bare) S.add(c.id, 'scales' + n, any([[0.72, -1.7], [0.72, 0.5], [0.6, -0.6], [0.6, 1.7]].map(function (q) { return side(a.h * q[0], m + q[1] * k, [0.45, 1 * k, 1.05 * k]); })), hide, thin);
             // the crest down the back: orange spikes or bumps, smaller towards the tail
-            if (ridge && i < T + 5 && !bare) {
+            var j, finned = fin < 3 && i >= FIN0 && i < FIN0 + FIN_N;
+            if (ridge && i < T + 5 && !bare && !finned) {
               var kk = clamp(a.w / 9.8, 0.5, 1.1), hh = (bs === 2 && i < T ? 7.4 : 5.4) * lerp(1, 0.5, clamp((i - 2) / (T + 4), 0, 1)) * kk;
               S.add(c.id, 'ridge' + n, ridge === 1 ? cap([0, ty - 1.4, m], [0, ty + hh, m - 0.9 * kk], 2.2 * kk, 0.55 * kk) : ell([0, ty + 0.2 * kk, m], [2.7 * kk, 2.2 * kk + 0.3, 2.7 * kk]), mark, thin);
-            } else if (bs === 2 && i < T && !bare) { // spiny: a row of spikes whatever the back crest says
+            } else if (bs === 2 && i < T && !bare && !finned) { // spiny: a row of spikes whatever the back crest says
               var ks = clamp(a.w / 9.8, 0.5, 1.1);
               S.add(c.id, 'ridge' + n, cap([0, ty - 1.4, m], [0, ty + 6.6 * ks, m - 1 * ks], 2.2 * ks, 0.5 * ks), mark, thin);
             }
             // the dorsal fin: a thin plate standing on the lower back, its outline running on across five links
             if (fin < 3 && i >= FIN0 && i < FIN0 + FIN_N) {
-              var j = i - FIN0, z0 = a.from - 2, z1 = a.to + 1, ft = Object.assign({}, c.box, { reach: 1.6, cell: draft ? 0.7 : 0.4, under: 0.1 });
+              j = i - FIN0; var z0 = a.from - 2, z1 = a.to + 1, ft = Object.assign({}, c.box, { reach: 1.6, cell: draft ? 0.7 : 0.4, under: 0.1 });
               S.add(c.id, 'fin' + n, function (x, y, z) {
-                var u = (j + clamp((z - z0) / (z1 - z0), 0, 1)) / FIN_N, h0 = a.h * 0.6, H = 12 * Math.pow(Math.sin(Math.PI * clamp(u * 0.92 + 0.04, 0, 1)), 0.75) + 2.2, top = h0 + H;
+                var u = (j + clamp((z - z0) / (z1 - z0), 0, 1)) / FIN_N, h0 = ty - 1.6, H = 13 * Math.pow(Math.sin(Math.PI * clamp(u * 0.92 + 0.04, 0, 1)), 0.75) + 2.2, top = h0 + H;
                 if (fin === 0) top -= 2 * Math.abs(Math.sin(u * Math.PI * 5)) * (H > 5 ? 1 : 0); // rays
                 else if (fin === 1) top += 1.2 * Math.sin(u * Math.PI * 10); // a ruffled edge
                 else top = h0 + 2 + (H - 2) * (Math.abs(((u * 10) % 1) - 0.5) * 2) * 0.5 + (H - 2) * 0.5; // spiky: a saw
@@ -111,12 +112,12 @@
         L.links.forEach(function (a, i) { shareLink(R, S, 'link' + i, L.chain[i]); });
 
         // ---- head: a round skull, a long snout with a flat underside, a crest on top ----
-        var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 15 * hk, ex = 5.9 * hk * eg, ey = 11.6 * hk, es = p.eyeSize / 100 * hk * 0.92, sl = (7 + 19 * sn) * hk, HB = { box: [[-W, 0, -L.end - 2], [W, 32 * hk, sl + 6 * hk]] };
+        var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 19 * hk, ex = 5.9 * hk * eg, ey = 11.6 * hk, es = p.eyeSize / 100 * hk * 0.92, sl = (8 + 12 * sn) * hk, HB = { box: [[-W, 0, -L.end - 2], [W, 38 * hk, sl + 6 * hk]] };
         var skull = ell([0, 9.6 * hk, -2.3 * hk], [9.2 * hk, 9.4 * hk, 10.6 * hk]);
-        var tube = cap([0, 4.6 * hk, 3 * hk], [0, 2.8 * hk, sl], 5 * hk, 3 * hk), snoutF = function (x, y, z) { // the underside is chamfered at 45 degrees so the snout needs no supports
+        var tube = any([cap([0, 5.4 * hk, 3 * hk], [0, 3.6 * hk, sl - 1.5 * hk], 5.8 * hk, 3.1 * hk), ell([0, 3.9 * hk, sl], [4.3 * hk, 4 * hk, 2.3 * hk])], 1.6), snoutF = function (x, y, z) { // the underside is chamfered at 45 degrees so the snout needs no supports
           var t = clamp((z - 3 * hk) / (sl - 3 * hk), 0, 1); return Math.max(tube(x, y, z), (Math.abs(x) - (lerp(2.6, 1.7, t) * hk + y)) * 0.7071);
         };
-        var headF = any([skull, snoutF, ell([0, 5 * hk, -5.5 * hk], [8.4 * hk, 5.4 * hk, 8 * hk])].concat([-1, 1].map(function (s) { return ell([s * 5.4 * hk, 6.2 * hk, 0.2 * hk], [(3.4 + 3.4 * chk) * hk, 5.2 * hk, 6.5 * hk]); })), 4.2 * hk);
+        var headF = any([skull, snoutF, ell([0, 5 * hk, -5.5 * hk], [8.4 * hk, 5.4 * hk, 8 * hk])].concat([-1, 1].map(function (s) { return ell([s * 5.4 * hk, 6.2 * hk, 0.2 * hk], [(3.4 + 3.4 * chk) * hk, 5.2 * hk, 6.5 * hk]); }), [around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)]), 4.2 * hk);
         var wall = L.end - g / 2, sock = around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0);
         R.bone('head', 0, [[sock, 0.3], [function (x, y, z) { return -z - wall; }, 0]]);
         key('cheeks');
@@ -136,8 +137,8 @@
             sp.push(cap([0, y, z], [0, y + len, z - len * 0.55], 2.1 * hk, 0.55 * hk));
           });
           else if (crest === 2) { // a scalloped fan standing on the skull
-            var zc = -3 * hk, yc = topAt(0, zc) - 1 * hk;
-            cr.push(function (x, y, z) { var dz = z - zc, dy = y - yc, an = Math.atan2(dy, dz), d = Math.hypot(dz, dy) - (10.4 * hk + 1.3 * hk * Math.abs(Math.cos(an * 4.5))); return Math.max(Math.abs(x) - 0.9 * hk, d, yc - 2 * hk - y) * 0.9; });
+            var zc = -3.4 * hk, yc = topAt(0, zc) - 3 * hk;
+            cr.push(function (x, y, z) { var dz = z - zc, dy = y - yc, an = Math.atan2(dy, dz), ray = Math.cos(an * 7), d = Math.hypot(dz, dy) - (10.4 + 1.5 * ray + (ray > 0.8 ? 0.5 : 0)) * hk; return Math.max(Math.abs(x) - (1 + 0.35 * Math.max(ray, 0)) * hk, d, yc - 2 * hk - y) * 0.9; });
           } else [-1, 1].forEach(function (s) { // two curved horns
             var y = topAt(s * 4.2 * hk, -1.8 * hk) - 1.8 * hk;
             sp.push(path([[s * 3.6 * hk, y, -1.8 * hk, 2.6 * hk], [s * 6 * hk, y + 4.4 * hk, -2.4 * hk, 1.8 * hk], [s * 7.4 * hk, y + 9 * hk, -3.2 * hk, 0.8 * hk]]));
@@ -146,11 +147,11 @@
         }
         if (p.fins >= 1) { // small fan fins behind the cheeks, flaring out
           key('cheeks', 'fins');
-          var fk = hk * (p.fins >= 2 ? 1.25 : 1), tg = 0.42, cg = 1 / Math.sqrt(1 + tg * tg);
+          var fk = hk * (p.fins >= 2 ? 1.25 : 1), tg = 1.05, cg = 1 / Math.sqrt(1 + tg * tg);
           R.add('head', 'sidefins', any([-1, 1].map(function (s) {
-            var z0 = -4.6 * hk, y0 = 9.4 * hk;
+            var z0 = -2.4 * hk, y0 = 9.4 * hk;
             return function (x, y, z) {
-              var xc = s * (7.4 * hk + Math.max(z0 - z, 0) * tg), dz = z0 - z, dy = y - y0, an = Math.atan2(dy, dz), d = Math.hypot(dz, dy) - (6.8 * fk + 1.1 * fk * Math.abs(Math.cos(an * 3.5)));
+              var xc = s * (7.4 * hk + Math.max(z0 - z, 0) * tg), dz = z0 - z, dy = Math.max(y - y0, 0), out = dz / cg, an = Math.atan2(dy, out), d = Math.hypot(out, dy) - (7.6 * fk + 1.5 * fk * Math.cos(an * 8));
               return Math.max(Math.abs(x - xc) * cg - 0.85, d, -dz - 1.2 * hk) * 0.9;
             };
           })), mark, thin);
