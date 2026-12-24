@@ -22,6 +22,7 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `baby-octopus.js`, `baby-octopus-page.js` | The same two files for the octopus. |
 | `baby-penguin.js`, `baby-penguin-page.js` | The same for the penguin. |
 | `baby-dragon.js`, `baby-dragon-page.js` | The same for the dragon. |
+| `baby-dog.js`, `baby-dog-page.js` | The same for the dog (slot 174). `tools/flexi-v2/check-motion.mjs` swings its joints and tests that they lock. |
 | `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
 | `baby-whale.js`, `baby-whale-page.js` | The same for the whale (humpback, orca, beluga). |
 | `baby-fish.js`, `baby-fish-page.js` | The Flexi Fish (slot 178, `programs/flexi-fish-v2.html`): nine species in one page, see below. |
@@ -132,6 +133,18 @@ Birds, checked by calculation (not printed): every style, preset and slider extr
 ## Checking joints
 
 `node tools/flexi-v2/check-gaps.mjs programs/flexi-baby-monkey.html [preset | --all] [--quiet]` builds the animal at 100% size with the page's own code and reports (1) the smallest distance between every two pieces that meet (point to triangle, so exact to the mesh) and flags any pair closer than 80% of the joint clearance, and (2) for each joint how many degrees the moving side turns before it touches the rest (`WHERE=1` prints the contact point). It works on the cat's layout (hitch waist, axle limbs, chain tail, snap neck) so it also runs on the cat. Section 3 is a pull-out test: each limb, the head and every tail ball are slid away and must stop within a few mm; "SLIDES OUT" means the joint is a loose peg (a gap measurement alone cannot see this). `check-mesh.mjs` has `--set=key=value,...` to build one setting at a time, which is how the wardrobe and sliders were swept.
+## How the dog prints
+
+- Breeds are presets, not separate models: French bulldog, corgi, dachshund, husky, pug, dalmatian, candy pup and brown and white set muzzle length and width, ears (upright, bat, floppy, folded button, tipped), coat (face mask, husky face, corgi blaze, patches, spots), wrinkles, tail tip, waist rings (1 to 3) and colours. Every setting is also a slider or select.
+- Two print pieces: the body (chest, 1-3 waist rings, rump, four legs, tail links; every joint in place) and the head, which clicks onto the neck post afterwards.
+- The belly runs on a keel (a 9 mm radius rod down to the bed, extended under the tail socket) so the ring balls, which must sit near the bed, have plastic round them. Without the keel under the tail socket the tail ball pulled straight out.
+- Ring joints are `hitch` balls of 4.6 mm radius (4.5 and up hold best; smaller ones can drop out). The seam faces are cones (`DISH`), so rings bend sideways, not just a hair. Rings need to be 12 mm long or more (Ring length slider starts at 96%), or the ball of one joint meets the next seam.
+- Legs turn on `axle()` cones. The leg's sampling box must start at `x0 - 8`, not `x0 - 1`, or the locking cone is cut off and the leg slides out.
+- Floppy ears hang about 8 degrees out from vertical; more than about 12 degrees reads as overhang.
+
+## Checks (2026-12-24, Dog)
+
+All 22 variants (defaults and every preset) are watertight. The print check is clean on the default and every breed; six wardrobe looks (Birthday, School run, Little wizard, Garden party, Black tie, Movie star) show small overhangs from hats, glasses and back items, in the baseline like the cat's. `check-flexi.mjs`: smallest rest gap 0.37 mm at 0.4 mm (0.21 mm at the 0.3 mm setting, so use 0.35 or more). `check-joints.mjs`: every joint moves and holds on the default and all eight breed presets plus two slider extremes (9 to 17 joints each). `check-motion.mjs`: legs swing about 50 degrees one way and 25 the other, ring joints bend 0.1 rad sideways and 0.12 up and down clear, and legs, ring joints and tail balls cannot be pulled apart or dropped out. All by calculation; nothing is printed. The head's snap neck and the 0.4 mm clearances need a test print.
 
 ## Editing notes
 

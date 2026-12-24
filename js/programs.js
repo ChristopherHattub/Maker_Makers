@@ -1275,6 +1275,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-monkey.svg',
     programUrl: 'programs/flexi-baby-monkey.html',
     description: 'A big-eyed sitting baby monkey with round ears, a face patch, a curly tail and arms and legs that turn. Choose the fur, face patch, ears, hair tuft, belly patch and tail tip, from capuchin to snow monkey to sock monkey, then dress it up with hats, glasses, scarves, a backpack, socks, boots, tail bows and a banana to hold, each with its own colours, or press Surprise me. It nods, waves and swishes its tail as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
+  },
+  {
+    slot: 174,
+    title: 'Flexi Dog',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-dog.svg',
+    programUrl: 'programs/flexi-baby-dog.html',
+    description: 'A big-eyed standing puppy with turning legs, a wagging jointed tail and one to three bendy waist rings. Pick a breed preset (French bulldog, corgi, dachshund, husky, pug, dalmatian and more) or build your own: muzzle length and width, five kinds of ears, face masks, blazes, patches, spots, wrinkles and tail tips, then dress it up with hats, glasses, collars, saddles, socks, boots and tail bows, each with its own colours, or press Surprise me. It wags, nods and bounces as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
   }
 ];
 

@@ -542,5 +542,8 @@
   "flexi-baby-seahorse": {
     "hue": 42,
     "stand": true
+  },
+  "flexi-baby-dog": {
+    "hue": 36
   }
 }
