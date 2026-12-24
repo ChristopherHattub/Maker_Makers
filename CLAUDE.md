@@ -25,6 +25,7 @@ GitHub Pages serves the repo root straight from `main` (no workflow, `.nojekyll`
 - Skill for making generators: `.claude/skills/makermakers-generator/` (template, `check-mesh.mjs` printability check, thumbnail template).
 - The dress-up flexi animals (slots 166-173) come from `tools/flexi-v2/`; their files keep the old `flexi-baby-` prefix. `tools/flexi/flexi-lib.js` is the shape kit under the animals in `tools/animals/` ([docs/flexi-creatures.md](docs/flexi-creatures.md)). [docs/flexi-v2.md](docs/flexi-v2.md).
 - The tabletop generators in slots 67-75 come from `tools/tabletop-v2/` (`node tools/tabletop-v2/build.mjs`); never edit their pages by hand. [docs/tabletop-v2.md](docs/tabletop-v2.md).
+- 25 holiday and birthday generators (spider, skull, bunny, turkey, banner, cards and more) are built from `tools/holiday/` with `node tools/holiday/build.mjs [names]`; edit the sources, not their pages. [docs/holiday-kit.md](docs/holiday-kit.md).
 - Hover holograms on homepage tiles are rendered from the real models (`tools/hologram.html`, `scripts/build-holo.py`). A new generator needs a hologram render. [docs/hologram-tiles.md](docs/hologram-tiles.md).
 
 ## Slots
@@ -94,5 +95,6 @@ JS: single quotes, semicolons, 2-space indent, `var`/function style inside gener
 - **Flexi Cat** (slot 172): a dress-up flexi modelled on Chris's reference photo: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on. Unprinted; the 0.4 mm joints are unproven. [docs/flexi-v2.md](docs/flexi-v2.md).
 - **Flexi Crocodile** (slot 173): a dress-up flexi modelled on Chris's reference photo: jointed body and tail with four turning legs, prints in place. Unprinted; the 0.4 mm joints are unproven. [docs/flexi-v2.md](docs/flexi-v2.md).
 - **Tabletop v2** (slots 67-75): nine generators rebuilt with full colour, many styles and animations. Unprinted; lid clearances, the spinner cap, the standee slot, the magnet pockets and thin details on the little heroes are unproven. [docs/tabletop-v2.md](docs/tabletop-v2.md).
+- **Holiday kit generators** (25, from `tools/holiday/`): all unprinted. Card-stand slot gaps, the pie box lid, thin spider legs, flower stems and small flagged overhangs on some sculpted presets are unproven. [docs/holiday-kit.md](docs/holiday-kit.md).
 - **Hologram tiles are weak for some generators** (thin, flat or low-contrast models read poorly). Retune with `scripts/hologram-config.json` or re-render.
 - Workshop: generator shapes are single-colour and not autosaved. Overpass scan errors are swallowed (a failed scan looks empty). See "Known issues" in [docs/architecture.md](docs/architecture.md).

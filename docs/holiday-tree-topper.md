@@ -21,7 +21,7 @@ Two checks must pass, because each misses what the other sees:
 - `check-generator.mjs` (the voxel print check in CI).
 - `.claude/skills/makermakers-generator/check-overhang.mjs programs/holiday-tree-topper.html 41` adds up the triangles that face down and are steeper than 41 degrees from vertical. The voxel check hides knife-edge arm undersides and let 6-, 8- and 10-point stars, a sparkle shape, drops, crests and diamonds through; that is why those were removed.
 
-`FIT` holds, per star point count, a half-turn and a minimum pointiness found with `check-overhang.mjs` at sizes 28 to 55 and puff 20 to 36; `outline` applies them, so Pointiness is raised for a count that needs it. Six and seven points fail the voxel check with any fit, so the slider is Four or Five.
+The four-point star has its own outline: long top and bottom rays and short side rays whose lower edges rise at 46 degrees, with the bottom ray standing in the bell. For the five-point star, `FIT` holds, per star point count, a half-turn and a minimum pointiness found with `check-overhang.mjs` at sizes 28 to 55 and puff 20 to 36; `outline` applies them, so Pointiness is raised for a count that needs it. Six and seven points fail the voxel check with any fit, so the slider is Four or Five.
 
 ## Print in place
 
