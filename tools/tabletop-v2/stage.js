@@ -3,7 +3,7 @@
       // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
       // =======================================================================
       var Stage = (function () {
-        var env = null, T = null, rig = null, acts = [], bits = [], table = null, tex = {}, lively = true, sound = false, audio = null, last = 0, M = null, idleAt = 6, wide = 0, still = false, tick = null, extras = null;
+        var env = null, T = null, rig = null, acts = [], bits = [], table = null, tex = {}, lively = true, sound = false, audio = null, last = 0, M = null, idleAt = 6, editAt = -99, quiet = null, wide = 0, still = false, tick = null, extras = null;
         if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) lively = false;
         function now() { return performance.now() / 1000; }
         function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -29,6 +29,12 @@
           flip: [0.9, function (o, t) { o.pitch += TAU * ease(t); o.y += 0.5 * hump(t); }],
           party: [1.3, function (o, t) { o.yaw += TAU * ease(t * 1.2); o.y += 0.22 * Math.abs(Math.sin(t * TAU)); }]
         };
+        // Nothing moves while settings are being changed: an edit stops what is playing, and what the edit earned (fn) plays once it has been quiet for a moment.
+        function editing(fn) {
+          editAt = now(); acts = [];
+          bits.forEach(function (b) { b.life = Math.min(b.life, (editAt - b.t) + 0.15); });
+          clearTimeout(quiet); quiet = setTimeout(function () { quiet = null; if (fn) fn(); }, 1300);
+        }
         function play(move, bones, gap) { // bones: a list, one after the other gap seconds apart
           if (!lively || !rig || !MOVES[move]) return;
           bones.forEach(function (b, i) {
@@ -110,7 +116,7 @@
           table.scale.setScalar(wide / 60);
           for (i = acts.length - 1; i >= 0; i--) if (t - acts[i].t > MOVES[acts[i].move][0]) acts.splice(i, 1);
           var busy = acts.length > 0 || Math.abs(rig.table - wide) > 0.05;
-          if (lively && !still && !picked('mm-tab-color') && t > idleAt && !busy) { idleAt = t + 5 + Math.random() * 6; var l = Object.keys(rig.box); if (rig.idle && l.length) play(rig.idle[Math.floor(Math.random() * rig.idle.length)], [l[Math.floor(Math.random() * l.length)]]); }
+          if (lively && !still && !picked('mm-tab-color') && t > idleAt && t - editAt > 3 && !busy) { idleAt = t + 5 + Math.random() * 6; var l = Object.keys(rig.box); if (rig.idle && l.length) play(rig.idle[Math.floor(Math.random() * rig.idle.length)], [l[Math.floor(Math.random() * l.length)]]); }
           var going = pose(t, dt);
           for (i = bits.length - 1; i >= 0; i--) {
             var b = bits[i], q = (t - b.t) / b.life;
@@ -160,7 +166,7 @@
           e.scene.add(table);
         }
         return {
-          start: start, frame: frame, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
+          start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
           setRig: function (r) { if (rig && env) refit(r); rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
           props: function () { if (!extras && env) { extras = new T.Group(); env.scene.add(extras); } return extras; }, // things that are only there for show
           lively: function (v) { if (v !== undefined) { lively = v; acts = []; } return lively; },

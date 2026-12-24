@@ -9,22 +9,34 @@
       //   react: { setting: [move, bones (RegExp or function(params)), sprites, order] }, idle: moves, tap(bone, api, view), tick: Stage.onTick handler,
       //   plate: true when the print layout differs (L.print from build), surprise(): values, table: size factor, tilt: degrees the front view looks down, extra: more config fields }
       function tabletopPage(o) {
-        var state = null, view = null, cache = null, defaults = {}, style, started = null, dragging = false;
-        var params = o.parameters.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
+        var state = null, pending = [], view = null, cache = null, defaults = {}, style, started = null, dragging = false;
+        // Every option list gets picture cards in the Styles tab (the ones without a hand-made entry in o.cats are added here) and leaves the Parametric tab, which keeps only the sliders.
+        var cats = o.cats.slice(), carded = {};
+        cats.forEach(function (c) { carded[c.key] = true; });
+        o.parameters.forEach(function (p) { if (p.options && !carded[p.key]) { carded[p.key] = true; cats.push({ key: p.key, label: p.label, items: p.options, show: p.showIf }); } });
+        var shaped = o.parameters.map(function (p) { if (!carded[p.key]) return p; return Object.assign({}, p, { showIf: never }); });
+        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
         params.forEach(function (p) { defaults[p.key] = p.value; });
         function bonesOf(which) { var l = Object.keys(view.box); if (typeof which === 'function') which = which(state); return which ? l.filter(function (b) { return which.test(b); }) : l; }
-        function react(p) {
+        function react(p) { // edits never move the model: the reactions wait until the visitor has stopped editing
           var old = state;
           state = Object.assign({}, p);
           if (!old || !Stage.live()) return;
           var changed = Object.keys(state).filter(function (k) { return state[k] !== old[k]; });
           if (!changed.length) return;
-          if (changed.length > 2) { Stage.play('party', bonesOf(), 0.05); Stage.burst(o.confetti || ['star', 'd20', 'spark'], bonesOf()[0], 16); Stage.knock([520, 620, 780]); return; }
-          changed.forEach(function (k) {
+          changed.forEach(function (k) { if (pending.indexOf(k) < 0) pending.push(k); });
+          Stage.editing(settled);
+        }
+        function settled() {
+          var keys = pending; pending = [];
+          if (dragging) { pending = keys; Stage.editing(settled); return; }
+          if (!keys.length || !view) return;
+          if (keys.length > 2) { Stage.play('party', bonesOf(), 0.05); Stage.burst(o.confetti || ['star', 'd20', 'spark'], bonesOf()[0], 16); Stage.knock([520, 620, 780]); return; }
+          keys.forEach(function (k) {
             var r = o.react[k] || (/^c[A-Z]/.test(k) ? ['swell', null, ['spark']] : ['hop']), b = bonesOf(r[1]);
             if (!b.length) b = bonesOf();
             Stage.play(r[0], b, r[3]);
-            if (r[2] && !dragging) Stage.burst(r[2], b[0], 7);
+            if (r[2]) Stage.burst(r[2], b[0], 7);
             Stage.knock([420 + Math.random() * 120]);
           });
         }
@@ -77,7 +89,7 @@
         }
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         style = styleTab({
-          looks: o.looks, cats: o.cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
+          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
           base: function () { return Object.assign({}, defaults); },
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft)); r.entries.forEach(function (e) { e.mesh = placedMesh(e.tris, r.off); }); return r; };
@@ -88,7 +100,7 @@
           },
           surprise: function () {
             var v = {};
-            o.cats.forEach(function (c) { v[c.key] = Math.floor(Math.random() * c.items.length); });
+            cats.forEach(function (c) { v[c.key] = Math.floor(Math.random() * c.items.length); });
             o.paints.forEach(function (c) { v[c[1]] = Math.random() < 0.5 ? -1 : Math.floor(Math.random() * COLORS.length); });
             return Object.assign(v, o.surprise ? o.surprise(v) : {});
           }
@@ -103,13 +115,16 @@
         if (o.tick) Stage.onTick(o.tick);
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
-          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'],
+          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, hidePresets: true,
           defaultColor: o.defaultColor || COLORS[0][1], palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }), partNames: o.partNames, parameters: params, creaseShading: 38,
           presets: [{ label: 'Default', values: defaults }].concat(o.presets || [], o.looks.map(function (l) { return { label: l.label, values: l.values }; })),
           tabs: [style.tab], build: build, buildLater: buildLater, onStage: Stage.start, onFrame: Stage.frame, onPick: tap,
-          onPaint: function (part) { var b = view && view.bone[part.kind]; if (b) { Stage.play('swell', [b]); Stage.burst(['spark'], b, 6); Stage.knock([600]); } }
+          onPaint: function (part) { var b = view && view.bone[part.kind]; if (b) { pending.push('c'); Stage.editing(function () { pending = []; Stage.play('swell', [b]); Stage.burst(['spark'], b, 6); Stage.knock([600]); }); } }
         };
-        if (o.openGroups) cfg.openGroups = o.openGroups;
+        var groups = [];
+        params.forEach(function (p) { if (!p.tab && p.showIf !== never && groups.indexOf(p.group) < 0) groups.push(p.group); });
+        cfg.openGroups = (o.openGroups || []).filter(function (g) { return groups.indexOf(g) >= 0; });
+        if (!cfg.openGroups.length) cfg.openGroups = groups.slice(0, 1);
         if (o.plate) cfg.printMeshes = function (p, api, built) { // every piece the way it lies on the bed
           var list = cache || built, to = view.L.print, off = view.off;
           return list.map(function (e) {

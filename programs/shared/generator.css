@@ -861,6 +861,12 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
   background: transparent; color: var(--bp-white); font: inherit; font-size: 0.85rem; cursor: pointer;
 }
 .mm-dress-pill[aria-pressed="true"] { background: var(--bp-cyan); border-color: var(--bp-cyan); color: var(--bp-bg-panel); }
+.mm-dress-box, .mm-dress-sec { min-width: 0; max-width: 100%; }
+.mm-panel { min-width: 0; } /* a scrolling card row must not stretch the page */
+.mm-dress-sec { margin-bottom: 0.9rem; }
+.mm-dress-sec[hidden] { display: none; }
+.mm-dress-row { --gap: 0.55rem; display: flex; gap: var(--gap); overflow-x: auto; padding: 0.1rem 0.1rem 0.5rem; scroll-snap-type: x proximity; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.mm-dress-row > .mm-dress-card { flex: 0 0 calc((100% - 3 * var(--gap)) / 3.5); min-width: 0; scroll-snap-align: start; }
 .mm-dress-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.55rem; margin-bottom: 0.9rem; }
 .mm-dress-grid--big { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
 .mm-dress-card {
