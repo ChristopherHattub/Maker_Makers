@@ -242,6 +242,7 @@
         if (p.hold) {
           key('hold', 'holdSize', 'legLength');
           var P = L.legs[0].chain[3], out = L.legs[0].set.d.foot - 3;
+          if (Math.round(p.hold) === 6) out = Math.max(out, 8.1 * p.holdSize / 100 + 4.4); // an egg is wide: keep it off the shin
           R.bone('legL1_3', 0, []);
           carry(p, R, { bone: 'legL1_3', bed: 0, x: P.x + out * Math.sin(P.turn), z: P.z + out * Math.cos(P.turn), lean: 0, grip: 5, avoid: [] }, o);
         }

@@ -29,7 +29,7 @@ The second generation of flexi animals. Slots 166-173 are the **Chick**, **Octop
 | `bird.js`, `bird-page.js` | The shared bird body and page for slots 179-183 (see [How the birds print](#how-the-birds-print)). |
 | `bird-crow*.js`, `bird-seagull*.js`, `bird-chicken*.js`, `bird-falcon*.js`, `bird-pigeon*.js` | Each bird's `SPECIES` (base proportions and its styles, called kinds) and page config (looks, presets, labels). |
 | `baby-monkey*.js` | The same for the monkey. |
-| `check-gaps.mjs` | Joint check: smallest gap between pieces that meet and how far each joint turns before it touches, see [Checking joints](#checking-joints). |
+| `check-gaps.mjs` | Gap check: the smallest distance between every two moving pieces with everything they wear, see [Checking joints](#checking-joints). |
 | `baby-lion*.js` | The same for the lion. |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
@@ -133,7 +133,7 @@ Crow & Raven (179), Seagull (180), Chicken (181), Falcon (182) and Pigeon (183) 
 - **Print:** standing on its feet as shown, in one piece with every joint in place. It needs small tree supports "on build plate only" under the belly, the lower edge of the wings and the bill (`supportAdvice`). The print check marks about 270 to 490 mm² on the undressed styles.
 - **Body:** a tube of spheres (`trunk`) from the neck to the tail root, cut into chest, middle and rump with two `conePin()` joints. The first cut leans back at the top, so the whole neck ring stays on the chest. The belly narrows to a rounded keel (`trunkOf`), which takes about a third off the supports and hardly shows from the usual view.
 - **Head:** turns on an upright `ballPin()` in a dish at the top of the chest. `under` is the cone below the head; it stops just outside the neck, or it would slice off the bill.
-- **Wings:** a height map (`wingFeathers`, `heightMap`): rows of long feathers under a rounded shoulder, with coloured feathers or tips per row (`wing.paint`). Each wing hangs by a loop on a pin across a notch in the chest and swings out. Clothes and scarves keep 1.6 mm or more away from the wings; with less they fused.
+- **Wings:** a height map (`wingFeathers`, `heightMap`): rows of long feathers under a rounded shoulder, with coloured feathers or tips per row (`wing.paint`). Each wing hangs by a loop on a pin across a notch in the chest and swings out. Clothes and scarves keep about 2 mm away from the wings, measured with `L.offWings`: the wing's own height map reads too far beside its steep outline, which let scarves touch the shoulder.
 - **Legs:** `axle()` cones in hollows under the chest, with a stop peg, so each leg swings about 14 degrees each way and the bird does not fold up. `foot.z` moves the feet back under the weight of a bird whose tail is in the air (chicken, seagull).
 - **Tail:** `down` tails reach the bed at 40 degrees or steeper, so they need no support and steady the bird; `up` (chicken), `level` (seagull) and `wheel` (fantail) tails stand on the rump.
 - **Feathers:** `plumage()` draws the overlapping rows on breast, neck, thighs and shoulders; **Feather layers** sets how far they stand out. The first breast row fades out at the neck ring.
@@ -155,7 +155,11 @@ Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
 
 ## Checking joints
 
-`node tools/flexi-v2/check-gaps.mjs programs/flexi-baby-monkey.html [preset | --all] [--quiet]` builds the animal at 100% size with the page's own code and reports (1) the smallest distance between every two pieces that meet (point to triangle, so exact to the mesh) and flags any pair closer than 80% of the joint clearance, and (2) for each joint how many degrees the moving side turns before it touches the rest (`WHERE=1` prints the contact point). It works on the cat's layout (hitch waist, axle limbs, chain tail, snap neck) so it also runs on the cat. Section 3 is a pull-out test: each limb, the head and every tail ball are slid away and must stop within a few mm; "SLIDES OUT" means the joint is a loose peg (a gap measurement alone cannot see this). `check-mesh.mjs` has `--set=key=value,...` to build one setting at a time, which is how the wardrobe and sliders were swept.
+Run both on a new or changed animal; each needs only Node and the built page.
+
+- `node tools/flexi/check-joints.mjs programs/<page>.html [preset] [--set key=value ...]` swings every joint and pulls it in 26 directions. LOOSE means a part slides off, STIFF that it does not turn. It works on the bare bodies, on a 0.3 mm grid, so it does not see clothes or raised trim.
+- `node tools/flexi-v2/check-gaps.mjs programs/<page>.html [preset | --all] [--set key=value ...] [--min mm]` measures the smallest distance between every two pieces with all the layers they wear, exact to the mesh, and lists pairs closer than 0.28 mm. It found scarves that touched the wings of the falcon and pigeon, and a blanket that touched the next slice of the beetle's shell, on outfits that had passed the joint check.
+
 ## How the dog prints
 
 Steward asked for one-piece dogs that match the five reference photos, with minimal supports (24 Dec 2026), so the dog is built differently from the other flexis: it stands on its own legs and prints like that.
