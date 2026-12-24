@@ -16,27 +16,27 @@
         { label: 'Movie star', values: wear({ hat: 4, eyewear: 3, neck: 2, neckColor: 5, tailwear: 2 }) }
       ];
       var FACE = {
-        species: 0, size: 100, headSize: 100, chub: 100, bands: 3, cheeks: 50, mouth: 0, eyes: 0, eyeSize: 100, eyeGap: 100, blush: 0, bumps: 1, throat: 1, fin: 0, marks: 0,
-        links: 6, tailSize: 100, curl: 60, fluke: 0, flukeSize: 100, flipSize: 100, gap: 0.4,
-        skin: hue('Blueberry'), tummy: hue('Cream'), patch: hue('Sky'), finPaint: hue('Blueberry'), flip: hue('Cream'), flukePaint: hue('Blueberry')
+        species: 0, size: 100, headSize: 100, chub: 100, bands: 1, cheeks: 50, mouth: 0, eyes: 0, eyeSize: 100, eyeGap: 100, blush: 0, bumps: 1, throat: 1, fin: 0, marks: 0,
+        links: 3, tailSize: 100, curl: 60, fluke: 0, flukeSize: 100, flipSize: 100, gap: 0.4,
+        skin: hue('Blueberry'), tummy: hue('Cream'), patch: hue('Grape'), finPaint: hue('Blueberry'), flip: hue('Blueberry'), flukePaint: hue('Blueberry'), edge: hue('Cream')
       };
-      // colours: skin, belly, markings, dorsal fin, flippers, fluke
-      function dye(skin, tummy, patch, fin, flip, fl) { return { skin: hue(skin), tummy: hue(tummy), patch: hue(patch), finPaint: hue(fin || skin), flip: hue(flip || skin), flukePaint: hue(fl || skin) }; }
+      // colours: skin, belly, markings, dorsal fin, flippers, fluke, rim or tips of flippers and fluke
+      function dye(skin, tummy, patch, fin, flip, fl, edge) { return { skin: hue(skin), tummy: hue(tummy), patch: hue(patch), finPaint: hue(fin || skin), flip: hue(flip || skin), flukePaint: hue(fl || skin), edge: hue(edge || tummy) }; }
       var DYES = [
-        dye('Blueberry', 'Cream', 'Sky', 'Blueberry', 'Cream', 'Blueberry'), dye('Liquorice', 'Cream', 'Cream', 'Liquorice', 'Liquorice', 'Liquorice'), dye('Cream', 'Cream', 'Sky', 'Cream', 'Sky', 'Sky'),
-        dye('Bubblegum', 'Cream', 'Blush', 'Bubblegum', 'Blush', 'Bubblegum'), dye('Teal', 'Butter', 'Mint', 'Teal', 'Mint', 'Teal'), dye('Lilac', 'Cream', 'Orchid', 'Lilac', 'Blush', 'Orchid'), dye('Silver', 'Cream', 'Sky', 'Silver', 'Cream', 'Silver'), dye('Grape', 'Blush', 'Lilac', 'Grape', 'Lilac', 'Grape')
+        dye('Blueberry', 'Cream', 'Grape'), dye('Liquorice', 'Cream', 'Cream', 0, 0, 0, 'Tangerine'), dye('Sky', 'Cream', 'Teal', 0, 'Cream', 'Cream', 'Sky'),
+        dye('Bubblegum', 'Cream', 'Orchid'), dye('Teal', 'Butter', 'Mint', 0, 'Butter', 'Butter', 'Teal'), dye('Lilac', 'Cream', 'Orchid', 0, 0, 0, 'Blush'), dye('Silver', 'Cream', 'Sky'), dye('Grape', 'Blush', 'Lilac', 0, 0, 0, 'Gold')
       ];
       function whale(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
         { label: 'Humpback', values: Object.assign({}, FACE, DYES[0], wear({})) },
-        whale('Orca', 1, { species: 1, bumps: 0, throat: 0, mouth: 1, headSize: 100, flipSize: 100 }),
-        whale('Beluga', 2, { species: 2, bumps: 0, throat: 0, mouth: 0, blush: 1 }),
+        whale('Orca', 1, { species: 1, bumps: 0, throat: 0 }),
+        whale('Beluga', 2, { species: 2, bumps: 0, throat: 0 }),
         whale('Pink humpback', 3, { bumps: 1, throat: 1, blush: 1, fluke: 2 }),
-        whale('Baby orca', 1, { species: 1, bumps: 0, throat: 0, headSize: 116, chub: 108, bands: 2, links: 6, eyeSize: 110, blush: 1, mouth: 0 }),
+        whale('Baby orca', 1, { species: 1, bumps: 0, throat: 0, headSize: 112, chub: 108, bands: 1, eyeSize: 115, blush: 1, mouth: 0 }),
         whale('Lagoon beluga', 4, { species: 2, bumps: 0, throat: 0, marks: 2, fluke: 1 }),
-        whale('Long humpback', 0, { bands: 5, links: 10, flipSize: 110, marks: 3, mouth: 0 }),
+        whale('Long humpback', 0, { bands: 3, links: 7, flipSize: 110, marks: 3, mouth: 0 }),
         whale('Spotted orca', 7, { species: 1, bumps: 0, throat: 0, marks: 2, fin: 2, fluke: 3, mouth: 2 }),
-        whale('Round beluga', 2, { species: 2, bumps: 0, throat: 0, chub: 108, headSize: 108, bands: 2, links: 6, fluke: 2, blush: 1, mouth: 2 })
+        whale('Round beluga', 2, { species: 2, bumps: 0, throat: 0, chub: 108, headSize: 108, bands: 1, fluke: 2, blush: 1, mouth: 2 })
       ].concat(LOOKS);
 
       function slotOf(name) { return /^hat/.test(name) ? 'hat' : /^glasses/.test(name) ? 'eyewear' : /^neck/.test(name) ? 'neck' : /^saddle/.test(name) ? 'saddle' : /^tailwear/.test(name) ? 'tailwear' : /^hold/.test(name) ? 'hold' : null; }
@@ -45,18 +45,18 @@
       var REACT = {
         species: 'hop', size: 'hop', headSize: 'nod', chub: 'shimmy', bands: 'shimmy', cheeks: 'nod', mouth: 'nod', eyes: 'tilt', eyeSize: 'tilt', eyeGap: 'tilt', blush: 'tilt', bumps: 'nod', throat: 'nod', fin: 'shimmy', marks: 'shake',
         links: 'shimmy', tailSize: 'shimmy', curl: 'shimmy', fluke: 'shimmy', flukeSize: 'shimmy', flipSize: 'wave', gap: 'shimmy', hatSize: 'nod', hatTilt: 'tilt', holdSize: 'shimmy',
-        skin: 'fluffUp', tummy: 'hop', patch: 'shake', finPaint: 'shimmy', flip: 'wave', flukePaint: 'shimmy'
+        skin: 'fluffUp', tummy: 'hop', patch: 'shake', finPaint: 'shimmy', flip: 'wave', flukePaint: 'shimmy', edge: 'wave'
       };
       var WEAR = { // slot: [how it arrives, move, sprites, where]
-        hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'link0'], saddle: ['drop', 'hop', ['spark', 'star'], 'link3'],
-        tailwear: ['slide', 'shimmy', ['heart', 'spark'], 'link9'], hold: ['pop', 'shimmy', ['heart', 'star'], 'link9']
+        hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'link0'], saddle: ['drop', 'hop', ['spark', 'star'], 'link2'],
+        tailwear: ['slide', 'shimmy', ['heart', 'spark'], 'link5'], hold: ['pop', 'shimmy', ['heart', 'star'], 'link5']
       };
       // The joints for the stage: the body hangs together from the chest, head and tail swing from it.
       function skeleton(L, piv, p) {
         var J = chainJoints(piv, L.chain, L.links), n = J.length, legs = {}, k = p.size / 100;
         [['legFL', -1], ['legFR', 1]].forEach(function (q) { legs[q[0]] = piv({ c: [q[1] * L.side[L.chest], AXLE, L.chain[L.chest].z - L.legAt[L.chest]] }); });
-        function rest(i) { return i === 0 ? 0.14 : i < L.body ? -0.05 : -0.38 * p.curl / 100 * Math.min(0.5 + (i - L.body) * 0.25, 1); }
-        var span = chainSpan(J, L.chest, rest, 42 * L.hk * k, -0.59, 20 * k);
+        function rest(i) { return i === 0 ? 0.1 : i < L.body ? -0.07 : -0.27 * p.curl / 60 * Math.min(0.5 + (i - L.body) * 0.25, 1); }
+        var span = chainSpan(J, L.chest, rest, (L.tip + L.r0) * k, -0.98, 20 * k);
         return {
           chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach * 0.7 + 14 * k) / 62, 0.9),
           pose: function (o, root, about, t) {
@@ -68,7 +68,7 @@
             }, function (i) { return i === 0 ? clamp(0.13 - o.nod * 0.6, 0, 0.22) : 0; });
             B.head = M[-1];
             for (var i = 0; i < n; i++) B['link' + i] = M[i];
-            var C = M[L.chest], fl = live * 0.22 * Math.sin(t * 2.2) + 0.5; // the flippers rest a little raised on the stage
+            var C = M[L.chest], fl = live * 0.1 * (1 + Math.sin(t * 2.2)); // the flippers rest low and paddle now and then
             B.legFL = about(C.clone(), legs.legFL, -Math.max(o.footL, 0) * 0.8 - fl, 0, 0);
             B.legFR = about(C.clone(), legs.legFR, -Math.max(o.footR, o.wingR * 1.4, 0) * 0.8 + fl, 0, 0);
             return B;
@@ -76,19 +76,19 @@
         };
       }
       var page = petPage({
-        pet: 'whale', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'tummy', 'patch', 'finPaint', 'flip', 'flukePaint'], chest: 'link1', build: buildWhale, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Back', 'skin'], ['Belly and jaw', 'tummy'], ['Markings', 'patch'], ['Dorsal fin', 'finPaint'], ['Flippers', 'flip'], ['Fluke', 'flukePaint']] }],
+        pet: 'whale', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'tummy', 'patch', 'finPaint', 'flip', 'flukePaint', 'edge'], chest: 'link0', build: buildWhale, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
+        extras: [{ id: 'colors', label: 'Colours', colors: [['Back', 'skin'], ['Belly and jaw', 'tummy'], ['Markings', 'patch'], ['Dorsal fin', 'finPaint'], ['Flippers', 'flip'], ['Fluke', 'flukePaint'], ['Flipper and fluke edges', 'edge']] }],
         shot: function (s) { return { looks: [6, 10, 118, -38, [190, 110, 170]], hat: [0, 22, 62], eyewear: [0, 17, 52], neck: [0, 12, 54, -10, [190, 110, 150]], saddle: [0, 14, 74, -46, [180, 130, 150]], tailwear: [22, 8, 88, -122, [120, 140, 190]], hold: [34, 18, 96, -128, [120, 110, 200]] }[s]; }, // centre x, y and height
         surprise: function () {
           var sp = pick([0, 1, 2]);
           return Object.assign({}, pick(DYES), { species: sp, bumps: sp ? 0 : pick([0, 1]), throat: sp ? 0 : pick([0, 1]), marks: pick([0, 0, 1, 2, 3]), fluke: pick([0, 0, 1, 2, 3]), mouth: pick([0, 1, 2]), blush: pick([0, 0, 1]), fin: pick([0, 0, 1, 2, 3]) });
         },
         often: { hat: 0.85, eyewear: 0.35, neck: 0.7, saddle: 0.6, tailwear: 0.5, hold: 0.35 },
-        boop: function (bone) { return { head: 'tilt', link1: 'hop', legFR: 'wave', legFL: 'wave' }[bone] || 'shimmy'; }
+        boop: function (bone) { return { head: 'tilt', link0: 'hop', legFR: 'wave', legFL: 'wave' }[bone] || 'shimmy'; }
       });
       var PARTS = Object.assign({
-        head: 'Head', jaw: 'Jaw', teeth: 'Teeth', mouth: 'Mouth line', mouth2: 'Mouth', blowhole: 'Blowhole', bumps: 'Head bumps', throat: 'Throat grooves', eyepatch: 'Eye patches', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
-      }, WORN, { legFL: 'Left flipper', legFR: 'Right flipper' }, linkParts(18, { belly: 'Belly', fluke: 'Fluke', fin: 'Dorsal fin', saddle: 'Saddle patch', marks: 'Markings' }));
+        head: 'Head', jaw: 'Jaw', teeth: 'Teeth', mouth: 'Mouth line', mouth2: 'Mouth', blowhole: 'Blowhole', bumps: 'Head bumps', eyepatch: 'Eye patches', swoosh: 'Head markings', lids: 'Eyelids', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
+      }, WORN, { legFL: 'Left flipper', legFR: 'Right flipper', legFLTrim: 'Left flipper edge', legFRTrim: 'Right flipper edge', flukeTrim: 'Fluke edge' }, linkParts(15, { belly: 'Belly', fluke: 'Fluke', fin: 'Dorsal fin', saddle: 'Saddle patch', marks: 'Markings' }));
       window.MM_GENERATOR = {
         code: 'MM-184',
         category: 'FLEXI // DRESS UP',
@@ -101,12 +101,12 @@
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: PARTS,
         parameters: [
-          select(FACE, 'Species', 'species', 'Species', KINDS), dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 118), dial(FACE, 'Body', 'chub', 'Chubbiness', 92, 112), { group: 'Body', key: 'bands', label: 'Body bands', unit: '', min: 2, max: 5, step: 1, value: 3 },
+          select(FACE, 'Species', 'species', 'Species', KINDS), dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 118), dial(FACE, 'Body', 'chub', 'Chubbiness', 92, 112), { group: 'Body', key: 'bands', label: 'Body bands', unit: '', min: 1, max: 4, step: 1, value: 1 },
           select(FACE, 'Body', 'fin', 'Dorsal fin', FINS), select(FACE, 'Body', 'marks', 'Markings', MARKS),
           select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 115), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 90, 110), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           select(FACE, 'Face', 'bumps', 'Head bumps (humpback)', ['Off', 'On'], { showIf: function (p) { return p.species === 0; } }), select(FACE, 'Face', 'throat', 'Throat grooves (humpback)', ['Off', 'On'], { showIf: function (p) { return p.species === 0; } }),
           dial(FACE, 'Flippers', 'flipSize', 'Flipper size', 80, 125),
-          { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 5, max: 12, step: 1, value: 6 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 90, 112), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'fluke', 'Fluke shape', FLUKES), dial(FACE, 'Tail', 'flukeSize', 'Fluke size', 80, 120),
+          { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 3, max: 9, step: 1, value: 3 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 90, 112), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'fluke', 'Fluke shape', FLUKES), dial(FACE, 'Tail', 'flukeSize', 'Fluke size', 80, 120),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
