@@ -1158,10 +1158,19 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
     programUrl: 'programs/flexi-baby-crocodile.html',
     description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go. Unprinted so far.'
+  },
+  {
+    slot: 175,
+    title: 'Flexi Lion',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-lion.svg',
+    programUrl: 'programs/flexi-baby-lion.html',
+    description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, turning legs and a jointed tail with a tuft. Choose the mane style (full, wild, cub fluff, mohawk or lioness), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It nods and swishes its tail as you edit. The body prints in one go; the head with its mane clicks on afterwards. Unprinted so far.'
   }
 ];
 
-// Group registry. A group (BUNDLES) is a region of the homepage world map. Related groups sit next to
+// Group registry.. A group (BUNDLES) is a region of the homepage world map. Related groups sit next to
 // each other (Halloween beside Christmas), so the map reads like a heatmap of what exists.
 // Add a group by appending an entry; add a generator to it with the `bundle: '<group id>'` field
 // (a string, or an array for several groups) or the `generators` list.
@@ -1222,8 +1231,8 @@ const BUNDLES = [
   { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],
     description: 'Planters, markers and plant stands.' },
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
-    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat and crocodile.',
-    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173'] },
+    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile and lion.',
+    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-175'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],

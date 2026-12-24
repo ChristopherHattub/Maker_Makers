@@ -1,6 +1,6 @@
 # Flexi v2: dress-up flexi animals
 
-The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs/flexi-baby-chick.html`), the **Flexi Octopus** (slot 167, `programs/flexi-baby-octopus.html`), the **Flexi Penguin** (slot 168, `programs/flexi-baby-penguin.html`), the **Flexi Dragon** (slot 169, `programs/flexi-baby-dragon.html`), and the **Scorpion** (170), **Snake** (171), **Cat** (172) and **Crocodile** (173), same file naming. The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures (slots 91-100) were removed on 2026-12-23. These animals were called "Flexi Baby ..." until then; file names, thumbnail ids and URLs keep the `flexi-baby-` prefix so nothing cached or linked breaks.
+The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs/flexi-baby-chick.html`), the **Flexi Octopus** (slot 167, `programs/flexi-baby-octopus.html`), the **Flexi Penguin** (slot 168, `programs/flexi-baby-penguin.html`), the **Flexi Dragon** (slot 169, `programs/flexi-baby-dragon.html`), and the **Scorpion** (170), **Snake** (171), **Cat** (172), **Crocodile** (173) and **Lion** (175, `programs/flexi-baby-lion.html`), same file naming. The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures (slots 91-100) were removed on 2026-12-23. These animals were called "Flexi Baby ..." until then; file names, thumbnail ids and URLs keep the `flexi-baby-` prefix so nothing cached or linked breaks.
 
 **Status:** all unprinted. The chick's shape follows Chris's reference photo (2026-12-23): bell-shaped head with a two-lobe comb, egg body in three pieces, scalloped breast, hinged wings, three tail feathers, three-toed feet. The octopus follows a second photo: round head leaning back, beaded topknot, skirt with eight sockets, arms of hooked links.
 
@@ -20,7 +20,7 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `baby-octopus.js`, `baby-octopus-page.js` | The same two files for the octopus. |
 | `baby-penguin.js`, `baby-penguin-page.js` | The same for the penguin. |
 | `baby-dragon.js`, `baby-dragon-page.js` | The same for the dragon. |
-| `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
+| `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js`, `baby-lion*.js` | The same for these five. |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
@@ -79,6 +79,15 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - The page poses the chain with `chainJoints` and `poseChain`. The raised snake neck and scorpion tail are a screen pose; the loose print may not hold them.
 - `shot` in a page file frames the Dress Up cards: x, y, height, z and the way to the camera.
 
+## How the lion prints
+
+- A lion cub lying down (sphinx pose), built on the cat's skeleton: chest, waist and rump join with `hitch` balls, the four legs turn on axles, the tail is a chain of links, and the head clicks onto the chest. The body prints in one go, belly on the bed, with every joint in place; the head prints on its own, standing on its neck plane.
+- Legs: the front legs lie forward on the bed (shoulder disc, a slanting upper arm, a flat forearm and paw); the hind legs are a round haunch and a foot tucked forward. They turn at the shoulder and the hip only. The reference photo also has elbow and wrist hinges; those are not modelled, only grooves and the colour pins show where they would be.
+- Mane (`Mane style`: Full, Wild, Cub fluff, Mohawk, None for a lioness): one shell on the head bone in its own colour, a ring of swept tufts round a window that leaves the face free. The tufts print propped from the neck plane at 0.55 reach (about 29 degrees from vertical) so they need no supports. The mane stays above the neck plane, so it never touches the chest. `Mane size` runs 80 to 130%.
+- Beard (`Chest beard`: None, Short, Long): a 2.3 mm raised layer of zig-zag tufts on the front of the chest under the head, in the mane colour, kept clear of the legs and the head.
+- Ears are round plates leaning out of the mane with a lining in the nose colour; `Tufted` adds a small tuft, `Pointy` is the cat's shape. The tail ends in a tuft (`Tail end`: Lion tuft, Big tuft, Rounded, Pointed, Heart).
+- Styles are presets: Default lion cub, Maned king, Lioness, White lion, Spotted cub, Tiger-striped cub, Mohawk punk, Barbary lion, Shadow lion, plus the twelve dress-up looks shared with the cat.
+
 ## Editing notes
 
 - Every choice is a parameter (hidden ones for the wardrobe, colours as `COLORS` indexes, -1 = the item's own colour), so presets and the Workshop see them.
@@ -96,3 +105,5 @@ Penguin: 97 variants (every preset, look, option and slider extreme) are waterti
 Dragon: 148 variants are watertight. Gaps are 0.31 mm or more at 0.4 mm over 16 mixed variants (0.25 mm at the 0.3 mm setting). The print check marks about 10 mm² of overhang on the default, at most 31 mm² at 100% size. The default needs about 140 x 175 mm of bed; big wings, special tail tips or 9 or more links need up to 260 mm in one direction, or print the pieces separately.
 
 Scorpion, snake, cat and crocodile: every preset, option and slider extreme (about 100 variants each) is watertight. Gaps are about 0.3 mm or more at 0.4 mm over 10 to 16 mixed variants each. The print check marks small overhangs on some glasses, socks and held items.
+
+Lion (2026-12-24): all 112 variants (every preset and look, every option and slider extreme) are watertight. The default and 11 of 21 presets and looks read "no supports needed"; the rest show small overhangs (about 10 to 40 mm2), mostly the first layers under a tail joint, hats, bows and balloons, recorded in the baseline. `check-joints.mjs` says "all joints move and hold" for the default, every preset and look, and 16 extremes (gap 0.3, 4 or 9 links, tail thickness, paw size, chubbiness, head size, tail ends, mane, ears): gaps at the joints are 0.35 mm or more at the default 0.4 mm, the legs swing 15 to 40 degrees and cannot be pulled out sideways, and no ball slips out of its socket. It found and fixed: legs without their locking cone (grid box at `x0 - 8`), leg cones poking into the neck well on slim bodies (neck post moved forward, `HZ = 13`), a slim rump leaving too little wall round the tail socket (rear cap), and balls too small to hold (body 4.8 mm, tail 4.7 down to 4.1 mm). The Joint clearance slider stops at 0.4 mm and Tail curl at 25%, because wider gaps or a dead-straight tail let the last joints come apart. The hind legs lift only about 15 degrees (the belly is in the way).

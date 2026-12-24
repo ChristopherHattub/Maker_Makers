@@ -988,5 +988,9 @@
  "flexi-baby-crocodile": {
   "yaw": -2,
   "elev": 34
+ },
+ "flexi-baby-lion": {
+  "yaw": 14,
+  "elev": 14
  }
 }

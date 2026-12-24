@@ -535,5 +535,9 @@
   "flexi-baby-crocodile": {
     "hue": 135,
     "stand": true
+  },
+  "flexi-baby-lion": {
+    "hue": 40,
+    "fill": 0.98
   }
 }
