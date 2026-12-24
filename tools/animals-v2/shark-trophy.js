@@ -38,7 +38,7 @@
             q: q, head: headL, headK: 4, neckK: mode === 2 ? 8 : 5, tail: tail, tailK: 5, more: more, turns: turns,
             face: { ex: ex * k, ey: Y + (kind === 2 ? 18.4 : 17.4) * k, es: kind === 2 ? 0.92 : 0.98, my: Y + 7.4 * k, mw: 9.4, iris: c.paint('iris'), nose: ['holes', Y + 15 * k, 0.8, 3.4], noseColor: mix(c.paint('fur'), '#24222c', 0.6), blush: [14.6 * k, Y + 9 * k] },
             hc: [0, cy, Z - 1], hr: [18.8 * k * wide, 15.4 * k, 16.4 * k], stage: { turn: mode === 2 ? -0.7 : -0.42, mid: mode === 2 ? -10 : 0, wide: wet ? B + 8 : 42, temple: 18.9 * k },
-            fit: { neck: { y: mode === 1 ? Y + 6 : Y - 0.4, z: Z - 2, at: mode === 2 ? napeOf(any([body, headF], 4), Z - 18) : any([body, headF], 4) }, hem: top + 2, backY: top + 15, bed: wet ? top - 1 : 0, k: 0.92, grip: 9 },
+            fit: { neck: { y: mode === 1 ? Y + 6 : Y - 0.4, z: Z - 2, at: mode === 2 ? napeOf(any([body, headF], 4), Z - 18) : any([body, headF], 4) }, hem: top + 2, backY: top + 15, bed: wet ? top - 6 : 0, k: 0.92, grip: 9 },
             after: function (R) {
               var b = c.paint('belly'), m = Math.round(p.marks), mk = c.paint('mark'), nat = m === 0 ? 0 : m === 1 ? [3, 3, 2, 1][kind] : m - 1; // 1 dots, 2 stripes, 3 gills only
               if (mode === 0) R.patch('belly', function (x, y, z) { return Math.max(ell2([0, top + 8], [11.6 * w, 18])(x, y), -z); }, b, ['body'], 0.6);

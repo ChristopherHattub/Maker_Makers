@@ -12,12 +12,12 @@
           else pts = [[0, Y + 11 * k, fz - 4, 7.6], [0, Y + 5 * k, fz + 3, 7.2], [0, Y - 3, fz + 5, 6.4], [0, Y - 9 + low, fz + 9, 5.6], [0, Y - 8 + low, fz + 15, 5], [0, Y - 1 + low, fz + 17, 4.6]];
           pts = curve(pts, 5).map(function (v) { return [v[0], v[1], v[2], v[3] * tw * (0.5 + 0.5 * k)]; });
           var trunkF = rope(pts), folds = function (x, y, z) { var d = trunkF(x, y, z); return d > 3 ? d : d + 0.35 * Math.cos((tr === 1 ? y : y - z * 0.7) * 1.7); };
-          var outE = grow2(any2d([ell2([9, 3], [12, 14]), ell2([6, -8], [8, 9])], 5), 0), ear = mirror(put(slab(outE, 2.7, 1.9), [15 * k, Y + 20 * k, Z - 3 * k], 4, ek, 0, -20)), lin = mirror(put(function (x, y, z) { return Math.max(slab(grow2(outE, -2.6), 3.2, 0.5)(x, y, z), 1 - z); }, [15 * k, Y + 20 * k, Z - 3 * k], 4, ek, 0, -20));
+          var outE = grow2(any2d([ell2([9, 3], [12, 14]), ell2([4, -7], [8, 8]), rod2([4, -7], [-4, -11], 5, 3)], 5), 0), ear = mirror(put(slab(outE, 2.3, 1.9), [15 * k, Y + 20 * k, Z - 3 * k], 4, ek, 0, -20)), lin = mirror(put(function (x, y, z) { return Math.max(slab(grow2(outE, -2.6), 3.2, 0.5)(x, y, z), 1 - z); }, [15 * k, Y + 20 * k, Z - 3 * k], 4, ek, 0, -20));
           var tail = curve(pose === 'stand' ? [[0, y0 + 3, z0 + 5, 3.6], [0, y0 - 2, z0 - 4, 3.2], [1, 13, z0 - 6, 2.9], [3, 4.4, z0 - 8, 3.4]] : [[0, y0 + 1, z0 + 5, 3.8], [4, 4, z0 - 6, 3.4], [12, 3.6, z0 - 9, 3.2], [20, 3.8, z0 - 6, 3.6]], 4), e = tail[tail.length - 1];
           var tooth = mirror(rope(curve([[8.4 * k, Y + 7 * k, Z + 10 * k, 3], [9.6 * k, Y + 7 * k, Z + 10 * k + 9 * ts, 2.8], [9.6 * k, Y + 7 * k + 7 * ts * (mam ? 1.7 : 1), Z + 10 * k + 15 * ts, 1.7]], 4)));
           return {
             q: q, head: [headF], tail: tail, tip: { f: any([ell(e, [3.8, 3.8, 4.6])]), color: c.paint('mark') },
-            more: [{ id: 'ears', f: ear, k: 2, color: c.paint('ear') }, { id: 'trunk', f: folds, k: 3, color: c.fur || c.paint('fur') }],
+            more: [{ id: 'ears', f: ear, k: 6, color: c.paint('ear') }, { id: 'trunk', f: folds, k: 6, color: c.fur || c.paint('fur') }],
             face: { ex: 11.4 * k, ey: Y + 19 * k, es: 0.94, my: Y + 5 * k, iris: c.paint('iris'), blush: [14 * k, Y + 11 * k] },
             toes: [c.paint('nail'), 'toe', 3], hc: [0, Y + (mam ? 21 : 18) * k, Z], hr: [20 * k, (mam ? 20 : 17.4) * k, 16.4 * k], stage: { turn: -0.6, mid: pose === 'stand' ? -4 : -3 },
             turns: { ears: { p: q.pivot, kind: 'head' }, trunk: { p: [0, Y + 8 * k, Z + 12 * k], kind: 'trunk', on: 'head', k: tr === 0 ? 0.25 : 1 } },

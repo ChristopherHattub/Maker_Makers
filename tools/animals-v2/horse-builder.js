@@ -6,8 +6,8 @@
       function buildHorse(p, draft) {
         var kind = Math.round(p.kind);
         return figure(p, draft, PAINTS, kind, WARDROBE, function (c) {
-          var k = c.k, w = c.w, pose = ['stand', 'lie', 'beg', 'sit'][Math.round(p.pose)], pony = kind === 1, q = quad(pose, { w: w * (pony ? 1.04 : 0.96), r: pony ? 1 : 0.88, foot: 0.92, up: (pony ? 3 : 9) * p.legs / 100, neck: (pony ? 2 : 6) * p.neck / 100 + (pose === 'lie' ? 3 : 0) });
-          var Y = q.chin[0], Z = q.chin[1], ey = Y + 19 * k, mk = p.maneSize / 100, wav = Math.round(p.maneStyle), y0 = q.tail[1], z0 = q.tail[2], tl = p.tail / 100, i, sz = Z + 11.6 * k;
+          var k = c.k, w = c.w, pose = ['stand', 'lie', 'beg', 'sit'][Math.round(p.pose)], pony = kind === 1, q = quad(pose, { w: w * (pony ? 1.04 : 0.96), r: pony ? 1 : 0.88, foot: 0.92, up: (pony ? 3 : 9) * p.legs / 100, neck: (pony ? 2 : 6) * p.neckLen / 100 + (pose === 'lie' ? 3 : 0) });
+          var Y = q.chin[0], Z = q.chin[1], ey = Y + 19 * k, mk = p.maneSize / 104, wav = Math.round(p.maneStyle), y0 = q.tail[1], z0 = q.tail[2], tl = p.tail / 100, i, sz = Z + 11.6 * k;
           var headF = any([ell([0, Y + 19.4 * k, Z], [16.8 * k, 16 * k, 15.6 * k]), ell([0, Y + 13 * k, Z + 5 * k], [13.4 * k, 11 * k, 12 * k])], 5), muz = ell([0, Y + 8.6 * k, sz], [10.4 * k, 8.2 * k, 9.6 * k]);
           var ear = earPair({ out: grow2(EAR.leaf, 0.4), at: [9.6 * k, Y + 31 * k, Z - 3 * k], tilt: -14, k: k });
           // mane: locks from the forehead over the crown and down one side of the neck

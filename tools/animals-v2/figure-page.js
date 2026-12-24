@@ -29,7 +29,7 @@
               var B = { body: root }, live = Pet.dancing() ? 1 : 0;
               J.forEach(function (j) {
                 var m = (B[j.on] || root).clone(), k = j.k, a = clamp(o.waist, -0.2, 0.2);
-                if (j.kind === 'head') about(m, j.p, clamp(o.nod, -0.2, 0.2) * 0.6 * k, clamp(o.yawHead, -0.4, 0.4) * 0.6 * k, clamp(o.head, -0.25, 0.25) * 0.55 * k);
+                if (j.kind === 'head') about(m, j.p, clamp(o.nod, -0.2, 0.2) * 0.4 * k, clamp(o.yawHead, -0.4, 0.4) * 0.45 * k, clamp(o.head, -0.25, 0.25) * 0.36 * k);
                 else if (j.kind === 'tail') about(m, j.p, 0, (0.1 * live * Math.sin(t * 2.4 + j.n) + a * 0.9 + o.wing * 0.08) * k, 0);
                 else if (j.kind === 'wing') about(m, j.p, 0, j.s * (0.5 * Math.min(o.wing, 1.1) - 0.05) * k, 0);
                 else if (j.kind === 'arm') about(m, j.p, -0.28 * Math.min(o.wing + (j.s > 0 ? o.wingR * 1.5 : 0), 1.1) * k, 0, j.s * 0.25 * Math.min(o.wing + (j.s > 0 ? o.wingR * 1.5 : 0), 1) * k);

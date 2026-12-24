@@ -5,7 +5,7 @@
       var PAINTS = { fur: ['Coat', 'Peach'], mark: ['Markings', 'Cocoa'], ear: ['Ears', 'Cocoa'], belly: ['Chest and muzzle', 'Cream'], nose: ['Nose', 'Liquorice'], iris: ['Eye rims', 'Cream'] };
       function buildDog(p, draft) {
         return figure(p, draft, PAINTS, 0, WARDROBE, function (c) {
-          var k = c.k, w = c.w, pose = ['sit', 'stand', 'lie', 'beg', 'curl'][Math.round(p.pose)], q = quad(pose, { w: w, r: 1.02, foot: 1.02, up: p.legs - 6 }), Y = q.chin[0], Z = q.chin[1], sn = p.snout / 100, my = Y + 7.6 * k, ek = p.earSize / 100 * k, et = Math.round(p.ears), coat = Math.round(p.coat), ey = Y + 17.4 * k, tl = p.tail / 100, tk = Math.round(p.tailKind), e;
+          var k = c.k, w = c.w, pose = ['sit', 'stand', 'lie', 'beg', 'curl'][Math.round(p.pose)], q = quad(pose, { w: w, r: 1.02, foot: 1.02, up: p.legs - 6 }), Y = q.chin[0], Z = q.chin[1], sn = p.snout / 100, my = Y + 7.6 * k, ek = p.earSize / 106 * k, et = Math.round(p.ears), coat = Math.round(p.coat), ey = Y + 17.4 * k, tl = p.tail / 100, tk = Math.round(p.tailKind), e;
           var headF = any([ell([0, Y + 18.4 * k, Z], [18.8 * k, 16.4 * k, 16.4 * k]), ell([0, Y + 10.4 * k, Z + 1], [17.6 * k, 11 * k, 14.6 * k])], 5), zs = Z + (12 + 7 * sn) * k, muz = any([ell([0, my + 2.2 * k, zs], [8.2 * k, 6.4 * k, (7 + 3 * sn) * k]), mirror(ell([3.6 * k, my + 0.6 * k, zs + (2 + 2 * sn) * k], [4.8 * k, 4.4 * k, 4.6 * k]))], 2);
           if (et === 0) e = { f: mirror(put(any([ell([0, -8, 0], [6, 11.6, 3.4]), ell([-2, 1, 0], [5, 4.4, 4])], 3), [18.4 * k, Y + 27 * k, Z - 1], 14, ek, 0, 14)) };
           else if (et === 1) e = earPair({ out: grow2(EAR.cat, 2), at: [12.4 * k, Y + 29 * k, Z - 2 * k], tilt: -14, k: ek * 0.98 });

@@ -7,7 +7,7 @@
         return figure(p, draft, PAINTS, p.kind, WARDROBE, function (c) {
           var k = c.k, w = c.w * p.shellW / 100, kind = Math.round(p.kind), sea = kind === 2, dish = p.dish >= 1, a = 25 * w, b = 29 * p.shellL / 100, h = [22, 30, 17][kind] * p.shellH / 100, y0 = 9, zc = -14, up = (sea ? 2 : 8) + p.neckUp, Y = y0 + 2 + up, Z = zc + b + 7, ey = Y + 14 * k, i;
           var dome = function (x, y, z) { return y < y0 ? ell2([0, 0], [a, b])(x, z - zc) + (y0 - y) * 0.9 : ell([0, y0, zc], [a, h, b])(x, y, z); }, rimF = function (x, y, z) { var d = ell2([0, 0], [a + 1.6, b + 1.6])(x, z - zc), v = y - y0 - 0.4, u = Math.max(Math.abs(d + 1.4) - 2.8, 0); return Math.hypot(u, v) - 2.8 + (Math.abs(d + 1.4) < 2.8 ? 0 : 0); };
-          var bodyF = any([ell([0, 6.4, zc], [a - 3, 8, b - 3]), cap([0, 9, zc + b - 10], [0, Y + 4, Z - 2], 9.4, 9.6 * Math.sqrt(k)), cap([0, 7, Z - 12], [0, Y + 3, Z - 1], 10 * Math.sqrt(k), 11.4 * Math.sqrt(k))], 5), legs = {}, paws = [];
+          var bodyF = any([ell([0, 5.6, zc], [a - 1, 8, b - 1]), cap([0, 9, zc + b - 10], [0, Y + 4, Z - 2], 9.4, 9.6 * Math.sqrt(k)), cap([0, 7, Z - 12], [0, Y + 3, Z - 1], 10 * Math.sqrt(k), 11.4 * Math.sqrt(k))], 5), legs = {}, paws = [];
           function pair(id, f, px, pz, top) { [-1, 1].forEach(function (s) { var n = 'leg' + id + (s < 0 ? 'L' : 'R'); legs[n] = side(f, s); paws.push({ id: n, s: s, hind: id === 'H', px: px, pz: pz, top: top, fk: 0.96 }); }); }
           if (sea) {
             pair('F', any([cap([a - 7, 5, zc + b * 0.55], [a + 11, 4, zc + b * 0.5 - 1], 5.4, 5), cap([a + 11, 4, zc + b * 0.5 - 1], [a + 19, 2.6, zc - 6], 5, 2.8)], 4), a + 12, zc + b * 0.4, 7);
@@ -22,7 +22,7 @@
           var bowl = ell([0, y0 + h + 3, zc], [a * 0.8, h + 0.4, b * 0.8]);
           return {
             q: q, head: [headF], tail: tail, cut: dish ? function (x, y, z) { return Math.max(bowl(x, y, z), 4 - y); } : null, more: [{ id: 'shell', f: dome, k: 0.6, color: c.paint('shell') }, { id: 'rim', f: rimF, k: 0.5, color: c.paint('rim') }],
-            face: { ex: 9.4 * k, ey: ey, es: 1, my: Y + 6 * k, mw: 6, nose: ['holes', Y + 10.4 * k, 0.75, 2.2], noseColor: mix(c.paint('fur'), '#3a1c14', 0.6), iris: c.paint('iris'), blush: [12 * k, Y + 8.4 * k] },
+            face: { ex: 9.4 * k, ey: ey, es: 1, my: Y + 6 * k, mw: 5, nose: ['holes', Y + 10.4 * k, 0.75, 2.2], noseColor: mix(c.paint('fur'), '#3a1c14', 0.6), iris: c.paint('iris'), blush: [12 * k, Y + 8.4 * k] },
             toes: sea ? null : [c.paint('nail'), 'toe', 3], hc: [0, Y + 14 * k, Z], hr: [17.6 * k, 14.8 * k, 15.6 * k], hatK: 0.88, stage: { turn: -0.62, mid: zc + 8, wide: 44 }, turns: { shell: { p: [0, 0, 0], kind: 'still' }, rim: { p: [0, 0, 0], kind: 'still' } },
             fit: { neck: { y: Y - 0.5, z: Z - 2, at: napeOf(any([bodyF, headF], 3), Z - 20) } },
             after: function (R) {

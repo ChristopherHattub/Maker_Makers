@@ -1011,7 +1011,7 @@
         if (!old) {
           var b = boundsOf(total, 6), g = new Grid([b[0][0], -b[1][2], 0], [b[1][0], -b[0][2], b[1][1]], c), N = g.n, O = g.o;
           g.sample(function (x, y, z) { return total(x, z, -y); });
-          g.prop(o.reach || 0.82);
+          g.prop(o.reach || 0.77);
           if (o.cut) g.trim([function (x, y, z) { return -o.cut(x, z, -y); }]);
           g.close();
           // every node near or under the skin goes to its nearest piece
@@ -1089,7 +1089,8 @@
         for (var y0 = y, tries = 0; tries < 24; tries++) { // a point past the edge slides in to the nearest skin
           while (z > -60 && (v = at(x, y, z)) > 0) z -= Math.max(Math.min(v, 9) * 0.6, 0.05);
           if (z > -60) break;
-          z = 95; if (y < 1.6) y = 1.6; else x -= clamp(x, -0.8, 0.8);
+          if (tries < 23) z = 95;
+          if (y < 1.6) y = 1.6; else if (x) x -= clamp(x, -0.8, 0.8); else y -= 0.8;
         }
         var n = [at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)], l = Math.hypot(n[0], n[1], n[2]) || 1;
         return { p: [x, y0, z], n: [n[0] / l, n[1] / l, n[2] / l] };
@@ -1123,7 +1124,9 @@
           q.chin = [46, 3]; q.neckY = 42; q.tail = [0, 6, -29 * w]; q.seat = { z: -23, drop: 4, front: -9 }; q.hand = [17.6 * w, 16]; q.belly = [22, 15 * w, 20]; q.back = [0, 26, -22];
         } else if (pose === 'stand') {
           var y = 25 + up;
-          q.body = any([cap([0, y, -21], [0, y + 1, 5], 15 * w, 14.4 * w), cap([0, y + 3, 5], [0, y + 16, 11], 12.4 * w, 10.8)], 6);
+          q.body = any([cap([0, y, -21], [0, y + 1, 5], 15 * w, 14.4 * w), cap([0, y + 3, 5], [0, y + 16, 11], 12.4 * w, 10.8), function (x, z0, z) { // a pointed arch between front and back legs, so the tummy needs no support
+            return Math.max(Math.abs(x) - 4.6, z0 - y, Math.abs(z + 7) - 12, (1.15 * Math.min(z + 18, 4 - z) - 5 - z0) * 0.66);
+          }], 6);
           F = any([rope([[8.4 * w, y - 2, 6, 7.4 * r], [9 * w, 11, 7.4, 6.2 * r], [9 * w, 5, 7.6, 5.8 * r]]), foot(9 * w, 9.4, 7.4)], 2);
           H = any([rope([[8.6 * w, y - 1, -21, 9 * r], [9.4 * w, 12, -24, 6.4 * r], [9.4 * w, 5, -23, 5.8 * r]]), foot(9.4 * w, -21, 7.4)], 2);
           pair('F', 0, F, [9 * w, 7, 11]); pair('H', 1, H, [9.4 * w, -23, 9]);
@@ -1200,7 +1203,7 @@
         if (m) {
           var arc = [], lip = function (x) { var u = Math.abs(x) / mw; return h.cat ? my - 1.2 * k * Math.sin(Math.min(u * 1.36, 1.36) * Math.PI) * (mw / (4.9 * k)) : my - 1.5 * k * (1 - u * u) * (mw / (5 * k)); };
           R.key = R.shape + '|m' + m;
-          for (i = -8; i <= 8; i++) { var x = i / 8 * mw; arc.push([x, lip(x), R.front('head', x, lip(x)).p[2], 0.62]); }
+          for (i = -8; i <= 8; i++) { var x = i / 8 * mw; arc.push([x, lip(x), R.front('head', x, lip(x)).p[2] - 0.22, 0.62]); }
           if (m === 2 || m === 3) R.add('head', 'tongue', R.onFront('head', m === 2 ? function (x, y, z) { return Math.max(ell([0, 0.4 * k, 0], [2.9 * k, 3.1 * k, 1])(x, y, z), y - 1.5 * k); } : ell([0, -0.5 * k, 0], [2 * k, 2.8 * k, 1.3]), 0, lip(0) - 1.6 * k, 0), m === 2 ? '#d9503f' : '#f2668b', dec);
           R.add('head', 'mouth', rope(arc), h.dark, dec);
           if (m === 4) R.add('head', 'fangs', any([-1, 1].map(function (s) { var x = s * mw * 0.5, y = lip(x) + 0.3 * k, z = R.front('head', x, y - 1).p[2]; return cap([x, y, z], [x, y - 2.2 * k, z + 0.2], 1 * k, 0.5 * k); })), '#ffffff', dec);
@@ -1229,7 +1232,7 @@
       }
       var EAR = {
         cat: poly2([[-6, -4], [6, -4], [6.6, 2.6], [4.4, 10.4], [0.4, 16], [-3.8, 9.4], [-6.4, 1.2]]),
-        round: disc2(8), flop: grow2(rod2([0, 3], [2, -11], 4.6, 5.2), 0), leaf: grow2(poly2([[-3.4, -3], [3.4, -3], [4.6, 5], [0.6, 14], [-3.8, 6]]), 1.4)
+        round: disc2(8), flop: grow2(rod2([0, 3], [-1.6, -11], 4.6, 5), 0), leaf: grow2(poly2([[-3.4, -3], [3.4, -3], [4.6, 5], [0.6, 14], [-3.8, 6]]), 1.4)
       };
       function grow2(f, r) { return function (x, y) { return f(x, y) - r; }; }
       // A chain of rods whose radii change smoothly: true cones, so a tapering tail has no rings on it.
@@ -1279,7 +1282,7 @@
       // { q: a body from quad() or one like it, head: [shapes], headK, headColor, legColor(id), tail: [[x, y, z, r], ...], tailColor, tip: { f, color }, more: [other pieces],
       //   face: see face(), toes: [colour, kind, n], after(R, c): markings and extras, hc, hr: middle and radii of the crown for hats, turns, wide, turn, mid, fit: changes for dressUp }
       function figure(p, draft, paints, kind, wardrobe, def) {
-        var R = new Fig(shapeKey(p, paints), draft), c = { p: p, k: p.headSize / 100, w: p.chub / 100, paint: painter(p, paints, kind), kind: kind, draft: draft }, d = def(c), q = d.q, Y = q.chin[0], Z = q.chin[1], k = c.k, fur = c.paint('fur');
+        var R = new Fig(shapeKey(p, paints) + (wardrobe.shape ? wardrobe.shape(p) : ''), draft), c = { p: p, k: p.headSize / 100, w: p.chub / 100, paint: painter(p, paints, kind), kind: kind, draft: draft }, d = def(c), q = d.q, Y = q.chin[0], Z = q.chin[1], k = c.k, fur = c.paint('fur');
         c.fur = fur; c.q = q; c.legs = Object.keys(q.legs);
         var pieces = [{ id: 'body', f: q.body, color: d.bodyColor || fur }, { id: 'head', f: any(d.head, d.headK || 1.2), k: d.neckK || 4, color: d.headColor || fur }];
         c.legs.forEach(function (n) { pieces.push({ id: n, f: q.legs[n], k: d.legK || 2.4, color: d.legColor ? d.legColor(n) : fur }); });
@@ -1358,7 +1361,7 @@
         if (p.paws && fit.paws) { fit.paws.forEach(function (q) { key('paws'); R.ghost(q.id + 'skin', q.id, R.own[q.id].f); wearPaw(p, R, q, o); }); }
         if (p.tailwear && fit.tail) { key('tailwear'); wearTail(p, R, fit.tail, o, fit.tailBone || 'tail', ''); }
         if (p.tailwear && fit.limbs) { key('tailwear'); fit.limbs.forEach(function (a, i) { wearTail(p, R, a.pts, o, a.bone, i ? String(i + 1) : ''); }); }
-        if (p.hold && fit.hand) { key('hold', 'holdSize'); carry(p, R, { bone: fit.handBone || 'body', bed: fit.bed || 0, x: fit.hand[0], z: fit.hand[1], lean: 0, grip: Math.round(p.hold) === 5 ? 0 : fit.grip || 9 }, o); }
+        if (p.hold && fit.hand) { key('hold', 'holdSize'); carry(p, R, { bone: fit.handBone || 'body', bed: (fit.bed || 0) - (Math.round(p.hold) === 5 ? 2 : 0), x: fit.hand[0], z: fit.hand[1], lean: 0, grip: Math.round(p.hold) === 5 ? 0.01 : fit.grip || 9 }, o); }
       }
       function wsaddle(W) { return W.filter(function (w) { return w.id === 'saddle'; })[0]; }
       function wearPaw(p, R, q, o) {
@@ -1719,7 +1722,7 @@
             if (!info || !m.isMesh) return;
             m.matrixAutoUpdate = false;
             if (!o) { m.matrix.identity(); return; }
-            m.matrix.copy(B[info.bone]);
+            m.matrix.copy(B[info.bone] || B.body);
             if (o.blink && (m.name === 'eyes' || m.name === 'shine' || m.name === 'eyeWhites') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
             var fx = info.slot && slotFx[info.slot];
             if (!fx) return;
@@ -2221,7 +2224,7 @@
               var B = { body: root }, live = Pet.dancing() ? 1 : 0;
               J.forEach(function (j) {
                 var m = (B[j.on] || root).clone(), k = j.k, a = clamp(o.waist, -0.2, 0.2);
-                if (j.kind === 'head') about(m, j.p, clamp(o.nod, -0.2, 0.2) * 0.6 * k, clamp(o.yawHead, -0.4, 0.4) * 0.6 * k, clamp(o.head, -0.25, 0.25) * 0.55 * k);
+                if (j.kind === 'head') about(m, j.p, clamp(o.nod, -0.2, 0.2) * 0.4 * k, clamp(o.yawHead, -0.4, 0.4) * 0.45 * k, clamp(o.head, -0.25, 0.25) * 0.36 * k);
                 else if (j.kind === 'tail') about(m, j.p, 0, (0.1 * live * Math.sin(t * 2.4 + j.n) + a * 0.9 + o.wing * 0.08) * k, 0);
                 else if (j.kind === 'wing') about(m, j.p, 0, j.s * (0.5 * Math.min(o.wing, 1.1) - 0.05) * k, 0);
                 else if (j.kind === 'arm') about(m, j.p, -0.28 * Math.min(o.wing + (j.s > 0 ? o.wingR * 1.5 : 0), 1.1) * k, 0, j.s * 0.25 * Math.min(o.wing + (j.s > 0 ? o.wingR * 1.5 : 0), 1) * k);

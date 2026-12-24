@@ -34,7 +34,7 @@
               if (rows) R.patch('marks', function (x, y, z) { var v = (y - base - 4) / 6.4, r = Math.floor(v), u = ((x / 7 + (r % 2 ? 0.5 : 0)) % 1 + 1) % 1 - 0.5, h = v - r - 0.46; return Math.max(Math.abs(Math.hypot(u * 7, h * 6.4 - 2) - 2.5) - 0.62, h * 6.4 - 2, ell2([0, base + 16], [11.4 * w, 13.6])(x, y), r >= rows ? 9 : -9, -z); }, m, ['body'], 1.05);
               R.add('head', 'beak', beak(R, 'head', Y + 9 * k, k * 1.02, 4.6 * k), bk, dec);
               var wm = Math.round(p.wingMark); if (wm) ['wingL', 'wingR'].forEach(function (id) { R.patch(id === 'wingL' ? 'marksWingL' : 'marksWingR', wm === 1 ? function (x, y, z) { return Math.abs(((y - base + 0.4 * z) / 7 % 1 + 1) % 1 - 0.5) * 7 - 1.3 + (Math.abs(x) < 15 * w ? 4 : 0); } : function (x, y, z) { return Math.hypot((((y - base) / 7) % 1 + 1) % 1 * 7 - 3.5, ((z / 7) % 1 + 1) % 1 * 7 - 3.5) - 1.7; }, m, [id]); });
-              function feet(y, s, name, bone) { R.add(bone, name, any([-1, 1].map(function (a) { return any([-1, 0, 1].map(function (t) { return ell([a * 8 * w * s + t * 3.7 * s, y + 2.4 * s, 14.6 * w * s - Math.abs(t) * 0.6], [2 * s, 2.9 * s, 3.6 * s]); }), 0.5); })), bk, { drop: 8 }); }
+              function feet(y, s, name, bone) { R.add(bone, name, any([-1, 1].map(function (a) { return any([-1, 0, 1].map(function (t) { return ell([a * 8 * w * s + t * 3.7 * s, y + 2.4 * s, (y ? 13.6 : 14.6) * w * s - Math.abs(t) * 0.6], [2 * s, 2.9 * s, 3.6 * s]); }), 0.5); })), bk, { drop: y ? 16 : 8 }); }
               feet(base, 1, 'feet', 'body');
               for (i = 0; i < n - 1; i++) {
                 var s = sc[i], y = at[i], id = tones[i];

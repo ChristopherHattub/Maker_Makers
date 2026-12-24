@@ -43,8 +43,8 @@
           var bell = none;
           if (kind === 0 || kind === 1 || kind === 3) { q.tail = [0, 5, -14]; }
           if (capped) { // the underside climbs at 45 degrees from the head to the rim
-            var h = 19 * ct * ck * k, cz = kind === 1 ? Z - 3 : kind === 3 ? -2 : 0, in0 = kind === 0 ? 13 * k : 12 * k, low = cy - (kind === 0 ? 3 : 0);
-            bell = function (x, y, z) { var r = Math.hypot(x, z - cz), dome = y > cy + 3 ? ell([0, cy + 3, cz], [cr, h, cr])(x, y, z) : r - cr + 0.1 * (cy + 3 - y), under = (r - in0 - (y - low + (cr - in0) * 0.02) * 1.02) * 0.7; return smax(dome, under, 4); };
+            var h = 19 * ct * ck * k, cz = kind === 1 ? Z - 3 : kind === 3 ? -2 : 0, in0 = kind === 0 ? 11 * k : 12 * k, low = cy - (kind === 0 ? 3 : 0);
+            bell = function (x, y, z) { var r = Math.hypot(x, z - cz), dome = y > cy + 3 ? ell([0, cy + 3, cz], [cr, h, cr])(x, y, z) : r - cr + 0.1 * (cy + 3 - y), under = (r - in0 - (y - low + (cr - in0) * 0.02) * 0.86) * 0.7; return smax(dome, under, 4); };
             more.push({ id: 'cap', f: bell, k: 0.6, color: c.paint('cap') }); turns.cap = { p: q.pivot, kind: 'head' };
             hc = [0, cy + 3 + h - 14 * k, cz]; hr = [17 * k, 14.4 * k, 15 * k];
           }
