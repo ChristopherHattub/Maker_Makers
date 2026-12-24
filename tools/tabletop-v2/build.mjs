@@ -15,7 +15,7 @@ const PAGES = [ // page, code, title, shape libraries it uses
   ['game-pawn', 'MM-072', 'Game Piece Pawn', ['figures.js']],
   ['spinner-dial', 'MM-073', 'Spinner Dial', ['emblems.js', 'digits.js']],
   ['chess-set', 'MM-074', 'Chess Piece Set', ['figures.js']],
-  ['character-standee', 'MM-075', 'Character Standee', ['emblems.js']]
+  ['character-standee', 'MM-075', 'Character Standee', ['emblems.js', 'terrain.js']]
 ];
 const read = (f) => readFileSync(join(here, f), 'utf8').trimEnd();
 for (const [name, code, title, libs, extras = []] of PAGES) {
