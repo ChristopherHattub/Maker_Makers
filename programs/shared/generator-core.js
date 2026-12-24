@@ -345,7 +345,7 @@
   // Parametric controls, grouped in the order the generator declares them.
   function renderParametricPanel() {
     var presetsRow = null;
-    if (cfg.presets && cfg.presets.length) {
+    if (cfg.presets && cfg.presets.length && !cfg.hidePresets) {
       presetsRow = accordion('Presets', el('div', { class: 'mm-chips' }, cfg.presets.map(function (preset) {
         return el('button', { class: 'mm-chip', type: 'button', text: preset.label, onclick: function () {
           setParams(preset.values);

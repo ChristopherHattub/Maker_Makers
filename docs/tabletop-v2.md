@@ -23,6 +23,12 @@ The pages in `programs/` are generated. Don't edit them by hand.
 | `<page name>.js` | One per generator: shapes above `//#page`, page settings below. |
 | `theme.css` | Page colours (theme tokens only). |
 
+## Menus and motion (24 Dec)
+
+- **Styles is the first tab, Parametric the second** (`tabsFirst`), and Parametric has no Presets row (`hidePresets`; the looks in Styles are the presets). `cfg.presets` still exists for `check.mjs`.
+- **Every option list is a row of square picture cards** in the Styles tab, about 3.5 cards in view, scrolling sideways (`.mm-dress-row`). Looks first, then one row per list, then Colours. A `choice()` parameter with no hand-made entry in `cats` gets one automatically in `page-kit.js`, and every list that has cards leaves the Parametric tab, which keeps only sliders. Redraw the sheets (`cards.mjs`) after adding an option list.
+- **Nothing animates while settings change.** An edit stops what is playing (`Stage.editing`), the reaction for what changed plays after 1.3 s of quiet, and the idle moves wait 3 s after the last edit. Tapping the model still plays at once.
+
 ## Rules learned
 
 - Every entry must be watertight alone. Entries may overlap, but must not share a wall exactly: inset by about 0.12 mm. Pieces of one colour on the same grid get slightly different heights (see `buildStandee`), or their faces coincide.
