@@ -64,7 +64,8 @@
           var l = [], q = foot(p, kind, 8, null, true), R = s[0] * p.baseScale / 100, y;
           if (kind !== 'knight') for (var i = 0; i < rings; i++) l.push(ringAt(r * (1.75 - i * 0.35), h + 0.4 - i * 2.6, i ? 1.1 : 1.7, n, turnR, sharp, r * 0.8));
           y = { 0: 5, 2: 4.8, 3: 4.6, 4: 3.4, 6: 3.3, 7: 2.6 }[t]; // a coloured line around the foot
-          if (y) l.push(ringAt({ 0: R * 0.87, 2: R * 1.0, 3: R * 0.93, 4: R * 1.08, 6: R * 1.0, 7: R * 1.03 }[t], y, 0.8, n, turnR, sharp, R * 0.78));
+          q = R * { 0: 0.87, 2: 1, 3: 0.93, 4: 1.08, 6: 1, 7: 1.03 }[t];
+          if (y) l.push(ringAt(q, y, 0.8, n, turnR, sharp, Math.max(R * 0.78, q - y + 1.2))); // its sloped underside stays above the table
           return l.length ? merge(l) : new Float32Array(0);
         });
 

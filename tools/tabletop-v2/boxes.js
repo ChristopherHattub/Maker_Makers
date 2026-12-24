@@ -104,7 +104,7 @@
         }));
         if (o.frontSign) M.add('front', 'box', o.colors[3] || o.colors[1], keep(key + 'front' + o.frontSign, function () { // the emblem in its ring, standing on the wall
           var r = o.frontRoom, b = r * 1.24 + 1, y0 = th === 2 && H > 46 ? 1.1 : 0.3, g = sampled(or2(sign(o.frontSign - 1, r * 0.94), ring2(r * 1.13, Math.max(r * 0.035, 0.5))), b, b, o.draft ? 0.3 : 0.15);
-          return shift(raised(function (u, v) { return g(u, v) - 0.35; }, [-b, -b], [b, b], y0 - 0.5, y0 + 0.7, o.draft ? 0.6 : 0.3, 0.8, 0.08), [0, (H - 1) / 2, o.d / 2], 90, 0, 0);
+          return shift(raised(function (u, v) { return g(u, v) - 0.35; }, [-b, -b], [b, b], y0 - 0.5, y0 + 0.6, o.draft ? 0.6 : 0.3, 1, 0.08), [0, (H - 1) / 2, o.d / 2], 90, 0, 0);
         }));
         var lidIn = t1 + o.gap, LO = O.inset(lidIn), hw = o.w / 2 - lidIn, hd = o.d / 2 - lidIn, room = o.room, emb = o.lidSign, LQ = function (x, v) { return lidOf(th, x, v, hw, hd, o.comb, emb ? room : -30); };
         var fine = o.draft ? 1.5 : 0.6, ly = o.lidT, y0 = ledge + 0.05, lkey = key + ['lid', o.comb, emb, room, o.window].join();

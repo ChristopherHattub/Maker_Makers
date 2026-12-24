@@ -19,7 +19,7 @@
         if (s === 1) { // a wooden peg with a cap and a face
           var peg = ell([0, 23.4, 0], [7.2 * hd, 7.4 * hd, 7.2 * hd]);
           return [spun('body', a, 'b', [[R * 0.92, -0.5, 1], [R, 4], [R * 0.92, 11], [R * 0.62, 17.4], [R * 0.4, 19, 1]]), made('head', '#f3c9a5', 'h', peg, [-10, 14.5, -10], [10, 33, 10], { prop: 0.8 }), ['face', ink, faceOn(peg, 2.7 * hd, 22, 0.95, 18.8, tag, draft)],
-            made('hat', c, 'c', any([function (x, y, z) { return Math.max(grow(peg, 1)(x, y, z), 26 - y); }, function (x, y, z) { var r = Math.hypot(x, (z - 2) * 0.88) - 8.6 * hd; return Math.max(r, y - 28, (r - y + 27) * 0.7, -z); }, ball([0, 24 + 8 * hd, 0], 1.3)], 0.5), [-11, 24, -11], [11, 36, 14]),
+            made('hat', c, 'c', any([function (x, y, z) { return Math.max(peg(x, y, z) - clamp(y - 25.4, 0, 1), 25.4 - y); }, function (x, y, z) { var r = Math.hypot(x, (z - 2) * 0.88) - 8.6 * hd; return Math.max(r, y - 28, (r - y + 27.3) * 0.7, -z); }, ball([0, 24 + 8 * hd, 0], 1.3)], 0.5), [-11, 23, -11], [11, 36, 14]),
             made('trim', b, 't', function (x, y, z) { return Math.max(Math.hypot(x, z) - R * 0.99, Math.abs(y - 8.5) - 1.2); }, [-13, 6, -13], [13, 11, 13])];
         }
         if (s === 2) return [spun('body', a, 'b', [[R, -0.5, 1], [R, 1.4, 1], [R * 0.86, 2.6, 1], [H * 0.42, 24, 1]]), ['trim', b, keep('bands' + tag, function () { return merge([[6, 11], [14.6, 18.6]].map(function (q) { function r(y) { return lerp(R * 0.86, H * 0.42, (y - 2.6) / 21.4); } return turnedPiece([[r(q[0]) + 0.05, q[0], 1], [r(q[0]) + 0.6, q[0] + 0.7, 1], [r(q[1]) + 0.6, q[1] - 0.4, 1], [r(q[1]) - 0.2, q[1], 1]], n, null, 1); })); })], spun('head', c, 'h', [[H * 0.3, 21.4, 1], [H * 0.84, 26.4], [H * 0.86, 28.4], [H * 0.5, 32], [0.05, 33, 1]])];
@@ -36,8 +36,8 @@
         }
         if (s === 8) {
           var sk = any([ell([0, 20.6, -0.6], [10.4 * hd, 10.6 * hd, 11 * hd]), both3(ell([6, 14.6, 4.6], [3.6, 2.6, 3.4])), function (x, y, z) { return Math.max(Math.abs(x) - 5.6, Math.abs(y - 9.4) - 4.6, Math.abs(z - 2.6) - 4.6) - 0.6; }], 2.2);
-          var hollow = any([both3(ell([4.3, 18, 10.4], [3, 3.2, 4])), function (x, y, z) { return Math.max(poly2([[0, 15.4], [1.7, 12], [-1.7, 12]])(x, y), 6 - z); }, function (x, y, z) { return Math.max(Math.min(Math.abs(x) - 0.35, Math.abs(Math.abs(x) - 2.6) - 0.35, Math.abs(y - 8.4) - 0.4), 6.2 - z, y - 10.8, 5 - y, Math.abs(x) - 5); }]);
-          return [spun('body', b, 'b', [[R, -0.5, 1], [R, 1, 1], [R * 0.72, 3, 1], [R * 0.72, 3.6, 1], [R, 6.4, 1], [0.05, 6.4, 1]]), made('head', a, 'h', less(sk, hollow), [-13, 4.6, -13], [13, 34, 13], { prop: 0.8 }), made('eyes', c, 'e', both3(function (x, y, z) { return Math.max(ell([4.3, 18, 7], [2, 2.1, 1.6])(x, y, z), -9); }), [-8, 14, 4], [8, 22, 11], { cell: 0.32 })];
+          var hollow = any([both3(ell([4.3, 18, 10.4], [3, 3.2, 4])), function (x, y, z) { return Math.max(poly2([[0, 15.4], [1.7, 12], [-1.7, 12]])(x, y), 6 - z); }, function (x, y, z) { return Math.max(Math.min(Math.abs(x) - 0.35, Math.abs(Math.abs(x) - 2.6) - 0.35, Math.abs(y - 8.4) - 0.9 * (z - 7.1)), 6.2 - z, y - 10.8, 5 - y, Math.abs(x) - 5); }]);
+          return [spun('body', b, 'b', [[R, -0.5, 1], [R, 0.8, 1], [R * 0.76, 2.4, 1], [R * 0.76, 2.8, 1], [R * 1.02, 5.2, 1], [R * 1.02, 6.4, 1], [0.05, 6.4, 1]]), made('head', a, 'h', less(sk, hollow), [-13, 5.9, -13], [13, 34, 13], { prop: 0.8 }), made('eyes', c, 'e', both3(function (x, y, z) { return Math.max(ell([4.3, 18, 7], [2, 2.1, 1.6])(x, y, z), -9); }), [-8, 14, 4], [8, 22, 11], { cell: 0.32 })];
         }
         if (s === 9) {
           var rb = function (x0, y0, z0, q) { return function (x, y, z) { var dx = Math.abs(x) - x0 + q, dy = Math.abs(y) - y0 + q, dz = Math.abs(z) - z0 + q; return Math.min(Math.max(dx, dy, dz), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) - q; }; };

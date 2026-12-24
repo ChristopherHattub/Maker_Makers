@@ -99,7 +99,7 @@
           put3('hatTrim', o.trim, 'hatT', any([less(function (x, y, z) { return Math.max(Math.hypot(x, z) - 10.1, Math.abs(y - HEAD.y - 5.6) - 1.2); }, function (x, y, z) { return Math.hypot(x, z) - 6; }), function (x, y, z) { return Math.max(mitre(x, y, z) - 0.7, Math.min(Math.max(Math.abs(x) - 1, HEAD.y + 5 - y), Math.max(Math.abs(y - HEAD.y - 11.4) - 1, Math.abs(x) - 3.6)), y - HEAD.y - 16, -z); }]), up, over, { cell: 0.36 });
         } else if (hat === 7) {
           put3('hat', o.hatC, 'hat', function (x, y, z) { return Math.max(grow(headBall, 1.8)(x, y, z), HEAD.y + 3.4 - y); }, up, over);
-          put3('hatTrim', o.trim, 'hatT', any([both3(path([[9, HEAD.y + 5, 0, 2.8], [12.6, HEAD.y + 10, 0, 2.2], [13.8, HEAD.y + 14.4, 0, 1.4], [12.8, HEAD.y + 17.6, 0, 0.7]])), less(function (x, y, z) { return Math.max(grow(headBall, 2.4)(x, y, z), Math.abs(y - HEAD.y - 4.2) - 1.1); }, headBall)]), [-18, 20, -14], [18, 42, 14]);
+          put3('hatTrim', o.trim, 'hatT', any([both3(path([[9, HEAD.y + 5, 0, 2.8], [12.6, HEAD.y + 10, 0, 2.2], [13.8, HEAD.y + 14.4, 0, 1.4], [12.8, HEAD.y + 17.6, 0, 0.7]])), less(function (x, y, z) { return Math.max(headBall(x, y, z) - clamp(y - HEAD.y - 2, 1, 2.4), Math.abs(y - HEAD.y - 4.2) - 1.1); }, headBall)]), [-18, 20, -14], [18, 42, 14]);
         } else if (hat === 8) {
           out.push(['hat', o.hatC, keep('tower' + tag, function () { return merge([lathe(selfSupporting([[7.4, HEAD.y + 5], [8.4, HEAD.y + 6.5], [7.6, HEAD.y + 7.4], [7.6, HEAD.y + 11], [9.6, HEAD.y + 13.2], [9.6, HEAD.y + 15], [0.05, HEAD.y + 15]]), 72), crownRing(9.6, 9.6, HEAD.y + 14, 5, 2.4, draft ? 60 : 180, battlement(6))]); })]);
           out.push(['hatTrim', o.trim, keep('towerT' + tag, function () { return lathe([[7.7, HEAD.y + 6.4], [8.3, HEAD.y + 7], [8.3, HEAD.y + 8.4], [7.7, HEAD.y + 9]], 72); })]);
@@ -152,7 +152,7 @@
         var head = any([skull, jaw], dragon ? 0.8 : 1.6), throat = dragon ? cap([6.4, 20, 0], [3.4, 11, 0], 2, 4) : cap([5.4, 18.6, 0], [3, 11, 0], 3, 4.4), base = any([neck, chest, throat, head], 2.6), body = flat(ears ? any([base, ears], 0.7) : base);
         var nx = dragon ? 14.4 : soft ? 11.6 : 12.6, ny = dragon ? 20.6 : soft ? 18.4 : 16.4;
         var cuts = both3z(any([ell([nx, ny, 2.3], [1.1, 0.8, 1.1])].concat(dragon ? [cap([15.6, 17.2, 2.6], [7, 21.4, 4], 0.45)] : sea ? [] : [cap([soft ? 11.6 : 13, soft ? 14.8 : 13.6, 2.4], [soft ? 7.4 : 8.6, soft ? 16.4 : 16, 3.6], 0.45), ell([0.6, 32.4, 4.5], [0.9, 2.4, 1])])));
-        add('knight', col.body, less(body, flat(cuts)), [-15, 0, -10], [20, 39, 10], { prop: 0.7 });
+        add('knight', col.body, less(body, flat(cuts)), [-15, 0, -10], [20, 39, 10], { prop: 0.75 });
         // eyes and brow
         var ex = dragon ? 5.4 : 5, ey = dragon ? 26 : 25.4, ez = 0; for (var i = 9; i > 0; i -= 0.05) if (body(ex, ey, i) < 0) { ez = i; break; }
         add('knightEyes', col.ink, both3z(ell([ex, ey, ez - 0.1], soft ? [1.6, 2, 0.8] : [1.35, 1.35, 0.7])), [2, 21, -9], [9, 30, 9], { cell: 0.28, prop: 0 });
@@ -163,7 +163,7 @@
           crest.push(dragon ? cap([q[0] + 2.4, q[1] - 1.2, 0], [q[0] - 1.6 - 3 * t, q[1] + 3.4 - 1.6 * t, 0], 2.6, 0.5) : sea ? cap([q[0] + 2.2, q[1] - 1, 0], [q[0] - 1.6 - 2 * t, q[1] + 1.2, 0], 2.4, 0.7) : cap([q[0] + 2.6, q[1] - 0.4, 0], [q[0] - (0.8 + 1.2 * Math.sin(t * 3)) * e, q[1] - 0.4 - 1.6 * t, 0], 3.1 * e * (1 - 0.35 * t * t), 1.2));
         }
         if (kind < 2) crest.push(cap([4.4, 31.4, 0], [8, 28.2, 0], 2.2, 1.1)); // forelock
-        add('mane', col.trim, function (x, y, z) { return any(crest, dragon ? 0.2 : 0.5)(x, y, z / 0.72) * 0.8; }, [-19, 0, -6], [12, 40, 6], { prop: 0.7 });
+        add('mane', col.trim, function (x, y, z) { return any(crest, dragon ? 0.2 : 0.5)(x, y, z / 0.72) * 0.8; }, [-19, 0, -6], [12, 40, 6], { prop: 0.75 });
         // what makes each one special, or a bridle
         if (kind === 1) add('horn', col.accent, function (x, y, z) { var t = clamp(((x - 4) * 6.4 + (y - 30) * 11) / 162, 0, 1), dx = x - 4 - 6.4 * t, dy = y - 30 - 11 * t, a = Math.atan2(z, dx * 0.86 - dy * 0.5); return (Math.hypot(dx, dy, z) - lerp(2, 0.5, t) - 0.22 * Math.sin(a + t * 26)) * 0.8; }, [0, 27, -4], [14, 44, 4], { cell: 0.3, prop: 0.7 });
         if (dragon) {
