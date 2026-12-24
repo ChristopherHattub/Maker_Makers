@@ -20,7 +20,7 @@ Script load order at the bottom of `index.html`:
 
 1. `js/programs.js` defines `GENERATORS`, `BUNDLES` and the `PROGRAMS` array built from them (the slot registry).
 2. `js/worldmap.js` holds the homepage world map (layout, camera, hologram hover tiles, minimap, sort and rearrange).
-3. `js/workshop.js` holds the Workshop editor. It loads three.js itself the first time the Workshop opens.
+3. `js/workshop.js` holds the Workshop editor. It loads three.js and the other `js/workshop-*.js` files itself the first time the Workshop opens ([workshop.md](workshop.md)).
 4. `js/guides.js` holds the printing guides list (`GUIDES`) and its search. `js/app.js` holds the router, viewer and printer map. At the end of the file it starts loading the printer data, runs `initSplash()`, then renders the current route.
 
 Leaflet 1.9.4 is served from `vendor/leaflet/` (CSS in the `<head>`, JS before the local scripts).
@@ -62,12 +62,13 @@ Markup is built with template strings and assigned with `innerHTML`. The homepag
 | Slot registry | `PROGRAMS` in `js/programs.js` | Static, edited by hand |
 | Active generator | `activeProgram` in `app.js` | Page session |
 | Homepage sort and tile arrangement | `localStorage` key `mm-home-layout` | Per browser, survives reloads |
-| Workshop scene autosave | `localStorage` key `mm-workshop-v1` (catalog shapes only) | Per browser, survives reloads |
+| Open Workshop project | `localStorage` key `mm-workshop-v1` (shape list) and IndexedDB `mm-workshop`, store `geo` (triangles) | Per browser, survives reloads |
+| Other Workshop projects | IndexedDB `mm-workshop`, store `projects` | Per browser, survives reloads |
 | Model handed to the Workshop | `window.MM_WORKSHOP_INBOX` | Until the Workshop picks it up |
 | Verified printer list | `PUBLIC_PRINTERS`, loaded from `data/public-printers.json` | Page session |
 | Leaflet map and markers | `leafletMap`, `markersLayer`, `userMarker` | Page session |
 
-All persisted state is in `localStorage` only. Every read and write is wrapped in `try/catch`, so the site still works when storage is blocked.
+All persisted state is in `localStorage`, plus IndexedDB for the Workshop. Every read and write handles errors, so the site still works when storage is blocked.
 
 ## Printing guides
 
@@ -100,7 +101,7 @@ These are current behaviors to know about. None are blocking for the static, tru
 
 - **Unescaped HTML on the printer map.** Printer fields are inserted with `innerHTML` without escaping. The printer JSON files are trusted, but live OpenStreetMap results are not. Their name, address and equipment text appear in popups and cards, and their `website` tag becomes an `href`. A `javascript:` URL in that tag would run when clicked. Validate or escape these before the scan results are shown.
 - **Viewer buttons.** The viewer header has Save STL (clicks the generator's own export button, consent modal included) and Send to Workshop. Exporting itself happens inside the generator (STL, and OBJ + MTL zip; there is no 3MF).
-- **Leftover viewer code.** The viewer's placeholder panel still has disabled "Export .STL / .OBJ" and "Download Standalone .HTML" buttons (only visible on empty slots), and `downloadStandaloneHTML()` / `confirmSiteDownload()` in `app.js` are no longer called by anything. Downloads happen inside the generator.
+- **Leftover viewer code.** The viewer's placeholder panel still has disabled "Export .STL / .OBJ" and "Download Standalone .HTML" buttons (only visible on empty slots), and `downloadStandaloneHTML()` in `app.js` is no longer called by anything. Downloads happen inside the generator. `confirmSiteDownload()` is the consent dialog for Workshop downloads.
 - **Candidate popups have no link.** Unverified candidates store their site in `website`, but the popup only links `url`, so candidate popups show no website link.
 - **Silent scan failures.** Overpass errors are swallowed, so a failed scan looks like an empty one.
 - **Distance check is in degrees.** Deciding which verified listings to include in a scan uses a degree distance, not kilometers.

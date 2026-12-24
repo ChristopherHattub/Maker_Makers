@@ -9,7 +9,12 @@
 ├── js/
 │   ├── programs.js          GENERATORS list, BUNDLES (map regions) and the PROGRAMS slot array built from them
 │   ├── worldmap.js          Homepage world map: layout, camera, selection, hologram hover tiles, minimap, sort, rearrange
-│   ├── workshop.js          Workshop: free-range 3D editor (shape catalog, STL import, booleans, STL / OBJ export)
+│   ├── workshop.js          Workshop 3D editor: layout, 3D view, picking, moving, edit panel, merge / cut, undo
+│   ├── workshop-shapes.js   Workshop shape catalog
+│   ├── workshop-tools.js    Workshop holes, colours, groups, lining up, sizes, repeat, print check
+│   ├── workshop-draw.js     Workshop drawing board and picture tracing
+│   ├── workshop-files.js    Workshop import, export, autosave, projects
+│   ├── workshop-worker.js   Workshop background work (solids, print check)
 │   ├── guides.js            Printing guides: GUIDES link list and search
 │   └── app.js               Router, viewer, printer map
 ├── data/
@@ -74,7 +79,7 @@
 | Re-render a hologram tile | `tools/hologram.html`, `scripts/build-holo.py`, `scripts/hologram-config.json` (see [hologram-tiles.md](hologram-tiles.md)) |
 | Change the homepage world map | `js/worldmap.js` |
 | Change the viewer or routing | `js/app.js` |
-| Change the Workshop | `js/workshop.js`, `css/workshop.css` |
+| Change the Workshop | `js/workshop.js`, `js/workshop-*.js`, `css/workshop.css` ([workshop.md](workshop.md)) |
 | Change every generator's layout, tabs or exports | `programs/shared/generator-core.js`, `programs/shared/generator.css` |
 | Change the look | `css/styles.css` |
 | Change page layout or add a screen | `index.html` (and `js/app.js` for navigation) |

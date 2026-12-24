@@ -1122,7 +1122,7 @@ function wsInspectorHTML() {
         ${on('hole', 'hole', 'Hole', 'Make it a hole that cuts other shapes', sel.every(x => x.hole))}${on('multi', 'multi', WS.multi ? 'Picking' : 'Pick more', 'Pick more shapes (or hold Shift)', WS.multi)}${wsBtn('lock', 'lock', 'Lock', 'Keep it from moving')}</div></div>
     ${wsCombineHTML()}
     ${one && o.params ? wsParamHTML(o) : ''}
-    <div class="ws-block"><div class="ws-seg" role="group" aria-label="Tool">${seg.map(([m, i, l, k]) => `<button data-a="mode:${m}" aria-pressed="${WS.mode === m}" title="${l} (${k})">${wsIcon(i)}<span>${l}</span></button>`).join('')}</div>
+    <div class="ws-seg ws-modes" role="group" aria-label="Tool">${seg.map(([m, i, l, k]) => `<button data-a="mode:${m}" aria-pressed="${WS.mode === m}" title="${l} (${k})">${wsIcon(i)}<span>${l}</span></button>`).join('')}</div><div class="ws-block">
       ${wsPadHTML()}
       ${WS.mode === 'scale' ? '' : `<div class="ws-steps"><span>Snap</span>${[[0, 'Off'], [1, '1'], [5, '5'], [10, '10 mm']].map(([n, l]) => `<button data-a="step:${n}" aria-pressed="${WS.step === n}">${l}</button>`).join('')}</div>`}
       ${WS.mode === 'translate' ? '<label class="ws-lift"><span>Above the bed</span><input type="text" inputmode="decimal" data-lift aria-label="Height above the bed, millimetres" autocomplete="off"></label>' : ''}</div>

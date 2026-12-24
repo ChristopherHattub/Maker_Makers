@@ -51,7 +51,7 @@ There are no automated tests or linters for the site. Check by hand:
 1. Start `npm run dev`.
 2. Load the home screen. Check the map tiles, the hologram on hover, the details panel, search, sort and the header buttons.
 3. Open a generator and check the viewer, the iframe, Save STL and Send to Workshop.
-4. Open the Workshop and add a shape and a generator.
+4. Open the Workshop. Add a shape and a generator, make a hole, undo it, save an STL, then reload and check that everything is still there.
 5. Open the printer map and check the markers, the directory and the status line.
 6. Open Printing Guides from the header, search for a word, filter by topic chip and check that the links open.
 7. Resize the window to a phone width and check the layout.

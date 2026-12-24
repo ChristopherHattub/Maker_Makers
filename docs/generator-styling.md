@@ -322,7 +322,7 @@ Use these in `mount()` so extra controls look like the rest of the panel:
 
 ## Workshop embed
 
-Loaded with `?embed=workshop`, the engine shows only the Parametric controls and posts the built model to the parent after every rebuild (`mm-model`); the parent can send `mm-set-params`. A generator whose state lives outside its parameters (placed stamps, carves) should define `embedState: { get(), set(v) }` so that state survives the trip. Nothing else is needed per generator. See [workshop.md](workshop.md).
+Loaded with `?embed=workshop`, the engine hides its header, 3D view and Print tab, and posts the model to the parent after every rebuild or paint change (`mm-model`: `params`, `state`, `paints`, and `parts` with `positions`, `color` and, once painted, `pal` plus a `tint` index per triangle). The parent can send `mm-set-params` (`params`, `state`, `paints`) and `mm-pick`, a click on the model in the Workshop's own view, which paints on the Color tab and otherwise goes to the active tab's `onPick`. A generator whose state lives outside its parameters (placed stamps, carves) should define `embedState: { get(), set(v) }` so that state survives the trip. Nothing else is needed per generator. See [workshop.md](workshop.md).
 
 ## Disclaimer
 

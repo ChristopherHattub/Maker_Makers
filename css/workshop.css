@@ -148,6 +148,8 @@ body.on-workshop footer { display: none; }                      /* the disclaime
 .ws-b.ws-go { background: var(--bp-green); color: #04202c; font-weight: 700; }
 .ws-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .ws-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); }
+/* always in reach: pinned to the edge of the panel while its own place is scrolled away */
+.ws-modes { position: sticky; top: -0.4rem; bottom: -0.4rem; z-index: 2; margin-bottom: 0.5rem; background: #071a38; box-shadow: 0 0 0 4px var(--bp-bg-panel); }
 .ws-seg button span { white-space: nowrap; }
 .ws-seg button { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 36px; border: 0; border-radius: 8px; background: transparent; }
 .ws-seg button[aria-pressed="true"], .ws-steps button[aria-pressed="true"] { background: var(--bp-cyan); color: #04202c; font-weight: 700; }
