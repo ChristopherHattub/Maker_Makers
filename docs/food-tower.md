@@ -42,7 +42,7 @@ Only foods that make a good tower are served. The first version had 35, and 11 o
 
 Where a food sticks out past the one below, `placeItems` draws its underside in to a 45 degree slope that starts at the top edge of the lower food (`SLOPE`). The foods hold each other up with no material between them, and stay separate and recognizable. They overlap by 0.6 mm (`SINK`), which is what fuses them into one print.
 
-In a test of 8 random 14-food Normal towers with neat drops, 3 had a red spot; sloppy or Wobbly towers do worse.
+In a test of 8 random 14-food Normal towers with neat drops, 2 had a red spot; sloppy or Wobbly towers do worse.
 
 ## Editing and printing the tower
 

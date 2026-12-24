@@ -21,15 +21,17 @@
         var out = [], under = null;
         items.forEach(function (s, n) {
           if (!FOODS[s.k]) return;
-          var it = makeItem(s.k, s.s), by = {}, low = 1e9, top = -1e9, rim = [];
+          var it = makeItem(s.k, s.s), by = {}, low = 1e9, top = -1e9, rim = [], wide = 0;
           var shells = it.shells.map(function (sh) {
             var p = sh.p, o = new Float64Array(p.length);
             for (var i = 0; i < p.length; i += 3) { var v = rot(s.q, [p[i], p[i + 1], p[i + 2]]); for (var j = 0; j < 3; j++) o[i + j] = v[j] + s.p[j]; if (!sh.soft) { low = Math.min(low, o[i + 1]); top = Math.max(top, o[i + 1]); } }
-            return { c: sh.c, soft: sh.soft, p: o };
+            var reach = 0; for (i = 0; i < p.length; i += 3) reach = Math.max(reach, Math.hypot(p[i], p[i + 2])); wide = Math.max(wide, reach);
+            return { c: sh.c, soft: sh.soft, p: o, reach: reach };
           });
           if (under && Math.abs(low - under.top) < 4) shells.forEach(function (sh) {
+            var deep = sh.soft ? 0 : Math.min(0.7, (wide - sh.reach) * 0.4); // a filling stays under its skin when both are drawn in
             var p = sh.p; for (var i = 0; i < p.length; i += 3) {
-              var h = outside(under.rim, p[i], p[i + 2]), may = Math.max(0, p[i + 1] - under.top) * SLOPE + 0.3; if (h.d <= may) continue;
+              var h = outside(under.rim, p[i], p[i + 2]), may = Math.max(0, p[i + 1] - under.top) * SLOPE + 0.3 - deep; if (h.d <= may) continue;
               var f = (may + (h.d - may) * 0.03) / h.d; p[i] = h.x + (p[i] - h.x) * f; p[i + 2] = h.z + (p[i + 2] - h.z) * f; // the 0.03 keeps points apart
             }
           });

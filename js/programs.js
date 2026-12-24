@@ -824,7 +824,7 @@ const GENERATORS = [
     category: 'ANIMALS // DINOSAURS',
     thumbnailUrl: 'assets/thumbnails/dino-builder.svg',
     programUrl: 'programs/dino-builder.html',
-    description: 'Build a T-rex, Stegosaurus or Triceratops: pick the species, head, tail, plates and horns. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A baby T-rex, stegosaurus, triceratops or long-neck with big sparkly eyes. Set the snout, fangs, horns, frill, back plates, tail spikes and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 77,
@@ -833,7 +833,7 @@ const GENERATORS = [
     category: 'ANIMALS // FANTASY',
     thumbnailUrl: 'assets/thumbnails/dragon-maker.svg',
     programUrl: 'programs/dragon-maker.html',
-    description: 'A heraldic dragon in four poses (sitting, prowling, rearing with a roar, asleep): a wedge head with horns and fangs, raised bat wings with finger bones, belly plates, back blades and a spade tail wrapped round its feet. Set size, head, horns, wing size and spread, blades and tail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A chubby big-eyed dragon that sits, prowls, rears up or sleeps. Pick the wings, horns, back spikes, tail tip and tummy plates, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 78,
@@ -842,7 +842,7 @@ const GENERATORS = [
     category: 'ANIMALS // PETS',
     thumbnailUrl: 'assets/thumbnails/cat-sculptor.svg',
     programUrl: 'programs/cat-sculptor.html',
-    description: 'Sitting, loaf or curled-up cat: tune body, head, ears, eyes and tail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed kitten that sits, stands, loafs, begs or curls up asleep. Choose the coat, from tuxedo to calico, ears, whiskers, cheeks and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 79,
@@ -851,7 +851,7 @@ const GENERATORS = [
     category: 'ANIMALS // PETS',
     thumbnailUrl: 'assets/thumbnails/dog-builder.svg',
     programUrl: 'programs/dog-builder.html',
-    description: 'A sitting dog with presets for pug, corgi, husky and puppy: tune snout, ears and tail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed puppy that sits, stands, lies down, begs or curls up. Choose floppy or pointy ears, the snout, coat markings and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 80,
@@ -878,7 +878,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/turtle-tortoise.svg',
     programUrl: 'programs/turtle-tortoise.html',
-    description: 'A turtle or high-domed tortoise, with a solid shell or an open trinket dish in the shell. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A smiling turtle, tortoise or sea turtle with a patterned shell in plates, dots, hearts or a swirl, or an open shell that holds trinkets. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 83,
@@ -887,7 +887,7 @@ const GENERATORS = [
     category: 'ANIMALS // BIRDS',
     thumbnailUrl: 'assets/thumbnails/owl-stacker.svg',
     programUrl: 'programs/owl-stacker.html',
-    description: 'One owl or a totem of up to three owls stacked head on head: tune eyes, tufts, wings and belly feathers. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A round-eyed owl, or a totem of two or three. Choose the kind, ear tufts, wing pose and feather marks, then dress up the one on top with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 84,
@@ -896,7 +896,7 @@ const GENERATORS = [
     category: 'ANIMALS // BIRDS',
     thumbnailUrl: 'assets/thumbnails/penguin-pals.svg',
     programUrl: 'programs/penguin-pals.html',
-    description: 'A penguin with an optional chick, scarf or party hat. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A round penguin with a fluffy chick by its side. Pick a little blue, emperor, rockhopper or sky fairy penguin and wave its flippers, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 85,
@@ -905,7 +905,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/octopus-squid.svg',
     programUrl: 'programs/octopus-squid.html',
-    description: 'A dome octopus or tall squid with arms curling flat on the bed: set arm count, curl and length. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A wide-eyed octopus, dumbo octopus or squid with 5 to 10 curling arms, suckers and skin markings. Dress it up with hats, glasses, scarves, arm warmers and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 86,
@@ -914,7 +914,7 @@ const GENERATORS = [
     category: 'ANIMALS // WOODLAND',
     thumbnailUrl: 'assets/thumbnails/mushroom-critters.svg',
     programUrl: 'programs/mushroom-critters.html',
-    description: 'A mushroom gnome with a spotted cap, a frog or a snail. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A mushroom gnome, a frog, a snail or a hedgehog. Change the spotted cap, the shell and the spines, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 87,
@@ -923,7 +923,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/shark-trophy.svg',
     programUrl: 'programs/shark-trophy.html',
-    description: 'One or two swept shark fins cutting through a wave top on a stepped plinth: tune fin, waves and base. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A grinning reef shark, great white, hammerhead or whale shark leaping or peeking out of the waves on a trophy base, or swimming along without one. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 88,
@@ -932,7 +932,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/elephant-builder.svg',
     programUrl: 'programs/elephant-builder.html',
-    description: 'A chunky elephant with the trunk resting or raised: tune body, legs, head, ears and tusks. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eared baby elephant or woolly mammoth that stands, sits or lies down, with its trunk down, up or curled. Set the tusks and ears, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 89,
@@ -941,7 +941,7 @@ const GENERATORS = [
     category: 'ANIMALS // CREATURES',
     thumbnailUrl: 'assets/thumbnails/monster-maker.svg',
     programUrl: 'programs/monster-maker.html',
-    description: 'Seven creature archetypes, each its own model with its own sliders: a gumdrop buddy, a classic grey with almond eyes, a pilot in a flying saucer, a one-eyed brute on its knuckles, a melting slime with eye stalks, a bug alien and a horned yeti. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Seven friendly monsters: gumdrop buddy, classic grey, saucer pilot, cyclops brute, slime blob, bug alien and yeti beast, with one to five eyes, horns, antennae, shaggy fur or tentacles. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 90,
@@ -950,7 +950,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/horse-builder.svg',
     programUrl: 'programs/horse-builder.html',
-    description: 'A horse, pony or unicorn, standing, kneeling or rearing: tune neck, head, legs, mane, tail and face markings. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed horse, pony, unicorn or zebra that stands, lies down, rears or sits. Choose the mane, tail and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 108,
@@ -995,7 +995,7 @@ const GENERATORS = [
     category: 'CRITTERS // BUGS',
     thumbnailUrl: 'assets/thumbnails/bee-beetle-bugs.svg',
     programUrl: 'programs/bee-beetle-bugs.html',
-    description: 'A bug picker: a honey bee, a ladybug, a stag beetle or a dragonfly, each lying on its belly so it prints with no supports. Choose the wing style (flat on the bed, raised in a V, or folded on the back as wing covers), wing size, shape and veins, the antenna length, thickness and spread, the number of body segments with their grooves, and a plain, striped or spotted pattern with the spot count and size. Stag beetles get adjustable mandibles; legs lie flat and can be switched off. Unprinted. Paint parts in the Color tool and export .STL.'
+    description: 'A chubby honey bee, ladybug, stag beetle, dragonfly, butterfly or caterpillar with feelers, stubby legs and raised wings. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 132,
@@ -1004,7 +1004,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/crab-lobster.svg',
     programUrl: 'programs/crab-lobster.html',
-    description: 'A claw-forward crab or lobster that prints with no supports and a pincer that really moves: each claw rests on the bed and its pincer swings on a print-in-place hinge with a clearance you set. Pick crab or lobster, claw size and pose (guarding, spread, pinching together, arms wide), a matching pair or a big-claw fiddler, 2 to 5 legs per side, eye stalk length, and a smooth, ribbed, bumpy, plated or spiky shell. Unprinted: the hinge clearance is untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'A stalk-eyed crab, lobster or hermit crab that guards, spreads, pinches or waves its claws. Set the claws, legs, feelers and shell markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 124,
@@ -1013,7 +1013,7 @@ const GENERATORS = [
     category: 'ANIMALS // CUDDLY',
     thumbnailUrl: 'assets/thumbnails/bear-builder.svg',
     programUrl: 'programs/bear-builder.html',
-    description: 'A chunky, cuddly bear that prints with no supports. Pick a brown, polar, panda or koala bear, sit it, stand it, have it wave or put it on all fours, then choose round, small, big fluffy or pointy ears, a belly patch (oval, heart or round), a scarf and a beanie or party hat. Tune size, chunkiness, head, snout, ears and eyes. Paint parts in the Color tool and export .STL.'
+    description: 'A cuddly brown bear, polar bear, panda or koala that sits, stands, waves or walks. Choose the ears and tummy patch, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 139,
