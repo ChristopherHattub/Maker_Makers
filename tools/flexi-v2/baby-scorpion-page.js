@@ -119,7 +119,7 @@
           dial(FACE, 'Claws and legs', 'clawSize', 'Claw size', 90, 120), select(FACE, 'Claws and legs', 'pincers', 'Pincers', PINCERS), dial(FACE, 'Claws and legs', 'legLength', 'Leg length', 85, 130), dial(FACE, 'Claws and legs', 'pawSize', 'Toe size', 85, 115), select(FACE, 'Claws and legs', 'feet', 'Toes', FEET), select(FACE, 'Claws and legs', 'knees', 'Coloured knees', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 4, max: 7, step: 1, value: 6 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 92, 115), select(FACE, 'Tail', 'tailTip', 'Tail tip', TAILS), select(FACE, 'Tail', 'ridges', 'Tail bumps', ['Off', 'On']),
           dial(FACE, 'Pose on screen', 'rear', 'Raised tail', 0, 100),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
         tabs: [page.tab],

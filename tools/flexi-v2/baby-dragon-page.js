@@ -126,7 +126,7 @@
           select(FACE, 'Spikes and tail', 'spikes', 'Back spikes', SPIKES), dial(FACE, 'Spikes and tail', 'spikeSize', 'Spike size', 70, 140), { group: 'Spikes and tail', key: 'links', label: 'Tail links', unit: '', min: 4, max: 11, step: 1, value: 8 },
           dial(FACE, 'Spikes and tail', 'tailSize', 'Tail thickness', 85, 115), dial(FACE, 'Spikes and tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Spikes and tail', 'tailTip', 'Tail tip', TAILS),
           dial(FACE, 'Paws', 'pawSize', 'Paw size', 85, 115), select(FACE, 'Paws', 'claws', 'Claws', ['Off', 'On']),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
         tabs: [page.tab],

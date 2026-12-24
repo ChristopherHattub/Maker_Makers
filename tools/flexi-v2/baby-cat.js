@@ -49,7 +49,7 @@
         var peg = 4.9 + 1.5 - 1.84;
         R.add('chest', 'chest', soft(bodyF, [seam(0, 1)]), fur, { box: [[-bw, 0, -26], [bw, CHIN + 13, 20]], add: any([L.jNeck.post(CHIN - 10, 3.7), L.joints[0].peg(peg + 3)]) });
         R.add('waist', 'waist', soft(bodyF, [seam(0, -1), seam(1, 1)]), fur, { box: [[-bw, 0, -36], [bw, CHIN, 0]], add: L.joints[1].peg(peg) });
-        R.add('rump', 'rump', soft(bodyF, [seam(1, -1)]), fur, { box: [[-bw, 0, -L.end - 3], [bw, 40, -14]] });
+        R.add('rump', 'rump', soft(any([bodyF, around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)], 2), [seam(1, -1)]), fur, { box: [[-bw, 0, -L.end - 3], [bw, 40, -14]] });
 
         // ---- legs: each turns on an axle in the body; elbow and wrist are grooves ----
         var fk = p.pawSize / 100, boots = Math.round(p.paws) === 2;

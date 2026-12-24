@@ -119,7 +119,7 @@
         var snout = Math.round(p.snout), sl = [1, 0.9, 0.66][snout], sw = [1, 1.24, 1.12][snout], chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 22 * hk, tip = 34 * sl * hk;
         var headF = any([ell([0, 9 * hk, -0.6 * hk], [14.6 * hk, 10.4 * hk, 13 * hk]), ell([0, 5.6 * hk, 15 * sl * hk], [9.4 * sw * hk, 7 * hk, 19.4 * sl * hk]), ell([0, 5 * hk, tip - 7 * hk], [7.4 * sw * hk, 6 * hk, 7.4 * hk])].concat([-1, 1].map(function (s) { return ell([s * 8.6 * hk, 5.6 * hk, 2 * hk], [(7 + 1.8 * chk) * hk, 6.4 * hk, 9.4 * hk]); })), 5);
         var bumps = [-1, 1].map(function (s) { return ell([s * 8.2 * hk * eg, 17 * hk, 1.6 * hk], [6.4 * hk, 6.6 * hk, 7 * hk]); }), nose = [-1, 1].map(function (s) { return ell([s * 3 * hk * sw, 10 * hk, tip - 6.4 * hk], [2.8 * hk, 2.6 * hk, 3.4 * hk]); });
-        headF = any([headF, any(bumps), any(nose, 1)], 2.6);
+        headF = any([any([headF, any(bumps), any(nose, 1)], 2.6), around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)], 2);
         var wall = L.end - g / 2, sock = around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0), HB = { box: [[-W, 0, -L.end - 2], [W, 27 * hk, 45]] };
         R.bone('head', 0, [[sock, 0.3], [function (x, y, z) { return -z - wall; }, 0]]);
         key('snout', 'cheeks', 'eyeGap');
