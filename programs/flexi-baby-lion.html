@@ -312,7 +312,7 @@
       // A ball under 4.5 mm would slip out of a plain round cavity (tools/flexi/check-joints.mjs): its underside tapers at 45 degrees and so
       // does the cavity, which leaves a hole at the bed that is smaller than the ball.
       function hitch(z0, R, g, bed) {
-        var K = R < 4.5 ? 0.76 * R : BIG, slack = 1.25 * g, cz = z0 - R - 0.9, h = bed + 0.7 * R, stem = 0.46 * R, Rs = R + g, flare = Math.min(0.87, Math.asin((R - 0.45) / (R + g))), ca = Math.cos(flare), sa = Math.sin(flare);
+        var K = R < 4.5 ? 0.76 * R : BIG, slack = 1.25 * g, cz = z0 - R - 0.9, h = bed + 0.7 * R, stem = 0.46 * R, Rs = R + g, flare = Math.min(0.87, Math.asin((R - (R < 4.5 ? 0.9 : 0.45)) / (R + g))), widen = R < 4.5 ? clamp((R - 0.3 - stem - g) / Math.sqrt(Rs * Rs - (R - 0.3) * (R - 0.3)), 0.1, 0.36) : 0.4, ca = Math.cos(flare), sa = Math.sin(flare);
         return {
           c: [0, h, cz], R: R,
           peg: function (len) {          // the ball and its stem, reaching len mm forward into its host
@@ -323,11 +323,18 @@
           },
           cut: function (x, y, z) {      // cavity and flared mouth, as a bone cut (positive inside)
             var a = z - cz, w = y - h, r = Math.sqrt(a * a + x * x), d = Math.max(Math.sqrt(r * r + w * w) - Rs, (r - w) * 0.7071 - K - slack);
-            if (w > 0) d = Math.min(d, Math.max((r + w) * 0.7071 - Rs, w - Rs * 1.36));    // roof
+            if (w > 0) d = Math.min(d, Math.max((r + w) * 0.7071 - Rs, w - Rs * 1.36, Rs * 0.7071 - w));    // roof, from where it touches the ball's cavity
             var q = Math.sqrt(x * x + (w > 0 ? w * w : 0));
-            return -Math.min(d, Math.max(Math.min(q * ca - a * sa, (q - stem - g - 0.4 * a) * 0.93), -a));    // mouth, with room for the stem down to the bed
+            return -Math.min(d, Math.max(Math.min(q * ca - a * sa, (q - stem - g - widen * a) * 0.93), -a));    // mouth, with room for the stem down to the bed
           }
         };
+      }
+
+      // Solid all round the socket for ball r of joint J, up to the gap plane. A rounded head or stub curves away before it gets there
+      // and leaves the ball nothing to hold on to, so its shape needs this added. Drawn like the socket, along +z.
+      function cuff(J, r, g, wall, high) { // wall: thickness beside the cavity, high: not taller than this
+        var w = r + g + (wall || 2.8), top = Math.min(J.c[1] + 1.36 * (r + g) + 1.4, high || 99), z1 = J.c[2] + r + 0.9 - g / 2;
+        return function (x, y, z) { var X = Math.abs(x) / w, Y = Math.max(y, 0) / top; return Math.max((Math.pow(X * X * X * X + Y * Y * Y * Y, 0.25) - 1) * Math.min(w, top) * 0.9, J.c[2] - 2 - z, z - z1); };
       }
 
       // ---- Click-in ball joint for a piece printed on its own ----
@@ -446,7 +453,7 @@
 
       // ---- Chains of links (arms, tails), printed in place ----
       // A link is drawn on its own with the middle of its inner ball at the origin and the chain running along +z.
-      // Its sizes: { r: ball radius, w, h: half width and height, from: the gap in front, to: the gap at the far end, next: where the next ball sits }.
+      // Its sizes: { r: ball radius, w, h: half width and height (side, top: how far its own shape reaches, if that is further), from: the gap in front, to: the gap at the far end, next: where the next ball sits }.
       // Moves a shape or a triangle list from a link's own frame to its place in the chain.
       // The result is kept with the list, so a link that did not change stays the same array from build to build.
       function placeRing(tris, at) {
@@ -480,7 +487,7 @@
       function linkJoint(a, b, g, slotted) {
         var own = hitch(a.from, a.r, g, 0), peg = own.peg(a.from + 1.5 - 0.46 * a.r); // ends inside the wall before the next ball
         var sl = a.slope || 0.33, lift = a.lift || 0, fk = 0.94 / Math.sqrt(1 + Math.max(0, sl * sl + lift * lift - 0.11)); // slope: how far it can curl sideways, lift: how far it can curl up
-        var front = function (x, y, z) { return (a.from + g / 2 + sl * Math.hypot(x, 0.4 * (y - a.r)) + lift * Math.max(y - a.r, 0) - z) * fk; };
+        var front = function (x, y, z) { return (a.from + g / 2 + sl * Math.hypot(x, (a.ky === undefined ? 0.4 : a.ky) * (y - a.r)) + lift * Math.max(y - a.r, 0) - z) * fk; };
         var fin = function (x, y, z) { // fills the slot above the stem, sloping so the chain can still curl up
           return Math.max(Math.abs(x) - 0.44 * a.r, (y - a.r * 1.25 - (z + 0.2 * a.r) * 1.05) * 0.69, y - a.h * 0.86, -z - 0.2 * a.r, z - a.from - 1.4);
         };
@@ -543,7 +550,9 @@
         links.forEach(function (a, i) {
           var b = links[i + 1], prev = links[i - 1], tip = !b, id = o.id + i, J = linkJoint(a, b, g, prev ? openLink(prev, a, g) : !!o.first), k = tip ? 0.3 : a.round || 1.4;
           if (b && !openLink(a, b, g)) J.cuts[1] = [socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, true), 0];
-          var shape = o.shape && o.shape(a, i, tip) || linkBody(a, tip), top = function (z, x) { var y = a.h + 4; while (y > 0 && S.bones[id].at(x || 0, y, z) > 0) y -= 0.1; return y; };
+          var shape = o.shape && o.shape(a, i, tip) || linkBody(a, tip), rim = b && b.r < 3.1 && cuff(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, 1.4, 0.88 * a.h);
+          if (rim) shape = any([shape, rim], 0.8); // a slim round link has hardly any wall beside the ball near the bed
+          var top = function (z, x) { var y = a.h + 4; while (y > 0 && S.bones[id].at(x || 0, y, z) > 0) y -= 0.1; return y; };
           var f = function (x, y, z) { return smax(smax(shape(x, y, z), J.front(x, y, z) + 0.1, 1.4), z - a.to + g / 2 + 0.1, k); };
           var box = { box: [[-a.w - 9, 0, -a.r - 2], [a.w + 9, a.h + 14, a.to + 18]], cell: o.fine };
           a.front = J.front;
@@ -556,7 +565,7 @@
           var first = S.entries.length;
           S.key = o.key(i);
           S.bone(id, 0, J.cuts.concat(o.cuts ? o.cuts(a, i) : []));
-          S.add(id, id, f, o.color(i), { add: J.hook, box: [[-a.w - 3, 0, -a.r - 2], [a.w + 3, a.h + 3, a.to + (tip ? 3 : 1)]], sole: o.sole && o.sole(a, i) });
+          S.add(id, id, f, o.color(i), { add: J.hook, box: [[-(a.side || a.w) - 3, 0, -a.r - 2], [(a.side || a.w) + 3, (a.top || a.h) + 3, a.to + (tip ? 3 : 1)]], sole: o.sole && o.sole(a, i) });
           if (o.deco) o.deco(a, i, { id: id, tip: tip, at: S.bones[id].at, mid: lerp(a.from, a.to, tip ? 0.3 : 0.56), top: top, box: box });
           if (sig) seen[sig] = { id: id, bone: S.bones[id], list: S.entries.slice(first) };
         });
@@ -567,6 +576,20 @@
           if (e.bone.indexOf(id) !== 0 || isNaN(e.bone.slice(id.length))) return;
           R.entries.push({ bone: rename ? rename(e.bone) : e.bone, name: rename ? rename(e.name) : e.name, tris: placeRing(e.tris, chain[+e.bone.slice(id.length)]), color: e.color });
         });
+      }
+      // A forearm and hand (or a shin and foot) that lie on the bed in front of an upper leg and hook into it with the same ball joints as a
+      // tail, so elbows, wrists, knees and ankles really bend. links: sizes, inner one first. at: { x, z, turn } of the first ball, inside the upper leg.
+      // The upper leg needs `host` melted into its shape and `cuts` among its cuts.
+      function foreLeg(links, g, at) {
+        sizeLinks(links, g);
+        var a = links[0], J = hitch(a.from, a.r, g, 0), c = Math.cos(at.turn), s = Math.sin(at.turn);
+        function own(f) { return function (x, y, z) { x -= at.x; z -= at.z; return f(x * c - z * s, y, x * s + z * c); }; }
+        var w = a.r + g + 2.2;
+        return {
+          links: links, chain: runLinks(links, at.x, at.z, at.turn, function () { return 0; }), own: own,
+          host: own(any([cuff(J, a.r, g, 2.2), cap([0, w * 0.76, -0.6], [0, w * 0.76, a.from - 1], w)], 1)),
+          cuts: [[own(socket(J, a.r, g, true)), 0.3], [own(function (x, y, z) { return Math.min(z - a.from + g / 2, (z - a.from + a.h + 1.5 - y) * 0.7071); }), 0]] // above the joint the upper leg may lean out over it
+        };
       }
       // For something bigger than its link (a saddle, wings): it may reach past the ends of link a once it is above height y0.
       function above(a, y0, g) { return function (x, y, z) { var past = Math.max(a.front(x, y, z), z - a.to + g / 2); return Math.min(past, y0 + Math.max(past, 0) - y); }; } // the reach slopes up at 45°
@@ -989,8 +1012,13 @@
         L.jNeck = snap([0, CHIN + 6.6, HZ - 1], 5, 3, 11.5, 0.52);
         L.side = [9.4 * ck, 10.4 * ck];
         var n = Math.round(p.links), tk = p.tailSize / 100;
-        for (i = 0; i < n; i++) { var t = i / Math.max(n - 1, 1); L.links.push({ r: lerp(4.7, 4.1, t) * Math.sqrt(Math.max(tk, 1)), w: lerp(6.8, 5.9, t) * tk, h: lerp(12.6, 11, t) * tk, len: 14 * tk, wall: 2.6, slope: 0.5 }); }
+        for (i = 0; i < n; i++) { var t = i / Math.max(n - 1, 1); L.links.push({ r: clamp(lerp(4.45, 4.1, t) * Math.sqrt(Math.max(tk, 1)), 3.9, 4.45), w: lerp(6.8, 5.9, t) * tk, h: lerp(12.6, 11, t) * tk, len: 14 * tk, wall: 2.6, slope: 0.5 }); }
         sizeLinks(L.links, g);
+        L.limbs = {}; // front legs: a forearm and a paw; hind legs: a paw
+        [['FL', -1, 0], ['FR', 1, 0], ['HL', -1, 1], ['HR', 1, 1]].forEach(function (q) {
+          var hind = q[2], x = L.side[hind] + (hind ? 9.6 : 6.6), paw = { r: 3.3, w: 6.1, h: 10, len: 9, slope: 0.4 };
+          L.limbs[q[0]] = foreLeg(hind ? [paw] : [{ r: 3.2, w: 5.8, h: 9.8, wall: 2.6, slope: 0.4 }, paw], g, { x: q[1] * x, z: hind ? -20.4 : 9.4, turn: q[1] * (hind ? 0.12 : 0.05) });
+        });
         L.r0 = 35.6; L.end = L.r0 + L.links[0].from; L.joint0 = hitch(L.links[0].from, L.links[0].r, g, 0);
         L.chain = runLinks(L.links, 0, -L.r0, Math.PI, function (i) { return -0.2 * p.curl / 100 * Math.min(0.5 + i * 0.25, 1); });
         return L;
@@ -1024,31 +1052,43 @@
         var peg = 4.9 + 1.5 - 1.84;
         R.add('chest', 'chest', soft(bodyF, [seam(0, 1)]), fur, { box: [[-bw, 0, -26], [bw, CHIN + 13, 20]], add: any([L.jNeck.post(CHIN - 10, 3.7), L.joints[0].peg(peg + 3)]) });
         R.add('waist', 'waist', soft(bodyF, [seam(0, -1), seam(1, 1)]), fur, { box: [[-bw, 0, -36], [bw, CHIN, 0]], add: L.joints[1].peg(peg) });
-        R.add('rump', 'rump', soft(bodyF, [seam(1, -1)]), fur, { box: [[-bw, 0, -L.end - 3], [bw, 40, -14]] });
+        R.add('rump', 'rump', any([soft(bodyF, [seam(1, -1)]), around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)], 1.5), fur, { box: [[-bw, 0, -L.end - 3], [bw, 40, -14]] });
 
-        // ---- legs: each turns on an axle in the body; elbow and wrist are grooves ----
-        var fk = p.pawSize / 100, boots = Math.round(p.paws) === 2;
+        // ---- legs: each turns on an axle in the body; elbows, wrists and ankles are ball joints on the bed ----
+        var fk = p.pawSize / 100;
         [['legFL', -1, 0], ['legFR', 1, 0], ['legHL', -1, 1], ['legHR', 1, 1]].forEach(function (q) {
-          var id = q[0], s = q[1], hind = q[2], x0 = L.side[hind], c = hind ? HIP : SHOULDER, X = x0 + (hind ? 6 : 5.6), px = X + (hind ? 4.4 : 0.8), pz = hind ? -10 : 28, limb, toes = [], tips = [];
-          if (hind) limb = groove(any([ell([X - 0.4, c[0] + 1, c[1]], [6.6, 13.6, 12.6]), cap([X + 2.4, 7, c[1] + 4], [px, 4, pz - 4], 5, 4.4 * fk)], 2), function (x, y, z) { return z - c[1] - 11 - 0.5 * (y - 6); }, 0.65, 1.1);
-          else limb = groove(groove(any([ell([X - 0.6, c[0], c[1]], [6, 9.6, 8.4]), path([[X - 0.2, 11, 7, 5.8], [X + 0.3, 6.2, 14.5, 5.4], [px, 4.8, pz - 3.2, 5 * fk]])], 1.5), function (x, y, z) { return z - 14.6 - 0.3 * (y - 6); }, 0.65, 1.1), function (x, y, z) { return z - 21.6; }, 0.65, 1.1);
-          [-1.5, -0.5, 0.5, 1.5].forEach(function (t) {
-            var tx = px + t * 2.7 * fk, tz = pz + (4.6 - Math.abs(t) * 1.2) * fk;
-            toes.push(cap([px + t * 2 * fk, 3.8 * fk, pz - 1], [tx, 2.7 * fk, tz], 2.6 * fk, 2.3 * fk));
-            tips.push(ell([tx, 1.5 * fk, tz + 1.6 * fk], [1.35 * fk, 1.4 * fk, 1.25 * fk]));
-          });
-          var paw = any([ell([px, 3.4, pz - 1], [5.6 * fk, 4.6 * fk, 6.2 * fk])].concat(toes), 0.8), leg = any([limb, paw], 0.8), f = function (x, y, z) { return leg(s * x, y, z); };
-          var box = { box: [[Math.min(s * (x0 - 8), s * (X + 14)), 0, hind ? -43 : -8], [Math.max(s * (x0 - 8), s * (X + 14)), hind ? 31 : 28, hind ? 2 : 42]], cell: draft ? 1.2 : 0.65 };
-          R.bone(id, 0, [[function (x) { return x0 + g + 0.2 - s * x; }, 0]]);
-          key('pawSize');
+          var id = q[0], s = q[1], hind = q[2], x0 = L.side[hind], c = hind ? HIP : SHOULDER, X = x0 + (hind ? 6 : 5.6), LL = L.limbs[id.slice(3)], end = LL.links.length - 1, foot = LL.links[end], zf = foot.from + (hind ? 5.6 : 6.4);
+          var upper = hind ? ell([X - 0.4, c[0] + 1, c[1]], [6.6, 13.6, 12.6]) : any([ell([X - 0.6, c[0], c[1]], [6, 9.6, 8.4]), path([[X - 0.2, 11, 5, 5.8], [X + 0.6, 6.4, 8.6, 5.6]])], 1.5);
+          var f = function (x, y, z) { return smin(upper(s * x, y, z), LL.host(x, y, z), 2); };
+          var box = { box: [[Math.min(s * (x0 - 8), s * (X + 14)), 0, hind ? -43 : -8], [Math.max(s * (x0 - 8), s * (X + 14)), hind ? 31 : 28, hind ? -4 : 16]], cell: draft ? 1.2 : 0.65 };
+          R.bone(id, 0, [[function (x) { return x0 + g + 0.2 - s * x; }, 0]].concat(LL.cuts));
+          key();
           R.add(id, id, f, fur, Object.assign({ reach: 0.5, avoid: [['chest', g + 0.2], ['waist', g + 0.2], ['rump', g + 0.2]].concat(hind ? [[id.replace('H', 'F'), 1]] : []), add: function (x, y, z) { return Math.max(axle(s * x, Math.hypot(y - c[0], z - c[1]), x0), s * x - x0 - 3); } }, box));
           var at = R.bones[id].at, thin = Object.assign({}, box, { cell: fine, reach: 1.4, avoid: [['chest', 1], ['waist', 1], ['rump', 1]] });
-          if (!boots) R.add(id, id + 'toes', function (x, y, z) { return any(tips)(s * x, y, z); }, paint('nose'), thin);
-          if ((coat === 3 || coat === 4) && !p.paws) R.add(id, id + 'marks', function (x, y, z) { return Math.max(at(x, y, z) - 0.4, y - (hind ? 7 : 8.4), hind ? pz - 7 - z : -9, any(tips)(s * x, y, z) < 0.5 ? 0.5 - any(tips)(s * x, y, z) : -9); }, mark, thin);
           if (coat === 1) R.add(id, id + 'marks', function (x, y, z) { return Math.max(at(x, y, z) - 0.4, Math.min(Math.abs(y - c[0] - 0.12 * (z - c[1]) - 0.5), Math.abs(y - c[0] - 5.4 - 0.12 * (z - c[1]))) - 1.1, X - s * x, Math.abs(z - c[1]) - 6); }, mark, thin);
-          if (p.pins >= 1) R.add(id, id + 'pin', function (x, y, z) { var a = hind ? 5 : 6.4, b = hind ? pz - 5.6 : 14.6; return Math.max(Math.hypot(y - a, z - b) - 1.4, at(x, y, z) - 0.6, X - s * x); }, paint('pin'), thin);
-          key('pawSize', 'paws');
-          pawWear(p, R, id, s, { px: px, pz: pz, hind: hind, fk: fk, top: hind ? 8.4 : 8.6, box: box, col: col, fine: fine, avoid: [['chest', g + 0.6], ['waist', g + 0.6], ['rump', g + 0.6]].concat(hind ? [[id.replace('H', 'F'), 3]] : []) });
+          if (p.pins >= 1) R.add(id, id + 'pin', function (x, y, z) { return Math.max(Math.hypot(y - 5.4, z - LL.chain[0].z) - 1.4, at(x, y, z) - 0.6, X - s * x); }, paint('pin'), thin);
+          // the paw, drawn along its own +z: a round foot with four toes and little claws
+          var toes = [], tips = [], stub = linkBody(Object.assign({}, foot, { to: zf + 4 }), true, 0.1);
+          [-1.5, -0.5, 0.5, 1.5].forEach(function (t) {
+            var tx = t * 2.7 * fk, tz = zf + (4.6 - Math.abs(t) * 1.2) * fk;
+            toes.push(cap([t * 2 * fk, 3.8 * fk, zf - 1], [tx, 2.7 * fk, tz], 2.6 * fk, 2.3 * fk));
+            tips.push(ell([tx, 1.5 * fk, tz + 1.6 * fk], [1.35 * fk, 1.4 * fk, 1.25 * fk]));
+          });
+          var paw = any([function (x, y, z) { return Math.max(stub(x, y, z), z - zf - 2); }, ell([0, 3.4, zf - 1], [5.8 * fk, 4.9 * fk, 6.2 * fk])].concat(toes), 0.8);
+          foot.to = zf + 8 * fk + 2; foot.side = 8 * fk;
+          var sock = (coat === 3 || coat === 4) && !p.paws;
+          buildLinks(S, LL.links, {
+            g: g, id: id + '_', fine: fine, color: function (i) { return i === end && sock ? mark : fur; }, key: function (i) { return [base, hind, i === end ? p.pawSize : ''].join(','); },
+            shape: function (a, i, tip) { return tip ? paw : null; },
+            deco: function (a, i, d) {
+              if (!d.tip) return;
+              var bx = { box: [[-14, 0, -1], [14, 16, foot.to + 6]], cell: fine, reach: 1.4 };
+              S.key += '|' + p.paws;
+              if (Math.round(p.paws) !== 2) S.add(d.id, d.id + 'toes', any(tips), paint('nose'), bx);
+              pawWear(p, { bones: S.bones, key: S.key, add: function (b, name, F, color, o) { S.add(b, name, F, color, o); } }, d.id, s, { px: 0, pz: zf, hind: hind, fk: fk, top: 9, box: bx, col: col, fine: fine, avoid: [] });
+            }
+          });
+          placeLinks(R, S, id + '_', LL.chain, function (n) { return n.replace(/^paw(..)_\d/, 'paw$1').replace(/_\dtoes$/, 'toes'); });
         });
 
         // ---- head ----
@@ -1947,13 +1987,15 @@
       };
       var WEAR = { // slot: [how it arrives, move, sprites, where]
         hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'chest'], saddle: ['drop', 'hop', ['spark', 'star'], 'rump'],
-        paws: ['pop', 'wave', ['star'], 'legFR'], tailwear: ['slide', 'shimmy', ['heart', 'spark'], 'link2'], hold: ['pop', 'shimmy', ['heart', 'star'], 'link3']
+        paws: ['pop', 'wave', ['star'], 'legFR_1'], tailwear: ['slide', 'shimmy', ['heart', 'spark'], 'link2'], hold: ['pop', 'shimmy', ['heart', 'star'], 'link3']
       };
       // The joints for the stage.
       function skeleton(L, piv, p) {
         var neck = piv(L.jNeck), waist = L.joints.map(piv), tail = L.chain.map(function (c, i) { var a = piv({ c: [c.x, L.links[i].r * 0.7, c.z] }); a.bend = c.bend; return a; });
         function hip(s, hind) { return piv({ c: [s * L.side[hind], hind ? HIP[0] : SHOULDER[0], hind ? HIP[1] : SHOULDER[1]] }); }
         var legs = { legFL: hip(-1, 0), legFR: hip(1, 0), legHL: hip(-1, 1), legHR: hip(1, 1) };
+        var limbs = {};
+        Object.keys(L.limbs).forEach(function (k) { limbs[k] = L.limbs[k].chain.map(function (c) { return piv({ c: [c.x, 2.3, c.z] }); }); });
         return {
           stand: piv({ c: [0, 0, -12] })[2], turn: -0.72,
           pose: function (o, root, about, t) {
@@ -1967,6 +2009,10 @@
             B.legFR = about(root.clone(), legs.legFR, -Math.max(o.footR, o.wingR * 1.6, 0) * 0.8, 0, 0);
             B.legHL = about(B.rump.clone(), legs.legHL, -Math.max(o.footR, 0) * 0.35, 0, 0);
             B.legHR = about(B.rump.clone(), legs.legHR, -Math.max(o.footL, 0) * 0.35, 0, 0);
+            [['FL', o.footL, -1], ['FR', Math.max(o.footR, o.wingR * 1.6), 1], ['HL', o.footR, -1], ['HR', o.footL, 1]].forEach(function (q) { // elbows, wrists and ankles
+              var m2 = B['leg' + q[0]], up = Math.max(q[1], 0);
+              limbs[q[0]].forEach(function (c, i) { m2 = B['leg' + q[0] + '_' + i] = about(m2.clone(), c, (i ? 0.4 : -0.3) * up + live * 0.08 * Math.sin(t * 3 + q[2]), q[2] * (i ? -0.12 : 0.1), 0); });
+            });
             return B;
           }
         };
@@ -1979,12 +2025,12 @@
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { coat: pick([0, 0, 1, 2, 3, 4, 5]), mane: pick([0, 0, 1, 2, 3, 4]), maneSize: pick([90, 100, 110, 120]), beard: pick([0, 1, 1, 2]), ears: pick([0, 0, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([1, 2, 2, 3, 4]), ruff: pick([0, 0, 1]), blush: pick([0, 0, 1]) });
         },
         often: { hat: 0.85, eyewear: 0.35, neck: 0.7, saddle: 0.5, paws: 0.5, tailwear: 0.5, hold: 0.35 },
-        boop: function (bone) { return { head: 'tilt', chest: 'shimmy', waist: 'shimmy', rump: 'hop', legFR: 'wave', legFL: 'tap', legHL: 'tap', legHR: 'tap' }[bone] || 'shimmy'; }
+        boop: function (bone) { return { head: 'tilt', chest: 'shimmy', waist: 'shimmy', rump: 'hop', legFR: 'wave', legFL: 'tap', legHL: 'tap', legHR: 'tap' }[bone.split('_')[0]] || 'shimmy'; }
       });
       var PARTS = Object.assign({
         head: 'Head', earLining: 'Ear lining', headMarks: 'Head markings', eyeWhites: 'Eye rims', eyes: 'Eyes', shine: 'Eye sparkle', brows: 'Brows', nose: 'Nose', mouth: 'Mouth', tongue: 'Tongue', fangs: 'Fangs', whiskers: 'Whiskers', blush: 'Blush',
         chest: 'Chest', waist: 'Waist', rump: 'Rump', mane: 'Mane', beard: 'Beard', chestMarks: 'Chest markings', waistMarks: 'Waist markings', rumpMarks: 'Rump markings'
-      }, WORN, legParts({ toes: 'toes', marks: 'leg markings', pin: 'joint pin' }), tailParts(9));
+      }, WORN, legParts({ _0: 'lower leg', _1: 'paw', toes: 'toes', marks: 'leg markings', pin: 'joint pin' }), tailParts(9));
       window.MM_GENERATOR = {
         code: 'MM-175',
         category: 'FLEXI // DRESS UP',
@@ -2003,7 +2049,7 @@
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 70, 120), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'brows', 'Brows', ['Off', 'On']), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'whiskers', 'Whiskers', ['None', 'Fur colour', 'White']), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 4, max: 9, step: 1, value: 8 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 88, 115), dial(FACE, 'Tail', 'curl', 'Tail curl', 25, 100), select(FACE, 'Tail', 'tailTip', 'Tail end', TAILS),
           dial(FACE, 'Paws', 'pawSize', 'Paw size', 85, 115),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.4, step: 0.05, value: 0.4 }
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
         tabs: [page.tab],
