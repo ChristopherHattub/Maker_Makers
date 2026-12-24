@@ -58,6 +58,7 @@
       function edge(y0, y1, rb, rt) {
         var o = [], i, n = 4;
         o.push([rb * 0.3, y0], [rb * 0.15, y0 + rb * 0.5], [0, y0 + rb]);
+        var wall = y1 - rt - y0 - rb, k = wall > 2.6 ? Math.ceil(wall / 1.8) : 1; for (i = 1; i < k; i++) o.push([0, y0 + rb + wall * i / k]); // rings up the wall, so it can bend when print.js slopes an underside
         for (i = 0; i <= n; i++) { var b = i / n * Math.PI / 2; o.push([rt * (1 - Math.cos(b)), y1 - rt * (1 - Math.sin(b))]); }
         return o;
       }
@@ -148,7 +149,7 @@
         }, [0.35, 0.65, 0.85]), 1);
       }
       function inset(o, d) { return o.map(function (p) { var L = Math.hypot(p[0], p[1]); return [p[0] * (1 - d / L), p[1] * (1 - d / L)]; }); }
-      function square(s, rd) { return rounded([[-s, -s], [s, -s], [s, s], [-s, s]], rd, 5, 5); }
+      function square(s, rd) { return rounded([[-s, -s], [s, -s], [s, s], [-s, s]], rd, 5, 12); }
       function citrus(k, r, skinC, pith, flesh, n) { // round slice with wedges
         var R = 21, h = 9 + r() * 3, i, g = 0.07; k.a(skinC, slab(circle(R, 56), edge(0, h, 1.2, 1.2))); k.a(pith, slab(circle(R - 1.8, 48), edge(-0.3, h + 0.3, 0.3, 0.3)));
         for (i = 0; i < n; i++) {

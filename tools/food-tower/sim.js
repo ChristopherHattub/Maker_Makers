@@ -5,12 +5,11 @@
       // =======================================================================
       var SINK = 0.3, PS = 0.05, PLATE_R = 36, TABLE_Y = -11;
       var LEVELS = [
-        { name: 'Easy', loose: 2, grip: 1.8, stick: 16, splat: 0.15, swing: 0.8, tilt: 0, assist: 0.6 },
-        { name: 'Normal', loose: 4, grip: 1.4, stick: 11, splat: 0.3, swing: 1, tilt: 0, assist: 0.4 },
+        { name: 'Normal', loose: 5, grip: 1.3, stick: 9, splat: 0.36, swing: 1.15, tilt: 0, assist: 0.3 },
         { name: 'Wobbly', loose: 7, grip: 1, stick: 5, splat: 0.6, swing: 1.3, tilt: 0.3, assist: 0.2 }
       ];
       function Sim(R, level) {
-        var L = LEVELS[level] || LEVELS[1], world = new R.World({ x: 0, y: -34, z: 0 }), self = this, H = 1 / 120, acc = 0;
+        var L = LEVELS[level] || LEVELS[0], world = new R.World({ x: 0, y: -34, z: 0 }), self = this, H = 1 / 120, acc = 0;
         world.timestep = H; world.numSolverIterations = 8;
         var ground = world.createRigidBody(R.RigidBodyDesc.fixed());
         world.createCollider(R.ColliderDesc.cylinder(5.5 * PS, PLATE_R * PS).setTranslation(0, -5.5 * PS, 0).setFriction(1.1), ground);
@@ -82,9 +81,9 @@
 
       // Plays by itself (tools/food-tower/play.mjs): used for the sample stacks and for tests.
       function autoPlay(R, o) {
-        var rnd = rng(o.seed), sim = new Sim(R, o.level === undefined ? 1 : o.level), last = '', n, lives = o.lives || 3, log = [], c = [0, 0];
+        var rnd = rng(o.seed), sim = new Sim(R, o.level || 0), last = '', n, lives = o.lives || 3, log = [], c = [0, 0];
         for (n = 0; n < o.count && lives > 0; n++) {
-          var f = nextFood(rnd, o.tag, o.level === undefined ? 1 : o.level, last, n), ang = rnd() * TAU, off = (o.aim === undefined ? 5 : o.aim) * Math.sqrt(-2 * Math.log(1 - rnd() * 0.98)), before = sim.lost.length, t = 0, at = n ? sim.aim(c[0] + Math.cos(ang) * off, c[1] + Math.sin(ang) * off) : [0, 0]; last = f.item.kind;
+          var f = nextFood(rnd, o.tag, o.level || 0, last, n), ang = rnd() * TAU, off = (o.aim === undefined ? 5 : o.aim) * Math.sqrt(-2 * Math.log(1 - rnd() * 0.98)), before = sim.lost.length, t = 0, at = n ? sim.aim(c[0] + Math.cos(ang) * off, c[1] + Math.sin(ang) * off) : [0, 0]; last = f.item.kind;
           sim.add(f.item, [at[0], sim.top() + 12 + f.item.half[1] * 1.3 + 8, at[1]], f.q, [0, 0, 0], [0, 0, 0]);
           while (t < 5) { sim.step(1 / 60); t += 1 / 60; if (t > 0.5 && sim.calm()) break; }
           sim.settle(); log.push(t);

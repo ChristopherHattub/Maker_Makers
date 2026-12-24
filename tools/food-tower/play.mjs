@@ -23,7 +23,7 @@ if (process.argv[1] && process.argv[1].endsWith('play.mjs')) {
     writeFileSync(new URL('samples.js', here), '      // The tower shown before the first game, made by tools/food-tower/play.mjs --samples\n      var SAMPLE = ' + JSON.stringify(out) + ';\n');
     console.log(out.length + ' foods');
   } else {
-    const r = w.autoPlay(w.RAPIER, { count: +(a[0] || 12), seed: +(a[1] || 1), level: +(a[2] || 1), aim: +(a[3] || 5), tag: a[4] });
+    const r = w.autoPlay(w.RAPIER, { count: +(a[0] || 12), seed: +(a[1] || 1), level: +(a[2] || 0), aim: +(a[3] || 5), tag: a[4] });
     console.log(r.items.length + ' foods, ' + r.top.toFixed(0) + ' mm, lost: ' + r.lost.join(', '));
   }
 }

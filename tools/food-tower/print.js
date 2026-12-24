@@ -44,26 +44,22 @@
         0: '0E11131519110E', 1: '040C040404040E', 2: '0E11010204081F', 3: '1F02040201110E', 4: '02060A121F0202', 5: '1F101E0101110E', 6: '0608101E11110E', 7: '1F010204080808', 8: '0E11110E11110E', 9: '0E11110F01020C', '-': '0000001F000000', '.': '00000000000C0C', '!': '04040404040004', '&': '0C12140815120D', "'": '0C040800000000', '+': '0004041F040400' };
       function plaqueText(p) { return p.label === 1 ? cleanName(plaqueName) : p.label === 2 ? p.count + (p.count === 1 ? ' FOOD' : ' FOODS') : p.label === 3 ? p.tall + ' MM' : ''; }
       function cleanName(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9 .!&'+-]/g, '').slice(0, 10); }
-      function makePlaque(text) { // a block at the front of the base with raised letters
+      // A block at the front of the base. The letters are inlaid: they fill pockets in the front and end flush with it. Pockets and
+      // letters are rows of small boxes that overlap by a hair, so each box stays a closed solid.
+      function makePlaque(text) {
         if (!text.trim()) return [];
-        var px = 1.12, w = (text.length * 6 - 1) * px, z = 42.5, y0 = TABLE_Y + 1.6, out = [], i, r, c;
-        for (i = 0; i < text.length; i++) {
-          var g = FONT[text[i]]; if (!g) continue;
-          for (r = 0; r < 7; r++) {
-            var bits = parseInt(g.substr(r * 2, 2), 16);
-            for (c = 0; c < 5; c++) {
-              if (!(bits >> (4 - c) & 1)) continue;
-              var e = c; while (e < 4 && (bits >> (3 - e) & 1)) e++;
-              var x0 = -w / 2 + (i * 6 + c) * px, x1 = -w / 2 + (i * 6 + e + 1) * px;
-              out = out.concat(box([(x0 + x1) / 2, y0 + (6.5 - r) * px, z], [(x1 - x0) / 2 + 0.03, px / 2 + 0.04 + (c + r) % 2 * 0.01, 0.8]));
-              c = e;
-            }
-          }
+        var px = 1.12, w = (text.length * 6 - 1) * px, W = w / 2 + 4, front = 42, deep = 0.8, y0 = TABLE_Y + 1.6, block = [], ink = [], r, c;
+        function bar(x0, x1, ya, yb, over) { return box([(x0 + x1) / 2, (ya + yb) / 2, front - deep / 2], [(x1 - x0) / 2 + over, (yb - ya) / 2 + over, deep / 2]); }
+        function lit(r, c) { var g = FONT[text[Math.floor(c / 6)]]; return !!g && c % 6 < 5 && !!(parseInt(g.substr(r * 2, 2), 16) >> (4 - c % 6) & 1); }
+        block = block.concat(box([0, TABLE_Y + 5.45, (24 + front - deep + 0.2) / 2], [W, 5.45, (front - deep + 0.2 - 24) / 2]), bar(-W, W, TABLE_Y, y0, 0), bar(-W, W, y0 + 7 * px, TABLE_Y + 10.9, 0));
+        var cols = text.length * 6 - 1;
+        for (r = 0; r < 7; r++) for (c = 0; c < cols;) {
+          var on = lit(r, c), e = c; while (e < cols && lit(r, e) === on) e++;
+          var x0 = c ? -w / 2 + c * px : on ? -w / 2 : -W, x1 = e < cols ? -w / 2 + e * px : on ? w / 2 : W, ya = y0 + (6 - r) * px, h = 0.02 + r % 2 * 0.01;
+          if (on) { ink = ink.concat(bar(x0, x1, ya, ya + px, h + 0.02)); if (!c) block = block.concat(bar(-W, x0, ya, ya + px, h)); if (e >= cols) block = block.concat(bar(x1, W, ya, ya + px, h)); } else block = block.concat(bar(x0, x1, ya, ya + px, h));
+          c = e;
         }
-        return [
-          { name: 'plaque', label: 'Name plaque', c: COL.C, p: box([0, TABLE_Y + 5.45, 33], [w / 2 + 4, 5.45, 9]) },
-          { name: 'letters', label: 'Letters', c: COL.W, p: out }
-        ];
+        return [{ name: 'plaque', label: 'Name plaque', c: COL.C, p: block }, { name: 'letters', label: 'Letters', c: COL.W, p: ink }];
       }
       function makeBase() {
         var y = TABLE_Y;

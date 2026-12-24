@@ -913,11 +913,34 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-game-stat { padding: 0.35rem 0.65rem; border: 1px solid var(--bp-cyan-dim); background: rgba(6, 21, 45, 0.85); color: var(--bp-muted); font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
 .mm-game-stat strong { color: var(--bp-white); font-size: 0.9rem; }
 .mm-game-next { margin: 0.5rem auto auto; padding: 0.2rem 0.7rem; background: rgba(6, 21, 45, 0.7); color: var(--bp-white); font-size: 0.8rem; letter-spacing: 0.04em; }
-.mm-game-next:empty { display: none; }
+.mm-game-fuse { height: 5px; margin-top: 0.2rem; border-radius: 3px; background: rgba(128, 96, 76, 0.3); overflow: hidden; }
+.mm-game-fuse i { display: block; height: 100%; background: var(--bp-green); transform-origin: left; }
+.is-late .mm-game-fuse i { background: #e0342b; }
+/* start screen choices: square pictures with a circle that fills green */
+.mm-game-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem 1.8rem; margin-bottom: 0.8rem; }
+.mm-pick-group > strong { display: block; margin-bottom: 0.3rem; color: var(--bp-white); font-size: 0.82rem; }
+.mm-pick-row { display: flex; justify-content: center; gap: 0.5rem; }
+.mm-pick { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; width: 5.4rem; padding: 0; border: 0; background: none; color: var(--bp-white); font: inherit; font-size: 0.74rem; cursor: pointer; }
+.mm-pick-pic { width: 100%; aspect-ratio: 1; border: 3px solid var(--bp-cyan-dim); border-radius: 16px; background: var(--s-card, rgba(6, 21, 45, 0.45)) center / 92% no-repeat; }
+.mm-pick:hover .mm-pick-pic { border-color: var(--bp-cyan); }
+.mm-pick i { width: 1rem; height: 1rem; border: 2px solid var(--bp-cyan-dim); border-radius: 50%; }
+.mm-pick[aria-pressed="true"] .mm-pick-pic { border-color: var(--bp-green); }
+.mm-pick[aria-pressed="true"] i { border-color: var(--bp-green); background: var(--bp-green); }
+.mm-pick:focus-visible { outline: 2px solid var(--bp-cyan); outline-offset: 3px; border-radius: 12px; }
+/* sound button, top right of the view on every tab */
+.mm-game-sound { position: absolute; z-index: 5; top: 0.75rem; right: 0.75rem; width: 44px; height: 44px; padding: 9px; border: 2px solid var(--bp-cyan); border-radius: 12px; background: var(--s-card-a, rgba(6, 21, 45, 0.85)); color: var(--bp-cyan); cursor: pointer; }
+.mm-game-sound svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mm-game-sound .mm-fill { fill: currentColor; }
+.mm-game-sound[aria-pressed="false"] { opacity: 0.75; }
+.mm-viewport:has(.mm-game-sound) #mm-dims { right: 4.2rem; }
+.mm-viewport:has(.mm-game-sound) .mm-game-stats { padding: 0 3.4rem; }
+/* the game fills the page: no side panel */
+.mm-gen.mm-game-full:not(.mm-embed) .mm-panel { display: none; }
+.mm-gen.mm-game-full:not(.mm-embed) .mm-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .mm-game-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
 .mm-game-bar .mm-btn { min-height: 44px; background: rgba(6, 21, 45, 0.85); }
 .mm-game-bar .mm-game-drop { min-width: 7.5rem; background: var(--bp-cyan); font-size: 1rem; }
-.mm-game-card { position: absolute; left: 50%; bottom: 0.9rem; transform: translateX(-50%); width: min(33rem, calc(100% - 1.5rem)); padding: 0.9rem 1.1rem 1rem; border: 2px solid var(--bp-cyan); background: rgba(6, 21, 45, 0.93); text-align: center; }
+.mm-game-card { position: absolute; left: 50%; bottom: 0.9rem; transform: translateX(-50%); width: min(42rem, calc(100% - 1.5rem)); padding: 0.9rem 1.1rem 1rem; border: 2px solid var(--bp-cyan); background: rgba(6, 21, 45, 0.93); text-align: center; }
 .mm-game-title { margin: 0 0 0.3rem; color: var(--bp-white); font-size: 1.25rem; }
 .mm-game-text { margin: 0 0 0.75rem; color: var(--bp-muted); font-size: 0.86rem; line-height: 1.45; }
 .mm-game-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
@@ -927,8 +950,9 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-soft .mm-game :is(.mm-game-stat, .mm-game-next, .mm-game-card, .mm-game-bar .mm-btn) { background: var(--s-card-a); border-radius: 12px; }
 .mm-soft .mm-game-card { border-radius: 20px; }
 .mm-soft .mm-game .mm-game-drop, .mm-soft .mm-game .mm-btn--solid { background: var(--s-accent); color: #fff; }
+.mm-soft .mm-game .mm-game-drop { color: #000; }
 .mm-gen:has(.mm-game:not([hidden])) :is(.mm-view-buttons, .mm-viewport > .mm-print-btn, .mm-printcheck, #mm-hint, #mm-dims) { display: none; }
-.mm-gen:has(.mm-game:not([hidden])) .mm-toast { top: 6.2rem; bottom: auto; z-index: 6; }
+.mm-gen:has(.mm-game:not([hidden])) .mm-toast { top: auto; bottom: 5rem; z-index: 6; }
 @media (max-width: 860px) {
   .mm-game { padding: 0.45rem; }
   .mm-game-stat { padding: 0.25rem 0.45rem; font-size: 0.64rem; }
@@ -939,6 +963,18 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
   .mm-game-bar .mm-game-drop { order: -1; flex: 1 0 100%; min-height: 50px; font-size: 1rem; }
   .mm-game-card { bottom: 0.5rem; padding: 0.7rem 0.8rem; }
   .mm-game-title { font-size: 1.05rem; }
+  .mm-gen:has(.mm-game:not([hidden])) .mm-toast { bottom: 8.4rem; }
+  .mm-viewport:has(.mm-game-sound) .mm-game-stats { padding: 0 3rem; }
+  .mm-game-picks { gap: 0.4rem; margin-bottom: 0.5rem; }
+  .mm-pick { width: 4.3rem; font-size: 0.68rem; }
+  .mm-pick-row { gap: 0.4rem; }
   .mm-game-text { font-size: 0.78rem; margin-bottom: 0.55rem; }
   .mm-game-acts .mm-btn { padding: 0.4rem 0.7rem; font-size: 0.74rem; }
+}
+@media (max-width: 860px) and (max-height: 740px) { /* short phones: smaller pictures, so the tower stays in view */
+  .mm-game-picks { gap: 0.3rem; margin-bottom: 0.4rem; }
+  .mm-pick-group > strong { margin-bottom: 0.1rem; }
+  .mm-pick { width: 3.7rem; gap: 0.1rem; font-size: 0.62rem; }
+  .mm-pick i { width: 0.8rem; height: 0.8rem; }
+  .mm-game-text { font-size: 0.72rem; line-height: 1.3; margin-bottom: 0.3rem; }
 }

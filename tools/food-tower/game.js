@@ -3,7 +3,10 @@
       // stops whenever they like. The finished pile becomes the model of every other tab.
       // =======================================================================
       var EMBED = typeof location !== 'undefined' && /[?&]embed=workshop\b/.test(location.search);
-      var env = null, ui = null, G = { phase: 'idle', t: 0 }, BEST = 'mm-food-tower-best';
+      var env = null, ui = null, G = { phase: 'idle', t: 0 }, BEST = 'mm-food-tower-best', MUTE = 'mm-food-tower-mute';
+      var DROP_TIME = 4; // seconds a food hangs before it falls by itself
+      var OPT = { level: 0, menu: 0, sound: true }; // picked on the start screen; the sound button is always in view
+      var MENUS = ['Everything', 'Sweets', 'Savoury', 'Fruit and veg'];
       var TAGS = ['', 's', 'v', 'f'];
       function h(tag, attrs, kids) {
         var n = document.createElement(tag);
@@ -12,6 +15,8 @@
         return n;
       }
       function readBest() { try { return +localStorage.getItem(BEST) || 0; } catch (e) { return 0; } }
+      function readMute() { try { return localStorage.getItem(MUTE) === '1'; } catch (e) { return false; } }
+      function saveMute(v) { try { localStorage.setItem(MUTE, v ? '1' : '0'); } catch (e) { /* storage blocked */ } }
       function saveBest(v) { try { localStorage.setItem(BEST, String(v)); } catch (e) { /* storage blocked */ } }
       function cm(mm) { return (mm / 10).toFixed(1) + ' cm'; }
 
@@ -29,7 +34,7 @@
       // ---- little sounds, made on the spot ----
       var audio = null;
       function blip(f0, f1, len, vol, type) {
-        if (!ui || !ui.api.params.sound) return;
+        if (!OPT.sound) return;
         try {
           audio = audio || new (window.AudioContext || window.webkitAudioContext)();
           var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
@@ -76,7 +81,7 @@
         var dot = new T.Mesh(new T.CircleGeometry(1.6, 20), mk); dot.rotation.x = -Math.PI / 2; dot.renderOrder = 5; env.mark.add(dot);
         env.beam = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 1, 6), new T.MeshBasicMaterial({ color: 0xff4d6d, transparent: true, opacity: 0.35 })); env.world.add(env.beam);
         env.mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 });
-        env.bits = []; env.vec = new T.Vector3(); env.ray = new T.Raycaster(); env.plane = new T.Plane();
+        env.bits = []; env.vec = new T.Vector3();
         paintSky(0);
         if (!EMBED) hud();
         bindInput();
@@ -109,29 +114,66 @@
         var S = {}, b = function (id, label, cls, fn, title) { return (S[id] = h('button', { type: 'button', class: 'mm-btn ' + (cls || ''), title: title || label, onclick: function (e) { e.stopPropagation(); fn(); } }, label)); };
         var stat = function (id, label) { S[id] = h('strong', {}, ''); return h('span', { class: 'mm-game-stat mm-game-stat--' + id }, [label + ' ', S[id]]); };
         S.stats = h('div', { class: 'mm-game-stats', 'aria-live': 'off' }, [stat('height', 'Height'), stat('foods', 'Foods'), stat('lives', 'Lives'), stat('best', 'Best')]);
-        S.next = h('div', { class: 'mm-game-next' }, '');
+        S.name = h('span', {}, ''); S.fuse = h('i', {}); S.next = h('div', { class: 'mm-game-next' }, [S.name, h('div', { class: 'mm-game-fuse' }, S.fuse)]);
         S.bar = h('div', { class: 'mm-game-bar' }, [b('turn', 'Turn', '', function () { spinHeld(); }, 'Turn the food (A)'), b('drop', 'Drop', 'mm-btn--solid mm-game-drop', drop, 'Let go (Space, or tap the view)'), b('swap', 'Swap', '', swap, 'Trade this food for another, once per drop (D)'), b('stop', 'Finish', 'mm-btn--green', function () { finish(false); }, 'Stop here and keep this tower')]);
-        S.title = h('h2', { class: 'mm-game-title' }, ''); S.text = h('p', { class: 'mm-game-text' }, ''); S.acts = h('div', { class: 'mm-game-acts' });
-        S.card = h('div', { class: 'mm-game-card', role: 'dialog', 'aria-label': 'Food Tower' }, [S.title, S.text, S.acts]);
+        S.title = h('h2', { class: 'mm-game-title' }, ''); S.text = h('p', { class: 'mm-game-text' }, ''); S.acts = h('div', { class: 'mm-game-acts' }); S.picks = h('div', { class: 'mm-game-picks' }, [picker('Difficulty', 'level', LEVELS.map(function (l) { return l.name; })), picker('Menu', 'menu', MENUS)]);
+        S.card = h('div', { class: 'mm-game-card', role: 'dialog', 'aria-label': 'Food Tower' }, [S.title, S.text, S.picks, S.acts]);
         S.root = h('div', { class: 'mm-game', 'data-phase': 'idle' }, [S.stats, S.next, S.bar, S.card]);
-        env.container.parentNode.appendChild(S.root); env.hud = S; intro();
+        env.container.parentNode.appendChild(S.root); env.container.parentNode.appendChild(soundButton()); env.hud = S; intro(); setTimeout(pictures, 30);
       }
-      function card(title, text, acts) {
-        var S = env.hud; S.title.textContent = title; S.text.textContent = text; S.acts.innerHTML = '';
+      function soundButton() {
+        var b = h('button', { type: 'button', class: 'mm-game-sound', onclick: function (e) { e.stopPropagation(); OPT.sound = !OPT.sound; saveMute(!OPT.sound); show(); blip(520, 780, 0.12, 0.1); b.blur(); } });
+        function show() {
+          b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="mm-fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>' + (OPT.sound ? '<path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/>' : '<path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>') + '</svg>';
+          b.title = OPT.sound ? 'Sound is on' : 'Sound is off'; b.setAttribute('aria-label', 'Sound'); b.setAttribute('aria-pressed', String(OPT.sound));
+        }
+        OPT.sound = !readMute(); show(); return b;
+      }
+      function picker(title, key, names) { // square pictures, the picked one gets a green circle like the plaque choices
+        var btns = names.map(function (n, i) { return h('button', { type: 'button', class: 'mm-pick', 'data-pic': key + i, 'aria-pressed': String(OPT[key] === i), onclick: function (e) { e.stopPropagation(); OPT[key] = i; btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); }); blip(500, 640, 0.07, 0.06); } }, [h('span', { class: 'mm-pick-pic' }), h('span', {}, n), h('i', {})]); });
+        return h('div', { class: 'mm-pick-group', role: 'group', 'aria-label': title }, [h('strong', {}, title), h('div', { class: 'mm-pick-row' }, btns)]);
+      }
+      // The start screen pictures are little renders of the real foods: [kind, sideways, tilt] from the bottom up.
+      var PICS = {
+        level0: [['cake', 0, 0], ['cheese', 0, 0], ['burger', 0, 0], ['donut', 0, 0]], level1: [['cake', 0, 0], ['cheese', 7, -0.1], ['burger', -5, 0.16], ['donut', 7, -0.3]],
+        menu0: [['melon', 0, 0], ['burger', 0, 0], ['donut', 0, 0]], menu1: [['cake', 0, 0], ['macaron', 0, 0], ['donut', 0, 0]], menu2: [['pizza', 0, 0], ['swiss', 0, 0], ['burger', 0, 0]], menu3: [['melon', 0, 0], ['avocado', 0, 0], ['kiwi', 0, 0]]
+      };
+      function pictures() {
+        var T = env.T, R;
+        try { R = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return; } // the labels still say it
+        R.setSize(176, 176, false); R.outputEncoding = env.renderer.outputEncoding;
+        Object.keys(PICS).forEach(function (id) {
+          var sc = new T.Scene(), y = 0, sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(3, 6, 5); sc.add(sun); sc.add(new T.HemisphereLight(0xffffff, 0xffd9b8, 0.62));
+          PICS[id].forEach(function (f, i) { var it = makeItem(f[0], 11 + i), m = new T.Mesh(shaded(it.shells), env.mat); m.position.set(f[1], y + it.half[1], 0); m.rotation.set(0, 0.5, f[2]); y += it.half[1] * 2 + Math.abs(f[2]) * 14; sc.add(m); });
+          var cam = new T.PerspectiveCamera(24, 1, 1, 900), d = Math.max(y, 46) * 3.1; cam.position.set(0, y / 2 + d * 0.32, d * 0.95); cam.lookAt(0, y / 2, 0); R.render(sc, cam);
+          env.hud.root.querySelector('[data-pic="' + id + '"] .mm-pick-pic').style.backgroundImage = 'url(' + R.domElement.toDataURL() + ')';
+          sc.children.forEach(function (o) { if (o.geometry) o.geometry.dispose(); });
+        });
+        R.dispose(); R.forceContextLoss();
+      }
+      function card(title, text, acts, picks) {
+        var S = env.hud; S.picks.hidden = !picks; S.title.textContent = title; S.text.textContent = text; S.acts.innerHTML = '';
         acts.forEach(function (a) { S.acts.appendChild(h('button', { type: 'button', class: a[2] === 'mm-print-btn' ? a[2] : 'mm-btn ' + (a[2] || ''), onclick: function (e) { e.stopPropagation(); a[1](); } }, a[0])); }); S.card.hidden = false;
       }
-      function intro() { card('Food Tower', 'Drop foods on a plate and stack them as high as you can. They tumble and squash together, so no two towers are the same. When you are done, the tower is yours to 3D print.', [['Start stacking', start, 'mm-btn--solid']]); }
+      function intro() {
+        phase('idle'); card('Food Tower', 'Let go when the hat is over the plate. After ' + DROP_TIME + ' seconds the food drops by itself. Three on the table and the game ends.', [['Start stacking', start, 'mm-btn--solid']], true);
+        if (env.framed) { G.turnBy = 0; showTower(); }
+      }
       function phase(p) { G.phase = p; if (env.hud) env.hud.root.setAttribute('data-phase', p); document.body.classList.toggle('mm-playing', p === 'play'); }
       function stats() {
         var S = env.hud; if (!S) return;
         S.height.textContent = cm(G.top || 0); S.foods.textContent = String(G.sim ? G.sim.list.length - (G.flying ? 1 : 0) : 0); S.lives.textContent = '\u2665'.repeat(Math.max(0, G.lives)) + '\u2661'.repeat(Math.max(0, 3 - G.lives)); S.best.textContent = cm(Math.max(readBest(), G.top || 0));
-        S.next.textContent = G.held ? G.held.item.name : ''; S.swap.disabled = !!G.swapped || !G.held; S.drop.disabled = !G.held; S.stop.disabled = !G.sim || !G.sim.list.length;
+        S.next.hidden = !G.held; S.name.textContent = G.held ? G.held.item.name : ''; S.swap.disabled = !!G.swapped || !G.held; S.drop.disabled = !G.held; S.stop.disabled = !G.sim || !G.sim.list.length;
       }
 
-      // Frames the finished tower a little high in the view, so the card does not cover it.
-      function showTower(editing) {
-        ui.api.centerCamera('iso'); var c = env.controls, d = env.camera.position.distanceTo(c.target), wide = env.camera.aspect > 1, up = editing ? 0 : d * (wide ? 0.2 : 0.13);
-        env.camera.position.sub(c.target).multiplyScalar(wide ? (editing ? 1.2 : 1.55) : 1.18).add(c.target); c.target.y -= up; env.camera.position.y -= up * 0.4; c.update();
+      // Fits the finished tower into the part of the view that the card leaves free.
+      function showTower() {
+        var T = env.T, c = env.controls, b = new T.Box3().setFromObject(env.modelGroup); if (b.isEmpty()) return;
+        var el = env.container, H = el.clientHeight || 480, wide = (el.clientWidth || 600) / H, S = env.hud, low = onPlayTab() && S && !S.card.hidden ? (S.card.offsetHeight + 22) / H : 0;
+        var m = b.getCenter(new T.Vector3()), v = b.getSize(new T.Vector3()), k = 2 * Math.tan(env.camera.fov * Math.PI / 360), free = Math.max(0.2, 1 - low), d = Math.max((v.y * 0.97 + 36) / (free * 0.84 * k), 105 / (wide * k)) + 40;
+        env.camera.position.set(m.x + d * 0.5, m.y + d * 0.38, m.z + d * 0.78); env.camera.lookAt(m); env.camera.updateMatrix();
+        var up = new T.Vector3().setFromMatrixColumn(env.camera.matrix, 1).multiplyScalar(-d * k * low / 2); // the free part is above the card
+        c.target.copy(m).add(up); env.camera.position.add(up); c.update();
       }
 
       // ---- round ----
@@ -140,7 +182,7 @@
         card('Setting the table', 'Loading the physics.', []);
         engine().then(function (R) {
           G.loading = false; clearWorld();
-          G.R = R; G.level = ui.api.params.level; G.sim = new Sim(R, G.level); G.lives = 3; G.top = 0; G.turn = 0; G.meshes = new Map(); G.flying = null; G.last = ''; G.camY = 0; G.t = 0; G.rnd = rng(1 + Math.floor(Math.random() * 1e9)); G.combo = 0; G.lostSeen = 0; G.saved = '';
+          G.R = R; G.level = OPT.level; G.sim = new Sim(R, G.level); G.lives = 3; G.top = 0; G.turn = 0; G.meshes = new Map(); G.flying = null; G.last = ''; G.camY = 0; G.t = 0; G.rnd = rng(1 + Math.floor(Math.random() * 1e9)); G.combo = 0; G.lostSeen = 0; G.saved = '';
           phase('play'); env.hud.card.hidden = true; frameCamera(); give(); stats(); blip(420, 840, 0.18, 0.12);
         }).catch(function (e) { G.loading = false; card('No physics', 'The physics engine could not load. Check the connection and try again.', [['Try again', start, 'mm-btn--solid']]); if (window.console) console.error(e); });
       }
@@ -155,15 +197,11 @@
       function frameCamera() {
         var c = env.controls, cam = env.camera, w = env.container.clientWidth / Math.max(1, env.container.clientHeight), d = w < 0.8 ? 345 : w < 1.1 ? 270 : 225;
         playedBase(); c.target.set(0, 38, 0); cam.position.set(d * 0.42, 38 + d * 0.36, d * 0.84); c.update(); G.camY = 38;
-        phoneView(0.8);
-      }
-      function phoneView(part) { // phones: most of the screen for the game, the usual split for the other tabs
-        var main = env.container.parentNode.parentNode; if (window.innerWidth <= 860 && main.clientHeight) main.style.setProperty('--mm-vp', Math.round(main.clientHeight * part) + 'px');
       }
       function give() {
-        var p = ui.api.params, f = nextFood(G.rnd, TAGS[p.menu], G.level, G.last, G.sim.list.length); G.last = f.item.kind;
+        var f = nextFood(G.rnd, TAGS[OPT.menu], G.level, G.last, G.sim.list.length); G.last = f.item.kind;
         if (G.held) env.world.remove(G.held.mesh);
-        G.held = { item: f.item, q: f.q, mesh: mesh(f.item), born: G.t }; G.held.shown = f.q.slice(); G.held.low = lowest(f.item, f.q); stats();
+        G.held = { item: f.item, q: f.q, mesh: mesh(f.item), born: G.t }; G.held.shown = f.q.slice(); G.held.low = lowest(f.item, f.q); G.held.tick = 2; stats();
       }
       function lowest(item, q) { var lo = 1e9; item.pts.forEach(function (p) { lo = Math.min(lo, rot(q, p)[1]); }); return lo; }
       function spinHeld() {
@@ -171,9 +209,8 @@
       }
       function swap() { if (G.phase !== 'play' || !G.held || G.swapped) return; G.swapped = true; give(); blip(700, 380, 0.12, 0.08, 'triangle'); }
       function heldAt() { // the hat's path: a new one every food, a little wider and faster as the tower grows
-        var L = LEVELS[G.level], p = ui.api.params, y = G.top + 26 - G.held.low;
+        var L = LEVELS[G.level], y = G.top + 26 - G.held.low;
         if (!G.sim.list.length) return [0, y, 0]; // the first food hangs still over the plate, so every tower gets a firm base
-        if (p.crane === 1) { var q = G.point || [0, 0]; return [q[0], y, q[1]]; }
         var s = (1.15 + Math.min(G.turn, 30) * 0.03) * L.swing, a = 30 + Math.min(G.turn, 20) * 0.7, t = (G.t - G.held.born) * s, k = G.turn % 4, cx = G.mid ? G.mid[0] : 0, cz = G.mid ? G.mid[1] : 0;
         if (k === 0) return [cx - Math.cos(t) * a, y, cz]; if (k === 1) return [cx, y, cz - Math.cos(t) * a];
         if (k === 2) return [cx - Math.cos(t) * a * 0.8, y, cz - Math.sin(t * 2) * a * 0.35]; return [cx - Math.cos(t) * a * 0.75, y, cz - Math.cos(t) * a * 0.55];
@@ -198,7 +235,7 @@
           m.position.set(p[0], p[1], p[2]); env.world.add(m); env.bits.push({ m: m, v: [Math.cos(a) * s, 40 + Math.random() * 60, Math.sin(a) * s], t: 0 });
         }
       }
-      // Hands the pile over to the model tabs. Runs when a round ends and when the visitor opens another tab in mid-game.
+      // Hands the pile over to the model tabs. Runs when a round ends.
       function commit() {
         if (!G.sim) return false; var items = G.sim.save(), key = JSON.stringify(items); if (!items.length) return false;
         if (key !== G.saved) { G.saved = key; myStack = items; ui.api.lockModel(false); ui.api.rebuild(); }
@@ -216,7 +253,7 @@
       function serve(over, record, n) {
         if (!commit()) return card('Nothing on the plate', 'Every food rolled off the table. Have another go.', [['Try again', start, 'mm-btn--solid']]);
         blip(520, 1040, 0.5, 0.14); setTimeout(function () { showTower(); G.turnBy = 0; }, 60);
-        var acts = [['Print', ui.api.print, 'mm-print-btn'], ['Edit tower', function () { document.getElementById('mm-tab-model').click(); }], ['Play again', start]];
+        var acts = [['Print', ui.api.print, 'mm-print-btn'], ['Edit tower', function () { document.getElementById('mm-tab-model').click(); }], ['Play again', intro]];
         if (!over) acts.push(['Keep stacking', resume]);
         card((record ? 'New best: ' : over ? 'Time to serve: ' : 'Order up: ') + cm(G.top), n + (n === 1 ? ' food' : ' foods') + ' stacked, and nobody else has this exact tower. Print it now, or set its size and plaque first.', acts);
       }
@@ -225,19 +262,13 @@
       // ---- input: tap or click the view, or the keyboard. Dragging still turns the view. ----
       function bindInput() {
         var el = env.renderer.domElement, down = null;
-        el.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY, e.button, G.t]; aimAt(e); });
-        el.addEventListener('pointermove', aimAt);
-        el.addEventListener('pointerup', function (e) { if (!down || down[2] !== 0) return; var far = Math.hypot(e.clientX - down[0], e.clientY - down[1]), follow = ui && ui.api.params.crane === 1; down = null; if (onPlayTab() && (far < 8 || (follow && e.pointerType === 'touch'))) drop(); });
+        el.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY, e.button]; });
+        el.addEventListener('pointerup', function (e) { if (!down || down[2] !== 0) return; var far = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null; if (onPlayTab() && far < 8) drop(); });
         window.addEventListener('keydown', function (e) {
           if (G.phase !== 'play' || !onPlayTab() || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '') || document.getElementById('mm-consent')) return;
           var k = e.key.toLowerCase(); if (k === ' ' || k === 'enter') { if (e.repeat) return e.preventDefault(); if (k === 'enter' && (e.target || {}).tagName === 'BUTTON') return; drop(); } else if (k === 'a') spinHeld(); else if (k === 'd') swap(); else return; e.preventDefault();
         });
         window.addEventListener('keyup', function (e) { if (e.key === ' ' && G.phase === 'play' && (e.target || {}).tagName === 'BUTTON') e.preventDefault(); });
-      }
-      function aimAt(e) { // pointer steering: where the pointer meets the landing height
-        if (G.phase !== 'play' || !ui || ui.api.params.crane !== 1) return;
-        var r = env.renderer.domElement.getBoundingClientRect(), y = G.top - TABLE_Y; env.ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, env.camera);
-        env.plane.set(new env.T.Vector3(0, 1, 0), -y); var p = env.ray.ray.intersectPlane(env.plane, env.vec); if (!p) return; var d = Math.hypot(p.x, p.z), k = d > 60 ? 60 / d : 1; G.point = [p.x * k, p.z * k];
       }
       function onPlayTab() { var b = document.getElementById('mm-body-play'); return !!b && !b.hidden; }
 
@@ -254,17 +285,16 @@
         var now = performance.now(), dt = env.last ? Math.min(0.05, (now - env.last) / 1000) : 0, on = onPlayTab(), play = G.phase === 'play' && on; env.last = now;
         if (env.hud) env.hud.root.hidden = !on;
         document.body.classList.toggle('mm-playing', play);
-        if (env.wasOn && !on && G.phase === 'play' && G.sim.list.length) commit();
-        if (on !== env.wasOn) phoneView(on ? 0.8 : 0.42);
-        if (env.wasOn && !on) showTower(true);
+        document.body.classList.toggle('mm-game-full', on && !EMBED); // no side panel around the game, only while editing the tower
+        if (env.wasOn !== undefined && env.wasOn !== on && !play) { env.modelGroup.rotation.y = 0; showTower(); }
         env.wasOn = on;
         env.world.visible = play; env.modelGroup.visible = !play;
-        var marks = env.scene.getObjectByName('print-marks'); if (marks) marks.visible = !on; env.sky.visible = on; env.controls.mouseButtons.LEFT = play && ui.api.params.crane === 1 ? -1 : env.T.MOUSE.ROTATE; env.controls.touches.ONE = play && ui.api.params.crane === 1 ? -1 : env.T.TOUCH.ROTATE;
+        var marks = env.scene.getObjectByName('print-marks'); if (marks) marks.visible = !on; env.sky.visible = on;
         if (play !== !!env.lit || play) { if (play || env.lit) light(play); }
         if (on && !play && !env.framed && env.modelGroup.children.length) { env.framed = true; showTower(); }
         if (!play) {
           paintSky(on ? 40 : 0);
-          if (on && G.phase === 'result' && G.turnBy !== undefined) env.modelGroup.rotation.y = (G.turnBy += dt * 0.35); else if (env.modelGroup.rotation.y) env.modelGroup.rotation.y = 0;
+          if (on && G.turnBy !== undefined) env.modelGroup.rotation.y = (G.turnBy += dt * 0.35); else if (env.modelGroup.rotation.y) env.modelGroup.rotation.y = 0;
           return true;
         }
         env.modelGroup.rotation.y = 0; G.t += dt;
@@ -281,6 +311,8 @@
         // hat, food in hand, landing mark
         var H = G.held; env.hat.visible = env.mark.visible = env.beam.visible = !!H;
         if (H) {
+          var left = DROP_TIME - (G.t - H.born); if (left <= 0) return drop(); // out of time: it falls where it hangs
+          env.hud.fuse.style.transform = 'scaleX(' + (left / DROP_TIME).toFixed(3) + ')'; env.hud.next.classList.toggle('is-late', left < 1.5); if (left < H.tick * 0.75) { H.tick--; blip(880, 860, 0.05, 0.07, 'square'); }
           var p2 = heldAt(), grow = clamp((G.t - H.born) / 0.18, 0.05, 1); for (i = 0; i < 4; i++) H.shown[i] += (H.q[i] - H.shown[i]) * Math.min(1, dt * 16); var l = Math.hypot(H.shown[0], H.shown[1], H.shown[2], H.shown[3]) || 1;
           H.mesh.position.set(p2[0], p2[1], p2[2]); H.mesh.quaternion.set(H.shown[0] / l, H.shown[1] / l, H.shown[2] / l, H.shown[3] / l); H.mesh.scale.setScalar(grow);
           var hi = -1e9; H.item.pts.forEach(function (q) { hi = Math.max(hi, rot(H.q, q)[1]); }); env.hat.position.set(p2[0], p2[1] + hi + 5, p2[2]);
@@ -290,10 +322,8 @@
         var want = Math.max(38, G.top - TABLE_Y + 4), dy = (want - G.camY) * Math.min(1, dt * 2.6); G.camY += dy; env.controls.target.y += dy; env.camera.position.y += dy; paintSky(G.camY - 38);
       }
 
-      function mountPlay(box, api) {
+      function mountPlay(box, api) { // the game fills the view, so its tab has nothing in the side panel
         ui = ui || {}; ui.api = api; api.lockModel(true);
-        box.appendChild(h('p', { class: 'mm-note' }, 'Tap the view, press Space or use Drop to let go of the food. The red ring shows where it will land. A turns it, D swaps it once per drop. Drag to look around. Three foods on the table end the round.'));
-        box.appendChild(h('div', { class: 'mm-export-row' }, [h('button', { class: 'mm-btn mm-btn--solid', type: 'button', onclick: function () { start(); } }, 'New game')]));
       }
       function mountPlaque(box, api) {
         if (!ui) ui = { api: api };
@@ -334,13 +364,9 @@
             { label: 'Name', svg: PLAQUE_ICON + '<path d="M10 26l3.2-9 3.2 9M11 23.5h4.4M20 17v9M20 17h2.6a2.2 2.2 0 0 1 0 4.4H20h3a2.3 2.3 0 0 1 0 4.6h-3M31 18.6a3.4 3.4 0 0 0-2.4-1.1c-4 0-4 8.2 0 8.2a3.4 3.4 0 0 0 2.4-1.1"/>' },
             { label: 'Foods', svg: PLAQUE_ICON + '<path d="M9.5 19l2.5-2v9M17 18.5c1-2.5 5-1.8 5 .8 0 2-3 3.7-5 6.7h5M26 17.5h4.5l-2.6 3.3c4 0 3.6 5.2 0 5.2-1.2 0-2-.6-2.4-1.4"/>' },
             { label: 'Height', svg: '<path d="M13 5h14v30H13zM13 11h5M13 17h8M13 23h5M13 29h8"/>' }
-          ] },
-          { tab: 'play', group: 'Game', key: 'level', label: 'Difficulty (from the next game)', unit: '', min: 0, max: 2, step: 1, value: 0, options: ['Easy', 'Normal', 'Wobbly'] },
-          { tab: 'play', group: 'Game', key: 'crane', label: 'Aiming', unit: '', min: 0, max: 1, step: 1, value: 0, options: ['Swinging hat', 'Follow my pointer'] },
-          { tab: 'play', group: 'Game', key: 'menu', label: 'Menu', unit: '', min: 0, max: 3, step: 1, value: 0, options: ['Everything', 'Sweets', 'Savoury', 'Fruit and veg'] },
-          { tab: 'play', group: 'Game', key: 'sound', label: 'Sound', unit: '', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] }
+          ] }
         ],
-        tabs: EMBED ? [] : [{ id: 'play', label: 'Play', hint: 'Stack the food as high as you can', mount: mountPlay }],
+        tabs: EMBED ? [] : [{ id: 'play', label: 'Back to game', hint: 'Stack the food as high as you can', mount: mountPlay }],
         tabsFirst: !EMBED,
         coloredTabs: ['play'],
         mount: mountPlaque,
