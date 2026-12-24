@@ -10,7 +10,7 @@
       // Sizes for the current sliders, in mm at 100% size. Everything stands on y = 0.
       var CHIN = 38, SHOULDER = [27, -1.4]; // the top of the torso; the arm axles: y and z
       function layout(p) {
-        var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i;
+        var g = Math.max(p.gap / (p.size / 100), 0.32), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i;
         L.seat = CHIN - 6.4; // where the head starts, on the bottom of its dish
         L.ball = [0, L.seat + 7, -1]; L.jNeck = ballPin(L.ball, [0, -1, 0], 6.2, 3.1, g, 0.24);
         L.head = [0, L.seat + 6.2 + 19.4 * hk, -1]; // the middle of the head

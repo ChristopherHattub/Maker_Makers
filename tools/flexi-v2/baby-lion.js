@@ -9,7 +9,7 @@
       // Sizes for the current sliders, in mm at 100% size. Everything stands on y = 0.
       var HIP = [14.4, -31], SHOULDER = [13, 4], LEAN = 30 * TAU / 360, AX = [0, Math.cos(LEAN), Math.sin(LEAN)], BY = 14.2; // leg axles: y and z; the way the neck leans, from upright; the middle of the body
       function layout(p) {
-        var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, wide = Math.max(g - 0.4, 0), L = { g: g, hk: hk, ck: ck, links: [] }, i; // wide: a looser fit needs deeper sockets
+        var g = Math.max(p.gap / (p.size / 100), 0.32), hk = p.headSize / 100, ck = p.chub / 100, wide = Math.max(g - 0.4, 0), L = { g: g, hk: hk, ck: ck, links: [] }, i; // wide: a looser fit needs deeper sockets
         L.seams = [-6.5, -18.5]; L.joints = L.seams.map(function (z) { return hitch(z, 4.8, g, 2.4 * wide); });
         L.ball = [0, 34, 6]; // the neck's ball
         L.jNeck = ballPin(L.ball, [0, -AX[1], -AX[2]], 6.4, 3.3, g, 0.28);

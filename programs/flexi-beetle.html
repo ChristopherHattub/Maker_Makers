@@ -1119,7 +1119,7 @@
           var u = x * s + z * c;
           return Math.max(Math.min(a.front(x * c - z * s, y, u), (n ? L.links[n - 1].h : 0) + 3 - y), b ? Math.min(u - a.to + L.g / 2, b.h + 3 - y) : -BIG);
         }, 0]]);
-        carry(p, R, { bone: 'link' + n, bed: o.holdBed || 0, x: at.x + out * s, z: at.z + out * c, lean: 0, grip: 5, avoid: [] }, o);
+        carry(p, R, { bone: 'link' + n, bed: o.holdBed || 0, x: at.x + out * s, z: at.z + out * c, lean: 0, grip: 5, avoid: o.holdAvoid || [] }, o);
       }
 
       // ---- For long low animals made of links: things worn round one link or along the back, drawn in the link's own frame ----

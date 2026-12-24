@@ -10,7 +10,7 @@
 
       // Sizes for the current sliders, in mm at 100% size. The paws stand on y = 0, the front axles are at z = 0.
       function layout(p) {
-        var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i, n = Math.round(p.rings), rl = 16.5 * p.bodyLen / 100;
+        var g = Math.max(p.gap / (p.size / 100), 0.32), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i, n = Math.round(p.rings), rl = 16.5 * p.bodyLen / 100;
         L.ay = 25 * p.legLen / 100; L.r = [18.6 * ck, 17.6 * ck]; L.by = L.ay + 9.6 + 17.6 * (ck - 1) * 0.6;
         L.rings = n; L.rl = rl; L.seams = []; for (i = 0; i <= n; i++) L.seams.push(-13.4 - rl * i);
         L.hz = L.seams[n] - 15.6; L.end = L.hz - 12.6; L.side = 9.7 * ck;

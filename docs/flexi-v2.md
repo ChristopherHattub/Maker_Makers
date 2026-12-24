@@ -239,11 +239,11 @@ Scorpion, snake, cat and crocodile: every preset, option and slider extreme (abo
 | Caterpillar | 53 | 0.46 | 0.18 * | 0.46 |
 | Ant | 31 | 0.45 | 0.25 * | 0.45 |
 
-\* The tester reads a 0.3 mm grid, which makes the gap in thin hinges look smaller than it is. Measured between the triangles, those two are 0.40 mm (caterpillar) and 0.36 mm (ant).
+\* The tester reads a 0.3 mm grid, which makes the gap in thin hinges look smaller than it is. Measured between the triangles, the smallest are 0.33 mm on both, at the hinges of the legs.
 
 All 306 presets (styles and dressed looks) were run through `check-joints.mjs`: every joint moves and holds. All 578 single wardrobe items, and every held item at its smallest and largest size, were run through the print check: nothing floats.
 
-Every preset is watertight. Most defaults print without supports in the check; the dog, lion, monkey, seahorse and birds, which stand up in one piece, need small ones. Dressed presets show small overhangs, mostly under glasses, listed in `ci/printability-baseline.json`. A wider clearance weakens the hold, so the slider stops at 0.5 mm on most of them: at 80% size and 0.5 mm the bugs still hold by 0.35 mm or more, and the weakest is a goldfish's body joint (0.31 mm).
+Every preset is watertight. Most defaults print without supports in the check; the dog, lion, monkey, seahorse and birds, which stand up in one piece, need small ones. Dressed presets show small overhangs, mostly under glasses, listed in `ci/printability-baseline.json`. A wider clearance weakens the hold, so the slider stops at 0.5 mm on most of them: at 80% size and 0.5 mm the bugs still hold by 0.35 mm or more, a goldfish's body joint by 0.31 mm, and the weakest is the end of a whale's tail with 9 links (0.24 mm).
 
 ## How the seahorse prints
 

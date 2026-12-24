@@ -11,7 +11,7 @@
 
       // Sizes for the current sliders, in mm at 100% size.
       function layout(p) {
-        var g = p.gap / (p.size / 100), wide = Math.max(g - 0.5, 0), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i, l = L.links, n = Math.round(p.links), kind = Math.round(p.tailTip);
+        var g = Math.max(p.gap / (p.size / 100), 0.32), wide = Math.max(g - 0.5, 0), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i, l = L.links, n = Math.round(p.links), kind = Math.round(p.tailTip);
         for (i = 0; i < n; i++) { // the tail, thinner towards the tip
           var t = i / Math.max(n - 1, 1), f = 1 - Math.pow(t, 0.85), k = lerp(1, ck, 0.6);
           var a = { r: 3 + 0.8 * wide, w: lerp(5.1, 7.4, f) * k, h: Math.max(lerp(9.4, 12, f) * k, 9.3) + 1.6 * wide, wall: 2.4, slope: 0.4, round: 1, len: kind === 0 ? 17 : kind > 1 && kind < 4 ? 15 : 14 };
@@ -255,7 +255,13 @@
         key('neck', 'body', 'ridge', 'saddle');
         wearNeck(p, R, { bone: 'chest', y: 50.5, z: 5, lift: 0.8, round: true, box: { box: [[-17, 30, -12], [17, SEAT + 3, 26]], cell: fine, reach: 1.4, avoid: [['head', g + 0.8]] } }, o);
         if (wear) torsoWear(p, R, L, o, { torso: torso, Q: Q, box: BB.box });
-        if (p.hold) { key('hold', 'holdSize', 'links', 'tailTip'); tailHold(p, R, L, last, L.links[last].from + 5, o); }
+        if (p.hold) {
+          key('hold', 'holdSize', 'links', 'tailTip', 'coil');
+          var held = last; // the end of a long tail lies under the chin: a link further out holds things there
+          while (held > 9 && Math.hypot(L.chain[held].x, L.chain[held].z - 8) < 55) held--;
+          if (held < last) o.holdAvoid = [['link' + (held - 1), L.g + 1.4], ['link' + (held + 1), L.g + 1.4]];
+          tailHold(p, R, L, held, held === last ? L.links[last].from + 5 : lerp(L.links[held].from, L.links[held].to, 0.5), o);
+        }
         return { rig: R, L: L };
       }
 

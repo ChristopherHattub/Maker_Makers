@@ -191,7 +191,7 @@
         L.hc = [0, N.y + (K.head.y - N.y) * hk, N.z + (K.head.z - N.z) * hk]; L.hr = K.head.r.map(function (r) { return r * hk; });
         L.top = L.hc[1] + L.hr[1]; L.chin = L.seat - 1; L.hk = 0.056 * L.hr[0]; L.temple = L.hr[0] * 0.97; L.wreath = true;
         L.trunk = K.trunk.map(function (q, i) { return [q[0], q[1], i ? q[2] * lerp(1, ck, i > 3 ? 0.4 : 1) : q[2]]; });
-        L.x0 = K.x0 * lerp(1, ck, 0.6); L.hip = K.hip; L.low = Math.min.apply(null, L.trunk.map(function (q) { return q[0] - q[2] * 1.1; })) - 1; L.bottom = L.trunk[2][0] - L.trunk[2][2];
+        L.x0 = Math.max(K.x0 * lerp(1, ck, 0.6), 7.6); /* narrower, and the ends of the two hip axles would meet */ L.hip = K.hip; L.low = Math.min.apply(null, L.trunk.map(function (q) { return q[0] - q[2] * 1.1; })) - 1; L.bottom = L.trunk[2][0] - L.trunk[2][2];
         // where the body is cut: planes across it, and the upright cone pins behind them
         var ends = K.trunk[K.trunk.length - 1];
         L.seams = [-8.4, -21.6];
