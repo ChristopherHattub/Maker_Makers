@@ -19,7 +19,7 @@
       function next() {
         var pet = pets.shift();
         if (!pet) { say('Done.'); document.title = 'done'; return; }
-        var name = 'flexi-baby-' + pet, frame = document.createElement('iframe');
+        var name = /^flexi-/.test(pet) ? pet : 'flexi-baby-' + pet, frame = document.createElement('iframe');
         frame.style.cssText = 'width:900px;height:600px;position:absolute;left:-2000px';
         frame.onload = function () {
           var w = frame.contentWindow;

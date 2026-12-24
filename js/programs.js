@@ -1158,6 +1158,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
     programUrl: 'programs/flexi-baby-crocodile.html',
     description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go. Unprinted so far.'
+  },
+  {
+    slot: 178,
+    title: 'Flexi Fish',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-fish-v2.svg',
+    programUrl: 'programs/flexi-fish-v2.html',
+    description: 'A big-eyed print-in-place flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body shape, fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side; the head, links and tail print in one go with no supports. Unprinted so far.'
   }
 ];
 
@@ -1222,8 +1231,8 @@ const BUNDLES = [
   { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],
     description: 'Planters, markers and plant stands.' },
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
-    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat and crocodile.',
-    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173'] },
+    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile and fish.',
+    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-178'] },
   { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
   { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],
