@@ -100,7 +100,7 @@
             toes.push(cap([px, 2.4 * fk, pz], [tx, 1.5 * fk, tz], 1.9 * fk, 1.3 * fk));
             nails.push(cap([tx, 1.4 * fk, tz], [tx + 2.6 * fk * Math.sin(a), 0.9 * fk, tz + 2.6 * fk * Math.cos(a)], 1.25 * fk, 0.6));
           });
-          var leg = any([limb, any([ell([px, 2.6, pz - 0.6], [4 * fk, 3 * fk, 4.4 * fk])].concat(toes), 0.7)], 1.2), xs = [s * (x0 - 1), s * (px + 13)];
+          var leg = any([limb, any([ell([px, 2.6, pz - 0.6], [4 * fk, 3 * fk, 4.4 * fk])].concat(toes), 0.7)], 1.2), xs = [s * (x0 - 8), s * (px + 13)];
           var box = { box: [[Math.min(xs[0], xs[1]), 0, zc - 11], [Math.max(xs[0], xs[1]), 22, pz + 13]], cell: draft ? 1.1 : 0.6 };
           R.bone(id, 0, [[function (x) { return x0 + g - s * x; }, 0]]);
           key('pawSize', 'bands', 'links');

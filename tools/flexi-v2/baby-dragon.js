@@ -93,7 +93,7 @@
             nails.push(cap([tx, 2.1 * fk, tz + 1], [tx + 2.7 * fk * Math.sin(a), 1.2 * fk, tz + 1 + 3.5 * fk * Math.cos(a)], 1.9 * fk, 0.7));
           });
           var leg = any([limb, any([ell([px, 3.2, pz - 1], [5.6 * fk, 4.4 * fk, 6 * fk])].concat(toes), 1)], 2), f = function (x, y, z) { return leg(s * x, y, z); };
-          var box = { box: [[Math.min(s * (x0 - 1), s * (X + 14)), 0, hind ? -37 : -8], [Math.max(s * (x0 - 1), s * (X + 14)), hind ? 30 : 34, hind ? 4 : 28]], cell: draft ? 1.2 : 0.65 }, body = hind ? 'rump' : 'chest';
+          var box = { box: [[Math.min(s * (x0 - 8), s * (X + 14)), 0, hind ? -37 : -8], [Math.max(s * (x0 - 8), s * (X + 14)), hind ? 30 : 34, hind ? 4 : 28]], cell: draft ? 1.2 : 0.65 }, body = hind ? 'rump' : 'chest';
           R.bone(id, 0, [[function (x) { return x0 + g - s * x; }, 0]]);
           key('pawSize');
           R.add(id, id, f, paint('skin'), Object.assign({ avoid: [['chest', g + 0.2], ['rump', g + 0.2]].concat(hind ? [[id.replace('H', 'F'), 1]] : []), add: function (x, y, z) { return Math.max(axle(s * x, Math.hypot(y - c[0], z - c[1]), x0), s * x - x0 - 3); } }, box));
