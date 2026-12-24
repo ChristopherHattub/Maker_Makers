@@ -535,5 +535,8 @@
   "flexi-baby-crocodile": {
     "hue": 135,
     "stand": true
+  },
+ "flexi-baby-dog": {
+    "hue": 36
   }
 }

@@ -1158,6 +1158,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
     programUrl: 'programs/flexi-baby-crocodile.html',
     description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go. Unprinted so far.'
+  },
+  {
+    slot: 174,
+    title: 'Flexi Dog',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-baby-dog.svg',
+    programUrl: 'programs/flexi-baby-dog.html',
+    description: 'A big-eyed standing puppy with turning legs, a wagging jointed tail and one to three bendy waist rings. Pick a breed preset (French bulldog, corgi, dachshund, husky, pug, dalmatian and more) or build your own: muzzle length and width, five kinds of ears, face masks, blazes, patches, spots, wrinkles and tail tips, then dress it up with hats, glasses, collars, saddles, socks, boots and tail bows, each with its own colours, or press Surprise me. It wags, nods and bounces as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
   }
 ];
 
