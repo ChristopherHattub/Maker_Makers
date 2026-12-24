@@ -1024,26 +1024,26 @@
       "overhang"
     ]
   },
-  "sedan-maker": {
+  "vehicle-maker": {
     "defaults": [
       "overhang"
     ],
-    "Default sedan": [
+    "Sedan": [
       "overhang"
     ],
-    "Compact": [
+    "Sport sedan": [
       "overhang"
     ],
-    "Long limo": [
+    "Hatchback": [
       "overhang"
     ],
-    "Sporty low": [
+    "SUV": [
       "overhang"
     ],
-    "Chunky wheels": [
+    "Pickup": [
       "overhang"
     ],
-    "Tall and boxy": [
+    "Van": [
       "overhang"
     ]
   },

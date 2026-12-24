@@ -17,7 +17,7 @@ Layout (starting set of elements), width, height, thickness, corner roundness, b
 
 ## How the print-in-place parts work
 
-All of them are the same trick as the Sedan Maker axles: a **mushroom-section post** on the panel (a neck that flares out at about 50 degrees from flat and closes to a narrow flat top, so no face is steeper than 40 degrees from vertical) and a **chip or knob** whose cavity is that same shape pushed out by the clearance. The chip's bottom lips sit under the flare, so it cannot lift off, and nothing needs support: the flare undersides are gentle slopes and the cavity roof is a bridge only about 1.3 mm wide.
+All of them are the same trick as the Vehicle Generator (v1 Sedan Maker) axles: a **mushroom-section post** on the panel (a neck that flares out at about 50 degrees from flat and closes to a narrow flat top, so no face is steeper than 40 degrees from vertical) and a **chip or knob** whose cavity is that same shape pushed out by the clearance. The chip's bottom lips sit under the flare, so it cannot lift off, and nothing needs support: the flare undersides are gentle slopes and the cavity roof is a bridge only about 1.3 mm wide.
 
 | Part | Mushroom section | Notes |
 | --- | --- | --- |

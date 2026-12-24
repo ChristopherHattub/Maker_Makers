@@ -693,12 +693,12 @@ const GENERATORS = [
   },
   {
     slot: 105,
-    title: 'Sedan Maker',
+    title: 'Vehicle Generator',
     bundle: 'toys',
     category: 'TOYS // VEHICLES',
-    thumbnailUrl: 'assets/thumbnails/sedan-maker.svg',
-    programUrl: 'programs/sedan-maker.html',
-    description: 'A toy sedan with four wheels that are printed in place: each wheel sits in a round wheel well and spins on a hidden axle pin with clearance, straight off the bed. Set length, width, hood, trunk and cabin shape, windshield slope, wheel size, tread and hub caps, and the print clearance, then use the Car parts tab to click mirrors, spoilers, scoops, antennas, roof racks, lights and handles onto the car. Needs only a short bridge over each wheel, with no supports; the wheel tolerance is untested on a real printer. Paint parts in the Color tool and export .STL.'
+    thumbnailUrl: 'assets/thumbnails/vehicle-maker.svg',
+    programUrl: 'programs/vehicle-maker.html',
+    description: 'One generator for rolling toy vehicles: sedan, sport sedan, hatchback, SUV, pickup and van. Pick a ride in the Garage, then swap rims (plain, five, six or split spoke, turbine, steelie, beadlock), tires (slick, street, off-road, chunky), bumpers, grille, fender flares, side steps, hood scoop or vents, spoilers and wings, roof rack or light bar, mirrors, handles, exhaust and light shapes, and tune length, width, hood, cabin and ride height with sliders. The four tires are fully round and print in place on hidden axle pins, so the car rolls. A thin grey shim under the chassis and a cradle under each tire hold it at ride height; snap them off after printing and nothing else needs support. The wheel tolerance is untested on a real printer. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 119,

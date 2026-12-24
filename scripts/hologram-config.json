@@ -3,6 +3,10 @@
   "gravity-walker": {
     "hue": 185
   },
+  "vehicle-maker": {
+    "hue": 28,
+    "hide": ["shim"]
+  },
   "pumpkin-plotter": {
     "hue": 28
   },
