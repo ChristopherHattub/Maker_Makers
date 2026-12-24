@@ -4,7 +4,7 @@
 // Usage: node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html [presetLabel] [--strict] [--all] [--json]
 //   --all   check the defaults and then every preset (one process, one result)
 //   --json  print one JSON object instead of the text report (used by scripts/ci/check-generator.mjs)
-// Generators that call api.THREE (bookend-builder, image-clicker, key-clicker, remote-caddy, shelf-bracket,
+// Generators that call api.THREE (bookend-builder, image-clicker, key-clicker, remote-caddy,
 // tealight-lantern, tray-maker, wall-hook-rack) need three.js r128: it is loaded from $THREE_PATH or
 // node_modules/three/build/three.min.js (CI runs `npm install --no-save three@0.128.0`).
 import { readFileSync, existsSync } from 'node:fs';
