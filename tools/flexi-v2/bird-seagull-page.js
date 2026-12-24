@@ -1,5 +1,6 @@
       var SPECIES_PAGE = {
         code: 'MM-180', title: 'Flexi Seagull', fileName: 'flexi-seagull', pet: 'seagull', defaultColor: '#fffaf0', styleLabel: 'Seabird', crestLabel: 'Crest',
+        look: [0.68, -0.28], // the way it stands on screen, and the turn of the head
         looks: [
           { label: 'Sailor', values: { hat: 6, hatColor: 2, hatTrim: 11, neck: 3, neckColor: 11, outfit: 1, outfitColor: 11 } },
           { label: 'Beach day', values: { eyewear: 4, hat: 9, hatColor: 3, neck: 6, hold: 5 } },

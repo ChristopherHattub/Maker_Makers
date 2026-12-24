@@ -117,11 +117,19 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 
 ## How the birds print
 
-Crow & Raven (179), Seagull (180), Chicken (181), Falcon (182) and Pigeon (183) share `bird.js` + `bird-page.js`; a species file only sets proportions, colours and markings per style (`SPECIES.kinds`, 4 or 5 each, 22 in all). They use the chick's plan: an upright egg body in three pieces (chest, tummy, tail rump) joined by print-in-place hitches; the head clicks on by a split snap ball; each wing hangs by a loop on a 3.5 mm pin through a notch in the chest and swings out; the feet click into the chest. Tail feathers are thin vertical leaves fanned and leaning back, with tips kept above the bed. Everything prints standing in four groups (body with wings and tail, head, left foot, right foot). Slider limits protect the joints: Chubbiness 85-120 and Joint clearance 0.4-0.6 mm.
+Rebuilt on 2026-12-24 to match the six reference photos (crow, raven, seagull, chicken, falcon, pigeon) and to print in one piece.
 
-The breast and the wings carry raised, scalloped rows of feathers (`bibs` and `layers` in `bird.js`). The wing feathers fan out from the shoulder with the lowest on the bed, the outer tail feathers come down to the bed, and toes, bills and heels are sunk a little into it, which is what keeps the overhangs down.
+Crow & Raven (179), Seagull (180), Chicken (181), Falcon (182) and Pigeon (183) share `bird.js` + `bird-page.js`; a species file only sets proportions, bill, feathers, markings and colours per style (`SPECIES.kinds`, 4 or 5 each, 22 in all, each laid over `SPECIES.base` and `BIRD_BASE`).
 
-Birds, checked by calculation (not printed): every preset is watertight; the four print-in-place joints move and hold by 0.5 mm on the ten styles tested, with gaps of 0.35 mm or more. The print check still marks about 30 to 55 mm² of small overhangs on most styles (toes, bill, leg socket mouths, tail tips), up to about 95 mm² with glasses or hats, recorded in the baseline. The head and feet click in: the ball is 0.45 mm (neck) and 0.34 mm (feet) wider than the lip on each side and its slot closes far enough to let it through, bending the halves about 2%. Whether that snaps in well has to be tried.
+- **Print:** standing on its feet as shown, in one piece with every joint in place. It needs small tree supports "on build plate only" under the belly, the lower edge of the wings and the bill (`supportAdvice`). The print check marks about 270 to 490 mm² on the undressed styles.
+- **Body:** a tube of spheres (`trunk`) from the neck to the tail root, cut into chest, middle and rump with two `conePin()` joints. The first cut leans back at the top, so the whole neck ring stays on the chest. The belly narrows to a rounded keel (`trunkOf`), which takes about a third off the supports and hardly shows from the usual view.
+- **Head:** turns on an upright `ballPin()` in a dish at the top of the chest. `under` is the cone below the head; it stops just outside the neck, or it would slice off the bill.
+- **Wings:** a height map (`wingFeathers`, `heightMap`): rows of long feathers under a rounded shoulder, with coloured feathers or tips per row (`wing.paint`). Each wing hangs by a loop on a pin across a notch in the chest and swings out. Clothes and scarves keep 1.6 mm or more away from the wings; with less they fused.
+- **Legs:** `axle()` cones in hollows under the chest, with a stop peg, so each leg swings about 14 degrees each way and the bird does not fold up. `foot.z` moves the feet back under the weight of a bird whose tail is in the air (chicken, seagull).
+- **Tail:** `down` tails reach the bed at 40 degrees or steeper, so they need no support and steady the bird; `up` (chicken), `level` (seagull) and `wheel` (fantail) tails stand on the rump.
+- **Feathers:** `plumage()` draws the overlapping rows on breast, neck, thighs and shoulders; **Feather layers** sets how far they stand out. The first breast row fades out at the neck ring.
+- Slider limits protect the joints: Chubbiness 85-120 and Joint clearance 0.4-0.6 mm. The gap in the model never goes below 0.32 mm at 100% scale, so a bird at 180% has a little more room than the slider says.
+- Checks: all 82 presets are watertight with nothing floating. `check-joints.mjs`: all seven joints move and hold on all 22 styles, two outfits and nine slider extremes; smallest gap 0.30 mm at the 0.4 mm setting, weakest hold 0.49 mm (0.35 at 0.6). The weight sits over the feet, or between the feet and the tail. All by calculation, nothing printed. Test first: the waist pins and the wing loops.
 
 ## How the monkey prints
 
@@ -207,18 +215,18 @@ Scorpion, snake, cat and crocodile: every preset, option and slider extreme (abo
 | Monkey | 20 | 0.42 | 0.33 |
 | Seahorse | 20 | 0.33 | 0.33 |
 | Fish (clownfish) | 3 | 0.48 | 0.36 |
-| Crow | 4 | 0.51 | 0.38 |
-| Seagull | 4 | 0.51 | 0.35 |
-| Chicken | 4 | 0.51 | 0.38 |
-| Falcon | 4 | 0.51 | 0.38 |
-| Pigeon | 4 | 0.51 | 0.35 |
+| Crow | 7 | 0.50 | 0.31 |
+| Seagull | 7 | 0.50 | 0.33 |
+| Chicken | 7 | 0.52 | 0.31 |
+| Falcon | 7 | 0.51 | 0.32 |
+| Pigeon | 7 | 0.49 | 0.33 |
 | Whale (humpback) | 8 | 0.57 | 0.38 |
 | Grasshopper | 32 | 0.31 | 0.34 |
 | Beetle | 29 | 0.31 | 0.32 |
 | Caterpillar | 47 | 0.31 | 0.36 |
 | Ant | 32 | 0.36 | 0.34 |
 
-Every preset is watertight. The defaults print without supports in the check except the birds; dressed presets show small overhangs, mostly under glasses, listed in `ci/printability-baseline.json`. A wider clearance weakens the hold, so the slider stops at 0.5 mm on most of them: there the weakest joints are the leg tips of the bugs (about 0.2 mm).
+Every preset is watertight. Most defaults print without supports in the check; the dog, lion, monkey, seahorse and birds, which stand up in one piece, need small ones. Dressed presets show small overhangs, mostly under glasses, listed in `ci/printability-baseline.json`. A wider clearance weakens the hold, so the slider stops at 0.5 mm on most of them: there the weakest joints are the leg tips of the bugs (about 0.2 mm).
 
 ## How the seahorse prints
 

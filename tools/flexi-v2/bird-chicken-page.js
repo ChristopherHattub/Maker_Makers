@@ -1,5 +1,6 @@
       var SPECIES_PAGE = {
         code: 'MM-181', title: 'Flexi Chicken', fileName: 'flexi-chicken', pet: 'chicken', defaultColor: '#ffd84d', styleLabel: 'Breed', crestLabel: 'Comb',
+        look: [-0.85, 0.25], // the way it stands on screen, and the turn of the head
         looks: [
           { label: 'Farmyard', values: { hat: 7, hatColor: 14, hatTrim: 15, neck: 3, outfit: 2, shoes: 1 } },
           { label: 'Easter hen', values: { hat: 8, neck: 2, neckColor: 8, hold: 6, shoes: 3 } },

@@ -1,5 +1,6 @@
       var SPECIES_PAGE = {
         code: 'MM-179', title: 'Flexi Crow & Raven', fileName: 'flexi-crow', pet: 'crow', defaultColor: '#3b3d45', styleLabel: 'Bird', crestLabel: 'Crest',
+        look: [-0.9, -0.5], // the way it stands on screen, and the turn of the head
         looks: [
           { label: 'Top hat raven', values: { hat: 4, neck: 2, neckColor: 5, outfit: 6 } },
           { label: 'Little wizard', values: { hat: 12, eyewear: 1, eyewearColor: 15, neck: 1, neckColor: 9, neckTrim: 15, hold: 4 } },

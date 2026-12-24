@@ -1599,7 +1599,67 @@
     ]
   },
   "flexi-baby-seahorse": {
+    "defaults": [
+      "overhang"
+    ],
+    "Sunny seahorse": [
+      "overhang"
+    ],
+    "Pygmy": [
+      "overhang"
+    ],
+    "Spiky": [
+      "overhang"
+    ],
+    "Fancy fan": [
+      "overhang"
+    ],
+    "Unicorn": [
+      "overhang"
+    ],
+    "Pot belly": [
+      "overhang"
+    ],
+    "Leafy": [
+      "overhang"
+    ],
+    "Big eyes": [
+      "overhang"
+    ],
+    "Cosy seahorse": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa seahorse": [
+      "overhang"
+    ],
+    "Party lights": [
+      "overhang"
+    ],
+    "Sea captain": [
+      "overhang"
+    ],
+    "Garden party": [
+      "overhang"
+    ],
     "Butterfly": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Cowpoke": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Beach day": [
+      "overhang"
+    ],
+    "Just hatched": [
       "overhang"
     ]
   },

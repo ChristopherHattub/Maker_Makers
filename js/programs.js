@@ -1229,7 +1229,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-crow.svg',
     programUrl: 'programs/flexi-crow.html',
-    description: 'A big-eyed baby crow with a jointed body, wings that swing out, a fanned tail and clicking feet. Pick a style (crow, raven, jackdaw, magpie or blue jay), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+    description: 'A sleek crow with layered feathers and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (crow, raven, jackdaw, magpie or blue jay), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 180,
@@ -1238,7 +1238,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-seagull.svg',
     programUrl: 'programs/flexi-seagull.html',
-    description: 'A chubby baby seagull with webbed feet, swinging wings and a fanned tail. Pick a style (herring gull, black-headed gull, Arctic tern or puffin) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+    description: 'A plump seagull with webbed feet, a big smiling bill and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (herring gull, black-headed gull, Arctic tern or puffin) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 181,
@@ -1247,7 +1247,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-chicken.svg',
     programUrl: 'programs/flexi-chicken.html',
-    description: 'A grown-up baby hen with a comb, wattle and a fluffy upright tail. Pick a style (hen, rooster, silkie or speckled hen), a comb or crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+    description: 'A round hen with a comb, wattles and an upright tail, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (hen, rooster, silkie or speckled hen), a comb or crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 182,
@@ -1256,7 +1256,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-falcon.svg',
     programUrl: 'programs/flexi-falcon.html',
-    description: 'A fierce-but-cute baby bird of prey with a hooked beak, swinging wings and a fanned tail. Pick a style (falcon, kestrel, bald eagle or owl) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+    description: 'A proud bird of prey with a hooked bill, a frown and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (falcon, kestrel, bald eagle or owl) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 183,
@@ -1265,7 +1265,7 @@ const GENERATORS = [
     category: 'FLEXI // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-pigeon.svg',
     programUrl: 'programs/flexi-pigeon.html',
-    description: 'A plump baby pigeon with swinging wings and a fanned tail. Pick a style (pigeon, street pigeon, white dove, fantail or pouter), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. The body and tail print in place; the head and feet click in. Unprinted so far.'
+    description: 'A plump pigeon with a feathered collar and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (pigeon, street pigeon, white dove, fantail or pouter), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 176,

@@ -5,24 +5,24 @@
       var SPECIES = {
         crests: ['None', 'Comb', 'Big comb', 'Rose comb', 'Pompom', 'Mohawk'],
         base: {
-          hd: 1.0, chub: 1.06, bib: 3, bibTop: 37, bibStep: 6, bibDepth: 2.1,
-          eye: { x: 1.0, y: 0, size: 1.05, ring: 0 },
-          beak: { len: 6.8, w: 4.8, h: 3.6, drop: 1.0, hook: 0.2, lower: 0.78, y: -0.4, gape: 2.2 },
-          tail: { n: 5, len: 31, wid: 7.4, th: 1.7, spread: 0.62, pitch: 0.95, up: true, y: 31, fork: 0, tip: 0 },
-          wing: { len: 15, rows: 3, h: 11, cover: 1.15, point: 0 },
-          foot: { toes: 3, len: 11, r: 2.5, claw: 1.0, back: 1 },
-          marks: [], wattle: 1, belly: 0, 
-          colors: { fur: '#ffd84d', wing: '#f6c63a', belly: '#fff0a8', accent: '#ec3b4f', tip: '#ec3b4f', beakColor: '#ff9232', feetColor: '#f0701e', comb: '#ec3b4f', eyeRing: '#f4bd2c' }
+          neck: { y: 53, z: 4, r: 15.4 }, trunk: [[53, 4, 15.4], [38, 4.4, 21.4], [37, -4, 21], [39, -20, 17], [42, -30, 10.8]], head: { y: 76, z: 6, r: [12, 11.6, 11.8] },
+          rows: { n: 2, high: 8.6, count: 13, deep: 1.7, sharp: 0.1, back: 0 }, ruff: { n: 1, high: 6, count: 13, deep: 1.5 },
+          eye: { x: 9, y: 1.2, size: 0.68, ring: 0 },
+          beak: { len: 8.6, w: 5, up: 4.4, down: 3, arch: 1.5, drop: 1.6, hook: 0, y: -2.2, smile: 0.5 },
+          tail: { way: 'up', n: 5, len: 40, w: 5.4, th: 1.5, tip: 0, cover: 3 },
+          wing: { len: 41, wide: 26, turn: 34, y: 11.5, pad: 1.7, small: 0, lift: 2, rows: [[4, 0.72, 1, 3.6]] },
+          foot: { len: 12.6, r: 2.1, claw: 1.2, shank: 2.5, z: -1.4 }, pants: { r: 5, low: 14.5, rows: 1 }, hip: 25, x0: 8,
+          marks: [], wattle: 1, belly: 0,
+          colors: { fur: '#ffd23a', wing: '#ffd23a', belly: '#fff0a8', accent: '#e8372f', tip: '#e8372f', beakColor: '#ff8a26', feetColor: '#f47a1e', comb: '#e2322f', eyeRing: '#f4bd2c', tail: '#ffd23a' }
         },
         kinds: [
-          { name: 'Hen', set: { crest: 1 } },
-          { name: 'Rooster', hh: 1.04, chub: 1.1, bib: 3, bibDepth: 2.4, set: { crest: 2 }, wattle: 1.5, beak: { len: 7.6, h: 3.9 },
-            tail: { n: 7, len: 38, wid: 5.6, spread: 0.7, pitch: 1.05, fork: -0.5, tip: 0.35 }, wing: { len: 18, rows: 3, h: 12 }, marks: ['wingedge', 'tailtip'], foot: { len: 12.5, r: 2.8, claw: 1.6 },
-            colors: { fur: '#e3702a', wing: '#9a4a24', belly: '#f4a030', accent: '#f4bd2c', tip: '#1f6f5a', beakColor: '#f4bd2c', feetColor: '#f4bd2c', comb: '#d62f3f', eyeRing: '#ec3b4f' } },
-          { name: 'Silkie', hw: 1.06, hh: 1.04, chub: 1.16, bib: 3, bibDepth: 2.8, wattle: 0, set: { crest: 4, fluff: 100 }, beak: { len: 6, h: 3.4, w: 4.2 }, eye: { size: 0.9 },
-            tail: { n: 5, len: 20, wid: 6.6, spread: 0.7, pitch: 0.8 }, wing: { len: 13, rows: 3, h: 11, cover: 1.25 }, foot: { len: 9.5, r: 3.0, claw: 0.6 },
-            colors: { fur: '#fffaf0', wing: '#f4efe4', belly: '#fffaf0', accent: '#2d2a3a', tip: '#ec3b4f', beakColor: '#4a4d57', feetColor: '#4a4d57', comb: '#8a5be0', eyeRing: '#2d2a3a' } },
-          { name: 'Speckled hen', set: { crest: 3 }, wattle: 0.8, marks: ['wingbars', 'collar'], bib: 3,
-            colors: { fur: '#a8683e', wing: '#8a4f2c', belly: '#c88a58', accent: '#fff0a8', tip: '#fff0a8', beakColor: '#f4bd2c', feetColor: '#f4bd2c', comb: '#d62f3f', eyeRing: '#f4bd2c' } }
+          { name: 'Hen', set: { crest: 1 }, tail: { tip: 0.05 } },
+          { name: 'Rooster', set: { crest: 2 }, wattle: 1.35, ruff: { n: 2, sharp: 0.5 }, rows: { sharp: 0.5 }, beak: { len: 9.2 }, tail: { n: 6, len: 40, w: 3.8, tip: 0.3 }, wing: { len: 45, paint: [[0, 0, 4, 'accent', 1]] }, foot: { len: 13.4, claw: 1.7 },
+            colors: { fur: '#e3702a', wing: '#9a4a24', belly: '#f4a030', accent: '#f4bd2c', tip: '#2d8a70', beakColor: '#f4bd2c', feetColor: '#f4bd2c', comb: '#d62f3f', eyeRing: '#ec3b4f', tail: '#1f5a4c' } },
+          { name: 'Silkie', set: { crest: 4, fluff: 100 }, wattle: 0, rows: { n: 4, high: 6, deep: 2.1 }, ruff: { n: 2, deep: 2 }, beak: { len: 6.6, w: 3.4, up: 3.2 }, eye: { size: 0.68 },
+            tail: { n: 4, len: 22, w: 5 }, wing: { len: 36, pad: 1.8 }, foot: { len: 11, r: 2.3 }, pants: { r: 5.4, rows: 2 },
+            colors: { fur: '#fffaf0', wing: '#f4efe4', belly: '#fffaf0', accent: '#2d2a3a', tip: '#fffaf0', beakColor: '#4a4d57', feetColor: '#4a4d57', comb: '#8a5be0', eyeRing: '#2d2a3a', tail: '#fffaf0' } },
+          { name: 'Speckled hen', set: { crest: 3 }, wattle: 0.8, marks: ['collar'], wing: { paint: [[0, 0, 4, 'accent', 1]] }, tail: { tip: 0.18 },
+            colors: { fur: '#a8683e', wing: '#8a4f2c', belly: '#c88a58', accent: '#fff0a8', tip: '#fff0a8', beakColor: '#f4bd2c', feetColor: '#f4bd2c', comb: '#d62f3f', eyeRing: '#f4bd2c', tail: '#8a4f2c' } }
         ]
       };

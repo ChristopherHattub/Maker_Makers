@@ -8,23 +8,6 @@
       var MOUTHS = ['Closed', 'Tongue out', 'Snaggle tooth'], TAILS = ['Nub', 'Fluffy stub', 'Curl', 'Whip', 'Bushy plume'];
       var LEAN = 38 * TAU / 360, AX = [0, Math.cos(LEAN), Math.sin(LEAN)]; // the way the neck leans, from upright
 
-      // ---- Joints that print hanging free, without support inside ----
-      // A pin for sideways wiggle: two cones base to base on an upright axis, on a stem of diamond section, so every face is 45 degrees or steeper.
-      // c: its centre, in the piece behind; the stem runs to +z into the piece in front.
-      function conePin(c, R, g) {
-        var sx = 0.46 * R, sy = 0.74 * R, top = R - 0.9, q = Math.hypot(sx, sy);
-        function stem(x, w, e) { return (Math.abs(x) * sy + Math.abs(w) * sx - sx * sy) / q - e; }
-        return {
-          c: c, R: R,
-          pin: function (len) {
-            return function (x, y, z) { var w = y - c[1], a = z - c[2], r = Math.hypot(x, a); return smin(Math.max((r + Math.abs(w) - R) * 0.7071, r - R + 0.5, Math.abs(w) - top), Math.max(stem(x, w, 0), -a, a - len), 0.5); };
-          },
-          cut: function (x, y, z) { // positive inside
-            var w = y - c[1], a = z - c[2], r = Math.hypot(x, a);
-            return -Math.min(Math.max((r + Math.abs(w) - R) * 0.7071 - g, r - R + 0.5 - g, w - top - g, -w - top - 0.45), Math.max(stem(x, w, g + 0.24 * Math.max(a, 0)), -a));
-          }
-        };
-      }
       // Sizes for the current sliders, in mm at 100% size. The paws stand on y = 0, the front axles are at z = 0.
       function layout(p) {
         var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, hk: hk, ck: ck, links: [] }, i, n = Math.round(p.rings), rl = 16.5 * p.bodyLen / 100;

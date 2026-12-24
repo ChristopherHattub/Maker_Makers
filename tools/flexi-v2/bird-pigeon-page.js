@@ -1,5 +1,6 @@
       var SPECIES_PAGE = {
         code: 'MM-183', title: 'Flexi Pigeon', fileName: 'flexi-pigeon', pet: 'pigeon', defaultColor: '#aab0ba', styleLabel: 'Pigeon', crestLabel: 'Crest',
+        look: [0.95, -0.1], // the way it stands on screen, and the turn of the head
         looks: [
           { label: 'Messenger', values: { hat: 2, hatColor: 11, neck: 3, hold: 5, shoes: 2 } },
           { label: 'Peace dove', values: { hat: 9, neck: 4, hold: 1 } },
