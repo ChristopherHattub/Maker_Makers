@@ -18,7 +18,7 @@ Y up, millimetres, +X is the front, Z is across. The chassis bottom is y = 0; th
 | `spoiler`, `gear`, `bed` | Lip, ducktail, wing, tall wing; roof rack, light bar, shark fin, antenna; the pickup bed rails and tailgate. |
 | `tire`, `rim` | Fully round tires (tread: slick, street ribs, off-road lugs, chunky lugs) and raised rim relief on the closed outer face (plain, five, six, split spoke, turbine, steelie, beadlock). |
 | `shim` | The print shim (see below). Snap it off after printing. |
-| `stamp` | Free parts from the Add-ons tab, as in v1. |
+| `stamp` | Free parts from the Add-ons tab (see below). |
 
 ## Rolling and print in place
 
@@ -54,3 +54,7 @@ Choice parameters must not have digits in their names (the engine shows a slider
 - Everything above about printing: the 0.2 mm shim gap, tire cradles, the 0.3 mm wheel tolerance and the thin parts (wing blade, mirrors, antenna, rim spokes at 0.8 mm relief).
 - The hologram tile and side-panel render are the old Sedan Maker's until re-rendered ([hologram-tiles.md](hologram-tiles.md)).
 - The body is still the v1 superellipse loft, so the nose and tail are rounder than the reference photos; a squarer plan and real door cut lines would be the next step toward them.
+
+## Add-ons tab (parts catalog)
+
+62 parts in 7 groups (Lights, Mirrors, Wings, Roof & hood, Exhaust, Badges, Fun), registered with `part(id, name, group, defaultSize, fn)` next to `stampLocal`. To add one, add a `part(...)` call: `fn(S, hs)` returns closed shells in the stamp frame (a across, b up, c out of the surface, sunk `SINK` mm), keep side walls steeper than about 45 degrees from flat and use the `pr`, `prFrom`, `dome`, `rrect`, `polar` and `row` helpers. The menu needs nothing else: card thumbnails are drawn from the part's real geometry by `partIcon` (cached, painter's-sorted, lit from the upper left, on a faint patch of surface). Choosing a card sets the part size slider to the part's natural size. The tab also shows the selected part (picture, name, where it goes), a group rail, and a placed-parts list with per-part remove, Undo and Clear. Saved stamps keep their `type` ids, so the original eight ids (mirror, spoiler, scoop, antenna, rack, light, handle, exhaust) must not be renamed. `node tools/vehicle-maker/sweep.mjs` also builds every part at three sizes and three heights and checks each shell is closed and manifold. Parts are decorative and not individually print-checked; unprinted.

@@ -109,5 +109,16 @@ for (let i = 0; i < count; i++) {
   cases.push(['random ' + i, p]);
 }
 cases.forEach(([label, p]) => { G.testSetup && G.testSetup(p); const r = runCase(label, p); r.forEach((x) => { problems.push(x); console.log('FAIL ' + x); }); });
-console.log(cases.length + ' cases, ' + problems.length + ' problems');
+// every Add-ons part alone: each shell must be closed and manifold at small, medium and large sizes and low and tall heights
+let partRuns = 0;
+(G.partCatalog ? G.partCatalog.parts : []).forEach((P) => {
+  [6, 14, 30].forEach((S) => [0.6, 1, 1.8].forEach((hs) => {
+    partRuns++;
+    P.fn(S, hs).forEach((pos, i) => {
+      const bad = manifold(pos);
+      if (bad) { problems.push('part ' + P.id + ' S' + S + ' h' + hs + ' shell ' + i + ': ' + bad + ' bad edges'); console.log('FAIL ' + problems[problems.length - 1]); }
+    });
+  }));
+});
+console.log(cases.length + ' cases, ' + partRuns + ' part runs, ' + problems.length + ' problems');
 process.exit(problems.length ? 1 : 0);

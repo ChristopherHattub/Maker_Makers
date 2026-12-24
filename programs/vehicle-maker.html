@@ -734,7 +734,6 @@
       // Stamps: small car parts placed on the surface. Each is modelled flat on the surface: a is across, b is up (or
       // forward on a roof), c is out of the surface. They sink SINK mm into the car so they are fused to it.
       // ---------------------------------------------------------------------
-      var STAMP_NAMES = { mirror: 'Mirror', spoiler: 'Spoiler', scoop: 'Hood scoop', antenna: 'Antenna', rack: 'Roof rack', light: 'Round light', handle: 'Door handle', exhaust: 'Exhaust pipe' };
 
       function poly(cx, cy, rx, ry, n, rot) {
         var out = [], i;
@@ -746,46 +745,323 @@
       // a footprint raised from -SINK to h, the top shrunk about (cx, cy) by k
       function prism(pg, h, k, cx, cy) { return loft([ringAt(pg, -SINK, 1, cx, cy), ringAt(pg, 0, 1, cx, cy), ringAt(pg, h, k, cx, cy)]); }
 
-      // Parts of one stamp in its own frame (a, b, c).
-      function stampLocal(type, S, hs) {
-        var out = [], i, t, pg, tip, ang, h;
-        if (type === 'mirror') {
-          pg = [[0, -0.5 * S]];
-          for (i = 0; i <= 14; i++) { ang = (-41.8 + (263.6 * i) / 14) * DEG; pg.push([0.4 * S * Math.cos(ang), 0.1 * S + 0.4 * S * Math.sin(ang)]); }
-          out.push(prism(pg, 0.36 * S * hs, 0.85, 0, 0.1 * S));
-        } else if (type === 'spoiler') {
-          h = Math.max(1.6, 0.26 * S * hs);
+      // ---- Part catalog: every add-on part, grouped for the Add-ons menu ----
+      var CATS = [
+        { id: 'lights', label: 'Lights', where: 'Front, back or sides' },
+        { id: 'mirrors', label: 'Mirrors', where: 'Cabin sides and doors' },
+        { id: 'wings', label: 'Wings', where: 'Trunk, bumpers, sides' },
+        { id: 'roof', label: 'Roof & hood', where: 'Roof or hood' },
+        { id: 'exhaust', label: 'Exhaust', where: 'Rear bumper or sides' },
+        { id: 'badges', label: 'Badges', where: 'Any flat panel' },
+        { id: 'fun', label: 'Fun', where: 'Roof, hood or sides' }
+      ];
+      var PARTS = [], PART_BY_ID = {}, STAMP_NAMES = {};
+      function part(id, name, cat, size, fn) {
+        var o = { id: id, name: name, cat: cat, size: size, fn: fn };
+        PARTS.push(o); PART_BY_ID[id] = o; STAMP_NAMES[id] = name;
+      }
+      function hmin(v, lo) { return Math.max(lo, v); }
+      function bbc(pg) {
+        var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        pg.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+        return [(x0 + x1) / 2, (y0 + y1) / 2];
+      }
+      // footprint pg raised from the surface to h, top shrunk by k about the footprint centre
+      function pr(pg, h, k) { var c = bbc(pg); return prism(pg, h, k, c[0], c[1]); }
+      // footprint from height c0 to c1 (floating start, used to sit on another part)
+      function prFrom(pg, c0, c1, k) { var c = bbc(pg); return loft([ringAt(pg, c0, 1, c[0], c[1]), ringAt(pg, c1, k, c[0], c[1])]); }
+      function rrect(cx, cy, w, h, r, n) {
+        var out = [], cs = [[cx + w / 2 - r, cy + h / 2 - r, 0], [cx - w / 2 + r, cy + h / 2 - r, 90], [cx - w / 2 + r, cy - h / 2 + r, 180], [cx + w / 2 - r, cy - h / 2 + r, 270]], i, j, a;
+        for (i = 0; i < 4; i++) for (j = 0; j <= n; j++) { a = (cs[i][2] + 90 * j / n) * DEG; out.push([cs[i][0] + r * Math.cos(a), cs[i][1] + r * Math.sin(a)]); }
+        return out;
+      }
+      function disc(cx, cy, r, n) { return poly(cx, cy, r, r, n || 18, 0); }
+      function dome(cx, cy, rx, ry, h) {
+        var pg = poly(cx, cy, rx, ry, 20, 0), rings = [ringAt(pg, -SINK, 1, cx, cy), ringAt(pg, 0, 1, cx, cy)], ph = [0.45, 0.85, 1.15, 1.4], i;
+        for (i = 0; i < ph.length; i++) rings.push(ringAt(pg, h * Math.sin(ph[i]) / Math.sin(1.4), Math.cos(ph[i]), cx, cy));
+        return loft(rings);
+      }
+      function polar(fn, n) {
+        var out = [], i, t, r;
+        for (i = 0; i < n; i++) { t = (i / n) * TAU; r = fn(t); out.push([r * Math.cos(t), r * Math.sin(t)]); }
+        return out;
+      }
+      function row(n, gap, fn) { var out = [], i; for (i = 0; i < n; i++) out.push(fn((i - (n - 1) / 2) * gap, i)); return out; }
+      function flat(arr) { var o = []; arr.forEach(function (x) { if (Array.isArray(x)) o = o.concat(flat(x)); else o.push(x); }); return o; }
+
+      // lights
+      part('light', 'Round light', 'lights', 12, function (S, hs) {
+        var lr = 0.3 * S, lh = Math.min(hmin(0.14 * S * hs, 1.2), lr * 0.6);
+        return [prism(poly(0, 0, lr, lr, 20, 0), lh, (lr - lh) / lr, 0, 0)];
+      });
+      part('lamp_sq', 'Square lamp', 'lights', 12, function (S, hs) { return [pr(rrect(0, 0, 0.6 * S, 0.6 * S, 0.08 * S, 3), hmin(0.14 * S * hs, 1.2), 0.8)]; });
+      part('lamp_pill', 'Slim lamp', 'lights', 14, function (S, hs) { return [pr(rrect(0, 0, 0.9 * S, 0.34 * S, 0.17 * S, 5), hmin(0.12 * S * hs, 1.1), 0.8)]; });
+      part('lightbar', 'Light bar', 'lights', 22, function (S, hs) {
+        var h = hmin(0.07 * S * hs, 1.2), out = [pr(rrect(0, 0, 1.0 * S, 0.2 * S, 0.05 * S, 3), h, 1)];
+        row(4, 0.24 * S, function (x) { out.push(prFrom(disc(x, 0, 0.085 * S, 10), h - 0.3, h + hmin(0.07 * S * hs, 1), 0.8)); });
+        return out;
+      });
+      part('beacon', 'Beacon dome', 'lights', 12, function (S, hs) { return [dome(0, 0, 0.3 * S, 0.3 * S, 0.3 * S * hs)]; });
+      part('reflector', 'Reflector', 'lights', 12, function (S, hs) { return [pr(poly(0, 0, 0.24 * S, 0.36 * S, 4, 0), hmin(0.12 * S * hs, 1.2), 0.5)]; });
+      part('fog', 'Fog lamp pair', 'lights', 14, function (S, hs) {
+        return row(2, 0.56 * S, function (x) { return pr(disc(x, 0, 0.2 * S, 14), hmin(0.12 * S * hs, 1.1), 0.8); });
+      });
+      part('stepped', 'Stepped lamp', 'lights', 12, function (S, hs) {
+        var h = hmin(0.1 * S * hs, 1);
+        return [pr(disc(0, 0, 0.32 * S, 20), h, 0.9), prFrom(disc(0, 0, 0.17 * S, 14), h - 0.3, h + hmin(0.12 * S * hs, 1), 0.8)];
+      });
+      // mirrors and handles
+      part('mirror', 'Mirror', 'mirrors', 14, function (S, hs) {
+        var pg = [[0, -0.5 * S]], i, ang;
+        for (i = 0; i <= 14; i++) { ang = (-41.8 + (263.6 * i) / 14) * DEG; pg.push([0.4 * S * Math.cos(ang), 0.1 * S + 0.4 * S * Math.sin(ang)]); }
+        return [prism(pg, 0.36 * S * hs, 0.85, 0, 0.1 * S)];
+      });
+      part('mirror_sq', 'Square mirror', 'mirrors', 14, function (S, hs) { return [pr(rrect(0, 0.05 * S, 0.7 * S, 0.5 * S, 0.1 * S, 3), 0.3 * S * hs, 0.85)]; });
+      part('mirror_race', 'Race mirror', 'mirrors', 14, function (S, hs) { return [pr(poly(0, 0, 0.45 * S, 0.22 * S, 20, 0), 0.24 * S * hs, 0.8)]; });
+      part('handle', 'Door handle', 'mirrors', 14, function (S, hs) {
+        var hh = Math.max(1, 0.08 * S * hs), bw = hh + 0.7;
+        return [loft([
+          [[-0.4 * S, -bw, -SINK], [0.4 * S, -bw, -SINK], [0.4 * S, bw, -SINK], [-0.4 * S, bw, -SINK]],
+          [[-0.4 * S, -bw, 0], [0.4 * S, -bw, 0], [0.4 * S, bw, 0], [-0.4 * S, bw, 0]],
+          [[-0.4 * S + hh, -0.7, hh], [0.4 * S - hh, -0.7, hh], [0.4 * S - hh, 0.7, hh], [-0.4 * S + hh, 0.7, hh]]
+        ])];
+      });
+      part('handle_pull', 'Pull bar', 'mirrors', 14, function (S, hs) {
+        var hh = Math.max(1, 0.08 * S * hs), bw = hh + 0.7;
+        return [loft([
+          [[-bw, -0.4 * S, -SINK], [bw, -0.4 * S, -SINK], [bw, 0.4 * S, -SINK], [-bw, 0.4 * S, -SINK]],
+          [[-bw, -0.4 * S, 0], [bw, -0.4 * S, 0], [bw, 0.4 * S, 0], [-bw, 0.4 * S, 0]],
+          [[-0.7, -0.4 * S + hh, hh], [0.7, -0.4 * S + hh, hh], [0.7, 0.4 * S - hh, hh], [-0.7, 0.4 * S - hh, hh]]
+        ])];
+      });
+      part('knob', 'Door knob', 'mirrors', 10, function (S, hs) { return [dome(0, 0, 0.2 * S, 0.2 * S, 0.2 * S * hs)]; });
+      part('gascap', 'Fuel cap', 'mirrors', 12, function (S, hs) {
+        var h = hmin(0.1 * S * hs, 0.9);
+        return [pr(disc(0, 0, 0.3 * S, 20), h, 0.95), prFrom(disc(0, 0, 0.16 * S, 12), h - 0.3, h + 0.08 * S, 0.8)];
+      });
+      part('sidemark', 'Side marker', 'mirrors', 12, function (S, hs) { return [pr(rrect(0, 0, 0.5 * S, 0.22 * S, 0.1 * S, 4), hmin(0.1 * S * hs, 1), 0.8)]; });
+      part('gills', 'Fender gills', 'mirrors', 14, function (S, hs) {
+        return row(3, 0.22 * S, function (y) { return pr(rrect(0, y, 0.8 * S, hmin(0.1 * S, 1.4), 0.05 * S, 2), hmin(0.07 * S * hs, 1), 0.6); });
+      });
+      // wings and body
+      part('spoiler', 'Spoiler', 'wings', 14, function (S, hs) {
+        var h = Math.max(1.6, 0.26 * S * hs);
+        return [loft([
+          [[-0.55 * S, -0.22 * S, -SINK], [0.55 * S, -0.22 * S, -SINK], [0.55 * S, 0.22 * S, -SINK], [-0.55 * S, 0.22 * S, -SINK]],
+          [[-0.55 * S, -0.22 * S, 0], [0.55 * S, -0.22 * S, 0], [0.55 * S, 0.22 * S, 0], [-0.55 * S, 0.22 * S, 0]],
+          [[-0.52 * S, -0.22 * S, h], [0.52 * S, -0.22 * S, h], [0.52 * S, -0.1 * S, h], [-0.52 * S, -0.1 * S, h]]
+        ])];
+      });
+      part('wing', 'GT wing', 'wings', 16, function (S, hs) {
+        var c0 = hmin(0.24 * S * hs, 2.4), t = 0.1 * S, out = [], sd;
+        function st(a) { return [[a, -0.1 * S, c0], [a, 0.1 * S, c0], [a, 0.2 * S, c0 + t], [a, -0.2 * S, c0 + t]]; }
+        out.push(loft([st(-0.55 * S), st(0.55 * S)]));
+        [-1, 1].forEach(function (sd2) {
           out.push(loft([
-            [[-0.55 * S, -0.22 * S, -SINK], [0.55 * S, -0.22 * S, -SINK], [0.55 * S, 0.22 * S, -SINK], [-0.55 * S, 0.22 * S, -SINK]],
-            [[-0.55 * S, -0.22 * S, 0], [0.55 * S, -0.22 * S, 0], [0.55 * S, 0.22 * S, 0], [-0.55 * S, 0.22 * S, 0]],
-            [[-0.52 * S, -0.22 * S, h], [0.52 * S, -0.22 * S, h], [0.52 * S, -0.1 * S, h], [-0.52 * S, -0.1 * S, h]]
+            [[sd2 * 0.38 * S - 0.7, -0.07 * S, -SINK], [sd2 * 0.38 * S + 0.7, -0.07 * S, -SINK], [sd2 * 0.38 * S + 0.7, 0.07 * S, -SINK], [sd2 * 0.38 * S - 0.7, 0.07 * S, -SINK]],
+            [[sd2 * 0.38 * S - 0.7, -0.07 * S, c0 + 0.5], [sd2 * 0.38 * S + 0.7, -0.07 * S, c0 + 0.5], [sd2 * 0.38 * S + 0.7, 0.07 * S, c0 + 0.5], [sd2 * 0.38 * S - 0.7, 0.07 * S, c0 + 0.5]]
           ]));
-        } else if (type === 'scoop') {
-          out.push(prism(poly(0, 0, 0.4 * S, 0.3 * S, 20, 0), Math.max(1.6, 0.24 * S * hs), 0.6, 0, 0));
-        } else if (type === 'antenna') {
-          var r0 = Math.max(1.1, 0.07 * S);
-          out.push(prism(poly(0, 0, r0, r0, 12, 0), 0.9 * S * hs, 0.55, 0, 0));
-        } else if (type === 'rack') {
-          var w = Math.max(1.4, 0.1 * S), hh = Math.max(1.2, 0.13 * S * hs);
-          out.push(prism(rect(-0.5 * S, -0.5 * S + w, -0.4 * S, 0.4 * S), hh, 1, 0, 0));
-          out.push(prism(rect(0.5 * S - w, 0.5 * S, -0.4 * S, 0.4 * S), hh, 1, 0, 0));
-          out.push(prism(rect(-0.46 * S, 0.46 * S, -0.4 * S, -0.4 * S + w), hh + 0.4, 1, 0, 0));
-          out.push(prism(rect(-0.46 * S, 0.46 * S, 0.4 * S - w, 0.4 * S), hh + 0.4, 1, 0, 0));
-        } else if (type === 'light') {
-          var lr = 0.3 * S, lh = Math.min(Math.max(1.2, 0.14 * S * hs), lr * 0.6);
-          out.push(prism(poly(0, 0, lr, lr, 20, 0), lh, (lr - lh) / lr, 0, 0));
-        } else if (type === 'handle') {
-          // a ridge with 45 degree sides, so it prints on a wall without support
-          var hh2 = Math.max(1, 0.08 * S * hs), bw = hh2 + 0.7;
-          out.push(loft([
-            [[-0.4 * S, -bw, -SINK], [0.4 * S, -bw, -SINK], [0.4 * S, bw, -SINK], [-0.4 * S, bw, -SINK]],
-            [[-0.4 * S, -bw, 0], [0.4 * S, -bw, 0], [0.4 * S, bw, 0], [-0.4 * S, bw, 0]],
-            [[-0.4 * S + hh2, -0.7, hh2], [0.4 * S - hh2, -0.7, hh2], [0.4 * S - hh2, 0.7, hh2], [-0.4 * S + hh2, 0.7, hh2]]
-          ]));
-        } else {
-          out.push(prism(poly(0, 0, 0.22 * S, 0.22 * S, 4, Math.PI / 2), Math.max(2, 0.35 * S * hs), 1, 0, 0));
+        });
+        return out;
+      });
+      part('ducktail', 'Ducktail', 'wings', 14, function (S, hs) {
+        var h = hmin(0.2 * S * hs, 1.8);
+        return [loft([
+          [[-0.5 * S, -0.16 * S, -SINK], [0.5 * S, -0.16 * S, -SINK], [0.5 * S, 0.16 * S, -SINK], [-0.5 * S, 0.16 * S, -SINK]],
+          [[-0.5 * S, -0.16 * S, 0], [0.5 * S, -0.16 * S, 0], [0.5 * S, 0.16 * S, 0], [-0.5 * S, 0.16 * S, 0]],
+          [[-0.5 * S, 0.08 * S, h], [0.5 * S, 0.08 * S, h], [0.5 * S, 0.16 * S, h], [-0.5 * S, 0.16 * S, h]]
+        ])];
+      });
+      part('fin', 'Shark fin', 'wings', 16, function (S, hs) {
+        var w = hmin(0.05 * S, 0.9), h = 0.36 * S * hs;
+        function st(a) { return [[a, -0.3 * S, -SINK], [a, 0.3 * S, -SINK], [a, -0.12 * S, h]]; }
+        return [loft([st(-w), st(w)])];
+      });
+      part('splitter', 'Splitter', 'wings', 16, function (S, hs) { return [pr(rrect(0, 0, 1.1 * S, 0.2 * S, 0.06 * S, 3), hmin(0.08 * S * hs, 1), 0.8)]; });
+      part('stripe', 'Racing stripe', 'wings', 20, function (S, hs) { return [pr(rect(-0.8 * S, 0.8 * S, -0.1 * S, 0.1 * S), hmin(0.05 * S * hs, 0.8), 0.85)]; });
+      part('stripes2', 'Twin stripes', 'wings', 20, function (S, hs) {
+        return row(2, 0.34 * S, function (y) { return pr(rect(-0.8 * S, 0.8 * S, y - 0.07 * S, y + 0.07 * S), hmin(0.05 * S * hs, 0.8), 0.85); });
+      });
+      part('diffuser', 'Diffuser', 'wings', 14, function (S, hs) {
+        var fw = hmin(0.07 * S, 1.2), out = [pr(rect(-0.5 * S, 0.5 * S, -0.2 * S, 0.2 * S), hmin(0.05 * S, 0.8), 1)];
+        row(4, 0.24 * S, function (x) { out.push(loft([
+          [[x - fw / 2, -0.2 * S, -SINK], [x + fw / 2, -0.2 * S, -SINK], [x + fw / 2, 0.2 * S, -SINK], [x - fw / 2, 0.2 * S, -SINK]],
+          [[x - fw / 2, -0.2 * S, hmin(0.18 * S * hs, 1.6)], [x + fw / 2, -0.2 * S, hmin(0.18 * S * hs, 1.6)], [x + fw / 2, 0.2 * S, hmin(0.18 * S * hs, 1.6)], [x - fw / 2, 0.2 * S, hmin(0.18 * S * hs, 1.6)]]
+        ])); });
+        return out;
+      });
+      // roof and hood
+      part('scoop', 'Hood scoop', 'roof', 14, function (S, hs) { return [pr(poly(0, 0, 0.4 * S, 0.3 * S, 20, 0), Math.max(1.6, 0.24 * S * hs), 0.6)]; });
+      part('scoop_wedge', 'Wedge scoop', 'roof', 14, function (S, hs) {
+        var h = hmin(0.26 * S * hs, 2);
+        return [loft([
+          [[-0.35 * S, -0.4 * S, -SINK], [0.35 * S, -0.4 * S, -SINK], [0.35 * S, 0.4 * S, -SINK], [-0.35 * S, 0.4 * S, -SINK]],
+          [[-0.35 * S, -0.4 * S, 0], [0.35 * S, -0.4 * S, 0], [0.35 * S, 0.4 * S, 0], [-0.35 * S, 0.4 * S, 0]],
+          [[-0.3 * S, 0.1 * S, h], [0.3 * S, 0.1 * S, h], [0.3 * S, 0.4 * S, h], [-0.3 * S, 0.4 * S, h]]
+        ])];
+      });
+      part('vent', 'Hood vents', 'roof', 14, function (S, hs) {
+        return row(4, 0.22 * S, function (y) { return pr(rrect(0, y, 0.8 * S, hmin(0.1 * S, 1.4), 0.04 * S, 2), hmin(0.07 * S * hs, 1), 0.6); });
+      });
+      part('rack', 'Roof rack', 'roof', 14, function (S, hs) {
+        var w = Math.max(1.4, 0.1 * S), hh = Math.max(1.2, 0.13 * S * hs);
+        return [pr(rect(-0.5 * S, -0.5 * S + w, -0.4 * S, 0.4 * S), hh, 1), pr(rect(0.5 * S - w, 0.5 * S, -0.4 * S, 0.4 * S), hh, 1),
+          pr(rect(-0.46 * S, 0.46 * S, -0.4 * S, -0.4 * S + w), hh + 0.4, 1), pr(rect(-0.46 * S, 0.46 * S, 0.4 * S - w, 0.4 * S), hh + 0.4, 1)];
+      });
+      part('cargo', 'Roof box', 'roof', 18, function (S, hs) { return [pr(rrect(0, 0, 1.0 * S, 0.55 * S, 0.1 * S, 4), hmin(0.2 * S * hs, 2), 0.85)]; });
+      part('antenna', 'Antenna', 'roof', 14, function (S, hs) { var r0 = Math.max(1.1, 0.07 * S); return [pr(disc(0, 0, r0, 12), 0.9 * S * hs, 0.55)]; });
+      part('whip', 'Whip antenna', 'roof', 14, function (S, hs) { var r0 = Math.max(0.9, 0.05 * S); return [pr(disc(0, 0, r0, 10), 1.4 * S * hs, 0.5)]; });
+      part('dome', 'Roof bubble', 'roof', 16, function (S, hs) { return [dome(0, 0, 0.5 * S, 0.35 * S, 0.25 * S * hs)]; });
+      part('siren', 'Siren bar', 'roof', 18, function (S, hs) {
+        var h = hmin(0.08 * S * hs, 1), out = [pr(rrect(0, 0, 1.0 * S, 0.3 * S, 0.08 * S, 3), h, 1)];
+        row(2, 0.56 * S, function (x) { out.push(dome(x, 0, 0.2 * S, 0.13 * S, 0.22 * S * hs + h)); });
+        return out;
+      });
+      part('panel', 'Roof panel', 'roof', 18, function (S, hs) { return [pr(rrect(0, 0, 0.9 * S, 0.6 * S, 0.12 * S, 4), hmin(0.05 * S * hs, 0.7), 0.95)]; });
+      // exhaust
+      part('exhaust', 'Exhaust pipe', 'exhaust', 14, function (S, hs) { return [pr(poly(0, 0, 0.22 * S, 0.22 * S, 4, Math.PI / 2), Math.max(2, 0.35 * S * hs), 1)]; });
+      part('tip_round', 'Round tip', 'exhaust', 14, function (S, hs) { return [pr(disc(0, 0, 0.22 * S, 16), hmin(0.35 * S * hs, 2), 0.85)]; });
+      part('tip_twin', 'Twin tips', 'exhaust', 14, function (S, hs) { return row(2, 0.5 * S, function (x) { return pr(disc(x, 0, 0.15 * S, 14), hmin(0.3 * S * hs, 2), 0.85); }); });
+      part('tip_quad', 'Quad tips', 'exhaust', 16, function (S, hs) {
+        return flat(row(2, 0.5 * S, function (x) { return row(2, 0.5 * S, function (y) { return pr(disc(x, y, 0.12 * S, 12), hmin(0.28 * S * hs, 2), 0.85); }); }));
+      });
+      part('stack', 'Smoke stack', 'exhaust', 14, function (S, hs) { return [pr(disc(0, 0, 0.14 * S, 12), 1.0 * S * hs, 0.75)]; });
+      part('sidepipe', 'Side pipe', 'exhaust', 14, function (S, hs) { return [pr(rrect(0, 0, 1.2 * S, 0.18 * S, 0.09 * S, 4), hmin(0.14 * S * hs, 1.2), 0.75)]; });
+      // badges and decals
+      part('badge', 'Round badge', 'badges', 12, function (S, hs) {
+        var h = hmin(0.08 * S * hs, 0.9);
+        return [pr(disc(0, 0, 0.3 * S, 22), h, 0.92), prFrom(disc(0, 0, 0.16 * S, 14), h - 0.3, h + 0.06 * S, 0.8)];
+      });
+      part('star', 'Star', 'badges', 14, function (S, hs) {
+        var pg = polar(function () { return 0.5 * S; }, 10).map(function (q, i) { var k = i % 2 ? 0.46 : 1; return [q[0] * k, q[1] * k]; });
+        return [pr(pg.map(function (q) { return [q[1], q[0]]; }), hmin(0.09 * S * hs, 1), 0.85)];
+      });
+      part('heart', 'Heart', 'badges', 14, function (S, hs) {
+        var pg = [], i, t, sc = 0.5 * S / 17;
+        for (i = 0; i < 32; i++) { t = (i / 32) * TAU; pg.push([sc * 16 * Math.pow(Math.sin(t), 3), sc * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5)]); }
+        return [pr(pg, hmin(0.09 * S * hs, 1), 0.85)];
+      });
+      part('bolt', 'Lightning', 'badges', 14, function (S, hs) {
+        var h = hmin(0.09 * S * hs, 1);
+        return [pr([[0, 0.5 * S], [0.28 * S, 0.5 * S], [0.08 * S, 0.05 * S], [-0.2 * S, 0.05 * S]], h, 0.9),
+          pr([[-0.22 * S, 0.09 * S], [0.22 * S, 0.09 * S], [0.22 * S, -0.04 * S], [-0.22 * S, -0.04 * S]], h, 0.9),
+          pr([[-0.2 * S, 0.02 * S], [0.14 * S, 0.02 * S], [-0.1 * S, -0.5 * S]], h, 0.8)];
+      });
+      part('flame', 'Flame', 'badges', 14, function (S, hs) {
+        var pg = [], i, t;
+        for (i = 0; i < 28; i++) { t = (i / 28) * TAU; pg.push([0.3 * S * Math.sin(t) * Math.pow(Math.sin(t / 2), 1.5), 0.5 * S * Math.cos(t)]); }
+        return [pr(pg, hmin(0.09 * S * hs, 1), 0.85)];
+      });
+      part('arrow', 'Arrow', 'badges', 14, function (S, hs) {
+        var h = hmin(0.09 * S * hs, 1);
+        return [pr(rect(-0.1 * S, 0.1 * S, -0.45 * S, 0.12 * S), h, 0.9), pr([[-0.32 * S, 0.1 * S], [0.32 * S, 0.1 * S], [0, 0.5 * S]], h, 0.85)];
+      });
+      part('plate', 'Number plate', 'badges', 16, function (S, hs) {
+        var h = hmin(0.06 * S * hs, 0.8);
+        return [pr(rrect(0, 0, 1.0 * S, 0.5 * S, 0.05 * S, 3), h, 0.94), prFrom(rrect(0, 0, 0.7 * S, 0.22 * S, 0.03 * S, 2), h - 0.3, h + 0.6, 0.85)];
+      });
+      part('checker', 'Checker flag', 'badges', 14, function (S, hs) {
+        var out = [], q = 0.2 * S, i, j;
+        for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) {
+          if ((i + j) % 2 === 0) out.push(pr(rect(i * q - q / 2 - 0.2, i * q + q / 2 + 0.2, j * q - q / 2 - 0.2, j * q + q / 2 + 0.2), hmin(0.07 * S * hs, 0.9), 1));
         }
         return out;
+      });
+      part('dots', 'Dot trio', 'badges', 14, function (S, hs) { return row(3, 0.34 * S, function (x) { return pr(disc(x, 0, 0.12 * S, 12), hmin(0.08 * S * hs, 0.9), 0.85); }); });
+      part('cross', 'Plus sign', 'badges', 12, function (S, hs) {
+        var h = hmin(0.08 * S * hs, 0.9);
+        return [pr(rect(-0.35 * S, 0.35 * S, -0.1 * S, 0.1 * S), h, 0.9), pr(rect(-0.1 * S, 0.1 * S, -0.35 * S, 0.35 * S), h, 0.9)];
+      });
+      part('shield', 'Shield', 'badges', 14, function (S, hs) {
+        return [pr([[-0.35 * S, 0.4 * S], [0.35 * S, 0.4 * S], [0.35 * S, 0], [0, -0.5 * S], [-0.35 * S, 0]], hmin(0.09 * S * hs, 1), 0.85)];
+      });
+      part('flower', 'Flower', 'badges', 14, function (S, hs) {
+        var h = hmin(0.08 * S * hs, 0.9);
+        return [pr(polar(function (t) { return (0.34 + 0.12 * Math.cos(6 * t)) * S; }, 48), h, 0.9), prFrom(disc(0, 0, 0.12 * S, 12), h - 0.3, h + 0.06 * S, 0.8)];
+      });
+      part('hexbolt', 'Hex bolt', 'badges', 10, function (S, hs) { return [pr(poly(0, 0, 0.28 * S, 0.28 * S, 6, 0), hmin(0.12 * S * hs, 1), 0.9)]; });
+      // fun parts
+      part('guard', 'Grille guard', 'fun', 16, function (S, hs) {
+        var w = Math.max(1.5, 0.09 * S), hh = Math.max(1.4, 0.12 * S * hs);
+        return [pr(rect(-0.5 * S, -0.5 * S + w, -0.35 * S, 0.35 * S), hh, 1), pr(rect(0.5 * S - w, 0.5 * S, -0.35 * S, 0.35 * S), hh, 1),
+          pr(rect(-0.46 * S, 0.46 * S, 0.35 * S - w, 0.35 * S), hh + 0.4, 1), pr(rect(-0.46 * S, 0.46 * S, -0.35 * S, -0.35 * S + w), hh + 0.4, 1),
+          pr(rect(-0.46 * S, 0.46 * S, -w / 2, w / 2), hh, 1)];
+      });
+      part('jerry', 'Fuel can', 'fun', 14, function (S, hs) { return [pr(rrect(0, 0, 0.5 * S, 0.7 * S, 0.05 * S, 3), hmin(0.45 * S * hs, 2), 0.88)]; });
+      part('spare', 'Spare tire', 'fun', 18, function (S, hs) {
+        var h = hmin(0.14 * S * hs, 1.2);
+        return [pr(disc(0, 0, 0.4 * S, 24), h, 0.95), prFrom(disc(0, 0, 0.2 * S, 14), h - 0.3, h + 0.07 * S, 0.8)];
+      });
+      part('horns', 'Horns', 'fun', 16, function (S, hs) {
+        var r = hmin(0.1 * S, 1.2);
+        return flat(row(2, 0.6 * S, function (x) {
+          var sd = x < 0 ? -1 : 1, pg = disc(x, 0, r, 10);
+          return loft([ringAt(pg, -SINK, 1, x, 0), ringAt(pg, 0, 1, x, 0), ringAt(pg, 0.4 * S * hs, 0.8, x, 0, sd * 0.1 * S, 0), ringAt(pg, 0.8 * S * hs, 0.35, x, 0, sd * 0.3 * S, 0)]);
+        }));
+      });
+      part('ears', 'Cat ears', 'fun', 16, function (S, hs) {
+        return row(2, 0.5 * S, function (x) { return pr([[x - 0.14 * S, -0.12 * S], [x + 0.14 * S, -0.12 * S], [x, 0.16 * S]], hmin(0.4 * S * hs, 3), 0.25); });
+      });
+      part('cone', 'Traffic cone', 'fun', 14, function (S, hs) {
+        var h = hmin(0.07 * S, 0.9);
+        return [pr(rrect(0, 0, 0.5 * S, 0.5 * S, 0.04 * S, 2), h, 1), prFrom(disc(0, 0, 0.17 * S, 16), h - 0.3, h + 0.5 * S * hs, 0.25)];
+      });
+      part('flag', 'Pennant flag', 'fun', 16, function (S, hs) {
+        var r = hmin(0.04 * S, 0.8), hp = 1.0 * S * hs;
+        return [pr(disc(0, 0, r, 8), hp, 1), loft([
+          [[0, -0.04 * S, hp * 0.5], [0.5 * S, -0.04 * S, hp * 0.5], [0.5 * S, 0.04 * S, hp * 0.5], [0, 0.04 * S, hp * 0.5]],
+          [[0, -0.04 * S, hp * 0.95], [0.5 * S, -0.04 * S, hp * 0.95], [0.5 * S, 0.04 * S, hp * 0.95], [0, 0.04 * S, hp * 0.95]]
+        ])];
+      });
+      part('eyes', 'Googly eyes', 'fun', 16, function (S, hs) {
+        var h = hmin(0.16 * S * hs, 1.4), out = [];
+        row(2, 0.56 * S, function (x) {
+          out.push(pr(disc(x, 0, 0.22 * S, 18), h, 0.85));
+          out.push(prFrom(disc(x + 0.03 * S, 0, 0.09 * S, 10), h - 0.4, h + 0.05 * S, 0.7));
+        });
+        return out;
+      });
+
+      function stampLocal(type, S, hs) {
+        var P = PART_BY_ID[type] || PART_BY_ID.exhaust;
+        return P.fn(S, hs);
+      }
+
+      // Thumbnail of a part: its real geometry drawn small from above and the side, shaded, on a faint patch of car surface.
+      var ICON_CACHE = {};
+      function partIcon(id) {
+        if (ICON_CACHE[id]) return ICON_CACHE[id];
+        var P = PART_BY_ID[id], S = 14, parts = P.fn(S, 1), tris = [], yaw = 30 * DEG, pitch = 36 * DEG;
+        var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ext = 0.55 * S, svg, i, k;
+        function proj(a, b, c) {
+          var a1 = a * cy + c * sy, c1 = -a * sy + c * cy;
+          return [a1, b * cp - c1 * sp, b * sp + c1 * cp];
+        }
+        parts.forEach(function (pos) {
+          for (i = 0; i < pos.length; i += 9) {
+            var q = [proj(pos[i], pos[i + 1], pos[i + 2]), proj(pos[i + 3], pos[i + 4], pos[i + 5]), proj(pos[i + 6], pos[i + 7], pos[i + 8])];
+            ext = Math.max(ext, Math.abs(pos[i]) * 1.08, Math.abs(pos[i + 1]) * 1.08);
+            var u = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], v = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
+            var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nl = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
+            if (n[2] < 0) continue;
+            tris.push({ q: q, d: (q[0][2] + q[1][2] + q[2][2]) / 3, l: Math.max(0, (-0.4 * n[0] + 0.7 * n[1] + 0.6 * n[2]) / nl) });
+          }
+        });
+        tris.sort(function (a, b) { return a.d - b.d; });
+        var plate = [proj(-ext, -ext, 0), proj(ext, -ext, 0), proj(ext, ext, 0), proj(-ext, ext, 0)];
+        function grow(p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, -p[1]); y1 = Math.max(y1, -p[1]); }
+        plate.forEach(grow);
+        tris.forEach(function (t) { t.q.forEach(grow); });
+        var pad = 0.6, w = x1 - x0 + 2 * pad, hgt = y1 - y0 + 2 * pad;
+        function pt(p) { return (p[0] - x0 + pad).toFixed(2) + ',' + (-p[1] - y0 + pad).toFixed(2); }
+        svg = '<svg viewBox="0 0 ' + w.toFixed(2) + ' ' + hgt.toFixed(2) + '" aria-hidden="true"><polygon points="' + plate.map(pt).join(' ') + '" fill="rgba(138,180,225,0.12)" stroke="rgba(138,180,225,0.4)" stroke-width="0.18" stroke-linejoin="round"/>';
+        tris.forEach(function (t) {
+          var col = 'hsl(192,80%,' + Math.round(26 + 44 * t.l) + '%)';
+          svg += '<polygon points="' + pt(t.q[0]) + ' ' + pt(t.q[1]) + ' ' + pt(t.q[2]) + '" fill="' + col + '" stroke="' + col + '" stroke-width="0.08" stroke-linejoin="round"/>';
+        });
+        ICON_CACHE[id] = svg + '</svg>';
+        return ICON_CACHE[id];
       }
 
       // Orientation of a stamp on a surface point: c is the surface normal, b is up (forward on a flat top), then turned.
@@ -1178,7 +1454,7 @@
           label: 'Add-ons',
           hint: 'Tap the car to place the part',
           mount: function (container, api) {
-            var h = function (tag, attrs, text) {
+            function h(tag, attrs, text) {
               var node = document.createElement(tag);
               Object.keys(attrs || {}).forEach(function (k) {
                 if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
@@ -1186,20 +1462,49 @@
               });
               if (text) node.textContent = text;
               return node;
-            };
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Part (tap the car to place)'));
-            var chips = h('div', { class: 'mm-chips' }), buttons = {};
-            Object.keys(STAMP_NAMES).forEach(function (type) {
-              var btn = h('button', { class: 'mm-chip', type: 'button', 'aria-pressed': String(type === stampType), onclick: function () {
-                stampType = type;
-                Object.keys(buttons).forEach(function (k) { buttons[k].setAttribute('aria-pressed', String(k === type)); });
-              } }, STAMP_NAMES[type]);
-              buttons[type] = btn;
-              chips.appendChild(btn);
+            }
+            var root = h('div', { class: 'mm-garage mm-addons' }), cardBtns = {}, pages = {}, railBtns = {};
+            // what is selected now: a big picture, its name and where it goes
+            var sel = h('div', { class: 'mm-addon-sel' }), selIco = h('span', { class: 'mm-addon-sel-ico' }), selTxt = h('div', { class: 'mm-addon-sel-txt' });
+            var selName = h('b', {}, ''), selWhere = h('span', {}, ''), selStep = h('em', {}, '1. Pick a part   2. Tap the car to place it');
+            selTxt.appendChild(selName); selTxt.appendChild(selWhere); selTxt.appendChild(selStep);
+            sel.appendChild(selIco); sel.appendChild(selTxt);
+            root.appendChild(sel);
+            function showSel() {
+              var P = PART_BY_ID[stampType] || PARTS[0], cat = CATS.filter(function (c) { return c.id === P.cat; })[0];
+              selIco.innerHTML = partIcon(P.id);
+              selName.textContent = P.name;
+              selWhere.textContent = 'Goes on: ' + cat.where;
+              Object.keys(cardBtns).forEach(function (k) { cardBtns[k].setAttribute('aria-pressed', String(k === P.id)); });
+            }
+            function showPage(id) {
+              Object.keys(pages).forEach(function (k) { pages[k].hidden = k !== id; railBtns[k].setAttribute('aria-selected', String(k === id)); });
+            }
+            var rail = h('div', { class: 'mm-garage-rail', role: 'tablist' });
+            CATS.forEach(function (cat) {
+              var btn = h('button', { class: 'mm-grail-btn', type: 'button', role: 'tab', 'aria-selected': 'false', onclick: function () { showPage(cat.id); } }, cat.label);
+              railBtns[cat.id] = btn; rail.appendChild(btn);
+              pages[cat.id] = h('div', { class: 'mm-garage-page mm-gcards mm-pgrid', hidden: '' });
+              root.appendChild(pages[cat.id]);
             });
-            container.appendChild(chips);
-            container.appendChild(h('p', { class: 'mm-note' }, 'Extra parts on top of the Garage choices. Mirrors and lights go on the sides, spoilers and racks on the trunk and roof. Parts stay where you put them when sliders change.'));
-            var count = h('p', { class: 'mm-note' }, '');
+            root.insertBefore(rail, selTxt.parentNode.nextSibling);
+            PARTS.forEach(function (P) {
+              var b = h('button', { class: 'mm-gcard', type: 'button', 'aria-pressed': 'false', title: P.name, onclick: function () {
+                stampType = P.id;
+                showSel();
+                showPage(P.cat);
+                api.setParams({ stampSize: P.size, stampRaise: 1 });
+              } });
+              var ic = h('span', { class: 'mm-gcard-ico' });
+              ic.innerHTML = partIcon(P.id);
+              b.appendChild(ic);
+              b.appendChild(h('span', { class: 'mm-gcard-name' }, P.name));
+              cardBtns[P.id] = b;
+              pages[P.cat].appendChild(b);
+            });
+            root.appendChild(h('p', { class: 'mm-note' }, PARTS.length + ' parts in ' + CATS.length + ' groups. Hover the car to preview, tap to place. Part size, height and turn are in the sliders below and apply to the next part you place. Parts stay put when you change other sliders.'));
+            root.appendChild(h('h3', { class: 'mm-garage-sec' }, 'Placed parts'));
+            var list = h('div', { class: 'mm-plist' });
             var undo = h('button', { class: 'mm-btn', type: 'button', onclick: function () {
               if (!stamps.length) return;
               stamps.pop();
@@ -1209,16 +1514,29 @@
               if (!stamps.length) return;
               stamps = [];
               api.rebuild();
-            } }, 'Clear parts');
-            var row = h('div', { class: 'mm-export-row' });
-            row.appendChild(undo);
-            row.appendChild(clear);
-            container.appendChild(count);
-            container.appendChild(row);
+            } }, 'Clear all');
+            var brow = h('div', { class: 'mm-export-row' });
+            brow.appendChild(undo);
+            brow.appendChild(clear);
+            root.appendChild(list);
+            root.appendChild(brow);
+            container.appendChild(root);
+            showPage(PART_BY_ID[stampType] ? PART_BY_ID[stampType].cat : CATS[0].id);
+            showSel();
             var prev = refreshUI;
             stampUI = function () {
-              count.textContent = stamps.length + (stamps.length === 1 ? ' part placed' : ' parts placed');
               undo.disabled = clear.disabled = stamps.length === 0;
+              list.textContent = '';
+              if (!stamps.length) { list.appendChild(h('p', { class: 'mm-note' }, 'None yet. Tap the car to place the selected part.')); return; }
+              stamps.forEach(function (st, i) {
+                var P = PART_BY_ID[st.type], r = h('div', { class: 'mm-plist-row' });
+                var ic = h('span', { class: 'mm-plist-ico' });
+                if (P) ic.innerHTML = partIcon(P.id);
+                r.appendChild(ic);
+                r.appendChild(h('span', { class: 'mm-plist-name' }, (P ? P.name : st.type) + ', ' + Math.round(st.size) + ' mm'));
+                r.appendChild(h('button', { class: 'mm-plist-x', type: 'button', 'aria-label': 'Remove ' + (P ? P.name : st.type), onclick: function () { stamps.splice(i, 1); api.rebuild(); } }, 'x'));
+                list.appendChild(r);
+              });
             };
             refreshUI = function () { if (prev) prev(); stampUI(); };
             stampUI();
@@ -1233,6 +1551,7 @@
             api.rebuild();
           }
         }],
+        partCatalog: { parts: PARTS, local: stampLocal },
         embedState: { get: function () { return stamps; }, set: function (v) { stamps = v || []; } },
         // check-mesh.mjs: a mirror on the side, a spoiler on the trunk, an antenna and a rack on the roof, a handle and a light (the exhaust pipe is left out: it sticks out past the end of the car, which changes the print check's grid)
         testSetup: function (params) {

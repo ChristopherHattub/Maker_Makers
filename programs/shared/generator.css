@@ -965,3 +965,23 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
   .mm-gcard-ico svg { height: 2.7rem; }
   .mm-gcard-name { font-size: 0.66rem; }
 }
+
+/* Vehicle Generator Add-ons: part picker */
+.mm-addon-sel { display: flex; gap: 0.7rem; align-items: center; padding: 0.5rem; border: 1px solid var(--bp-cyan-dim); background: linear-gradient(180deg, rgba(13, 43, 89, 0.85), rgba(6, 21, 45, 0.85)); }
+.mm-addon-sel-ico { flex: 0 0 5.2rem; display: block; }
+.mm-addon-sel-ico svg { display: block; width: 100%; height: 4rem; }
+.mm-addon-sel-txt { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.mm-addon-sel-txt b { font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bp-white); }
+.mm-addon-sel-txt span { font-size: 0.72rem; color: var(--bp-cyan); }
+.mm-addon-sel-txt em { font-style: normal; font-size: 0.66rem; color: rgba(190, 215, 245, 0.75); }
+.mm-pgrid[hidden] { display: none; }
+.mm-pgrid .mm-gcard-ico svg { height: 3.1rem; }
+.mm-pgrid .mm-gcard { min-height: 5.6rem; }
+.mm-plist { display: flex; flex-direction: column; gap: 0.25rem; }
+.mm-plist-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.15rem 0.35rem; border: 1px solid var(--bp-cyan-dim); background: rgba(6, 21, 45, 0.7); }
+.mm-plist-ico { flex: 0 0 2.2rem; }
+.mm-plist-ico svg { display: block; width: 100%; height: 1.5rem; }
+.mm-plist-name { flex: 1; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.mm-plist-x { font-family: inherit; color: var(--bp-white); background: transparent; border: 1px solid var(--bp-cyan-dim); width: 1.6rem; height: 1.6rem; cursor: pointer; }
+.mm-plist-x:hover { border-color: #ff6b6b; color: #ff6b6b; }
+.mm-addons .mm-garage-rail { flex-wrap: wrap; overflow: visible; }
