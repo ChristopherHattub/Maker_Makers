@@ -840,7 +840,7 @@
         var key = o.key, hat = Math.round(p.hat), specs = Math.round(p.eyewear), i, a, col = o.col;
         // ---- hats: drawn around the y axis with the brim at v = 0, then placed on the head ----
         if (hat) {
-          key('hat', 'hatSize', 'hatTilt');
+          key('hat', 'hatSize', 'hatTilt'); R.key += o.headKey || ''; // headKey: whatever else changes the top of the head
           var main = [], trim = [], v = p.hatSize / 100, hk = L.hk * 0.9, k = v * hk, sit = 4.6, reach = 0.9, m, big = 21;
           if (hat === 1) {
             m = turned(function (y) { return 11.5 - y * 0.42; }, 25, 1);

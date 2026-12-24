@@ -193,7 +193,7 @@ Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
 
 - Every choice is a parameter (hidden ones for the wardrobe, colours as `COLORS` indexes, -1 = the item's own colour), so presets and the Workshop see them.
 - Reactions only move the meshes on screen, never the exported geometry. They stop in the Print tab, in Flat lighting and in the wireframe views. `prefers-reduced-motion` starts with dancing off; the tab has Dancing and Chirps switches (chirps start off).
-- While a slider is held the chick is built coarsely; letting go builds the real one. Finished pieces are cached by the settings they depend on (`Rig.key`): **a new dependency must be added to the key**.
+- While a slider is held the chick is built coarsely; letting go builds the real one. Finished pieces are cached by the settings they depend on (`Rig.key`): **a new dependency must be added to the key**, and that includes the settings of any piece it rests on or keeps clear of. Test it by moving a slider away and back: a piece that keeps its old shape has a setting missing from its key.
 
 ## Joints that hold (2026-12-24)
 
