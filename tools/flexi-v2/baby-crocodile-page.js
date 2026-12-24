@@ -106,7 +106,7 @@
           select(FACE, 'Face', 'snout', 'Snout', SNOUTS), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Teeth', MOUTHS), select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 115), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 90, 110), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 5, max: 12, step: 1, value: 9 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 90, 112), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'tailTip', 'Tail tip', TAILS),
           dial(FACE, 'Feet', 'pawSize', 'Foot size', 85, 115), select(FACE, 'Feet', 'claws', 'Coloured claws', ['Off', 'On']),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
         tabs: [page.tab],

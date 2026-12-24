@@ -273,7 +273,7 @@
       // A ball under 4.5 mm would slip out of a plain round cavity (tools/flexi/check-joints.mjs): its underside tapers at 45 degrees and so
       // does the cavity, which leaves a hole at the bed that is smaller than the ball.
       function hitch(z0, R, g, bed) {
-        var K = R < 4.5 ? 0.76 * R : BIG, slack = 1.25 * g, cz = z0 - R - 0.9, h = bed + 0.7 * R, stem = 0.46 * R, Rs = R + g, flare = Math.min(0.87, Math.asin((R - 0.45) / (R + g))), ca = Math.cos(flare), sa = Math.sin(flare);
+        var K = R < 4.5 ? 0.76 * R : BIG, slack = 1.25 * g, cz = z0 - R - 0.9, h = bed + 0.7 * R, stem = 0.46 * R, Rs = R + g, flare = Math.min(0.87, Math.asin((R - (R < 4.5 ? 0.9 : 0.45)) / (R + g))), widen = R < 4.5 ? clamp((R - 0.3 - stem - g) / Math.sqrt(Rs * Rs - (R - 0.3) * (R - 0.3)), 0.1, 0.36) : 0.4, ca = Math.cos(flare), sa = Math.sin(flare);
         return {
           c: [0, h, cz], R: R,
           peg: function (len) {          // the ball and its stem, reaching len mm forward into its host
@@ -284,11 +284,18 @@
           },
           cut: function (x, y, z) {      // cavity and flared mouth, as a bone cut (positive inside)
             var a = z - cz, w = y - h, r = Math.sqrt(a * a + x * x), d = Math.max(Math.sqrt(r * r + w * w) - Rs, (r - w) * 0.7071 - K - slack);
-            if (w > 0) d = Math.min(d, Math.max((r + w) * 0.7071 - Rs, w - Rs * 1.36));    // roof
+            if (w > 0) d = Math.min(d, Math.max((r + w) * 0.7071 - Rs, w - Rs * 1.36, Rs * 0.7071 - w));    // roof, from where it touches the ball's cavity
             var q = Math.sqrt(x * x + (w > 0 ? w * w : 0));
-            return -Math.min(d, Math.max(Math.min(q * ca - a * sa, (q - stem - g - 0.4 * a) * 0.93), -a));    // mouth, with room for the stem down to the bed
+            return -Math.min(d, Math.max(Math.min(q * ca - a * sa, (q - stem - g - widen * a) * 0.93), -a));    // mouth, with room for the stem down to the bed
           }
         };
+      }
+
+      // Solid all round the socket for ball r of joint J, up to the gap plane. A rounded head or stub curves away before it gets there
+      // and leaves the ball nothing to hold on to, so its shape needs this added. Drawn like the socket, along +z.
+      function cuff(J, r, g, wall, high) { // wall: thickness beside the cavity, high: not taller than this
+        var w = r + g + (wall || 2.8), top = Math.min(J.c[1] + 1.36 * (r + g) + 1.4, high || 99), z1 = J.c[2] + r + 0.9 - g / 2;
+        return function (x, y, z) { var X = Math.abs(x) / w, Y = Math.max(y, 0) / top; return Math.max((Math.pow(X * X * X * X + Y * Y * Y * Y, 0.25) - 1) * Math.min(w, top) * 0.9, J.c[2] - 2 - z, z - z1); };
       }
 
       // ---- Click-in ball joint for a piece printed on its own ----
@@ -504,7 +511,9 @@
         links.forEach(function (a, i) {
           var b = links[i + 1], prev = links[i - 1], tip = !b, id = o.id + i, J = linkJoint(a, b, g, prev ? openLink(prev, a, g) : !!o.first), k = tip ? 0.3 : a.round || 1.4;
           if (b && !openLink(a, b, g)) J.cuts[1] = [socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, true), 0];
-          var shape = o.shape && o.shape(a, i, tip) || linkBody(a, tip), top = function (z, x) { var y = a.h + 4; while (y > 0 && S.bones[id].at(x || 0, y, z) > 0) y -= 0.1; return y; };
+          var shape = o.shape && o.shape(a, i, tip) || linkBody(a, tip), rim = b && b.r < 3.1 && cuff(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, 1.4, 0.88 * a.h);
+          if (rim) shape = any([shape, rim], 0.8); // a slim round link has hardly any wall beside the ball near the bed
+          var top = function (z, x) { var y = a.h + 4; while (y > 0 && S.bones[id].at(x || 0, y, z) > 0) y -= 0.1; return y; };
           var f = function (x, y, z) { return smax(smax(shape(x, y, z), J.front(x, y, z) + 0.1, 1.4), z - a.to + g / 2 + 0.1, k); };
           var box = { box: [[-a.w - 9, 0, -a.r - 2], [a.w + 9, a.h + 14, a.to + 18]], cell: o.fine };
           a.front = J.front;
