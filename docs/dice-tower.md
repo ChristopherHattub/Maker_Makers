@@ -98,7 +98,7 @@ Stamps can be hidden behind a turret or fin that stands in front of them; they a
 
 ## Checks
 
-- Without stamps every preset reads "no supports needed" or lists a few square millimetres (the most is Shipwreck, about 15 mm² in small spots under its ropes). `check-mesh.mjs` places sample stamps through `testSetup`; their flat undersides are most of what the CI baseline lists as overhangs.
-- Random sweeps of all twelve styles (264 builds after the last change) had no holes, no loose pieces and no piece with its surface inside out. A surface whose `map` turns the wrong way (the first wings did) builds inside out: it looks fine on screen, but slicers and the print check cut it out of whatever it overlaps. On a `map(u, y, w)` surface, +u must run to the viewer's right when looking from outside in the pre-turn frame, as `wallSurfaces` does.
-- Large dice leave a few more small overhangs on the Mushroom and the Dragon keep (up to about 45 mm² in spots of 10 or less).
+- Without stamps every preset reads "no supports needed" or lists a few square millimetres (none shows the red chip; the most is about 6 mm² in small spots). `check-mesh.mjs` places sample stamps through `testSetup`; their flat undersides are most of what the CI baseline lists as overhangs.
+- Random sweeps of all twelve styles (264 builds, then 80 more of the four styles changed last) had no holes, no loose pieces and no piece with its surface inside out. A surface whose `map` turns the wrong way (the first wings did) builds inside out: it looks fine on screen, but slicers and the print check cut it out of whatever it overlaps. On a `map(u, y, w)` surface, +u must run to the viewer's right when looking from outside in the pre-turn frame, as `wallSurfaces` does.
+- Large dice leave a few more small overhangs on the Mushroom, Lighthouse and Dragon keep (up to about 25 mm² in spots of 10 or less), so their chip can turn red at Large.
 - The new version has not been printed.
