@@ -1288,7 +1288,7 @@
         if (o.tick) Stage.onTick(o.tick);
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
-          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, hidePresets: true,
+          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,
           defaultColor: o.defaultColor || COLORS[0][1], palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }), partNames: o.partNames, parameters: params, creaseShading: 38,
           presets: [{ label: 'Default', values: defaults }].concat(o.presets || [], o.looks.map(function (l) { return { label: l.label, values: l.values }; })),
           tabs: [style.tab], build: build, buildLater: buildLater, onStage: Stage.start, onFrame: Stage.frame, onPick: tap,
