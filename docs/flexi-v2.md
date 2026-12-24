@@ -1,6 +1,6 @@
 # Flexi v2: dress-up flexi animals
 
-The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs/flexi-baby-chick.html`), the **Flexi Octopus** (slot 167, `programs/flexi-baby-octopus.html`), the **Flexi Penguin** (slot 168, `programs/flexi-baby-penguin.html`), the **Flexi Dragon** (slot 169, `programs/flexi-baby-dragon.html`), and the **Scorpion** (170), **Snake** (171), **Cat** (172) and **Crocodile** (173), same file naming. The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures (slots 91-100) were removed on 2026-12-23. These animals were called "Flexi Baby ..." until then; file names, thumbnail ids and URLs keep the `flexi-baby-` prefix so nothing cached or linked breaks.
+The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs/flexi-baby-chick.html`), the **Flexi Octopus** (slot 167, `programs/flexi-baby-octopus.html`), the **Flexi Penguin** (slot 168, `programs/flexi-baby-penguin.html`), the **Flexi Dragon** (slot 169, `programs/flexi-baby-dragon.html`), and the **Scorpion** (170), **Snake** (171), **Cat** (172) and **Crocodile** (173), same file naming, and the **Flexi Whale** (slot 184, `programs/flexi-whale.html`, files `baby-whale*.js`). The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures (slots 91-100) were removed on 2026-12-23. These animals were called "Flexi Baby ..." until then; file names, thumbnail ids and URLs keep the `flexi-baby-` prefix so nothing cached or linked breaks.
 
 **Status:** all unprinted. The chick's shape follows Chris's reference photo (2026-12-23): bell-shaped head with a two-lobe comb, egg body in three pieces, scalloped breast, hinged wings, three tail feathers, three-toed feet. The octopus follows a second photo: round head leaning back, beaded topknot, skirt with eight sockets, arms of hooked links.
 
@@ -21,6 +21,7 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `baby-penguin.js`, `baby-penguin-page.js` | The same for the penguin. |
 | `baby-dragon.js`, `baby-dragon-page.js` | The same for the dragon. |
 | `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
+| `baby-whale.js`, `baby-whale-page.js` | The same for the whale (humpback, orca, beluga). |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
@@ -79,6 +80,17 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - The page poses the chain with `chainJoints` and `poseChain`. The raised snake neck and scorpion tail are a screen pose; the loose print may not hold them.
 - `shot` in a page file frames the Dress Up cards: x, y, height, z and the way to the camera.
 
+## How the whale prints
+
+- One piece, flat on its belly, all joints in place. It is the crocodile's build (chain of links, two turning legs) with the legs turned into flippers and the hind pair dropped.
+- Three species in one page, chosen by `species`: **humpback** (long flippers, wide fluke, small hump fin, head bumps and throat grooves), **orca** (tall fin, broad paddle flippers, white eye and saddle patches, optional little teeth), **beluga** (round forehead melon, short flippers, no fin). `SPEC` in `baby-whale.js` holds each species' proportions; the head, fin and markings branch on `species`. Fin, markings, mouth, fluke shape and fluke size can override the species default.
+- **Body:** neck, chest (flippers), 2 to 5 band links, hip, then 5 to 12 tail links that taper. Links join by `hitch` balls like the crocodile; the belly is a second colour (`sole`), higher up the sides on humpback and orca.
+- **Flippers:** each is a flat paddle (2.9 mm thick, on the bed) joined to a root blob that turns on the same 45 degree double-cone `axle` as the crocodile's legs, so it swings up and down beside the chest. It is cut back from the next three links so it never touches them.
+- **Fluke:** a flat 2.6 mm plate on the bed, glued into the tip link (its own colour piece). Two swept lobes by default, or round, heart or wide.
+- **Dorsal fin:** a vertical plate on a body link, leaning back at most 25 degrees from vertical.
+- Wardrobe: hats, glasses, neckwear, back (saddle, blanket, backpack, bow, garland, jumper, wings), tail wear and held items (on the second-last link so they clear the fluke). There is no foot wear: flippers have no paw slot.
+- On the stage the tail sways sideways; the real print stays flat.
+
 ## Editing notes
 
 - Every choice is a parameter (hidden ones for the wardrobe, colours as `COLORS` indexes, -1 = the item's own colour), so presets and the Workshop see them.
@@ -105,3 +117,5 @@ Penguin: 97 variants (every preset, look, option and slider extreme) are waterti
 Dragon: 148 variants are watertight. Gaps are 0.31 mm or more at 0.4 mm over 16 mixed variants (0.25 mm at the 0.3 mm setting). The print check marks about 10 mm² of overhang on the default, at most 31 mm² at 100% size. The default needs about 140 x 175 mm of bed; big wings, special tail tips or 9 or more links need up to 260 mm in one direction, or print the pieces separately.
 
 Scorpion, snake, cat and crocodile: every preset, option and slider extreme (about 100 variants each) is watertight. Gaps are about 0.3 mm or more at 0.4 mm over 10 to 16 mixed variants each. The print check marks small overhangs on some glasses, socks and held items.
+
+Whale (2026-12-24): all 21 presets and about 50 slider, option and outfit extremes are watertight. Gaps between print-in-place parts are 0.36 mm or more at 0.4 mm (flipper to chest 0.52 mm). The print check is clean except held items on a few outfits (flower, star wand, ice cream), the same known overhang as the other flexis (in the baseline). Unprinted: the 0.4 mm joints, the flipper axles and the thin fluke tips are unproven; the 2.6 mm fluke and the tall orca fin may warp or snap in PLA.

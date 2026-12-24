@@ -1158,6 +1158,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
     programUrl: 'programs/flexi-baby-crocodile.html',
     description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go. Unprinted so far.'
+  },
+  {
+    slot: 184,
+    title: 'Flexi Whale',
+    bundle: 'flexi',
+    category: 'FLEXI // DRESS UP',
+    thumbnailUrl: 'assets/thumbnails/flexi-whale.svg',
+    programUrl: 'programs/flexi-whale.html',
+    description: 'A big-eyed baby whale in three species: a blue and white humpback with head bumps and long flippers, a black and white orca with a tall fin and eye patches, or a pale beluga with a round forehead. The body is a chain of jointed links with two turning flippers and a flat fluke, all printed in place in one go. Pick hats, glasses, scarves, jumpers, wings, tail bows and things to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the fin, markings, mouth, fluke shape and number of links. It nods and sways as you edit. Unprinted so far.'
   }
 ];
 
