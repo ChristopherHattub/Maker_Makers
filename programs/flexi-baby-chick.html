@@ -443,7 +443,7 @@
 
       // A knee that prints lying down: a flat tongue between two cheeks, held by a 45 degree cone on each side. The axis runs along x through (0, yc, 0).
       // The fork belongs to the piece on the -z side and the tongue to the one on the +z side. R: radius of both, t: half the tongue, w: half the whole width.
-      function hinge(yc, R, g, t, w) {
+      function hinge(yc, R, g, t, w, low) { // low: how far the neck of the tongue reaches below the axis (yc takes it down to the bed)
         var rb = 0.54 * R, deep = Math.min(w - t - g, 0.72 * rb), far = R * 1.1 + g; // far: what each side leaves free round the axis, foot of the print included
         function drop(y, z, r) { var v = y - yc; return Math.min(Math.hypot(v, z) - r, Math.max((Math.abs(z) - v - 1.414 * r) * 0.7071, v + 0.7071 * r)); } // a disc that stands on the bed
         return {
@@ -456,7 +456,7 @@
           clear: function (x, y, z) { var v = y - yc, u = v > 0.7071 * far ? 1.414 * far - v : Math.sqrt(Math.max(far * far - v * v, 0)); return (u - z) * 0.7071; }, // positive where the piece with the tongue has to stop
           tongue: function (x, y, z) {
             var X = Math.abs(x), r = Math.hypot(y - yc, z);
-            var slab = Math.max(X - t, Math.min(drop(y, z, R), Math.max(Math.abs(y - yc) - 0.84 * R, -z, z - far - 0.8)));
+            var slab = Math.max(X - t, Math.min(drop(y, z, R), Math.max(Math.abs(y - yc) - 0.84 * R, -z, z - far - 0.8), low ? Math.max(Math.abs(y - yc + low / 2) - low / 2, -z, z - far - 0.8) : BIG));
             return Math.min(slab, Math.max((r + X - t - rb) * 0.7071, X - t - deep));
           }
         };

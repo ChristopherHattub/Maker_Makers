@@ -241,10 +241,16 @@
             while (k < n && s0 > L.face[k]) k++;
             if (F.k === 'stand') {
               var o = F.out * Math.PI / 180, e = F.up * Math.PI / 180, ti = F.tilt * Math.PI / 180, y0 = F.at[1] * L.tk, x0 = 0;
-              while (x0 < 20 && body(x0, y0, s0) < 0) x0 += 0.2;
-              x0 -= 1;
               var fan = F.slim ? [[-3, 1.6], [1, 2.4], [5, 4.6], [9, 6.4], [12, 5.6], [14.4, 2.4], [14.8, 0]] : [[-3, 1.6], [1, 2.6], [5, 5.6], [9, 8], [12, 7.6], [14.2, 4], [14.8, 0]], kw = wide / (F.slim ? 6.4 : 8), kl = len / 14.8;
               fan = fan.concat(fan.slice(0, -1).reverse().map(function (q) { return [q[0], -q[1] * (F.slim ? 0.7 : 1)]; })).map(function (q) { return [q[0] * kl, q[1] * kw]; });
+              var ry = Math.cos(ti) - (Math.sin(o) * Math.cos(e) * Math.sin(ti) + Math.sin(e) * Math.cos(ti)) * Math.sin(e), rl = Math.sqrt(1 - Math.pow(Math.sin(o) * Math.cos(e) * Math.sin(ti) + Math.sin(e) * Math.cos(ti), 2));
+              var lowest = fan.reduce(function (m, q) { return Math.min(m, y0 + q[0] * Math.sin(e) + q[1] * ry / rl); }, 99);
+              if (lowest < 3.6) { // a fin that ends just above the bed stands on it instead, with its whole lower edge
+                y0 -= Math.max(lowest - 0.2, 0);
+                fan = fan.map(function (q) { return q[1] < 0 && q[0] > 0 && q[0] < 12.4 * kl ? [q[0], Math.min(q[1], (0.1 - y0 - q[0] * Math.sin(e)) * rl / ry)] : q; });
+              }
+              while (x0 < 20 && body(x0, y0, s0) < 0) x0 += 0.2;
+              x0 -= 1;
               var G = Object.assign({ o: [-6 * kl, 0], frill: 0.3 }, F, { pts: fan, tailRoot: 0 });
               [-1, 1].forEach(function (sg) {
                 var A = [sg * Math.sin(o) * Math.cos(e), Math.sin(e), Math.cos(o) * Math.cos(e)], U = [sg * Math.sin(ti), Math.cos(ti), 0], dot = A[0] * U[0] + A[1] * U[1], B = [U[0] - A[0] * dot, U[1] - A[1] * dot, -A[2] * dot], bl = Math.hypot(B[0], B[1], B[2]);
@@ -285,10 +291,11 @@
           r.bone(bone(k), 0, cuts);
           r.key = [base, p.cheeks].join(',');
           (function (k) {
-            var f1 = k && front(k), f2 = k < n && rear(k);
+            var f1 = k && front(k), f2 = k < n && rear(k), keel = k ? L.lo(L.face[k - 1] + 2) : 0;
             var f = function (x, y, s) {
               var d = skinny(x, y, s);
               if (k === n) d = smax(smin(d, knuckle(x, y, s), 1.6), s - L.end + 1, 3);
+              if (k && keel > 0.4 && keel < 5.5) d = smin(d, Math.max(Math.abs(x) - 1.1, y - keel - 3, s - L.face[k - 1] - 7), 1); // the belly of a tail piece hangs just above the bed: a low keel to stand on
               if (k) d = smax(d, f1(x, y, s) + 0.1, 1.3);
               return k < n ? smax(d, f2(x, y, s) + 0.1, 1.3) : d;
             };

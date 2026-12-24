@@ -71,7 +71,7 @@
         // ---- the pieces ----
         var cut = slices(L, g, 0.24), n = cut.n, own = cut.own, box = cut.box, X = 0, high = 0, hinged = B.hinge === undefined ? -1 : B.hinge, plain = [];
         B.rows.forEach(function (q) { X = Math.max(X, q[3]); high = Math.max(high, q[2]); }); X += 6;
-        var pet = hinged < 0 ? null : hinge(Math.min(L.mid[hinged], 5), 4.6, Math.min(g, 0.5), 1.8, 4.4); // lets the abdomen hang from the waist
+        var pet = hinged < 0 ? null : hinge(Math.min(L.mid[hinged], 5), 4.6, Math.min(g, 0.5), 1.8, 4.4, Math.min(L.mid[hinged], 5)); // lets the abdomen hang from the waist
         function pivot(f) { return function (x, y, s) { return f(x, y, s - L.J[hinged]); }; }
         function hipFrame(q, f) { var sn = Math.sin(q.chain[0].turn), c = Math.cos(q.chain[0].turn), x0 = q.chain[0].x, z0 = q.chain[0].z; return function (x, y, s) { x -= x0; var z = -s - z0; return f(x * c - z * sn, y, x * sn + z * c); }; } // a function in the hip's axes, from (x, y, s)
         var hipPin = conePin([0, L.hip.y, 0], L.hip.R, Math.min(g, 0.5), 0.13);
@@ -113,7 +113,8 @@
           var c = { id: id, tip: tip, at: at, mid: lerp(a.from, a.to, tip ? 0.3 : 0.5), top: top, box: { box: [[-a.w - 9, 0, a.from - 1], [a.w + 9, a.h + 14, a.to + 1]], cell: fine } }, thin = Object.assign({}, c.box, { reach: 1.4, under: 0.1 }), band = i < L.bands, bare = band && back && (i === seatLink || back === 6), waist = B.waist === k;
           S.key = [base, p.links, p.tailSize, p.legLength, p.headSize, marks, p.ridges, bare, p.seam, p.wings, back, p.abdomen, tip ? p.tailTip : 0].join(',');
           // a layer of colour, 3 mm deep: d is negative where it goes, in the body's own (x, y, s)
-          function coat(name, t, d, color, under) { var where = own(k, d); S.add(id, name + n1, function (x, y, z) { var v = at(x, y, z) - t; v = Math.max(v, -3 - v); return v > 1.5 ? v : Math.max(v, where(x, y, z), a.front(x, y, z) + 0.4); }, paint(color), Object.assign({}, thin, { under: under || 0.1 })); }
+          // paint and trim laid over the shell; lip: lower edges slope at about 45 degrees, so they print without supports
+          function coat(name, t, d, color, under) { var where = own(k, d); S.add(id, name + n1, function (x, y, z) { var v = at(x, y, z) - t, lip = Math.max(v + t, 0) * 1.1; v = Math.max(v, -3 - v); return v > 1.5 ? v : Math.max(v, where(x, y - lip, z), a.front(x, y, z) + 0.4); }, paint(color), Object.assign({}, thin, { under: under || 0.1 })); }
           if (BUG.deco) BUG.deco({ p: p, L: L, a: a, i: i, k: k, c: c, coat: coat, back: back, bare: bare, body: body });
           if (!tip && !waist && marks && marks < 6 && !bare && !(i === 0 && p.neck)) {
             var f = flatShape(marks), q = a.w / 17, m = c.mid;
