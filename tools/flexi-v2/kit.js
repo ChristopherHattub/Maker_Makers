@@ -414,7 +414,7 @@
 
       // ---- Chains of links (arms, tails), printed in place ----
       // A link is drawn on its own with the middle of its inner ball at the origin and the chain running along +z.
-      // Its sizes: { r: ball radius, w, h: half width and height, from: the gap in front, to: the gap at the far end, next: where the next ball sits }.
+      // Its sizes: { r: ball radius, w, h: half width and height (side, top: how far its own shape reaches, if that is further), from: the gap in front, to: the gap at the far end, next: where the next ball sits }.
       // Moves a shape or a triangle list from a link's own frame to its place in the chain.
       // The result is kept with the list, so a link that did not change stays the same array from build to build.
       function placeRing(tris, at) {
@@ -526,7 +526,7 @@
           var first = S.entries.length;
           S.key = o.key(i);
           S.bone(id, 0, J.cuts.concat(o.cuts ? o.cuts(a, i) : []));
-          S.add(id, id, f, o.color(i), { add: J.hook, box: [[-a.w - 3, 0, -a.r - 2], [a.w + 3, a.h + 3, a.to + (tip ? 3 : 1)]], sole: o.sole && o.sole(a, i) });
+          S.add(id, id, f, o.color(i), { add: J.hook, box: [[-(a.side || a.w) - 3, 0, -a.r - 2], [(a.side || a.w) + 3, (a.top || a.h) + 3, a.to + (tip ? 3 : 1)]], sole: o.sole && o.sole(a, i) });
           if (o.deco) o.deco(a, i, { id: id, tip: tip, at: S.bones[id].at, mid: lerp(a.from, a.to, tip ? 0.3 : 0.56), top: top, box: box });
           if (sig) seen[sig] = { id: id, bone: S.bones[id], list: S.entries.slice(first) };
         });
@@ -537,6 +537,20 @@
           if (e.bone.indexOf(id) !== 0 || isNaN(e.bone.slice(id.length))) return;
           R.entries.push({ bone: rename ? rename(e.bone) : e.bone, name: rename ? rename(e.name) : e.name, tris: placeRing(e.tris, chain[+e.bone.slice(id.length)]), color: e.color });
         });
+      }
+      // A forearm and hand (or a shin and foot) that lie on the bed in front of an upper leg and hook into it with the same ball joints as a
+      // tail, so elbows, wrists, knees and ankles really bend. links: sizes, inner one first. at: { x, z, turn } of the first ball, inside the upper leg.
+      // The upper leg needs `host` melted into its shape and `cuts` among its cuts.
+      function foreLeg(links, g, at) {
+        sizeLinks(links, g);
+        var a = links[0], J = hitch(a.from, a.r, g, 0), c = Math.cos(at.turn), s = Math.sin(at.turn);
+        function own(f) { return function (x, y, z) { x -= at.x; z -= at.z; return f(x * c - z * s, y, x * s + z * c); }; }
+        var w = a.r + g + 2.2;
+        return {
+          links: links, chain: runLinks(links, at.x, at.z, at.turn, function () { return 0; }), own: own,
+          host: own(any([cuff(J, a.r, g, 2.2), cap([0, w * 0.76, -0.6], [0, w * 0.76, a.from - 1], w)], 1)),
+          cuts: [[own(socket(J, a.r, g, true)), 0.3], [own(function (x, y, z) { return Math.min(z - a.from + g / 2, (z - a.from + a.h + 1.5 - y) * 0.7071); }), 0]] // above the joint the upper leg may lean out over it
+        };
       }
       // For something bigger than its link (a saddle, wings): it may reach past the ends of link a once it is above height y0.
       function above(a, y0, g) { return function (x, y, z) { var past = Math.max(a.front(x, y, z), z - a.to + g / 2); return Math.min(past, y0 + Math.max(past, 0) - y); }; } // the reach slopes up at 45°

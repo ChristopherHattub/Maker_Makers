@@ -50,13 +50,15 @@
       };
       var WEAR = { // slot: [how it arrives, move, sprites, where]
         hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'chest'], saddle: ['drop', 'hop', ['spark', 'star'], 'rump'],
-        paws: ['pop', 'wave', ['star'], 'legFR'], tailwear: ['slide', 'shimmy', ['heart', 'spark'], 'link2'], hold: ['pop', 'shimmy', ['heart', 'star'], 'link3']
+        paws: ['pop', 'wave', ['star'], 'legFR_1'], tailwear: ['slide', 'shimmy', ['heart', 'spark'], 'link2'], hold: ['pop', 'shimmy', ['heart', 'star'], 'link3']
       };
       // The joints for the stage.
       function skeleton(L, piv, p) {
         var neck = piv(L.jNeck), waist = L.joints.map(piv), tail = L.chain.map(function (c, i) { var a = piv({ c: [c.x, L.links[i].r * 0.7, c.z] }); a.bend = c.bend; return a; });
         function hip(s, hind) { return piv({ c: [s * L.side[hind], hind ? HIP[0] : SHOULDER[0], hind ? HIP[1] : SHOULDER[1]] }); }
         var legs = { legFL: hip(-1, 0), legFR: hip(1, 0), legHL: hip(-1, 1), legHR: hip(1, 1) };
+        var limbs = {};
+        Object.keys(L.limbs).forEach(function (k) { limbs[k] = L.limbs[k].chain.map(function (c) { return piv({ c: [c.x, 2.3, c.z] }); }); });
         return {
           stand: piv({ c: [0, 0, -12] })[2], turn: -0.72,
           pose: function (o, root, about, t) {
@@ -70,6 +72,15 @@
             B.legFR = about(root.clone(), legs.legFR, -Math.max(o.footR, o.wingR * 1.6, 0) * 0.8, 0, 0);
             B.legHL = about(B.rump.clone(), legs.legHL, -Math.max(o.footR, 0) * 0.35, 0, 0);
             B.legHR = about(B.rump.clone(), legs.legHR, -Math.max(o.footL, 0) * 0.35, 0, 0);
+            // elbows and wrists lift the hands, knees and ankles bring the feet round to the front
+            [['FL', o.footL, -1], ['FR', Math.max(o.footR, o.wingR * 1.6), 1]].forEach(function (q) {
+              var up = Math.max(q[1], 0), e = B['leg' + q[0] + '_0'] = about(B['leg' + q[0]].clone(), limbs[q[0]][0], -0.12 - up * 0.2, -q[2] * 0.12, 0);
+              B['leg' + q[0] + '_1'] = about(e.clone(), limbs[q[0]][1], 0.12 + live * 0.14 * Math.sin(t * 3 + q[2]), -q[2] * 0.12, 0);
+            });
+            [['HL', -1], ['HR', 1]].forEach(function (q) {
+              var e = B['leg' + q[0] + '_0'] = about(B['leg' + q[0]].clone(), limbs[q[0]][0], 0, -q[1] * 0.3, 0);
+              B['leg' + q[0] + '_1'] = about(e.clone(), limbs[q[0]][1], 0, -q[1] * (0.3 + live * 0.12 * Math.sin(t * 2.4)), 0);
+            });
             return B;
           }
         };
@@ -82,12 +93,12 @@
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { coat: pick([0, 0, 1, 2, 3]), ears: pick([0, 0, 1, 2, 3]), belly: pick([0, 1, 1, 2, 3]), face: pick([0, 0, 1, 2]), tuft: pick([0, 1, 1, 2, 3]), tailTip: pick([0, 1, 2, 3, 4]), mouth: pick([1, 2, 2, 3]), blush: pick([0, 0, 1]) });
         },
         often: { hat: 0.85, eyewear: 0.35, neck: 0.7, saddle: 0.5, paws: 0.5, tailwear: 0.5, hold: 0.35 },
-        boop: function (bone) { return { head: 'tilt', chest: 'shimmy', waist: 'shimmy', rump: 'hop', legFR: 'wave', legFL: 'tap', legHL: 'tap', legHR: 'tap' }[bone] || 'shimmy'; }
+        boop: function (bone) { return { head: 'tilt', chest: 'shimmy', waist: 'shimmy', rump: 'hop', legFR: 'wave', legFL: 'tap', legHL: 'tap', legHR: 'tap' }[bone.split('_')[0]] || 'shimmy'; }
       });
       var PARTS = Object.assign({
         head: 'Head', earLining: 'Ear lining', face: 'Face patch', headMarks: 'Head markings', eyeWhites: 'Eye rims', eyes: 'Eyes', shine: 'Eye sparkle', nose: 'Nose', mouth: 'Mouth', tongue: 'Tongue', blush: 'Blush',
         chest: 'Chest', waist: 'Waist', rump: 'Rump', belly: 'Belly patch', chestMarks: 'Chest markings', waistMarks: 'Waist markings', rumpMarks: 'Rump markings'
-      }, WORN, legParts({ toes: 'hand or foot' }), tailParts(10));
+      }, WORN, legParts({ _0: 'forearm or shin', _1: 'hand or foot' }), tailParts(10));
       window.MM_GENERATOR = {
         code: 'MM-176',
         category: 'FLEXI // DRESS UP',
@@ -105,7 +116,7 @@
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 90, 150), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 4, max: 10, step: 1, value: 8 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 88, 115), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'tailTip', 'Tail tip', TAILS),
           dial(FACE, 'Hands and feet', 'pawSize', 'Hand and foot size', 85, 115),
-          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.6, step: 0.05, value: 0.4 }
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,
         tabs: [page.tab],
