@@ -102,7 +102,7 @@
         L.half = function (s) { var w = pw(clamp((s - L.s0) / (L.s1 - L.s0), 0, 1)); return s < L.tipAt ? Math.max(w, 4.8) : w; };
         l.forEach(function (a, j) { a.w = L.half(D[j] + (a.from + a.to) / 2); a.h = Math.max(L.top(D[j] + a.to - 2), 7.6); if (j < n - 1) a.h = Math.max(a.h, 8.4); });
         L.r0 = H.r0 * hk; L.end = L.r0 + l[0].from; L.joint0 = hitch(l[0].from, l[0].r, g, 0);
-        L.chain = runLinks(l, 0, -L.r0, Math.PI, function () { return p.__bend || 0; });
+        L.chain = runLinks(l, 0, -L.r0, Math.PI + (p.__bend0 || 0), function () { return p.__bend || 0; });
         L.hr = [H.r[0] * hk, H.r[1] * hk, H.r[2] * hk]; L.hc = [H.c[0] * hk, H.c[1] * hk, H.c[2] * hk]; if (H.tag === 'hammer') { L.hr = [9.5 * hk, 8.5 * hk, 10 * hk]; L.hc = [0, 8.5 * hk, -2 * hk]; }
         L.topY = L.hc[1] + L.hr[1]; L.hk = 0.66 * Math.max(0.62, H.r[0] > 12 ? 0.72 : H.r[0] / 13.6) * 1.12 * hk; L.wreath = true;
         return L;
