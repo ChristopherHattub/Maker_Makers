@@ -448,7 +448,7 @@
       function linkJoint(a, b, g, slotted) {
         var own = hitch(a.from, a.r, g, 0), peg = own.peg(a.from + 1.5 - 0.46 * a.r); // ends inside the wall before the next ball
         var sl = a.slope || 0.33, lift = a.lift || 0, fk = 0.94 / Math.sqrt(1 + Math.max(0, sl * sl + lift * lift - 0.11)); // slope: how far it can curl sideways, lift: how far it can curl up
-        var front = function (x, y, z) { return (a.from + g / 2 + sl * Math.hypot(x, 0.4 * (y - a.r)) + lift * Math.max(y - a.r, 0) - z) * fk; };
+        var front = function (x, y, z) { return (a.from + g / 2 + sl * Math.hypot(x, (a.ky === undefined ? 0.4 : a.ky) * (y - a.r)) + lift * Math.max(y - a.r, 0) - z) * fk; };
         var fin = function (x, y, z) { // fills the slot above the stem, sloping so the chain can still curl up
           return Math.max(Math.abs(x) - 0.44 * a.r, (y - a.r * 1.25 - (z + 0.2 * a.r) * 1.05) * 0.69, y - a.h * 0.86, -z - 0.2 * a.r, z - a.from - 1.4);
         };

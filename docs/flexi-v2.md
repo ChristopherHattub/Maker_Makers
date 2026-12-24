@@ -22,6 +22,7 @@ The second generation of flexi animals, the **Flexi Chick** (slot 166, `programs
 | `baby-dragon.js`, `baby-dragon-page.js` | The same for the dragon. |
 | `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
 | `baby-whale.js`, `baby-whale-page.js` | The same for the whale (humpback, orca, beluga). |
+| `baby-fish.js`, `baby-fish-page.js` | The Flexi Fish (slot 178, `programs/flexi-fish-v2.html`): nine species in one page, see below. |
 | `theme.css` | Page colours (soft theme tokens). Card styles are `.mm-dress-*` in `shared/generator.css`. |
 
 A new animal needs its own version of the two `baby-chick*` files and a line in `PETS` in `build.mjs`.
@@ -90,6 +91,15 @@ Measured on 2026-12-23 with the processor slowed 4 times and no graphics card (t
 - **Dorsal fin:** a vertical plate on a body link, leaning back at most 25 degrees from vertical.
 - Wardrobe: hats, glasses, neckwear, back (saddle, blanket, backpack, bow, garland, jumper, wings), tail wear and held items (on the second-last link so they clear the fluke). There is no foot wear: flippers have no paw slot.
 - On the stage the tail sways sideways; the real print stays flat.
+## How the fish prints (slot 178, `flexi-fish-v2.html`)
+
+- One page, nine species (`KINDS` in `baby-fish.js`): clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. A species is only numbers: a body profile `[t, height, half width]` along the body, the head ellipsoids and eye spot, the back fin (kind, range, height), the tail kind, the side fins, and the default pattern. The sliders and the Fins / Pattern selects override them, so any mix works. Species presets only set colours and the species; the sliders keep their values.
+- Everything prints in one go, straight, belly on the bed: the head, then 4 to 9 body links joined by `hitch` ball joints (the snake's chain, with `slope: 0.2` and `ky: 0.06`, a new optional size read by `linkJoint`), the last link carrying the tail. The chain wiggles from side to side like a swimming fish.
+- Every link is cut from one smooth body profile in distance along the chain (`L.top(s)`, `L.half(s)`), so the silhouette is continuous across the joints. The head is the species' ellipsoids joined to the first link's cross-section, so no step shows at the neck. Sockets need a half width of 4.8 mm and a height of 8.4 mm, so the profile is clamped to that wherever a socket sits (the manta's tail whip is the only part thinner, and it is the tip, which has no socket).
+- Back fin: one slice per link (1.7 mm thick, 0.7 mm clear of the link ends), so the fin bends with the body. Side fins are two small leaves on link 0, tilted 45 degrees down and out so they print with no support. The tail is one plate on the last link: a fan opening at 45 degrees from a narrow root (`TAIL_SHAPES`), its lower half squashed to fit above the bed, so no edge overhangs more than 45 degrees.
+- The manta is a wide flat body (half width up to 24 mm) with the head fused into it and a long whip tail; its wings do not flap on their own, the segments just bend. The hammerhead's head is one wide ellipsoid with the eyes on its tips; the swordfish's bill is a cone lying on the bed (its centre sinks as it narrows, so its underside never rises into an overhang).
+- Wardrobe: hats, glasses, neckwear (on link 0), a body outfit (`SLIM_BACK`, links 1 to the one before the tail) and tail bows. Nothing is held (no hands).
+- `p.__bend` (radians, not a slider) bends every body joint, and `p.__bend0` the head joint, for `tools/flexi/check-flexi.mjs --bend` and `--set __bend0=0.18`.
 
 ## Editing notes
 
@@ -122,3 +132,4 @@ Dragon: 148 variants are watertight. Gaps are 0.31 mm or more at 0.4 mm over 16 
 Scorpion, snake, cat and crocodile: every preset, option and slider extreme (about 100 variants each) is watertight. Gaps are about 0.3 mm or more at 0.4 mm over 10 to 16 mixed variants each. The print check marks small overhangs on some glasses, socks and held items.
 
 Whale (2026-12-24): all 21 presets and about 50 slider, option and outfit extremes are watertight. Gaps between print-in-place parts are 0.36 mm or more at 0.4 mm (flipper to chest 0.52 mm). The print check is clean except held items on a few outfits (flower, star wand, ice cream), the same known overhang as the other flexis (in the baseline). Unprinted: the 0.4 mm joints, the flipper axles and the thin fluke tips are unproven; the 2.6 mm fluke and the tall orca fin may warp or snap in PLA.
+Fish (slot 178): defaults, all 28 presets and the wardrobe on several species are watertight. Gaps between all links are 0.35 mm or more at 0.4 mm with every joint bent 10 degrees, on all nine species and on four of them at the chubbiest, 9-link, big-tail extreme (0.36 mm or more); the default clownfish straight is 0.37 mm or more. The head's joint was also checked bent 10 degrees both ways (`__bend0`, on top of the chain bent 10 degrees) on all nine species: 0.37 mm or more. The head holds by the same ball-and-narrower-mouth joint as the links. The default clownfish, blue tang, angelfish and manta ray print check clean (no supports needed); the others show warnings of 3 to 6 mm2 at the foot of the tail fan, the first layers of the fan's lower edge. The bend limit is about 11 degrees a joint (`slope: 0.2`).
