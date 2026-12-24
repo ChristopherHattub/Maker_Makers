@@ -6,7 +6,7 @@
         ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
         ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
         ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
-        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a'], ['Espresso', '#4d403c'], ['Pumpkin', '#f07f2e'], ['Lagoon', '#2a74a8'], ['Ocean', '#3568ac'], ['Aqua', '#a6dfe3']
+        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a'], ['Espresso', '#4d403c'], ['Pumpkin', '#f07f2e'], ['Lagoon', '#2a74a8'], ['Ocean', '#3568ac'], ['Aqua', '#a6dfe3'], ['Navy', '#24408e']
       ];
       function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
 
@@ -223,6 +223,19 @@
           R.add(h0.bone, 'hold', tip(hm), col('hold'), hbx);
           R.add(h0.bone, 'holdTrim', tip(ht), col('hold', 1), hbx);
         }
+      }
+
+      // Glasses for a head with its eyes on the sides: a frame round each eye, held by a strap over the top. Everything hugs the skin and is drawn from
+      // the side, so no rim starts in mid-air. q: { skin: the bare head, ey, ez: the eyes, k: size, hk: size of the strap, W: half width, top }.
+      function goggles(p, R, q, o) {
+        var kind = Math.round(p.eyewear), shape = kind === 1 ? disc2(6.4) : kind === 2 ? heart2(7.4) : kind === 3 ? star2(5, 9, 5) : box2(7, 4.8, 2.4), at = R.bones.head.at, r = 11 * Math.max(q.k, q.hk);
+        if (!kind) return;
+        o.key('eyewear', 'eyeGap', 'cheeks');
+        var gb = { box: [[-q.W - 4, 0, q.ez - r], [q.W + 4, q.top + 6, q.ez + r]], cell: o.draft ? 0.9 : 0.5, reach: 0.8 }; // props itself up from the bed
+        var from = function (y, z) { return shape((z - q.ez) / q.k, (y - q.ey) / q.k) * q.k; }, near = function (x, y, z) { return Math.min(q.skin(x, y, z), at(x, y, z)); };
+        var strap = function (x, y, z) { return smax(q.skin(x, y, z) - 1.2, Math.max(Math.abs(z - q.ez) - 1.7, q.ey + 5 * q.hk - y), 0.6); };
+        if (kind > 1) R.add('head', 'glassesLens', function (x, y, z) { return Math.max(near(x, y, z) - 1.5, from(y, z)); }, o.col('eyewear', 1), gb);
+        R.add('head', 'glasses', any([function (x, y, z) { return smax(near(x, y, z) - 2.1, Math.abs(from(y, z)) - 1.05, 0.7); }, strap]), o.col('eyewear'), gb);
       }
 
       // A shoe on a foot that prints standing. f0: { bone, name, x, z: middle of the ankle, leg: the click-in post, box, drop: height of the ankle opening }. Set the key first.

@@ -75,6 +75,15 @@
           return s * Math.sqrt(d);
         };
       }
+      // A smooth closed outline through the points.
+      function curvy(p) {
+        var out = [], n = p.length;
+        for (var i = 0; i < n; i++) for (var j = 0; j < 5; j++) {
+          var u = j / 5, a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n];
+          out.push([0, 1].map(function (k) { return b[k] + 0.5 * u * (c[k] - a[k] + u * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k] + u * (3 * (b[k] - c[k]) + d[k] - a[k]))); }));
+        }
+        return poly2(out);
+      }
       function star2(n, R, r) {
         var p = [];
         for (var i = 0; i < n * 2; i++) { var a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; p.push([q * Math.cos(a), q * Math.sin(a)]); }
@@ -661,6 +670,18 @@
       }
       // For something bigger than its link (a saddle, wings): it may reach past the ends of link a once it is above height y0.
       function above(a, y0, g) { return function (x, y, z) { var past = Math.max(a.front(x, y, z), z - a.to + g / 2); return Math.min(past, y0 + Math.max(past, 0) - y); }; } // the reach slopes up at 45°
+      // A fin that slopes from its root down to the tip. Under its rim it narrows at 45 degrees to a keel that stands on the bed, so it needs no support.
+      // here(x, z): its outline from above, U(x, z): how far out a point is, len: to the tip, hr: height of the rim at the root, keel(x, z): the strip it stands on.
+      function slopingFin(here, U, len, hr, keel, swell) {
+        function rim(x, z) { var t = 1 - clamp(U(x, z) / (len * 0.86), 0, 1); return 0.5 + (hr - 0.5) * t * t; }
+        return {
+          rim: rim,
+          at: function (x, y, z) {
+            var d = here(x, z), m = rim(x, z);
+            return smax(Math.min(Math.max(d, (d + m - y) * 0.7071), Math.max(keel(x, z), y - m)), (y - m - 1.7 - (swell === undefined ? 2.6 : swell) * (1 - Math.exp(Math.min(d, 0) / 4))) * 0.8, 1);
+          }
+        };
+      }
       // A shallow groove all round a shape at the surface where h(x, y, z) = 0.
       function groove(f, h, half, deep) { return function (x, y, z) { var d = f(x, y, z); return Math.max(d, Math.min(half - Math.abs(h(x, y, z)), d + deep)); }; }
       // Makes a placed link known to rig R as well, so that legs can keep clear of it and things can be put on it in the animal's own axes.

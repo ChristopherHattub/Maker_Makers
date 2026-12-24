@@ -26,15 +26,6 @@
         var n = l.length - 1, i = Math.min(Math.floor(clamp(t, 0, 1) * n), n - 1), u = clamp(t, 0, 1) * n - i, a = l[Math.max(i - 1, 0)], b = l[i], c = l[i + 1], d = l[Math.min(i + 2, n)];
         return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)));
       }
-      // A smooth closed outline through the points.
-      function curvy(p) {
-        var out = [], n = p.length;
-        for (var i = 0; i < n; i++) for (var j = 0; j < 5; j++) {
-          var u = j / 5, a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n];
-          out.push([0, 1].map(function (k) { return b[k] + 0.5 * u * (c[k] - a[k] + u * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k] + u * (3 * (b[k] - c[k]) + d[k] - a[k]))); }));
-        }
-        return poly2(out);
-      }
       // A height that follows a line of points [z, y] with falling z.
       function follow(l) {
         return function (z) {
@@ -173,13 +164,7 @@
               o2 = function (u, v) { var d = out(u, v); knobs.forEach(function (k) { d = smin(d, Math.hypot(u - k[0], v - k[1]) - k[2], 1.2); }); return d; };
             }
             var U = function (x, z) { return (x - X) * sn + (zc - z) * cs; }, here = function (x, z) { var a = x - X, b = zc - z; return o2(a * sn + b * cs, a * cs - b * sn); }; // leading edge outwards and forwards
-            // The blade slopes from the shoulder down to its tip. Under its rim it narrows at 45 degrees to a keel that stands on the bed, so it needs no support.
-            var rimAt = function (x, z) { var t = 1 - clamp(U(x, z) / (len * 0.86), 0, 1); return 0.5 + 8 * t * t; };
-            var keel = rod2([X + 1 * sn, zc - 1 * cs], [X + len * 0.6 * sn, zc - len * 0.6 * cs], 2.4, 1.4);
-            var plate = function (x, y, z) {
-              var d = here(x, z), m = rimAt(x, z);
-              return smax(Math.min(Math.max(d, (d + m - y) * 0.7071), Math.max(keel(x, z), y - m)), (y - m - 1.7 - 2.6 * (1 - Math.exp(Math.min(d, 0) / 4))) * 0.8, 1);
-            };
+            var keel = rod2([X + 1 * sn, zc - 1 * cs], [X + len * 0.6 * sn, zc - len * 0.6 * cs], 2.4, 1.4), blade = slopingFin(here, U, len, 8.5, keel), rimAt = blade.rim, plate = blade.at;
             var limb = any([ell([X - 0.6, AXLE - 0.4, zc], [3.6, 4.5, 4.6]), plate], 3);
             var xs = [s * (x0 - 8), s * (X + len * sn + 12)], box = { box: [[Math.min(xs[0], xs[1]), 0, zc - len * cs - 12], [Math.max(xs[0], xs[1]), 20, zc + 13]], cell: draft ? 1.1 : 0.6 };
             R.bone(id, 0, [[function (x) { return x0 + g - s * x; }, 0]]);
@@ -278,18 +263,7 @@
         var o = { col: col, skin: skin, fine: fine, draft: draft, key: key, onTop: onTop }, zh = -4 * hk;
         L.top = crown(zh); L.hc = [0, L.top - L.hr[1], zh];
         wearHead(Object.assign({}, p, { eyewear: 0 }), R, L, o);
-        goggles();
-        // Glasses on a head with its eyes on the sides: a frame round each eye, held by a strap over the top.
-        function goggles() {
-          var kind = Math.round(p.eyewear), k = (sp ? 0.92 : 0.78) * hk, shape = kind === 1 ? disc2(6.4) : kind === 2 ? heart2(7.4) : kind === 3 ? star2(5, 9, 5) : box2(7, 4.8, 2.4), gb = { box: [[-W - 4, 0, ez - 12 * hk], [W + 4, L.top + 6, ez + 12 * hk]], cell: draft ? 0.9 : 0.5, reach: 0.8 }; // props itself up from the bed
-          if (!kind) return;
-          key('eyewear', 'eyeGap', 'cheeks');
-          // Everything hugs the skin and is drawn from the side, so no rim starts in mid-air.
-          var from = function (y, z) { return shape((z - ez) / k, (y - ey) / k) * k; };
-          var strap = function (x, y, z) { return smax(headF(x, y, z) - 1.2, Math.max(Math.abs(z - ez) - 1.7, ey + 5 * hk - y), 0.6); };
-          if (kind > 1) R.add('head', 'glassesLens', function (x, y, z) { return Math.max(Math.min(headF(x, y, z), at(x, y, z)) - 1.5, from(y, z)); }, col('eyewear', 1), gb);
-          R.add('head', 'glasses', any([function (x, y, z) { return smax(Math.min(headF(x, y, z), at(x, y, z)) - 2.1, Math.abs(from(y, z)) - 1.05, 0.7); }, strap]), col('eyewear'), gb);
-        }
+        goggles(p, R, { skin: headF, ey: ey, ez: ez, k: (sp ? 0.92 : 0.78) * hk, hk: hk, W: W, top: L.top }, o);
         key('saddle');
         var sz = L.chain[seatLink].z - lerp(L.links[seatLink].from, L.links[seatLink].to, 0.38), sl = L.links[seatLink];
         o.seat = { bone: 'link' + seatLink, z: sz, drop: 17 - 0.5 * sl.h, box: [[-26, 2, sz - 16], [26, sl.h + 32, sz + 16]], avoid: [] };
