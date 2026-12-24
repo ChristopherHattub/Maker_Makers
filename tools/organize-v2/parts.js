@@ -132,7 +132,8 @@
         if (!loops.length) return null;
         if ((hi - lo) * k > maxW) k = maxW / (hi - lo);
         var f = manyLoops(loops), m = (lo + hi) / 2;
-        return { f: function (a, b) { return f(a / k + m, b / k + 50) * k; }, w: (hi - lo) * k, h: 100 * k };
+        var g = function (a, b) { return f(a / k + m, b / k + 50) * k; }; g.exact = true;
+        return { f: g, w: (hi - lo) * k, h: 100 * k };
       }
       function manyLoops(loops) { // distance to closed loops with holes, skipping loops that are too far away to matter
         var box = loops.map(function (p) { var b = [1e9, 1e9, -1e9, -1e9]; for (var i = 0; i < p.length; i += 2) { b[0] = Math.min(b[0], p[i]); b[1] = Math.min(b[1], p[i + 1]); b[2] = Math.max(b[2], p[i]); b[3] = Math.max(b[3], p[i + 1]); } return b; });

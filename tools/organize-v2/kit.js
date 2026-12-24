@@ -215,7 +215,14 @@
       // The zero line of a 2D distance function as closed loops: outsides counter-clockwise, holes clockwise.
       function trace(f, lo, hi, c) {
         var nx = Math.ceil((hi[0] - lo[0]) / c) + 3, ny = Math.ceil((hi[1] - lo[1]) / c) + 3, x0 = lo[0] - c * 1.137, y0 = lo[1] - c * 1.093, v = new Float32Array(nx * ny), i, j, pts = {}, to = {};
-        for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var d = i && j && i < nx - 1 && j < ny - 1 ? f(x0 + i * c, y0 + j * c) : Math.max(f(x0 + i * c, y0 + j * c), c * 0.5); v[j * nx + i] = d === 0 ? 1e-5 : d; }
+        var far = f.exact ? new Map() : null, B = 8; // true distances: whole blocks that lie away from the line are not measured point by point
+        function at(i, j) {
+          if (!far) return f(x0 + i * c, y0 + j * c);
+          var k = Math.floor(j / B) * nx + Math.floor(i / B), q = far.get(k);
+          if (q === undefined) { q = f(x0 + (Math.floor(i / B) + 0.5) * B * c, y0 + (Math.floor(j / B) + 0.5) * B * c); far.set(k, q); }
+          return Math.abs(q) > B * c * 0.75 ? q : f(x0 + i * c, y0 + j * c);
+        }
+        for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var d = i && j && i < nx - 1 && j < ny - 1 ? at(i, j) : Math.max(at(i, j), c * 0.5); v[j * nx + i] = d === 0 ? 1e-5 : d; }
         function onX(i, j) { var k = (j * nx + i) * 2; if (!pts[k]) { var a = v[j * nx + i], b = v[j * nx + i + 1]; pts[k] = [x0 + (i + clamp(a / (a - b), 0.01, 0.99)) * c, y0 + j * c]; } return k; }
         function onY(i, j) { var k = (j * nx + i) * 2 + 1; if (!pts[k]) { var a = v[j * nx + i], b = v[j * nx + nx + i]; pts[k] = [x0 + i * c, y0 + (j + clamp(a / (a - b), 0.01, 0.99)) * c]; } return k; }
         for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) {
