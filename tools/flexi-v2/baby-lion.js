@@ -21,6 +21,24 @@
           var hind = q[2], x = L.side[hind] + (hind ? 9.6 : 6.6), paw = { r: 3.3, w: 6.1, h: 10, len: 9, slope: 0.4 };
           L.limbs[q[0]] = foreLeg(hind ? [paw] : [{ r: 3.2, w: 5.8, h: 9.8, wall: 2.6, slope: 0.4 }, paw], g, { x: q[1] * x, z: hind ? -20.4 : 9.4, turn: q[1] * (hind ? 0.12 : 0.05) });
         });
+        if (Math.round(p.mane) === 5) { // jointed mane: two chains of upright blades, one down each cheek and round the back, hooked into bosses on the head
+          var mz = p.maneSize / 100, nS = Math.round(p.maneSegs), A = Math.min(hk, 1.06) * (p.ruff >= 1 ? 29.5 : 28.5), Bz = A, zc = HZ - 1, t0 = -0.38; // a circle round the head, so each joint bends only about 20 degrees
+          var gM = clamp(g, 0.44, 0.46), nx = 8.7 + gM; // the mane's own clearance, and the length of a link step
+          while (nS > 3 && A * Math.cos(t0 + ((nS - 1) * nx + 10.1) / A) < 2.8) nS--; // a small head: stop before the two chains meet
+          L.mane = { A: A, B: Bz, zc: zc, U: 9.5 * mz, T: 31 * hk * mz, g: gM, n: nS };
+          [1, -1].forEach(function (sg) {
+            var pr = function (i) { return { r: 2.8, w: 3.4, h: 12, len: 6.4, wall: 2.2, slope: 1.3, ky: 0, side: L.mane.U + 2, top: L.mane.T * (1 + 0.1 * Math.sin(i * 2.1 + 1)) }; }, ls = [], t = t0, pts = [], k;
+            for (k = 0; k < nS; k++) ls.push(pr(k));
+            sizeLinks(ls, gM);
+            var step = ls[0].next; // = nx
+            for (k = 0; k <= nS; k++) { pts.push([sg * A * Math.cos(t), zc - Bz * Math.sin(t)]); var arc = 0; while (arc < step && t < 3) { arc += 0.004 * Math.hypot(A * Math.sin(t), Bz * Math.cos(t)); t += 0.004; } }
+            var th = pts.slice(0, nS).map(function (q, j) { return Math.atan2(pts[j + 1][0] - q[0], pts[j + 1][1] - q[1]); });
+            var LL = foreLeg(ls, gM, { x: pts[0][0], z: pts[0][1], turn: th[0] });
+            LL.chain = runLinks(ls, pts[0][0], pts[0][1], th[0], function (i) { var d = th[i] - th[i - 1]; return d - TAU * Math.round(d / TAU); });
+            LL.bends = LL.chain.map(function (c) { return c.bend; });
+            L.mane[sg > 0 ? 'R' : 'L'] = LL;
+          });
+        }
         L.r0 = 35.6; L.end = L.r0 + L.links[0].from; L.joint0 = hitch(L.links[0].from, L.links[0].r, g, 0);
         L.chain = runLinks(L.links, 0, -L.r0, Math.PI, function (i) { return -0.2 * p.curl / 100 * Math.min(0.5 + i * 0.25, 1); });
         return L;
@@ -87,7 +105,9 @@
               var bx = { box: [[-14, 0, -1], [14, 16, foot.to + 6]], cell: fine, reach: 1.4 };
               S.key += '|' + p.paws;
               if (Math.round(p.paws) !== 2) S.add(d.id, d.id + 'toes', any(tips), paint('nose'), bx);
-              pawWear(p, { bones: S.bones, key: S.key, add: function (b, name, F, color, o) { S.add(b, name, F, color, o); } }, d.id, s, { px: 0, pz: zf, hind: hind, fk: fk, top: 9, box: bx, col: col, fine: fine, avoid: [] });
+              var cc = LL.chain[end], cs = Math.cos(cc.turn), sn = Math.sin(cc.turn); // boots and socks stay clear of the body, which is drawn in the animal's own frame
+              S.bones[d.id + 'W'] = { at: function (x, y, z) { var X = x * cs + z * sn + cc.x, Z = z * cs - x * sn + cc.z; return Math.min(R.bones.chest.at(X, y, Z), R.bones.waist.at(X, y, Z), R.bones.rump.at(X, y, Z)); } };
+              pawWear(p, { bones: S.bones, key: S.key, add: function (b, name, F, color, o) { S.add(b, name, F, color, o); } }, d.id, s, { px: 0, pz: zf, hind: hind, fk: fk, top: 9, box: bx, col: col, fine: fine, avoid: [[d.id + 'W', g + 0.3]] });
             }
           });
           placeLinks(R, S, id + '_', LL.chain, function (n) { return n.replace(/^paw(..)_\d/, 'paw$1').replace(/_\dtoes$/, 'toes'); });
@@ -99,7 +119,14 @@
         var puffs = [-1, 1].map(function (s) { return ell([s * 3.5 * hk, my + 1.7 * hk, HZ + 15.6 * hk], [4.7 * hk, 3.7 * hk, 3.5 * hk]); }), tufts = [];
         if (p.ruff >= 1) [-1, 1].forEach(function (s) { [[13.4, 4.4], [8.4, 4.8]].forEach(function (q) { tufts.push(cap([s * 17.4 * hk, CHIN + q[0] * hk, HZ - 1], [s * (19.4 + q[1] + 2 * chk) * hk, CHIN + (q[0] + 0.6) * hk, HZ - 2], 4 * hk, 0.9 * hk)); }); });
         headF = any([headF, any(puffs, 0.7)].concat(tufts), 1.4);
-        R.bone('head', CHIN, [[L.jNeck.cut, 0.3]]);
+        function up(f) { return function (x, y, z) { return f(x, y - CHIN, z); }; } // from a link's own height (bed at 0) to the head's (bed at CHIN)
+        var maneCuts = [], bosses = [];
+        if (L.mane) ['R', 'L'].forEach(function (k, n) {
+          var M = L.mane[k], a = M.links[0], at = M.chain[0], w = a.r + L.mane.g + 2.2, sg = n ? -1 : 1;
+          M.cuts.forEach(function (q) { maneCuts.push([up(q[0]), q[1]]); });
+          bosses.push(any([up(M.host), cap([sg * 8 * hk, CHIN + w * 0.76, at.z], [at.x, CHIN + w * 0.76, at.z], w)], 1.5));
+        });
+        R.bone('head', CHIN, [[L.jNeck.cut, 0.3]].concat(maneCuts));
         // ears: round plates, a little cupped, leaning out (they peek out of the mane)
         function round2(f, r) { return function (x, y) { return f(x, y) - r; }; }
         var pointy = round2(poly2([[-5.4, -4], [5.4, -4], [5.9, 2.6], [3.8, 9.4], [0.2, 13.8], [-3.6, 8.4], [-5.9, 1.2]]), 2), rnd = ell2([0, 4.2], [6.3, 6.5]);
@@ -109,13 +136,40 @@
         var plates = [put(slab(outE, 2.5, 1.7), earAt, tiltE, eck)];
         if (ear === 3) plates.push(put(path([[0, 9, 0, 2.4], [0.4, 14, 0, 1.8], [1.6, 17.6, 0, 0.9]]), earAt, tiltE, eck)); // a little tuft on the tip
         key('cheeks', 'ruff', 'ears', 'earSize');
-        R.add('head', 'head', any([headF, earOf(any(plates, 0.8))], 1.2), fur, { box: [[-W - 8, CHIN, HZ - 21 * hk], [W + 8, L.top + 30 * hk, HZ + 24 * hk]] });
+        R.add('head', 'head', any([headF, earOf(any(plates, 0.8))].concat(bosses), 1.2), fur, { box: [[-W - 8, CHIN, HZ - 21 * hk], [W + 8, L.top + 30 * hk, HZ + 24 * hk]] });
         var headAt = R.bones.head.at;
         var WM = 36 * hk + 6, big = { box: [[-WM, CHIN, HZ - 30 * hk], [WM, L.top + 32 * hk, HZ + 22 * hk]], cell: fine, reach: 1.3 };
         R.add('head', 'earLining', less(earOf(put(function (x, y, z) { return Math.max(slab(inE, 3, 0.5)(x, y, z), 1 - z); }, earAt, tiltE, eck)), function (x, y, z) { return headF(x, y, z) - 0.8; }), paint('nose'), big);
 
         // ---- mane: a shaggy ring of tufts round the face, orange, its own colour ----
-        var maneSt = Math.round(p.mane), mk = p.maneSize / 100, maneOn = maneSt !== 4;
+        var maneSt = Math.round(p.mane), mk = p.maneSize / 100, maneOn = maneSt < 4;
+        if (L.mane) {
+          var gm = L.mane.g, mkey = [base, p.maneSize, p.maneSegs, p.cheeks, p.ruff, p.ears, p.earSize].join(',');
+          ['R', 'L'].forEach(function (k, n) {
+            var M = L.mane[k], sg = n ? -1 : 1, id = 'mane' + k + '_';
+            buildLinks(S, M.links, {
+              g: L.mane.g, id: id, fine: fine, color: function () { return paint('maneColor'); }, key: function (i) { return mkey + ',' + k + i; },
+              shape: function (a, i, tip) {
+                var core = linkBody(a, tip), U = L.mane.U;
+                return any([core, function (x, y, z) { var u = -sg * x, hu = a.top * (1 - 0.62 * Math.pow(clamp(u / U, 0, 1), 1.25)); return Math.max(0.6 - u, u - U, (y - hu) * 0.85, -y, Math.abs(z - (a.from + a.to) / 2) - (a.to - a.from) / 2 - 0.4); }], 1.2);
+              },
+              cuts: function (a, i) {
+                var out = [], c = Math.cos(M.chain[i].turn), s = Math.sin(M.chain[i].turn), at = M.chain[i], at0 = headAt, nx = M.bends[i + 1], hf = M.bends[i] / 2, he = nx === undefined ? 0 : nx / 2;
+                // the faces between blades are tilted to half the bend of the joint, so they lie parallel when the chain is curled and swing either way from there
+                if (i) out.push([function (x, y, z) { return (a.from + gm / 2 + 0.0) * Math.cos(hf) + x * Math.sin(hf) - z * Math.cos(hf); }, 0]);
+                if (he) out.push([function (x, y, z) { return x * Math.sin(he) + (z - a.to + gm / 2 + 0.0) * Math.cos(he); }, 0]);
+                if (i) out.push([function (x, y, z) { return gm + 0.9 - at0(x * c + z * s + at.x, y + CHIN, z * c - x * s + at.z); }, 0]);
+                return out;
+              }
+            });
+            S.entries.forEach(function (e) {
+              if (e.bone.indexOf(id) !== 0) return;
+              var t = placeRing(e.tris, M.chain[+e.bone.slice(id.length)]), o = new Float32Array(t.length);
+              for (var j = 0; j < t.length; j += 3) { o[j] = t[j]; o[j + 1] = t[j + 1] + CHIN; o[j + 2] = t[j + 2]; }
+              o.idx = t.idx; R.entries.push({ bone: e.bone, name: e.name, tris: o, color: e.color });
+            });
+          });
+        }
         if (maneOn) {
           key('mane', 'maneSize', 'cheeks', 'ears', 'earSize');
           var ys = CHIN + 15.4 * hk, zs = HZ - 4 * hk, wild = maneSt === 1, cub = maneSt === 2, rk = (cub ? 0.8 : wild ? 1.04 : 1) * mk * hk, nT = wild ? 13 : cub ? 15 : 17, amp = (wild ? 4.4 : cub ? 1.8 : 3.2) * mk;
