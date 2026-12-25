@@ -1,5 +1,7 @@
 # Accordion Lampshade (slot 139)
 
+The page is built from `tools/home-v2/accordion-lampshade.js` ([home-v2.md](home-v2.md)); don't edit the page in `programs/` by hand.
+
 `programs/accordion-lampshade.html`. A diamond-pleated drum lampshade for a harp lamp, as a three-part kit:
 
 - **Shade**: printed in spiral vase mode. The STL is a closed solid (flat bottom and top caps) so the slicer can turn every layer into one loop; with bottom shell layers at 0 the print is open at both ends.

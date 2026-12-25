@@ -6,7 +6,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 
 | Slots | State |
 | --- | --- |
-| 1-75 | Built, except **slots 4, 9, 14 and 39, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed). 71 generators. |
+| 1-75 | Built, except **slots 4, 9, 14, 39 and 62, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed; 62 was the Floating Shelf Bracket, removed 2026-12-24). 70 generators. |
 | 76-90 | Built: the animals. 80 and 81 are the first version ([animals.md](animals.md)), the rest are solid dress-up animals ([animals-v2.md](animals-v2.md)). |
 | 91-100 | Retired: the first ten flexi creatures, removed 2026-12-23 in favour of the dress-up flexis (166-173). Don't reuse. |
 | 101 | Built: Text Generator. |
@@ -105,13 +105,12 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 54 | Clover Chain | stpatricks | `clover-chain.html` |
 | 55 | Firework Burst | july4 | `firework-burst.html` |
 | 56 | Star-Spangled Star | july4 | `star-spangled-star.html` |
-| 57 | Geo Vase | decor | `geo-vase.html` (flute style and fade, belly roundness) |
-| 58 | Tea Light Lantern | decor | `tealight-lantern.html` (body shapes Straight, Tapered, Flared, Round drum; Stamps tab; fire warning is a second export modal) |
-| 59 | Coaster Set | decor | `coaster-set.html` (Stripes and Crosshatch patterns, pattern turn) |
-| 60 | Photo Frame Maker | decor | `photo-frame.html` (Ogee and Double bead edges, loop and easel leg sizes) |
+| 57 | Geo Vase | decor | `geo-vase.html` (built from `tools/home-v2/`; body shapes, surfaces, rims, feet) |
+| 58 | Tea Light Lantern | decor | `tealight-lantern.html` (built from `tools/home-v2/`; 18 cut-out patterns, Stamps tab; fire warning is a second export modal) |
+| 59 | Coaster Set | decor | `coaster-set.html` (built from `tools/home-v2/`; 12 outlines, 22 patterns, 4 holders) |
+| 60 | Photo Frame Maker | decor | `photo-frame.html` (built from `tools/home-v2/`; 6 shapes, 15 mouldings, desk stand or loop) |
 | 61 | Wall Hook Rack | organization | `wall-hook-rack.html` (end margin, peg height) |
-| 62 | Floating Shelf Bracket | decor | `shelf-bracket.html` (frame bar width, lattice holes, plate corners) |
-| 63 | Bookend Builder | decor | `bookend-builder.html` (each style has its own sliders) |
+| 63 | Bookend Builder | decor | `bookend-builder.html` (built from `tools/home-v2/`; 12 scenes, 5 split figures) |
 | 64 | Cable and Remote Caddy | organization | `remote-caddy.html` (finger scoop, foot corners) |
 | 65 | Tray Maker | organization | `tray-maker.html` (first column and row size) |
 | 66 | Dice Tower | tabletop | `dice-tower.html` |
@@ -200,7 +199,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | fidgets | Fidgets & Clickers | 10 |
 | personal | Personalised | 2 |
 | pottery | Pottery | 1 |
-| decor | Home & Decor | 8 |
+| decor | Home & Decor | 7 |
 | organization | Organisation | 4 |
 | organization | Organisation | 3 |
 | toys | Toys & Games | 1 |

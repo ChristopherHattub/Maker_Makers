@@ -43,6 +43,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [hanukkah.md](hanukkah.md) | The six Hanukkah generators (slots 155-159 and 161): dreidel, menorah, gelt chain, gear toy, fidget spinner, infinity cube |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): twelve clickers on an MX-style switch, CAD mechanism, drag-and-drop fidget pieces, arcade menu, how to rebuild it |
 | [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slot 166 Flexi Chick, slot 167 Flexi Octopus, slot 168 Flexi Penguin, slot 169 Flexi Dragon, slot 170 Scorpion, slot 171 Snake, slot 172 Cat, slot 173 Crocodile): the shape kit, joints, wardrobe, reactions and checks |
+| [home-v2.md](home-v2.md) | The seven Home & Decor generators: source files in `tools/home-v2/`, rules, checks and pictures |
 | [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |
 | [style-cards.md](style-cards.md) | The picture-card Styles tab of the Name Keychain, Text Generator and Stamp Maker |
 | [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |

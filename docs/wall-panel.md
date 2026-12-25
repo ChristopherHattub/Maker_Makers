@@ -1,12 +1,14 @@
 # Wall Panel Maker (slot 116)
 
+The page is built from `tools/home-v2/wall-panel.js` ([home-v2.md](home-v2.md)); don't edit `programs/wall-panel.html` by hand. Looks, layouts and paint colours are picture cards in the **Styles** tab, which comes first.
+
 `programs/wall-panel.html`, code `MM-116`, group Home & Decor. A flat typography panel to hang on the wall, with loose elements placed on it, some of which really move: sliding checkboxes, sliders, progress bars and dials, all printed in place. It works differently from the other generators: a few global settings in the Parametric tab, and an **Elements** tab where pieces are dragged onto the panel and moved around freely.
 
 Everything lies flat on the bed and needs no supports. **It has not been printed.** The clearances below are chosen from the print check and from geometry, not from a real print.
 
 ## The Parametric tab (panel)
 
-Layout (starting set of elements), width, height, thickness, corner roundness, border width and height, hanging holes (none, two holes, keyhole) and hole size, text height, boldness, letter spacing, slide clearance and the gap above the panel. The five layouts (To-do list, Habit tracker, Progress board, Dial dashboard, Blank panel) replace the element list when the choice changes; the presets pick a layout together with a panel size.
+Layout (starting set of elements), width, height, thickness, corner roundness, border width and height, hanging holes (none, two holes, keyhole) and hole size, text height, boldness, letter spacing, slide clearance and the gap above the panel. The eleven layouts (To-do list, Habit tracker, Progress board, Dial dashboard, Blank panel, Week plan, Shopping list, Welcome sign, Kids' jobs, Mood meter, Please knock) replace the element list when the choice changes; the presets pick a layout together with a panel size.
 
 ## The Elements tab
 

@@ -1,0 +1,18 @@
+/* At home theme: linen, oak and sage with window light, for the Home & Decor generators. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.athome {
+  --s-bg: #e9e6da; --s-panel: #fdfbf5; --s-panel-a: rgba(253, 251, 245, 0.97); --s-accent: #3f6b52; --s-accent-dim: rgba(63, 107, 82, 0.36);
+  --s-text: #33392f; --s-muted: #626a58; --s-amber: #9a5316; --s-green: #2b6a48; --s-edge: #d5d3bf;
+  --s-card: #f1efe2; --s-card-a: rgba(253, 251, 245, 0.92);
+  --s-stage: linear-gradient(105deg, transparent 0 16%, rgba(255, 252, 232, 0.55) 16.4% 27%, transparent 27.4% 30%, rgba(255, 252, 232, 0.5) 30.4% 41%, transparent 41.4%), linear-gradient(180deg, #dfe6d6 0%, #d3dccb 58%, #c3cdb9 74%, #b3a68b 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(circle at 12px 12px, #d9dbc6 0 2.2px, transparent 2.6px), radial-gradient(circle at 36px 36px, #e0dcc6 0 2.2px, transparent 2.6px);
+  background-size: 48px 48px;
+}
+.athome .mm-tab, .athome .mm-btn, .athome .mm-acc-title, .athome .mm-gen-title { letter-spacing: 0.02em; }
+.athome .mm-tab[aria-selected="true"] { background: #3f6b52; color: #fff; }
+.athome .mm-stage canvas { cursor: pointer !important; }
+.athome .mm-swatch { background: #f1efe2; border-radius: 12px; }
+.athome .mm-printchip, .athome .mm-printlist, .athome .mm-toast, .athome .mm-viewport .mm-btn { background: rgba(253, 251, 245, 0.94); color: #33392f; }
+.athome .home-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
+.athome .home-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }
