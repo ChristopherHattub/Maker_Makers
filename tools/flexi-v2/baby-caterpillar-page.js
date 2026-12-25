@@ -89,8 +89,8 @@
       PARTS.armL = 'Left arm'; PARTS.armR = 'Right arm';
       window.MM_GENERATOR = {
         code: 'MM-187',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Caterpillar',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Caterpillar',
         fileName: 'flexi-caterpillar',
         supportAdvice: 'The caterpillar prints in a straight line as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
         customStage: true,

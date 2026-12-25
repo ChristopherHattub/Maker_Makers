@@ -504,7 +504,8 @@
   "yaw": 20,
   "elev": 34
  },
- "crocs-faceplate": { "elev": 58, "yaw": 14 },
+ "shoe-faceplate-maker": { "hide": ["button 1", "button 2"], "elev": 12, "yaw": -16 },
+ "shoe-charm-maker": { "hide": ["button"], "elev": 12, "yaw": -16 },
  "food-tower": {
   "yaw": 24,
   "elev": 10

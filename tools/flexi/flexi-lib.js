@@ -1,5 +1,5 @@
       // =======================================================================
-      // Flexi kit (shared by every flexi creature; source: tools/flexi/flexi-lib.js)
+      // Articulated kit (shared by every articulated creature; source: tools/flexi/flexi-lib.js)
       // Print-in-place ball joints: each segment is one closed lathe shell with a ball on its
       // front and a socket on its rear. The socket cavity is a sphere larger than the ball by
       // the clearance gap, and its opening is narrower than the ball, so a segment cannot come out.
@@ -310,7 +310,7 @@
         });
       };
 
-      // Standard clearance and segment parameters shared by every flexi generator
+      // Standard clearance and segment parameters shared by every articulated generator
       function gapParam(group) {
         return { group: group || 'Print-in-place', key: 'gap', label: 'Joint clearance (loose ↔ tight)', unit: ' mm', min: 0.3, max: 0.7, step: 0.05, value: 0.45 };
       }

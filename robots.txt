@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /docs/
+Disallow: /tools/
+Disallow: /scripts/
+
+Sitemap: https://makermakers.net/sitemap.xml

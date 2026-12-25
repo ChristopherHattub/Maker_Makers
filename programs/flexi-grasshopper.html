@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MM-185 Flexi Grasshopper // Maker Makers</title>
+  <title>MM-185 Articulated Grasshopper // Maker Makers</title>
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
   <style>
-    /* Pet shop theme: sky-blue panels and stage for the dress-up flexi animals. */
+    /* Pet shop theme: sky-blue panels and stage for the dress-up articulated animals. */
     @font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
     body.mm-soft.petshop {
       --s-bg: #e2f0ff; --s-panel: #fafdff; --s-panel-a: rgba(250, 253, 255, 0.97); --s-accent: #1c62c2; --s-accent-dim: rgba(60, 130, 220, 0.4);
@@ -29,7 +29,7 @@
 </head>
 <body class="mm-gen mm-soft petshop">
   <script>
-    // Flexi Grasshopper: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
+    // Articulated Grasshopper: a print-in-place articulated animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
     // bug-grasshopper.js, bug-grasshopper-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -38,7 +38,7 @@
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
       // =======================================================================
-      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Articulated v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up articulated animal.
       // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
       // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
       // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
@@ -1188,7 +1188,7 @@
       }
 
       // =======================================================================
-      // Flexi bugs (source: tools/flexi-v2/bug.js), shared by the beetle, ant and grasshopper pages.
+      // Articulated bugs (source: tools/flexi-v2/bug.js), shared by the beetle, ant and grasshopper pages.
       // A head with standing antennae and one long body cut into thorax and abdomen pieces, which turn sideways on cone pins. The six legs lie flat on
       // the bed: each has a hip that swings on a cone pin and hinges for the thigh, the knee and the ankle, so that the bug can stand up on them.
       // A species (BUG, set in its own file) gives the proportions: the body, the head, the legs, the antennae and the markings.
@@ -1440,7 +1440,7 @@
         return { rig: R, L: L };
       }
 
-      // Flexi Grasshopper: a tall face, a neck shield, long veined wings laid along the back, a striped abdomen and big hind legs with high knees.
+      // Articulated Grasshopper: a tall face, a neck shield, long veined wings laid along the back, a striped abdomen and big hind legs with high knees.
       var WINGS = ['None', 'Long', 'Short'];
       var LEAF = [[0, 5], [0.1, 2.4], [0.28, 0.9], [0.5, 0.6], [0.74, 1.4], [0.93, 5], [1, 9], [0.92, 13], [0.74, 16.6], [0.5, 18], [0.26, 16.6], [0.08, 11]]; // a wing from root to tip: [along it, mm down from the middle of the back]
       var BUG = {
@@ -1606,7 +1606,7 @@
 
       //#end
       // =======================================================================
-      // Flexi v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
+      // Articulated v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
       // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
       // =======================================================================
       var Pet = (function () {
@@ -2251,7 +2251,7 @@
         hopper('Chunky hopper', 7, { chub: 110, headSize: 108, tailSize: 112, links: 5, legLength: 85, feet: 1, mouth: 1, cheeks: 100, antSize: 95 })
       ];
       var BUG_PAGE = {
-        pet: 'grasshopper', code: 'MM-185', title: 'Flexi Grasshopper', file: 'flexi-grasshopper', podium: 1.5, turn: -0.8,
+        pet: 'grasshopper', code: 'MM-185', title: 'Articulated Grasshopper', file: 'flexi-grasshopper', podium: 1.5, turn: -0.8,
         high: 12, tilt: 0.06, droop: 0, thigh: [0.35, 0.35, 0.95], swing: [0, 0, -0.3], // how it stands on the stage: mm off the ground, how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
         view: [176, -56, -84], // for the Dress Up pictures: how much to show, its middle and the middle of the abdomen along the body
         colors: [['Body', 'skin'], ['Hips, feet and antenna rings', 'accent'], ['Green stripes and markings', 'mark'], ['Wing cells and thigh pattern', 'wing'], ['Wings and light stripes', 'vein'], ['Knees, front pair', 'pinA'], ['Knees, middle pair', 'pinB'], ['Knees, back pair', 'pinC']],
@@ -2259,7 +2259,7 @@
       };
 
       // -----------------------------------------------------------------------
-      // The flexi bug page: sliders, looks, reactions and poses. FACE, PRESETS, BUG_PAGE come from the species' own -page.js file.
+      // The articulated bug page: sliders, looks, reactions and poses. FACE, PRESETS, BUG_PAGE come from the species' own -page.js file.
       // -----------------------------------------------------------------------
 
       var LOOKS = [
@@ -2346,7 +2346,7 @@
       });
       window.MM_GENERATOR = {
         code: BUG_PAGE.code,
-        category: 'FLEXI // DRESS UP',
+        category: 'ARTICULATED // DRESS UP',
         title: BUG_PAGE.title,
         fileName: BUG_PAGE.file,
         supportAdvice: 'This bug prints flat as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',

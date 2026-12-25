@@ -1,4 +1,4 @@
-      // Flexi Ant: a big round head that stands on a 45 degree neck, with a muzzle and hanging mandibles, a slim lumpy thorax, a thin waist and a round striped abdomen that can hang down, on six long legs.
+      // Articulated Ant: a big round head that stands on a 45 degree neck, with a muzzle and hanging mandibles, a slim lumpy thorax, a thin waist and a round striped abdomen that can hang down, on six long legs.
       var BUG = {
         legAt: [0, 46, 88, 130], antColor: 'skin', beadColor: 'mark', ringColor: 'accent', tipColor: 'skin',
         band: function (i) { return i < 1 ? 1 : i < 3 ? 2 : 0; }, // antenna rings: 1 beadColor, 2 ringColor, 0 antColor

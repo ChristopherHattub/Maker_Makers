@@ -22,7 +22,7 @@
         beetle('Sweetheart', 7, { marks: 3, tailTip: 2, tips: 2, mouth: 1, blush: 1, feet: 1 })
       ];
       var BUG_PAGE = {
-        pet: 'beetle', code: 'MM-186', title: 'Flexi Beetle', file: 'flexi-beetle', podium: 1.3, turn: -0.75,
+        pet: 'beetle', code: 'MM-186', title: 'Articulated Beetle', file: 'flexi-beetle', podium: 1.3, turn: -0.75,
         high: 15, ankle: 4, tilt: 0.02, droop: 0, thigh: [0.5, 0.5, 0.5], swing: [0, 0, 0], // how it stands on the stage: mm off the ground (the hip, then the ankle), how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
         view: [150, -32, -52], // for the Dress Up pictures: how much to show, its middle and the middle of the abdomen along the body
         colors: [['Shell and legs', 'skin'], ['Shell trim, horn and ankles', 'accent'], ['Head and markings', 'mark'], ['Knees, eye rims and patches', 'pinA'], ['Knees, middle pair', 'pinB'], ['Knees, back pair', 'pinC']],

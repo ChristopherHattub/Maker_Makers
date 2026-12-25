@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Chicken: four grown hens and roosters from one body (hen, rooster, silkie, speckled hen)
+      // Articulated Chicken: four grown hens and roosters from one body (hen, rooster, silkie, speckled hen)
       // -----------------------------------------------------------------------
       var WARDROBE = birdWardrobe();
       var SPECIES = {

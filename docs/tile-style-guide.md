@@ -2,7 +2,7 @@
 
 How every homepage tile should look, now and in future. For the files and commands see [homepage-tiles.md](homepage-tiles.md).
 
-![All 168 tiles](images/homepage-tiles.jpg)
+![All tiles](images/homepage-tiles.jpg)
 
 ## The look in one line
 
@@ -58,7 +58,7 @@ These keep a group together. Vary the scene inside them.
 | St. Patrick's | Clovers, gold, rainbow | Greens with gold |
 | July 4 and New Year | Fireworks, city, stars | Navy with bright accents |
 | Birthdays and party | Balloons, bunting, confetti | Candy colours |
-| Animals and flexis | Where the animal lives, or a playful story | Nature colours, opposite to the animal |
+| Animals and articulated animals | Where the animal lives, or a playful story | Nature colours, opposite to the animal |
 | Tabletop | Dice, cards, castles | Felt green, royal purple, torch glow |
 | Fidgets and toys | Playroom, circus, space, city | Loud, opposite colours |
 | Home, organisers, garden | A room corner with the thing in use | Warm and calm |

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the solid dress-up animal pages: programs/<name>.html = page shell + the flexi v2 kit + the figure kit + the animal's two files.
+// Builds the solid dress-up animal pages: programs/<name>.html = page shell + the articulated v2 kit + the figure kit + the animal's two files.
 // Usage: node tools/animals-v2/build.mjs [name ...]   (no names = all). See docs/animals.md.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
