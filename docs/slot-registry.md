@@ -60,6 +60,8 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
 | 125+ | Free (check open PRs first). Any number works. |
 | 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
+| 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
+| 124+ | Free (check open PRs first; slots 124-136 are being built in parallel). Any number works. |
 
 Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
@@ -216,6 +218,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (heart, star, flower, moon, tree, gingerbread person and more, or a picture silhouette; flange cutter, handle bars, matching press stamp; unprinted) |
 | 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (wayfarer, aviator, round, cat-eye, hexagon, square or heart lenses; brow bar, arms with print-in-place pin hinges that fold left arm first; printed upside down on the brow; unprinted) |
 | 135 | Mandala Coaster | decor | `mandala-coaster.html` (symmetry 6 to 24, 2 to 6 petal rings, five petal shapes, relief or cut-through look, ornament loop) |
+| 130 | Giraffe & Zebra Stackers | toys | `giraffe-zebra-stacker.html` (keyed rod, 3-12 stackable neck rings with spot or stripe stamps, giraffe/zebra/baby head, horns or mane; prints as a flat kit; unprinted) |
 
 ## Groups (BUNDLES)
 

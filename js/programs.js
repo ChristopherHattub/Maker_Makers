@@ -1313,6 +1313,15 @@ const GENERATORS = [
     description: 'A layered mandala coaster or hanging ornament with rotational symmetry. Set the symmetry from 6 to 24 petals, the number of petal rings (2 to 6), five petal shapes (round, leaf, teardrop, arch, fan), how the layers stack (centre high or low) and how they overlap. Choose a solid relief look with inner petals, or a cut-through lace look made of petal outlines and ribs, and add a hanging loop for ornament mode. Prints flat in one piece with no supports. Unprinted. Paint each ring in the Color tool and export .STL.'
   },
   {
+    slot: 130,
+    title: 'Giraffe & Zebra Stackers',
+    bundle: 'toys',
+    category: 'TOYS // ANIMALS',
+    thumbnailUrl: 'assets/thumbnails/giraffe-zebra-stacker.svg',
+    programUrl: 'programs/giraffe-zebra-stacker.html',
+    description: 'A ring-stacker toy: a base with a keyed rod, a neck of loose rings that slide down it (3 to 12, any height and taper), and a head that tops it off. Stamp spots or zebra stripes on every ring and the head, choose a giraffe, zebra or baby head, add horns, a mane or both, and pick a flat plate, savanna hill or small foot. Rings print flat and the head prints chin down, so there are no supports; set the fit gap for your printer. Unprinted. Paint each ring in the Color tool and export .STL.'
+  },
+  {
     slot: 154,
     title: 'Sunglasses Maker',
     bundle: 'personal',
