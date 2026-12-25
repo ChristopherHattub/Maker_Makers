@@ -35,6 +35,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 124 | Built: Bear Builder (solid dress-up animal). |
 | 129 | Built: Bee & Beetle Bugs (solid dress-up animal). |
 | 132 | Built: Crab & Lobster (solid dress-up animal). |
+| 138 | Built: Character Creator (tabletop mini: name, race, class, pose, companion, base). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
 | 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf and 165 Trophy Maker are built but not merged). |
@@ -193,6 +194,7 @@ Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` |
 | 132 | Crab & Lobster | animals | `crab-lobster.html` |
 | 160 | Audio Box Figure | toys | `audio-box-figure.html` (twelve sculpted characters, hats, headphones and neckwear on a base with six outlines, rim ring, decorations, curved name, magnet pockets (one, two or four) and NFC tag pocket, open or sealed; compatible with Toniebox; unprinted) |
+| 138 | Character Creator | tabletop | `character-creator.html` (a tabletop miniature built like a video-game character: name, 6 races, 12 classes, 6 poses, 5 companions with 3 poses each, 4 base shapes with ground cover and a name plaque; sculpt tab off) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
 | 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 body shapes, 4 handles, Hebrew letters; unprinted) |
 | 156 | Menorah Creator | hanukkah | `menorah-creator.html` (curved, chevron, row, circle; cups, bases, printed candles; unprinted) |

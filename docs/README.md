@@ -41,6 +41,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
 | [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133): ring-solid builders, the 45-degree belly cone, the fan plane and its spread limit, flamingo stance and beak, pedestal fit, check notes. |
 | [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125): sculpted tree frog, bullfrog and toad, pointed-arch open mouth, tongue and fly, lily pad shell, print-check limits. |
+| [character-creator.md](character-creator.md) | The Character Creator (slot 138): race, class, pose, companion and base choices, how the mini is built and what is unproven. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
 | [giraffe-zebra-stacker.md](giraffe-zebra-stacker.md) | Giraffe & Zebra Stackers (slot 130): keyed rod, neck rings, stamps, head shapes, toppers, print layout, check notes. |

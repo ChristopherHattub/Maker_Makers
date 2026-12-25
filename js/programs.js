@@ -1385,6 +1385,15 @@ const GENERATORS = [
     description: 'A mangle wheel and rack from the old mechanical-movements books, printed in place. Turn the crank and one small gear that never changes direction drives a racetrack-shaped rack of teeth: the rack runs along the top row, slides sideways while the gear rolls round the end, and comes back along the bottom row, so the duck, sailboat or flag on its deck paddles back and forth and bobs at each end. Two pins under the rack ride in grooves in the base plate. Choose the gear and rack tooth counts (stroke length), tooth size, topper and deck, and the fit gaps. It prints flat with no supports, but the gaps, the grooves and the tooth play are untested on a real printer. Paint parts in the Color tool and export .STL.'
   },
   {
+    slot: 138,
+    title: 'Character Creator',
+    bundle: 'tabletop',
+    category: 'TABLETOP // MINIATURES',
+    thumbnailUrl: 'assets/thumbnails/character-creator.svg',
+    programUrl: 'programs/character-creator.html',
+    description: 'Build a tabletop mini like a video-game character: name it (the name is raised on a plate on the base), pick a race (Human, Elf, Dwarf, Halfling, Orc, Drakeling) and a class (Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard), then a pose (six, all support-free), hair, beard, build, height, weapon hand and colours. Add a companion (wolf, cat, raven, baby dragon or slime, three poses each) on a round, square, hexagon or octagon base with optional cobblestone, rubble or grass ground. About 28 to 32 mm tall by default and scalable. Unprinted. Paint parts in the Color tool and export .STL or .OBJ.'
+  },
+  {
     slot: 154,
     title: 'Sunglasses Maker',
     bundle: 'personal',

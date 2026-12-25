@@ -843,5 +843,11 @@
   },
   "yaw": 28,
   "elev": 38
+ },
+ "character-creator": {
+  "colors": {},
+  "yaw": 28,
+  "elev": 22,
+  "fill": 0.8
  }
 }

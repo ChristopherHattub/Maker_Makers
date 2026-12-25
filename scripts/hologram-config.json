@@ -715,5 +715,11 @@
     "hue": 190,
     "sat": 70,
     "light": 74
+  },
+  "character-creator": {
+    "hue": 205,
+    "sat": 70,
+    "light": 72,
+    "stand": false
   }
 }
