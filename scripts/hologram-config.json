@@ -21,7 +21,10 @@
   "spider": {
     "hue": 275,
     "sat": 85,
-    "light": 70
+    "light": 70,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "witch-hat": {
     "dark": true,
@@ -29,12 +32,18 @@
   },
   "skull-sculptor": {
     "sat": 0,
-    "light": 85
+    "light": 85,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "ghost-builder": {
     "hue": 165,
     "sat": 60,
-    "light": 78
+    "light": 78,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "snowflake": {
     "hue": 195,
@@ -44,17 +53,26 @@
   "nutcracker": {
     "hue": 355,
     "sat": 80,
-    "light": 66
+    "light": 66,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "holiday-tree": {
     "hue": 130,
     "sat": 80,
-    "light": 58
+    "light": 58,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "gift-box-2": {
     "hue": 45,
     "sat": 90,
-    "light": 62
+    "light": 62,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "modular-shelf": {
     "hue": 28,
@@ -104,12 +122,18 @@
   "turkey-builder": {
     "hue": 26,
     "sat": 80,
-    "light": 58
+    "light": 58,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "cornucopia": {
     "hue": 38,
     "sat": 90,
-    "light": 60
+    "light": 60,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "leaf-press": {
     "hue": 14,
@@ -120,7 +144,10 @@
     "hue": 32,
     "sat": 85,
     "light": 62,
-    "fill": 1.0
+    "fill": 1.0,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "acorn-pinecone-set": {
     "hue": 30,
@@ -130,7 +157,10 @@
   "scarecrow-stacker": {
     "hue": 48,
     "sat": 90,
-    "light": 62
+    "light": 62,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "gratitude-place-cards": {
     "hue": 40,
@@ -145,23 +175,35 @@
   "confetti-cannon": {
     "hue": 320,
     "sat": 90,
-    "light": 68
+    "light": 68,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "party-hat": {
     "hue": 290,
     "sat": 85,
-    "light": 68
+    "light": 68,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "party-whistle": {
     "hue": 55,
     "sat": 95,
-    "light": 62
+    "light": 62,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "conversation-hearts": {
     "hue": 335,
     "yaw0": 50,
     "sat": 90,
-    "light": 72
+    "light": 72,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "valentines-card": {
     "hue": 345,
@@ -171,7 +213,10 @@
   "egg-decorator": {
     "hue": 300,
     "sat": 70,
-    "light": 72
+    "light": 72,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "bunny-builder": {
     "hue": 320,
@@ -181,12 +226,18 @@
   "chick-hatcher": {
     "hue": 55,
     "sat": 95,
-    "light": 64
+    "light": 64,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "flower-pot": {
     "hue": 110,
     "sat": 70,
-    "light": 58
+    "light": 58,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "butterfly-wings": {
     "hue": 268,
@@ -196,12 +247,18 @@
   "egg-basket": {
     "hue": 85,
     "sat": 75,
-    "light": 60
+    "light": 60,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "cake-stacker": {
     "hue": 330,
     "sat": 80,
-    "light": 72
+    "light": 72,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "candle-number": {
     "hue": 40,
@@ -211,7 +268,10 @@
   "pinata": {
     "hue": 305,
     "sat": 90,
-    "light": 68
+    "light": 68,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "banner-letters": {
     "hue": 175,
@@ -221,17 +281,26 @@
   "party-popper": {
     "hue": 50,
     "sat": 95,
-    "light": 64
+    "light": 64,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "cupcake-maker": {
     "hue": 340,
     "sat": 80,
-    "light": 74
+    "light": 74,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "birthday-crown": {
     "hue": 48,
     "sat": 95,
-    "light": 62
+    "light": 62,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "gear-train": {
     "hue": 215,
@@ -271,12 +340,18 @@
   "pot-of-gold": {
     "hue": 45,
     "sat": 90,
-    "light": 60
+    "light": 60,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "leprechaun-hat": {
     "hue": 135,
     "sat": 80,
-    "light": 55
+    "light": 55,
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
   },
   "lucky-horseshoe": {
     "hue": 50,
@@ -512,7 +587,10 @@
   "gingerbread-house": {
     "hue": 28,
     "sat": 75,
-    "light": 70
+    "light": 70,
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
   },
   "wall-panel": {
     "hue": 200,
@@ -794,5 +872,20 @@
   "food-tower": {
     "hue": 30
   },
-  "trophy-maker": {"query": "start=grand", "hue": 44, "sat": 92, "light": 60}
+  "trophy-maker": {
+    "query": "start=grand",
+    "hue": 44,
+    "sat": 92,
+    "light": 60
+  },
+  "infinity-cube": {
+    "wire": 0.006,
+    "edge": 0.25,
+    "body": 0.22
+  },
+  "holiday-tree-topper": {
+    "wire": 0.012,
+    "edge": 0.4,
+    "body": 0.28
+  }
 }
