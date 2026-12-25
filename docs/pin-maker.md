@@ -1,6 +1,6 @@
 # Pin Maker (slot 103)
 
-A badge or lapel pin, `programs/pin-maker.html`. Pick a picture (or one of six built-in shapes) and it becomes a flat plate with a chamfered edge and an optional raised rim. The Stamps tab adds text and shapes on the face. It prints flat, face up, with no supports.
+A badge or lapel pin, `programs/pin-maker.html`. Pick a picture (or one of nine built-in shapes) and it becomes a flat plate with a chamfered edge and an optional raised rim. The Draw tab paints a freehand drawing on the face; the Stamps tab adds text and shapes. It prints flat, face up, with no supports.
 
 ## Privacy
 
@@ -25,6 +25,16 @@ The mask is shrunk when a small pin would need more than 7 pixels per mm. A pict
 
 The Stamps tab is the same tool as the Dice Tower's (text in the embedded Archivo Black outline font from the Text Generator, plus star, heart, shield, sword, crown). A click on the top face places a stamp. It stands *Stands out from the pin by* mm above the face and sinks 0.5 mm into it so it is fused to the plate, and it shrinks until it sits entirely on the face. A stamp is saved as a position on the plate (x, y in mm), so it stays where it was put when sliders change.
 
+## Menus (v2 style)
+
+Every categorical option is a picture button (engine `choices`, inline SVG icons drawn in the page: pin outline, tracing mode, holes, loose pieces, back). The built-in outlines are drawn from the same polygons that are traced (`shapePath`). Presets also appear as picture cards under "Pin styles & picture" (the engine's plain Presets list stays). Shapes: heart, circle, rounded square, shield, star, hexagon, scallop badge, flower, lightning bolt.
+
+## Draw tab (paint canvas)
+
+A square pad shows the pin outline (dashed line = rim). Pen and eraser, eight ink colours, brush size 1.2 to 8 mm, undo and clear. A stroke is saved as `{ c, w, p }` with points as fractions of the pad (`padSpan`: the pin's longest side plus a margin), so the drawing keeps its place when the pin is resized.
+
+On release the strokes are rasterised (`paintLabels`, later strokes and the eraser overwrite earlier ones), cut to the pin face (`faceRaster`: inside the outline, and inside the rim when there is one), then each ink colour goes through the same signed-field and marching-squares path as a picture and is extruded as raised ink (`paintMeshes`, 0.5 mm sunk into the plate, 0.6 to 2 mm high). One mesh per ink colour, named `paint` (part "Drawing"), and Color-tab paint can still recolour it. Nothing is stored or sent anywhere. Ink thinner than 1.2 mm is not offered; blobs under 0.6 mm2 are dropped.
+
 ## Checks
 
-`check-mesh.mjs programs/pin-maker.html --all` builds the defaults and every preset with three stamps (`testSetup`); all closed surfaces are watertight and the print check reads "no supports needed". `ci/printability-baseline.json` needs no entry. Nothing here has been physically printed.
+`check-mesh.mjs programs/pin-maker.html --all` builds the defaults and every preset with three stamps and three strokes (`testSetup`); all closed surfaces are watertight and the print check reads "no supports needed". `ci/printability-baseline.json` needs no entry. Nothing here has been physically printed.

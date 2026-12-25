@@ -777,6 +777,15 @@
     "sat": 80,
     "light": 60
   },
+  "crocs-faceplate": {
+    "hue": 205,
+    "sat": 75,
+    "light": 76,
+    "stand": true,
+    "hide": [
+      "pins"
+    ]
+  },
   "food-tower": {
     "hue": 30
   }
