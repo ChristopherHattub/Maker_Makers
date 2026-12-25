@@ -1523,9 +1523,11 @@
       function pack(made, p, light) {
         var list = made.rig.entries, k = p.size / 100, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], i, c;
         list.forEach(function (e) { var t = e.tris; for (i = 0; i < t.length; i++) { c = i % 3; if (t[i] < lo[c]) lo[c] = t[i]; if (t[i] > hi[c]) hi[c] = t[i]; } });
-        var off = [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k];
+        // a figure being sculpted stays where it stood, so nothing jumps under the cursor
+        var off = p.clay && p.clay.off ? p.clay.off.map(function (v) { return v * k; }) : [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k];
         return { k: k, off: off, L: made.L, entries: list.map(function (e) {
           var t = e.tris, box = [BIG, BIG, BIG, -BIG, -BIG, -BIG], out = { name: e.name, bone: e.bone, color: e.color, box: box, tris: t };
+          if (e.piece) { out.piece = e.piece; if (e.skin) out.smoothGroup = 'clay'; }
           for (i = 0; i < t.length; i += 90) for (c = 0; c < 3; c++) { var q = t[i + c] * k + off[c]; if (q < box[c]) box[c] = q; if (q > box[c + 3]) box[c + 3] = q; }
           if (!light) {
             var s = out.positions = new Float32Array(t.length);
@@ -1717,7 +1719,8 @@
           podium.scale.setScalar(rig.podium || 1);
           env.hemi.groundColor.set(printing ? '#1e293b' : '#c3d8ee');
           var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
-          still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
+          var sculpting = document.getElementById('mm-tab-sculpt') && document.getElementById('mm-tab-sculpt').getAttribute('aria-selected') === 'true'; // the brushes need a figure that stands still
+          still = printing || sculpting || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
           if (still && rig.chain) env.modelGroup.position.set(0, 0, 0); // a chain is only curled up while it plays
           else env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
           sqV += (-170 * sq - 11 * sqV) * dt; sq = clamp(sq + sqV * dt, -0.2, 0.2);
@@ -1747,7 +1750,7 @@
           var B = {}, kids = env.modelGroup.children, x0 = rig.off[0], z0 = rig.stand;
           if (o) {
             var root = new T.Matrix4(), sy = 1 + sq + o.puff * 0.4, sx = 1 - sq * 0.55 + o.puff * 0.6;
-            root.makeTranslation(0, o.y, 0);
+            root.makeTranslation(0, rig.grounded ? 0 : o.y, 0); // a snake doesn't jump
             about(root, [x0, 0, z0], 0, o.yaw + (rig.turn || 0), o.roll);
             M.b.makeTranslation(x0, 0, z0); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-x0, 0, -z0); root.multiply(M.b);
             B = rig.pose(o, root, about, t);
@@ -1800,7 +1803,7 @@
       // Dress Up tab (source: tools/flexi-v2/dress-tab.js): category pills, picture cards, colours.
       // Everything it changes is a normal parameter, so presets, the Workshop and the print check all see it.
       // =======================================================================
-      // o: { wardrobe, colors, looks, extras: colour-only categories, shot(slot): camera frame, sheet: url of the ready-made pictures, picture(params, got): packed model for a picture, base(): params, surprise(), bare() }
+      // o: { options: more pictures for the sheet, [[key, params, frame], ...], drawn with want(key, node) wherever the page shows them, wardrobe, colors, looks, extras: colour-only categories, shot(slot): camera frame, sheet: url of the ready-made pictures, picture(params, got): packed model for a picture, base(): params, surprise(), bare() }
       function dressTab(o) {
         var api = null, open = 'looks', nodes = {}, pics = {}, queue = [], waiting = [], shooter = null, sync = function () {};
         function el(tag, cls, text, on) {
@@ -1819,6 +1822,7 @@
           if (list) return list;
           list = o.looks.map(function (l) { return ['look-' + l.label, Object.assign(o.base(), l.values), o.shot('looks')]; });
           o.wardrobe.forEach(function (w) { w.items.forEach(function (it, i) { var v = o.base(); v[w.id] = i; list.push([w.id + i, v, o.shot(w.id)]); }); });
+          (o.options || []).forEach(function (q) { list.push([q[0], Object.assign(o.base(), q[1]), q[2]]); });
           list.forEach(function (c) { c[1].size = 100; });
           return list;
         }
@@ -1855,10 +1859,10 @@
           else if (sheet && sheet.src) {
             c.pic.style.backgroundImage = 'url("' + sheet.src + '")'; c.pic.style.backgroundSize = COLS * 100 + '% ' + rows * 100 + '%';
             c.pic.style.backgroundPosition = i % COLS / (COLS - 1) * 100 + '% ' + (rows > 1 ? Math.floor(i / COLS) / (rows - 1) * 100 : 0) + '%';
-          } else if (sheet === false) { queue.push({ key: c.key, pic: c.pic, params: every()[i][1], f: every()[i][2] }); if (queue.length === 1) setTimeout(work, 60); }
+          } else if (sheet === false) { queue.push({ key: c.key, pic: c.pic, keep: c.keep, params: every()[i][1], f: every()[i][2] }); if (queue.length === 1) setTimeout(work, 60); }
           else waiting.push(c);
         }
-        function want(key, pic) {
+        function want(key, pic, keep) { // keep: shown outside this tab, so opening another category does not call it off
           if (sheet === null) {
             var img = new Image(), done = function (ok) { sheet = ok ? img : false; waiting.splice(0).forEach(paint); };
             sheet = 'wait';
@@ -1866,7 +1870,7 @@
             img.onerror = function () { done(false); };
             img.src = o.sheet;
           }
-          paint({ key: key, pic: pic });
+          paint({ key: key, pic: pic, keep: keep });
         }
         function work() {
           var q = queue[0];
@@ -1896,10 +1900,12 @@
           w.appendChild(row);
           return w;
         }
+        function kept(q) { return q.keep; }
         function each(root, fn) { Array.prototype.forEach.call(root.querySelectorAll('button'), fn); }
         function draw() {
           var box = nodes.box, w = o.wardrobe.filter(function (x) { return x.id === open; })[0];
-          queue = []; waiting = []; box.innerHTML = '';
+          var busy = queue.length; queue = queue.filter(kept); waiting = waiting.filter(kept); box.innerHTML = '';
+          if (busy && queue.length) setTimeout(work, 60);
           var grid = el('div', 'mm-dress-grid');
           if (open === 'looks') {
             grid.className += ' mm-dress-grid--big';
@@ -1957,7 +1963,7 @@
               if (btn) btn.addEventListener('click', function () { if (first) { first = false; draw(); } });
               sync();
             } },
-          sync: function () { sync(); }, cards: cards,
+          sync: function () { sync(); }, cards: cards, want: want,
           show: function (slot) { if (slot !== open && o.wardrobe.some(function (x) { return x.id === slot; })) { open = slot; draw(); } }
         };
       }
@@ -1987,7 +1993,7 @@
           var old = state, slots = 0;
           state = Object.assign({}, p);
           if (!old || !Pet.live()) return;
-          var changed = Object.keys(state).filter(function (k) { return state[k] !== old[k]; });
+          var changed = Object.keys(state).filter(function (k) { return k !== 'clay' && state[k] !== old[k]; });
           if (!changed.length) return;
           o.wardrobe.forEach(function (w) {
             if (changed.indexOf(w.id) < 0) return;
@@ -2018,6 +2024,7 @@
           function note(key, q) { var b = box[key] || (box[key] = [BIG, BIG, BIG, -BIG, -BIG, -BIG]); for (var a = 0; a < 3; a++) { if (q[a] < b[a]) b[a] = q[a]; if (q[a + 3] > b[a + 3]) b[a + 3] = q[a + 3]; } }
           var out = r.entries.map(function (e) {
             var slot = o.slotOf(e.name), n = { name: e.name, color: e.color, singlePart: true, bone: e.bone };
+            if (e.piece) { n.sculptPiece = e.piece; if (e.smoothGroup) n.smoothGroup = e.smoothGroup; }
             note('b' + e.bone, e.box); if (slot) note('s' + slot + (e.bone === 'footL' ? 'L' : ''), e.box);
             parts[e.name] = { bone: e.bone, slot: slot };
             if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); }
@@ -2028,6 +2035,7 @@
           function piv(j) { return [j.c[0] * r.k + r.off[0], j.c[1] * r.k + r.off[1], j.c[2] * r.k + r.off[2]]; }
           view = Object.assign({ off: r.off, k: r.k, parts: parts, mid: mid, slotMid: slotMid, eyeY: L.eye[1] * r.k + r.off[1] }, o.skeleton(L, piv, r.p));
           react(r.p);
+          if (o.clay) o.clay.arrived(L.clay || null, r.k, r.off);
           Pet.setRig(view);
           return cache = out;
         }
@@ -2050,17 +2058,21 @@
         function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
         // The engine's cfg.buildLater: true when the model for p will arrive through done(entries, finished), false to call build() at once.
         var started = null;
+        // What the Sculpt tab wants done to the figure travels with the settings, so the background builders and their memory need nothing else.
+        function clayed(p) { var c = o.clay && o.clay.spec(); return c ? Object.assign({}, p, { clay: c }) : p; }
         function buildLater(p, api, done) {
           if (!started) { started = api; watchSliders(api); fine = builder(o.build, got, failed); rough = fine && builder(o.build, got, failed); }
           later = done;
+          p = clayed(p);
           var key = JSON.stringify(p), old = state;
           if (!fine || !rough || (key === shown.key && !shown.draft)) return false;
           var q = { seq: ++seq, p: JSON.parse(key), draft: false }, live = Pet.live() && old;
           if (live) { dress.sync(); Pet.bump(1); }
           // Clothes and colours take a moment. For anything that changes the body a rough model comes first.
-          var body = !old || Object.keys(q.p).some(function (k) { return q.p[k] !== old[k] && !o.wear[k.replace(/(Color|Trim)$/, '')] && o.paints.indexOf(k) < 0; });
-          if (!dragging) fine.ask(q);
-          if (dragging || body) rough.ask(Object.assign({}, q, { draft: true }));
+          var body = !old || Object.keys(q.p).some(function (k) { return (k === 'clay' ? JSON.stringify(q.p[k]) !== JSON.stringify(old[k]) : q.p[k] !== old[k]) && !o.wear[k.replace(/(Color|Trim)$/, '')] && o.paints.indexOf(k) < 0; });
+          var quick = dragging || (o.clay && o.clay.moving());
+          if (!quick) fine.ask(q);
+          if (quick || body) rough.ask(Object.assign({}, q, { draft: true }));
           return true;
         }
 
@@ -2073,7 +2085,7 @@
 
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         dress = dressTab({
-          pet: o.pet, wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, colorIndex: hue, extras: o.extras, shot: o.shot,
+          pet: o.pet, wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, options: o.options, colorIndex: hue, extras: o.extras, shot: o.shot,
           sheet: '../assets/dress-cards/' + PAGE + '.webp',
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft), p, true); r.entries.forEach(function (e) { e.mesh = weldedMesh(e.tris, r.k, r.off); }); return r; };
@@ -2110,12 +2122,13 @@
         window.MM_DRESS_CARDS = dress.cards; // for tools/flexi-v2/cards.html
         dress.tab.onPick = function (hit) { boop(hit, true); };
         return {
-          hidden: hidden, tab: dress.tab, view: function () { return view; }, meshes: function () { return cache; },
+          hidden: hidden, tab: dress.tab, picture: function (key, node) { dress.want(key, node, true); }, view: function () { return view; }, meshes: function () { return cache; },
           fit: [dial(o.face, 'Fit', 'hatSize', 'Hat size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hat > 0; } }),
             { group: 'Fit', tab: 'dress', key: 'hatTilt', label: 'Hat tilt', unit: '°', min: -25, max: 25, step: 1, value: 0, showIf: function (p) { return p.hat > 0 && p.hat !== 9; } },
             dial(o.face, 'Fit', 'holdSize', 'Held item size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hold > 0; } })],
           buildLater: buildLater,
           build: function (p) {
+            p = clayed(p);
             var key = JSON.stringify(p), draft = dragging && !fine && Pet.live();
             if (cache && !draft && key === shown.key && !shown.draft) return cache;
             shown = { seq: ++seq, key: key, draft: draft }; // answers still on their way are out of date

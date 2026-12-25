@@ -41,6 +41,7 @@ ${read(flexi, 'theme.css').replace(/^(?=.)/gm, '    ')}  </style>
 ${read(flexi, 'kit.js')}
 ${read(flexi, 'wardrobe.js')}
 ${read(here, 'figure.js')}
+${read(here, 'clay.js')}
 ${read(here, name + '.js')}
 ${read(flexi, 'mesher.js')}
       //#end

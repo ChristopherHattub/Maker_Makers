@@ -85,7 +85,9 @@
     get modelData() { return modelData; }, get modelMeshes() { return modelMeshes; }, get activeTab() { return activeTab; },
     get sliderRefs() { return sliderRefs; },
     wasDragged: function () { return dragged; },
-    pickAt: pickAt, groupedNormals: groupedNormals, rebuild: rebuild, scheduleRebuild: scheduleRebuild,
+    addEntry: function (entry) { modelData.push(entry); modelMeshes.push(addModelMesh(entry, plainGeometry(entry, entry.normals))); applyModelMaterial(); },
+    recolor: function () { refreshColors(); wake(); },
+    rebuild: rebuild, scheduleRebuild: scheduleRebuild,
     sliderForMini: sliderForMini,
     resetMiniRefs: function () { miniRefs = {}; },
     syncMiniRefs: function () { syncRefMap(miniRefs); },
@@ -297,6 +299,7 @@
     // Every generator gets the Sculpt tab unless it opts out with sculpt: false. Models that print differently from what they show cannot use it.
     if (!SC || cfg.sculpt === false || (cfg.printMeshes && typeof cfg.printActive !== 'function') || /[?&]embed=workshop\b/.test(location.search)) cfg.sculpt = null;
     else if (!cfg.sculpt) cfg.sculpt = SC.generic();
+    if (cfg.sculpt && cfg.sculpt.start) cfg.sculpt.start(SC);
     // cfg.partEdit: the Parametric tab itself selects and moves pieces and shows a mini settings window; the Sculpt tab then has only the sculpt brushes.
     if (cfg.sculpt) { if (cfg.tabsFirst) tabDefs.push(SC.tabConfig()); else tabDefs.unshift(SC.tabConfig()); }
     var extraTabs = tabDefs.map(function (t) {
@@ -644,7 +647,7 @@
         params[p.key] = Number(input.value);
         output.textContent = formatParam(p, params[p.key]);
         drawIcon(); showWarning();
-        if (cfg.sculpt && cfg.sculpt.kit) SC.state.draft = true; // sculpted models use a quick coarse mesh while a slider moves
+        if (cfg.sculpt && cfg.sculpt.kit === true) SC.state.draft = true; // sculpted models use a quick coarse mesh while a slider moves
         sliding = true; // and skip the paint-part analysis, which only matters once the slider settles
         clearTimeout(slidingTimer);
         slidingTimer = setTimeout(settleSliding, 700);
@@ -1050,7 +1053,7 @@
     showModel(cfg.build(params, api) || []);
   }
   function buildArrived(entries, finished) {
-    if (stageHeld && cfg.sculpt && activeTab === 'sculpt') { heldBuild = [entries, finished]; return; } // not under a brush stroke
+    if (stageHeld && cfg.sculpt && SC.painting()) { heldBuild = [entries, finished]; return; } // not under a brush stroke
     pendingBuild = !finished;
     showModel(entries);
     if (!framed) { framed = true; centerCamera(activeTab === 'print' ? 'iso' : 'front'); }
@@ -1078,6 +1081,8 @@
     return g;
   }
 
+  var sculptDrop = 0; // mm the sculpted model on screen was lowered
+  function lowest(entries) { var y = Infinity; entries.forEach(function (e) { var p = e.positions; for (var i = 1; i < p.length; i += 3) if (p[i] < y) y = p[i]; }); return isFinite(y) ? y : 0; }
   function showModel(built) {
     wake();
     // Once the model is sculpted it stays where it is on the plate, so it does not jump under the cursor.
@@ -1089,14 +1094,18 @@
       output = output.map(function (e) { var c = Object.assign({}, e); c.positions = e.positions.slice(); delete c.mesh; return c; });
       if (cfg.sculpt.apply) output = cfg.sculpt.apply(output);
       SC.applyStrokes(output);
-      output = SC.split(output);
+      sculptDrop = 0;
+      if (activeTab !== 'sculpt' && SC.edited()) { // a sculpted model that was lifted off the plate comes down for everything but the Sculpt tab
+        sculptDrop = lowest(output);
+        if (sculptDrop > 0.02) output.forEach(function (e) { for (var i = 1; i < e.positions.length; i += 3) e.positions[i] -= sculptDrop; }); else sculptDrop = 0;
+      }
     }
     var drawn = new Map(); // welded meshes already on the graphics card
     modelData.forEach(function (e, i) { if (e.mesh) drawn.set(e.mesh, modelMeshes[i].geometry); });
     modelData = output;
     printCache = null;
 
-    var heavy = output.filter(function (e) { return !e.mesh; }), heavyNormals = groupedNormals(heavy), heavyAt = 0, kept = new Set(), old = modelMeshes;
+    var heavy = output.filter(function (e) { return !e.mesh && !e.normals; }), heavyNormals = groupedNormals(heavy), heavyAt = 0, kept = new Set(), old = modelMeshes;
     old.forEach(function (m) { modelGroup.remove(m); });
     modelMeshes = output.map(function (entry) {
       if (entry.mesh) {
@@ -1105,12 +1114,7 @@
         kept.add(g);
         return addModelMesh(entry, g);
       }
-      var geometry = new T.BufferGeometry();
-      geometry.setAttribute('position', new T.BufferAttribute(entry.positions, 3));
-      geometry.setAttribute('normal', new T.BufferAttribute(heavyNormals[heavyAt++], 3));
-      geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(entry.positions.length), 3));
-      geometry.computeBoundingSphere();
-      return addModelMesh(entry, geometry);
+      return addModelMesh(entry, plainGeometry(entry, entry.normals || heavyNormals[heavyAt++]));   // a sculpted entry brings its own normals
     });
     old.forEach(function (m) { if (!kept.has(m.geometry)) m.geometry.dispose(); });
 
@@ -1125,6 +1129,14 @@
     postEmbedModel();
     schedulePrintCheck();
     if (cfg.sculpt) SC.refresh();
+  }
+  function plainGeometry(entry, normals) {
+    var geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.BufferAttribute(entry.positions, 3));
+    geometry.setAttribute('normal', new T.BufferAttribute(normals, 3));
+    geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(entry.positions.length), 3));
+    geometry.computeBoundingSphere();
+    return geometry;
   }
   function addModelMesh(entry, geometry) {
     var mesh = new T.Mesh(geometry, currentModelMaterial(entry.name || 'body'));
@@ -1684,6 +1696,14 @@
       }
       var pos = entry.positions;
       var triCount = pos.length / 9;
+      if (entry.singlePart) { // one paintable part (e.g. all teeth together): nothing to work out
+        var mid = [0, 0, 0], kindOf = entry.name || 'body';
+        for (var q = 0; q < pos.length; q++) mid[q % 3] += pos[q] / (triCount * 3);
+        partIdsByMesh[meshIndex] = new Int32Array(triCount);
+        partBaseByMesh[meshIndex] = parts.length;
+        parts.push({ kind: kindOf, mesh: meshIndex, centroid: mid, color: null, def: entry.color || null, label: labelFor(kindOf, 0, triCount) });
+        return;
+      }
       var ids = weldIds(pos);
       var normals = new Float32Array(triCount * 3);
       var centroids = new Float32Array(triCount * 3);
@@ -1736,14 +1756,6 @@
               if (ra !== rb) parent[ra] = rb;
             }
           }
-        }
-      }
-
-      // A mesh entry flagged singlePart is one paintable part (e.g. all teeth together).
-      if (entry.singlePart) {
-        for (var sp = 1; sp < triCount; sp++) {
-          var spa = find(sp), spb = find(0);
-          if (spa !== spb) parent[spa] = spb;
         }
       }
 
@@ -1837,7 +1849,7 @@
 
   // Writes the colors for the current tab. Parametric, Color and Print show the part colors and paint; other tabs show the neutral model.
   function refreshColors() {
-    var colorTab = (activeTab === 'model' && !colorsHidden) || activeTab === 'color' || activeTab === 'print' || (cfg.coloredTabs || []).indexOf(activeTab) >= 0; // Print preview (and cfg.coloredTabs) show the painted colors too
+    var colorTab = (activeTab === 'model' && !colorsHidden) || activeTab === 'color' || activeTab === 'print' || (activeTab === 'sculpt' && SC.colored()) || (cfg.coloredTabs || []).indexOf(activeTab) >= 0; // Print preview (and cfg.coloredTabs) show the painted colors too
     var quick = colorTab && sliding && !parts && !paints.length; // dragging a slider on an unpainted model: each mesh gets its entry color, no part analysis
     if (colorTab && !quick) ensureParts();
     modelMeshes.forEach(function (mesh, meshIndex) {
@@ -1996,7 +2008,7 @@
   });
 
   renderer.domElement.addEventListener('pointerup', function (e) {
-    if (dragged || e.button !== 0) return;
+    if (dragged || e.button !== 0 || activeTab === 'sculpt') return; // the Sculpt tab picks for itself
     var hit = pickAt(e.clientX, e.clientY);
     if (!hit) {
       var pe = tabHandlers();
@@ -2047,7 +2059,9 @@
     if (tab !== 'model' && typeof cfg.onHover === 'function') cfg.onHover(null, api);
     dom.extraTabs.forEach(function (t) { if (t.id !== tab && typeof t.cfg.onHover === 'function') t.cfg.onHover(null, api); });
     if (cfg.sculpt) {
-      if (tab === 'sculpt' && modelData.length && modelData[0].mesh) showModel(modelData); // the brushes work on plain triangles
+      if (SC.kit() && !SC.edited() && (tab === 'sculpt') !== wasSculpt) scheduleRebuild(); // the figure melts into one skin for the Sculpt tab, and back if nothing was done to it
+      else if (SC.edited() && (tab === 'sculpt' ? sculptDrop : wasSculpt && lowest(modelData) > 0.02)) scheduleRebuild(); // down onto the plate, and back up
+      else if (tab === 'sculpt' && modelData.length && modelData[0].mesh) showModel(modelData); // the brushes work on plain triangles
       if (tab !== 'sculpt') SC.brushAt(null);
       if (tab === 'sculpt' || wasSculpt) schedulePrintCheck();
       SC.refresh();

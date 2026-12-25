@@ -104,6 +104,10 @@
       // A coloured patch: the skin wherever mask is negative, t mm proud. bones: the pieces it covers, so it moves with them.
       Fig.prototype.patch = function (name, mask, color, bones, t) {
         var self = this, skin = this.skin;
+        if (this.patches) { // the Sculpt tab cuts the colour into its one skin instead, see clay.js
+          (bones || ['body']).forEach(function (b, i) { if (self.own[b]) self.patches.push({ name: name + (i ? b.charAt(0).toUpperCase() + b.slice(1) : ''), bone: b, mask: self.tilt && self.tilt.bones.indexOf(b) >= 0 ? self.tilt.tilt(mask) : mask, color: color }); });
+          return;
+        }
         (bones || ['body']).forEach(function (b, i) {
           if (!self.own[b]) return;
           var own = self.own[b], mask1 = self.tilt && self.tilt.bones.indexOf(b) >= 0 ? self.tilt.tilt(mask) : mask;
@@ -330,6 +334,7 @@
         if (d.tip) pieces.push({ id: 'tailTip', f: d.tip.f, k: d.tip.k || 1.2, color: d.tip.color });
         (d.more || []).forEach(function (m) { pieces.push(m); });
         if (d.tilt) { R.tilt = d.tilt; pieces.forEach(function (q) { if (d.tilt.bones.indexOf(q.id) >= 0) q.f = d.tilt.tilt(q.f); }); }
+        if (p.clay) R.patches = [];
         R.fuse(pieces, { cut: d.cut, reach: d.reach, footing: d.footing });
         var eye = d.face ? face(p, R, Object.assign({ k: k, dark: mix(fur, '#3a1c14', 0.6), brow: mix(fur, '#ffffff', 0.3) }, d.face)).eye : [10 * k, Y + 15 * k];
         if (d.toes) toes(R, q, d.toes[0], d.toes[1], d.toes[2]);
@@ -342,6 +347,7 @@
         c.legs.forEach(function (n) { if (n.charAt(3) === 'F') L.turns[n] = q.upright ? { p: [n === 'legFL' ? -13 : 13, q.neckY - 8, 0], kind: 'arm' } : { p: [n === 'legFL' ? -10 : 10, q.pose === 'sit' ? 24 : 8, 4], kind: 'foot', k: 0.5 }; });
         Object.assign(L.turns, d.turns);
         dressUp(p, R, L, wardrobe, Object.assign({ neck: { y: q.neckY, z: Z - 1, at: any([q.body, d.head[0]], 3) }, seat: q.upright ? null : q.seat, trunk: q.body, waist: q.waist, paws: q.upright ? q.paws.filter(function (a) { return a.hind; }) : q.paws, tail: d.tail && d.tail.slice(2), hand: q.hand }, d.fit));
+        if (p.clay) L.clay = clayFigure(R, pieces, p.clay, function (id) { var t = L.turns[id]; return id === 'tailTip' ? 'tail' : t && t.on ? t.on : t && t.kind === 'head' ? 'head' : 'body'; }, function (k) { return paints[k] ? c.paint(k) : null; }, { reach: d.reach, cut: d.cut });
         return { rig: R, L: L };
       }
       function speckle(R, n, c, r, size) { // spots scattered over the top and sides around point c
@@ -465,5 +471,5 @@
       }
       // The settings that change the shape of the bare animal, as text (everything but clothes, colours, face and size).
       function shapeKey(p, paints) {
-        return Object.keys(p).filter(function (k) { return !/^(size|eyes|eyeSize|eyeGap|brows|mouth|blush|hat\w*|hold\w*|eyewear\w*|neck(Color|Trim)?|saddle\w*|paws\w*|tailwear\w*)$/.test(k) && !(paints && paints[k]); }).map(function (k) { return k + p[k]; }).join();
+        return Object.keys(p).filter(function (k) { return !/^(size|clay|eyes|eyeSize|eyeGap|brows|mouth|blush|hat\w*|hold\w*|eyewear\w*|neck(Color|Trim)?|saddle\w*|paws\w*|tailwear\w*)$/.test(k) && !(paints && paints[k]); }).map(function (k) { return k + p[k]; }).join();
       }

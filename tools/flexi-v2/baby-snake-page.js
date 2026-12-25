@@ -60,7 +60,7 @@
         function lift(i) { return (i === 0 ? -0.74 : i === 1 ? -0.16 : i <= NECK ? 0.2 : 0) * up; }
         var span = chainSpan(J, NECK, rest, 14 * k, 0.42, 6 * k, lift);
         return {
-          chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 10 * k) / 60, 0.7),
+          chain: true, grounded: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 10 * k) / 60, 0.7),
           pose: function (o, root, about, t) {
             var live = Pet.dancing() ? 1 : 0, sway = clamp(o.waist, -0.4, 0.4), rattle = Math.max(o.wingR, 0) + Math.max(o.wing, 0) * 0.5, B = {};
             var M = poseChain(J, NECK, root, about, function (i) {
