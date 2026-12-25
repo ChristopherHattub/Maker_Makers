@@ -56,6 +56,7 @@
       // g cut from height y0 to y1. o: { box: [x0, y0, x1, y1], cell, soft: mm the top edge is rounded over, foot: mm the bottom edge is chamfered, turn: function (x, y, z) placing the points }
       Flat.prototype.plate = function (name, g, y0, y1, color, o) {
         var self = this, steps = o.soft ? Math.max(2, Math.round(o.soft / 0.3)) : 1, k;
+        if (steps > 1) g = baked(g, o.box[0] - 0.02, o.box[1] - 0.02, o.box[2] + 0.4, o.box[3] + 0.4, o.cell || 0.3);
         for (k = 0; k < steps; k++) { // nested plates, each a printed layer or so taller and a little smaller
           var u = o.soft ? k / steps : 0, inset = o.soft ? o.soft * (1 - Math.sqrt(1 - u * u)) : 0, top = o.soft ? y1 - o.soft + o.soft * (k + 1) / steps : y1;
           self.prism(name, inset ? off2(g, -inset) : g, y0 + (k ? 0.01 * k : 0), top, color, o);
@@ -91,7 +92,30 @@
         }
         return this.push(name, out, color);
       };
-      Flat.prototype.done = function () { var self = this; return this.order.map(function (n) { return { name: n, positions: new Float32Array(self.list[n].t), color: self.list[n].c, singlePart: true }; }); };
+      // A sculpted piece lying on the bed: f(x, y, h) with h the height. o: { box: [x0, y0, x1, y1], top: how high to look, bed: the height it starts at,
+      // cell, free: no props, reach }. Blender sculpts that face the viewer (z) lie down on their backs this way: F.solid(name, put(blend('rose'), ...), ...)
+      Flat.prototype.solid = function (name, f, color, o) {
+        var bed = o.bed || 0, b = o.box, g = new Grid([b[0], b[1], 0], [b[2], b[3], o.top - bed], o.cell || 0.42);
+        g.sample(function (x, y, h) { return f(x, y, h + bed); }); if (!o.free) g.prop(o.reach || 0.9);
+        var t = g.close().mesh();
+        for (var i = 0; i < t.length; i += 3) { var y = t[i + 1]; t[i + 1] = t[i + 2] + bed; t[i + 2] = -y; }
+        if (t.length) { if (!this.list[name]) this.order.push(name); this.list[name] = { raw: t, c: color }; }
+        return this;
+      };
+      // An outline puffed up like a pillow: h mm high in the middle, rounded over w mm from its edge.
+      function puffed(g, y0, h, w) { return function (x, y, z) { var d = g(x, y), t = clamp(-d / w, 0, 1); return Math.max(d, (z - y0 - h * Math.sqrt(1 - (1 - t) * (1 - t))) * 0.75, y0 - 0.4 - z); }; }
+      Flat.prototype.puff = function (name, g, y0, h, w, color, o) { return this.solid(name, puffed(g, y0, h, w), color, Object.assign({ bed: Math.max(0, y0 - 0.4), top: y0 + h + 0.6, free: true }, o)); };
+      // A little face drawn on a flat top: eyes, smile and cheeks around (x, y), r = how far the eyes sit from the middle.
+      Flat.prototype.face = function (style, x, y, r, top) {
+        var e = r * 0.3, B = [x - r * 2, y - r * 1.6, x + r * 2, y + r * 1.4], o = { box: B, cell: Math.max(0.1, r * 0.035) }, both = function (g) { return function (a, b) { return g(Math.abs(a - x), b - y); }; }, arc = function (cx, cy, w, h, t) { var l = []; for (var i = 0; i <= 10; i++) { var q = -1 + i / 5; l.push([cx + q * w, cy + h * (1 - q * q), t]); } return line2(l); };
+        if (style === 1) { this.plate('eyes', both(function (a, b) { return (Math.hypot((a - r) / 0.84, b) - e) * 0.84; }), top - 0.4, top + 0.7, '#20242e', o); this.plate('shine', function (a, b) { return Math.min(Math.hypot(a - x - r + e * 0.26, b - y - e * 0.36), Math.hypot(a - x + r + e * 0.26, b - y - e * 0.36)) - e * 0.33; }, top, top + 1.1, '#ffffff', o); }
+        else this.plate('eyes', both(arc(r, 0, e * 1.1, (style === 2 ? 1 : -1) * e * 1.05, e * 0.6)), top - 0.4, top + 0.7, '#20242e', o);
+        this.plate('mouth', function (a, b) { return arc(0, -r * 0.34, r * 0.36, -r * 0.3, r * 0.13)(a - x, b - y); }, top - 0.4, top + 0.7, '#20242e', o);
+        this.plate('blush', both(function (a, b) { return (Math.hypot((a - r * 1.5) / 1.4, b + r * 0.42) - r * 0.2); }), top - 0.4, top + 0.5, '#ff9dbb', o);
+        return this;
+      };
+      var FACES = ['None', 'Sparkly smile', 'Happy', 'Sleepy'];
+      Flat.prototype.done = function () { var self = this; return this.order.map(function (n) { var q = self.list[n]; return { name: n, positions: q.raw || new Float32Array(q.t), color: q.c, singlePart: true }; }); };
 
       // ---- Lettering ----
       var FONTS = [['round', 'Rounded'], ['bubble', 'Bubble'], ['script', 'Script'], ['slab', 'Slab'], ['comic', 'Comic'], ['tall', 'Tall'], ['block', 'Block']].filter(function (f) { return typeof FONTDATA !== 'undefined' && FONTDATA[f[0]]; });

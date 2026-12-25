@@ -43,7 +43,7 @@
           }, hex(+c), { fine: 0.32 });
         });
         Object.keys(solid).forEach(function (c) {
-          F.add('charm' + c.slice(1), crowd(solid[c].map(function (q) { var s = q[0]; return [function (x, y, z) { var l = s.at(x, y, z); return q[1](l[0], l[1], l[2]) * s.r / 10; }, s.p, s.r * 1.75]; })), c, { fine: 0.38, reach: 0.7, drop: 4 });
+          F.add('charm' + c.slice(1), crowd(solid[c].map(function (q) { var s = q[0]; return [function (x, y, z) { var l = s.at(x, y, z); return q[1](l[0], l[1], l[2]) * s.r / 10; }, s.p, s.r * 1.75]; })), c, { fine: solid[c].length > 9 ? 0.46 : 0.38, reach: 0.7, drop: 4 });
         });
       }
       // One sticker as text: shape, width in mm, turn, colour, place, the way it faces.

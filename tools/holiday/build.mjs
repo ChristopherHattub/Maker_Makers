@@ -45,11 +45,11 @@ ${css(theme).replace(/^(?=.)/gm, '    ')}
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
 ${data}
-${paints}${flat && !fonts ? kit.replace(/ {6}\/\/ ---- Marching cubes[\s\S]*$/, '') : joints ? read('../flexi-v2/kit.js') : kit}
+${paints}${joints ? read('../flexi-v2/kit.js') : kit}
 ${read('common.js')}
 ${read('adapt.js')}
 ${flat || fonts ? read('flat.js') : ''}
-${flat ? '' : read('solids.js')}
+${read('solids.js')}
 ${source.trimEnd()}
       function make(p, draft) { return finish(${flat ? `(function () { var F = new Flat(THREE); ${maker}(p, F); return F.done(); })()` : maker + '(p, draft)'}, p); }
 ${read('../tabletop-v2/mesher.js').replace('function drawable(', 'function drawableCrisp(')}
