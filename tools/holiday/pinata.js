@@ -47,7 +47,7 @@
       }
       //#page
       holidayPage({
-        code: 'MM-038', category: 'BIRTHDAY // PINATAS', title: 'Pull-String Pinata', fileName: 'Pinata', minFrame: 120, print: true,
+        code: 'MM-038', category: 'BIRTHDAY // PINATAS', title: 'Pull-String Pinata', fileName: 'Pinata', minFrame: 170, print: true,
         partNames: { body: 'Body', row1: 'Fringe 1', row2: 'Fringe 2', head: 'Head', mane: 'Mane', horn: 'Horn', spikes: 'Spikes', tail: 'Tail', cones: 'Cones', tufts: 'Pompoms', loop: 'Hanging loop', door: 'Door', eyes: 'Eyes', shine: 'Eye sparkle', mouth: 'Smile', blush: 'Cheeks' },
         styles: { view: [32, 14], hint: 'Tap it to pull the string', cats: [{ key: 'shape', label: 'Pinatas' }, { key: 'face', label: 'Faces' }, { key: 'scheme', label: 'Colors' }] },
         paints: [['Body', 'cOne'], ['Fringe', 'cTwo'], ['More fringe', 'cThree'], ['Door', 'cDoor']],

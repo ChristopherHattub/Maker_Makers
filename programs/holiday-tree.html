@@ -1216,8 +1216,8 @@
       // never exported. SCENE is the holiday's name; the sky behind is the page theme (themes.mjs). The table's radius is 60, scaled to the model.
       // =======================================================================
       function STAGE_SET(table, T) {
-        var G = { halloween: ['#5f7a3c', '#46602f', '#3a2a45'], christmas: ['#ffffff', '#e3eef7', '#c3d8e8'], hanukkah: ['#e9eefb', '#c9a227', '#2d4b9c'], newyear: ['#2b3480', '#d9a92e', '#1b2152'], valentines: ['#ffd3de', '#f58aa6', '#e0698a'], easter: ['#9fd46f', '#86c158', '#8a6440'],
-          birthday: ['#fffaf0', '#ff9fc4', '#8f7be0'], stpatricks: ['#7cc45c', '#62ab45', '#7a5a38'], july4: ['#a9c6f0', '#c93540', '#26428f'], harvest: ['#c98f4e', '#a86f38', '#7a4a26'] }[SCENE];
+        var G = { halloween: ['#5f7a3c', '#46602f', '#3a2a45'], christmas: ['#cfe1f1', '#e3eef7', '#c3d8e8'], hanukkah: ['#c6d6f6', '#c9a227', '#2d4b9c'], newyear: ['#2b3480', '#d9a92e', '#1b2152'], valentines: ['#ffd3de', '#f58aa6', '#e0698a'], easter: ['#9fd46f', '#86c158', '#8a6440'],
+          birthday: ['#cfe8fb', '#ff9fc4', '#8f7be0'], stpatricks: ['#c4e8a4', '#7cc45c', '#7a5a38'], july4: ['#a9c6f0', '#c93540', '#26428f'], harvest: ['#c98f4e', '#a86f38', '#7a4a26'] }[SCENE];
         function mat(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.92 }, o)); }
         function add(g, c, x, y, z, s, o) { var m = new T.Mesh(g, mat(c, o)); m.position.set(x, y, z); if (s) m.scale.set(s[0], s[1], s[2]); table.add(m); return m; }
         function cyl(a, b, h, n) { return new T.CylinderGeometry(a, b, h, n || 28); }
