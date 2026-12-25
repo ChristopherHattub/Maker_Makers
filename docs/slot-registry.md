@@ -11,7 +11,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 91-100 | Retired: the first ten flexi creatures, removed 2026-12-23 in favour of the dress-up flexis (166-173). Don't reuse. |
 | 101 | Built: Text Generator. |
 | 102 | Built: Fancy Ring. |
-| 103 | Built: Pin Maker. |
+| 103 | Built: Pin Maker (second version, [wearables-v2.md](wearables-v2.md)). |
 | 104 | Built: Paper Towel Holder. |
 | 105 | Built: Vehicle Generator (was the Sedan Maker). |
 | 106 | Built: Console Faceplate. |
@@ -38,7 +38,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 138 | Built: Character Creator (tabletop mini: name, race, class, pose, companion, base). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
-| 162 | Built: Crocs Faceplate (clog faceplate with snap pegs; flat by default; unprinted). |
+| 162 | Built: Crocs Faceplate (second version: the eyes are the snap pins; unprinted). |
 | 164 | Built: Modular Wall Shelf (1x1 piece grid, drag-and-drop, zoom decorating, colours; [modular-shelf.md](modular-shelf.md); unprinted). |
 | 165 | Built: Trophy Maker (build on an empty table with 65 Blender parts, [trophy-maker.md](trophy-maker.md); unprinted). |
 | 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
@@ -62,7 +62,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 151 | Built: Cryptex Puzzle Box (lettered rings, print-in-place lock, no supports). |
 | 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
 | 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
-| 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
+| 154 | Built: Sunglasses Maker (second version: 12 lenses, 15 toppers, arms that click on; no supports; unprinted). |
 | 140 | Archived: Cosmic Gem Gauntlet 2.0 (off the live site 2026-12-25, page kept). |
 | 125+ | Free (check open PRs first). Any number works. |
 | 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
@@ -177,7 +177,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 127 | Fox & Wolf | animals | `fox-wolf.html` |
 | 101 | Text Generator | personal | `text-generator.html` |
 | 102 | Fancy Ring | jewelry | `fancy-ring.html` |
-| 103 | Pin Maker | jewelry | `pin-maker.html` |
+| 103 | Pin Maker | jewelry | `pin-maker.html` (30 shapes or your own picture, faces, extras, draw, stamps, five backs; unprinted) |
 | 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 105 | Vehicle Generator | toys | `vehicle-maker.html` (sedan, sport sedan, hatchback, SUV, pickup, van; round print-in-place tires; Garage menu) |
 | 106 | Console Faceplate | toys | `console-faceplate.html` (small and wide dock plates, large side panel, tall front plate; eight designs; sizes are estimates) |
@@ -209,7 +209,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
-| 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (size presets, hole-grid snap pegs, separate pins or one piece, raised or inlaid name, patterns, optional dome; unprinted) |
+| 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (characters held on by split snap pins that are their eyes, shoe sizes; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | toys | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
@@ -240,7 +240,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 151 | Cryptex Puzzle Box | toys | `cryptex-puzzle-box.html` (3 to 7 lettered rings around a core; cap slides out only when the secret word is spelled; unprinted) |
 | 152 | Lithophane Maker | decor | `lithophane-maker.html` (picture to relief: flat or curved panel, round or faceted lamp; standing, leaning, flat or hanging; window shapes; own picture or built-in; unprinted) |
 | 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (heart, star, flower, moon, tree, gingerbread person and more, or a picture silhouette; flange cutter, handle bars, matching press stamp; unprinted) |
-| 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (wayfarer, aviator, round, cat-eye, hexagon, square or heart lenses; brow bar, arms with print-in-place pin hinges that fold left arm first; printed upside down on the brow; unprinted) |
+| 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (12 lens shapes, toppers, lens pictures, arms that snap into the front; prints flat in three pieces; unprinted) |
 | 135 | Mandala Coaster | decor | `mandala-coaster.html` (symmetry 6 to 24, 2 to 6 petal rings, five petal shapes, relief or cut-through look, ornament loop) |
 | 130 | Giraffe & Zebra Stackers | toys | `giraffe-zebra-stacker.html` (keyed rod, 3-12 stackable neck rings with spot or stripe stamps, giraffe/zebra/baby head, horns or mane; prints as a flat kit; unprinted) |
 | 128 | Bat Builder | halloween | `bat-builder.html` (flat support-free bat: scalloped wings with 2-6 bone beads, ears, cute or Halloween face, fangs, perched or hanging with a loop; unprinted) |

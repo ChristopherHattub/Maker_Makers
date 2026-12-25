@@ -786,10 +786,7 @@
     "hue": 205,
     "sat": 75,
     "light": 76,
-    "stand": true,
-    "hide": [
-      "pins"
-    ]
+    "stand": true
   },
   "food-tower": {
     "hue": 30

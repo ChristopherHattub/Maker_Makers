@@ -27,7 +27,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [food.md](food.md) | The ten Play Food generators (slots 141-150): the food kit, build script, sculpted vs flat layered shells, support-free rules and checks |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
 | [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
-| [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
+| [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): characters, picture tracing in the browser, draw and stamps, backs |
 | [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132) |
 | [audio-box-figure.md](audio-box-figure.md) | The Audio Box Figure (slot 160): how the sculpted characters stay support-free, accessories, base and pockets (open or sealed), community-sourced dimensions (unverified), print notes. |
 | [accordion-lampshade.md](accordion-lampshade.md) | The Accordion Lampshade (slot 139): vase-mode pleated shade, spider peg fit, finials, print plates and slicer settings, print-test notes. |
@@ -35,7 +35,8 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [cryptex-puzzle-box.md](cryptex-puzzle-box.md) | The Cryptex Puzzle Box (slot 151): ring and cap lock mechanism, secret word, letters, print-test notes. |
 | [lithophane-maker.md](lithophane-maker.md) | The Lithophane Maker (slot 152): forms, print orientations, picture to thickness, support-free slope limit, print-test notes. |
 | [cookie-cutter.md](cookie-cutter.md) | The Cookie Cutter Maker (slot 153): shapes, distance-field outlines, ring-solid cutter, handle, press stamp, print-test notes. |
-| [sunglasses-maker.md](sunglasses-maker.md) | The Sunglasses Maker (slot 154): lens styles, upside-down print, print-in-place pin hinge, fold order, print-test notes. |
+| [sunglasses-maker.md](sunglasses-maker.md) | The Sunglasses Maker (slot 154): lenses, toppers, snap-in hinge, fit test |
+| [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker, Crocs Faceplate and Sunglasses Maker |
 | [mandala-coaster.md](mandala-coaster.md) | The Mandala Coaster (slot 135): rings of petals with rotational symmetry, relief or cut-through look, ornament loop, check notes. |
 | [bunny-sitter.md](bunny-sitter.md) | The Bunny & Hare Sitter (slot 126): three poses, ear styles, tails, props, how the standing hare stays support-free. |
 | [bat-builder.md](bat-builder.md) | The Bat Builder (slot 128): flat support-free bat, scalloped wings with bone beads, ears, cute and Halloween faces, hanging loop, checks. |
@@ -84,7 +85,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |
 | [printability-ci.md](printability-ci.md) | The GitHub Actions printability check: per-generator jobs, when they run, the known-errors baseline |
-| [crocs-faceplate.md](crocs-faceplate.md) | The Crocs Faceplate (slot 162): hole-grid snap pegs, the two peg builds, dome curve, unverified dimensions |
+| [crocs-faceplate.md](crocs-faceplate.md) | The Crocs Faceplate (slot 162): characters whose eyes are the snap pins, unverified dimensions |
 | [deployment.md](deployment.md) | Publishing to GitHub Pages |
 | [contributing.md](contributing.md) | Conventions and checklists for changes |
 

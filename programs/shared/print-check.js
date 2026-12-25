@@ -39,6 +39,9 @@
     // bridgeGap (mm): a solid within this distance straight below still counts as support. For deliberate print-in-place gaps
     // (a part hovering 0.3 mm over another) that the voxel grid cannot resolve. Default 0: every other generator is unchanged.
     var bridgeGap = opt.bridgeGap || 0;
+    // bedGap (mm): roofs this close to the bed count as bridges. For flat plates with shallow pockets in the back (magnets, pin backs)
+    // whose roofs are held on every side. Default 0.
+    var bedGap = opt.bedGap || 0;
     var t0 = Date.now();
 
     // ---- bounds and grid -------------------------------------------------------------------
@@ -187,6 +190,7 @@
               if (tx2 >= 0 && tz2 >= 0 && tx2 < nx && tz2 < nz && solid[at(tx2, iy2 - 2, tz2)]) ok = true;
             }
           }
+          if (!ok && bedGap && yOf(iy2) <= bedGap) ok = true;
           if (!ok) { oh[at(ix2, iy2, iz2)] = 1; ohN++; }
         }
       }

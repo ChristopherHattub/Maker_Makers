@@ -1928,6 +1928,8 @@
     controls.target.copy(center);
     if (mode === 'iso') {
       camera.position.set(center.x + dist * 0.55, center.y + dist * 0.42, center.z + dist * 0.85);
+    } else if (cfg.flatView && !(printView && printView.visible && activeTab === 'print')) { // flat things (pins, plates): look down on the face
+      camera.position.set(center.x, center.y + dist * 0.85, center.z + dist * 0.4);
     } else {
       camera.position.set(center.x, center.y + dist * 0.2, center.z + dist);
     }
