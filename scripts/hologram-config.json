@@ -148,6 +148,7 @@
   },
   "conversation-hearts": {
     "hue": 335,
+    "yaw0": 50,
     "sat": 90,
     "light": 72
   },
@@ -474,6 +475,12 @@
   "horse-builder": {
     "hue": 28,
     "yaw0": 48
+  },
+  "bunny-sitter": {
+    "hue": 335,
+    "yaw0": 50,
+    "sat": 60,
+    "light": 80
   },
   "pin-maker": {
     "hue": 320,

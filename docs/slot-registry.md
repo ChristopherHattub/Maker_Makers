@@ -62,6 +62,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
 | 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
 | 124+ | Free (check open PRs first; slots 124-136 are being built in parallel). Any number works. |
+| 126 | Built: Bunny & Hare Sitter (animal kit; sitting bunny, standing hare, loaf). |
 
 Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
@@ -155,6 +156,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 88 | Elephant Builder | animals | `elephant-builder.html` |
 | 89 | Alien & Monster Maker | animals | `monster-maker.html` |
 | 90 | Horse Builder | animals | `horse-builder.html` |
+| 126 | Bunny & Hare Sitter | animals, easter | `bunny-sitter.html` (sitting bunny, standing long-legged hare or loaf; upright or lop ears, tail styles, carrot, tulip or daisy; unprinted) |
 | 101 | Text Generator | personal | `text-generator.html` |
 | 102 | Fancy Ring | jewelry | `fancy-ring.html` |
 | 103 | Pin Maker | jewelry | `pin-maker.html` |
@@ -227,7 +229,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | hanukkah | Hanukkah | 6 |
 | halloween | Halloween | 5 |
 | christmas | Christmas | 8 |
-| easter | Easter & Spring | 6 |
+| easter | Easter & Spring | 7 |
 | valentines | Valentine's | 2 |
 | thanksgiving | Thanksgiving & Fall | 7 |
 | newyear | New Year & Party | 4 |

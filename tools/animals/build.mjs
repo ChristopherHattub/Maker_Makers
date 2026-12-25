@@ -12,7 +12,8 @@ const root = join(here, '..', '..');
 // their first-version sources are kept in this folder for reference and are not built.
 const ANIMALS = [
   ['flexi-snake', 'MM-080', 'Articulated Snake'],
-  ['flexi-fish', 'MM-081', 'Flexi Fish']
+  ['flexi-fish', 'MM-081', 'Flexi Fish'],
+  ['bunny-sitter', 'MM-126', 'Bunny & Hare Sitter']
 ];
 const lib = readFileSync(join(here, '..', 'flexi', 'flexi-lib.js'), 'utf8');
 const kit = readFileSync(join(here, 'animal-kit.js'), 'utf8');

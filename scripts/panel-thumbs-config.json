@@ -396,6 +396,10 @@
   "yaw": 38,
   "elev": 14
  },
+ "bunny-sitter": {
+  "yaw": 48,
+  "elev": 14
+ },
  "pin-maker": {
   "colors": {
    "pin": "#f9a8d4",
