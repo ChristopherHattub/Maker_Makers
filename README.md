@@ -15,8 +15,8 @@ No build step and no dependencies: it is plain HTML, CSS and JavaScript, so it r
 │   ├── worldmap.js       # Homepage world map
 │   ├── workshop*.js      # Workshop 3D editor
 │   ├── guides.js         # Printing guides page: link list and search
-│   └── app.js            # Router (#/generator, #/workshop, #/map, #/guides), viewer, printer map
-├── data/                 # Printer listings (verified) and OSM candidates
+│   └── app.js            # Router (#/generator, #/workshop, #/map, #/guides) and viewer
+├── data/                 # Printer listings, US libraries, US towns and ZIP codes
 ├── assets/thumbnails/    # Slot thumbnails; sprites/ holds the hologram hover tiles
 ├── programs/             # Generator pages; shared/ is the engine every generator uses
 ├── tools/                # hologram.html and panel-thumbs.html (renderers); animals/, flexi/, text-fonts/, ring-fonts/ and gravity-walker/ (sources and checks for those generators)

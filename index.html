@@ -11,6 +11,7 @@
   <meta property="og:type" content="website">
   <!-- Leaflet Map CSS (Free & Open Source, No API Key) -->
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.css" />
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/workshop.css">
 </head>
@@ -142,29 +143,52 @@
     <!-- ==================== 3. PUBLIC 3D PRINTER RADAR MAP ==================== -->
     <section id="map-screen">
       <div class="section-banner">
-        <h2><span>[03]</span> Public 3D Printer & Makerspace Radar</h2>
-        <span class="meta-tag" id="map-status-tag">100% FREE KEYLESS RADAR // US & CANADA // VERIFIED LISTINGS</span>
+        <h2><span>[03]</span> Public 3D Printers Near You</h2>
+        <span class="meta-tag" id="map-status-tag" aria-live="polite">Loading locations...</span>
       </div>
 
       <div class="map-controls-bar">
-        <button class="btn" onclick="resetToNorthAmerica()">
-          &#8982; Reset to US & Canada
-        </button>
-        <input type="text" id="map-search-input" class="bp-input" placeholder="Optional: search a City, State, or ZIP worldwide (e.g., 03820, Boston, London)..." onkeydown="if(event.key==='Enter') searchLocationWorldwide()">
-        <button class="btn btn-primary" onclick="searchLocationWorldwide()">Scan Sector</button>
-        <label class="candidate-toggle">
-          <input type="checkbox" onchange="toggleCandidates(this.checked)">
-          Show unverified OSM candidates (<span id="candidate-count">0</span>)
+        <div class="map-search">
+          <input type="text" id="map-search-input" class="bp-input" placeholder="ZIP code, town, state or library" aria-label="Search by ZIP code, town, state or library" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="map-suggestions" aria-autocomplete="list">
+          <ul id="map-suggestions" class="map-suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
+        </div>
+        <button class="btn btn-primary" type="button" id="map-search-button">Search</button>
+        <label class="map-field">Within
+          <select id="map-radius" class="map-select">
+            <option value="10">10 miles</option>
+            <option value="25">25 miles</option>
+            <option value="50" selected>50 miles</option>
+            <option value="100">100 miles</option>
+            <option value="200">200 miles</option>
+          </select>
         </label>
-        <button class="btn" onclick="showSplashScreen()">&#10006; Back to Generators</button>
+        <label class="map-field">State
+          <select id="map-state" class="map-select"><option value="">All states</option></select>
+        </label>
+        <button class="btn" type="button" id="map-reset">Reset</button>
+        <button class="btn" type="button" onclick="showSplashScreen()">&#10006; Back to Generators</button>
       </div>
-      <p class="meta-tag" style="margin:0.4rem 0;">Your location is never requested or stored. Searching is optional and only sends the text you type to OpenStreetMap.</p>
+      <div class="map-filters">
+        <label class="candidate-toggle"><input type="checkbox" id="map-free"> Free</label>
+        <label class="candidate-toggle"><input type="checkbox" id="map-nocard"> No library card</label>
+        <label class="map-field">How
+          <select id="map-how" class="map-select">
+            <option value="">Any</option>
+            <option value="request">Send a file</option>
+            <option value="hands-on">Print it yourself</option>
+          </select>
+        </label>
+        <span class="map-filters-gap"></span>
+        <label class="candidate-toggle"><input type="checkbox" id="map-show-spaces"> <i class="map-key map-key-space"></i> <span>Unverified makerspaces (<span id="candidate-count">0</span>)</span></label>
+        <label class="candidate-toggle"><input type="checkbox" id="map-show-libraries"> <i class="map-key map-key-library"></i> <span>All public libraries, unverified (<span id="library-count">0</span>)</span></label>
+      </div>
+      <p class="map-privacy">We never ask for your location. US searches run on this page and send nothing. Rules and prices change, so check the official page before you go.</p>
 
       <div class="map-layout">
         <div class="printer-directory">
-          <div style="border-bottom: 1px solid var(--bp-cyan); padding-bottom: 0.5rem; margin-bottom: 0.75rem; display:flex; justify-content:space-between;">
-            <strong style="font-size: 0.85rem; color: var(--bp-cyan);">DETECTED PUBLIC HUBS</strong>
-            <span id="hub-count" style="font-size: 0.75rem; color: var(--bp-amber);">0 ACTIVE</span>
+          <div class="printer-directory-head">
+            <strong>PLACES TO PRINT</strong>
+            <span id="hub-count">0 VERIFIED</span>
           </div>
           <div class="printer-list" id="printer-list"></div>
         </div>
@@ -193,7 +217,7 @@
   </main>
 
   <footer>
-    MAKER MAKERS // 100% FREE KEYLESS MAP & BLUEPRINT CAD FOUNDRY // US & CANADA
+    MAKER MAKERS // 100% FREE KEYLESS MAP & BLUEPRINT CAD FOUNDRY
     <div class="site-disclaimer" id="site-disclaimer">
       <p class="site-disclaimer-lead"><strong>Disclaimer:</strong> The digital 3D models generated by this tool are provided &#39;as-is&#39; for hobby and educational use. The creator of this software assumes no liability for injuries, damages, or losses resulting from the physical manufacturing, material choice, or real-world application of these generated files.</p>
       <details>
@@ -212,10 +236,12 @@
 
   <!-- Leaflet JS (Open Source, No API Key Required) -->
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/leaflet.markercluster/leaflet.markercluster.js"></script>
   <script src="js/programs.js"></script>
   <script src="js/worldmap.js"></script>
   <script src="js/workshop.js"></script>
   <script src="js/guides.js"></script>
+  <script src="js/printer-map.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -16,9 +16,12 @@
 │   ├── workshop-files.js    Workshop import, export, autosave, projects
 │   ├── workshop-worker.js   Workshop background work (solids, print check)
 │   ├── guides.js            Printing guides: GUIDES link list and search
-│   └── app.js               Router, viewer, printer map
+│   ├── printer-map.js       Printer map: search, filters, directory, Leaflet layers
+│   └── app.js               Router, viewer
 ├── data/
-│   ├── public-printers.json Verified printer listings (solid dots, directory)
+│   ├── public-printers.json Verified printer listings (built by tools/printer-map/)
+│   ├── us-libraries.json    Every US public library (federal survey, unverified for printing)
+│   ├── us-places.json       US towns and ZIP codes for the map search
 │   └── osm-candidates.json  Unverified OSM makerspace candidates (dimmed, toggled)
 ├── assets/
 │   ├── dress-cards/         Picture sheets for the flexi animals' Dress Up tab (tools/flexi-v2/cards.html)
@@ -55,7 +58,7 @@
 ├── ci/
 │   └── printability-baseline.json  Known print-check errors per generator, the ratchet for CI (see printability-ci.md)
 ├── .github/workflows/printability.yml  Per-generator printability check on GitHub Actions
-├── vendor/                  Self-hosted third-party code: three/ (r128), leaflet/, rapier/, three-csg/, fonts/ (see architecture.md)
+├── vendor/                  Self-hosted third-party code: three/ (r128), leaflet/, leaflet.markercluster/, rapier/, three-csg/, fonts/ (see architecture.md)
 ├── screenshots/             Reference screenshots from earlier reviews (not used by the site)
 ├── .claude/
 │   ├── launch.json          Preview-server config (runs dev-server.mjs on port 5173)
@@ -86,8 +89,8 @@
 | Change every generator's layout, tabs or exports | `programs/shared/generator-core.js`, `programs/shared/generator.css` |
 | Change the look | `css/styles.css` |
 | Change page layout or add a screen | `index.html` (and `js/app.js` for navigation) |
-| Add a verified printer listing | `data/public-printers.json` |
-| Review an unverified candidate | `data/osm-candidates.json` (move it to the verified file once checked) |
+| Add a verified printer listing | `tools/printer-map/verified-us.mjs`, then `node tools/printer-map/build-verified.mjs` ([printer-map.md](printer-map.md)) |
+| Review an unverified candidate | `data/osm-candidates.json` (add it to `tools/printer-map/verified-us.mjs` once checked) |
 | Change how the site is published | Repository **Settings > Pages** (deploy from `main` / root) |
 
 ## Thumbnails and hover tiles

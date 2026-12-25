@@ -6,7 +6,7 @@ Maker Makers is a static website with three jobs:
 
 1. **Generator showcase.** A pannable, zoomable world map of grouped generator tiles (with spinning hologram previews, packed around a central Workshop tile, plus placeholder groups for future generators). Each parametric generator is a standalone HTML page that exports STL and colored OBJ.
 2. **Workshop.** A free-range 3D editor for combining shapes, generator models and imported STLs.
-3. **Public printer radar.** A free, keyless Leaflet map of public 3D printers and makerspaces, with optional worldwide search (no location request).
+3. **Public printer radar.** A free, keyless map of public 3D printers across the United States, searchable by ZIP code, town or state (no location request).
 
 There is no build step and no dependencies. The site is plain HTML, CSS and JavaScript.
 

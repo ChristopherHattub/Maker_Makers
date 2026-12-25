@@ -77,7 +77,7 @@ The full step-by-step (printability checks, palette, thumbnail style) is in the 
 
 ## Navigation
 
-The URL hash tracks the screen, so the browser Back and Forward buttons work: no hash is the homepage map, `#/generator/SLOT-01` is a generator, `#/workshop` is the Workshop, `#/map` is the printer map. Back from a generator returns to the map. The generator iframe is swapped with `location.replace` so it adds no history entries of its own.
+The URL hash tracks the screen, so the browser Back and Forward buttons work: no hash is the homepage map, `#/generator/SLOT-01` is a generator, `#/workshop` is the Workshop, `#/map` is the printer map (`#/map/TX` for one state). Back from a generator returns to the map. The generator iframe is swapped with `location.replace` so it adds no history entries of its own.
 
 ## Notes
 
