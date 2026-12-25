@@ -926,6 +926,15 @@ const GENERATORS = [
     description: 'A big-eyed horse, pony, unicorn or zebra that stands, lies down, rears or sits. Choose the mane, tail and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
+    slot: 127,
+    title: 'Fox & Wolf',
+    bundle: 'animals',
+    category: 'ANIMALS // WILDLIFE',
+    thumbnailUrl: 'assets/thumbnails/fox-wolf.svg',
+    programUrl: 'programs/fox-wolf.html',
+    description: 'A sitting or howling fox, wolf, fennec or arctic fox as a bust or a full body: pick fox, wolf or fennec ears, tail curl and size, and a smooth, soft or low-poly style. Prints with no supports. Paint parts in the Color tool and export .STL.'
+  },
+  {
     slot: 108,
     title: 'Nutcracker',
     bundle: 'christmas',

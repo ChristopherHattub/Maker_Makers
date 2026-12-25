@@ -158,6 +158,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 89 | Alien & Monster Maker | animals | `monster-maker.html` |
 | 90 | Horse Builder | animals | `horse-builder.html` |
 | 126 | Bunny & Hare Sitter | animals, easter | `bunny-sitter.html` (sitting bunny, standing long-legged hare or loaf; upright or lop ears, tail styles, carrot, tulip or daisy; unprinted) |
+| 127 | Fox & Wolf | animals | `fox-wolf.html` |
 | 101 | Text Generator | personal | `text-generator.html` |
 | 102 | Fancy Ring | jewelry | `fancy-ring.html` |
 | 103 | Pin Maker | jewelry | `pin-maker.html` |

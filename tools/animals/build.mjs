@@ -13,7 +13,8 @@ const root = join(here, '..', '..');
 const ANIMALS = [
   ['flexi-snake', 'MM-080', 'Articulated Snake'],
   ['flexi-fish', 'MM-081', 'Flexi Fish'],
-  ['bunny-sitter', 'MM-126', 'Bunny & Hare Sitter']
+  ['bunny-sitter', 'MM-126', 'Bunny & Hare Sitter'],
+  ['fox-wolf', 'MM-127', 'Fox & Wolf']
 ];
 const lib = readFileSync(join(here, '..', 'flexi', 'flexi-lib.js'), 'utf8');
 const kit = readFileSync(join(here, 'animal-kit.js'), 'utf8');

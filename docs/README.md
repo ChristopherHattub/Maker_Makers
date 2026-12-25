@@ -23,6 +23,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [animals.md](animals.md) | The first animal kit, now only behind the Articulated Snake (80) and Flexi Fish (81) |
 | [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124) |
 | [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Flexi Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
+| [fox-wolf.md](fox-wolf.md) | Fox & Wolf (slot 127): bust or full body, sitting or howling, ear shapes, tail curl, smooth to low-poly style |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
 | [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
 | [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
