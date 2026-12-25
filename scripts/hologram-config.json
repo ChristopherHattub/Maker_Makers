@@ -702,5 +702,13 @@
   "peacock-flamingo": {
     "hue": 172,
     "yaw0": 50
+  },
+  "frog-toad": {
+    "hue": 105,
+    "sat": 70,
+    "light": 68,
+    "hide": [
+      "pad"
+    ]
   }
 }

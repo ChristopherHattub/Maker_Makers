@@ -824,5 +824,9 @@
    "eyeIris": "#2563eb",
    "eyePupil": "#1e3a8a"
   }
+ },
+ "frog-toad": {
+  "yaw": 38,
+  "elev": 24
  }
 }

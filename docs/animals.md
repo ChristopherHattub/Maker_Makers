@@ -1,4 +1,6 @@
 # Animal generators, first version
+# Animal generators (slots 76-90, plus Frog & Toad, slot 125)
+Slot 125 ([frog-toad.md](frog-toad.md)) is built by the same kit and `build.mjs`; it sets `S.reach = 1.0` and adds its lily pad as a separate shell.
 
 > **Only the Articulated Snake (80) and Flexi Fish (81) still use this kit.** The other animals were replaced by the dress-up version on 2026-12-24, see [animals-v2.md](animals-v2.md). Their old sources stay in `tools/animals/` for reference and are not built; the notes below about them are history.
 

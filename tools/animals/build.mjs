@@ -14,7 +14,8 @@ const ANIMALS = [
   ['flexi-snake', 'MM-080', 'Articulated Snake'],
   ['flexi-fish', 'MM-081', 'Flexi Fish'],
   ['bunny-sitter', 'MM-126', 'Bunny & Hare Sitter'],
-  ['fox-wolf', 'MM-127', 'Fox & Wolf']
+  ['fox-wolf', 'MM-127', 'Fox & Wolf'],
+  ['frog-toad', 'MM-125', 'Frog & Toad']
 ];
 const lib = readFileSync(join(here, '..', 'flexi', 'flexi-lib.js'), 'utf8');
 const kit = readFileSync(join(here, 'animal-kit.js'), 'utf8');

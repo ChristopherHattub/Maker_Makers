@@ -1367,6 +1367,15 @@ const GENERATORS = [
     description: 'A wall plaque of nested spirograph curves raised on a plate, printed flat with no supports. Set the gears (ring teeth, wheel teeth, pen hole, wheel running inside or outside the ring), how many nested lines there are, their thickness and height, how they shrink, change and twist from line to line, and pick a circle, hexagon or star outline with an optional rim and a hanging hole. Each line is its own part, so every curve can be painted a different colour and exported as .STL. Unprinted.'
   },
   {
+    slot: 125,
+    title: 'Frog & Toad',
+    bundle: 'animals',
+    category: 'ANIMALS // AMPHIBIANS',
+    thumbnailUrl: 'assets/thumbnails/frog-toad.svg',
+    programUrl: 'programs/frog-toad.html',
+    description: 'A squat, big-eyed frog sculpted in one piece. Pick a slim tree frog with orange toe pads, a heavy bullfrog with eardrums and back ridges, or a warty toad, then set eye size and spacing, body and back-leg size, and a closed smile or an open mouth. Turn on the tongue and a fly rides the tip, with the lift, length and fly size adjustable. A lily pad base is optional. Everything prints with no supports: the open mouth is a pointed arch and the tongue climbs steeply. Unprinted, so expect to tune the thin tongue and toes. Paint parts in the Color tool and export .STL.'
+  },
+  {
     slot: 154,
     title: 'Sunglasses Maker',
     bundle: 'personal',
