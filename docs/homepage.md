@@ -6,7 +6,7 @@ The home screen is one map. Every group of generators is a coloured **region**, 
 
 - **Overview** (what you see on entry): every group is under a translucent cover in its own colour, with its name across it in big letters. Hovering a group clears its cover a little and describes it in the bar.
 - **Featured Generators:** the strip of blueprint paper above the map holds seven tiles that open with one click. It slides away while a group is open. On a phone the row scrolls sideways.
-- **Zoom in:** click or tap a group, scroll in on it, or pinch it. The groups next door stay covered; clicking one goes straight there.
+- **Zoom in:** click or tap a group, scroll in on it, or pinch it. Its tiles rearrange to fill the window, all of them in view. Any group still showing at the edge stays covered; clicking it goes straight there.
 - **Open a generator:** one click on its tile, once its group is zoomed in. Hovering a tile shows its description in the bar.
 - **Zoom back out:** the All groups button, scrolling out, pinching, Esc, a click on the empty space round the map, or the browser's Back button.
 - **Coming back from a generator** (browser Back or "Back to Generators") returns to the group it was opened from. Every group has its own address, `#/group/<id>`.
@@ -47,6 +47,7 @@ Everything is data in `js/programs.js`; see [generator-registry.md](generator-re
 
 - `js/worldmap.js` holds layout, rendering, views, camera and input. The map is a `div` moved with one CSS `transform`.
 - **Views:** `worldState.view` is the open group's id or null. `worldGo` changes it together with the address; `worldSetView` applies it (also when the address changes by itself) and `worldHomeCam` is the camera that frames it. Stepping out uses `history.back()` when the group was entered from the map, so zooming in and out leaves no trail of history entries.
+- **An open group** gets its own arrangement (`openLayout`): the number of columns that makes its tiles largest in this window, centred, on a panel that may lie over the neighbours. `worldArrangeRegion` glides the tiles there and back.
 - **Covers:** `.region-cover` is a button over the tiles. Tiles under a cover are `inert`, so they take no clicks and no focus. `fitName` breaks a name into the lines that let it be biggest and measures it on a canvas.
 - **Zooming by scroll or pinch** is continuous, but past a threshold `worldZoomAt` switches the view; the rest of that gesture is ignored (`wheelLock`), and one that stops short springs back (`worldSettled`).
 - **Camera cost:** pointer, wheel and key events only update `worldState.cam`; `worldFlush` writes the transform once per frame. The map is its own layer (`will-change`) only while the `moving` class is on, so it is redrawn sharp when it settles.
