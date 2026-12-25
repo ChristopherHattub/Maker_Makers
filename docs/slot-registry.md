@@ -63,6 +63,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
 | 124+ | Free (check open PRs first; slots 124-136 are being built in parallel). Any number works. |
 | 126 | Built: Bunny & Hare Sitter (animal kit; sitting bunny, standing hare, loaf). |
+| 134 | Built: Spirograph Art Plate. |
 
 Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
@@ -222,6 +223,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 135 | Mandala Coaster | decor | `mandala-coaster.html` (symmetry 6 to 24, 2 to 6 petal rings, five petal shapes, relief or cut-through look, ornament loop) |
 | 130 | Giraffe & Zebra Stackers | toys | `giraffe-zebra-stacker.html` (keyed rod, 3-12 stackable neck rings with spot or stripe stamps, giraffe/zebra/baby head, horns or mane; prints as a flat kit; unprinted) |
 | 128 | Bat Builder | halloween | `bat-builder.html` (flat support-free bat: scalloped wings with 2-6 bone beads, ears, cute or Halloween face, fangs, perched or hanging with a loop; unprinted) |
+| 134 | Spirograph Art Plate | decor | `spirograph-plate.html` (nested spirograph curves on a circle, hexagon or star plaque; hanging hole) |
 
 ## Groups (BUNDLES)
 

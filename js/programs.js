@@ -1340,6 +1340,15 @@ const GENERATORS = [
     description: 'A flat-lying bat that prints with no supports: a domed body and head, a scalloped wing membrane with raised wing bones, ears, eyes, nose, mouth and fangs. Set the wingspan, how many wing bones each wing has (2 to 6), the scallop depth, ear size and flare, and the fang length. Pick a cute or Halloween face, perch the bat or hang it upside down with a printed loop for a cord. Wing bones, eyes, fangs and the rest are separate parts to paint in the Color tool, then export .STL. Unprinted: the ear lean and the loop strength are untested.'
   },
   {
+    slot: 134,
+    title: 'Spirograph Art Plate',
+    bundle: 'decor',
+    category: 'HOME // WALL ART',
+    thumbnailUrl: 'assets/thumbnails/spirograph-plate.svg',
+    programUrl: 'programs/spirograph-plate.html',
+    description: 'A wall plaque of nested spirograph curves raised on a plate, printed flat with no supports. Set the gears (ring teeth, wheel teeth, pen hole, wheel running inside or outside the ring), how many nested lines there are, their thickness and height, how they shrink, change and twist from line to line, and pick a circle, hexagon or star outline with an optional rim and a hanging hole. Each line is its own part, so every curve can be painted a different colour and exported as .STL. Unprinted.'
+  },
+  {
     slot: 154,
     title: 'Sunglasses Maker',
     bundle: 'personal',

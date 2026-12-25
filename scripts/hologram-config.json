@@ -688,5 +688,10 @@
     "hue": 200,
     "sat": 85,
     "light": 70
+  },
+  "spirograph-plate": {
+    "hue": 200,
+    "sat": 70,
+    "light": 78
   }
 }

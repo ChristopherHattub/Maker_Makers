@@ -37,6 +37,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [mandala-coaster.md](mandala-coaster.md) | The Mandala Coaster (slot 135): rings of petals with rotational symmetry, relief or cut-through look, ornament loop, check notes. |
 | [bunny-sitter.md](bunny-sitter.md) | The Bunny & Hare Sitter (slot 126): three poses, ear styles, tails, props, how the standing hare stays support-free. |
 | [bat-builder.md](bat-builder.md) | The Bat Builder (slot 128): flat support-free bat, scalloped wings with bone beads, ears, cute and Halloween faces, hanging loop, checks. |
+| [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
 | [giraffe-zebra-stacker.md](giraffe-zebra-stacker.md) | Giraffe & Zebra Stackers (slot 130): keyed rod, neck rings, stamps, head shapes, toppers, print layout, check notes. |
