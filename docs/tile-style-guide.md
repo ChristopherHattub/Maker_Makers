@@ -2,7 +2,7 @@
 
 How every homepage tile should look, now and in future. For the files and commands see [homepage-tiles.md](homepage-tiles.md).
 
-![All 168 tiles](images/homepage-tiles.jpg)
+![All tiles](images/homepage-tiles.jpg)
 
 ## The look in one line
 

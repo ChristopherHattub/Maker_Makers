@@ -1053,12 +1053,21 @@ const GENERATORS = [
   },
   {
     slot: 162,
-    title: 'Crocs Faceplate',
+    title: 'Shoe Faceplate Maker',
     bundle: 'jewelry',
     category: 'WEARABLES // SHOE CHARMS',
-    thumbnailUrl: 'assets/thumbnails/crocs-faceplate.svg',
-    programUrl: 'programs/crocs-faceplate.html',
-    description: 'A character for the front of your clogs, held on by its own eyes: the eyes are snap pins that go through the plate into the holes of the shoe. Choose a frog, kitty, panda, dino, robot and more, swap the eyes for stars, hearts, flowers or screws, and add a hat, a pattern or a name. Shoe sizes set the hole spacing. Prints flat with no supports. Paint parts in the Color tool and export .STL. Not made or endorsed by Crocs.'
+    thumbnailUrl: 'assets/thumbnails/shoe-faceplate-maker.svg',
+    programUrl: 'programs/shoe-faceplate-maker.html',
+    description: 'A character for the front of your shoes, with loose eyes that click onto two snap buttons from inside the shoe. For shoes with round holes in the top. 21 faces, 12 kinds of eyes, five mouths, ten hats and a name on a ribbon. Pick a shoe size or measure the holes yourself, print the little fit test first, then the plate, which lies flat and needs no supports. Not made or endorsed by any shoe brand.'
+  },
+  {
+    slot: 189,
+    title: 'Shoe Charm Maker',
+    bundle: 'jewelry',
+    category: 'WEARABLES // SHOE CHARMS',
+    thumbnailUrl: 'assets/thumbnails/shoe-charm-maker.svg',
+    programUrl: 'programs/shoe-charm-maker.html',
+    description: 'Charms for shoes with round holes. Pick from 53 sculpted characters, treats, plants and toys, give them a mood, a hat, a border or a badge, or spell a name in balloon letters. A snap button goes through the shoe from inside and clicks into the back. Prints flat with no supports, with a small fit test to try first. Not made or endorsed by any shoe brand.'
   },
   {
     slot: 161,

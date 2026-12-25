@@ -335,8 +335,8 @@ def pin_badge(x, y, z, s, c, what):
     z = sky(z)
     with at(x, y, z, s): disc(0, 0, 0, 1, c, .1, rough=.15); (star if what == 'star' else heart)(0, -.22, 0, .5, '#fff')
 def stitches(): [box(-2.1 + i * .3, 1.2, z, .18, .04, .045, '#ffd98a', .01) for i in range(15) for z in (-.35, 3.45)]
-def clog(x, y, c='#ff5a6e'):
-    with at(x, y, 0): ball(0, 0, .75, (1.55, 1.3, 1.45), c, rough=.7); box(0, -.1, 0, 3.0, 2.2, .35, '#fff', .15); [ball(a, -1.0 + .22 * abs(a), b, .12, dark(c, .35)) for a, b in ((-1.15, 1.35), (1.15, 1.35), (-.75, 1.85), (.75, 1.85), (0, 2.02))]
+def shoebox(x, y, z=0, s=1, c='#ff6f91', rz=0):
+    box(x, y, z, .95 * s, .6 * s, .36 * s, c, .03, rz); box(x, y, z + .32 * s, 1.01 * s, .66 * s, .14 * s, lite(c, .35), .03, rz)
 def map_x(x, y, z=0, s=1.1):
     with at(x, y, z, s, ry=8): box(0, 0, .1, 1.1, .04, 1.3, '#f7dfae', .02); tube([(-.35, -.05, .3), (-.1, -.05, .6), (-.25, -.05, .9)], .03, '#c98a4a'); [tube([(.2 - d * .13, -.05, .98), (.2 + d * .13, -.05, 1.22)], .045, '#ff3f3f') for d in (-1, 1)]
 def knight_mini(): model('character-creator', 0, 0, .1, .42, 1.95, 14)

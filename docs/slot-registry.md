@@ -38,7 +38,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 138 | Built: Character Creator (big-headed tabletop hero, [toys-v2.md](toys-v2.md)). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (23 characters with outfits on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
-| 162 | Built: Crocs Faceplate (second version: the eyes are the snap pins; unprinted). |
+| 162 | Built: Shoe Faceplate Maker (third version: loose eyes click onto snap buttons; unprinted). |
 | 164 | Built: Modular Wall Shelf (1x1 piece grid, drag-and-drop, zoom decorating, colours; [modular-shelf.md](modular-shelf.md); unprinted). |
 | 165 | Built: Trophy Maker (build on an empty table with 65 Blender parts, [trophy-maker.md](trophy-maker.md); unprinted). |
 | 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
@@ -74,13 +74,13 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 125 | Built: Frog & Toad (v2, solid dress-up animal). |
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 168 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 169 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
 | 141-150 | Built: the ten Play Food generators, rebuilt 2026-12-25 ([food-v2.md](food-v2.md)). |
 | 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
-Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -208,7 +208,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (knob reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
-| 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (characters held on by split snap pins that are their eyes, shoe sizes; unprinted) |
+| 162 | Shoe Faceplate Maker | jewelry | `shoe-faceplate-maker.html` (21 faces with loose eyes, hats and a name ribbon, held on by two snap buttons; built from `tools/shoe-v2/`; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
@@ -228,6 +228,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 186 | Flexi Beetle | flexi | `flexi-beetle.html` (dress-up flexi beetle: painted dome shell in slices, optional rhino horn or stag jaws; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
 | 187 | Flexi Caterpillar | flexi | `flexi-caterpillar.html` (dress-up flexi caterpillar: upright head and chest with hinged arms, round rings with a pair of hinged legs each, tail with a face; prints in a straight line in place; built from `tools/flexi-v2`; unprinted) |
 | 188 | Flexi Ant | flexi | `flexi-ant.html` (dress-up flexi ant: big head, bent antennae, thin hinged waist, round striped abdomen; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 189 | Shoe Charm Maker | jewelry | `shoe-charm-maker.html` (53 charms with moods, hats, borders and badges, or balloon letters, held on by a snap button; built from `tools/shoe-v2/`; unprinted) |
 | 179 | Flexi Crow & Raven | flexi | `flexi-crow.html` (dress-up flexi bird, styles: crow, raven, jackdaw, magpie, blue jay; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
 | 180 | Flexi Seagull | flexi | `flexi-seagull.html` (dress-up flexi bird, styles: herring gull, black-headed gull, Arctic tern, puffin; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
 | 181 | Flexi Chicken | flexi | `flexi-chicken.html` (dress-up flexi bird, styles: hen, rooster, silkie, speckled hen; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |

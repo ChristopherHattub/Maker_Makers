@@ -1,4 +1,4 @@
-/* Little characters and shapes for the Pin Maker and the Crocs Faceplate, drawn with shared/parts-cute.js. docs/wearables-v2.md
+/* Little characters and shapes for the Pin Maker, drawn with shared/parts-cute.js. docs/wearables-v2.md
  *
  * MMCritters.list: [{ name, main, second, f, layers, face }] in a box of about 2 x 2 (y up).
  *   f       outline of the whole plate
