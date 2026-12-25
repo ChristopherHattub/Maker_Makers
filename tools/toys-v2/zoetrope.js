@@ -113,9 +113,9 @@
         }
         return new Float32Array(o);
       }
-      function around2(shapes, R, y, h) { // flat shapes wrapped round the drum, h proud with sloping edges
+      function around2(shapes, R, y, h, b) { // flat shapes wrapped round the drum, h proud with sloping edges
         if (!shapes.length) return new Float32Array(0);
-        return bend(slices(bend(upright(prism(shapes, -0.4, h, 0.1), 0), function (x, v, z) { var c = Math.round(x / 3) * 3; return [Math.abs(x - c) < 0.01 ? c : x, v, z]; }), 0, 3), function (x, v, z) { var a = x / R; return [(R + z) * Math.sin(a), y + v, (R + z) * Math.cos(a)]; });
+        return bend(slices(bend(upright(prism(shapes, -0.4, h, b), 0), function (x, v, z) { var c = Math.round(x / 3) * 3; return [Math.abs(x - c) < 0.01 ? c : x, v, z]; }), 0, 3), function (x, v, z) { var a = x / R; return [(R + z) * Math.sin(a), y + v, (R + z) * Math.cos(a)]; });
       }
       function drumArt(k, g, n) { // [first pattern, second pattern] on the band under the slots: u along the wall, v from -1 (bottom) to 1 (top) of the band
         var h = (g.yS - g.y0 - 7) / 2, L = TAU * g.R, w = L / n;
@@ -154,7 +154,7 @@
         [['pattern', 'cPattern', 1], ['pattern2', 'cPattern2', 2]].forEach(function (q, j) {
           if (art[j]) add(q[0], 'drum', tint(p[q[1]], O[q[2]]), function () {
             var hb = (g.yS - g.y0 - 7) / 2, f = art[j], out = [], S = L / g.n; // in one piece per slot, so that long bands do not turn into slivers
-            for (var q = 0; q < g.n; q++) (function (x0) { out.push(around2(cutout(function (x, y) { return Math.max(f(x, y), Math.abs(y) - hb, Math.abs(x - x0) - S / 2 + 0.02, j ? -99 : 0.35 - (art[1] ? art[1](x, y) : 99)); }, [x0 - S / 2 - 0.5, -hb - 1], [x0 + S / 2 + 0.5, hb + 1], 0.45, { tol: 0.05, exact: true, min: 0.8 }), g.R, yb, 0.4)); })((q + (j && [1, 2, 6, 8, 9].indexOf(k) >= 0 ? 0.5 : 0)) * S - L / 2);
+            for (var q = 0; q < g.n; q++) (function (x0) { out.push(around2(cutout(function (x, y) { return Math.max(f(x, y), Math.abs(y) - hb, Math.abs(x - x0) - S / 2 + 0.02, j ? -99 : 0.35 - (art[1] ? art[1](x, y) : 99)); }, [x0 - S / 2 - 0.5, -hb - 1], [x0 + S / 2 + 0.5, hb + 1], 0.45, { tol: 0.05, exact: true, min: 0.8 }), g.R, yb, 0.4, k === 5 ? 0 : 0.1)); })((q + (j && [1, 2, 6, 8, 9].indexOf(k) >= 0 ? 0.5 : 0)) * S - L / 2);
             return merge(out);
           }, k);
         });
