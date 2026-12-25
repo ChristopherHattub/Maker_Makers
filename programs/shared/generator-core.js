@@ -805,7 +805,7 @@
     refreshColors();
     renderPartList();
     toast('Painted ' + part.label);
-    if (typeof cfg.onPaint === 'function' && cfg.onPaint(part, color) === true) { paints.pop(); part.color = null; scheduleRebuild(); } // lets a generator react (Flexi Chick); true: it keeps the colour itself (Bird House)
+    if (typeof cfg.onPaint === 'function' && cfg.onPaint(part, color) === true) { paints.pop(); part.color = null; scheduleRebuild(); } // lets a generator react (Articulated Chick); true: it keeps the colour itself (Bird House)
     postEmbedModel();
   }
 

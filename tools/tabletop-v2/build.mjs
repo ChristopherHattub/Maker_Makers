@@ -60,7 +60,7 @@ ${[read('stage.js'), read('style-tab.js'), read('page-kit.js'), ...extras.map(re
   writeFileSync(join(here, '..', '..', 'programs', name + '.html'), html);
   console.log('wrote programs/' + name + '.html (' + Math.round(html.length / 1024) + ' KB)');
 }
-function kit() { // the distance functions, marching cubes and Grid of the flexi kit, without its print-in-place joints and rig
+function kit() { // the distance functions, marching cubes and Grid of the articulated kit, without its print-in-place joints and rig
   const t = readFileSync(join(here, '..', 'flexi-v2', 'kit.js'), 'utf8'), end = t.indexOf('      // ---- Print-in-place ball joint');
   if (end < 0) throw new Error('tools/flexi-v2/kit.js changed: joint section not found');
   return t.slice(0, end).trimEnd();

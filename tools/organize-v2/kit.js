@@ -206,7 +206,7 @@
         return rings;
       }
 
-      // ---- Flat figures ---- distance functions, next to those of the flexi kit and emblems.js
+      // ---- Flat figures ---- distance functions, next to those of the articulated kit and emblems.js
       function union2(l) { return function (u, v) { var d = 1e9; for (var i = 0; i < l.length; i++) d = Math.min(d, l[i](u, v)); return d; }; }
       function flower2(r) { return union2([disc2(r * 0.6)].concat([0, 1, 2, 3, 4, 5].map(function (i) { return at2(disc2(r * 0.36), r * 0.64 * Math.cos(i / 6 * TAU), r * 0.64 * Math.sin(i / 6 * TAU)); }))); }
       function star5(r) { var V = []; for (var i = 0; i < 10; i++) { var q = i % 2 ? r * 0.52 : r * 0.9; V.push([q * Math.cos(i / 10 * TAU + TAU / 4), q * Math.sin(i / 10 * TAU + TAU / 4)]); } var f = poly2(V); return function (u, v) { return f(u, v) - r * 0.1; }; }

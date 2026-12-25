@@ -93,8 +93,8 @@
       }
       window.MM_GENERATOR = {
         code: 'MM-167',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Octopus',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Octopus',
         fileName: 'flexi-octopus',
         customStage: true,
         minFrame: 215,

@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MM-081 Flexi Fish // Maker Makers</title>
+  <title>MM-081 Articulated Fish // Maker Makers</title>
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
 </head>
 <body class="mm-gen">
   <script>
-    // Flexi Fish: built from the shared animal kit (tools/animals/animal-kit.js on top of tools/flexi/flexi-lib.js)
+    // Articulated Fish: built from the shared animal kit (tools/animals/animal-kit.js on top of tools/flexi/flexi-lib.js)
     // and tools/animals/flexi-fish.js. Rebuild with node tools/animals/build.mjs.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
       'use strict';
 
       // =======================================================================
-      // Flexi kit (shared by every flexi creature; source: tools/flexi/flexi-lib.js)
+      // Articulated kit (shared by every articulated creature; source: tools/flexi/flexi-lib.js)
       // Print-in-place ball joints: each segment is one closed lathe shell with a ball on its
       // front and a socket on its rear. The socket cavity is a sphere larger than the ball by
       // the clearance gap, and its opening is narrower than the ball, so a segment cannot come out.
@@ -328,7 +328,7 @@
         });
       };
 
-      // Standard clearance and segment parameters shared by every flexi generator
+      // Standard clearance and segment parameters shared by every articulated generator
       function gapParam(group) {
         return { group: group || 'Print-in-place', key: 'gap', label: 'Joint clearance (loose ↔ tight)', unit: ' mm', min: 0.3, max: 0.7, step: 0.05, value: 0.45 };
       }
@@ -1090,7 +1090,7 @@
       };
       // Moves the surface in a box by fn(x, y, z) mm (positive = inward): grooves, scales, shell plates.
       Sculpt.prototype.relief = function (lo, hi, fn) { return this._op({ relief: true, lo: lo, hi: hi, k: 0, d: fn, name: this.names[0] }); };
-      // Keeps only x <= maxX (used by flexi heads, which must stay clear of the first joint).
+      // Keeps only x <= maxX (used by articulated heads, which must stay clear of the first joint).
       Sculpt.prototype.clipX = function (maxX) { this.maxX = maxX; return this; };
       Sculpt.prototype.run = function () {
         this._applyEdits();
@@ -1386,7 +1386,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // Flexi Fish: a plump print-in-place fish with a rounded head, fan tail, dorsal and side fins
+      // Articulated Fish: a plump print-in-place fish with a rounded head, fan tail, dorsal and side fins
       // -----------------------------------------------------------------------
       function uprightSlab(sg, u, poly, y0, t) {
         var o = axisAt(sg, u), a = vnorm([sg.fr.a[0], 0, sg.fr.a[2]]), side = vnorm([sg.fr.u[0], 0, sg.fr.u[2]]);
@@ -1471,8 +1471,8 @@
 
       window.MM_GENERATOR = {
         code: 'MM-081',
-        category: 'ANIMALS // FLEXI',
-        title: 'Flexi Fish',
+        category: 'ANIMALS // ARTICULATED',
+        title: 'Articulated Fish',
         fileName: 'Flexi_Fish',
         defaultColor: '#fdba74',
         palette: ANIMAL_PALETTE,

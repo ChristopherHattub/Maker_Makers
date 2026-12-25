@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MM-173 Flexi Crocodile // Maker Makers</title>
+  <title>MM-173 Articulated Crocodile // Maker Makers</title>
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
   <style>
-    /* Pet shop theme: sky-blue panels and stage for the dress-up flexi animals. */
+    /* Pet shop theme: sky-blue panels and stage for the dress-up articulated animals. */
     @font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
     body.mm-soft.petshop {
       --s-bg: #e2f0ff; --s-panel: #fafdff; --s-panel-a: rgba(250, 253, 255, 0.97); --s-accent: #1c62c2; --s-accent-dim: rgba(60, 130, 220, 0.4);
@@ -29,7 +29,7 @@
 </head>
 <body class="mm-gen mm-soft petshop">
   <script>
-    // Flexi Crocodile: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
+    // Articulated Crocodile: a print-in-place articulated animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
     // baby-crocodile.js, baby-crocodile-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -38,7 +38,7 @@
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
       // =======================================================================
-      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Articulated v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up articulated animal.
       // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
       // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
       // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
@@ -1457,7 +1457,7 @@
 
       //#end
       // =======================================================================
-      // Flexi v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
+      // Articulated v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
       // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
       // =======================================================================
       var Pet = (function () {
@@ -2160,8 +2160,8 @@
       }, WORN, legParts({ claws: 'claws', scales: 'leg scales' }), linkParts(18, { belly: 'Belly plate', spike: 'Spikes', ridges: 'Ridges', gemA: 'Upper spots', gemB: 'Lower spots', marks: 'Markings' }));
       window.MM_GENERATOR = {
         code: 'MM-173',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Crocodile',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Crocodile',
         fileName: 'flexi-crocodile',
         customStage: true,
         minFrame: 170,

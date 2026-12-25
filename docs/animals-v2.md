@@ -1,6 +1,6 @@
 # Animals v2: solid dress-up animals
 
-The second version of the animal generators (2026-12-24, five more on 2026-12-25): twenty-one solid, big-eyed animals in the style of the [flexi dress-up animals](flexi-v2.md), with colours, a stage with idle life and reactions, and a **Dress Up** tab. No joints: every figure is one solid print. They replaced the first versions **in place**, same slots and file names.
+The second version of the animal generators (2026-12-24, five more on 2026-12-25): twenty-one solid, big-eyed animals in the style of the [articulated dress-up animals](flexi-v2.md), with colours, a stage with idle life and reactions, and a **Dress Up** tab. No joints: every figure is one solid print. They replaced the first versions **in place**, same slots and file names.
 
 | Slot | Page | Kinds |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ The second version of the animal generators (2026-12-24, five more on 2026-12-25
 | 132 | `crab-lobster` | crab, lobster, hermit crab |
 | 133 | `peacock-flamingo` | peacock, white peacock, two flamingos ([peacock-flamingo.md](peacock-flamingo.md)) |
 
-The first-version Articulated Snake (80) and Flexi Fish (81) are archived (off the live site 2026-12-25); their successors are the flexi v2 snake (171) and fish (178). See [animals.md](animals.md).
+The first-version Articulated Snake (80) and Articulated Fish (81) are archived (off the live site 2026-12-25); their successors are the articulated v2 snake (171) and fish (178). See [animals.md](animals.md).
 
 **Status:** nothing is printed. Unproven: thin feelers, whiskers, horns and wings, the arch under standing animals, and the wearables' small parts.
 

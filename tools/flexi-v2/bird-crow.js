@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Crow & Raven: five dress-up corvids from one body (crow, raven, jackdaw, magpie, jay)
+      // Articulated Crow & Raven: five dress-up corvids from one body (crow, raven, jackdaw, magpie, jay)
       // -----------------------------------------------------------------------
       var WARDROBE = birdWardrobe();
       var SPECIES = {

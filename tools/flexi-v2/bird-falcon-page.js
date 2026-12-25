@@ -1,5 +1,5 @@
       var SPECIES_PAGE = {
-        code: 'MM-182', title: 'Flexi Falcon', fileName: 'flexi-falcon', pet: 'falcon', defaultColor: '#6f87ad', styleLabel: 'Bird of prey', crestLabel: 'Tufts',
+        code: 'MM-182', title: 'Articulated Falcon', fileName: 'flexi-falcon', pet: 'falcon', defaultColor: '#6f87ad', styleLabel: 'Bird of prey', crestLabel: 'Tufts',
         look: [-0.85, 0.35], // the way it stands on screen, and the turn of the head
         looks: [
           { label: 'Aviator', values: { eyewear: 4, neck: 3, neckColor: 5, hat: 2, hatColor: 17 } },

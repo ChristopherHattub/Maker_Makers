@@ -1,7 +1,7 @@
       // =======================================================================
       // Tabletop v2 solids (source: tools/tabletop-v2/solids.js). Two ways to make a closed shell, both returning plain triangles in mm, y up:
       //   loft(rings)    rings of the same number of points joined by walls: boxes, turned pieces, ground surfaces
-      //   sculpt(f, ...) a signed distance function from the flexi kit (tools/flexi-v2/kit.js) sampled on a grid: figures, emblems, dice
+      //   sculpt(f, ...) a signed distance function from the articulated kit (tools/flexi-v2/kit.js) sampled on a grid: figures, emblems, dice
       // Flat outlines use (u, v) seen from above: u is x, v is -z, counter-clockwise.
       // =======================================================================
       // The paint box. Looks and settings refer to these by index, -1 means "the style's own colour".

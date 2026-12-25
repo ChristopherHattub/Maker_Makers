@@ -89,8 +89,8 @@
       }, WORN, linkParts(54, { belly: 'Belly plate', mark: 'Marking', gemA: 'Upper spots', gemB: 'Lower spots', scales: 'Scales' }));
       window.MM_GENERATOR = {
         code: 'MM-171',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Snake',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Snake',
         fileName: 'flexi-snake',
         customStage: true,
         minFrame: 150,

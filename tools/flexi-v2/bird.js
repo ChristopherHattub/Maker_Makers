@@ -1,5 +1,5 @@
       // =======================================================================
-      // Flexi birds (source: tools/flexi-v2/bird.js), shared by the crow, seagull, chicken, falcon and pigeon pages.
+      // Articulated birds (source: tools/flexi-v2/bird.js), shared by the crow, seagull, chicken, falcon and pigeon pages.
       // One body for all of them, printed standing in one piece: the head turns on a ball in the neck, the body is cut into chest, middle and
       // rump, the wings hang on a loop at the shoulder and the legs swing on axles at the hip. A species (SPECIES, in its own file) gives the
       // proportions, the bill, the feathers and the colours. All of it is picked by the `kind` setting plus the sliders.
