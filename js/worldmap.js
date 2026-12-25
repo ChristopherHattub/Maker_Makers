@@ -4,7 +4,7 @@
 // and the browser's own Back all return to the overview.
 // Where each group sits comes from WORLD_PLAN below; its size follows from how many tiles it has. See docs/homepage.md.
 
-const WORLD = { TILE: 128, PAD: 10, GAP: 12, MAX_K: 3, MAX_TILE_PX: 300 };
+const WORLD = { TILE: 128, PAD: 10, GAP: 12, MAX_K: 3, MAX_TILE_PX: 400 };
 const SORT_MODES = {
   default: 'Groups',
   name: 'Groups, tiles A to Z',
@@ -37,6 +37,7 @@ const WORLD_PLAN = {
   ] },
   flat: { landscape: { row: ['workshop', 'all'] }, portrait: { col: ['workshop', 'all'] } }
 };
+const VIEW_MS = 620;          // how long zooming in or out takes
 const WORKSHOP_WEIGHT = 12;   // the Workshop tile's share of the map, in tiles
 const MIN_WEIGHT = 4;         // a group with fewer tiles still gets this much room, so its name can be read
 
@@ -129,10 +130,49 @@ function layoutWorld(groups, aspect) {
   return regions;
 }
 
-// Position of the i-th tile of a region in world space.
+// Position of the i-th tile of a region in world space (s: its scale). While its group is open, a region has its own
+// arrangement in r.open (see openLayout), with a part-filled last row centred.
 function cellRect(r, i) {
-  const T = WORLD.TILE * r.s;
-  return { x: r.px + r.ox + (i % r.w) * T, y: r.py + r.oy + Math.floor(i / r.w) * T, w: T, h: T };
+  const { w, s, ox, oy } = r.open || r, T = WORLD.TILE * s, n = r.group.members.length, row = Math.floor(i / w);
+  const gap = r.open && row === Math.floor((n - 1) / w) ? (w - (n - row * w)) / 2 : 0;
+  return { x: r.px + ox + (i % w + gap) * T, y: r.py + oy + row * T, w: T, h: T, s };
+}
+
+// How an open group shows: its tiles arranged afresh to be as large as the window allows, round the region's own centre.
+// `panel` is the coloured block behind them, k the camera scale at which it all fits.
+function openLayout(r) {
+  const a = worldArea(r.group.id), P = a.w < 760 ? 8 : 16, n = Math.max(1, r.group.members.length);
+  const grid = regionGrid(n, a.w - P * 2, a.h - P * 2), px = Math.min(WORLD.TILE * grid.s, WORLD.MAX_TILE_PX);
+  const W = px * grid.cols + P * 2, H = px * grid.rows + P * 2;
+  const q = Math.sqrt(r.pw * r.ph / (W * H));   // map units per screen pixel: the panel is as big on the map as the region was
+  const panel = { x: (r.pw - W * q) / 2, y: (r.ph - H * q) / 2, w: W * q, h: H * q };
+  return { w: grid.cols, h: grid.rows, s: px * q / WORLD.TILE, ox: panel.x + P * q, oy: panel.y + P * q, panel, k: 1 / q };
+}
+
+// Puts a region's tiles and panel where cellRect and r.open say, gliding there from where they were.
+function worldArrangeRegion(r, open, animate) {
+  const spots = () => r.group.members.map((p, i) => cellRect(r, i)), box = () => (r.open ? r.open.panel : { x: 0, y: 0, w: r.pw, h: r.ph });
+  const from = spots(), boxFrom = box();
+  r.open = open;
+  const to = spots(), boxTo = box(), { s, ox, oy } = open || r;
+  const slots = r.el.querySelector('.region-slots'), back = r.el.querySelector('.region-back');
+  Object.assign(slots.style, { left: `${ox}px`, top: `${oy}px`, transform: `scale(${s})` });
+  Object.assign(back.style, { left: `${boxTo.x}px`, top: `${boxTo.y}px`, width: `${boxTo.w}px`, height: `${boxTo.h}px` });
+  const glide = { duration: VIEW_MS, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' };
+  const move = (el, a, b, u) => {
+    el.getAnimations().forEach(an => { if (!(an instanceof CSSTransition)) an.cancel(); });
+    if (animate) el.animate([{ transformOrigin: '0 0', transform: `translate(${(a.x - b.x) / u}px, ${(a.y - b.y) / u}px) scale(${a.w / b.w}, ${a.h / b.h})` }, { transformOrigin: '0 0', transform: 'none' }], glide);
+  };
+  move(back, boxFrom, boxTo, 1);
+  r.group.members.forEach((p, i) => {
+    const tile = slots.querySelector(`[data-id="${p.id}"]`);
+    tile.style.left = `${(to[i].x - r.px - ox) / s}px`;
+    tile.style.top = `${(to[i].y - r.py - oy) / s}px`;
+    move(tile, from[i], to[i], s);
+  });
+  clearTimeout(r.raised);
+  r.el.classList.toggle('gliding', animate);   // stays above its neighbours until it is back in its own outline
+  if (animate) r.raised = setTimeout(() => r.el.classList.remove('gliding'), VIEW_MS);
 }
 
 // ---------- group names ----------
@@ -262,6 +302,7 @@ function regionHTML(r) {
   return `
     <section class="region" data-region="${g.id}" aria-label="${escapeHTML(g.name)}"
              style="left:${r.px}px; top:${r.py}px; width:${r.pw}px; height:${r.ph}px; --accent:${g.accent || '#00e5ff'}">
+      <div class="region-back" style="left:0; top:0; width:${r.pw}px; height:${r.ph}px"></div>
       <div class="region-slots" style="left:${r.ox}px; top:${r.oy}px; width:${r.w * T}px; height:${r.h * T}px; transform:scale(${r.s})">
         ${tiles}
       </div>
@@ -312,6 +353,7 @@ function worldBuild() {
   wEl.sort.value = worldState.mode;
   wEl.reset.hidden = !Object.keys(worldState.order).length;
   if (worldState.view && !worldRegion(worldState.view)) worldState.view = null;
+  if (worldState.view) worldArrangeRegion(worldRegion(worldState.view), openLayout(worldRegion(worldState.view)), false);
   worldViewUI();
   if (wEl.search.value) worldSearch(wEl.search.value);
 }
@@ -374,6 +416,10 @@ function worldSetView(id, instant) {
   // Someone moving by keyboard is taken along: into the group's first tile, and back out to its cover.
   const last = worldRegion(worldState.view), kbd = document.activeElement && wEl.root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
   worldState.view = id;
+  const glide = !instant && !worldReducedMotion();
+  if (changed && last) worldArrangeRegion(last, null, glide);
+  if (id && window.scrollY) window.scrollTo({ top: 0, behavior: glide ? 'smooth' : 'auto' });
+  if (id) worldArrangeRegion(worldRegion(id), openLayout(worldRegion(id)), glide);
   if (changed) {
     worldViewUI();
     const r = worldRegion(id), typing = document.activeElement === wEl.search;
@@ -452,7 +498,7 @@ function worldStopAnim() {
   worldState.anim = null;
 }
 
-function worldAnimateTo(target, ms = 620) {
+function worldAnimateTo(target, ms = VIEW_MS) {
   worldStopAnim();
   const from = { ...worldState.cam };
   if (worldReducedMotion() || ms === 0) { worldState.cam = target; worldFlush(); return; }
@@ -475,23 +521,24 @@ function worldFeaturedOn(view) { return !view && !worldFlat(); }
 
 // The part of the map below the bars, for a view (by default the current one).
 function worldArea(view = worldState.view) {
-  const { w, h } = worldState.size, m = w < 760 ? 6 : 12;
+  const { w } = worldState.size, m = w < 760 ? 6 : 12;
+  // On a small phone the map runs on below the window; an open group keeps to the part on screen.
+  const h = view ? Math.min(worldState.size.h, window.innerHeight - document.querySelector('header').offsetHeight) : worldState.size.h;
   const top = wEl.bar.offsetHeight + (worldFeaturedOn(view) ? wEl.featured.offsetHeight : 0) + m;
   return { x: m, y: top, w: w - m * 2, h: h - top - m };
 }
 
-// The rectangle the current view is about (a group's tiles, not its whole region, so that a wide group with few tiles
-// still shows them large), and the camera that frames it.
+// The rectangle the current view is about (an open group's panel, or the whole map), and the camera that frames it.
 function worldViewRect() {
-  const r = worldRegion(worldState.view), P = WORLD.PAD;
+  const r = worldRegion(worldState.view);
   if (!r) return worldState.bounds;
-  return { x: r.px + r.ox - P, y: r.py + r.oy - P, w: r.pw - r.ox * 2 + P * 2, h: r.ph - r.oy * 2 + P * 2 };
+  const { x, y, w, h } = r.open.panel;
+  return { x: r.px + x, y: r.py + y, w, h };
 }
 
 function worldHomeCam() {
   const a = worldArea(), rect = worldViewRect(), r = worldRegion(worldState.view);
-  let k = Math.min(a.w / rect.w, a.h / rect.h);
-  if (r) k = Math.min(k * (a.w < 760 ? 0.96 : 0.88), WORLD.MAX_TILE_PX / (WORLD.TILE * r.s));   // leave the neighbours peeking in
+  const k = r ? r.open.k : Math.min(a.w / rect.w, a.h / rect.h);
   return { k, x: a.x + a.w / 2 - (rect.x + rect.w / 2) * k, y: a.y + a.h / 2 - (rect.y + rect.h / 2) * k };
 }
 
@@ -707,7 +754,7 @@ function bindWorldArrange() {
 // Where every tile sits in the world right now, by generator id.
 function worldTilePositions() {
   const pos = new Map();
-  worldState.regions.forEach(r => r.group.members.forEach((p, i) => pos.set(p.id, { ...cellRect(r, i), s: r.s })));
+  worldState.regions.forEach(r => r.group.members.forEach((p, i) => pos.set(p.id, cellRect(r, i))));
   return pos;
 }
 
