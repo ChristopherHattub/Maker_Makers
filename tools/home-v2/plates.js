@@ -124,10 +124,11 @@
         var e = list, stop = list, pass = 0;
         while (e.p !== e.n) {
           var a = e.p, c = e.n;
-          if (isEar(e) || (pass === 1 && area(a, e, c) > 0 && !crosses(a, c)) || pass > 1) { out.push(a.i, e.i, c.i); drop(e); e = pass ? c : c.n; stop = e; pass = 0; continue; }
+          if (isEar(e) || (pass === 1 && (level(a, e, c) || (area(a, e, c) > 0 && !crosses(a, c)))) || pass > 1) { out.push(a.i, e.i, c.i); drop(e); e = pass ? c : c.n; stop = e; pass = 0; continue; }
           e = c;
           if (e === stop) pass++;
         }
+        function level(a, e, c) { return Math.abs(area(a, e, c)) < 1e-9 && (e.x - a.x) * (c.x - e.x) + (e.y - a.y) * (c.y - e.y) >= 0; } // a corner on a straight line: nothing to cut off
         function crosses(a, c) { for (var q = c.n; q.n !== a; q = q.n) if (area(a, c, q) * area(a, c, q.n) < 0 && area(q, q.n, a) * area(q, q.n, c) < 0) return true; return false; }
         return { pts: pts, tris: out };
       }

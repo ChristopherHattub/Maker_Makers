@@ -69,12 +69,8 @@
   "yaw": -18
  },
  "key-clicker": {
-  "colors": {
-   "body": "#2f3a52",
-   "cap": "#eaeff7",
-   "stem": "#2f3a52",
-   "legend": "#e4572e"
-  }
+  "yaw": 20,
+  "elev": 44
  },
  "name-keychain": {
   "colors": {
@@ -84,11 +80,8 @@
   }
  },
  "image-clicker": {
-  "colors": {
-   "housing": "#2f3a52",
-   "button": "#e63946",
-   "hinge": "#94a3b8"
-  }
+  "yaw": 18,
+  "elev": 46
  },
  "pottery-wheel": {
   "yaw": 20,
@@ -174,76 +167,32 @@
   }
  },
  "gear-train": {
-  "colors": {
-   "base": "#2f3a52",
-   "gear0": "#e63946",
-   "gear1": "#3b82f6",
-   "gear2": "#ffd23f",
-   "gear3": "#2ec4b6",
-   "pins": "#cbd5e1",
-   "knob": "#ff8a1f"
-  }
+  "yaw": 14,
+  "elev": 48
  },
  "fidget-slider": {
-  "colors": {
-   "track": "#2f3a52",
-   "slider": "#ff5ca8"
-  }
+  "yaw": 24,
+  "elev": 36
  },
  "spinner-ring": {
-  "colors": {
-   "inner": "#3b82f6",
-   "outer": "#ff5ca8",
-   "text": "#ffd23f"
-  }
+  "yaw": 28,
+  "elev": 16
  },
  "spiral-tower": {
-  "colors": {
-   "post": "#e8edf5",
-   "tier": [
-    "#ff5ca8",
-    "#ff8a1f",
-    "#ffd23f",
-    "#4cc96a",
-    "#2ec4b6",
-    "#3b82f6",
-    "#7b3fe4",
-    "#ff5ca8"
-   ]
-  }
+  "yaw": 24,
+  "elev": 18
  },
  "rattle-ball": {
-  "colors": {
-   "cage": "#3b82f6",
-   "ball": "#ff5ca8",
-   "raft": "#3b82f6",
-   "pin": "#3b82f6"
-  }
+  "yaw": 20,
+  "elev": 12
  },
  "chain": {
-  "colors": {
-   "ring": "#cbd5e1",
-   "link": [
-    "#e63946",
-    "#3b82f6",
-    "#ffd23f",
-    "#2ec4b6",
-    "#7b3fe4",
-    "#ff8a1f"
-   ]
-  }
+  "yaw": 18,
+  "elev": 46
  },
  "flipper": {
-  "colors": {
-   "tetra": [
-    "#e63946",
-    "#3b82f6",
-    "#ffd23f",
-    "#2ec4b6",
-    "#7b3fe4",
-    "#ff8a1f"
-   ]
-  }
+  "yaw": 24,
+  "elev": 30
  },
  "cable-organizer": {
   "yaw": 24,
@@ -485,13 +434,8 @@
   "elev": 55
  },
  "fidget-spinner": {
-  "colors": {
-   "body": "#a78bfa",
-   "core": "#60a5fa",
-   "hub": "#ffd23f",
-   "text": "#ffffff",
-   "pads": "#ffd23f"
-  }
+  "yaw": 16,
+  "elev": 52
  },
  "zoetrope": {
   "colors": {

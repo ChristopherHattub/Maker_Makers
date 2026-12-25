@@ -94,9 +94,9 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 6 | Snowflake Studio | christmas | `snowflake.html` |
 | 7 | Skull Sculptor | halloween | `skull-sculptor.html` |
 | 8 | Holiday Tree | christmas | `holiday-tree.html` |
-| 10 | Key Clicker | fidgets | `key-clicker.html` |
+| 10 | Key Clicker | fidgets | `key-clicker.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
 | 11 | Name Keychain | personal | `name-keychain.html` |
-| 12 | Image Clicker | fidgets | `image-clicker.html` |
+| 12 | Image Clicker | fidgets | `image-clicker.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
 | 13 | Snowman Builder | christmas | `ornament-stacker.html` |
 | 15 | Pottery Wheel | pottery | `pottery-wheel.html` (shape by hand, faces, glazes, paintings, handles; built from `tools/craft-v2/`) |
 | 16 | Gift Box | christmas | `gift-box-2.html` |
@@ -126,13 +126,13 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 41 | Party Popper Spinner | birthday | `party-popper.html` |
 | 42 | Cupcake Maker | birthday | `cupcake-maker.html` |
 | 43 | Birthday Crown | birthday | `birthday-crown.html` |
-| 44 | Gear Train Spinner | fidgets | `gear-train.html` |
-| 45 | Fidget Slider | fidgets | `fidget-slider.html` |
-| 46 | Spinner Ring | fidgets | `spinner-ring.html` |
-| 47 | Twisty Spiral Tower | fidgets | `spiral-tower.html` |
-| 48 | Rattle Ball Cage | fidgets | `rattle-ball.html` |
-| 49 | Chain-Link Fidget Chain | fidgets | `chain.html` |
-| 50 | Flip-Flop Flipper | fidgets | `flipper.html` |
+| 44 | Gear Train Spinner | fidgets | `gear-train.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
+| 45 | Fidget Slider | fidgets | `fidget-slider.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
+| 46 | Spinner Ring | fidgets | `spinner-ring.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
+| 47 | Twisty Spiral Tower | fidgets | `spiral-tower.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
+| 48 | Rattle Ball Cage | fidgets | `rattle-ball.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
+| 49 | Chain-Link Fidget Chain | fidgets | `chain.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
+| 50 | Flip-Flop Flipper | fidgets | `flipper.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
 | 51 | Pot of Gold | stpatricks | `pot-of-gold.html` |
 | 52 | Leprechaun Hat | stpatricks | `leprechaun-hat.html` |
 | 53 | Lucky Horseshoe | stpatricks | `lucky-horseshoe.html` |
@@ -188,7 +188,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 111 | Battery Dispenser | organization | `battery-dispenser.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 112 | Pet Bowl Housing | organization | `pet-bowl-housing.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 113 | Gingerbread House | christmas | `gingerbread-house.html` (one piece, hollow, open underneath) |
-| 114 | Fidget Spinner | fidgets | `fidget-spinner.html` (six styles; print-in-place hub or 608 bearing; arm pockets; raised name) |
+| 114 | Fidget Spinner | fidgets | `fidget-spinner.html` (v2, [fidgets-v2.md](fidgets-v2.md)) |
 | 115 | Stamp Maker | personal | `stamp-maker.html` (mirrored relief text + 18 icons, 5 layouts, one-piece tapered grip) |
 | 116 | Wall Panel Maker | decor | `wall-panel.html` (text panel; Elements tab with drag-and-drop print-in-place checkboxes, sliders, progress bars, dials) |
 | 117 | Cable Organizer | organization | `cable-organizer.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
