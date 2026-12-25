@@ -66,13 +66,13 @@
         self.save = function () { return self.list.filter(function (o) { return o.touched; }).map(function (o) { var s = self.pose(o), f = function (n) { return function (v) { return Math.round(v * n) / n; }; }; return { k: o.item.kind, s: o.item.seed, p: s.p.map(f(100)), q: s.q.map(f(10000)) }; }); };
         self.free = function () { world.free(); };
       }
-      // The next food: a weighted random pick that avoids repeats, with a random turn. Wobbly sometimes hands it over at a slant,
+      // The next food: a weighted random pick that avoids repeats, turned a little. Wobbly sometimes hands it over at a slant,
       // never the first one (n = 0), which has to lie flat on the plate.
       function nextFood(rnd, tag, level, last, n) {
         var pool = KINDS.filter(function (k) { return k !== last && (!tag || FOODS[k].tag.indexOf(tag) >= 0); }), sum = 0, i, k = pool[0];
         pool.forEach(function (n) { sum += FOODS[n].w; });
         var t = rnd() * sum; for (i = 0; i < pool.length; i++) { t -= FOODS[pool[i]].w; if (t <= 0) { k = pool[i]; break; } }
-        var q = qAxis(0, 1, 0, rnd() * TAU);
+        var q = qAxis(0, 1, 0, (rnd() - 0.5) * 1 + 0.35); // the face stays near the front
         if (n && rnd() < LEVELS[level].tilt) { var a = rnd() * TAU; q = qMul(qAxis(Math.cos(a), 0, Math.sin(a), (0.08 + rnd() * 0.2)), q); }
         return { item: makeItem(k, 1 + Math.floor(rnd() * 9999)), q: q };
       }

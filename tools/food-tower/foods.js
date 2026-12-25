@@ -313,7 +313,35 @@
           }
         });
         var half = [(hi[0] - lo[0]) / 2 * size, tall / 2, (hi[2] - lo[2]) / 2 * size], B = bodyOf(F.body, half, cut);
+        face(shells, tall, seed);
         return (itemCache[id] = { kind: kind, seed: seed, name: F.name, shells: shells, body: B.list, pts: B.pts, half: half });
+      }
+      // A little face on the front (+z) of a food: two eyes, cheeks and a smile, each half sunk into the skin so it stays a low dome.
+      // They are soft shells, so neither the physics nor the slope of the next food knows about them. The seed picks the mood.
+      function face(shells, tall, seed) {
+        var hard = shells.filter(function (s) { return !s.soft; }), u = clamp(tall / 9.5, 0.6, 1.3), mood = seed % 4, y0 = 0.02 * tall;
+        function skinAt(x, y) { // the front of the food at x, y: { z, c }
+          var best = { z: -1e9, c: 'G' };
+          hard.forEach(function (s) {
+            var p = s.p; for (var i = 0; i < p.length; i += 9) {
+              var ax = p[i], ay = p[i + 1], bx = p[i + 3], by = p[i + 4], cx = p[i + 6], cy = p[i + 7], d = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(d) < 1e-9) continue;
+              var v = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / d, w = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / d; if (v < -1e-6 || w < -1e-6 || v + w > 1 + 1e-6) continue;
+              var z = p[i + 2] * (1 - v - w) + p[i + 5] * v + p[i + 8] * w; if (z > best.z) best = { z: z, c: s.c };
+            }
+          });
+          return best;
+        }
+        function dome(c, x, y, rx, ry, out) { var q = skinAt(x, y); if (q.z < 5) return; shells.push({ c: c, soft: true, p: ball([x, y, q.z - 0.5], [rx, ry, 0.5 + out], 18, 10) }); }
+        function line(c, pts, r) { var o = pts.map(function (p) { var q = skinAt(p[0], p[1]); return [p[0], p[1], q.z + 0.05, r]; }); if (o.every(function (p) { return p[2] > 5; })) shells.push({ c: c, soft: true, p: tube(o, 8) }); }
+        var skinC = skinAt(4.2 * u, y0).c, ink = skinC === 'C' ? 'W' : 'C', blush = skinC === 'P' || skinC === 'R' || skinC === 'O' ? 'R' : 'P', glint = ink === 'W' ? 'C' : 'W';
+        if (skinC === 'R') blush = 'P';
+        [-1, 1].forEach(function (s) {
+          var x = s * 4.7 * u, y = y0 + 0.9 * u;
+          if (mood === 1 || (mood === 2 && s > 0)) line(ink, [-1, -0.5, 0, 0.5, 1].map(function (t) { return [x + t * 1.2 * u, y + (0.9 - t * t * 1.3) * u]; }), 0.42 * u + 0.1); // smiling or winking
+          else { dome(ink, x, y, 1.45 * u, 1.9 * u, 0.55); dome(glint, x - 0.4 * u, y + 0.75 * u, 0.6 * u, 0.6 * u, 0.85); }
+          dome(blush, s * 7.5 * u, y - 1.7 * u, 1.35 * u, 0.9 * u, 0.4);
+        });
+        if (mood === 3) dome(ink, 0, y0 - 1 * u, 0.95 * u, 1.05 * u, 0.5); else line(ink, [-1, -0.5, 0, 0.5, 1].map(function (t) { return [t * 1.4 * u, y0 + (-0.9 + t * t * 1.1) * u]; }), 0.38 * u + 0.1);
       }
       // Physics shape: a foot as narrow as the beveled underside and the food above it, both SINK inside the surface, so foods
       // press into each other just enough to print as one piece. Convex hulls are avoided on purpose: Rapier's flat hulls creep and

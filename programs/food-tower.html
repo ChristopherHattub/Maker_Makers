@@ -348,7 +348,35 @@
           }
         });
         var half = [(hi[0] - lo[0]) / 2 * size, tall / 2, (hi[2] - lo[2]) / 2 * size], B = bodyOf(F.body, half, cut);
+        face(shells, tall, seed);
         return (itemCache[id] = { kind: kind, seed: seed, name: F.name, shells: shells, body: B.list, pts: B.pts, half: half });
+      }
+      // A little face on the front (+z) of a food: two eyes, cheeks and a smile, each half sunk into the skin so it stays a low dome.
+      // They are soft shells, so neither the physics nor the slope of the next food knows about them. The seed picks the mood.
+      function face(shells, tall, seed) {
+        var hard = shells.filter(function (s) { return !s.soft; }), u = clamp(tall / 9.5, 0.6, 1.3), mood = seed % 4, y0 = 0.02 * tall;
+        function skinAt(x, y) { // the front of the food at x, y: { z, c }
+          var best = { z: -1e9, c: 'G' };
+          hard.forEach(function (s) {
+            var p = s.p; for (var i = 0; i < p.length; i += 9) {
+              var ax = p[i], ay = p[i + 1], bx = p[i + 3], by = p[i + 4], cx = p[i + 6], cy = p[i + 7], d = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(d) < 1e-9) continue;
+              var v = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / d, w = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / d; if (v < -1e-6 || w < -1e-6 || v + w > 1 + 1e-6) continue;
+              var z = p[i + 2] * (1 - v - w) + p[i + 5] * v + p[i + 8] * w; if (z > best.z) best = { z: z, c: s.c };
+            }
+          });
+          return best;
+        }
+        function dome(c, x, y, rx, ry, out) { var q = skinAt(x, y); if (q.z < 5) return; shells.push({ c: c, soft: true, p: ball([x, y, q.z - 0.5], [rx, ry, 0.5 + out], 18, 10) }); }
+        function line(c, pts, r) { var o = pts.map(function (p) { var q = skinAt(p[0], p[1]); return [p[0], p[1], q.z + 0.05, r]; }); if (o.every(function (p) { return p[2] > 5; })) shells.push({ c: c, soft: true, p: tube(o, 8) }); }
+        var skinC = skinAt(4.2 * u, y0).c, ink = skinC === 'C' ? 'W' : 'C', blush = skinC === 'P' || skinC === 'R' || skinC === 'O' ? 'R' : 'P', glint = ink === 'W' ? 'C' : 'W';
+        if (skinC === 'R') blush = 'P';
+        [-1, 1].forEach(function (s) {
+          var x = s * 4.7 * u, y = y0 + 0.9 * u;
+          if (mood === 1 || (mood === 2 && s > 0)) line(ink, [-1, -0.5, 0, 0.5, 1].map(function (t) { return [x + t * 1.2 * u, y + (0.9 - t * t * 1.3) * u]; }), 0.42 * u + 0.1); // smiling or winking
+          else { dome(ink, x, y, 1.45 * u, 1.9 * u, 0.55); dome(glint, x - 0.4 * u, y + 0.75 * u, 0.6 * u, 0.6 * u, 0.85); }
+          dome(blush, s * 7.5 * u, y - 1.7 * u, 1.35 * u, 0.9 * u, 0.4);
+        });
+        if (mood === 3) dome(ink, 0, y0 - 1 * u, 0.95 * u, 1.05 * u, 0.5); else line(ink, [-1, -0.5, 0, 0.5, 1].map(function (t) { return [t * 1.4 * u, y0 + (-0.9 + t * t * 1.1) * u]; }), 0.38 * u + 0.1);
       }
       // Physics shape: a foot as narrow as the beveled underside and the food above it, both SINK inside the surface, so foods
       // press into each other just enough to print as one piece. Convex hulls are avoided on purpose: Rapier's flat hulls creep and
@@ -437,13 +465,13 @@
         self.save = function () { return self.list.filter(function (o) { return o.touched; }).map(function (o) { var s = self.pose(o), f = function (n) { return function (v) { return Math.round(v * n) / n; }; }; return { k: o.item.kind, s: o.item.seed, p: s.p.map(f(100)), q: s.q.map(f(10000)) }; }); };
         self.free = function () { world.free(); };
       }
-      // The next food: a weighted random pick that avoids repeats, with a random turn. Wobbly sometimes hands it over at a slant,
+      // The next food: a weighted random pick that avoids repeats, turned a little. Wobbly sometimes hands it over at a slant,
       // never the first one (n = 0), which has to lie flat on the plate.
       function nextFood(rnd, tag, level, last, n) {
         var pool = KINDS.filter(function (k) { return k !== last && (!tag || FOODS[k].tag.indexOf(tag) >= 0); }), sum = 0, i, k = pool[0];
         pool.forEach(function (n) { sum += FOODS[n].w; });
         var t = rnd() * sum; for (i = 0; i < pool.length; i++) { t -= FOODS[pool[i]].w; if (t <= 0) { k = pool[i]; break; } }
-        var q = qAxis(0, 1, 0, rnd() * TAU);
+        var q = qAxis(0, 1, 0, (rnd() - 0.5) * 1 + 0.35); // the face stays near the front
         if (n && rnd() < LEVELS[level].tilt) { var a = rnd() * TAU; q = qMul(qAxis(Math.cos(a), 0, Math.sin(a), (0.08 + rnd() * 0.2)), q); }
         return { item: makeItem(k, 1 + Math.floor(rnd() * 9999)), q: q };
       }
@@ -466,7 +494,7 @@ var at0 = sim.aim(0, 0); c = [at0[3], at0[4]];
       }
 
       // The tower shown before the first game, made by tools/food-tower/play.mjs --samples
-      var SAMPLE = [{"k":"swiss","s":9975,"p":[-0.01,8.27,0],"q":[-0.0005,0.6865,-0.0004,-0.7272]},{"k":"sandwich","s":1274,"p":[-0.12,28.35,-9.82],"q":[-0.0016,0.7903,-0.0004,0.6127]},{"k":"kiwi","s":8538,"p":[1.37,45.16,-10.29],"q":[-0.0019,0.9952,-0.0033,-0.0978]},{"k":"swiss","s":8623,"p":[2.77,56.77,-7.48],"q":[-0.0043,0.1289,0.0012,0.9916]},{"k":"donut","s":8945,"p":[-1.28,70.91,-14.31],"q":[-0.0025,0.6083,-0.0035,0.7937]},{"k":"macaron","s":6248,"p":[3.16,87.32,-18.24],"q":[0.0033,0.005,0.0006,-1]},{"k":"maki","s":417,"p":[6.21,103.16,-15.78],"q":[0.0006,0.9367,-0.003,-0.3502]},{"k":"burger","s":1164,"p":[3.95,124.16,-11.77],"q":[-0.0012,0.9542,-0.003,0.2992]},{"k":"icesand","s":2402,"p":[4.01,145.3,-13.69],"q":[-0.0031,0.5562,-0.0017,0.8311]}];
+      var SAMPLE = [{"k":"choco","s":7520,"p":[0,4.63,0],"q":[0.0004,0.1966,-0.0002,0.9805]},{"k":"melon","s":1435,"p":[-4.18,15.63,5.23],"q":[0.0013,0.1096,0.0006,0.994]},{"k":"avocado","s":1774,"p":[-5.05,28.39,4.55],"q":[0.0047,0.1349,0.0018,0.9909]},{"k":"sandwich","s":7902,"p":[-5.98,47.24,4.15],"q":[0.0045,0.3601,0.0034,0.9329]},{"k":"melon","s":9277,"p":[-7.56,67.62,10.02],"q":[0.0056,0.3967,0.0038,0.9179]},{"k":"orange","s":3461,"p":[-14.6,81.12,15.81],"q":[0.0065,0.4106,0.0037,0.9118]},{"k":"onigiri","s":3142,"p":[-9.82,93.87,24.77],"q":[0.0072,0.2412,0.001,0.9704]},{"k":"orange","s":6576,"p":[-8.2,106.09,20.01],"q":[0.0074,0.0334,-0.0009,0.9994]},{"k":"grapefruit","s":3447,"p":[-4.41,116.89,23.66],"q":[0.0074,0.0165,-0.0009,0.9998]}];
 
       // =======================================================================
       // The printed model: the foods as they came to rest, a base, and a name plaque.
@@ -704,7 +732,7 @@ var at0 = sim.aim(0, 0); c = [at0[3], at0[4]];
         R.setSize(176, 176, false); R.outputEncoding = env.renderer.outputEncoding;
         Object.keys(PICS).forEach(function (id) {
           var sc = new T.Scene(), y = 0, sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(3, 6, 5); sc.add(sun); sc.add(new T.HemisphereLight(0xffffff, 0xffd9b8, 0.62));
-          PICS[id].forEach(function (f, i) { var it = makeItem(f[0], 11 + i), m = new T.Mesh(shaded(it.shells), env.mat); m.position.set(f[1], y + it.half[1], 0); m.rotation.set(0, 0.5, f[2]); y += it.half[1] * 2 + Math.abs(f[2]) * 14; sc.add(m); });
+          PICS[id].forEach(function (f, i) { var it = makeItem(f[0], 11 + i), m = new T.Mesh(shaded(it.shells), env.mat); m.position.set(f[1], y + it.half[1], 0); m.rotation.set(0, 0.12, f[2]); y += it.half[1] * 2 + Math.abs(f[2]) * 14; sc.add(m); });
           var cam = new T.PerspectiveCamera(24, 1, 1, 900), d = Math.max(y, 46) * 3.1; cam.position.set(0, y / 2 + d * 0.32, d * 0.95); cam.lookAt(0, y / 2, 0); R.render(sc, cam);
           env.hud.root.querySelector('[data-pic="' + id + '"] .mm-pick-pic').style.backgroundImage = 'url(' + R.domElement.toDataURL() + ')';
           sc.children.forEach(function (o) { if (o.geometry) o.geometry.dispose(); });

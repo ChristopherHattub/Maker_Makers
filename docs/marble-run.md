@@ -1,5 +1,7 @@
 # Marble Run (slot 109)
 
+> Rebuilt on 2026-12-25 from `tools/toys-v2/marble-run.js` ([toys-v2.md](toys-v2.md)). The mechanism described here is still the one in use; preset names, mesh names and looks below may be those of the first version.
+
 `programs/marble-run.html`. A zigzag marble tower with a ball simulation. Checked by `check-mesh.mjs` (defaults and all presets: watertight, no print-check issues) and by a headless run of the simulation; **not printed yet**, so the marble clearance and the rolling are unproven.
 
 ## Geometry
@@ -15,7 +17,3 @@
 A 2D model in the plane of the ball centres, display only (the balls live outside `modelGroup`, so they are never exported or sculpted; Sculpt is off). Segments for every floor, underside, gap edge and post feed a fixed-step solver (960 Hz): gravity, a rolling-ball pull of 5/7 of the slope, small rolling drag, ball bounce 0.3 and ball-to-ball collisions. Buttons drop one ball, five balls, toggle auto-feed or clear. Clicking a track drops a ball there. Up to 12 balls; a drop that would overlap a ball is skipped. Changing a layout slider resets the balls.
 
 It ignores friction between ball and lip, the front/back direction and spin, so treat it as a check that the layout works, not a prediction of speed. Headless check (all presets and slider extremes delivered every paced ball): `cfg.simTest(params, balls, seconds)` on `window.MM_GENERATOR`.
-
-## Style
-
-The page uses `customStage` for a warm toy-room backdrop and checkerboard mat, deliberately unlike the navy stage of the other generators.

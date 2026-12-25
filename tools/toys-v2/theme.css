@@ -1,0 +1,18 @@
+/* Playroom theme: a sunny nursery with clouds and confetti, for the toy and game generators. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.playroom {
+  --s-bg: #d9eefb; --s-panel: #fffdf8; --s-panel-a: rgba(255, 253, 248, 0.97); --s-accent: #5a48c8; --s-accent-dim: rgba(90, 72, 200, 0.34);
+  --s-text: #2f3352; --s-muted: #5d6280; --s-amber: #a04d0c; --s-green: #1f6d4a; --s-edge: #cfdcf0;
+  --s-card: #eef5fd; --s-card-a: rgba(255, 253, 248, 0.92);
+  --s-stage: radial-gradient(circle at 20% 22%, #ffffff 0 5%, transparent 5.4%), radial-gradient(circle at 25% 19%, #ffffff 0 7%, transparent 7.4%), radial-gradient(circle at 31% 23%, #ffffff 0 5%, transparent 5.4%), radial-gradient(circle at 76% 33%, #ffffff 0 4%, transparent 4.4%), radial-gradient(circle at 80% 30%, #ffffff 0 6%, transparent 6.4%), radial-gradient(circle at 85% 33%, #ffffff 0 4%, transparent 4.4%), linear-gradient(180deg, #b9e2fb 0%, #d8f0fb 52%, #ffeccb 74%, #ffdca8 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(circle at 10px 12px, #ffd98a 0 3px, transparent 3.4px), radial-gradient(circle at 38px 30px, #ffb5cb 0 3px, transparent 3.4px), radial-gradient(circle at 18px 48px, #b9adf5 0 3px, transparent 3.4px);
+  background-size: 60px 60px;
+}
+.playroom .mm-tab, .playroom .mm-btn, .playroom .mm-acc-title, .playroom .mm-gen-title { letter-spacing: 0.02em; }
+.playroom .mm-tab[aria-selected="true"] { background: #5a48c8; color: #fff; }
+.playroom .mm-stage canvas { cursor: pointer !important; }
+.playroom .mm-swatch { background: #eef5fd; border-radius: 12px; }
+.playroom .mm-printchip, .playroom .mm-printlist, .playroom .mm-toast, .playroom .mm-viewport .mm-btn { background: rgba(255, 253, 248, 0.94); color: #2f3352; }
+.playroom .toy-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
+.playroom .toy-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }

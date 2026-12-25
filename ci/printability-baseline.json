@@ -8,46 +8,10 @@
     ]
   },
   "audio-box-figure": {
-    "defaults": [
+    "Bear singer": [
       "overhang"
     ],
-    "Bear with headphones": [
-      "overhang"
-    ],
-    "Bunny with a bow": [
-      "overhang"
-    ],
-    "Cat in a scarf": [
-      "overhang"
-    ],
-    "Puppy with a bow tie": [
-      "overhang"
-    ],
-    "Fox, smiling eyes": [
-      "overhang"
-    ],
-    "Owl on a cog base": [
-      "overhang"
-    ],
-    "Penguin in a beanie": [
-      "overhang"
-    ],
-    "Frog prince": [
-      "overhang"
-    ],
-    "Unicorn, sealed magnet": [
-      "overhang"
-    ],
-    "Dino party": [
-      "overhang"
-    ],
-    "Robot, NFC tag": [
-      "overhang"
-    ],
-    "Ghost, surprised": [
-      "overhang"
-    ],
-    "Default bear": [
+    "Robot DJ": [
       "overhang"
     ]
   },
@@ -644,25 +608,34 @@
     ]
   },
   "gravity-walker": {
-    "defaults": [
+    "Party bear": [
       "overhang"
     ],
-    "Default duck": [
+    "Snow penguin": [
       "overhang"
     ],
-    "Robot": [
+    "Unicorn dream": [
       "overhang"
     ],
-    "Cat": [
+    "Dino stomp": [
       "overhang"
     ],
-    "Walker and ramp together": [
+    "Robot racer": [
       "overhang"
     ],
-    "Small walker": [
+    "Bunny hop": [
       "overhang"
     ],
-    "Big walker": [
+    "Royal cat": [
+      "overhang"
+    ],
+    "Panda magic": [
+      "overhang"
+    ],
+    "Wizard owl": [
+      "overhang"
+    ],
+    "Piggy parade": [
       "overhang"
     ]
   },
@@ -1054,29 +1027,6 @@
       "overhang"
     ],
     "Default witch hat": [
-      "overhang"
-    ]
-  },
-  "zoetrope": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default running figure": [
-      "overhang"
-    ],
-    "Flapping bird": [
-      "overhang"
-    ],
-    "Bouncing ball": [
-      "overhang"
-    ],
-    "Blooming flower": [
-      "overhang"
-    ],
-    "Big sixteen-frame drum": [
-      "overhang"
-    ],
-    "Drum only (draw your own strip)": [
       "overhang"
     ]
   },
@@ -2405,6 +2355,75 @@
       "overhang"
     ],
     "Movie star": [
+      "overhang"
+    ]
+  },
+  "cryptex-puzzle-box": {
+    "Desert tomb": [
+      "overhang"
+    ],
+    "Slim pocket size": [
+      "overhang"
+    ]
+  },
+  "character-creator": {
+    "Elf wizard": [
+      "overhang"
+    ],
+    "Orc barbarian": [
+      "overhang"
+    ],
+    "Halfling rogue": [
+      "overhang"
+    ],
+    "Fairy princess": [
+      "overhang"
+    ],
+    "Drakeling sorcerer": [
+      "overhang"
+    ],
+    "Cat pirate": [
+      "overhang"
+    ],
+    "Goblin bard": [
+      "overhang"
+    ],
+    "Skeleton warlock": [
+      "overhang"
+    ],
+    "Robot explorer": [
+      "overhang"
+    ]
+  },
+  "mangle-walker": {
+    "Bunny meadow": [
+      "overhang"
+    ],
+    "Unicorn castle": [
+      "overhang"
+    ],
+    "Frog hop": [
+      "overhang"
+    ]
+  },
+  "giraffe-zebra-stacker": {
+    "Baby giraffe": [
+      "overhang"
+    ]
+  },
+  "marble-run": {
+    "Glass marbles 16 mm": [
+      "overhang"
+    ]
+  },
+  "energy-saber": {
+    "Unicorn wand": [
+      "overhang"
+    ],
+    "Dragon fire": [
+      "overhang"
+    ],
+    "Ocean pearl": [
       "overhang"
     ]
   }

@@ -1,5 +1,7 @@
 # Kalimba Maker (slot 120)
 
+> Rebuilt on 2026-12-25 from `tools/toys-v2/kalimba-maker.js` ([toys-v2.md](toys-v2.md)). The mechanism described here is still the one in use; preset names, mesh names and looks below may be those of the first version.
+
 A thumb piano, `programs/kalimba-maker.html`, in the Toys & Games group. The tines are cut into the playing board itself, so the whole instrument prints in place as one piece with no supports and no assembly. Nothing here has been physically printed: the pitch, the sound and the clearance between tines are unproven until a real print.
 
 ## Two poses

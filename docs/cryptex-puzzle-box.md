@@ -1,5 +1,7 @@
 # Cryptex Puzzle Box (slot 151)
 
+> Rebuilt on 2026-12-25 from `tools/toys-v2/cryptex-puzzle-box.js` ([toys-v2.md](toys-v2.md)). The mechanism described here is still the one in use; preset names, mesh names and looks below may be those of the first version.
+
 `programs/cryptex-puzzle-box.html`. A cylindrical lock box: a stack of lettered rings around a hollow core, closed by a cap. Spell the secret word and the cap slides out. Print in place, no supports, one kit.
 
 ## Parts

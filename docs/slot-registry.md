@@ -35,9 +35,9 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 124 | Built: Bear Builder (solid dress-up animal). |
 | 129 | Built: Bee & Beetle Bugs (solid dress-up animal). |
 | 132 | Built: Crab & Lobster (solid dress-up animal). |
-| 138 | Built: Character Creator (tabletop mini: name, race, class, pose, companion, base). |
+| 138 | Built: Character Creator (big-headed tabletop hero, [toys-v2.md](toys-v2.md)). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
-| 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
+| 160 | Built: Audio Box Figure (23 characters with outfits on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
 | 162 | Built: Crocs Faceplate (second version: the eyes are the snap pins; unprinted). |
 | 164 | Built: Modular Wall Shelf (1x1 piece grid, drag-and-drop, zoom decorating, colours; [modular-shelf.md](modular-shelf.md); unprinted). |
 | 165 | Built: Trophy Maker (build on an empty table with 65 Blender parts, [trophy-maker.md](trophy-maker.md); unprinted). |
@@ -66,7 +66,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 140 | Archived: Cosmic Gem Gauntlet 2.0 (off the live site 2026-12-25, page kept). |
 | 125+ | Free (check open PRs first). Any number works. |
 | 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
-| 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
+| 130 | Built: Animal Ring Stackers (ring-stacker kit with stamps, no supports). |
 | 124+ | Free (check open PRs first; slots 124-136 are being built in parallel). Any number works. |
 | 126 | Built: Bunny & Hare Sitter (v2, solid dress-up animal). |
 | 134 | Built: Spirograph Art Plate. |
@@ -179,11 +179,11 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 103 | Pin Maker | jewelry | `pin-maker.html` (30 shapes or your own picture, faces, extras, draw, stamps, five backs; unprinted) |
 | 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 105 | Vehicle Generator | toys | `vehicle-maker.html` (sedan, sport sedan, hatchback, SUV, pickup, van; round print-in-place tires; Garage menu) |
-| 106 | Console Faceplate | toys | `console-faceplate.html` (small and wide dock plates, large side panel, tall front plate; eight designs; sizes are estimates) |
+| 106 | Console Faceplate | toys | `console-faceplate.html` (built from `tools/toys-v2/`; 31 pictures in colour layers, rims, vents, name banner; four fixed, estimated sizes; unprinted) |
 | 107 | Holiday Tree Topper | christmas | `holiday-tree-topper.html` (faceted star, heart or gem on a print-in-place spinning fluted bell and socket) |
 | 108 | Nutcracker | christmas | `nutcracker.html` (print-in-place jaw on diamond pins, about 40 mix-and-match options) |
-| 109 | Marble Run | toys | `marble-run.html` (zigzag marble tower; Simulate tab drops balls) |
-| 110 | Energy Saber | toys | `energy-saber.html` (telescoping print-in-place blade tubes; hilt styles) |
+| 109 | Marble Run | toys | `marble-run.html` (built from `tools/toys-v2/`; eight worlds, zigzag marble tower; Simulate tab drops balls; unprinted) |
+| 110 | Energy Saber | toys | `energy-saber.html` (built from `tools/toys-v2/`; telescoping print-in-place blade tubes; hilts, guards, charms and tips as picture cards; unprinted) |
 | 111 | Battery Dispenser | organization | `battery-dispenser.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 112 | Pet Bowl Housing | organization | `pet-bowl-housing.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 113 | Gingerbread House | christmas | `gingerbread-house.html` (one piece, hollow, open underneath) |
@@ -193,15 +193,15 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 117 | Cable Organizer | organization | `cable-organizer.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 118 | Self-Watering Planter | garden | `self-watering-planter.html` (pot, wicking insert and saucer printed in place, with faces and paintings; built from `tools/craft-v2/`) |
 | 119 | Headphone & Controller Stand | organization | `headphone-controller-stand.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
-| 120 | Kalimba Maker | toys | `kalimba-maker.html` (tines cut into the board, tuned from beam theory; roof closes with no supports; click-to-hear) |
-| 121 | Zoetrope | toys | `zoetrope.html` (spinning slotted drum, print-in-place pin, printable picture strip) |
-| 122 | Gravity Walker | toys | `gravity-walker.html` (walks down a ramp: body foot plus two print-in-place rear legs, printable ramp; unprinted) |
+| 120 | Kalimba Maker | toys | `kalimba-maker.html` (built from `tools/toys-v2/`; 15 bodies, tines cut into the board and tuned from beam theory; tap to hear; unprinted) |
+| 121 | Zoetrope | toys | `zoetrope.html` (built from `tools/toys-v2/`; 14 films, ten drums, print-in-place pin, printable picture strip; unprinted) |
+| 122 | Gravity Walker | toys | `gravity-walker.html` (built from `tools/toys-v2/`; animals, hats, six ramps; walks down a ramp on print-in-place legs; unprinted) |
 | 123 | Bird House | garden | `bird-house.html` (drag-and-stamp house builder; prints as pieces that click together) |
 | 124 | Bear Builder | animals | `bear-builder.html` |
 | 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` |
 | 132 | Crab & Lobster | animals | `crab-lobster.html` |
-| 160 | Audio Box Figure | toys | `audio-box-figure.html` (twelve sculpted characters, hats, headphones and neckwear on a base with six outlines, rim ring, decorations, curved name, magnet pockets (one, two or four) and NFC tag pocket, open or sealed; compatible with Toniebox; unprinted) |
-| 138 | Character Creator | tabletop | `character-creator.html` (a tabletop miniature built like a video-game character: name, 6 races, 12 classes, 6 poses, 5 companions with 3 poses each, 4 base shapes with ground cover and a name plaque; sculpt tab off) |
+| 160 | Audio Box Figure | toys | `audio-box-figure.html` (built from `tools/toys-v2/`; 23 characters with outfits on a base with magnet and NFC pockets and a name; compatible with Toniebox; unprinted) |
+| 138 | Character Creator | tabletop | `character-creator.html` (built from `tools/toys-v2/`; 11 races, 16 classes, outfits, hand items, six poses, 24 companions, nine bases, name plate; unprinted) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
 | 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 body shapes, 4 handles, Hebrew letters; unprinted) |
 | 156 | Menorah Creator | hanukkah | `menorah-creator.html` (curved, chevron, row, circle; cups, bases, printed candles; unprinted) |

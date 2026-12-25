@@ -42,13 +42,10 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
 | [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133), v2: the fan plate, eye spots, flamingo legs and beak |
 | [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125), v2: kinds, poses, stands, the fly and the long tongue |
-| [sunglasses-maker.md](sunglasses-maker.md) | The Sunglasses Maker (slot 154): lenses, toppers, snap-in hinge, fit test |
 | [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker, Crocs Faceplate and Sunglasses Maker |
-| [character-creator.md](character-creator.md) | The Character Creator (slot 138): race, class, pose, companion and base choices, how the mini is built and what is unproven. |
 | [cosmic-gem-gauntlet-2.md](cosmic-gem-gauntlet-2.md) | The Cosmic Gem Gauntlet 2.0 (slot 140): wearable gauntlet with 11 print-in-place hinges, two styles, option buttons, cuff, gems, print heights, support-free rules, check results. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
-| [giraffe-zebra-stacker.md](giraffe-zebra-stacker.md) | Giraffe & Zebra Stackers (slot 130): keyed rod, neck rings, stamps, head shapes, toppers, print layout, check notes. |
 | [mangle-walker.md](mangle-walker.md) | The Mangle Rack Walker (slot 137): racetrack rack and crank gear, guide grooves, tooth geometry, mesh simulation, print notes. |
 | [marble-run.md](marble-run.md) | The Marble Run (slot 109): zigzag tower layout, support-free track profile, the ball simulation |
 | [food-tower.md](food-tower.md) | The Food Tower (slot 200): stacking game, Rapier physics, the foods, how undersides slope to print without supports |
@@ -69,7 +66,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [style-cards.md](style-cards.md) | The picture-card Styles tab of the Name Keychain, Text Generator and Stamp Maker |
 | [organize-v2.md](organize-v2.md) | The seven organizers (tray, caddy, cable organizer, paper towel holder, headphone stand, battery dispenser, pet bowl): source files in `tools/organize-v2/`, the function test, rules |
 | [fidgets-v2.md](fidgets-v2.md) | The ten fidget and clicker generators (slots 10, 12, 44-50, 114): source files in `tools/fidgets-v2/`, the moving-parts check, switch fit |
-| [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |
+| [toys-v2.md](toys-v2.md) | Eleven toys and games (slots 106, 109, 110, 120-122, 130, 137, 138, 151, 160): source files in `tools/toys-v2/`, rules and checks |
 | [zoetrope.md](zoetrope.md) | The Zoetrope (slot 121): slotted drum on a print-in-place pin, picture strip pieces, the four picture sets, how to add one |
 | [wall-panel.md](wall-panel.md) | The Wall Panel Maker (slot 116): text panel with a drag-and-drop Elements tab, print-in-place checkboxes, sliders, progress bars and dials |
 | [holiday-tree-topper.md](holiday-tree-topper.md) | The Holiday Tree Topper (slot 107): faceted star on a print-in-place spinning cone, socket geometry, clearances, print-check alignment |
