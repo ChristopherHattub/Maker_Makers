@@ -1,0 +1,19 @@
+/* Playroom theme: candy panels and a soft arcade glow for the fidget and clicker generators. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.playroom {
+  --s-bg: #f0e8ff; --s-panel: #fffdff; --s-panel-a: rgba(255, 253, 255, 0.97); --s-accent: #6a45c9; --s-accent-dim: rgba(106, 69, 201, 0.34);
+  --s-text: #35294f; --s-muted: #6d5f88; --s-amber: #97500c; --s-green: #1f6b4c; --s-edge: #dccff5;
+  --s-card: #f6f0ff; --s-card-a: rgba(255, 253, 255, 0.92);
+  --s-stage: radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.75) 0 5%, transparent 5.4%), radial-gradient(circle at 84% 14%, rgba(255, 255, 255, 0.6) 0 3.4%, transparent 3.8%), radial-gradient(circle at 74% 30%, rgba(255, 255, 255, 0.5) 0 2%, transparent 2.4%), radial-gradient(circle at 26% 36%, rgba(255, 255, 255, 0.45) 0 1.6%, transparent 2%),
+    linear-gradient(180deg, #bfe3ff 0%, #d9d3ff 46%, #ffd3e6 78%, #ffc0d6 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(circle at 12px 12px, #e2d5fb 0 3px, transparent 3.4px), radial-gradient(circle at 36px 36px, #ffdcea 0 3px, transparent 3.4px);
+  background-size: 48px 48px;
+}
+.playroom .mm-tab, .playroom .mm-btn, .playroom .mm-acc-title, .playroom .mm-gen-title { letter-spacing: 0.02em; }
+.playroom .mm-tab[aria-selected="true"] { background: #6a45c9; color: #fff; }
+.playroom .mm-stage canvas { cursor: pointer !important; }
+.playroom .mm-swatch { background: #f6f0ff; border-radius: 12px; }
+.playroom .mm-printchip, .playroom .mm-printlist, .playroom .mm-toast, .playroom .mm-viewport .mm-btn { background: rgba(255, 253, 255, 0.94); color: #35294f; }
+.playroom .home-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
+.playroom .home-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }
