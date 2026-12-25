@@ -1,14 +1,13 @@
 # Clog Faceplate Maker (slot 162)
 
-`programs/clog-faceplate-maker.html`. Second version, see [wearables-v2.md](wearables-v2.md) for the shared files and checks. Not made or endorsed by any shoe brand.
+`programs/clog-faceplate-maker.html`, third version, built from `tools/clog-v2/` ([clog-v2.md](clog-v2.md)). Not made or endorsed by any shoe brand.
 
-**Status:** unprinted and unmeasured. Hole size, hole spacing and plate sizes are estimates.
+**Status:** unprinted and unmeasured. Hole size, hole spacing and shoe thickness are estimates.
 
-- **Idea:** the plate is a character, and the heads of the split snap pins are its eyes. The pins go through the plate into the shoe's holes.
-- **Styles:** 22 looks, then rows for the shape, pins (shiny eyes, big pupils, stars, hearts, flowers, buttons, gems, screws), mouth, extras, edge, pattern, word and colours.
-- **Shoe:** a shoe size sets the hole size, hole spacing and plate width. The note in the Styles tab says how far apart the eye pins are, to compare with the shoe.
-- **Placing the pins:** `pinSpots` puts the eyes a whole number of holes apart. Eye whites, the panda's patches and the robot's screen follow the pins (`around` in `MMCritters.design`).
-- **Print layout:** the page shows it assembled. `printMeshes` lays the plate on its back and stands the pins on their heads, with one spare. A pin has a slot and a 45 degree catch, so it needs no supports.
-- **Dropped from version one:** the one-piece build and the dome curve, because both needed supports or gave weak pins.
+- **Idea:** a character lies on the front of the shoe. Two snap buttons come up through the shoe and the plate, and the loose eyes click onto them.
+- **Choices:** 21 Blender faces, 12 kinds of eyes, five mouths, cheeks, ten hats, a name on a ribbon, all colours. The duck and the penguin have beaks and no mouth row.
+- **Size:** the eyes sit two holes apart (28, 33, 35, 38 or 42 mm), or set the distance yourself with "My own". The whole plate grows with it.
+- **Print:** the plate on its back, eyes and buttons beside it, no supports. One or a pair, or the fit test.
+- **Dropped from version two:** eyes that were the pins themselves, patterns, edges, and plates with three or four pins.
 
-Test print: one pin first. Try it in a hole, then change "Hole gap" or "Snap". PETG or TPU pins bend better than PLA. Small parts: not for children under 3.
+Test print: the fit test first, then one plate. PETG or TPU buttons bend better than PLA. Small parts: not for children under 3.

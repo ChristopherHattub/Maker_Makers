@@ -1,0 +1,18 @@
+/* Clog shop theme: a bright little shoe shop, for the Clog Charm Maker and the Clog Faceplate Maker. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.clogshop {
+  --s-bg: #dff4ee; --s-panel: #fffdf8; --s-panel-a: rgba(255, 253, 248, 0.97); --s-accent: #0d7768; --s-accent-dim: rgba(13, 119, 104, 0.36);
+  --s-text: #23413c; --s-muted: #56736d; --s-amber: #96540c; --s-green: #25704a; --s-edge: #c4e6dd;
+  --s-card: #edf9f5; --s-card-a: rgba(255, 253, 248, 0.92);
+  --s-stage: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.85) 0 18%, transparent 52%), linear-gradient(180deg, #ffe3ea 0%, #fff0dc 52%, #cdeee4 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(circle at 12px 12px, #c9ebe2 0 4px, transparent 4.4px), radial-gradient(circle at 36px 36px, #c9ebe2 0 4px, transparent 4.4px);
+  background-size: 48px 48px;
+}
+.clogshop .mm-tab, .clogshop .mm-btn, .clogshop .mm-acc-title, .clogshop .mm-gen-title { letter-spacing: 0.02em; }
+.clogshop .mm-tab[aria-selected="true"] { background: #0d7768; color: #fff; }
+.clogshop .mm-stage canvas { cursor: pointer !important; }
+.clogshop .mm-swatch { background: #edf9f5; border-radius: 12px; }
+.clogshop .mm-printchip, .clogshop .mm-printlist, .clogshop .mm-toast, .clogshop .mm-viewport .mm-btn { background: rgba(255, 253, 248, 0.94); color: #23413c; }
+.clogshop .home-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
+.clogshop .home-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }

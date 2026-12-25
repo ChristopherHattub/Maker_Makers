@@ -42,7 +42,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
 | [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133), v2: the fan plate, eye spots, flamingo legs and beak |
 | [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125), v2: kinds, poses, stands, the fly and the long tongue |
-| [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker, Clog Faceplate Maker and Sunglasses Maker |
+| [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker and Sunglasses Maker |
 | [cosmic-gem-gauntlet-2.md](cosmic-gem-gauntlet-2.md) | The Cosmic Gem Gauntlet 2.0 (slot 140): wearable gauntlet with 11 print-in-place hinges, two styles, option buttons, cuff, gems, print heights, support-free rules, check results. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
@@ -85,7 +85,9 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |
 | [printability-ci.md](printability-ci.md) | The GitHub Actions printability check: per-generator jobs, when they run, the known-errors baseline |
-| [clog-faceplate-maker.md](clog-faceplate-maker.md) | The Clog Faceplate Maker (slot 162): characters whose eyes are the snap pins, unverified dimensions |
+| [clog-faceplate-maker.md](clog-faceplate-maker.md) | The Clog Faceplate Maker (slot 162): faces with loose eyes on snap buttons, unverified dimensions |
+| [clog-charm-maker.md](clog-charm-maker.md) | The Clog Charm Maker (slot 189): charms, badges and letters on a snap button |
+| [clog-v2.md](clog-v2.md) | The kit behind both clog pages: Blender models, sockets, snap button, checks |
 | [deployment.md](deployment.md) | Publishing to GitHub Pages |
 | [contributing.md](contributing.md) | Conventions and checklists for changes |
 

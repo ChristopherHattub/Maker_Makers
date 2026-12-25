@@ -902,10 +902,18 @@
     "stand": true
   },
   "clog-faceplate-maker": {
-    "hue": 205,
+    "hue": 130,
     "sat": 75,
     "light": 76,
-    "stand": true
+    "hide": ["button 1", "button 2"],
+    "edge": 0.4
+  },
+  "clog-charm-maker": {
+    "hue": 30,
+    "sat": 75,
+    "light": 76,
+    "hide": ["button"],
+    "edge": 0.4
   },
   "food-tower": {
     "hue": 30,
