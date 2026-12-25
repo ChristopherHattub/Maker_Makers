@@ -54,9 +54,13 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 176 | Built: Flexi Monkey (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 174 | Built: Flexi Dog (dress-up flexi with breed presets, [flexi-v2.md](flexi-v2.md)). |
 | 175 | Built: Flexi Lion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 151 | Built: Cryptex Puzzle Box (lettered rings, print-in-place lock, no supports). |
+| 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
+| 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
+| 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
 | 125+ | Free (check open PRs first). Any number works. |
 
-Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 147 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -153,7 +157,7 @@ Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 103 | Pin Maker | jewelry | `pin-maker.html` |
 | 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 105 | Vehicle Generator | toys | `vehicle-maker.html` (sedan, sport sedan, hatchback, SUV, pickup, van; round print-in-place tires; Garage menu) |
-| 106 | Console Faceplate | toys | `console-faceplate.html` (Switch / Switch 2 dock, PS5 panel, Xbox Series X front; eight designs; sizes are estimates) |
+| 106 | Console Faceplate | toys | `console-faceplate.html` (small and wide dock plates, large side panel, tall front plate; eight designs; sizes are estimates) |
 | 107 | Holiday Tree Topper | christmas | `holiday-tree-topper.html` (faceted star, heart or gem on a print-in-place spinning fluted bell and socket) |
 | 108 | Nutcracker | christmas | `nutcracker.html` (print-in-place jaw on diamond pins, about 40 mix-and-match options) |
 | 109 | Marble Run | toys | `marble-run.html` (zigzag marble tower; Simulate tab drops balls) |
@@ -206,6 +210,10 @@ Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 176 | Flexi Monkey | flexi | `flexi-baby-monkey.html` (dress-up flexi monkey: a sitting baby monkey with round ears, face patch, hair tuft, banana to hold; prints sitting up in one piece with the head, arms, legs and tail jointed in place; built from `tools/flexi-v2`; unprinted) |
 | 174 | Flexi Dog | flexi | `flexi-baby-dog.html` (dress-up flexi dog with breed presets, 1-4 waist rings, turning legs and head, five tails; prints standing in one piece with small supports; built from `tools/flexi-v2`; unprinted) |
 | 175 | Flexi Lion | flexi | `flexi-baby-lion.html` (dress-up flexi lion: a lion cub lying down with six mane styles, one of them jointed, a beard, jointed legs and a tufted jointed tail; prints in one piece, head included; built from `tools/flexi-v2`; unprinted) |
+| 151 | Cryptex Puzzle Box | toys | `cryptex-puzzle-box.html` (3 to 7 lettered rings around a core; cap slides out only when the secret word is spelled; unprinted) |
+| 152 | Lithophane Maker | decor | `lithophane-maker.html` (picture to relief: flat or curved panel, round or faceted lamp; standing, leaning, flat or hanging; window shapes; own picture or built-in; unprinted) |
+| 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (heart, star, flower, moon, tree, gingerbread person and more, or a picture silhouette; flange cutter, handle bars, matching press stamp; unprinted) |
+| 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (wayfarer, aviator, round, cat-eye, hexagon, square or heart lenses; brow bar, arms with print-in-place pin hinges that fold left arm first; printed upside down on the brow; unprinted) |
 
 ## Groups (BUNDLES)
 
