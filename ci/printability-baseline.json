@@ -230,34 +230,49 @@
     "defaults": [
       "overhang"
     ],
-    "Pocket tower": [
+    "Medieval keep": [
       "overhang"
     ],
-    "Tall tower": [
+    "Square castle": [
       "overhang"
     ],
-    "Big dice tower": [
+    "Classic cabinet": [
       "overhang"
     ],
-    "Castle keep": [
-      "overhang"
-    ],
-    "Pagoda": [
+    "Fluted column": [
       "overhang"
     ],
     "Tavern": [
       "overhang"
     ],
+    "Round inn": [
+      "overhang"
+    ],
     "Sci-fi pylon": [
       "overhang"
     ],
-    "Round tower": [
+    "Reactor core": [
       "overhang"
     ],
-    "Round keep": [
+    "Showcase": [
       "overhang"
     ],
-    "Default tower": [
+    "Round showcase": [
+      "overhang"
+    ],
+    "Shipwreck": [
+      "overhang"
+    ],
+    "Sun temple": [
+      "overhang"
+    ],
+    "Dragon keep": [
+      "overhang"
+    ],
+    "Pocket keep": [
+      "overhang"
+    ],
+    "Big dice keep": [
       "overhang"
     ]
   },
@@ -1027,26 +1042,38 @@
       "overhang"
     ]
   },
-  "sedan-maker": {
+  "vehicle-maker": {
     "defaults": [
       "overhang"
     ],
-    "Default sedan": [
+    "Sedan": [
       "overhang"
     ],
-    "Compact": [
+    "Sport sedan": [
       "overhang"
     ],
-    "Long limo": [
+    "Hatchback": [
       "overhang"
     ],
-    "Sporty low": [
+    "SUV": [
       "overhang"
     ],
-    "Chunky wheels": [
+    "Pickup": [
       "overhang"
     ],
-    "Tall and boxy": [
+    "Van": [
+      "overhang"
+    ],
+    "Street racer": [
+      "overhang"
+    ],
+    "Rally hatch": [
+      "overhang"
+    ],
+    "Overlander": [
+      "overhang"
+    ],
+    "Baja truck": [
       "overhang"
     ]
   },

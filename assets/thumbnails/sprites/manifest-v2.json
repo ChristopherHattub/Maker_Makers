@@ -3657,9 +3657,9 @@
       "source": "holo",
       "poster": "poster-paper-towel-holder.webp"
     },
-    "sedan-maker": {
+    "vehicle-maker": {
       "slot": 105,
-      "file": "holo-sedan-maker.webp",
+      "file": "holo-vehicle-maker.webp",
       "width": 1728,
       "height": 1152,
       "cols": 6,
@@ -3694,7 +3694,7 @@
         23
       ],
       "source": "holo",
-      "poster": "poster-sedan-maker.webp"
+      "poster": "poster-vehicle-maker.webp"
     },
     "nutcracker": {
       "slot": 108,

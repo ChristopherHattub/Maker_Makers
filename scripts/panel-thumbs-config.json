@@ -310,9 +310,12 @@
  },
  "dice-tower": {
   "colors": {
-   "tower": "#7b3fe4",
-   "baffles": "#5b2fb0",
-   "tray": "#2f3a52"
+   "tower": "#a8a090",
+   "baffles": "#a8a090",
+   "tray": "#a8a090",
+   "floor": "#968e7e",
+   "trim": "#a8a090",
+   "accent": "#414b59"
   }
  },
  "dice-vault": {
@@ -448,16 +451,25 @@
    "stamps": "#e8a07a"
   }
  },
- "sedan-maker": {
+ "vehicle-maker": {
   "colors": {
-   "body": "#e8756f",
-   "cabin": "#e8756f",
-   "windows": "#a9d2f0",
-   "lights": "#fde68a",
-   "tire": "#3b3f4a",
-   "rim": "#d9dee5",
-   "stamp": "#3b3f4a"
+   "body": "#f58a3a",
+   "cabin": "#f58a3a",
+   "windows": "#252a33",
+   "headlights": "#dfe5ec",
+   "taillights": "#e5484d",
+   "trim": "#30343e",
+   "detail": "#f58a3a",
+   "exhaust": "#aeb6c2",
+   "spoiler": "#f58a3a",
+   "gear": "#30343e",
+   "bed": "#f58a3a",
+   "tire": "#2f333c",
+   "rim": "#aeb6c2",
+   "shim": "#c9ced6",
+   "stamp": "#30343e"
   },
+  "hide": ["shim"],
   "yaw": 35,
   "elev": 22
  },

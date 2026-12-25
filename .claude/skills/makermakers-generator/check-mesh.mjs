@@ -38,8 +38,8 @@ const seededMath = Object.assign(Object.create(Math), {
   random() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 });
 const win = {};
-// Pages may load shared font outlines (shared/fonts-*.js) in a plain <script src> before the config script.
-const pre = [...html.matchAll(/<script src="(shared\/fonts-[\w-]+\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
+// Pages may load shared font outlines (shared/fonts-*.js) or packed models (shared/models-*.js) in a plain <script src> before the config script.
+const pre = [...html.matchAll(/<script src="(shared\/(?:fonts|models)-[\w-]+\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
 // A plain function with these names as arguments: a new vm context looks every `Math` up through its sandbox, which is about ten times slower.
 new Function('window', 'document', 'Math', 'THREE', pre + '\n' + m[1])(win, {}, seededMath, THREE);
 const cfg = win.MM_GENERATOR;

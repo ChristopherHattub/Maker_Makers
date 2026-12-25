@@ -16,25 +16,19 @@
   <ellipse cx="200" cy="248" rx="128" ry="19" fill="url(#plate)" stroke="#00e5ff" stroke-opacity="0.5"/>
   <ellipse cx="200" cy="248" rx="104" ry="14" fill="none" stroke="#00e5ff" stroke-opacity="0.18"/>
   <ellipse cx="200" cy="249" rx="82" ry="11" fill="url(#shadow)"/>
-  <g stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M142 176 L164 138 Q170 130 184 130 L240 130 Q254 130 262 140 L292 176 Z" fill="url(#mat)"/>
-    <path d="M154 172 L170 142 L208 142 L208 172 Z M216 172 L216 142 L244 142 Q250 143 254 148 L274 172 Z" fill="#0a2246" stroke-width="1.5"/>
-    <rect x="76" y="168" width="250" height="78" rx="16" fill="url(#mat)"/>
-    <path d="M92 180 Q140 174 190 174" fill="none" stroke="url(#gloss)" stroke-width="6"/>
-    <path d="M178 136 Q204 130 232 134" fill="none" stroke="url(#gloss)" stroke-width="5"/>
-    <path d="M94 246 L94 224 A28 28 0 0 1 150 224 L150 246 Z" fill="#06152d"/>
-    <path d="M254 246 L254 224 A28 28 0 0 1 310 224 L310 246 Z" fill="#06152d"/>
-    <circle cx="122" cy="224" r="22" fill="#0d2b59"/>
-    <circle cx="282" cy="224" r="22" fill="#0d2b59"/>
-  </g>
-  <g fill="#c084fc" stroke="#fff" stroke-width="1.3">
-    <circle cx="122" cy="224" r="10"/><circle cx="282" cy="224" r="10"/>
-  </g>
-  <g fill="#0a2246"><circle cx="122" cy="224" r="3"/><circle cx="282" cy="224" r="3"/></g>
+  <!-- pickup-style car, three-quarter-less side view -->
+  <path d="M76 214V186Q76 178 86 176L128 170L150 140Q156 132 168 132H238Q250 132 258 140L284 168L316 174Q326 176 326 186V214Z" fill="url(#warm)" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M158 142H206V168H138ZM214 142H244Q250 144 254 148L274 168H214Z" fill="#0a2246" stroke="#00e5ff" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M104 196H320" stroke="#c084fc" stroke-width="3" stroke-linecap="round"/>
+  <path d="M148 150L190 137" stroke="url(#gloss)" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <rect x="300" y="182" width="20" height="8" rx="3" fill="#fde68a" stroke="#00e5ff" stroke-width="1.6"/>
+  <g stroke="#00e5ff" stroke-width="2"><circle cx="126" cy="214" r="26" fill="#0a2246"/><circle cx="276" cy="214" r="26" fill="#0a2246"/></g>
+  <g stroke="#00e5ff" stroke-width="1.6" fill="url(#mat)"><circle cx="126" cy="214" r="14"/><circle cx="276" cy="214" r="14"/></g>
+  <g stroke="#0a2246" stroke-width="2.2" stroke-linecap="round"><path d="M126 202V226M114 208L138 220M114 220L138 208"/><path d="M276 202V226M264 208L288 220M264 220L288 208"/></g>
   <g fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="square">
     <path d="M16 36V16H36M364 16H384V36M16 264V284H36M384 264V284H364"/>
   </g>
   <rect x="30" y="26" width="52" height="16" rx="3" fill="#06152d" fill-opacity="0.7" stroke="#00e5ff" stroke-opacity="0.5"/>
   <text x="56" y="38" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#00e5ff" letter-spacing="1.5">MM-105</text>
-  <text x="200" y="285" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#eef7ff" fill-opacity="0.9" letter-spacing="3">SEDAN MAKER</text>
+  <text x="200" y="285" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#eef7ff" fill-opacity="0.9" letter-spacing="3">VEHICLE GENERATOR</text>
 </svg>

@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-105 Vehicle Generator // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+</head>
+<body class="mm-gen">
+  <script src="shared/models-vehicle.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      // Vehicle Generator: six vehicles sculpted in Blender (tools/vehicle-maker/blender), each with its own kit of
+      // bumpers, lights, spoilers and so on, that stretch to the sliders and roll on print-in-place axles.
+      // Every vehicle has four fully round tires, so it rolls. The chassis hangs at ride height on a thin snap-off shim
+      // (and a cradle under each tire). Page axes: y up, millimetres, +x is the front, z is across. Every solid is closed.
+      // The Garage tab is the picture-card menu; Add-ons places free parts (stamps) by tapping the car.
+      var TAU = Math.PI * 2, DEG = Math.PI / 180;
+      var SEG = 96;         // points around a wheel hub
+      var lastModel = null, stamps = [], stampType = 'mirror', refreshUI = null, stampUI = null;
+
+      function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smoothstep(e0, e1, x) { var t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+      function same(a, b) { return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
+      // Skips a triangle with two equal corners: a body section repeats points where a wheel well has no height.
+      function tri(o, a, b, c) { if (same(a, b) || same(b, c) || same(c, a)) return; o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
+      function concat(list) {
+        var n = 0, i, out, at = 0;
+        for (i = 0; i < list.length; i++) n += list[i].length;
+        out = new Float32Array(n);
+        for (i = 0; i < list.length; i++) { out.set(list[i], at); at += list[i].length; }
+        return out;
+      }
+
+      // Flip a closed shell inside out when its signed volume is negative.
+      function orient(pos) {
+        var v = 0, i, t, s;
+        for (i = 0; i < pos.length; i += 9) {
+          v += pos[i] * (pos[i + 4] * pos[i + 8] - pos[i + 5] * pos[i + 7])
+             - pos[i + 1] * (pos[i + 3] * pos[i + 8] - pos[i + 5] * pos[i + 6])
+             + pos[i + 2] * (pos[i + 3] * pos[i + 7] - pos[i + 4] * pos[i + 6]);
+        }
+        if (v < 0) {
+          for (i = 0; i < pos.length; i += 9) {
+            for (t = 0; t < 3; t++) { s = pos[i + 3 + t]; pos[i + 3 + t] = pos[i + 6 + t]; pos[i + 6 + t] = s; }
+          }
+        }
+        return pos;
+      }
+      function mirrorZ(pos) {
+        var out = new Float32Array(pos.length), i;
+        for (i = 0; i < pos.length; i += 3) { out[i] = pos[i]; out[i + 1] = pos[i + 1]; out[i + 2] = 0 - pos[i + 2]; }
+        return orient(out);
+      }
+
+      // A closed solid from a list of rings (arrays of [x, y, z], all the same length, same direction), capped at both ends.
+      function loft(rings) {
+        var o = [], n = rings[0].length, i, j, k, a, b, c, d, cA = [0, 0, 0], cB = [0, 0, 0], first = rings[0], last = rings[rings.length - 1];
+        for (j = 0; j < n; j++) {
+          for (k = 0; k < 3; k++) { cA[k] += first[j][k] / n; cB[k] += last[j][k] / n; }
+        }
+        for (i = 0; i < rings.length - 1; i++) {
+          for (j = 0; j < n; j++) {
+            k = (j + 1) % n;
+            a = rings[i][j]; b = rings[i][k]; c = rings[i + 1][k]; d = rings[i + 1][j];
+            tri(o, a, b, c); tri(o, a, c, d);
+          }
+        }
+        for (j = 0; j < n; j++) {
+          k = (j + 1) % n;
+          tri(o, cB, last[j], last[k]);
+          tri(o, cA, first[k], first[j]);
+        }
+        return orient(new Float32Array(o));
+      }
+
+      // ---------------------------------------------------------------------
+      // The Blender models (shared/models-vehicle.js, made by tools/vehicle-maker/blender)
+      // ---------------------------------------------------------------------
+      var MODELS = window.MM_VEHICLE_MODELS || {}, COMMON = MODELS.common || { meta: {}, parts: {} };
+      var CAR_IDS = ['sedan', 'sport', 'hatch', 'suv', 'pickup', 'van'], CAR_NAMES = ['Sedan', 'Sport sedan', 'Hatchback', 'SUV', 'Pickup', 'Van'];
+      var UNIT = 1 / 200, meshCache = {};
+      function bytesOf(b64) {
+        var s = atob(b64), n = s.length, out = new Uint8Array(n), i;
+        for (i = 0; i < n; i++) out[i] = s.charCodeAt(i);
+        return out;
+      }
+      function varints(b64) {
+        var b = bytesOf(b64), out = [], i, v = 0, sh = 0;
+        for (i = 0; i < b.length; i++) {
+          v += (b[i] & 127) * Math.pow(2, sh);
+          if (b[i] & 128) sh += 7;
+          else { out.push(v); v = 0; sh = 0; }
+        }
+        return out;
+      }
+      // Unpacked model: v = [x, y, z, ...] in mm (x front, y across, z up), i = triangles, half = only the y >= 0 side is stored.
+      function model(set, key) {
+        var id = set + '/' + key, src, raw, n, v, idx, k, a, d, next = 0;
+        if (meshCache[id]) return meshCache[id];
+        src = MODELS[set] && MODELS[set].parts[key];
+        if (!src) return null;
+        raw = varints(src.v); n = raw.length / 3; v = new Float32Array(n * 3);
+        for (a = 0; a < 3; a++) {
+          d = 0;
+          for (k = 0; k < n; k++) { var q = raw[a * n + k]; d += q & 1 ? -(q + 1) / 2 : q / 2; v[k * 3 + a] = d * UNIT; }
+        }
+        idx = varints(src.i);
+        for (k = 0; k < idx.length; k++) { idx[k] = next - idx[k]; if (idx[k] === next) next++; }
+        meshCache[id] = { v: v, i: idx, half: src.h === 1 };
+        return meshCache[id];
+      }
+      // Triangles of a model with every point passed through put(x, y, z, out, at) (it writes the page's x, y up, z across).
+      function emit(m, put) {
+        var n = m.v.length / 3, pts = new Float32Array(n * 3), k, t, j, at = 0, out = new Float32Array(m.i.length * 3 * (m.half ? 2 : 1)), idx = m.i;
+        for (k = 0; k < n; k++) put(m.v[k * 3], m.v[k * 3 + 1], m.v[k * 3 + 2], pts, k * 3);
+        for (t = 0; t < idx.length; t++) { j = idx[t] * 3; out[at++] = pts[j]; out[at++] = pts[j + 1]; out[at++] = pts[j + 2]; }
+        if (m.half) {
+          for (t = 0; t < idx.length; t += 3) {
+            for (k = 0; k < 3; k++) { j = idx[t + 2 - k] * 3; out[at++] = pts[j]; out[at++] = pts[j + 1]; out[at++] = 0 - pts[j + 2]; }
+          }
+        }
+        return out;
+      }
+
+      // A smooth rising curve through (from, to) pairs, straight outside them. Stretching the model along each axis with
+      // one of these can never fold or tear it, so a watertight model stays watertight at every slider setting.
+      // slopes[i] fixes the slope at a knot; straight[i] keeps the piece after knot i a straight line.
+      function warp(xs, ys, slopes, straight) {
+        var n = xs.length, d = [], m = [], i, a, b;
+        for (i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+        for (i = 0; i < n; i++) {
+          if (slopes[i] !== undefined && slopes[i] !== null) m.push(slopes[i]);
+          else { a = d[Math.max(0, i - 1)]; b = d[Math.min(n - 2, i)]; m.push(2 * a * b / (a + b)); }
+        }
+        return function (x) {
+          var k = 0, h, t, m0, m1, t2, t3;
+          if (x <= xs[0]) return ys[0] + (x - xs[0]) * m[0];
+          if (x >= xs[n - 1]) return ys[n - 1] + (x - xs[n - 1]) * m[n - 1];
+          while (x > xs[k + 1]) k++;
+          h = xs[k + 1] - xs[k]; t = (x - xs[k]) / h;
+          if (straight && straight[k]) return ys[k] + d[k] * h * t;
+          m0 = Math.min(m[k], 2.9 * d[k]); m1 = Math.min(m[k + 1], 2.9 * d[k]); t2 = t * t; t3 = t2 * t;
+          return (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * h * m0 + (3 * t2 - 2 * t3) * ys[k + 1] + (t3 - t2) * h * m1;
+        };
+      }
+
+      // ---------------------------------------------------------------------
+      // The vehicle model: turns the sliders into three stretch curves (along, up, across) for the chosen vehicle, and
+      // keeps every setting possible: the wheels fit in their arches, the axle suits the wheel, the wheel wells follow.
+      // ---------------------------------------------------------------------
+      var DISH = 1.3;       // mm the wheel face sits below the outer edge of the tire
+      function vehicleModel(p) {
+        var id = CAR_IDS[clamp(Math.round(p.type) || 0, 0, CAR_IDS.length - 1)], M = MODELS[id].meta;
+        var R = clamp(p.wheelD / 2, 0.8 * M.R, 1.3 * M.R), s = R / M.R, clr = clamp(p.clearance, 0.2, 0.6), d = Math.min(p.axle / 2, 0.28 * R), rH = d + clr;
+        // Ride height: how far the tire bottoms reach below the chassis. The chassis prints on the shim, so it hangs this high.
+        var gh = clamp(p.rideH, clr + 0.8, Math.max(clr + 0.8, 0.32 * R));
+        // The axle stops inside the wheel: the hole is a short neck that opens into a chamber, the pin ends in a head wider
+        // than the neck, and the outer face of the wheel is closed, so no axle shows.
+        var dF = rH + 0.5, headLen = 1.2 * (dF - d) + 0.5, chamberLen = headLen + 2 * clr;
+        var wwMin = 1.2 + chamberLen + 1.2 + DISH, out = clamp(p.wheelOut, -4, 2), gapW = clr + 0.15, zcMin = d + 2.5;
+        var ax0 = M.R - M.gh, ax = R - gh, L0 = M.nose - M.tail, wb0 = M.xf - M.xr, h0 = M.Rw + 1.3, Rw = R + 0.8;
+        // along the car: the arches scale with the wheels, the overhangs and the doors take up the rest
+        var wb = clamp(p.wheelbase, Math.max(0.72 * wb0, 2 * h0 * s + 0.5 * (wb0 - 2 * h0)), 1.4 * wb0), shift = (wb - wb0) / 2;
+        var oF = M.nose - M.xf - h0, oR = M.xr - h0 - M.tail, over = clamp(p.length - wb - 2 * h0 * s, 0.7 * (oF + oR), 1.8 * (oF + oR)) / (oF + oR);
+        var xf = M.xf + shift, xr = M.xr - shift, a = h0 * s;
+        var L = wb + 2 * a + over * (oF + oR);
+        var X = warp([M.tail, M.xr - h0, M.xr + h0, M.xf - h0, M.xf + h0, M.nose], [xr - a - over * oR, xr - a, xr + a, xf - a, xf + a, xf + a + over * oF],
+          [1, s, s, s, s, 1], [0, 1, 0, 1, 0]);
+        // up: the arch top follows the wheel, then the belt line, then the roof
+        var t0 = ax0 + M.Rw, t1 = ax + Rw, belt = Math.max(p.bodyH, t1 + 0.62 * (M.belt - t0)), roof = belt + clamp(p.cabinH, 0.5 * (M.roof - M.belt), 1.8 * (M.roof - M.belt));
+        var Y = warp([0, t0, M.belt, M.roof], [0, t1, belt, roof], [t1 / t0, null, null, 1], [1, 0, 0]);
+        // across: the inner wall of the wheel wells moves with the wheel width, the sides with the width slider
+        var hub0 = Math.min(M.hubY[0], M.hubY[1]) - 0.5, W2 = Math.max(p.width / 2, (zcMin + gapW + wwMin - out) * M.W / hub0), zo = W2 * hub0 / M.W + out;
+        var ww = clamp(p.wheelW, wwMin, zo - gapW - zcMin), zc = zo - ww - gapW;
+        if (zc > W2 - 3.5) { zc = W2 - 3.5; ww = zo - gapW - zc; }
+        var Z = warp([0, M.well, M.W], [0, zc, W2], [zc / M.well, null, 1], [1, 0]);
+        var cell = Math.max(0.4, L / 170), pinDrop = Math.max(0, clr - (cell - 0.2));
+        // The shim under the tires is thick enough that the bottom of the wheel hole sits just above a cell centre of the
+        // print check's voxel grid (cells are L / 170 wide, at least 0.4 mm), so the check sees the hub right under the pin.
+        var kk = Math.ceil((0.4 + R - rH - 0.5 * cell - 0.1) / cell), shimT = 0.5 * cell + 0.1 + kk * cell - (R - rH);
+        // the chamber is round about the wheel axis and must clear the head at every turn of the wheel
+        var yb = -d - pinDrop, headTop = yb + 2 * dF - 0.6, headSide = Math.sqrt(dF * dF + Math.pow(yb + dF - 0.6, 2));
+        var foot = { x: M.foot[0].map(X), z: M.foot[1].map(Z) };
+        var neck = Math.max(1.2, ww - chamberLen - 1.2 - DISH), zi = zo - ww, zH0 = zi + neck + clr;
+        return {
+          id: id, M: M, L: L, W2: W2, R: R, Rw: Rw, ax: ax, d: d, rH: rH, clr: clr, gh: gh, dF: dF, headLen: headLen, chamberLen: chamberLen, pinDrop: pinDrop,
+          rC: Math.max(headTop, headSide) + clr, shimT: shimT, yBed: -(gh + shimT), axles: [xf, xr], xf: xf, xr: xr, X: X, Y: Y, Z: Z, foot: foot, belt: belt, roof: roof,
+          ww: ww, zo: zo, zi: zi, zc: zc, neck: neck, zH0: zH0, zH1: zH0 + headLen - 0.5, zH2: zH0 + headLen, rr: clamp(p.rimSize / 100, 0.6, 0.82) * R,
+          put: function (x, y, z, o, k) { o[k] = X(x); o[k + 1] = Y(z); o[k + 2] = y < 0 ? Z(-y) : 0 - Z(y); }
+        };
+      }
+      // Half width of the chassis bottom at x.
+      function footW(m, x) {
+        var xs = m.foot.x, k = 0;
+        if (x <= xs[0] || x >= xs[xs.length - 1]) return 0;
+        while (xs[k + 1] < x) k++;
+        return lerp(m.foot.z[k], m.foot.z[k + 1], (x - xs[k]) / (xs[k + 1] - xs[k]));
+      }
+      // One option of the kit for this vehicle, already stretched to size. dx moves it along the car.
+      function kit(m, key, dx) {
+        var g = model(m.id, key), pos, i;
+        if (!g) return null;
+        pos = emit(g, m.put);
+        if (dx) for (i = 0; i < pos.length; i += 3) pos[i] += dx;
+        return pos;
+      }
+
+      // ---------------------------------------------------------------------
+      // Wheels and axles: Blender tires and rims around a hub that is built here, because its fit depends on the tolerance
+      // ---------------------------------------------------------------------
+      // The neck and the chamber: a circle with a pointed top, so they print without a sagging roof.
+      function holeR(rH, th) {
+        var deg = ((th / DEG) % 360 + 360) % 360;
+        if (deg >= 45 && deg <= 90) return rH / Math.cos((deg - 45) * DEG);
+        if (deg > 90 && deg <= 135) return rH / Math.cos((deg - 135) * DEG);
+        return rH;
+      }
+      // The hub: a disc with the blind axle hole, closed on its outer face (the floor of the rim).
+      function hubShell(m, xc) {
+        var r = m.rr + 0.5, zf = m.zo - DISH, cEnd = m.zi + m.neck + m.chamberLen, prof, o = [], P = [], i, j, k, row, th, q, rad, last;
+        prof = [[r, zf, 0], [r, m.zi, 0], [0, m.zi, 1], [0, m.zi + m.neck, 1], [0, m.zi + m.neck, 3], [0, cEnd, 3]];
+        for (i = 0; i < prof.length; i++) {
+          row = [];
+          for (j = 0; j < SEG; j++) {
+            th = (j / SEG) * TAU; q = prof[i];
+            rad = q[2] === 1 ? holeR(m.rH, th) : q[2] === 3 ? holeR(m.rC, th) : q[0];
+            row.push([xc + rad * Math.cos(th), m.ax + rad * Math.sin(th), q[1]]);
+          }
+          P.push(row);
+        }
+        last = prof.length - 1;
+        for (j = 0; j < SEG; j++) {
+          k = (j + 1) % SEG;
+          tri(o, [xc, m.ax, zf], P[0][j], P[0][k]);
+          tri(o, [xc, m.ax, cEnd], P[last][k], P[last][j]);
+          for (i = 0; i < last; i++) { tri(o, P[i][j], P[i + 1][j], P[i + 1][k]); tri(o, P[i][j], P[i + 1][k], P[i][k]); }
+        }
+        return orient(new Float32Array(o));
+      }
+      // The tire: tread and sidewall from Blender, stretched between the rim and the wheel size, and to the wheel width.
+      function tireShell(m, style, xc) {
+        var C = COMMON.meta, k = (m.R - m.rr) / (C.tireR - C.tireRR), w = m.ww / C.tireW;
+        return emit(model('common', 'tire:' + style), function (x, y, z, o, at) {
+          var r = Math.sqrt(x * x + y * y), f = (m.rr + (r - C.tireRR) * k) / r;
+          o[at] = xc + x * f; o[at + 1] = m.ax + y * f; o[at + 2] = m.zo + z * w;
+        });
+      }
+      function rimShell(m, style, xc) {
+        var f = m.rr / COMMON.meta.rimR;
+        return emit(model('common', 'rim:' + style), function (x, y, z, o, at) { o[at] = xc + x * f; o[at + 1] = m.ax + y * f; o[at + 2] = m.zo - DISH + z; });
+      }
+      // A diamond with half-diagonal dd and a 1.2 mm flat at the bottom, at height yb. The flat means the lowest layer of
+      // the pin is a real line of plastic rather than a point, and the sides stay at 45 degrees. The head grows upward only,
+      // so its underside never gets shallower than 45 degrees.
+      function diamond(x, yb, z, dd) {
+        var t = 0.6, yc = yb + dd - t;
+        return [[x, yc + dd, z], [x - dd, yc, z], [x - t, yb, z], [x + t, yb, z], [x + dd, yc, z]];
+      }
+      // The pin runs level from inside the chassis wall, through the neck, and ends in its head inside the chamber.
+      function axleShell(m, xc) {
+        var yb = m.ax - m.pinDrop - m.d;
+        return loft([diamond(xc, yb, m.zc - 2.5, m.d), diamond(xc, yb, m.zH0, m.d), diamond(xc, yb, m.zH1, m.dF), diamond(xc, yb, m.zH2, m.dF)]);
+      }
+
+      // x stations from a to b, closer together at both ends where the shape changes fastest.
+      function stationsBetween(a, b, n) {
+        var out = [], i;
+        for (i = 0; i <= n; i++) out.push((a + b) / 2 - ((b - a) / 2) * Math.cos((Math.PI * i) / n));
+        return out;
+      }
+      // Print shim: a thin snap-off plate under the chassis and a curved cradle under each tire, 0.2 mm below them, so the
+      // body prints at ride height and the tires print fully round. Break it off after printing.
+      var SHIM_GAP = 0.2;
+      function shimShells(m) {
+        var out = [], yb = m.yBed, yt = -SHIM_GAP, zc = m.zc - 0.3, ends = [m.foot.x[0], m.foot.x[m.foot.x.length - 1]], cut = m.Rw + 0.8;
+        while (footW(m, ends[0]) < 4) ends[0] += 0.3;
+        while (footW(m, ends[1]) < 4) ends[1] -= 0.3;
+        // the plate reaches a little past the chassis, under the lower edges of the bumpers and sills
+        var e0 = ends[0], e1 = ends[1], wide = function (x) { return footW(m, clamp(x, e0, e1)); };
+        ends = [e0 - 0.9, e1 + 0.9];
+        // a strip of shim along x between a and b, from zlo(x) to zhi(x), always inside the flat of the chassis bottom
+        function strip(a, b, zlo, zhi) {
+          return loft(stationsBetween(a, b, Math.max(4, Math.round((b - a) / 3))).map(function (x) {
+            var lo = zlo(x), hi = Math.max(zhi(x), lo + 0.3);
+            return [[x, yb, lo], [x, yb, hi], [x, yt, hi], [x, yt, lo]];
+          }));
+        }
+        function inner(x) { return Math.min(zc, wide(x)); }
+        out.push(strip(ends[0], ends[1], function (x) { return -inner(x); }, inner));
+        [[m.xf + cut, ends[1]], [ends[0], m.xr - cut], [m.xr + cut, m.xf - cut]].forEach(function (sg) {
+          if (sg[1] - sg[0] < 3) return;
+          var s1 = strip(sg[0], sg[1], function (x) { return inner(x) - 0.4; }, function (x) { return wide(x) + 0.9; });
+          out.push(s1, mirrorZ(s1));
+        });
+        m.axles.forEach(function (xc) {
+          var dmax = (m.R + SHIM_GAP) * Math.sin(52 * DEG), z0 = m.zi + 0.3, z1 = m.zo - 0.3, q, dx, yTop, rings = [], cr;
+          // rectangles in y and z, one per x: the cap polygons stay convex (the cradle is a crescent seen from the side)
+          for (q = 0; q <= 10; q++) {
+            dx = -dmax + (2 * dmax * q) / 10;
+            yTop = m.ax - Math.sqrt(Math.max(0, (m.R + SHIM_GAP) * (m.R + SHIM_GAP) - dx * dx));
+            rings.push([[xc + dx, yb, z0], [xc + dx, yb, z1], [xc + dx, yTop, z1], [xc + dx, yTop, z0]]);
+          }
+          cr = loft(rings);
+          out.push(cr, mirrorZ(cr));
+        });
+        return concat(out);
+      }
+
+      // ---- Part catalog: every add-on part, grouped for the Add-ons menu ----
+      // The parts are Blender models of a 10 mm part: x across, y up (or forward on a flat panel), z out of the surface.
+      var CATS = [
+        { id: 'lights', label: 'Lights', where: 'Front, back or sides' },
+        { id: 'mirrors', label: 'Mirrors', where: 'Cabin sides and doors' },
+        { id: 'wings', label: 'Wings', where: 'Trunk, bumpers, sides' },
+        { id: 'roof', label: 'Roof & hood', where: 'Roof or hood' },
+        { id: 'exhaust', label: 'Exhaust', where: 'Rear bumper or sides' },
+        { id: 'badges', label: 'Badges', where: 'Any flat panel' },
+        { id: 'fun', label: 'Fun', where: 'Roof, hood or sides' }
+      ];
+      var HANDED = { mirror: 1, mirror_sq: 1, mirror_race: 1, gills: 1, sidepipe: 1, flame: 1, flag: 1 }; // have a front and a back
+      var PARTS = (COMMON.meta.catalog || []).map(function (q) {
+        return { id: q[0], name: q[1], cat: q[2], size: q[3], fn: function (S, hs) {
+          var f = S / 10;
+          return [emit(model('common', 'part:' + q[0]), function (x, y, z, o, at) { o[at] = x * f; o[at + 1] = y * f; o[at + 2] = z > 0 ? z * f * hs : z; })];
+        } };
+      });
+      var PART_BY_ID = {};
+      PARTS.forEach(function (P) { PART_BY_ID[P.id] = P; });
+      function stampLocal(type, S, hs) { return (PART_BY_ID[type] || PART_BY_ID.exhaust).fn(S, hs); }
+
+      // Pictures for the menus: Blender renders in one sheet (COMMON.thumbs).
+      function thumb(key) {
+        var T = MODELS.thumbs, k = T ? T.keys.indexOf(key) : -1;
+        if (k < 0) return '';
+        return '<span class="mm-thumb" style="background-image:url(' + T.src + ');background-size:' + (T.cols * 100) + '% ' + (T.rows * 100) + '%;background-position:' +
+          (T.cols > 1 ? (k % T.cols) / (T.cols - 1) * 100 : 0).toFixed(3) + '% ' + (T.rows > 1 ? Math.floor(k / T.cols) / (T.rows - 1) * 100 : 0).toFixed(3) + '%"></span>';
+      }
+      function partIcon(id) { return thumb('part:' + id); }
+
+      // Orientation of a stamp on a surface point: c is the surface normal, b is up (forward on a flat top), then turned.
+      function stampBasis(st) {
+        var n = [st.nx, st.ny, st.nz], ref = Math.abs(n[1]) > 0.85 ? [1, 0, 0] : [0, 1, 0];
+        var dot = ref[0] * n[0] + ref[1] * n[1] + ref[2] * n[2], b = [ref[0] - n[0] * dot, ref[1] - n[1] * dot, ref[2] - n[2] * dot];
+        var bl = Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]) || 1;
+        b = [b[0] / bl, b[1] / bl, b[2] / bl];
+        var a = [b[1] * n[2] - b[2] * n[1], b[2] * n[0] - b[0] * n[2], b[0] * n[1] - b[1] * n[0]];
+        var ca = Math.cos((st.rot || 0) * DEG), sa = Math.sin((st.rot || 0) * DEG);
+        var a2 = [a[0] * ca - b[0] * sa, a[1] * ca - b[1] * sa, a[2] * ca - b[2] * sa], b2 = [b[0] * ca + a[0] * sa, b[1] * ca + a[1] * sa, b[2] * ca + a[2] * sa];
+        return { a: a2, b: b2, c: n };
+      }
+      function stampPositions(st) {
+        var bs = stampBasis(st), parts = stampLocal(st.type, st.size, st.raise), out = [];
+        var turn = HANDED[st.type] && Math.abs(st.ny) <= 0.85 && st.nz < 0 ? -1 : 1; // on the left side the part is mirrored, so it still faces forward
+        parts.forEach(function (pos) {
+          var o = new Float32Array(pos.length), i, x, y, z;
+          for (i = 0; i < pos.length; i += 3) {
+            x = pos[i] * turn; y = pos[i + 1]; z = pos[i + 2];
+            o[i] = st.x + bs.a[0] * x + bs.b[0] * y + bs.c[0] * z;
+            o[i + 1] = st.y + bs.a[1] * x + bs.b[1] * y + bs.c[1] * z;
+            o[i + 2] = st.z + bs.a[2] * x + bs.b[2] * y + bs.c[2] * z;
+          }
+          out.push(orient(o));
+        });
+        return concat(out);
+      }
+      var STAMP_SURFACES = { body: 1, cabin: 1, windows: 1, headlights: 1, taillights: 1, trim: 1, detail: 1, spoiler: 1, exhaust: 1, gear: 1, bed: 1, stamp: 1 };
+      function newStamp(hit, p) {
+        return { type: stampType, size: p.stampSize, raise: p.stampRaise, rot: p.stampRotation,
+          x: hit.point.x, y: hit.point.y, z: hit.point.z, nx: hit.normal.x, ny: hit.normal.y, nz: hit.normal.z };
+      }
+
+      // ---------------------------------------------------------------------
+      // Build
+      // ---------------------------------------------------------------------
+      function build(p) {
+        var m = vehicleModel(p), meshes = [], tires = [], rims = [], axles = [], trim, rb = Math.round(p.rbump), lamp = Math.round(p.lights), tail = Math.round(p.taillights);
+        lastModel = m;
+        function opt(key, v) { v = Math.round(v); return v > 0 ? kit(m, key + ':' + v) : null; }
+        function add(name, list, color) {
+          list = list.filter(function (x) { return x; });
+          if (list.length) meshes.push({ name: name, positions: concat(list), color: color, singlePart: true });
+        }
+        m.axles.forEach(function (xc) { var ax = axleShell(m, xc); axles.push(ax, mirrorZ(ax)); });
+        add('body', [kit(m, 'body')].concat(axles), BODY_COLOR);
+        add('cabin', [kit(m, 'cabin')], BODY_COLOR);
+        if (Math.round(p.windows) >= 1) add('windows', [kit(m, 'windows')], '#252a33');
+        add('headlights', [opt('head', lamp)], '#eef3f8');
+        add('taillights', [opt('tail', tail)], '#e5484d');
+        trim = [kit(m, 'trim'), kit(m, 'grille:' + Math.round(p.grille)), opt('headtrim', lamp), opt('tailtrim', tail), opt('fbump', p.fbump), opt('rbump', rb), opt('flares', p.flares), opt('steps', p.steps)];
+        add('trim', trim, '#30343e');
+        add('detail', [opt('hood', p.hood), opt('mirrors', p.mirrors), opt('handles', p.handles)], BODY_COLOR);
+        add('spoiler', [opt('spoiler', p.spoiler)], BODY_COLOR);
+        // a deep rear bumper pushes the exhaust tips back
+        if (Math.round(p.exhaust)) add('exhaust', [kit(m, 'exhaust:' + Math.round(p.exhaust), -[0, 1.0, 0.8, 2.6][rb])], '#aeb6c2');
+        add('gear', [opt('roof', p.roof)], '#30343e');
+        if (m.M.bed) add('bed', [opt('bed', p.bed)], '#30343e');
+        m.axles.forEach(function (xc) {
+          var hub = hubShell(m, xc), tire = tireShell(m, Math.round(p.tireStyle), xc), rim = rimShell(m, Math.round(p.rimStyle), xc);
+          tires.push(hub, mirrorZ(hub), tire, mirrorZ(tire)); rims.push(rim, mirrorZ(rim));
+        });
+        add('tire', tires, '#2f333c');
+        add('rim', rims, '#c3cad4');
+        stamps.forEach(function (st) {
+          var pos = stampPositions(st);
+          if (pos.length) meshes.push({ name: 'stamp', positions: pos, color: '#30343e', singlePart: true });
+        });
+        if (Math.round(p.shim) >= 1) meshes.push({ name: 'shim', positions: shimShells(m), color: '#c9ced6', singlePart: true });
+        if (refreshUI) refreshUI();
+        return meshes;
+      }
+
+      function slider(group, key, label, unit, min, max, step, value) {
+        return { group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value };
+      }
+      function choice(group, key, label, names, value) {
+        return { group: group, key: key, label: label, unit: '', min: 0, max: names.length - 1, step: 1, value: value, options: names, format: function (v) { return names[Math.round(v)]; } };
+      }
+      var BODY_COLOR = '#f58a3a';
+      // The size a vehicle was modelled at, as slider values.
+      function sizesOf(i) {
+        var M = MODELS[CAR_IDS[i]].meta, half = function (v) { return Math.round(v * 2) / 2; };
+        return { type: i, length: half(M.nose - M.tail), width: half(2 * M.W), bodyH: half(M.belt), cabinH: half(M.roof - M.belt), wheelbase: half(M.xf - M.xr), wheelD: half(2 * M.R),
+          wheelW: half(Math.min(M.hubY[0], M.hubY[1]) - 1.45 - M.well), rideH: M.gh };
+      }
+      var BASE = {
+        wheelOut: -0.5, rimStyle: 1, rimSize: 72, tireStyle: 1, lights: 1, taillights: 1, windows: 1, grille: 1, fbump: 1, rbump: 1, flares: 0, steps: 0, hood: 0, spoiler: 0, roof: 0, bed: 0,
+        mirrors: 1, handles: 1, exhaust: 1, shim: 1, clearance: 0.3, axle: 6, stampSize: 14, stampRaise: 1, stampRotation: 0
+      };
+      var STOCK = [
+        {},
+        { rimStyle: 3, fbump: 2, rbump: 2, steps: 1, spoiler: 3, hood: 1, exhaust: 3 },
+        { rimStyle: 7, spoiler: 1, grille: 2 },
+        { rimStyle: 2, tireStyle: 2, fbump: 3, rbump: 3, flares: 1, roof: 1, grille: 2, exhaust: 0 },
+        { rimStyle: 6, tireStyle: 3, fbump: 3, rbump: 3, flares: 2, steps: 2, grille: 3, exhaust: 0 },
+        { rimStyle: 5, grille: 2, exhaust: 1 }
+      ];
+      function mix() {
+        var o = {}, i;
+        for (i = 0; i < arguments.length; i++) Object.keys(arguments[i]).forEach(function (k) { o[k] = this[k]; }, arguments[i]);
+        return o;
+      }
+      function valuesOf(ty) { return ty.values; }
+      var TYPES = CAR_NAMES.map(function (label, i) { return { id: CAR_IDS[i], label: label, values: mix(BASE, sizesOf(i), STOCK[i]) }; });
+      var DEFAULTS = TYPES[0].values;
+      // Ready-made builds for the Garage: a vehicle with a matching kit.
+      var BUILDS = [
+        { id: 'hotrod', label: 'Street racer', values: mix(TYPES[1].values, { rimStyle: 8, spoiler: 4, hood: 4, flares: 2, tireStyle: 0, grille: 4, lights: 3 }) },
+        { id: 'rally', label: 'Rally hatch', values: mix(TYPES[2].values, { tireStyle: 4, roof: 2, spoiler: 3, hood: 2, flares: 2, fbump: 4, rimStyle: 1, lights: 2 }) },
+        { id: 'overland', label: 'Overlander', values: mix(TYPES[3].values, { tireStyle: 3, rimStyle: 6, fbump: 4, flares: 2, steps: 2, roof: 5, wheelD: 24, bodyH: 28 }) },
+        { id: 'baja', label: 'Baja truck', values: mix(TYPES[4].values, { bed: 2, roof: 2, fbump: 4, wheelD: 25, bodyH: 29, hood: 1 }) }
+      ];
+
+      // ---------------------------------------------------------------------
+      // Garage menu (the first tab): picture cards in a game-style customisation screen
+      // ---------------------------------------------------------------------
+      var N_RIM = ['Moon disc', 'Five spoke', 'Six spoke', 'Split spoke', 'Turbine', 'Steelie', 'Beadlock', 'Mesh', 'Deep dish'], N_TIRE = ['Slick', 'Street', 'Off-road', 'Mud', 'Rally'];
+      var N_FBUMP = ['Stock', 'Lip', 'Splitter', 'Steel bumper', 'Bull bar'], N_RBUMP = ['Stock', 'Bumper', 'Diffuser', 'Steel bumper'], N_GRILLE = ['Smooth', 'Mesh', 'Slats', 'Truck', 'Vertical'];
+      var N_FLARE = ['None', 'Subtle', 'Bolt-on'], N_STEP = ['None', 'Side skirts', 'Running boards'], N_HOOD = ['Flat', 'Scoop', 'Vents', 'Bulge', 'Blower'];
+      var N_SPOILER = ['None', 'Lip', 'Ducktail', 'Wing', 'Tall wing'], N_ROOF = ['None', 'Rack', 'Lamp bar', 'Shark fin', 'Antenna', 'Roof box'], N_BED = ['Open', 'Cover', 'Roll bar', 'Cargo'];
+      var N_MIRROR = ['Off', 'Standard', 'Large'], N_EXHAUST = ['None', 'Single', 'Dual', 'Quad'], N_LIGHT = ['Off', 'Stock', 'Round', 'Slim', 'Square'], N_OFF_ON = ['Off', 'On'];
+
+      var GARAGE = [
+        { id: 'vehicle', label: 'Vehicle', sections: [{ title: 'Choose your ride', type: TYPES }, { title: 'Custom builds', type: BUILDS }] },
+        { id: 'wheels', label: 'Wheels', sections: [
+          { title: 'Rims', key: 'rimStyle', names: N_RIM, pic: 'rim' }, { title: 'Tires', key: 'tireStyle', names: N_TIRE, pic: 'tire' }
+        ] },
+        { id: 'kit', label: 'Body kit', sections: [
+          { title: 'Front bumper', key: 'fbump', names: N_FBUMP }, { title: 'Rear bumper', key: 'rbump', names: N_RBUMP }, { title: 'Spoiler', key: 'spoiler', names: N_SPOILER },
+          { title: 'Fender flares', key: 'flares', names: N_FLARE }, { title: 'Sides', key: 'steps', names: N_STEP }, { title: 'Hood', key: 'hood', names: N_HOOD }
+        ] },
+        { id: 'lights', label: 'Lights', sections: [
+          { title: 'Headlights', key: 'lights', names: N_LIGHT, pic: 'head' }, { title: 'Taillights', key: 'taillights', names: N_LIGHT, pic: 'tail' }, { title: 'Grille', key: 'grille', names: N_GRILLE }
+        ] },
+        { id: 'extras', label: 'Extras', sections: [
+          { title: 'Roof', key: 'roof', names: N_ROOF }, { title: 'Pickup bed', key: 'bed', names: N_BED, only: 'pickup' }, { title: 'Mirrors', key: 'mirrors', names: N_MIRROR }, { title: 'Exhaust', key: 'exhaust', names: N_EXHAUST }
+        ] }
+      ];
+      var STAT_MAX = { length: 160, width: 64, height: 56, wheel: 28 };
+
+      var showIso = null; // the first view is three-quarter, not from the side
+      function buildGarage(container, api) {
+        function h(tag, attrs, text) {
+          var node = document.createElement(tag);
+          Object.keys(attrs || {}).forEach(function (k) {
+            if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+            else node.setAttribute(k, attrs[k]);
+          });
+          if (text) node.textContent = text;
+          return node;
+        }
+        var root = h('div', { class: 'mm-garage' }), rail = h('div', { class: 'mm-garage-rail', role: 'tablist' }), pages = {}, railBtns = {}, cards = [], typeCards = [], onlyFor = [], stats = {}, reframe = false, title = h('div', { class: 'mm-garage-title' }, 'GARAGE');
+        function card(label, iconSvg, onclick) {
+          var b = h('button', { class: 'mm-gcard', type: 'button', 'aria-pressed': 'false', onclick: onclick });
+          var ic = h('span', { class: 'mm-gcard-ico' });
+          ic.innerHTML = iconSvg;
+          b.appendChild(ic);
+          b.appendChild(h('span', { class: 'mm-gcard-name' }, label));
+          return b;
+        }
+        function showPage(id) {
+          Object.keys(pages).forEach(function (k) { pages[k].hidden = k !== id; railBtns[k].setAttribute('aria-selected', String(k === id)); });
+        }
+        // header: the current vehicle and its size meters
+        var head = h('div', { class: 'mm-garage-head' });
+        head.appendChild(title);
+        [['length', 'Length'], ['width', 'Width'], ['height', 'Height'], ['wheel', 'Wheels']].forEach(function (s) {
+          var row = h('div', { class: 'mm-stat' }), bar = h('span', { class: 'mm-stat-bar' }), fill = h('i', {}), val = h('b', {}, '');
+          bar.appendChild(fill);
+          row.appendChild(h('span', {}, s[1]));
+          row.appendChild(bar);
+          row.appendChild(val);
+          head.appendChild(row);
+          stats[s[0]] = { fill: fill, val: val };
+        });
+        root.appendChild(head);
+        GARAGE.forEach(function (cat, ci) {
+          var btn = h('button', { class: 'mm-grail-btn', type: 'button', role: 'tab', 'aria-selected': 'false', onclick: function () { showPage(cat.id); } }, cat.label);
+          railBtns[cat.id] = btn; rail.appendChild(btn);
+          var page = h('div', { class: 'mm-garage-page', hidden: '' });
+          cat.sections.forEach(function (sec) {
+            var head2 = h('h3', { class: 'mm-garage-sec' }, sec.title), grid = h('div', { class: 'mm-gcards' });
+            page.appendChild(head2);
+            if (sec.only) onlyFor.push([sec.only, head2, grid]);
+            if (sec.type) {
+              sec.type.forEach(function (ty) {
+                var b = card(ty.label, thumb('type:' + ty.id), function () { reframe = true; api.setParams(valuesOf(ty)); });
+                b.setAttribute('data-type', ty.id);
+                typeCards.push(b); grid.appendChild(b);
+              });
+            } else {
+              sec.names.forEach(function (name, i) {
+                var b = card(name, thumb((sec.pic || sec.key) + ':' + i), function () { var o = {}; o[sec.key] = i; api.setParams(o); });
+                b.setAttribute('data-key', sec.key); b.setAttribute('data-i', String(i));
+                cards.push(b); grid.appendChild(b);
+              });
+            }
+            page.appendChild(grid);
+          });
+          pages[cat.id] = page; root.appendChild(page);
+        });
+        root.insertBefore(rail, root.children[1]);
+        root.appendChild(h('p', { class: 'mm-note' }, 'Pick a vehicle or a custom build first (it sets the sizes and parts), then customise. The Parametric tab has every size slider, Add-ons places extra parts by tapping the car, and Color paints it. Print on the grey shim and snap it off afterwards.'));
+        container.appendChild(root);
+        showPage('vehicle');
+        refreshUI = function () {
+          var p = api.params, m = lastModel, matched = '';
+          cards.forEach(function (b) { b.setAttribute('aria-pressed', String(Math.round(p[b.getAttribute('data-key')]) === Number(b.getAttribute('data-i')))); });
+          TYPES.concat(BUILDS).forEach(function (ty) {
+            var v = valuesOf(ty), same = Object.keys(v).every(function (k) { return k.indexOf('stamp') === 0 || p[k] === v[k]; });
+            if (same && !matched) matched = ty.id;
+          });
+          typeCards.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-type') === matched)); });
+          onlyFor.forEach(function (q) { q[1].hidden = q[2].hidden = !m || m.id !== q[0]; });
+          title.textContent = (matched ? TYPES.concat(BUILDS).filter(function (ty) { return ty.id === matched; })[0].label : 'Custom ' + CAR_NAMES[Math.round(p.type)]).toUpperCase();
+          if (m) {
+            var vals = { length: m.L, width: m.W2 * 2, height: m.roof + m.gh, wheel: m.R * 2 };
+            Object.keys(stats).forEach(function (k) { stats[k].val.textContent = Math.round(vals[k]) + ' mm'; stats[k].fill.style.width = clamp(vals[k] / STAT_MAX[k], 0.05, 1) * 100 + '%'; });
+          }
+          if (reframe) { reframe = false; setTimeout(function () { api.centerCamera('iso'); }, 0); } // another vehicle has another size
+        };
+        refreshUI();
+        showIso = function () { api.centerCamera('iso'); };
+      }
+
+      window.MM_GENERATOR = {
+        code: 'MM-105',
+        printCheckOptions: { bridgeGap: 0.8 }, // the print-in-place gaps (axle, shim) are thinner than the check's grid
+        category: 'TOYS // VEHICLES',
+        title: 'Vehicle Generator',
+        fileName: 'Vehicle',
+        palette: [
+          { name: 'Tangerine', color: '#f58a3a' }, { name: 'Cherry Red', color: '#ef6f6c' },
+          { name: 'Sunny Yellow', color: '#f6d365' }, { name: 'Mint', color: '#a7e3c4' },
+          { name: 'Deep Teal', color: '#1f8f9b' }, { name: 'Sky Blue', color: '#4a9be0' },
+          { name: 'Bone White', color: '#f1f5f9' }, { name: 'Charcoal', color: '#3b3f4a' }
+        ],
+        defaultColor: BODY_COLOR,
+        creaseShading: 38,
+        tabsFirst: true,
+        coloredTabs: ['garage', 'parts'],
+        onStage: function () { if (showIso) showIso(); },
+        // Sculpt tab: a tire, its hub face and its hidden axle pin move and stretch together as one wheel.
+        sculptLink: function (name, lo, hi) {
+          var m = lastModel, cx = (lo[0] + hi[0]) / 2, cz = (lo[2] + hi[2]) / 2;
+          if (!m || (name !== 'tire' && name !== 'rim' && !(name === 'body' && hi[0] - lo[0] < 2 * m.R))) return null;
+          var key = (cx > 0 ? 'Front' : 'Rear') + (cz > 0 ? ' right' : ' left');
+          return { key: key, label: key + ' wheel' };
+        },
+        partNames: {
+          body: 'Car body', cabin: 'Roof and pillars', windows: 'Windows', headlights: 'Headlights', taillights: 'Taillights', trim: 'Trim (bumpers, grille, flares, steps)',
+          detail: 'Mirrors, handles, hood', exhaust: 'Exhaust tips', spoiler: 'Spoiler', gear: 'Roof gear', bed: 'Cargo bed', tire: 'Tires', rim: 'Wheel faces', stamp: 'Add-on part', shim: 'Print shim (snap off)'
+        },
+        parameters: [
+          choice('Body', 'type', 'Body (the Garage also sets its sizes and parts)', CAR_NAMES, DEFAULTS.type),
+          slider('Body', 'length', 'Length', ' mm', 85, 165, 0.5, DEFAULTS.length),
+          slider('Body', 'width', 'Width (widens by itself if the wheels need room)', ' mm', 38, 64, 0.5, DEFAULTS.width),
+          slider('Body', 'bodyH', 'Body height (raised to clear the wheels)', ' mm', 18, 36, 0.5, DEFAULTS.bodyH),
+          slider('Body', 'cabinH', 'Cabin height (low = chopped roof)', ' mm', 7, 34, 0.5, DEFAULTS.cabinH),
+          slider('Wheels', 'wheelD', 'Wheel size (the arches follow)', ' mm', 14, 28, 0.5, DEFAULTS.wheelD),
+          slider('Wheels', 'wheelW', 'Wheel width', ' mm', 6, 12, 0.5, DEFAULTS.wheelW),
+          slider('Wheels', 'wheelbase', 'Distance between axles', ' mm', 45, 115, 0.5, DEFAULTS.wheelbase),
+          slider('Wheels', 'wheelOut', 'Wheel position (0 = flush with the body, - tucked in)', ' mm', -4, 2, 0.5, DEFAULTS.wheelOut),
+          slider('Wheels', 'rideH', 'Ride height (tires below the chassis)', ' mm', 1.1, 4, 0.1, DEFAULTS.rideH),
+          choice('Wheels', 'rimStyle', 'Rims', N_RIM, DEFAULTS.rimStyle),
+          slider('Wheels', 'rimSize', 'Rim size', '%', 60, 82, 1, DEFAULTS.rimSize),
+          choice('Wheels', 'tireStyle', 'Tires', N_TIRE, DEFAULTS.tireStyle),
+          choice('Kit', 'fbump', 'Front bumper', N_FBUMP, DEFAULTS.fbump),
+          choice('Kit', 'rbump', 'Rear bumper', N_RBUMP, DEFAULTS.rbump),
+          choice('Kit', 'grille', 'Grille', N_GRILLE, DEFAULTS.grille),
+          choice('Kit', 'spoiler', 'Spoiler', N_SPOILER, DEFAULTS.spoiler),
+          choice('Kit', 'flares', 'Fender flares', N_FLARE, DEFAULTS.flares),
+          choice('Kit', 'steps', 'Sides', N_STEP, DEFAULTS.steps),
+          choice('Kit', 'hood', 'Hood', N_HOOD, DEFAULTS.hood),
+          choice('Kit', 'roof', 'Roof', N_ROOF, DEFAULTS.roof),
+          choice('Kit', 'bed', 'Pickup bed (pickup only)', N_BED, DEFAULTS.bed),
+          choice('Details', 'lights', 'Headlights', N_LIGHT, DEFAULTS.lights),
+          choice('Details', 'taillights', 'Taillights', N_LIGHT, DEFAULTS.taillights),
+          choice('Details', 'windows', 'Windows', N_OFF_ON, DEFAULTS.windows),
+          choice('Details', 'mirrors', 'Mirrors', N_MIRROR, DEFAULTS.mirrors),
+          choice('Details', 'handles', 'Door handles', N_OFF_ON, DEFAULTS.handles),
+          choice('Details', 'exhaust', 'Exhaust', N_EXHAUST, DEFAULTS.exhaust),
+          choice('Print fit', 'shim', 'Print shim (snap-off support that holds the car at ride height)', N_OFF_ON, DEFAULTS.shim),
+          slider('Print fit', 'clearance', 'Tolerance: air gap between axle and wheel (0.3 suits most printers)', ' mm', 0.2, 0.6, 0.05, DEFAULTS.clearance),
+          slider('Print fit', 'axle', 'Axle thickness', ' mm', 4.8, 8, 0.2, DEFAULTS.axle),
+          { group: 'Part size', tab: 'parts', key: 'stampSize', label: 'Part size', unit: ' mm', min: 6, max: 30, step: 1, value: DEFAULTS.stampSize },
+          { group: 'Part size', tab: 'parts', key: 'stampRaise', label: 'Part height', unit: 'x', min: 0.6, max: 1.8, step: 0.1, value: DEFAULTS.stampRaise },
+          { group: 'Part size', tab: 'parts', key: 'stampRotation', label: 'Turn', unit: '°', min: 0, max: 355, step: 5, value: DEFAULTS.stampRotation }
+        ],
+        presets: TYPES.concat(BUILDS).map(function (ty) { return { label: ty.label, values: ty.values }; }),
+        tabs: [{
+          id: 'garage',
+          label: 'Garage',
+          hint: 'Pick parts in the Garage, then orbit to look',
+          mount: function (container, api) { buildGarage(container, api); }
+        }, {
+          id: 'parts',
+          label: 'Add-ons',
+          hint: 'Tap the car to place the part',
+          mount: function (container, api) {
+            function h(tag, attrs, text) {
+              var node = document.createElement(tag);
+              Object.keys(attrs || {}).forEach(function (k) {
+                if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
+                else node.setAttribute(k, attrs[k]);
+              });
+              if (text) node.textContent = text;
+              return node;
+            }
+            var root = h('div', { class: 'mm-garage mm-addons' }), cardBtns = {}, pages = {}, railBtns = {};
+            // what is selected now: a big picture, its name and where it goes
+            var sel = h('div', { class: 'mm-addon-sel' }), selIco = h('span', { class: 'mm-addon-sel-ico' }), selTxt = h('div', { class: 'mm-addon-sel-txt' });
+            var selName = h('b', {}, ''), selWhere = h('span', {}, ''), selStep = h('em', {}, '1. Pick a part   2. Tap the car to place it');
+            selTxt.appendChild(selName); selTxt.appendChild(selWhere); selTxt.appendChild(selStep);
+            sel.appendChild(selIco); sel.appendChild(selTxt);
+            root.appendChild(sel);
+            function showSel() {
+              var P = PART_BY_ID[stampType] || PARTS[0], cat = CATS.filter(function (c) { return c.id === P.cat; })[0];
+              selIco.innerHTML = partIcon(P.id);
+              selName.textContent = P.name;
+              selWhere.textContent = 'Goes on: ' + cat.where;
+              Object.keys(cardBtns).forEach(function (k) { cardBtns[k].setAttribute('aria-pressed', String(k === P.id)); });
+            }
+            function showPage(id) {
+              Object.keys(pages).forEach(function (k) { pages[k].hidden = k !== id; railBtns[k].setAttribute('aria-selected', String(k === id)); });
+            }
+            var rail = h('div', { class: 'mm-garage-rail', role: 'tablist' });
+            CATS.forEach(function (cat) {
+              var btn = h('button', { class: 'mm-grail-btn', type: 'button', role: 'tab', 'aria-selected': 'false', onclick: function () { showPage(cat.id); } }, cat.label);
+              railBtns[cat.id] = btn; rail.appendChild(btn);
+              pages[cat.id] = h('div', { class: 'mm-garage-page mm-gcards mm-pgrid', hidden: '' });
+              root.appendChild(pages[cat.id]);
+            });
+            root.insertBefore(rail, selTxt.parentNode.nextSibling);
+            PARTS.forEach(function (P) {
+              var b = h('button', { class: 'mm-gcard', type: 'button', 'aria-pressed': 'false', title: P.name, onclick: function () {
+                stampType = P.id;
+                showSel();
+                showPage(P.cat);
+                api.setParams({ stampSize: P.size, stampRaise: 1 });
+              } });
+              var ic = h('span', { class: 'mm-gcard-ico' });
+              ic.innerHTML = partIcon(P.id);
+              b.appendChild(ic);
+              b.appendChild(h('span', { class: 'mm-gcard-name' }, P.name));
+              cardBtns[P.id] = b;
+              pages[P.cat].appendChild(b);
+            });
+            root.appendChild(h('p', { class: 'mm-note' }, PARTS.length + ' parts in ' + CATS.length + ' groups. Hover the car to preview, tap to place. Part size, height and turn are in the sliders below and apply to the next part you place. Parts stay put when you change other sliders.'));
+            root.appendChild(h('h3', { class: 'mm-garage-sec' }, 'Placed parts'));
+            var list = h('div', { class: 'mm-plist' });
+            var undo = h('button', { class: 'mm-btn', type: 'button', onclick: function () {
+              if (!stamps.length) return;
+              stamps.pop();
+              api.rebuild();
+            } }, 'Undo last part');
+            var clear = h('button', { class: 'mm-btn', type: 'button', onclick: function () {
+              if (!stamps.length) return;
+              stamps = [];
+              api.rebuild();
+            } }, 'Clear all');
+            var brow = h('div', { class: 'mm-export-row' });
+            brow.appendChild(undo);
+            brow.appendChild(clear);
+            root.appendChild(list);
+            root.appendChild(brow);
+            container.appendChild(root);
+            showPage(PART_BY_ID[stampType] ? PART_BY_ID[stampType].cat : CATS[0].id);
+            showSel();
+            var prev = refreshUI;
+            stampUI = function () {
+              undo.disabled = clear.disabled = stamps.length === 0;
+              list.textContent = '';
+              if (!stamps.length) { list.appendChild(h('p', { class: 'mm-note' }, 'None yet. Tap the car to place the selected part.')); return; }
+              stamps.forEach(function (st, i) {
+                var P = PART_BY_ID[st.type], r = h('div', { class: 'mm-plist-row' });
+                var ic = h('span', { class: 'mm-plist-ico' });
+                if (P) ic.innerHTML = partIcon(P.id);
+                r.appendChild(ic);
+                r.appendChild(h('span', { class: 'mm-plist-name' }, (P ? P.name : st.type) + ', ' + Math.round(st.size) + ' mm'));
+                r.appendChild(h('button', { class: 'mm-plist-x', type: 'button', 'aria-label': 'Remove ' + (P ? P.name : st.type), onclick: function () { stamps.splice(i, 1); api.rebuild(); } }, 'x'));
+                list.appendChild(r);
+              });
+            };
+            refreshUI = function () { if (prev) prev(); stampUI(); };
+            stampUI();
+          },
+          onHover: function (hit, api) {
+            if (!hit || !STAMP_SURFACES[hit.meshName]) { api.setPreview(null); return; }
+            api.setPreview({ positions: stampPositions(newStamp(hit, api.params)) });
+          },
+          onPick: function (hit, api) {
+            if (!hit || !STAMP_SURFACES[hit.meshName]) { api.toast('Tap the body or roof of the car to place a part'); return; }
+            stamps.push(newStamp(hit, api.params));
+            api.rebuild();
+          }
+        }],
+        partCatalog: { parts: PARTS, local: stampLocal },
+        embedState: { get: function () { return stamps; }, set: function (v) { stamps = v || []; } },
+        // check-mesh.mjs: a mirror on the door, a fin on the roof and a badge on the side
+        testSetup: function (params) {
+          var m = vehicleModel(params), c = m.M.cab, xm = m.X((c[0] + c[1]) / 2), yd = m.Y(0.72 * m.M.belt);
+          stamps = [
+            { type: 'mirror', size: 12, raise: 1, rot: 0, x: xm, y: yd, z: m.W2 - 0.6, nx: 0, ny: 0, nz: 1 },
+            { type: 'fin', size: 12, raise: 1, rot: 0, x: xm, y: m.roof - 0.4, z: 0, nx: 0, ny: 1, nz: 0 },
+            { type: 'star', size: 10, raise: 1, rot: 0, x: xm, y: yd, z: 0.6 - m.W2, nx: 0, ny: 0, nz: -1 }
+          ];
+        },
+        build: build
+      };
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>
