@@ -298,7 +298,7 @@
     var tabDefs = (cfg.tabs || []).slice();
     // Every generator gets the Sculpt tab unless it opts out with sculpt: false. Models that print differently from what they show cannot use it.
     if (!SC || cfg.sculpt === false || (cfg.printMeshes && typeof cfg.printActive !== 'function') || /[?&]embed=workshop\b/.test(location.search)) cfg.sculpt = null;
-    else if (!cfg.sculpt) cfg.sculpt = SC.generic();
+    else if (!cfg.sculpt || cfg.sculpt.kit === true) cfg.sculpt = SC.generic(); // kit: true was the first animals' own way (archived pages)
     if (cfg.sculpt && cfg.sculpt.start) cfg.sculpt.start(SC);
     // cfg.partEdit: the Parametric tab itself selects and moves pieces and shows a mini settings window; the Sculpt tab then has only the sculpt brushes.
     if (cfg.sculpt) { if (cfg.tabsFirst) tabDefs.push(SC.tabConfig()); else tabDefs.unshift(SC.tabConfig()); }
