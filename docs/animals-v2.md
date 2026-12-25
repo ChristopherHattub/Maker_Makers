@@ -1,6 +1,6 @@
 # Animals v2: solid dress-up animals
 
-The second version of the animal generators (2026-12-24): sixteen solid, big-eyed animals in the style of the [flexi dress-up animals](flexi-v2.md), with colours, a stage with idle life and reactions, and a **Dress Up** tab. No joints: every figure is one solid print. They replaced the first versions **in place**, same slots and file names.
+The second version of the animal generators (2026-12-24, five more on 2026-12-25): twenty-one solid, big-eyed animals in the style of the [flexi dress-up animals](flexi-v2.md), with colours, a stage with idle life and reactions, and a **Dress Up** tab. No joints: every figure is one solid print. They replaced the first versions **in place**, same slots and file names.
 
 | Slot | Page | Kinds |
 | --- | --- | --- |
@@ -18,10 +18,15 @@ The second version of the animal generators (2026-12-24): sixteen solid, big-eye
 | 89 | `monster-maker` | seven monsters, one to five eyes |
 | 90 | `horse-builder` | horse, pony, unicorn, zebra |
 | 124 | `bear-builder` | brown, polar, panda, koala |
+| 125 | `frog-toad` | tree frog, bullfrog, toad, dart frog ([frog-toad.md](frog-toad.md)) |
+| 126 | `bunny-sitter` | cottontail, lop, hare, lionhead ([bunny-sitter.md](bunny-sitter.md)) |
+| 127 | `fox-wolf` | red fox, grey wolf, arctic fox, fennec ([fox-wolf.md](fox-wolf.md)) |
+| 128 | `bat-builder` | fruit bat, vampire, long-eared bat, white bat ([bat-builder.md](bat-builder.md)) |
 | 129 | `bee-beetle-bugs` | bee, ladybug, stag beetle, dragonfly, butterfly, caterpillar |
 | 132 | `crab-lobster` | crab, lobster, hermit crab |
+| 133 | `peacock-flamingo` | peacock, white peacock, two flamingos ([peacock-flamingo.md](peacock-flamingo.md)) |
 
-The Articulated Snake (80) and Flexi Fish (81) are still first-version pages, see [animals.md](animals.md).
+The first-version Articulated Snake (80) and Flexi Fish (81) are archived (off the live site 2026-12-25); their successors are the flexi v2 snake (171) and fish (178). See [animals.md](animals.md).
 
 **Status:** nothing is printed. Unproven: thin feelers, whiskers, horns and wings, the arch under standing animals, and the wearables' small parts.
 
@@ -45,6 +50,11 @@ The Articulated Snake (80) and Flexi Fish (81) are still first-version pages, se
 - `WARDROBE.shape(p)` lists wearables that change the body itself (the crab's eye stalks make room for a hat). Without it a cached body is reused.
 - `rope(points)` is a chain of true cones; use it, not `path`, for tapering tails.
 - On the stage pieces only lean a few degrees; larger angles open the seam at the neck.
+
+- **Picture cards.** With `cards: true` in `figurePage`, every setting with a list of options shows square picture cards instead of a menu in the Parametric tab (slots 125-128 and 133). The pictures are drawn from the default animal and ship on the same sheet as the Dress Up cards. `cardShots: { setting: frame }` frames them, `cardBase: { setting: values }` adds what a picture needs, such as the species that has the option. **After adding or renaming an option, redraw the sheet**; a sheet of the wrong size is ignored and the pictures are drawn live, which is slower.
+- **Leaning heads.** `tilt: leanBack(degrees, pivot, pieces)` turns those pieces back after they are drawn upright, with the face, the hat and the glasses. The howling wolf uses it.
+- `reach` is the overhang the propping leaves (0.7 is about 35 degrees from vertical). `footing: 1.8` makes pieces meet along upright walls in the bottom 1.8 mm; use it with a thin stand, or slivers of the stand are lost under the feet.
+- `crescent([x, z], radius)` is the moon that stands behind a figure.
 
 ## Print check
 

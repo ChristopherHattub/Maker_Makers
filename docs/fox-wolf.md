@@ -1,21 +1,10 @@
 # Fox & Wolf (slot 127)
 
-A sitting or howling canine in the `animals` group, sculpted as one seamless surface with the shared animal kit (`tools/animals/animal-kit.js`). Source: `tools/animals/fox-wolf.js`; rebuild the page with `node tools/animals/build.mjs fox-wolf`. Check with `sh tools/animals/checkall.sh fox-wolf` or `node tools/animals/pc.mjs programs/fox-wolf.html --preset "Howling wolf"`.
+Second version (2026-12-25), a solid dress-up animal built from `tools/animals-v2/fox-wolf.js` and `fox-wolf-page.js` with `node tools/animals-v2/build.mjs fox-wolf`. Never edit `programs/fox-wolf.html` by hand. Kit, picture cards, checks and pictures: [animals-v2.md](animals-v2.md). The first version's source stays in the git history.
 
-## Options
+**Nothing is printed.** Unproven: the thin ears, the crescent moon's tip and the raised cheek patches.
 
-| Group | Option | Notes |
-| --- | --- | --- |
-| Animal | Shape | **Bust** (shoulders and chest on an optional round base) or **Full body** (sitting on the haunches with front legs, hind feet and a tail). |
-| Animal | Pose | **Sitting** (head level) or **Howling** (head tipped back, 35 to 70 degrees; the Howl angle slider shows only then). |
-| Animal | Coat | Red fox, Grey wolf, Arctic or Desert sand: the starting colours of body, chest, paws, ears and tail tip. Everything can be repainted in the Color tool. |
-| Animal | Style | **Smooth**, **Soft facets** or **Low-poly**. The kit's grid cell grows from 1.3 to 2.3 to 3.4 mm, the surface smoothing is turned off and the engine's `creaseShading` is set from `build()` so the triangles read as flat facets. Ears, legs and the tail get thicker at the coarser levels because anything thinner than about two cells would break up. |
-| Head | Ear shape | **Fox** (tall, pointed), **Wolf** (shorter, a rounded tip) or **Fennec** (huge). Ears are smooth plates added after the sculpt (`vslab`), so their edges stay crisp at every style. |
-| Tail (full body) | Tail size, Tail curl, Tail tip | The tail is a bushy brush that lies on the bed and turns toward the side by 0 to 215 degrees. The tip can be painted a separate colour. |
-
-## Print notes
-
-- Defaults and every preset report "no supports needed" except Low-poly fox, which has one small warning (about 4 mm2 near the paws). The kit's support pass is stricter than usual here (`S.reach` 0.5, 0.6 when howling, lower again at coarse styles) because the tail and paws carry small overhangs at some tail-curl values; sweeping Tail curl 0 to 100 and Tail size 0.6 to 1.4 leaves at most one or two warnings of 1 to 2 mm2, never an error.
-- Ears are rooted deep inside the skull with a narrow base. In the howling pose the ears lean back by up to 18 degrees only, so they never overhang.
-- The nose, eyes and pupils are 42 to 46 degree domes placed on the finished surface (they print with no supports).
-- Nothing here has been printed. The thin ears (4.2 mm), the carved mouth line (0.75 mm radius, off at Low-poly) and the tail wrapping close to the hind feet are unproven.
+- **Animal:** red fox, grey wolf, arctic fox, fennec. **Pose:** sitting, howling, standing, lying down, begging, asleep, bust on a stand (which can howl too).
+- The howl leans the finished head back by 20 to 48 degrees (`leanBack`), so the face, hat and glasses go with it. Its overhang falls on the back of the head, which the neck props up.
+- The white cheeks are one patch whose lower edge stops 1.6 mm above the chin. Lower, and its edge reads as an overhang.
+- The low-poly style and the desert coat of the first version are gone; coats are colours now.

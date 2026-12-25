@@ -10,7 +10,8 @@ const PETS = [
   ['dino-builder', 'MM-076', 'Dino Builder'], ['dragon-maker', 'MM-077', 'Dragon Maker'], ['cat-sculptor', 'MM-078', 'Cat Sculptor'], ['dog-builder', 'MM-079', 'Dog Builder'],
   ['turtle-tortoise', 'MM-082', 'Turtle & Tortoise'], ['owl-stacker', 'MM-083', 'Owl Stacker'], ['penguin-pals', 'MM-084', 'Penguin Pals'], ['octopus-squid', 'MM-085', 'Octopus & Squid'],
   ['mushroom-critters', 'MM-086', 'Mushroom Critters'], ['shark-trophy', 'MM-087', 'Shark Fin Trophy'], ['elephant-builder', 'MM-088', 'Elephant Builder'], ['monster-maker', 'MM-089', 'Alien & Monster Maker'],
-  ['horse-builder', 'MM-090', 'Horse Builder'], ['bear-builder', 'MM-124', 'Bear Builder'], ['bee-beetle-bugs', 'MM-129', 'Bee & Beetle Bugs'], ['crab-lobster', 'MM-132', 'Crab & Lobster']
+  ['horse-builder', 'MM-090', 'Horse Builder'], ['bear-builder', 'MM-124', 'Bear Builder'], ['bee-beetle-bugs', 'MM-129', 'Bee & Beetle Bugs'], ['crab-lobster', 'MM-132', 'Crab & Lobster'],
+  ['fox-wolf', 'MM-127', 'Fox & Wolf'], ['bunny-sitter', 'MM-126', 'Bunny & Hare Sitter'], ['frog-toad', 'MM-125', 'Frog & Toad'], ['bat-builder', 'MM-128', 'Bat Builder'], ['peacock-flamingo', 'MM-133', 'Peacock & Flamingo']
 ];
 const want = process.argv.slice(2), read = (d, f) => readFileSync(join(d, f), 'utf8');
 for (const [name, code, title] of PETS) {

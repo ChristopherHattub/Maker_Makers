@@ -11,6 +11,15 @@
     description: 'A print-in-place jointed snake with a wedge head and forked tongue: set length, thickness, wiggle and joint clearance. Prints with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
+    slot: 81,
+    title: 'Flexi Fish',
+    bundle: 'animals',
+    category: 'ANIMALS // FLEXI',
+    thumbnailUrl: 'assets/thumbnails/flexi-fish.svg',
+    programUrl: 'programs/flexi-fish.html',
+    description: 'A print-in-place jointed fish with a fan tail and fins: set length, body, fins, wiggle and joint clearance. Prints with no supports. Paint parts in the Color tool and export .STL.'
+  },
+  {
     slot: 140,
     title: 'Cosmic Gem Gauntlet 2.0',
     bundle: 'jewelry',

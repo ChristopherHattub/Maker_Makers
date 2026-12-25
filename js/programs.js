@@ -836,15 +836,6 @@ const GENERATORS = [
     description: 'A big-eyed puppy that sits, stands, lies down, begs or curls up. Choose floppy or pointy ears, the snout, coat markings and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
-    slot: 81,
-    title: 'Flexi Fish',
-    bundle: 'animals',
-    category: 'ANIMALS // FLEXI',
-    thumbnailUrl: 'assets/thumbnails/flexi-fish.svg',
-    programUrl: 'programs/flexi-fish.html',
-    description: 'A print-in-place jointed fish with a fan tail and fins: set length, body, fins, wiggle and joint clearance. Prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
     slot: 82,
     title: 'Turtle & Tortoise',
     bundle: 'animals',
@@ -932,7 +923,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/fox-wolf.svg',
     programUrl: 'programs/fox-wolf.html',
-    description: 'A sitting or howling fox, wolf, fennec or arctic fox as a bust or a full body: pick fox, wolf or fennec ears, tail curl and size, and a smooth, soft or low-poly style. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed fox or wolf that sits, howls with its head thrown back, stands, lies down, begs, sleeps in its own tail or looks out from a bust. Pick a red fox, grey wolf, arctic fox or fennec from picture cards, then the ears, cheek fluff, markings and tail, with a crescent moon behind it if you like. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colours, or press Surprise me. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 133,
@@ -941,7 +932,7 @@ const GENERATORS = [
     category: 'ANIMALS // DISPLAY BIRDS',
     thumbnailUrl: 'assets/thumbnails/peacock-flamingo.svg',
     programUrl: 'programs/peacock-flamingo.html',
-    description: 'An elegant display bird on a pedestal: a peacock with a fanned tail (set the feather count, fan spread, feather length and width, and an oval, teardrop or round eye pattern, plus a crest) or a flamingo (stand on one leg or two, set the neck curve, leg length and beak bend). Round, hexagon or rounded-square pedestal, or none. The belly grows from the legs at 45 degrees and the fan is kept narrow enough to print with no supports. Unprinted. Paint parts in the Color tool and export .STL.'
+    description: 'A peacock with a fan of eye-spotted feathers, half open or folded into a train, or a flamingo on two legs, on one leg or on its nest. Pick the bird from picture cards, set the feathers, neck, legs and crest, and stand it on a pond with reeds, a tuft of grass or a plinth. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colours, or press Surprise me. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 108,
@@ -1373,7 +1364,7 @@ const GENERATORS = [
     category: 'ANIMALS // BUNNIES',
     thumbnailUrl: 'assets/thumbnails/bunny-sitter.svg',
     programUrl: 'programs/bunny-sitter.html',
-    description: 'A sitting bunny, a loaf or a long-legged standing hare, sculpted as one soft surface that prints with no supports. Choose upright, lop or half-lop ears and their length and spread, the muzzle from cute to hare, a pom-pom, fluffy or hare tail, plain, patched or blaze markings, and a carrot, tulip or daisy prop. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed bunny that sits, loafs, stands tall, hops on all fours or sleeps. Pick a cottontail, lop, hare or fluffy-maned lionhead from picture cards, choose from five ear styles, Dutch or spotted coats and three tails, and give it a carrot, an egg basket or a clover. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colours, or press Surprise me. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 128,
@@ -1382,7 +1373,7 @@ const GENERATORS = [
     category: 'SPOOKY // CREATURES',
     thumbnailUrl: 'assets/thumbnails/bat-builder.svg',
     programUrl: 'programs/bat-builder.html',
-    description: 'A flat-lying bat that prints with no supports: a domed body and head, a scalloped wing membrane with raised wing bones, ears, eyes, nose, mouth and fangs. Set the wingspan, how many wing bones each wing has (2 to 6), the scallop depth, ear size and flare, and the fang length. Pick a cute or Halloween face, perch the bat or hang it upside down with a printed loop for a cord. Wing bones, eyes, fangs and the rest are separate parts to paint in the Color tool, then export .STL. Unprinted: the ear lean and the loop strength are untested.'
+    description: 'A big-eyed bat with its wings spread, raised, waving, folded or wrapped round itself like a cloak. Pick a fruit bat, vampire, long-eared bat or white bat from picture cards, set the wingspan, wing bones and scallops, and choose its ears. Perch it on a branch with two string holes to hang it upside down, or in front of a crescent moon. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colours, or press Surprise me. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 134,
@@ -1400,7 +1391,7 @@ const GENERATORS = [
     category: 'ANIMALS // AMPHIBIANS',
     thumbnailUrl: 'assets/thumbnails/frog-toad.svg',
     programUrl: 'programs/frog-toad.html',
-    description: 'A squat, big-eyed frog sculpted in one piece. Pick a slim tree frog with orange toe pads, a heavy bullfrog with eardrums and back ridges, or a warty toad, then set eye size and spacing, body and back-leg size, and a closed smile or an open mouth. Turn on the tongue and a fly rides the tip, with the lift, length and fly size adjustable. A lily pad base is optional. Everything prints with no supports: the open mouth is a pointed arch and the tongue climbs steeply. Unprinted, so expect to tune the thin tongue and toes. Paint parts in the Color tool and export .STL.'
+    description: 'A big-eyed frog that sits, meditates, stands, waves or belly flops. Pick a tree frog, bullfrog, toad or dart frog from picture cards, put it on a lily pad, a lotus pad or a stone, puff up its throat, add warts, spots or stripes, and let a fly land on its nose or on the end of its long tongue. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colours, or press Surprise me. Solid, with no joints. Unprinted so far.'
   },
   {
     slot: 137,
