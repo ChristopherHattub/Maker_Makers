@@ -1,0 +1,41 @@
+      // A real whistle, printed standing on its closed end. Air goes in at the top, down the slot, across the window and splits on the sharp lip below it.
+      // The slot, window and lip are the parts that make the sound: the styles only change what is outside them.
+      var TOOTS = [['#ff5a7f', '#ffd23f', ['#ffffff', '#7cc7f5', '#ffd23f']], ['#ffd23f', '#ff8fc0', ['#ffffff', '#ff5a7f', '#7cc7f5']], ['#7cc7f5', '#ffd23f', ['#ffffff', '#ff8fc0', '#ffd23f']], ['#8fe0c0', '#ff9a3c', ['#ffffff', '#ff8fc0', '#ffd23f']], ['#20242e', '#ffd23f', ['#ffd23f', '#ffffff', '#ff8fc0']], ['#b79cf0', '#ffd23f', ['#ffffff', '#8fe0c0', '#ffd23f']], ['#fdf1d6', '#d7263d', ['#d7263d', '#8fe0c0', '#ffd23f']]];
+      var PAINTS = { cBody: /^(body|ears)$/, cPattern: /^(stripes|dots)/, cTrim: /^(bands|foot|beak|wings|fins|label)$/ };
+      //#sculpts star-puffy bow
+      function buildWhistle(p, draft) {
+        var C = TOOTS[p.scheme], w = p.wall, hw = p.innerW / 2, hd = p.bore / 2, floor = 2.4, yc = floor + p.chamber, top = yc + p.plugLen, yl = yc - p.window, tipZ = hd + p.lip * p.windway, front = hd + p.windway + w, R = Math.hypot(hw, hd) + w, F = new Fig(p, draft, [-R - 20, R + 20, 0, top + 6, -R - 18, R + 18], 0.42);
+        function rad(y) { var t = clamp(y / top, 0, 1); if (p.style === 1) return R + 6 * Math.exp(-Math.pow((y - yc * 0.42) / (yc * 0.32), 2)); if (p.style === 2) return R + 1.4 * Math.sin(clamp(y / yl, 0, 1) * Math.PI); if (p.style === 4) return R + (y < yl * 0.72 ? 3 : 1.5 + 1.5 * Math.cos(Math.PI * clamp((y - yl * 0.72) / (yl * 0.26), 0, 1))); if (p.style === 5) return R + 1.6 * Math.sin(y / top * 40) * (t < 0.99 ? 1 : 0) * clamp((yl - y) / 8, 0, 1); return R; }
+        // Outside: round, flat over the window, a flat beak to blow into
+        function shell(x, y, z) { var r = Math.hypot(x, z) - rad(y), nearTop = clamp((y - yl + 14) / 12, 0, 1); return Math.max(r * 0.9, lerp(-9, z - front, nearTop), y > yc + 1 ? (-z - hd - w * 0.9 + Math.max(0, y - top + p.plugLen * 0.75) * 0.42) : -9, Math.abs(x) - hw - w * 1.2 - Math.max(0, yc + 2 - y) * 0.7 * (y < yc + 2 ? 1 : 0) - (y < yl - 14 ? 99 : 0), y - top, -y); }
+        function inside(x, y, z) {
+          var room = Math.max(Math.abs(x) - hw, -hd - z, z - tipZ, floor - y, y - yc - (z - hd) * 1.05), slot = Math.max(Math.abs(x) - hw, hd - z, z - hd - p.windway, yl - y), win = Math.max(Math.abs(x) - hw, tipZ - z - 0.02, yl - (z - tipZ) * 1.7 - y, y - yc + Math.max(0, Math.abs(x) - hw * 0.12) * 0.95);
+          return Math.min(room, slot, win);
+        }
+        F.on('body'); F.add('body', function (x, y, z) { return Math.max(shell(x, y, z), -inside(x, y, z)); }, C[0], { fine: 0.34, free: true });
+        F.R.bones.body.at = shell; F.R.bones.body.skin = 'body';
+        var ylow = yl - (front + 6 - tipZ) * 1.7 - 2, fy = Math.min(ylow - 8, yc * 0.46), show = p.face > 0 && fy > 8;
+        if (p.style !== 1 && p.style !== 2) wrapOn(F, p.pattern, shell, rad, 5, Math.max(12, ylow), C[2], { n: 7, fine: 0.4, skip: function (x, y, z) { return show && z > 0 ? 8.4 - Math.hypot(x * 0.95, y - fy) : -9; } });
+        for (var i = 0; i < p.bands; i++) (function (y) { F.add('bands', function (x, Y, z) { var l = 9, k; for (k = 0; k < p.bands; k++) l = Math.min(l, Math.abs(Y - 4 - k * 4.6) - 1.1); return Math.max(l, shell(x, Y, z) - 1.3 + Math.max(0, l + 0.7), -shell(x, Y, z) - 1) * 0.8; }, C[1], { fine: 0.42 }); })(i), i = 99;
+        if (show) { var ink = p.scheme === 4 ? '#ffffff' : '#20242e'; F.eyes(p.face === 2 ? 3 : p.face === 3 ? 2 : 0, 3.7, fy + 1.4, 1.5, { color: ink }); if (p.style === 1) F.add('beak', F.lay(any([cap([0, 1, 0], [0, 0, 3], 2.6, 0.7)]), 0, fy - 1.6, 0, 1), '#ff9a3c', { fine: 0.36 }); else F.smile(0, fy - 1.2, 1.3, 1, 0.5, ink); F.add('blush', both2(F.lay(ell([0, 0, 0], [1.6, 1, 0.8]), 6.2, fy - 0.8, 0, 1)), '#ff9dbb', { fine: 0.36 }); }
+        if (p.style === 1) { F.add('wings', both2(put(ell([0, 0, 0], [3, 9, 5.4]), [rad(yc * 0.42) + 0.6, yc * 0.42, -1], -8, 1)), C[1], { fine: 0.45, drop: 20 }); F.add('foot', any([both2(ell([4.4, 1, 9], [4.4, 2.4, 6]))], 0), '#ff9a3c', { fine: 0.45 }); }
+        if (p.style === 2) F.add('ears', both2(put(cap([0, -2, 0], [0.6, 5, 0], 3.6, 1), [R * 0.72, Math.min(fy + 13, yl - 12), -hd - 1], -18, 1)), C[0], { fine: 0.45, drop: 16 });
+        if (p.style === 3) F.add('fins', spin(function (x, y, z) { return Math.max(Math.abs(x) - 1.5, z - R - 9 + Math.max(0, y - 6) * 0.62, R - 2 - z, y - 24, -y) * 0.85; }, 3, 0.5), C[1], { fine: 0.45 });
+        if (p.style === 4) F.add('label', function (x, y, z) { var a = Math.atan2(x, z), r = R + 3; return Math.max(Math.abs(a * r) - 10 + (show ? 0 : 0), Math.abs(y - yl * 0.34) - yl * 0.2, shell(x, y, z) - 0.5, -shell(x, y, z) - 1); }, '#fdf1d6', { fine: 0.45 });
+        if (p.charm) { var q = [put(blend('star-puffy'), [0, 0, 0], 0, 0.62), slab(baked(heart2(5), -9, -9, 9, 9, 0.2), 1.8, 1.2), put(blend('bow'), [0, 0, 0], 0, 0.62)][p.charm - 1]; F.add('charm', F.lay(q, 0, Math.max(7, fy - 11), 0, 1), p.charm === 1 ? '#ffd23f' : p.charm === 2 ? '#ff5a7f' : C[1], { fine: 0.38 }); }
+        if (p.loop) F.on('body').add('loop', function (x, y, z) { z += rad(5) + 2.6; var d = Math.hypot(y - 5, z), out = y < 5 ? Math.abs(z) - 5 : d - 5, hole = Math.max(d, (Math.abs(z) + y - 5) * 0.707) - 2.4; return Math.max(Math.abs(x) - 1.8, out, -hole, -y); }, C[0], { fine: 0.4 });
+        stickOn(F, p, shell);
+        return F.done();
+      }
+      //#page
+      holidayPage({
+        code: 'MM-027', category: 'NEW YEAR // NOISE MAKERS', title: 'Party Whistle', fileName: 'Party_Whistle', minFrame: 120,
+        partNames: Object.assign({ body: 'Whistle', bands: 'Bands', loop: 'Loop', beak: 'Beak', wings: 'Wings', foot: 'Feet', ears: 'Ears', fins: 'Fins', label: 'Label', charm: 'Charm', eyes: 'Eyes', shine: 'Eye sparkle', mouth: 'Smile', blush: 'Cheeks' }, WRAP_NAMES),
+        styles: { view: [28, 14], hint: 'Blow into the flat end at the top', cats: [{ key: 'style', label: 'Whistles' }, { key: 'pattern', label: 'Patterns' }, { key: 'face', label: 'Faces' }, { key: 'charm', label: 'Charms' }, { key: 'scheme', label: 'Colors' }] },
+        paints: [['Whistle', 'cBody'], ['Pattern', 'cPattern'], ['Trim', 'cTrim']],
+        parameters: [opt('Style', 'style', 'Whistle', ['Classic', 'Birdie', 'Kitty', 'Rocket', 'Bottle', 'Wavy'], 0), opt('Style', 'pattern', 'Pattern', WRAPS, 1, function (p) { return p.style !== 1 && p.style !== 2; }), opt('Style', 'face', 'Face', ['None', 'Sparkly', 'Happy', 'Sleepy'], 1), opt('Style', 'charm', 'Charm', ['None', 'Star', 'Heart', 'Bow'], 0), opt('Style', 'scheme', 'Colors', ['Pink', 'Sunshine', 'Sky', 'Mint', 'Midnight gold', 'Lavender', 'Cream'], 0), num('Style', 'bands', 'Bands', 0, 4, 2, '', 1), opt('Style', 'loop', 'Loop for a string', ['No', 'Yes'], 1),
+          num('Sound', 'chamber', 'Tube length (short is high, long is deep)', 40, 130, 62, ' mm', 1), num('Sound', 'windway', 'Air slot height', 0.6, 1.8, 1, ' mm', 0.1), num('Sound', 'window', 'Window length', 3.5, 11, 6.5, ' mm', 0.5), num('Sound', 'lip', 'Lip position in the air stream', 0, 1, 0.5, '', 0.05), num('Body', 'innerW', 'Tube width inside', 9, 16, 11, ' mm', 0.5), num('Body', 'bore', 'Tube depth inside', 6, 13, 9, ' mm', 0.5), num('Body', 'wall', 'Wall thickness', 1.6, 3.2, 2.2, ' mm', 0.2), num('Body', 'plugLen', 'Mouthpiece length', 12, 26, 18, ' mm', 1)],
+        presets: [['Party stripes', {}], ['Birdie', { style: 1, scheme: 1, bands: 0, face: 1 }], ['Kitty', { style: 2, scheme: 5, charm: 3, bands: 0, face: 2 }], ['Rocket', { style: 3, scheme: 6, pattern: 5, face: 0, charm: 1, bands: 1, chamber: 70 }], ['Bubbly', { style: 4, scheme: 3, pattern: 0, face: 2, bands: 0, chamber: 74 }], ['Midnight toot', { scheme: 4, pattern: 3, face: 0, bands: 3 }], ['Tiny squeaker', { chamber: 40, bands: 1, scheme: 2, pattern: 2 }], ['Deep hooter', { chamber: 125, innerW: 14, bore: 12, style: 5, scheme: 5, pattern: 0, face: 3 }]],
+        stickers: { on: /./, sizes: [4, 16, 8], shapes: [['star', 'Star'], ['heart', 'Heart'], ['flower', 'Flower'], ['bolt', 'Lightning'], ['moon', 'Moon'], ['dot', 'Dot']] },
+        tap: function () { Stage.knock([1200, 1500, 1200]); Stage.burst(['spark', 'star'], 'body', 8); return false; }
+      }, buildWhistle);

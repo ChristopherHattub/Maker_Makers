@@ -122,11 +122,11 @@
       function puffed(g, y0, h, w) { return function (x, y, z) { var d = g(x, y), t = clamp(-d / w, 0, 1); return Math.max(d, (z - y0 - h * Math.sqrt(1 - (1 - t) * (1 - t))) * 0.75, y0 - 0.4 - z); }; }
       Flat.prototype.puff = function (name, g, y0, h, w, color, o) { return this.solid(name, puffed(g, y0, h, w), color, Object.assign({ bed: Math.max(0, y0 - 0.4), top: y0 + h + 0.6, free: true }, o)); };
       // A little face drawn on a flat top: eyes, smile and cheeks around (x, y), r = how far the eyes sit from the middle.
-      Flat.prototype.face = function (style, x, y, r, top) {
+      Flat.prototype.face = function (style, x, y, r, top, ink) {
         var e = r * 0.3, B = [x - r * 2, y - r * 1.6, x + r * 2, y + r * 1.4], o = { box: B, cell: Math.max(0.1, r * 0.035) }, both = function (g) { return function (a, b) { return g(Math.abs(a - x), b - y); }; }, arc = function (cx, cy, w, h, t) { var l = []; for (var i = 0; i <= 10; i++) { var q = -1 + i / 5; l.push([cx + q * w, cy + h * (1 - q * q), t]); } return line2(l); };
-        if (style === 1) { this.plate('eyes', both(function (a, b) { return (Math.hypot((a - r) / 0.84, b) - e) * 0.84; }), top - 0.4, top + 0.7, '#20242e', o); this.plate('shine', function (a, b) { return Math.min(Math.hypot(a - x - r + e * 0.26, b - y - e * 0.36), Math.hypot(a - x + r + e * 0.26, b - y - e * 0.36)) - e * 0.33; }, top, top + 1.1, '#ffffff', o); }
-        else this.plate('eyes', both(arc(r, 0, e * 1.1, (style === 2 ? 1 : -1) * e * 1.05, e * 0.6)), top - 0.4, top + 0.7, '#20242e', o);
-        this.plate('mouth', function (a, b) { return arc(0, -r * 0.34, r * 0.36, -r * 0.3, r * 0.13)(a - x, b - y); }, top - 0.4, top + 0.7, '#20242e', o);
+        if (style === 1) { this.plate('eyes', both(function (a, b) { return (Math.hypot((a - r) / 0.84, b) - e) * 0.84; }), top - 0.4, top + 0.7, ink || '#20242e', o); this.plate('shine', function (a, b) { return Math.min(Math.hypot(a - x - r + e * 0.26, b - y - e * 0.36), Math.hypot(a - x + r + e * 0.26, b - y - e * 0.36)) - e * 0.33; }, top, top + 1.1, '#ffffff', o); }
+        else this.plate('eyes', both(arc(r, 0, e * 1.1, (style === 2 ? 1 : -1) * e * 1.05, e * 0.6)), top - 0.4, top + 0.7, ink || '#20242e', o);
+        this.plate('mouth', function (a, b) { return arc(0, -r * 0.34, r * 0.36, -r * 0.3, r * 0.13)(a - x, b - y); }, top - 0.4, top + 0.7, ink || '#20242e', o);
         this.plate('blush', both(function (a, b) { return (Math.hypot((a - r * 1.5) / 1.4, b + r * 0.42) - r * 0.2); }), top - 0.4, top + 0.5, '#ff9dbb', o);
         return this;
       };
