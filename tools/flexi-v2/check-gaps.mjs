@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Gap check for print-in-place flexis: the smallest distance between every two bones, with every layer they wear.
+// Gap check for print-in-place articulated animals: the smallest distance between every two bones, with every layer they wear.
 // tools/flexi/check-joints.mjs swings and pulls the bare bodies. This one finds what it cannot see: a scarf, saddle or raised trim
 // that sits so close to the piece next to it that the two print as one.
 // Distances are corner to triangle, both ways round, so they are exact to the mesh of the page's fine build.

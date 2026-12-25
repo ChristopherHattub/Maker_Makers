@@ -1,5 +1,5 @@
       // =======================================================================
-      // Flexi bugs (source: tools/flexi-v2/bug.js), shared by the beetle, ant and grasshopper pages.
+      // Articulated bugs (source: tools/flexi-v2/bug.js), shared by the beetle, ant and grasshopper pages.
       // A head with standing antennae and one long body cut into thorax and abdomen pieces, which turn sideways on cone pins. The six legs lie flat on
       // the bed: each has a hip that swings on a cone pin and hinges for the thigh, the knee and the ankle, so that the bug can stand up on them.
       // A species (BUG, set in its own file) gives the proportions: the body, the head, the legs, the antennae and the markings.

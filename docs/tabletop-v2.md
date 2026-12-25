@@ -1,6 +1,6 @@
 # Tabletop v2: nine rebuilt tabletop generators
 
-Slots 67-75: **Dice Vault**, **Custom Dice Maker**, **Miniature Base**, **Hex Terrain Tile**, **Card Deck Box**, **Game Piece Pawn**, **Spinner Dial**, **Chess Piece Set** and **Character Standee**. They were rebuilt in place on 2026-12-24 to the standard of the [flexi animals](flexi-v2.md): full colour, sculpted models, many styles, and an animation for every edit. Slots, page names and the old parameter keys and ranges are unchanged. The Dice Tower (slot 66) is separate, see [dice-tower.md](dice-tower.md).
+Slots 67-75: **Dice Vault**, **Custom Dice Maker**, **Miniature Base**, **Hex Terrain Tile**, **Card Deck Box**, **Game Piece Pawn**, **Spinner Dial**, **Chess Piece Set** and **Character Standee**. They were rebuilt in place on 2026-12-24 to the standard of the [articulated animals](flexi-v2.md): full colour, sculpted models, many styles, and an animation for every edit. Slots, page names and the old parameter keys and ranges are unchanged. The Dice Tower (slot 66) is separate, see [dice-tower.md](dice-tower.md).
 
 **Status:** all unprinted. Every preset, option and slider end is watertight in `check.mjs`; lid clearances, the spinner's cap fit, the standee slot and all magnet pockets are unproven.
 

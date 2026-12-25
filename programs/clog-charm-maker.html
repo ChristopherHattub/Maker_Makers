@@ -39,7 +39,7 @@
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
       // =======================================================================
-      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Articulated v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up articulated animal.
       // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
       // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
       // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
@@ -386,7 +386,7 @@
       // =======================================================================
       // Tabletop v2 solids (source: tools/tabletop-v2/solids.js). Two ways to make a closed shell, both returning plain triangles in mm, y up:
       //   loft(rings)    rings of the same number of points joined by walls: boxes, turned pieces, ground surfaces
-      //   sculpt(f, ...) a signed distance function from the flexi kit (tools/flexi-v2/kit.js) sampled on a grid: figures, emblems, dice
+      //   sculpt(f, ...) a signed distance function from the articulated kit (tools/flexi-v2/kit.js) sampled on a grid: figures, emblems, dice
       // Flat outlines use (u, v) seen from above: u is x, v is -z, counter-clockwise.
       // =======================================================================
       // The paint box. Looks and settings refer to these by index, -1 means "the style's own colour".

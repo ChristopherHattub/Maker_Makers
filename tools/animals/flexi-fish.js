@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Fish: a plump print-in-place fish with a rounded head, fan tail, dorsal and side fins
+      // Articulated Fish: a plump print-in-place fish with a rounded head, fan tail, dorsal and side fins
       // -----------------------------------------------------------------------
       function uprightSlab(sg, u, poly, y0, t) {
         var o = axisAt(sg, u), a = vnorm([sg.fr.a[0], 0, sg.fr.a[2]]), side = vnorm([sg.fr.u[0], 0, sg.fr.u[2]]);
@@ -84,8 +84,8 @@
 
       window.MM_GENERATOR = {
         code: 'MM-081',
-        category: 'ANIMALS // FLEXI',
-        title: 'Flexi Fish',
+        category: 'ANIMALS // ARTICULATED',
+        title: 'Articulated Fish',
         fileName: 'Flexi_Fish',
         defaultColor: '#fdba74',
         palette: ANIMAL_PALETTE,

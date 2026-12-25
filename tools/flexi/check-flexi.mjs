@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Print-in-place check for a flexi creature page: builds the model and measures the gap between every pair
+// Print-in-place check for a articulated creature page: builds the model and measures the gap between every pair
 // of separate rigid bodies (they must never touch or overlap, or the joint fuses solid when printed).
 // Usage: node tools/flexi/check-flexi.mjs programs/<name>.html [presetLabel] [--bend deg] [--set key=value ...]
 import { readFileSync } from 'node:fs';

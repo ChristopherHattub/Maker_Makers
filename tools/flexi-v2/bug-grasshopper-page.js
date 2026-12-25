@@ -22,7 +22,7 @@
         hopper('Chunky hopper', 7, { chub: 110, headSize: 108, tailSize: 112, links: 5, legLength: 85, feet: 1, mouth: 1, cheeks: 100, antSize: 95 })
       ];
       var BUG_PAGE = {
-        pet: 'grasshopper', code: 'MM-185', title: 'Flexi Grasshopper', file: 'flexi-grasshopper', podium: 1.5, turn: -0.8,
+        pet: 'grasshopper', code: 'MM-185', title: 'Articulated Grasshopper', file: 'flexi-grasshopper', podium: 1.5, turn: -0.8,
         high: 12, tilt: 0.06, droop: 0, thigh: [0.35, 0.35, 0.95], swing: [0, 0, -0.3], // how it stands on the stage: mm off the ground, how far the front rises, how far the abdomen hangs, how far each thigh is lifted and swung (radians)
         view: [176, -56, -84], // for the Dress Up pictures: how much to show, its middle and the middle of the abdomen along the body
         colors: [['Body', 'skin'], ['Hips, feet and antenna rings', 'accent'], ['Green stripes and markings', 'mark'], ['Wing cells and thigh pattern', 'wing'], ['Wings and light stripes', 'vein'], ['Knees, front pair', 'pinA'], ['Knees, middle pair', 'pinB'], ['Knees, back pair', 'pinC']],

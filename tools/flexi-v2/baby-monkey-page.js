@@ -94,8 +94,8 @@
       }, WORN, legParts({ _0: 'forearm or thigh', _1: 'hand or shin', _2: 'foot' }), tailParts(10));
       window.MM_GENERATOR = {
         code: 'MM-176',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Monkey',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Monkey',
         fileName: 'flexi-monkey',
         customStage: true,
         minFrame: 160,

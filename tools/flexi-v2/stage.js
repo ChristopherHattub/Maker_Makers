@@ -1,5 +1,5 @@
       // =======================================================================
-      // Flexi v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
+      // Articulated v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
       // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
       // =======================================================================
       var Pet = (function () {

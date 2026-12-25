@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Pigeon: five pigeons and doves from one body (pigeon, street pigeon, white dove, fantail, pouter)
+      // Articulated Pigeon: five pigeons and doves from one body (pigeon, street pigeon, white dove, fantail, pouter)
       // -----------------------------------------------------------------------
       var WARDROBE = birdWardrobe();
       var SPECIES = {

@@ -63,8 +63,8 @@
       });
       window.MM_GENERATOR = {
         code: 'MM-166',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Chick',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Chick',
         fileName: 'flexi-chick',
         customStage: true,
         minFrame: 172,

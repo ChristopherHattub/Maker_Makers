@@ -1,9 +1,9 @@
       // =======================================================================
-      // Holiday kit, solid models (source: tools/holiday/solids.js). Sits on the shape kit of the flexi animals (tools/flexi-v2/kit.js):
+      // Holiday kit, solid models (source: tools/holiday/solids.js). Sits on the shape kit of the articulated animals (tools/flexi-v2/kit.js):
       // shapes are distance functions f(x, y, z) in mm, y up, z towards the viewer. Every piece is propped up from the bed at 42 degrees
       // when it is meshed, so nothing needs supports.
       // =======================================================================
-      // Like the flexi kit's sample, but blocks deep inside are filled at once too.
+      // Like the articulated kit's sample, but blocks deep inside are filled at once too.
       Grid.prototype.sample = function (f, join) {
         var n = this.n, o = this.o, c = this.c, v = this.v, B = 5, far = c * 6.5;
         for (var k0 = 0; k0 < n[2]; k0 += B) for (var j0 = 0; j0 < n[1]; j0 += B) for (var i0 = 0; i0 < n[0]; i0 += B) {

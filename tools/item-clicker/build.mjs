@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds programs/item-clicker.html = page shell + the flexi kit's distance functions + this folder's files. Usage: node tools/item-clicker/build.mjs
+// Builds programs/item-clicker.html = page shell + the articulated kit's distance functions + this folder's files. Usage: node tools/item-clicker/build.mjs
 // See docs/item-clicker.md. parts.js comes from the CAD parts (bake.mjs), the pictures from cards.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

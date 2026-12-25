@@ -1,4 +1,4 @@
-      // Flexi Beetle: a round head under a domed neck shield, one smooth painted shell cut into three slices, short sturdy legs.
+      // Articulated Beetle: a round head under a domed neck shield, one smooth painted shell cut into three slices, short sturdy legs.
       var HORNS = ['None', 'Rhino horn', 'Stag jaws', 'Both'];
       // Patches on one side: [s, mm down from the middle of the back, radius along s, radius down, how wavy]
       function blots(l) {

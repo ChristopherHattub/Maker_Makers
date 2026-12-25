@@ -1,7 +1,7 @@
       // =======================================================================
       // Item Clicker shapes (source: tools/item-clicker/shapes.js). Runs in the background builders too: nothing here may touch the page.
       // Axes are the printer's: x right, y up the face, z height above the bed. The switch stands at x = y = 0.
-      // Bodies and caps are distance functions (negative inside) turned into meshes by the flexi kit's Grid. Everything that has to
+      // Bodies and caps are distance functions (negative inside) turned into meshes by the articulated kit's Grid. Everything that has to
       // fit something (switch seat, stem socket, fidget sockets and pieces) is a CAD mesh from parts.js, set into them.
       // =======================================================================
       var FLOOR = 1.6, PLATE = 10.2, TOP = 18.8, REST = 6.5, TRAVEL = 4, PLAY = 0.6; // REST: cap foot above the plate top when up

@@ -100,8 +100,8 @@
       }, WORN, legParts({ toes: 'nails', toes2: 'nails 2', marks: 'socks' }), tailParts(6));
       window.MM_GENERATOR = {
         code: 'MM-174',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Dog',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Dog',
         fileName: 'flexi-dog',
         customStage: true,
         minFrame: 150,

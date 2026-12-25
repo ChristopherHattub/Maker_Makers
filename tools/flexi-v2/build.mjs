@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the dress-up flexi pages: programs/<name>.html = page shell + the shared kit files + the animal's two files.
+// Builds the dress-up articulated pages: programs/<name>.html = page shell + the shared kit files + the animal's two files.
 // Usage: node tools/flexi-v2/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,26 +7,26 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // node tools/flexi-v2/build.mjs [animal] writes every page, or just one
-const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Flexi Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Flexi Octopus'],
-  ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Flexi Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Flexi Dragon'],
-  ['flexi-baby-scorpion', 'baby-scorpion', 'MM-170', 'Flexi Scorpion'], ['flexi-baby-snake', 'baby-snake', 'MM-171', 'Flexi Snake'],
-  ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Flexi Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Flexi Crocodile'],
-  ['flexi-whale', 'baby-whale', 'MM-184', 'Flexi Whale'],
-  ['flexi-fish-v2', 'baby-fish', 'MM-178', 'Flexi Fish'],
-  ['flexi-baby-seahorse', 'baby-seahorse', 'MM-177', 'Flexi Seahorse'],
-  ['flexi-ant', 'bug-ant', 'MM-188', 'Flexi Ant'],
-  ['flexi-caterpillar', 'baby-caterpillar', 'MM-187', 'Flexi Caterpillar'],
-  ['flexi-grasshopper', 'bug-grasshopper', 'MM-185', 'Flexi Grasshopper'],
-  ['flexi-beetle', 'bug-beetle', 'MM-186', 'Flexi Beetle'],
-  // the bugs share bug.js and bug-page.js, and the flexi birds share bird.js and bird-page.js; their own files hold the species and its page data
-  ['flexi-crow', 'bird-crow', 'MM-179', 'Flexi Crow & Raven'],
-  ['flexi-seagull', 'bird-seagull', 'MM-180', 'Flexi Seagull'],
-  ['flexi-chicken', 'bird-chicken', 'MM-181', 'Flexi Chicken'],
-  ['flexi-falcon', 'bird-falcon', 'MM-182', 'Flexi Falcon'],
-  ['flexi-pigeon', 'bird-pigeon', 'MM-183', 'Flexi Pigeon'],
-  ['flexi-baby-monkey', 'baby-monkey', 'MM-176', 'Flexi Monkey'],
-  ['flexi-baby-dog', 'baby-dog', 'MM-174', 'Flexi Dog'],
-  ['flexi-baby-lion', 'baby-lion', 'MM-175', 'Flexi Lion']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
+const PETS = [['flexi-baby-chick', 'baby-chick', 'MM-166', 'Articulated Chick'], ['flexi-baby-octopus', 'baby-octopus', 'MM-167', 'Articulated Octopus'],
+  ['flexi-baby-penguin', 'baby-penguin', 'MM-168', 'Articulated Penguin'], ['flexi-baby-dragon', 'baby-dragon', 'MM-169', 'Articulated Dragon'],
+  ['flexi-baby-scorpion', 'baby-scorpion', 'MM-170', 'Articulated Scorpion'], ['flexi-baby-snake', 'baby-snake', 'MM-171', 'Articulated Snake'],
+  ['flexi-baby-cat', 'baby-cat', 'MM-172', 'Articulated Cat'], ['flexi-baby-crocodile', 'baby-crocodile', 'MM-173', 'Articulated Crocodile'],
+  ['flexi-whale', 'baby-whale', 'MM-184', 'Articulated Whale'],
+  ['flexi-fish-v2', 'baby-fish', 'MM-178', 'Articulated Fish'],
+  ['flexi-baby-seahorse', 'baby-seahorse', 'MM-177', 'Articulated Seahorse'],
+  ['flexi-ant', 'bug-ant', 'MM-188', 'Articulated Ant'],
+  ['flexi-caterpillar', 'baby-caterpillar', 'MM-187', 'Articulated Caterpillar'],
+  ['flexi-grasshopper', 'bug-grasshopper', 'MM-185', 'Articulated Grasshopper'],
+  ['flexi-beetle', 'bug-beetle', 'MM-186', 'Articulated Beetle'],
+  // the bugs share bug.js and bug-page.js, and the articulated birds share bird.js and bird-page.js; their own files hold the species and its page data
+  ['flexi-crow', 'bird-crow', 'MM-179', 'Articulated Crow & Raven'],
+  ['flexi-seagull', 'bird-seagull', 'MM-180', 'Articulated Seagull'],
+  ['flexi-chicken', 'bird-chicken', 'MM-181', 'Articulated Chicken'],
+  ['flexi-falcon', 'bird-falcon', 'MM-182', 'Articulated Falcon'],
+  ['flexi-pigeon', 'bird-pigeon', 'MM-183', 'Articulated Pigeon'],
+  ['flexi-baby-monkey', 'baby-monkey', 'MM-176', 'Articulated Monkey'],
+  ['flexi-baby-dog', 'baby-dog', 'MM-174', 'Articulated Dog'],
+  ['flexi-baby-lion', 'baby-lion', 'MM-175', 'Articulated Lion']].filter((q) => !process.argv[2] || q[1].endsWith(process.argv[2]));
 const read = (f) => readFileSync(join(here, f), 'utf8');
 for (const [name, src, code, title] of PETS) {
   const family = /^(bird|bug)-/.exec(src)?.[1]; // several animals from one shared body
@@ -44,7 +44,7 @@ ${read('theme.css').replace(/^(?=.)/gm, '    ')}  </style>
 </head>
 <body class="mm-gen mm-soft petshop">
   <script>
-    // ${title}: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
+    // ${title}: a print-in-place articulated animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
     // ${src}.js, ${src}-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {

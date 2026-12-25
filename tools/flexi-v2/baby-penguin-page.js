@@ -73,8 +73,8 @@
       });
       window.MM_GENERATOR = {
         code: 'MM-168',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Penguin',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Penguin',
         fileName: 'flexi-penguin',
         customStage: true,
         minFrame: 172,

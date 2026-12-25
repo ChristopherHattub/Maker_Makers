@@ -62,7 +62,7 @@
 
       window.MM_GENERATOR = {
         code: 'MM-080',
-        category: 'ANIMALS // FLEXI',
+        category: 'ANIMALS // ARTICULATED',
         title: 'Articulated Snake',
         fileName: 'Flexi_Snake',
         defaultColor: '#4ade80',

@@ -1,4 +1,4 @@
-      // Flexi Grasshopper: a tall face, a neck shield, long veined wings laid along the back, a striped abdomen and big hind legs with high knees.
+      // Articulated Grasshopper: a tall face, a neck shield, long veined wings laid along the back, a striped abdomen and big hind legs with high knees.
       var WINGS = ['None', 'Long', 'Short'];
       var LEAF = [[0, 5], [0.1, 2.4], [0.28, 0.9], [0.5, 0.6], [0.74, 1.4], [0.93, 5], [1, 9], [0.92, 13], [0.74, 16.6], [0.5, 18], [0.26, 16.6], [0.08, 11]]; // a wing from root to tip: [along it, mm down from the middle of the back]
       var BUG = {
