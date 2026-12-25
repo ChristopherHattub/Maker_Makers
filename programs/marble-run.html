@@ -1485,7 +1485,7 @@
           table.children.slice().forEach(function (m) { table.remove(m); m.geometry.dispose(); m.material.dispose(); });
           function add(g, c, y) { var m = new T.Mesh(g, new T.MeshStandardMaterial({ color: c, roughness: 0.95 })); m.position.y = y; table.add(m); return m; }
           add(new T.CylinderGeometry(76, 75, 4, 128), '#e3b57c', -3.1); add(new T.CylinderGeometry(74, 68, 5, 128), '#c08f58', -7.4);
-          [[64, '#7cc8f7'], [56, '#fffaf0'], [48, '#ffd76a'], [40, '#fffaf0'], [32, '#ff9dbf'], [24, '#fffaf0'], [16, '#a99bf0']].forEach(function (r, i) { add(new T.CylinderGeometry(r[0], r[0], 1, 96), r[1], -0.62 + i * 0.012); });
+          [[64, '#7cc8f7'], [56, '#fffaf0'], [48, '#ffd76a'], [40, '#fffaf0'], [32, '#ff9dbf'], [24, '#fffaf0'], [16, '#a99bf0']].forEach(function (r, i) { add(new T.CylinderGeometry(r[0], r[0], 1, 96), r[1], -0.62 + i * 0.012).material.setValues({ polygonOffset: true, polygonOffsetFactor: -i, polygonOffsetUnits: -8 * i }); });
           for (var i = 0; i < 20; i++) { var a = i / 20 * TAU, b = add(new T.SphereGeometry(2.1, 14, 10), ['#ff6b6b', '#ffd24d', '#4fc38a', '#5b9cf5'][i % 4], -0.3); b.position.x = 65.5 * Math.cos(a); b.position.z = 65.5 * Math.sin(a); b.scale.y = 0.6; } // pompoms
         };
       })();
