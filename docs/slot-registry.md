@@ -210,7 +210,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
 | 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (characters held on by split snap pins that are their eyes, shoe sizes; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
-| 200 | Food Tower | toys | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
+| 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
 | 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |

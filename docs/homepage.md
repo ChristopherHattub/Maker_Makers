@@ -5,6 +5,7 @@ The home screen is one map. Every group of generators is a coloured **region**, 
 ## Using it
 
 - **Overview** (what you see on entry): every group is under a translucent cover in its own colour, with its name across it in big letters. Hovering a group clears its cover a little and describes it in the bar.
+- **Featured Generators:** the strip of blueprint paper above the map holds seven tiles that open with one click. It slides away while a group is open. On a phone the row scrolls sideways.
 - **Zoom in:** click or tap a group, scroll in on it, or pinch it. The groups next door stay covered; clicking one goes straight there.
 - **Open a generator:** one click on its tile, once its group is zoomed in. Hovering a tile shows its description in the bar.
 - **Zoom back out:** the All groups button, scrolling out, pinching, Esc, a click on the empty space round the map, or the browser's Back button.
@@ -20,8 +21,12 @@ How the tile pictures are made: [homepage-tiles.md](homepage-tiles.md).
 `WORLD_PLAN` in `js/worldmap.js` is the map as nested rows and columns of group ids, one plan for wide windows and one for tall ones (phones). Every row and column is shared out by number of tiles, so groups keep their place and their neighbours when generators are added, and the map always fills the window.
 
 - **The year ring** (`YEAR_RING`) is next to the Workshop: the holidays run clockwise like the numbers on a clock, New Year at 12, then Valentine's, St. Patrick's, Easter, Fourth of July at 6, Birthdays (no date of their own, so they fill the gap before autumn), Halloween, Thanksgiving, Hanukkah and Christmas.
-- **Outside the ring**, related groups touch: Flexi Creatures, Animals and Play Food; Toys, Tabletop and Fidgets; Personalised, Jewellery and Home & Decor; Organisation, Pottery and Garden.
+- **Outside the ring**, related groups touch: Articulated Animals, Animals and Play Food; Toys, Games, Tabletop and Fidgets; Personalised, Jewellery and Home & Decor; Organisation, Pottery and Garden.
 - `MIN_WEIGHT` is the room a very small group still gets (its name has to fit), `WORKSHOP_WEIGHT` the size of the Workshop tile. Inside a region, `regionGrid` picks the columns that make the tiles largest.
+
+## Changing the featured generators
+
+`FEATURED` in `js/programs.js` lists the seven slot ids, left to right. An id that is not on the site is left out.
 
 ## Adding to the map
 

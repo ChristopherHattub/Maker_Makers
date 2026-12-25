@@ -1,6 +1,6 @@
 # Food Tower (slot 200)
 
-`programs/food-tower.html`, bundle `toys`. A 3D stacking game that ends in a print: foods hang from a swinging chef's hat, the visitor drops them on a plate, and the finished tower can be downloaded as a colored .OBJ. **Nothing here has been physically printed.**
+`programs/food-tower.html`, bundle `games`. A 3D stacking game that ends in a print: foods hang from a swinging chef's hat, the visitor drops them on a plate, and the finished tower can be downloaded as a colored .OBJ. **Nothing here has been physically printed.**
 
 The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/build.mjs`.
 

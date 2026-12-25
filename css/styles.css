@@ -794,6 +794,69 @@ body.on-splash header { backdrop-filter: none; }
 .world-tools .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .world-tools-toggle { display: none; }
 
+/* Featured generators: one row of tiles on a strip of blueprint paper, under the bar. It slides away when a group opens. */
+.world-featured {
+  position: absolute;
+  z-index: 15;
+  left: 0;
+  right: 0;
+  top: 56px;
+  display: flex;
+  align-items: stretch;
+  height: 124px;
+  background:
+    linear-gradient(rgba(190, 225, 255, 0.16) 1px, transparent 1px) 0 -1px / 60px 60px,
+    linear-gradient(90deg, rgba(190, 225, 255, 0.16) 1px, transparent 1px) -1px 0 / 60px 60px,
+    linear-gradient(rgba(190, 225, 255, 0.07) 1px, transparent 1px) 0 -1px / 12px 12px,
+    linear-gradient(90deg, rgba(190, 225, 255, 0.07) 1px, transparent 1px) -1px 0 / 12px 12px,
+    #12408a;
+  border-bottom: 2px solid #cfe6ff;
+  transition: transform 0.45s cubic-bezier(0.3, 0.1, 0.2, 1), visibility 0.45s;
+}
+
+/* The drawing's inner frame */
+.world-featured::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(207, 230, 255, 0.6);
+  pointer-events: none;
+}
+
+.world-featured.away { transform: translateY(-110%); visibility: hidden; }
+
+.featured-title {
+  flex: none;
+  display: grid;
+  align-content: center;
+  margin: 5px 0 5px 5px;
+  padding: 0 1.1rem;
+  border-right: 1px solid rgba(207, 230, 255, 0.6);
+  font: 700 1.05rem/1.25 var(--font-tech);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #eaf5ff;
+}
+
+.featured-row { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-evenly; padding: 0 0.75rem; }
+
+/* Each tile sits in a drafting frame with corner marks */
+.featured-row .tile { position: relative; flex: none; width: 100px; height: 100px; }
+.featured-row .tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --c: #cfe6ff;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / 12px 1.5px, linear-gradient(var(--c) 0 0) 0 0 / 1.5px 12px,
+    linear-gradient(var(--c) 0 0) 100% 0 / 12px 1.5px, linear-gradient(var(--c) 0 0) 100% 0 / 1.5px 12px,
+    linear-gradient(var(--c) 0 0) 0 100% / 12px 1.5px, linear-gradient(var(--c) 0 0) 0 100% / 1.5px 12px,
+    linear-gradient(var(--c) 0 0) 100% 100% / 12px 1.5px, linear-gradient(var(--c) 0 0) 100% 100% / 1.5px 12px;
+  background-repeat: no-repeat;
+}
+.featured-row .tile-card { inset: 5px; border-radius: 10px; }
+.featured-row .tile-label { min-height: 20px; padding: 2px 4px 3px; font-size: 11px; }
+
 /* Regions: one coloured block per group */
 .region {
   position: absolute;
@@ -939,6 +1002,12 @@ body.on-splash header { backdrop-filter: none; }
 .world.arranging .tile.dragging { cursor: grabbing; z-index: 40; opacity: 0.92; pointer-events: none; will-change: transform; }
 
 @media (max-width: 760px) {
+  .world-featured { top: 48px; height: 116px; display: block; }
+  .featured-title { display: block; margin: 0; padding: 9px 12px 0; border: 0; font-size: 0.72rem; line-height: 1; }
+  /* Still one row: it scrolls sideways */
+  .featured-row { justify-content: flex-start; gap: 6px; margin: 3px 6px 0; padding: 2px 6px 0; overflow-x: auto; scrollbar-width: none; }
+  .featured-row::-webkit-scrollbar { display: none; }
+  .featured-row .tile { width: 84px; height: 84px; }
   .world-bar { height: 48px; gap: 0.5rem; padding: 0 0.5rem; }
   .world-back { padding: 0.45rem 0.6rem; }
   .world-where h2 { font-size: 1rem; }
@@ -962,7 +1031,7 @@ body.on-splash header { backdrop-filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile-card, .tile-art, .region-cover, .region-name { transition: none; }
+  .tile-card, .tile-art, .region-cover, .region-name, .world-featured { transition: none; }
   .cell-cursor::after { animation: none; }
 }
 

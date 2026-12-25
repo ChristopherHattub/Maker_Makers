@@ -26,13 +26,13 @@ const YEAR_RING = { row: [
 const WORLD_PLAN = {
   landscape: { row: [
     { col: [{ row: [{ col: ['garden', 'pottery'] }, 'organization'] }, 'decor', { row: ['jewelry', 'personal'] }, 'fidgets'] },
-    { col: [YEAR_RING, { row: ['tabletop', 'toys'] }] },
+    { col: [YEAR_RING, { row: ['tabletop', 'games', 'toys'] }] },
     { col: ['flexi', 'animals', 'food'] }
   ] },
   portrait: { col: [
     { row: ['flexi', 'animals', 'food'] },
     YEAR_RING,
-    { row: ['toys', 'tabletop', 'fidgets'] },
+    { row: ['toys', 'games', 'tabletop', 'fidgets'] },
     { row: [{ col: ['personal', 'jewelry'] }, 'decor', { col: ['organization', { row: ['pottery', 'garden'] }] }] }
   ] },
   flat: { landscape: { row: ['workshop', 'all'] }, portrait: { col: ['workshop', 'all'] } }
@@ -231,21 +231,33 @@ function worldSharpen() {
 
 // ---------- render ----------
 
-function regionHTML(r) {
-  const g = r.group, T = WORLD.TILE, n = g.members.length;
-  const tiles = g.members.map((p, i) => {
-    const id = p.thumbnailUrl ? tileId(p.thumbnailUrl) : '';
-    const cap = typeof TILE_COLORS !== 'undefined' && TILE_COLORS[id];
-    const art = !id ? '<span class="tile-empty">+</span>'
-      : cap ? `<img class="tile-art" src="${TILE_DIR}${id}.webp" data-large="${TILE_DIR}large/${id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`
-      : `<img class="tile-art" src="${p.thumbnailUrl}" alt="" loading="lazy" decoding="async" draggable="false">`;
-    const search = escapeHTML(`${p.title} ${p.category} ${p.description} ${g.name}`.toLowerCase());
-    return `
+function tileHTML(p, groupName, style) {
+  const id = p.thumbnailUrl ? tileId(p.thumbnailUrl) : '';
+  const cap = typeof TILE_COLORS !== 'undefined' && TILE_COLORS[id];
+  const art = !id ? '<span class="tile-empty">+</span>'
+    : cap ? `<img class="tile-art" src="${TILE_DIR}${id}.webp" data-large="${TILE_DIR}large/${id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`
+    : `<img class="tile-art" src="${p.thumbnailUrl}" alt="" loading="lazy" decoding="async" draggable="false">`;
+  const search = escapeHTML(`${p.title} ${p.category} ${p.description} ${groupName}`.toLowerCase());
+  return `
       <button class="tile" type="button" data-id="${p.id}" data-search="${search}"
-              style="left:${(i % r.w) * T}px; top:${Math.floor(i / r.w) * T}px${cap ? `; --cap:${cap}` : ''}" aria-label="${escapeHTML(p.title)}, ${escapeHTML(g.name)}">
+              style="${style}${cap ? `; --cap:${cap}` : ''}" aria-label="${escapeHTML(p.title)}, ${escapeHTML(groupName)}">
         <span class="tile-card">${art}<span class="tile-label"><span>${escapeHTML(p.title)}</span></span></span>
       </button>`;
-  }).join('');
+}
+
+// The Featured bar: a single row of the generators named in FEATURED (js/programs.js), over the overview only.
+function bindFeatured() {
+  const list = FEATURED.map(id => PROGRAMS.find(p => p.id === id)).filter(p => p && p.programUrl);
+  wEl.featured.querySelector('.featured-row').innerHTML = list.map(p => tileHTML(p, 'Featured', '')).join('');
+  wEl.featured.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) openProgram(t.dataset.id); });
+  wEl.featured.addEventListener('mouseover', e => worldCaption(e.target));
+  wEl.featured.addEventListener('mouseleave', () => worldCaption(null));
+  wEl.featured.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) worldCaption(e.target); });
+}
+
+function regionHTML(r) {
+  const g = r.group, T = WORLD.TILE, n = g.members.length;
+  const tiles = g.members.map((p, i) => tileHTML(p, g.name, `left:${(i % r.w) * T}px; top:${Math.floor(i / r.w) * T}px`)).join('');
 
   return `
     <section class="region" data-region="${g.id}" aria-label="${escapeHTML(g.name)}"
@@ -269,12 +281,13 @@ function workshopTileHTML() {
 
 function initWorldMap() {
   worldLoadSaved();
-  ['back', 'heading', 'text', 'search', 'sort', 'arrange', 'reset', 'bar', 'viewport', 'canvas'].forEach(id => {
+  ['back', 'heading', 'text', 'search', 'sort', 'arrange', 'reset', 'bar', 'featured', 'viewport', 'canvas'].forEach(id => {
     wEl[id] = document.getElementById(`world-${id}`);
   });
   wEl.root = document.getElementById('world');
   wEl.vp = wEl.viewport;
 
+  bindFeatured();
   bindWorldInput();
   bindWorldArrange();
   new ResizeObserver(() => worldMapShown()).observe(wEl.root);
@@ -285,7 +298,7 @@ function initWorldMap() {
 // (Re)creates every region and tile from the current sort, arrangement and window shape. Tiles are plain DOM, so this
 // is cheap enough to run after each drop.
 function worldBuild() {
-  const area = worldArea();
+  const area = worldArea(null);
   const groups = worldViewGroups();
   worldState.regions = layoutWorld(groups, worldClamp(area.w / area.h, 0.5, 2.6));
   wEl.canvas.innerHTML = worldState.regions.map(regionHTML).join('') + workshopTileHTML() + '<div class="cell-cursor" id="cell-cursor" hidden></div>';
@@ -308,7 +321,7 @@ function worldSizeToWindow() {
   const header = document.querySelector('header');
   const footer = document.querySelector('footer');
   const h = window.innerHeight - (header ? header.offsetHeight : 0) - (footer ? footer.offsetHeight : 0);
-  const px = `${Math.max(window.innerWidth <= 760 ? 540 : 360, h)}px`;
+  const px = `${Math.max(window.innerWidth <= 760 ? 620 : 420, h)}px`;
   if (wEl.root.style.height !== px) wEl.root.style.height = px;
 }
 
@@ -322,7 +335,7 @@ function worldMapShown() {
   const resized = r.width !== worldState.size.w || r.height !== worldState.size.h;
   if (resized) {
     worldState.size = { w: r.width, h: r.height };
-    const a = worldArea(), aspect = worldClamp(a.w / a.h, 0.5, 2.6);
+    const a = worldArea(null), aspect = worldClamp(a.w / a.h, 0.5, 2.6);
     if (!worldState.regions.length || Math.abs(aspect / worldState.aspect - 1) > 0.04) worldBuild();
   }
   const m = location.hash.match(/^#\/group\/([\w-]+)$/);
@@ -381,6 +394,8 @@ function worldViewUI() {
     r.el.querySelector('.region-cover').inert = open;
   });
   wEl.back.hidden = !view;
+  wEl.featured.classList.toggle('away', !worldFeaturedOn(view));
+  wEl.featured.inert = !worldFeaturedOn(view);
   worldCaption(null);
 }
 
@@ -455,9 +470,13 @@ function worldAnimateTo(target, ms = 620) {
   worldState.anim = requestAnimationFrame(step);
 }
 
-// The part of the map below the bar.
-function worldArea() {
-  const { w, h } = worldState.size, m = w < 760 ? 6 : 12, top = wEl.bar.offsetHeight + m;
+// The Featured bar shows over the overview; a zoomed group, and the map without groups, get its room.
+function worldFeaturedOn(view) { return !view && !worldFlat(); }
+
+// The part of the map below the bars, for a view (by default the current one).
+function worldArea(view = worldState.view) {
+  const { w, h } = worldState.size, m = w < 760 ? 6 : 12;
+  const top = wEl.bar.offsetHeight + (worldFeaturedOn(view) ? wEl.featured.offsetHeight : 0) + m;
   return { x: m, y: top, w: w - m * 2, h: h - top - m };
 }
 
