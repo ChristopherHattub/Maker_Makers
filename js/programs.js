@@ -719,6 +719,15 @@ const GENERATORS = [
     description: 'A stacking game that ends in a 3D print. A chef hat swings burgers, donuts, cake, sushi and two dozen more foods over a plate; let go within four seconds and pile them as high as you can. Every food has its own little face. Real physics lets them lean and topple, and the size, toppings, colors and landing spot change every time, so every tower is different. When you are done, set its size, add a name plaque and press Print to download your own tower as a colored .OBJ. Every food is flat, sturdy and beveled underneath, so towers print with few or no supports.'
   },
   {
+    slot: 201,
+    title: 'Monster Mixer',
+    bundle: 'games',
+    category: 'GAMES // CREATURES',
+    thumbnailUrl: 'assets/thumbnails/monster-mixer.svg',
+    programUrl: 'programs/monster-mixer.html',
+    description: 'A catching game that ends in a 3D print. Heads, arms, legs, tails, wings, hats and extra eyes fall out of the pipes of a monster lab; slide your body under the ones you want and dodge the bombs. A part grows on the side it lands on, so three heads and four arms are fine. With 106 parts, new mouths and four color sets, there are more than a billion billion different monsters. When time is up, pick a base, change the colors, put its name on a plaque and press Print to download your own monster as a colored .OBJ. It prints standing in one piece; small spots under some parts may need a little support.'
+  },
+  {
     slot: 106,
     title: 'Console Faceplate',
     bundle: 'toys',

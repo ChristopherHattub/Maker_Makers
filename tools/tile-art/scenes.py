@@ -212,6 +212,8 @@ T('marble-run', '#7a1f45', ('#ffb0dc', '#fff0c8', 'spiral', '#ffbfe3'), ('#a8f0d
   lambda: (marble(-1.35, -.3, .3, '#4aa8ff'), marble(1.35, -.5, .24, '#ff5a7a'), marble(1.65, .3, .34, '#ffd23f'), lolly(-1.65, 1.0, 0, 1.0, '#ff7fb0'), lolly(1.75, 1.4, 0, 1.1, '#8a7bff')))
 T('food-tower', '#5a1a24', ('#4fc4e8', '#fff0c8', 'rays', '#66cdec'), ('#ff7f5b', 'checker', '#ffffff'), dict(yaw=10, fit=(2.3, 3.2), pos=(0, 0, 0)),
   lambda: (donut(-1.5, .3, .02, .42), motion(-1.4, 0, 2.6), chef_hat(1.45, .5), motion(1.3, 0, 2.4, -1), citrus(1.35, -.4, .1, .3, rx=80)))
+T('monster-mixer', '#3a1470', ('#3b1f8f', '#c77dff', 'halo', '#ffd23f'), ('#ffb02e', 'checker', '#ffc65c'), dict(yaw=14, fit=(3.0, 2.9), hide=['base', 'plaque', 'letters']),
+  lambda: (potion(-1.5, .5, 0, .75, '#5ef2a0'), potion(1.55, .7, 0, .9, '#ff5ac8'), bolt(-1.45, 2.2, 2.6, .5), bolt(1.5, 2.2, 2.7, .45, rot=-15), gear(-1.75, 3, 1.7, .5, '#ff7fd0', 10), bubbles(8, '#d8c8ff')))
 T('console-faceplate', '#1a1f5a', ('#ff5a7f', '#ffb06b', 'halftone', '#ff6f8f'), ('#2a2f7a',), dict(k=1, yaw=10, pitch=0, roll=-8, fit=(3.2, 2.2), pos=(0, 0, .5)),
   lambda: (dpad(-1.4, .9, .35), buttons(1.45, .9, .4), planet(1.4, 1.6, 2.9, .3), rocket(-1.5, 1.4, 2.2, .5)))
 T('zoetrope', '#6b1420', ('#2f2a7a', '#ff9f6b', 'rays', '#3c368c'), ('#ffe0a3',), dict(k=1, yaw=16, fit=(3.2, 2.3)),
