@@ -60,7 +60,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
 | 125+ | Free (check open PRs first). Any number works. |
 
-Total built: 147 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 

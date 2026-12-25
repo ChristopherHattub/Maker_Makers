@@ -503,8 +503,6 @@ const GENERATORS = [
     description: 'A picture frame sized to your photo, with a pocket in the back. Mix 6 shapes, 15 mouldings, outer edges, line work, corner decorations and your own words from picture cards. Stands on a slot-in desk stand or hangs on a loop. The defaults and looks print with no supports. Unprinted so far.'
   },
   {
-  },
-  {
     slot: 63,
     title: 'Bookend Builder',
     bundle: 'decor',
