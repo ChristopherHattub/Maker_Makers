@@ -3,7 +3,7 @@
  * A generator defines window.MM_GENERATOR (see docs/generator-styling.md) and then loads
  * this file. The engine draws the page layout, the 3D viewport, the Parametric, Sculpt,
  * Color and Print tabs, the live print-check chip (print-check.js), the STL / OBJ-zip
- * exports and the standalone download. The generator supplies only parameters, presets,
+ * exports. The generator supplies only parameters, presets,
  * a palette and a build() function that returns triangles.
  *
  * Model placement: after every build() the engine moves the model so it is centred in x
@@ -264,7 +264,6 @@
       ]),
       el('div', { class: 'mm-gen-actions' }, [
         el('a', { class: 'mm-btn mm-btn--green', href: cfg.printerLink || '../index.html#map-screen', target: '_top', text: 'Find local printer for this STL' }),
-        el('button', { class: 'mm-btn mm-btn--amber', type: 'button', id: 'mm-download-html', text: 'Download program (.html)', onclick: function () { confirmDownload('generator', downloadStandalone); } }),
         el('a', { class: 'mm-btn', href: '../index.html', target: '_top', text: 'Back to grid' })
       ])
     ]);
@@ -287,7 +286,6 @@
         el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-stl', text: 'Export .STL', onclick: function () { confirmDownload('.STL', exportStl); } }),
         el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Export .OBJ (colors)', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: function () { confirmDownload('.OBJ', exportObj); } })
       ]),
-      el('button', { class: 'mm-btn mm-btn--amber mm-btn--block', type: 'button', text: 'Download standalone .html generator', onclick: function () { confirmDownload('generator', downloadStandalone); } }),
       disclaimerBlock()
     ]);
 
@@ -309,9 +307,16 @@
       };
     });
 
+    function tabOrder() { // cfg.modelSecond: the generator's first tab, then Parametric, then the rest (Sculpt)
+      var ex = extraTabs.map(function (t) { return t.btn; });
+      if (cfg.hideModelTab) return ex;
+      if (cfg.modelSecond) return ex.slice(0, 1).concat([tabModel], ex.slice(1));
+      return cfg.tabsFirst ? ex.concat([tabModel]) : [tabModel].concat(ex);
+    }
+
     var panel = el('aside', { class: 'mm-panel' }, [
       sheetHandle,
-      el('div', { class: 'mm-tabs', role: 'tablist' }, (cfg.hideModelTab ? [] : (cfg.tabsFirst ? [] : [tabModel])).concat(extraTabs.map(function (t) { return t.btn; }), cfg.hideModelTab ? [] : (cfg.tabsFirst ? [tabModel] : []), cfg.hideColorTab ? [] : [tabColor], cfg.printButton ? [] : [tabPrint])),
+      el('div', { class: 'mm-tabs', role: 'tablist' }, tabOrder().concat(cfg.hideColorTab ? [] : [tabColor], cfg.printButton ? [] : [tabPrint])),
       modelBody
     ].concat(extraTabs.map(function (t) { return t.body; }), [
       colorBody,
@@ -357,7 +362,7 @@
   // Parametric controls, grouped in the order the generator declares them.
   function renderParametricPanel() {
     var presetsRow = null;
-    if (cfg.presets && cfg.presets.length) {
+    if (cfg.presets && cfg.presets.length && !cfg.hidePresets) {
       presetsRow = accordion('Presets', el('div', { class: 'mm-chips' }, cfg.presets.map(function (preset) {
         return el('button', { class: 'mm-chip', type: 'button', text: preset.label, onclick: function () {
           setParams(preset.values);
@@ -434,7 +439,16 @@
         if (!group) { group = { name: name, items: [] }; groups.push(group); }
         group.items.push(p);
       });
-      groups.forEach(function (g) { t.body.appendChild(accordion(g.name, el('div', {}, g.items.map(sliderFor)), true)); });
+      groups.forEach(function (g) {
+        var nodes = g.items.map(function (p) {
+          var node = sliderFor(p);
+          if (typeof p.showIf === 'function') showIfRefs.push({ node: node, p: p });
+          return node;
+        });
+        var acc = accordion(g.name, el('div', {}, nodes), true);
+        if (g.items.every(function (p) { return typeof p.showIf === 'function'; })) showIfGroups.push({ node: acc, items: g.items });
+        t.body.appendChild(acc);
+      });
     });
   }
 
@@ -447,9 +461,11 @@
   var sliderRefs = {};
   var showIfRefs = [];   // sliders with a showIf(params) rule, and the accordion groups made only of them
   var showIfGroups = [];
+  var liveTiles = [];    // picture tiles whose image depends on the other parameters
   function applyShowIf() {
     showIfRefs.forEach(function (r) { r.node.hidden = !r.p.showIf(params); });
     showIfGroups.forEach(function (g) { g.node.hidden = g.items.every(function (p) { return !p.showIf(params); }); });
+    liveTiles.forEach(function (draw) { draw(); });
   }
 
   // Print tab: material only. It picks the finish of the realistic render (cfg.printSettings.material sets the default).
@@ -482,27 +498,46 @@
   }
 
   // A parameter with `choices: [{ label, svg }]` is picked from a grid of icon buttons (value = index) instead of a slider.
+  // `tiles: true` shows them as rounded square pictures with the name underneath and a green border on the selected one
+  // (`cols` per row, default 3). A choice may bring its own `value`, a small `note` and a picture `img`: an address or data URI,
+  // or a function(params) that returns one when the picture depends on other parameters.
   function choicesFor(p) {
     var btns = [];
     var label = el('span', { class: 'mm-slider-value' });
+    var valueOf = function (i) { return p.choices[i].value === undefined ? i : p.choices[i].value; };
     function sync() {
-      var cur = Math.round(params[p.key]);
+      var cur = 0;
+      p.choices.forEach(function (c, i) { if (Math.abs(valueOf(i) - params[p.key]) < Math.abs(valueOf(cur) - params[p.key])) cur = i; });
       btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === cur)); });
       label.textContent = p.choices[cur] ? p.choices[cur].label : '';
     }
     p.choices.forEach(function (c, i) {
       var b = el('button', {
-        type: 'button', class: 'mm-choice', title: c.label, 'aria-label': p.label + ': ' + c.label,
-        onclick: function () { params[p.key] = i; sync(); scheduleRebuild(); }
+        type: 'button', class: p.tiles ? 'mm-tile' : 'mm-choice', title: c.label, 'aria-label': p.label + ': ' + c.label,
+        onclick: function () { params[p.key] = valueOf(i); sync(); scheduleRebuild(); }
       });
-      b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span>' + c.label + '</span>' + (p.dots ? '<i class="mm-choice-dot"></i>' : '');
+      if (p.tiles) {
+        b.innerHTML = '<span class="mm-tile-pic">' + (c.svg ? '<svg viewBox="0 0 80 80" aria-hidden="true">' + c.svg + '</svg>' : '') + '</span>';
+        if (c.img) {
+          var img = el('img', { alt: '', draggable: 'false' }), draw = function () {
+            var src = typeof c.img === 'function' ? c.img(params) : c.img;
+            img.hidden = !src;
+            if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+          };
+          b.firstChild.appendChild(img);
+          draw();
+          if (typeof c.img === 'function') liveTiles.push(draw);
+        }
+        b.appendChild(el('span', { class: 'mm-tile-name', text: c.label }));
+        if (c.note) b.appendChild(el('span', { class: 'mm-tile-note', text: c.note }));
+      } else b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span>' + c.label + '</span>' + (p.dots ? '<i class="mm-choice-dot"></i>' : '');
       btns.push(b);
     });
     sliderRefs[p.key] = { choices: true, sync: sync };
     sync();
     return el('div', { class: 'mm-slider' }, [
       el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label }), label]),
-      el('div', { class: 'mm-choices' + (p.dots ? ' mm-choices--dots' : '') }, btns)
+      el('div', p.tiles ? { class: 'mm-tiles', role: 'group', 'aria-label': p.label, style: '--mm-cols:' + (p.cols || 3) } : { class: 'mm-choices' + (p.dots ? ' mm-choices--dots' : '') }, btns)
     ]);
   }
 
@@ -524,17 +559,19 @@
     return names;
   }
 
-  // Two options: both buttons visible, the selected one highlighted. More: a dropdown.
+  // Two options: both buttons visible, the selected one highlighted. More: a dropdown, or a wrapping row of buttons when the
+  // parameter (buttons: true) or the whole generator (cfg.optionButtons) asks for option buttons.
   function optionsFor(p, names) {
     var base = p.min || 0;
     var ctl, sync;
-    if (names.length === 2) {
+    var asButtons = names.length === 2 || (p.buttons !== false && (p.buttons || cfg.optionButtons));
+    if (asButtons) {
       var btns = names.map(function (name, i) {
         return el('button', { type: 'button', class: 'mm-toggle-btn', text: name, onclick: function () {
           params[p.key] = base + i; sync(); scheduleRebuild();
         } });
       });
-      ctl = el('div', { class: 'mm-toggle', role: 'group', 'aria-label': p.label }, btns);
+      ctl = el('div', { class: 'mm-toggle' + (names.length === 2 ? '' : ' mm-toggle--many' + (names.length % 3 === 0 || names.length > 4 ? ' mm-toggle--three' : '')), role: 'group', 'aria-label': p.label }, btns);
       sync = function () {
         var cur = Math.round(params[p.key]) - base;
         btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === cur)); });
@@ -553,17 +590,60 @@
     ]);
   }
 
+  // Picture cards for a parameter: cards: [{ value, label }], cardPic(node, card) draws the picture. fine: true keeps the slider under them.
+  // onCard(card) can take over what a tap does.
+  function cardsFor(p) {
+    var fine = null, fineRef = null;
+    if (p.fine) { fine = sliderFor(Object.assign({}, p, { cards: null, label: p.fineLabel || 'Exact' })); fineRef = sliderRefs[p.key]; }
+    var btns = p.cards.map(function (c) {
+      var pic = el('i', { class: 'mm-dress-pic' });
+      if (p.cardPic) p.cardPic(pic, c);
+      return el('button', { type: 'button', class: 'mm-dress-card', 'aria-label': p.label + ': ' + c.label, onclick: function () {
+        if (p.onCard) { p.onCard(c); return; }
+        var v = {}; v[p.key] = c.value; setParams(v);
+      } }, [pic, el('span', { text: c.label })]);
+    });
+    function sync() {
+      btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(Math.abs(p.cards[i].value - params[p.key]) < (p.step || 1) / 2)); });
+      if (fineRef) { fineRef.input.value = String(params[p.key]); fineRef.output.textContent = formatParam(p, params[p.key]); }
+    }
+    if (fine) fine.addEventListener('input', sync);
+    sliderRefs[p.key] = { choices: true, sync: sync };
+    sync();
+    return el('div', { class: 'mm-slider mm-cards' }, [
+      el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label })]),
+      el('div', { class: 'mm-dress-grid mm-card-row' }, btns)
+    ].concat(fine ? [fine] : []));
+  }
+
   function sliderFor(p) {
+    if (p.cards) return cardsFor(p);
     if (p.choices) return choicesFor(p);
     var names = optionNames(p);
     if (names) return optionsFor(p, names);
     var output = el('span', { class: 'mm-slider-value', text: formatParam(p, params[p.key]) });
+    // `icon(value)` returns a small drawing beside the title that follows the slider; `warn(value)` returns a message
+    // (or nothing) that pops up under the slider while it is being moved and fades after a few seconds.
+    var icon = p.icon ? el('span', { class: 'mm-slider-icon', 'aria-hidden': 'true' }) : null;
+    var warning = p.warn ? el('p', { class: 'mm-slider-alert', role: 'status', hidden: 'hidden' }) : null, warnTimer = 0;
+    var drawIcon = function () { if (icon) icon.innerHTML = p.icon(params[p.key]); };
+    var showWarning = function () {
+      if (!warning) return;
+      var text = p.warn(params[p.key]);
+      clearTimeout(warnTimer);
+      warning.hidden = !text;
+      if (!text) return;
+      if (warning.textContent !== text) warning.textContent = text;
+      warnTimer = setTimeout(function () { warning.hidden = true; }, 6000);
+    };
+    drawIcon();
     var input = el('input', {
       type: 'range', min: String(p.min), max: String(p.max), step: String(p.step || 1), value: String(params[p.key]),
       'aria-label': p.label,
       oninput: function () {
         params[p.key] = Number(input.value);
         output.textContent = formatParam(p, params[p.key]);
+        drawIcon(); showWarning();
         if (cfg.sculpt && cfg.sculpt.kit) SC.state.draft = true; // sculpted models use a quick coarse mesh while a slider moves
         sliding = true; // and skip the paint-part analysis, which only matters once the slider settles
         clearTimeout(slidingTimer);
@@ -575,11 +655,11 @@
         settleSliding();
       }
     });
-    sliderRefs[p.key] = { input: input, output: output, def: p };
+    sliderRefs[p.key] = { input: input, output: output, def: p, draw: drawIcon };
     return el('div', { class: 'mm-slider' }, [
-      el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label }), output]),
-      input
-    ]);
+      el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label }), icon, output].filter(Boolean)),
+      input, warning
+    ].filter(Boolean));
   }
 
   // Sliders in the part-edit mini window (cfg.partEdit) are the same parameters again; they are kept in a second map so the Parametric panel keeps its own.
@@ -599,6 +679,7 @@
       if (ref.choices) { ref.sync(); return; }
       ref.input.value = String(params[key]);
       ref.output.textContent = formatParam(ref.def, params[key]);
+      if (ref.draw) ref.draw();
     });
   }
 
@@ -674,6 +755,7 @@
     refreshColors();
     renderPartList();
     toast('Paint cleared');
+    postEmbedModel();
   }
 
   // The part of the same kind closest to a saved centroid, if it is near enough.
@@ -701,7 +783,8 @@
     refreshColors();
     renderPartList();
     toast('Painted ' + part.label);
-    if (typeof cfg.onPaint === 'function') cfg.onPaint(part, color); // lets a generator react (Flexi Chick)
+    if (typeof cfg.onPaint === 'function' && cfg.onPaint(part, color) === true) { paints.pop(); part.color = null; scheduleRebuild(); } // lets a generator react (Flexi Chick); true: it keeps the colour itself (Bird House)
+    postEmbedModel();
   }
 
   function distance(a, b) {
@@ -1048,7 +1131,7 @@
   }
 
   // The check takes seconds on a big model, so it runs in a background worker and the page keeps responding. The worker is
-  // made from the check's own code, so this also works in the standalone download. No worker: it runs on the page as before.
+  // made from the check's own code. No worker: it runs on the page as before.
   var printWorker = null, printWorkerBusy = false, printWorkerFailed = false;
   function runPrintWorker(PC, seq) {
     if (printWorkerFailed || typeof Worker === 'undefined' || typeof Blob === 'undefined') return false;
@@ -1069,7 +1152,7 @@
         };
       }
       printWorkerBusy = true;
-      printWorker.postMessage({ seq: seq, opt: cfg.printCheckOptions || {}, entries: printEntries().map(function (e) { return { name: e.name, positions: e.positions }; }) });
+      printWorker.postMessage({ seq: seq, opt: cfg.printCheckOptions || {}, entries: printEntries().map(function (e) { return { name: e.name, piece: e.piece, positions: e.positions }; }) });
       return true;
     } catch (err) {
       printWorkerFailed = true; printWorkerBusy = false; printWorker = null;
@@ -1086,7 +1169,10 @@
     if (cfg.sculpt && activeTab === 'sculpt') { if (box) box.hidden = true; return; } // checked once, on leaving the tab
     if (box) { box.hidden = false; $('mm-printchip').className = 'mm-printchip is-busy'; $('mm-printchip').textContent = 'Print check...'; }
     if (pendingBuild) return; // the finished model is still on its way
-    printCheckTimer = setTimeout(function () {
+    printCheckTimer = setTimeout(function waitReady() {
+      // cfg.printReady() (optional) is false while the generator is still making the mesh that is really printed (for
+      // example a fine version made in the background); the check waits for it instead of forcing it.
+      if (typeof cfg.printReady === 'function' && !cfg.printReady()) { printCheckTimer = setTimeout(waitReady, 300); return; }
       withPrintChecker(function (PC) {
         if (seq !== printCheckSeq) return;
         if (runPrintWorker(PC, seq)) return;
@@ -1120,7 +1206,7 @@
       var label = i.kind === 'floating' ? 'Floating part' : i.kind === 'overhang' ? 'Overhang' : 'Thin wall';
       list.appendChild(el('div', { class: 'mm-printissue is-' + i.severity }, [el('strong', { text: label }), el('span', { text: i.message })]));
     });
-    if (res.issues.length) list.appendChild(el('p', { class: 'mm-printnote', text: 'Red dots in the 3D view show where. Turn on supports in your slicer, or change the settings until the check is green.' }));
+    if (res.issues.length) list.appendChild(el('p', { class: 'mm-printnote', text: cfg.supportAdvice || 'Red dots in the 3D view show where. Turn on supports in your slicer, or change the settings until the check is green.' }));
     if (res.issues.length) {
       printMarks = new T.Group();
       printMarks.name = 'print-marks';   // a page may hide them in a tab of its own
@@ -1141,21 +1227,43 @@
     $('mm-printchip').setAttribute('aria-expanded', printListOpen ? 'true' : 'false');
   }
 
-  // Workshop embed (?embed=workshop): the page shows only the controls (no header, 3D view or Color / Print tabs) and sends the built model to the parent
+  // Workshop embed (?embed=workshop): the page shows only the controls (no header, 3D view or Print tab) and sends the built model to the parent
   // after every rebuild, so the Workshop can place and edit it. The parent can send { type: 'mm-set-params', params, state }.
   // A generator with state outside its parameters (stamps) can add cfg.embedState = { get(), set(v) } so that state round-trips.
   var EMBED = /[?&]embed=workshop\b/.test(location.search);
   if (EMBED) document.body.classList.add('mm-embed');
   function postEmbedModel() {
     if (!EMBED || window.parent === window || pendingBuild) return; // the Workshop only gets finished models
-    window.parent.postMessage({ type: 'mm-model', params: JSON.parse(JSON.stringify(params)),
-      state: cfg.embedState ? JSON.parse(JSON.stringify(cfg.embedState.get())) : null,
-      parts: modelData.map(function (e) { return { name: e.name || 'body', positions: e.positions.slice() }; }) }, '*');
+    window.parent.postMessage(Object.assign({ type: 'mm-model' }, embedModel()), '*');
+  }
+  // Settings, extras, paint and coloured triangles for the Workshop. Each part has one color, or with paint on it a color list
+  // (pal) and an index into it for every triangle (tint).
+  function embedModel() {
+    if (paints.length) ensureParts();
+    return { params: JSON.parse(JSON.stringify(params)), state: cfg.embedState ? JSON.parse(JSON.stringify(cfg.embedState.get())) : null,
+      paints: JSON.parse(JSON.stringify(paints)),
+      parts: modelData.map(function (e, meshIndex) {
+        var out = { name: e.name || 'body', positions: e.positions.slice(), color: e.color || null };
+        if (!paints.length) return out;
+        var ids = partIdsByMesh[meshIndex], pal = [], tint = new Uint8Array(ids.length);
+        for (var t = 0; t < ids.length; t++) {
+          var part = parts[partBaseByMesh[meshIndex] + ids[t]], c = part.color || part.def || DEFAULT_COLOR, k = pal.indexOf(c);
+          if (k < 0) { if (pal.length < 250) { k = pal.length; pal.push(c); } else k = 0; }
+          tint[t] = k;
+        }
+        out.pal = pal; out.tint = tint;
+        return out;
+      }) };
   }
   if (EMBED) window.addEventListener('message', function (e) {
     if (e.source !== window.parent || !e.data) return;
     if (e.data.type === 'mm-pick') {   // a click on the model in the Workshop's own view, in this page's coordinates
       var handler = tabHandlers(), d = e.data;
+      if (activeTab === 'color') {
+        ensureParts();
+        if (partIdsByMesh[d.meshIndex] && d.triangle < partIdsByMesh[d.meshIndex].length) paintPart(parts[globalPartIndex(d.meshIndex, d.triangle)], selectedColor);
+        return;
+      }
       if (handler && typeof handler.onPick === 'function') {
         handler.onPick({ point: new T.Vector3(d.point[0] - placeOffset[0], d.point[1] - placeOffset[1], d.point[2] - placeOffset[2]), normal: new T.Vector3(d.normal[0], d.normal[1], d.normal[2]), meshName: d.meshName, part: null }, api);
       }
@@ -1163,6 +1271,7 @@
     }
     if (e.data.type !== 'mm-set-params') return;
     if (cfg.embedState && e.data.state) cfg.embedState.set(e.data.state);   // generator-specific extras such as placed stamps
+    if (Array.isArray(e.data.paints)) paints = e.data.paints;
     setParams(e.data.params || {});
   });
 
@@ -1243,9 +1352,18 @@
   // Showcase render (cfg.showcase = { tab, materials: { meshName: 'metal' | 'gem' }, look(params) }): while that tab is
   // open the model is shown as jewellery, with polished metal, faceted stones and a slow turntable on a dark stage.
   // Preview only: exports never change. look() returns { metal: '#hex', roughness, gem: '#hex' }.
+  // Options: tab may be a list of tabs. vertexColors: true tints the metal and the stones with each part's own colour (its
+  // default or a paint from the Color tool) instead of look()'s colours. stage: false keeps the usual plate, background,
+  // lights and camera (no pedestal, no turntable), so the polished materials can be the everyday look of the editor tabs.
   // ---------------------------------------------------------------------------
   var jewel = null, showcaseSpin = true;
-  function showcaseOn() { return !!cfg.showcase && !EMBED && activeTab === cfg.showcase.tab; }
+  function showcaseOn() {
+    if (!cfg.showcase || EMBED) return false;
+    var t = cfg.showcase.tab;
+    if (cfg.showcase.stage === false && lightMode === 'flat') return false;   // the flat look the visitor chose wins in the editor tabs
+    return Array.isArray(t) ? t.indexOf(activeTab) >= 0 : activeTab === t;
+  }
+  function showcaseStage() { return cfg.showcase.stage !== false; }
 
   function makeJewelEnv() {
     var room = new T.Scene();
@@ -1291,9 +1409,9 @@
       gem: new T.ShaderMaterial({
         extensions: { derivatives: true },
         uniforms: { uTint: { value: new T.Color(0xffffff) } },
-        vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        vertexShader: 'varying vec3 vW; varying vec3 vC; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;\n#ifdef USE_COLOR\nvC = color;\n#else\nvC = vec3(1.0);\n#endif\ngl_Position = projectionMatrix * viewMatrix * w; }',
         fragmentShader: [
-          'uniform vec3 uTint; varying vec3 vW;',
+          'uniform vec3 uTint; varying vec3 vW; varying vec3 vC;',
           'float lights(vec3 d) {',   // a studio of strip lights: high contrast is what makes a stone sparkle
           '  float a = atan(d.z, d.x), e = asin(clamp(d.y, -1.0, 1.0));',
           '  float strips = smoothstep(0.45, 0.95, sin(a * 9.0 + e * 5.0)) * smoothstep(-0.5, 0.5, d.y);',
@@ -1318,7 +1436,7 @@
           '  if (dot(n, v) < 0.0) n = -n;',
           '  float f = 0.17 + 0.83 * pow(1.0 - max(dot(n, v), 0.0), 5.0);',
           '  vec3 inside = vec3(trace(v, n, 2.38), trace(v, n, 2.42), trace(v, n, 2.47));',
-          '  vec3 col = uTint * inside + vec3(lights(reflect(-v, n))) * f;',
+          '  vec3 col = uTint * vC * inside + vec3(lights(reflect(-v, n))) * f;',
           '  gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);',
           '}'
         ].join('\n')
@@ -1328,8 +1446,15 @@
   }
 
   function showcaseMaterial(name) {
-    var j = ensureJewel();
-    return (cfg.showcase.materials || {})[name] === 'gem' ? j.gem : j.metal;
+    var j = ensureJewel(), gem = (cfg.showcase.materials || {})[name] === 'gem';
+    if (cfg.showcase.vertexColors) {
+      if (!j.metalVC) {
+        j.metalVC = j.metal.clone(); j.metalVC.vertexColors = true;
+        j.gemVC = j.gem.clone(); j.gemVC.vertexColors = true;
+      }
+      return gem ? j.gemVC : j.metalVC;
+    }
+    return gem ? j.gem : j.metal;
   }
 
   function updateShowcase() {
@@ -1338,10 +1463,14 @@
     if (!on && !jewel) return;
     var j = ensureJewel();
     if (on) {
-      var look = cfg.showcase.look(params) || {};
-      j.metal.color.set(look.metal || '#ffffff');
+      var look = (cfg.showcase.look && cfg.showcase.look(params)) || {};
+      j.metal.color.set(cfg.showcase.vertexColors ? '#ffffff' : (look.metal || '#ffffff'));
       j.metal.roughness = look.roughness === undefined ? 0.16 : look.roughness;
-      j.gem.uniforms.uTint.value.set(look.gem || '#ffffff');
+      j.gem.uniforms.uTint.value.set(cfg.showcase.vertexColors ? '#ffffff' : (look.gem || '#ffffff'));
+      if (j.metalVC) { j.metalVC.roughness = j.metal.roughness; j.gemVC.uniforms.uTint.value.set('#ffffff'); }
+    }
+    if (!showcaseStage()) { j.pedestal.visible = false; controls.autoRotate = false; return; }
+    if (on) {
       var box = new T.Box3().setFromObject(modelGroup), size = box.isEmpty() ? 60 : box.getSize(new T.Vector3()).length();
       j.pedestal.scale.set(size * 1.1, 2, size * 1.1);
       j.pedestal.position.y = -1;
@@ -1898,6 +2027,7 @@
     renderPartList();
     rebuildWire();
     if (printOn() && (tab === 'print' || wasPrint)) centerCamera('iso');
+    if (typeof cfg.onTab === 'function') cfg.onTab(tab, api);   // e.g. a camera swoop to the part this tab edits
   }
 
   var toastTimer = null;
@@ -2036,49 +2166,6 @@
 
 
 
-  // Standalone file: fetch this page, then inline the shared CSS and engine.
-  function downloadStandalone() {
-    var pageUrl = location.href;
-    fetch(pageUrl).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.text();
-    }).then(function (html) {
-      var shared = ['export-utils.js', 'mesh-utils.js', 'sculpt.js', 'generator-core.js'];
-      var vendor = ['three.min.js', 'OrbitControls.js'];
-      function text(url) { return fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); }
-      return Promise.all([
-        text(new URL('shared/generator.css', pageUrl)),
-        text(new URL('shared/print-check.js', pageUrl)),
-        Promise.all(shared.map(function (f) { return text(new URL('shared/' + f, pageUrl)); })),
-        Promise.all(vendor.map(function (f) { return text(new URL('../vendor/three/' + f, pageUrl)); })),
-        Promise.all((cfg.vendorScripts || []).map(function (f) { return text(new URL(f, pageUrl)); }))   // libraries the page loads on demand
-      ]).then(function (sources) {
-        var inlined = html
-          .replace('</head>', function () { return sources[4].map(function (js) { return '<script>\n' + js.replace(/<\/script/gi, '<\\/script') + '\n<\/script>\n'; }).join('') + '</head>'; })
-          .replace(/<link rel="stylesheet" href="shared\/generator\.css"\s*\/?>/, function () { return '<style>\n' + sources[0] + '\n</style>'; })
-          .replace(/<link rel="stylesheet" href="\.\.\/vendor\/fonts\/fonts\.css">\s*/, '')
-          .replace(/<script src="\.\.\/vendor\/three\/(three\.min|OrbitControls)\.js"><\/script>/g, function (m, name) {
-            return '<script>\n' + sources[3][name === 'three.min' ? 0 : 1] + '\n<\/script>';
-          })
-          .replace(/<script src="shared\/export-utils\.js"><\/script>\s*<script src="shared\/mesh-utils\.js"><\/script>\s*(?:<script src="shared\/sculpt\.js"><\/script>\s*)?<script src="shared\/generator-core\.js"><\/script>/, function () {
-            return '<script>\n' + sources[1] + '\n' + sources[2].join('\n') + '\n<\/script>';
-          });
-        // Anything else a page loads (the lettering fonts, say) goes in too.
-        var extra = [];
-        inlined.replace(/<script src="(shared\/[\w.-]+\.js)"><\/script>/g, function (m, src) { extra.push(src); return m; });
-        return Promise.all(extra.map(function (src) { return text(new URL(src, pageUrl)); })).then(function (code) {
-          extra.forEach(function (src, i) {
-            inlined = inlined.replace('<script src="' + src + '"><\/script>', function () { return '<script>\n' + code[i] + '\n<\/script>'; });
-          });
-          saveBlob(new Blob([inlined], { type: 'text/html' }), slug(cfg.title) + '-generator.html');
-          toast('Saved standalone generator');
-        });
-      });
-    }).catch(function () {
-      toast('Open the generator through the site to download it');
-    });
-  }
-
   // ---------------------------------------------------------------------------
   // 7. API for the generator, resize and render loop
   // ---------------------------------------------------------------------------
@@ -2168,8 +2255,7 @@
     window.MM_STAGE = { THREE: T, modelGroup: modelGroup, getModelData: function () { return pendingBuild ? [] : modelData; },   // empty while a model is being built
       getEmbed: function () {   // read by the site's "Send to Workshop" button
         settleBuild();
-        return { params: JSON.parse(JSON.stringify(params)), state: cfg.embedState ? JSON.parse(JSON.stringify(cfg.embedState.get())) : null,
-          parts: modelData.map(function (e) { return { name: e.name || 'body', positions: e.positions.slice() }; }) };
+        return embedModel();
       } };   // read by tools/hologram.html
     if (typeof cfg.onStage === 'function') cfg.onStage({ THREE: T, scene: scene, camera: camera, renderer: renderer, controls: controls, hemi: hemi, key: key, rim: rim, plateMesh: plateMesh, grid: grid, container: container, modelGroup: modelGroup });
     applyLighting();

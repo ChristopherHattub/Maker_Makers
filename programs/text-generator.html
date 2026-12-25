@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
+  <script src="shared/style-cards.js"></script>
 </head>
 <body class="mm-gen">
   <script src="shared/fonts-text.js"></script>
@@ -42,6 +43,7 @@
 
       var state = { text: 'Hello', font: 'block', mode: 'raised', shape: 'rounded', hole: 'left', caps: 'typed', align: 'center', bridges: 'on', bridgeDir: 'auto', traceGuide: 'on', traceNums: 'on', traceArrows: 'on' };
       var refreshUI = null;
+      var nameUI = null;
 
       // -----------------------------------------------------------------------
       // 3D helpers (2D x / gy -> 3D x / y / -z, Y up)
@@ -1261,11 +1263,99 @@
         { label: 'Script keepsake', state: { mode: 'raised', font: 'script', shape: 'oval', hole: 'top', caps: 'typed', align: 'center' }, params: { textHeight: 16, spacing: 0, bold: 0.3, plateThick: 3, pad: 5, raise: 1.4, rimWidth: 1.2 } }
       ];
 
+      // -----------------------------------------------------------------------
+      // Styles tab: picture cards for every choice (programs/shared/style-cards.js). Each card is drawn from build() with that one choice changed.
+      // -----------------------------------------------------------------------
+      var TRACING_PARAMS = { textHeight: 32, spacing: 0.5, plateThick: 3, pad: 8, traceW: 4.2, traceDepth: 0.8, guideW: 0.8, guideDepth: 0.6 };
+      function pictureOf(over) {
+        var saved = Object.assign({}, state), savedNote = noteEl, p = {};
+        MM_GENERATOR.parameters.forEach(function (q) { p[q.key] = q.value; });
+        Object.assign(p, over.params || {});
+        try {
+          Object.assign(state, over.state || {});
+          noteEl = null;
+          var lines = String(state.text).split('\n').slice(0, 2).map(function (l) { return l.slice(0, 10); }).join('\n');
+          state.text = lines.trim() ? lines : 'Text';
+          if (state.mode === 'tracing' && !(over.params && over.params.textHeight)) Object.assign(p, TRACING_PARAMS);
+          return build(p);
+        } finally { Object.assign(state, saved); noteEl = savedNote; }
+      }
+      function lookItem(look) {
+        return {
+          label: look.label,
+          apply: function (api) {
+            Object.keys(look.state).forEach(function (k) { state[k] = look.state[k]; });
+            if (look.state.mode === 'tracing' && state.text === 'Hello') state.text = 'Text';
+            api.setParams(look.params);
+            if (nameUI) nameUI();
+          },
+          active: function () { return Object.keys(look.state).every(function (k) { return state[k] === look.state[k]; }); },
+          pic: function () { return pictureOf({ state: look.state, params: look.params }); }
+        };
+      }
+      function pickItems(key, list, short) {
+        return list.map(function (o) {
+          return {
+            label: short ? short[o[0]] || o[1] : o[1],
+            apply: function (api) {
+              state[key] = o[0];
+              // Tracing needs big letters (groove and digits are a fixed share of the height): switch to its working size
+              if (key === 'mode' && o[0] === 'tracing' && api.params.textHeight < 28) api.setParams(TRACING_PARAMS);
+              if (key === 'mode' && o[0] === 'tracing' && state.text === 'Hello') { state.text = 'Text'; if (nameUI) nameUI(); }
+              api.rebuild();
+            },
+            active: function () { return state[key] === o[0]; },
+            pic: function () { var s = {}; s[key] = o[0]; return pictureOf({ state: s }); }
+          };
+        });
+      }
+      var MODE_SHORT = { raised: 'Raised letters', engraved: 'Engraved', loose: 'Loose letters', shadowbox: 'Shadowbox', stencil: 'Stencil', tracing: 'Tracing plate' };
+      var BRIDGE_SHORT = { on: 'Bridges on', off: 'Bridges off' }, DIR_SHORT = { auto: 'Auto', vertical: 'Up / down', horizontal: 'Left / right' };
+      var cards = window.MMCards.tab({
+        id: 'styles', label: 'Styles', hint: 'Type your text, tap a look or a build style, then fine-tune it in Parametric',
+        head: function (container, api) {
+          var box = document.createElement('div'), lab = document.createElement('label'), ta = document.createElement('textarea');
+          box.className = 'mm-slider'; lab.textContent = 'Your text (up to 5 lines)';
+          ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.rows = 3; ta.maxLength = 120; ta.placeholder = 'Type here (new line = new row)'; ta.spellcheck = false; ta.autocomplete = 'off'; ta.value = state.text;
+          ta.addEventListener('input', function () { state.text = ta.value; api.rebuild(); cards.refresh(); });
+          box.appendChild(lab); box.appendChild(ta); container.appendChild(box);
+          var help = document.createElement('p');
+          help.className = 'mm-note'; help.textContent = 'Letters, numbers and common symbols and accents work. Characters a font does not have show as ?.';
+          container.appendChild(help);
+          noteEl = document.createElement('p'); noteEl.className = 'mm-note'; container.appendChild(noteEl);
+          nameUI = function () { ta.value = state.text; };
+          refreshUI = nameUI;
+          setTimeout(function () { api.centerCamera('iso'); }, 60);
+        },
+        looks: LOOKS.map(lookItem),
+        rows: [
+          { title: 'Build style', items: pickItems('mode', MODES, MODE_SHORT) },
+          { title: 'Font', show: function () { return state.mode !== 'tracing'; }, items: pickItems('font', FONT_IDS.map(function (k) { return [k, FONTDATA[k].label]; })) },
+          { title: 'Plate or frame shape', show: function () { return state.mode !== 'loose'; }, items: pickItems('shape', SHAPES) },
+          { title: 'Hanging hole', show: function () { return state.mode !== 'loose'; }, items: pickItems('hole', HOLES) },
+          { title: 'Capitals', items: pickItems('caps', CASES) },
+          { title: 'Alignment', items: pickItems('align', ALIGNS) },
+          { title: 'Letter-centre bridges', show: function () { return state.mode === 'stencil'; }, items: pickItems('bridges', BRIDGES, BRIDGE_SHORT) },
+          { title: 'Bridge direction', show: function () { return state.mode === 'stencil' && state.bridges === 'on'; }, items: pickItems('bridgeDir', BRIDGEDIRS, DIR_SHORT) },
+          { title: 'Centre guide line', show: function () { return state.mode === 'tracing'; }, items: pickItems('traceGuide', ONOFF) },
+          { title: 'Stroke-order numbers', show: function () { return state.mode === 'tracing'; }, items: pickItems('traceNums', ONOFF) },
+          { title: 'Arrow tips on guide lines', show: function () { return state.mode === 'tracing'; }, items: pickItems('traceArrows', ONOFF) }
+        ],
+        surprise: function (api) {
+          var pick = function (l) { return l[Math.floor(Math.random() * l.length)]; };
+          var look = pick(LOOKS);
+          lookItem(look).apply(api);
+          state.font = pick(FONT_IDS); state.shape = pick(SHAPES)[0];
+          if (look.state.mode !== 'tracing') state.caps = pick(CASES)[0];
+          api.rebuild();
+        }
+      });
+
       window.MM_GENERATOR = {
         code: 'MM-101',
         sculpt: false,
         tabsFirst: true,
-        coloredTabs: ['text'], // the Text tab shows the part colours too, so lettering reads against the plate
+        coloredTabs: ['styles'], // the Styles tab shows the part colours too, so lettering reads against the plate
         creaseShading: 35,
         category: 'PERSONALISED // TEXT',
         title: 'Text Generator',
@@ -1284,10 +1374,10 @@
         testState: state,
 
         parameters: [
-          { group: 'Lettering', tab: 'text', key: 'textHeight', label: 'Letter height (capitals)', unit: ' mm', min: 6, max: 60, step: 0.5, value: 16 },
-          { group: 'Lettering', tab: 'text', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: -1, max: 10, step: 0.1, value: 0.5 },
-          { group: 'Lettering', tab: 'text', key: 'lineSpacing', label: 'Line spacing', unit: '%', min: 100, max: 220, step: 5, value: 150 },
-          { group: 'Lettering', tab: 'text', key: 'bold', label: 'Boldness (below 0 = thinner)', unit: ' mm', min: -0.6, max: 1.5, step: 0.05, value: 0 },
+          { group: 'Lettering', key: 'textHeight', label: 'Letter height (capitals)', unit: ' mm', min: 6, max: 60, step: 0.5, value: 16 },
+          { group: 'Lettering', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: -1, max: 10, step: 0.1, value: 0.5 },
+          { group: 'Lettering', key: 'lineSpacing', label: 'Line spacing', unit: '%', min: 100, max: 220, step: 5, value: 150 },
+          { group: 'Lettering', key: 'bold', label: 'Boldness (below 0 = thinner)', unit: ' mm', min: -0.6, max: 1.5, step: 0.05, value: 0 },
           { group: 'Plate', showIf: function () { return state.mode === 'raised' || state.mode === 'engraved' || state.mode === 'tracing'; }, key: 'plateThick', label: 'Plate thickness', unit: ' mm', min: 1.6, max: 8, step: 0.2, value: 3 },
           { group: 'Plate', showIf: function () { return state.mode !== 'loose'; }, key: 'pad', label: 'Space around the text', unit: ' mm', min: 2, max: 25, step: 0.5, value: 6 },
           { group: 'Plate', showIf: function () { return state.mode !== 'loose' && state.shape === 'rounded'; }, key: 'corner', label: 'Corner rounding (rounded rectangle)', unit: ' mm', min: 0, max: 25, step: 0.5, value: 6 },
@@ -1320,111 +1410,7 @@
           { label: 'Small and neat', values: { textHeight: 10, spacing: 0.4, plateThick: 2.4, raise: 1.2, rimWidth: 1 } }
         ],
 
-        tabs: [{
-          id: 'text',
-          label: 'Text',
-          hint: 'Type your text, pick a font and a style, then fine-tune the sliders',
-          mount: function (container, api) {
-            var h = function (tag, attrs, text) {
-              var node = document.createElement(tag);
-              Object.keys(attrs || {}).forEach(function (k) {
-                if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
-                else node.setAttribute(k, attrs[k]);
-              });
-              if (text) node.textContent = text;
-              return node;
-            };
-            var field = function (label, control) {
-              var wrap = h('div', { class: 'mm-slider' });
-              var head = h('div', { class: 'mm-slider-head' });
-              head.appendChild(h('label', {}, label));
-              wrap.appendChild(head);
-              wrap.appendChild(control);
-              return wrap;
-            };
-            var select = function (key, options) {
-              var sel = h('select', {});
-              options.forEach(function (o) { sel.appendChild(h('option', { value: o[0] }, o[1])); });
-              sel.value = state[key];
-              sel.addEventListener('change', function () {
-                state[key] = sel.value;
-                // Tracing needs big letters (groove and digits are a fixed share of the height): switch to its working size
-                if (key === 'mode' && sel.value === 'tracing' && api.params.textHeight < 28) api.setParams({ textHeight: 32, spacing: 0.5, plateThick: 3, pad: 8, traceW: 4.2, traceDepth: 0.8, guideW: 0.8, guideDepth: 0.6 });
-                if (key === 'mode' && sel.value === 'tracing' && state.text === 'Hello') { state.text = 'Text'; refreshUI(); } // the untouched default text becomes the tracing sample
-                syncFields(); api.rebuild();
-              });
-              return sel;
-            };
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Your text'));
-            var ta = h('textarea', { rows: '3', maxlength: '120', placeholder: 'Type here (new line = new row)', spellcheck: 'false', autocomplete: 'off' });
-            ta.value = state.text;
-            ta.addEventListener('input', function () { state.text = ta.value; api.rebuild(); });
-            container.appendChild(field('Text (up to 5 lines)', ta));
-            container.appendChild(h('p', { class: 'mm-note' }, 'Letters, numbers and common symbols and accents work. Characters a font does not have show as ?.'));
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Style'));
-            var selMode = select('mode', MODES);
-            var selFont = select('font', FONT_IDS.map(function (k) { return [k, FONTDATA[k].label]; }));
-            var selCase = select('caps', CASES);
-            var selAlign = select('align', ALIGNS);
-            var selShape = select('shape', SHAPES);
-            var selHole = select('hole', HOLES);
-            var selBridges = select('bridges', BRIDGES), selBridgeDir = select('bridgeDir', BRIDGEDIRS);
-            var selTGuide = select('traceGuide', ONOFF), selTNums = select('traceNums', ONOFF), selTArrows = select('traceArrows', ONOFF);
-            container.appendChild(field('Build style', selMode));
-            var fFont = field('Font', selFont);
-            container.appendChild(fFont);
-            container.appendChild(field('Capitals', selCase));
-            container.appendChild(field('Alignment', selAlign));
-            var fShape = field('Plate / frame shape', selShape), fHole = field('Hanging hole', selHole);
-            container.appendChild(fShape);
-            container.appendChild(fHole);
-            var fBridges = field('Letter-centre bridges', selBridges), fBridgeDir = field('Bridge direction', selBridgeDir);
-            container.appendChild(fBridges);
-            container.appendChild(fBridgeDir);
-            var fTGuide = field('Centre guide line', selTGuide), fTNums = field('Stroke-order numbers', selTNums), fTArrows = field('Arrow tips on guide lines', selTArrows);
-            container.appendChild(fTGuide);
-            container.appendChild(fTNums);
-            container.appendChild(fTArrows);
-            var syncFields = function () {
-              fFont.hidden = state.mode === 'tracing';
-              fTGuide.hidden = fTNums.hidden = fTArrows.hidden = state.mode !== 'tracing';
-              fShape.hidden = fHole.hidden = state.mode === 'loose';
-              fBridges.hidden = state.mode !== 'stencil';
-              fBridgeDir.hidden = state.mode !== 'stencil' || state.bridges !== 'on';
-            };
-            syncFields();
-
-            noteEl = h('p', { class: 'mm-note' });
-            container.appendChild(noteEl);
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Quick looks'));
-            var chips = h('div', { class: 'mm-chips' });
-            LOOKS.forEach(function (look) {
-              chips.appendChild(h('button', {
-                class: 'mm-chip', type: 'button', 'aria-pressed': 'false',
-                onclick: function () {
-                  Object.keys(look.state).forEach(function (k) { state[k] = look.state[k]; });
-                  if (look.state.mode === 'tracing' && state.text === 'Hello') state.text = 'Text';
-                  api.setParams(look.params);
-                  refreshUI();
-                  api.toast(look.label + ' applied');
-                }
-              }, look.label));
-            });
-            container.appendChild(chips);
-            container.appendChild(h('p', { class: 'mm-note' }, 'Fonts are open-licence (SIL OFL). Thin script fonts print best large and a little bold. Everything is flat on the bed, no supports.'));
-
-            refreshUI = function () {
-              ta.value = state.text; selMode.value = state.mode; selFont.value = state.font; selCase.value = state.caps;
-              selAlign.value = state.align; selShape.value = state.shape; selHole.value = state.hole; selBridges.value = state.bridges; selBridgeDir.value = state.bridgeDir;
-              selTGuide.value = state.traceGuide; selTNums.value = state.traceNums; selTArrows.value = state.traceArrows;
-              syncFields();
-            };
-            setTimeout(function () { api.centerCamera('iso'); }, 60);
-          }
-        }],
+        tabs: [cards.tab],
 
         build: function (p) { return build(p); }
       };

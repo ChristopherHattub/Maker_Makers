@@ -23,6 +23,12 @@ The pages in `programs/` are generated. Don't edit them by hand.
 | `<page name>.js` | One per generator: shapes above `//#page`, page settings below. |
 | `theme.css` | Page colours (theme tokens only). |
 
+## Menus and motion (24 Dec)
+
+- **Styles is the first tab, Parametric the second** (`tabsFirst`), and Parametric has no Presets row (`hidePresets`; the looks in Styles are the presets). `cfg.presets` still exists for `check.mjs`.
+- **Every option list is a row of square picture cards** in the Styles tab, about 3.5 cards in view, scrolling sideways (`.mm-dress-row`). Looks first, then one row per list, then Colours. A `choice()` parameter with no hand-made entry in `cats` gets one automatically in `page-kit.js`, and every list that has cards leaves the Parametric tab, which keeps only sliders. Redraw the sheets (`cards.mjs`) after adding an option list.
+- **Nothing animates while settings change.** An edit stops what is playing (`Stage.editing`), the reaction for what changed plays after 1.3 s of quiet, and the idle moves wait 3 s after the last edit. Tapping the model still plays at once.
+
 ## Rules learned
 
 - Every entry must be watertight alone. Entries may overlap, but must not share a wall exactly: inset by about 0.12 mm. Pieces of one colour on the same grid get slightly different heights (see `buildStandee`), or their faces coincide.
@@ -38,6 +44,8 @@ node tools/tabletop-v2/check.mjs dice-vault              # every preset, option 
 node tools/tabletop-v2/check.mjs custom-dice --shard 1/4 # a quarter of them, run four at once
 node tools/tabletop-v2/check.mjs game-pawn style=8       # one variant
 ```
+
+`--on "key=value ..."` starts every variant from other settings. The [organizers](organize-v2.md) use this kit too: `stage.js` calls `STAGE_SET` in place of its game table when a page defines it, and a bone whose `L.print` entry is `null` is left out of the print.
 
 Known print-check errors: magnet and weight pocket roofs (short bridges), Candy swirl and Emerald d8 dice (small patches, up to 22 mm² in total), dice with Edge rounding near 90, and chess with Head size near 125 or King height near 110 (under the knight's chin). Presets among these are in `ci/printability-baseline.json`.
 

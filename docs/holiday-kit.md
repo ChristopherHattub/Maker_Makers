@@ -26,6 +26,14 @@ The other holiday generators (Ghost, Pumpkin, Witch Hat, Snowflake, Holiday Tree
 | `page.js` | `holidayPage`, `flatPage`, the parameter helpers `opt`, `num`, `sizeParam`, and `looks` (presets name only what differs from the defaults) |
 | `<name>.js` | One generator: shapes between `//#shapes` and `//#page`, the config after it |
 
+## Styles tab and harvest theme (Thanksgiving, slots 17-23)
+
+The seven Thanksgiving generators (Turkey Builder, Cornucopia, Leaf Press, Pumpkin Pie Slice, Acorn & Pinecone Set, Scarecrow Stacker, Gratitude Place Cards) have the v2 look: a first **Styles** tab of picture cards (every preset, then one row per choice, long rows scroll sideways) and the warm **harvest** page theme (`theme.css`). Parametric is the second tab.
+
+- A page opts in with `styles: { cats: [{ key, label, view, only }] }` in its config; each `key` is a parameter with `options`. Presets become the Looks row. `styles.js` wires it to `tools/tabletop-v2/style-tab.js` (shared with the tabletop kit); no animation, no colour dots (the colour schemes are options).
+- The pictures are a sheet per page, `assets/style-cards/<name>.webp`. Redraw after changing a shape, preset or option: `node tools/holiday/cards.mjs [name]` (needs playwright). A sheet of the wrong size is ignored and the cards are drawn live.
+- The other holiday generators have no `styles:` entry yet and keep the old page.
+
 ## Rules
 
 - A sculpted shape is a function `f(x, y, z)` giving a distance in mm, negative inside. Outside its own region it must return at least 4; a small constant there makes the mesher fill the whole box and the page crawls.

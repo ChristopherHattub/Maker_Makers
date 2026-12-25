@@ -1,12 +1,14 @@
 # Wall Panel Maker (slot 116)
 
+The page is built from `tools/home-v2/wall-panel.js` ([home-v2.md](home-v2.md)); don't edit `programs/wall-panel.html` by hand. Looks, layouts and paint colours are picture cards in the **Styles** tab, which comes first.
+
 `programs/wall-panel.html`, code `MM-116`, group Home & Decor. A flat typography panel to hang on the wall, with loose elements placed on it, some of which really move: sliding checkboxes, sliders, progress bars and dials, all printed in place. It works differently from the other generators: a few global settings in the Parametric tab, and an **Elements** tab where pieces are dragged onto the panel and moved around freely.
 
 Everything lies flat on the bed and needs no supports. **It has not been printed.** The clearances below are chosen from the print check and from geometry, not from a real print.
 
 ## The Parametric tab (panel)
 
-Layout (starting set of elements), width, height, thickness, corner roundness, border width and height, hanging holes (none, two holes, keyhole) and hole size, text height, boldness, letter spacing, slide clearance and the gap above the panel. The five layouts (To-do list, Habit tracker, Progress board, Dial dashboard, Blank panel) replace the element list when the choice changes; the presets pick a layout together with a panel size.
+Layout (starting set of elements), width, height, thickness, corner roundness, border width and height, hanging holes (none, two holes, keyhole) and hole size, text height, boldness, letter spacing, slide clearance and the gap above the panel. The eleven layouts (To-do list, Habit tracker, Progress board, Dial dashboard, Blank panel, Week plan, Shopping list, Welcome sign, Kids' jobs, Mood meter, Please knock) replace the element list when the choice changes; the presets pick a layout together with a panel size.
 
 ## The Elements tab
 
@@ -17,7 +19,7 @@ Layout (starting set of elements), width, height, thickness, corner roundness, b
 
 ## How the print-in-place parts work
 
-All of them are the same trick as the Sedan Maker axles: a **mushroom-section post** on the panel (a neck that flares out at about 50 degrees from flat and closes to a narrow flat top, so no face is steeper than 40 degrees from vertical) and a **chip or knob** whose cavity is that same shape pushed out by the clearance. The chip's bottom lips sit under the flare, so it cannot lift off, and nothing needs support: the flare undersides are gentle slopes and the cavity roof is a bridge only about 1.3 mm wide.
+All of them are the same trick as the Vehicle Generator (v1 Sedan Maker) axles: a **mushroom-section post** on the panel (a neck that flares out at about 50 degrees from flat and closes to a narrow flat top, so no face is steeper than 40 degrees from vertical) and a **chip or knob** whose cavity is that same shape pushed out by the clearance. The chip's bottom lips sit under the flare, so it cannot lift off, and nothing needs support: the flare undersides are gentle slopes and the cavity roof is a bridge only about 1.3 mm wide.
 
 | Part | Mushroom section | Notes |
 | --- | --- | --- |

@@ -1,0 +1,20 @@
+partdown 3
+part "Cap post and stem socket" {
+  material "PLA"
+  color "#a4552f"
+  made by print(walls: 4, infill: 100)
+  param span = 4.2 mm in 4..4.4 mm "Cross length"
+  param arm = 1.35 mm in 1.2..1.6 mm "Cross width"
+  param post_d = 5.5 mm in 5.3..5.6 mm "Post diameter"
+  // the post reaches 4.6 below the cap's inside, so 4 mm of travel fits before anything touches the housing
+  sketch post_plan on xy { outline = circle(d: post_d) }
+  post = extrude(post_plan, 5 mm)
+  // 45 degree flare that carries the post into the cap without supports
+  sketch flare_low on xy(4.6 mm) { outline = circle(d: post_d) }
+  sketch flare_high on xy(8.6 mm) { outline = circle(d: post_d + 8 mm) }
+  flare = loft([flare_low, flare_high])
+  sketch cross_plan on post.bottom { outline = rect(span, arm) + rect(arm, span) }
+  socket = cut(cross_plan, depth: 4 mm)
+  lead_in = chamfer(edges(post.bottom, socket.walls), 0.25 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

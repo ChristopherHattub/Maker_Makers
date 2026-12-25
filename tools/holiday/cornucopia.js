@@ -46,6 +46,7 @@
       holidayPage({
         code: 'MM-018', category: 'FALL // HARVEST', title: 'Cornucopia', fileName: 'Cornucopia', minFrame: 110,
         partNames: { horn: 'Horn', rim: 'Braided rim', bow: 'Bow', pumpkin: 'Pumpkin', miniPumpkin: 'Little pumpkin', apple: 'Red apple', greenApple: 'Green apple', pear: 'Pear', grapes: 'Grapes', corn: 'Corn', husk: 'Corn husk', stems: 'Stems', leaves: 'Fruit leaves', redLeaves: 'Red leaves', goldLeaf: 'Gold leaf' },
+        styles: { cats: [{ key: 'pattern', label: 'Texture' }, { key: 'scheme', label: 'Horn color' }, { key: 'bow', label: 'Bow' }, { key: 'leaves', label: 'Leaves' }] },
         parameters: [
           opt('Style', 'pattern', 'Horn texture', ['Basket weave', 'Rope coils', 'Ribbed', 'Smooth'], 0), opt('Style', 'scheme', 'Horn color', ['Wicker', 'Dark wood', 'Straw', 'Terracotta'], 0), opt('Style', 'bow', 'Ribbon bow', ['Off', 'On'], 1), sizeParam(),
           num('Horn', 'len', 'Horn length', 80, 130, 100), num('Horn', 'mouth', 'Mouth size', 85, 125, 100), num('Horn', 'curl', 'Tail curl', 50, 160, 110), num('Horn', 'weave', 'Texture depth', 30, 140, 100, '%', 5, function (p) { return p.pattern < 3; }),

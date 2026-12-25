@@ -580,7 +580,7 @@ var at0 = sim.aim(0, 0); c = [at0[3], at0[4]];
       function saveBest(v) { try { localStorage.setItem(BEST, String(v)); } catch (e) { /* storage blocked */ } }
       function cm(mm) { return (mm / 10).toFixed(1) + ' cm'; }
 
-      // Physics engine: 2 MB, so it is fetched when the visitor first presses Start. A standalone file has it inlined.
+      // Physics engine: 2 MB, so it is fetched when the visitor first presses Start.
       var enginePromise = null;
       function engine() {
         if (!enginePromise) enginePromise = new Promise(function (ok, no) {
@@ -903,7 +903,6 @@ var at0 = sim.aim(0, 0); c = [at0[3], at0[4]];
         sculpt: false,
         customStage: true,
         minFrame: 110,
-        vendorScripts: ['../vendor/rapier/rapier3d.js'],
         palette: [
           { name: 'Golden Crust', color: COL.G }, { name: 'Cocoa', color: COL.C }, { name: 'Cream', color: COL.W }, { name: 'Tomato Red', color: COL.R },
           { name: 'Strawberry Icing', color: COL.P }, { name: 'Lettuce Green', color: COL.L }, { name: 'Cheddar', color: COL.Y }, { name: 'Tangerine', color: COL.O }

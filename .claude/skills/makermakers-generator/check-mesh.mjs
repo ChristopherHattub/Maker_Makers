@@ -4,8 +4,9 @@
 // Usage: node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html [presetLabel] [--strict] [--all] [--json]
 //   --all   check the defaults and then every preset (one process, one result)
 //   --json  print one JSON object instead of the text report (used by scripts/ci/check-generator.mjs)
-// Generators that call api.THREE (bookend-builder, image-clicker, key-clicker, remote-caddy, shelf-bracket,
-// tealight-lantern, tray-maker, wall-hook-rack) need three.js r128: it is loaded from $THREE_PATH or
+//   --set=key=value,key=value  override parameters on top of the defaults or the preset
+// Generators that call api.THREE (bookend-builder, image-clicker, key-clicker, remote-caddy,
+// tealight-lantern, tray-maker) need three.js r128: it is loaded from $THREE_PATH or
 // node_modules/three/build/three.min.js (CI runs `npm install --no-save three@0.128.0`).
 import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
@@ -37,8 +38,8 @@ const seededMath = Object.assign(Object.create(Math), {
   random() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 });
 const win = {};
-// Pages may load shared font outlines (shared/fonts-*.js) in a plain <script src> before the config script.
-const pre = [...html.matchAll(/<script src="(shared\/fonts-[\w-]+\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
+// Pages may load shared font outlines or ready-made models (shared/fonts-*.js, shared/parts-*.js, shared/models-*.js, shared/style-cards.js) in a plain <script src> before the config script.
+const pre = [...html.matchAll(/<script src="(shared\/(?:(?:fonts|parts|models)-[\w-]+|style-cards)\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
 // A plain function with these names as arguments: a new vm context looks every `Math` up through its sandbox, which is about ten times slower.
 new Function('window', 'document', 'Math', 'THREE', pre + '\n' + m[1])(win, {}, seededMath, THREE);
 const cfg = win.MM_GENERATOR;
@@ -53,6 +54,9 @@ function buildVariant(presetLabel) {
     if (!preset) { console.error('No preset named ' + presetLabel); process.exit(2); }
     Object.assign(params, preset.values);
   }
+  // --set=key=value,key=value overrides single parameters on top of the defaults or the preset (for sweeping one setting at a time)
+  const setFlag = flags.find((f) => f.startsWith('--set='));
+  if (setFlag) setFlag.slice(6).split(',').forEach((kv) => { const [k, v] = kv.split('='); params[k] = Number(v); });
   const api = { params, THREE, rebuild() {}, setParams() {}, setPreview() {}, toast() {}, centerCamera() {} };
   if (typeof cfg.testSetup === 'function') cfg.testSetup(params); // optional: place stamps/cuts so they are checked too
   const built = cfg.build.call(cfg, params, api);
@@ -140,7 +144,15 @@ function runVariant(presetLabel, out) {
     const variants = [['', meshes]];
     if (typeof cfg.printMeshes === 'function') {
       const printed = cfg.printMeshes(meshes.params || {}, { THREE, rebuild() {}, centerCamera() {} }, meshes);
-      printed.forEach((e, i) => { const r = analyse([e]); if (r.open || r.nonManifold || r.nan) { res.meshOk = false; out('PRINT MESH "' + e.name + '" #' + i + ': open ' + r.open + ', non-manifold ' + r.nonManifold + ', volume ' + r.volume.toFixed(0)); } });
+      // print meshes that share a smoothGroup are one surface split for painting, so they are checked together
+      const pGroups = new Map();
+      printed.forEach((e, i) => { const g = e.smoothGroup ? 'smoothGroup "' + e.smoothGroup + '"' : '"' + e.name + '" #' + i; pGroups.set(g, (pGroups.get(g) || []).concat(e)); });
+      const closed = (r) => !(r.open || r.nonManifold || r.nan);
+      for (const [g, list] of pGroups) {
+        const r = analyse(list);
+        if (closed(r) || list.every((e) => closed(analyse([e])))) continue;      // closed as one surface, or each mesh closed on its own
+        res.meshOk = false; out('PRINT MESH ' + g + ': open ' + r.open + ', non-manifold ' + r.nonManifold + ', volume ' + r.volume.toFixed(0));
+      }
       if (typeof cfg.printActive === 'function') variants.push([' (print variant)', printed]); else variants[0] = ['', printed];
     }
     variants.forEach(([tag, list]) => {

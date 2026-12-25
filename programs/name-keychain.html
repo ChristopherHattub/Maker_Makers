@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
+  <script src="shared/style-cards.js"></script>
 </head>
 <body class="mm-gen">
   <script>
@@ -433,8 +434,71 @@
         { label: 'Joined script', state: { font: 'slanted', shape: 'none', hole: 'left', caps: 'typed' }, params: { textHeight: 16, stroke: 3, spacing: 0.5 } }
       ];
 
+      // -----------------------------------------------------------------------
+      // Styles tab: picture cards for every choice (programs/shared/style-cards.js). Each card is drawn from build() with that one choice changed.
+      // -----------------------------------------------------------------------
+      function pictureOf(over) {
+        var saved = Object.assign({}, state), p = {};
+        MM_GENERATOR.parameters.forEach(function (q) { p[q.key] = q.value; });
+        Object.assign(p, over.params || {});
+        try {
+          Object.assign(state, over.state || {});
+          if (!String(state.line1).trim() && !String(state.line2).trim()) state.line1 = 'TEXT';
+          return buildKeychain(p);
+        } finally { Object.assign(state, saved); }
+      }
+      var nameInputs = null;
+      function lookItem(look) {
+        return {
+          label: look.label,
+          apply: function (api) { Object.assign(state, look.state); api.setParams(look.params); if (nameInputs) nameInputs(); },
+          active: function () { return Object.keys(look.state).every(function (k) { return state[k] === look.state[k]; }); },
+          pic: function () { return pictureOf({ state: look.state, params: look.params }); }
+        };
+      }
+      function pickItems(key, list) {
+        return list.map(function (o) {
+          return {
+            label: o[1].replace(' (letters joined)', ''),
+            apply: function (api) { state[key] = o[0]; api.rebuild(); },
+            active: function () { return state[key] === o[0]; },
+            pic: function () { var s = {}; s[key] = o[0]; return pictureOf({ state: s }); }
+          };
+        });
+      }
+      var cards = window.MMCards.tab({
+        id: 'styles', label: 'Styles', hint: 'Type your name, tap a look, then fine-tune it in Parametric',
+        head: function (container, api) {
+          var wrap = document.createElement('div'), ins = [];
+          [['line1', 'Your name', 'Line 1 (e.g. Sam)'], ['line2', 'Second line (optional)', 'Line 2']].forEach(function (f) {
+            var box = document.createElement('div'), lab = document.createElement('label'), input = document.createElement('input');
+            box.className = 'mm-slider'; lab.textContent = f[1];
+            input.type = 'text'; input.maxLength = 20; input.placeholder = f[2]; input.autocomplete = 'off'; input.spellcheck = false; input.value = state[f[0]];
+            input.addEventListener('input', function () { state[f[0]] = input.value; api.rebuild(); cards.refresh(); });
+            box.appendChild(lab); box.appendChild(input); wrap.appendChild(box); ins.push([f[0], input]);
+          });
+          var note = document.createElement('p');
+          note.className = 'mm-note'; note.textContent = 'Letters, numbers, - + . ! \' and <3 for a heart. Up to 20 characters per line.';
+          wrap.appendChild(note); container.appendChild(wrap);
+          nameInputs = function () { ins.forEach(function (x) { x[1].value = state[x[0]]; }); };
+        },
+        looks: LOOKS.map(lookItem),
+        rows: [
+          { title: 'Lettering style', items: pickItems('font', Object.keys(FONTS).map(function (k) { return [k, FONTS[k].label]; })) },
+          { title: 'Plate shape', items: pickItems('shape', SHAPES) },
+          { title: 'Key ring hole', items: pickItems('hole', HOLES) },
+          { title: 'Capitals', items: pickItems('caps', CASES) }
+        ],
+        surprise: function (api) {
+          var pick = function (l) { return l[Math.floor(Math.random() * l.length)]; };
+          state.font = pick(Object.keys(FONTS)); state.shape = pick(SHAPES)[0]; state.hole = pick(HOLES)[0];
+          api.rebuild();
+        }
+      });
+
       window.MM_GENERATOR = {
         code: 'MM-011',
+        tabsFirst: true,
         category: 'KEYCHAINS // PERSONAL',
         title: 'Name Keychain',
         fileName: 'Name_Keychain',
@@ -448,12 +512,12 @@
         openGroups: ['Lettering'],
 
         parameters: [
-          { group: 'Lettering', tab: 'name', key: 'textHeight', label: 'Letter height', unit: ' mm', min: 8, max: 30, step: 0.5, value: 14 },
-          { group: 'Lettering', tab: 'name', key: 'stroke', label: 'Stroke thickness', unit: ' mm', min: 1.2, max: 6, step: 0.1, value: 2.6 },
-          { group: 'Lettering', tab: 'name', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: 0, max: 6, step: 0.1, value: 1 },
-          { group: 'Lettering', tab: 'name', key: 'join', label: 'Letter overlap (no backing)', unit: '%', min: 0, max: 60, step: 5, value: 12 },
-          { group: 'Lettering', tab: 'name', key: 'lineGap', label: 'Line gap (2 lines)', unit: ' mm', min: 0, max: 10, step: 0.5, value: 2 },
-          { group: 'Lettering', tab: 'name', key: 'line2Size', label: 'Line 2 size', unit: '%', min: 40, max: 100, step: 5, value: 70 },
+          { group: 'Lettering', key: 'textHeight', label: 'Letter height', unit: ' mm', min: 8, max: 30, step: 0.5, value: 14 },
+          { group: 'Lettering', key: 'stroke', label: 'Stroke thickness', unit: ' mm', min: 1.2, max: 6, step: 0.1, value: 2.6 },
+          { group: 'Lettering', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: 0, max: 6, step: 0.1, value: 1 },
+          { group: 'Lettering', key: 'join', label: 'Letter overlap (no backing)', unit: '%', min: 0, max: 60, step: 5, value: 12 },
+          { group: 'Lettering', key: 'lineGap', label: 'Line gap (2 lines)', unit: ' mm', min: 0, max: 10, step: 0.5, value: 2 },
+          { group: 'Lettering', key: 'line2Size', label: 'Line 2 size', unit: '%', min: 40, max: 100, step: 5, value: 70 },
           { group: 'Plate', key: 'plateThick', label: 'Plate thickness', unit: ' mm', min: 1.6, max: 6, step: 0.2, value: 3 },
           { group: 'Plate', key: 'pad', label: 'Space around the name', unit: ' mm', min: 2, max: 16, step: 0.5, value: 5 },
           { group: 'Plate', key: 'corner', label: 'Corner rounding (rectangle)', unit: ' mm', min: 0, max: 20, step: 0.5, value: 6 },
@@ -470,94 +534,7 @@
           { label: 'Slim and light', values: { textHeight: 12, stroke: 1.8, spacing: 0.6, plateThick: 2, raise: 1.2, rimWidth: 1 } }
         ],
 
-        tabs: [{
-          id: 'name',
-          label: 'Name',
-          hint: 'Type your name, pick a style, then fine-tune the lettering sliders',
-          mount: function (container, api) {
-            var h = function (tag, attrs, text) {
-              var node = document.createElement(tag);
-              Object.keys(attrs || {}).forEach(function (k) {
-                if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
-                else node.setAttribute(k, attrs[k]);
-              });
-              if (text) node.textContent = text;
-              return node;
-            };
-            var field = function (label, control) {
-              var wrap = h('div', { class: 'mm-slider' });
-              var head = h('div', { class: 'mm-slider-head' });
-              head.appendChild(h('label', {}, label));
-              wrap.appendChild(head);
-              wrap.appendChild(control);
-              return wrap;
-            };
-            var picker = function (key, options, icons) {
-              var wrap = h('div', { class: 'mm-choices' }), btns = [];
-              options.forEach(function (o) {
-                var b = h('button', { type: 'button', class: 'mm-choice', title: o[1], 'aria-label': o[1] });
-                b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + icons[o[0]] + '</svg><span>' + o[1].replace(' (letters joined)', '') + '</span>';
-                b.addEventListener('click', function () { state[key] = o[0]; sync(); api.rebuild(); });
-                btns.push([o[0], b]); wrap.appendChild(b);
-              });
-              function sync() { btns.forEach(function (x) { x[1].setAttribute('aria-pressed', String(state[key] === x[0])); }); }
-              wrap.sync = sync; sync();
-              return wrap;
-            };
-            var textInput = function (key, placeholder) {
-              var input = h('input', { type: 'text', maxlength: '20', placeholder: placeholder, autocomplete: 'off', spellcheck: 'false' });
-              input.value = state[key];
-              input.addEventListener('input', function () { state[key] = input.value; api.rebuild(); });
-              return input;
-            };
-            var select = function (key, options) {
-              var sel = h('select', {});
-              options.forEach(function (o) { sel.appendChild(h('option', { value: o[0] }, o[1])); });
-              sel.value = state[key];
-              sel.addEventListener('change', function () { state[key] = sel.value; api.rebuild(); });
-              return sel;
-            };
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Your name'));
-            var in1 = textInput('line1', 'Line 1 (e.g. Sam)');
-            var in2 = textInput('line2', 'Line 2 (optional)');
-            container.appendChild(field('Line 1', in1));
-            container.appendChild(field('Line 2 (optional)', in2));
-            container.appendChild(h('p', { class: 'mm-note' }, 'Letters, numbers, - + . ! \' and <3 for a heart. Up to 20 characters per line.'));
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Style'));
-            var selFont = select('font', Object.keys(FONTS).map(function (k) { return [k, FONTS[k].label]; }));
-            var selCase = select('caps', CASES);
-            var selShape = picker('shape', SHAPES, SHAPE_ICONS);
-            var selHole = picker('hole', HOLES, HOLE_ICONS);
-            container.appendChild(field('Lettering style', selFont));
-            container.appendChild(field('Capitals', selCase));
-            container.appendChild(field('Plate shape', selShape));
-            container.appendChild(field('Key ring hole', selHole));
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Quick looks'));
-            var chips = h('div', { class: 'mm-chips' });
-            LOOKS.forEach(function (look) {
-              chips.appendChild(h('button', {
-                class: 'mm-chip', type: 'button', 'aria-pressed': 'false',
-                onclick: function () {
-                  Object.keys(look.state).forEach(function (k) { state[k] = look.state[k]; });
-                  api.setParams(look.params);
-                  refreshNameUI();
-                  api.toast(look.label + ' applied');
-                }
-              }, look.label));
-            });
-            container.appendChild(chips);
-
-            refreshNameUI = function () {
-              in1.value = state.line1; in2.value = state.line2;
-              selFont.value = state.font; selCase.value = state.caps;
-              selShape.sync(); selHole.sync();
-            };
-            setTimeout(function () { api.centerCamera('iso'); }, 60);
-          }
-        }],
+        tabs: [cards.tab],
 
         build: function (p) {
           return buildKeychain(p);

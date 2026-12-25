@@ -9,7 +9,12 @@
 ├── js/
 │   ├── programs.js          GENERATORS list, BUNDLES (map regions) and the PROGRAMS slot array built from them
 │   ├── worldmap.js          Homepage world map: layout, camera, selection, hologram hover tiles, minimap, sort, rearrange
-│   ├── workshop.js          Workshop: free-range 3D editor (shape catalog, STL import, booleans, STL / OBJ export)
+│   ├── workshop.js          Workshop 3D editor: layout, 3D view, picking, moving, edit panel, merge / cut, undo
+│   ├── workshop-shapes.js   Workshop shape catalog
+│   ├── workshop-tools.js    Workshop holes, colours, groups, lining up, sizes, repeat, print check
+│   ├── workshop-draw.js     Workshop drawing board and picture tracing
+│   ├── workshop-files.js    Workshop import, export, autosave, projects
+│   ├── workshop-worker.js   Workshop background work (solids, print check)
 │   ├── guides.js            Printing guides: GUIDES link list and search
 │   └── app.js               Router, viewer, printer map
 ├── data/
@@ -17,7 +22,7 @@
 │   └── osm-candidates.json  Unverified OSM makerspace candidates (dimmed, toggled)
 ├── assets/
 │   ├── dress-cards/         Picture sheets for the flexi animals' Dress Up tab (tools/flexi-v2/cards.html)
-│   ├── style-cards/         Picture sheets for the tabletop generators' Styles tab (tools/tabletop-v2/cards.mjs)
+│   ├── style-cards/         Picture sheets for the tabletop and organizer generators' Styles tab (tools/tabletop-v2/cards.mjs)
 │   └── thumbnails/          Slot thumbnails, one <id>.svg per generator
 │       ├── panel/           Full-colour side-panel previews, <id>.webp (640 x 480)
 │       ├── pro/             Optional PNG tile art, only seen on a homepage tile that has no hologram yet
@@ -32,6 +37,8 @@
 │   ├── animals/             Sources, shared kit, builder, thumbnails and print check for the animals (slots 76-90)
 │   ├── holiday/             Sources and build script of 25 holiday generators (docs/holiday-kit.md)
 │   ├── flexi/               Shape and joint kit used by tools/animals, and the clearance check
+│   ├── gauntlet2/           sweep.mjs: print check over every option of the Cosmic Gem Gauntlet 2.0 (slot 140)
+│   ├── food/                Sources, food kit and builder for the Play Food generators (slots 141-150; see food.md)
 │   ├── gravity-walker/      walk-sim.mjs: the ramp-walking simulation for the Gravity Walker (slot 122)
 │   ├── text-fonts/          Builds the packed OFL font data for the Text Generator (slot 101)
 │   └── ring-fonts/          Trims the Text Generator's font outlines into the Spinner Ring page (build.mjs)
@@ -71,10 +78,11 @@
 | Add or update a generator slot | `js/programs.js`, plus files in `programs/` and `assets/thumbnails/` (see the generator skill) |
 | Rebuild the Text Generator font data | `tools/text-fonts/build.mjs` (downloads the OFL fonts, writes `programs/shared/fonts-text.js`; licences in `tools/text-fonts/licenses/`; see [text-generator.md](text-generator.md)) |
 | Rebuild the Spinner Ring font data | `node tools/ring-fonts/build.mjs` (copies the trimmed outlines from `programs/shared/fonts-text.js` into `programs/shared/fonts-ring.js`; see [spinner-ring.md](spinner-ring.md)) |
+| Change a Play Food generator | `tools/food/<name>.js` (or the shared `tools/food/food-kit.js`), then `node tools/food/build.mjs` (see [food.md](food.md)) |
 | Re-render a hologram tile | `tools/hologram.html`, `scripts/build-holo.py`, `scripts/hologram-config.json` (see [hologram-tiles.md](hologram-tiles.md)) |
 | Change the homepage world map | `js/worldmap.js` |
 | Change the viewer or routing | `js/app.js` |
-| Change the Workshop | `js/workshop.js`, `css/workshop.css` |
+| Change the Workshop | `js/workshop.js`, `js/workshop-*.js`, `css/workshop.css` ([workshop.md](workshop.md)) |
 | Change every generator's layout, tabs or exports | `programs/shared/generator-core.js`, `programs/shared/generator.css` |
 | Change the look | `css/styles.css` |
 | Change page layout or add a screen | `index.html` (and `js/app.js` for navigation) |

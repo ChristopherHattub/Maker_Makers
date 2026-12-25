@@ -1,0 +1,2240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM-187 Flexi Caterpillar // Maker Makers</title>
+  <link rel="stylesheet" href="shared/generator.css">
+  <script src="../vendor/three/three.min.js"></script>
+  <script src="../vendor/three/OrbitControls.js"></script>
+  <style>
+    /* Pet shop theme: sky-blue panels and stage for the dress-up flexi animals. */
+    @font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+    body.mm-soft.petshop {
+      --s-bg: #e2f0ff; --s-panel: #fafdff; --s-panel-a: rgba(250, 253, 255, 0.97); --s-accent: #1c62c2; --s-accent-dim: rgba(60, 130, 220, 0.4);
+      --s-text: #1d3557; --s-muted: #4c6a90; --s-amber: #a8620a; --s-green: #1f7f5c; --s-edge: #aed2f8;
+      --s-card: #edf6ff; --s-card-a: rgba(250, 253, 255, 0.92);
+      --s-stage: radial-gradient(circle at 18% 20%, #fff 0 5%, transparent 5.3%), radial-gradient(circle at 23% 17%, #fff 0 7%, transparent 7.3%), radial-gradient(circle at 29% 20%, #fff 0 5%, transparent 5.3%),
+        radial-gradient(circle at 76% 31%, #fff 0 4%, transparent 4.3%), radial-gradient(circle at 80% 28%, #fff 0 6%, transparent 6.3%), radial-gradient(circle at 85% 31%, #fff 0 4%, transparent 4.3%), linear-gradient(180deg, #a9d8ff 0%, #d6ebff 50%, #eef8ff 100%);
+      --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+      --s-bg-img: radial-gradient(#cbe3fc 12%, transparent 13%), radial-gradient(#cbe3fc 12%, transparent 13%);
+      background-size: 44px 44px; background-position: 0 0, 22px 22px;
+    }
+    .petshop .mm-tab, .petshop .mm-btn, .petshop .mm-acc-title, .petshop .mm-gen-title { letter-spacing: 0.02em; }
+    .petshop .mm-tab[aria-selected="true"] { background: #1c62c2; color: #fff; }
+    .petshop .mm-stage canvas { cursor: pointer !important; }
+    .petshop .mm-swatch { background: #edf6ff; border-radius: 12px; }
+    .petshop .mm-printchip, .petshop .mm-printlist, .petshop .mm-toast, .petshop .mm-viewport .mm-btn { background: rgba(250, 253, 255, 0.94); color: #1d3557; }
+  </style>
+</head>
+<body class="mm-gen mm-soft petshop">
+  <script>
+    // Flexi Caterpillar: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
+    // baby-caterpillar.js, baby-caterpillar-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
+    // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
+    (function () {
+      'use strict';
+      var SOURCE = document.currentScript && document.currentScript.text, PAGE = 'flexi-caterpillar';
+
+      //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
+      // =======================================================================
+      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
+      // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
+      // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
+      // Inside a Grid the axes are the printer's: (x, -z, y - bed), so its third axis is always the print height.
+      // =======================================================================
+      var TAU = Math.PI * 2, BIG = 1e3;
+      function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smax(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? Math.max(a, b) + h * h / (4 * k) : Math.max(a, b); }
+      function smin(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? Math.min(a, b) - h * h / (4 * k) : Math.min(a, b); }
+
+      // ---- Primitives ----
+      function ell(c, r) {
+        var ax = 1 / r[0], ay = 1 / r[1], az = 1 / r[2];
+        return function (x, y, z) {
+          var a = (x - c[0]) * ax, b = (y - c[1]) * ay, d = (z - c[2]) * az, k0 = Math.sqrt(a * a + b * b + d * d);
+          if (k0 < 1e-6) return -Math.min(r[0], r[1], r[2]);
+          a *= ax; b *= ay; d *= az;
+          return k0 * (k0 - 1) / Math.sqrt(a * a + b * b + d * d);
+        };
+      }
+      function ball(c, r) { return function (x, y, z) { x -= c[0]; y -= c[1]; z -= c[2]; return Math.sqrt(x * x + y * y + z * z) - r; }; }
+      function cap(a, b, ra, rb) { // round-ended rod, tapering from ra to rb
+        if (rb === undefined) rb = ra;
+        var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], q = 1 / (dx * dx + dy * dy + dz * dz || 1);
+        return function (x, y, z) {
+          x -= a[0]; y -= a[1]; z -= a[2];
+          var t = clamp((x * dx + y * dy + z * dz) * q, 0, 1), u = x - dx * t, v = y - dy * t, w = z - dz * t;
+          return Math.sqrt(u * u + v * v + w * w) - (ra + (rb - ra) * t);
+        };
+      }
+      function path(pts) { // chain of rods: [[x, y, z, r], ...]
+        var l = [];
+        for (var i = 1; i < pts.length; i++) l.push(cap(pts[i - 1], pts[i], pts[i - 1][3], pts[i][3]));
+        return any(l);
+      }
+      // Solid of revolution about the y axis: r(v) is the radius at height v (0..h), rounded by e.
+      function turned(rf, h, e) {
+        e = e === undefined ? 0.8 : e;
+        return function (x, y, z) {
+          var r = Math.sqrt(x * x + z * z), a = (r - rf(clamp(y, 0, h))) * 0.9 + e, b = Math.max(-y, y - h) + e;
+          return Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - e;
+        };
+      }
+      function torus(R, r) { return function (x, y, z) { var q = Math.sqrt(x * x + z * z) - R; return Math.sqrt(q * q + y * y) - r; }; } // around y
+      // A flat outline g(x, y) (2D distance) given thickness along z, with rounded edges.
+      function slab(g, half, e) {
+        e = Math.min(e === undefined ? 0.7 : e, half);
+        return function (x, y, z) {
+          var a = g(x, y) + e, b = Math.abs(z) - half + e;
+          return Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - e;
+        };
+      }
+      function pillow(g, h0, h1) { // a flat outline puffed up from h0 half thickness at the rim by h1 in the middle
+        return function (x, y, z) {
+          var d = g(x, y), t = clamp(-d / 5, 0, 1), a = d + h0, b = Math.abs(z) - h1 * t * (2 - t);
+          return (Math.min(Math.max(a, b), 0) + Math.sqrt(Math.max(a, 0) * Math.max(a, 0) + Math.max(b, 0) * Math.max(b, 0)) - h0) * 0.85;
+        };
+      }
+      // ---- 2D outlines ----
+      function disc2(r) { return function (x, y) { return Math.sqrt(x * x + y * y) - r; }; }
+      function box2(w, h, e) { return function (x, y) { var a = Math.abs(x) - w + e, b = Math.abs(y) - h + e; return Math.min(Math.max(a, b), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0)) - e; }; }
+      function poly2(p) {
+        return function (x, y) {
+          var d = Infinity, s = 1, n = p.length;
+          for (var i = 0, j = n - 1; i < n; j = i++) {
+            var ex = p[j][0] - p[i][0], ey = p[j][1] - p[i][1], wx = x - p[i][0], wy = y - p[i][1];
+            var t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey), 0, 1), bx = wx - ex * t, by = wy - ey * t;
+            d = Math.min(d, bx * bx + by * by);
+            var c1 = y >= p[i][1], c2 = y < p[j][1], c3 = ex * wy > ey * wx;
+            if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) s = -s;
+          }
+          return s * Math.sqrt(d);
+        };
+      }
+      // Smooth value k of rows sorted by their first number, monotone between them.
+      function profile(pts, t, k) {
+        var n = pts.length, i = 0;
+        if (t <= pts[0][0]) return pts[0][k];
+        if (t >= pts[n - 1][0]) return pts[n - 1][k];
+        while (t > pts[i + 1][0]) i++;
+        function slope(j) {
+          if (j <= 0) return (pts[1][k] - pts[0][k]) / (pts[1][0] - pts[0][0]);
+          if (j >= n - 1) return (pts[n - 1][k] - pts[n - 2][k]) / (pts[n - 1][0] - pts[n - 2][0]);
+          var a = (pts[j][k] - pts[j - 1][k]) / (pts[j][0] - pts[j - 1][0]), b = (pts[j + 1][k] - pts[j][k]) / (pts[j + 1][0] - pts[j][0]);
+          return a * b <= 0 ? 0 : (a + b) / 2;
+        }
+        var a = pts[i], b = pts[i + 1], d = b[0] - a[0], u = (t - a[0]) / d, u2 = u * u, u3 = u2 * u;
+        return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * d * slope(i) + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * d * slope(i + 1);
+      }
+      function star2(n, R, r) {
+        var p = [];
+        for (var i = 0; i < n * 2; i++) { var a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; p.push([q * Math.cos(a), q * Math.sin(a)]); }
+        return poly2(p);
+      }
+      function heart2(s) {
+        var p = [];
+        for (var i = 0; i < 36; i++) {
+          var t = i / 36 * TAU, q = Math.sin(t);
+          p.push([s * q * q * q, s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 16]);
+        }
+        return poly2(p);
+      }
+      function ell2(c, r) { return function (x, y) { x = (x - c[0]) / r[0]; y = (y - c[1]) / r[1]; var k = Math.sqrt(x * x + y * y), q = Math.hypot(x / r[0], y / r[1]); return q < 1e-6 ? -Math.min(r[0], r[1]) : k * (k - 1) / q; }; }
+      function rod2(a, b, ra, rb) { // tapering round-ended stroke
+        if (rb === undefined) rb = ra;
+        var dx = b[0] - a[0], dy = b[1] - a[1], q = 1 / (dx * dx + dy * dy);
+        return function (x, y) { x -= a[0]; y -= a[1]; var t = clamp((x * dx + y * dy) * q, 0, 1); return Math.hypot(x - dx * t, y - dy * t) - ra - (rb - ra) * t; };
+      }
+      function flower2(n, R, dip) { return function (x, y) { return (Math.sqrt(x * x + y * y) - R + dip * (1 - Math.abs(Math.cos(Math.atan2(y, x) * n / 2)))) * 0.8; }; }
+
+      // ---- Placing and combining ----
+      // Rotate (degrees, about z then x then y in the shape's own axes), scale and move a shape.
+      function put(f, at, rz, k, rx, ry) {
+        k = k || 1;
+        var c = Math.cos((rz || 0) * TAU / 360), s = Math.sin((rz || 0) * TAU / 360);
+        var cx = Math.cos((rx || 0) * TAU / 360), sx = Math.sin((rx || 0) * TAU / 360), cy = Math.cos((ry || 0) * TAU / 360), sy = Math.sin((ry || 0) * TAU / 360);
+        return function (x, y, z) {
+          x = (x - at[0]) / k; y = (y - at[1]) / k; z = (z - at[2]) / k;
+          var a = c * x + s * y, b = c * y - s * x, t;
+          t = cx * b + sx * z; z = cx * z - sx * b; b = t;
+          t = cy * a - sy * z; z = cy * z + sy * a;
+          return f(t, b, z) * k;
+        };
+      }
+      function any(l, k) { // union, melted together by k mm
+        return function (x, y, z) {
+          var d = l[0](x, y, z);
+          for (var i = 1; i < l.length; i++) d = k ? smin(d, l[i](x, y, z), k) : Math.min(d, l[i](x, y, z));
+          return d;
+        };
+      }
+      function both() { var l = arguments; return function (x, y, z) { var d = -BIG; for (var i = 0; i < l.length; i++) d = Math.max(d, l[i](x, y, z)); return d; }; }
+      function less(f, g) { return function (x, y, z) { return Math.max(f(x, y, z), -g(x, y, z)); }; }
+      function grow(f, t) { return function (x, y, z) { return f(x, y, z) - t; }; }
+
+      // ---- Sculpting ----
+      // The skin of f at (x, y), seen from the front.
+      function facing(f, x, y) { var z = 40, v; while (z > -20 && (v = f(x, y, z)) > 0.01) z -= Math.max(v * 0.6, 0.02); return z; }
+      // Raises (deep < 0: sinks) the skin of f by `deep` along a line of points on it.
+      function ridge(f, lines, deep, wide) {
+        var near = any(lines);
+        return function (x, y, z) { var d = f(x, y, z); if (d > 4 || d < -4 || z < 0) return d; var q = near(x, y, z) / wide; return q > 3 ? d : d - deep * Math.exp(-q * q); };
+      }
+      function onto(f, pts) { return path(pts.map(function (q) { return [q[0], q[1], facing(f, q[0], q[1]), 0]; })); } // [x, y] points laid on the skin of f
+      function twin(f) { return function (x, y, z) { return f(Math.abs(x), y, z); }; } // the same on both sides
+      function saw(t) { return Math.abs(((t % 1) + 1) % 1 - 0.5) * 2; } // 0..1..0
+      // A closed outline through the points, rounded between them.
+      function curve(p) {
+        var out = [], n = p.length;
+        p.forEach(function (b, i) { var a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n]; for (var k = 0; k < 5; k++) { var t = k / 5, u = t * t, v = u * t; out.push([0, 1].map(function (q) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v); })); } });
+        return poly2(out);
+      }
+      // A lock of hair: a leaf with a ridge down its back, along a bent line from a to b (pulled towards m), its flat side facing n. w, h: half width and height at the widest.
+      function lock(a, m, b, n, w, h) {
+        var N = 6, P = [], i, j, axis = cap(a, b, 0), reach = 0;
+        for (i = 0; i <= N; i++) { var t = i / N; P.push([0, 1, 2].map(function (q) { return (1 - t) * (1 - t) * a[q] + 2 * t * (1 - t) * m[q] + t * t * b[q]; })); reach = Math.max(reach, axis(P[i][0], P[i][1], P[i][2])); }
+        var S = [];
+        for (i = 0; i < N; i++) {
+          var p = P[i], d = [P[i + 1][0] - p[0], P[i + 1][1] - p[1], P[i + 1][2] - p[2]], l = Math.hypot(d[0], d[1], d[2]), k = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]) / l / l, u = [n[0] - k * d[0], n[1] - k * d[1], n[2] - k * d[2]], v = Math.hypot(u[0], u[1], u[2]) || 1;
+          S.push([p[0], p[1], p[2], d[0], d[1], d[2], 1 / (l * l), u[0] / v, u[1] / v, u[2] / v]);
+        }
+        reach += Math.max(w, h);
+        return function (x, y, z) {
+          var far = axis(x, y, z) - reach; // never more than the real distance
+          if (far > 1) return far;
+          var best = BIG, bi = 0, bt = 0, bx, by, bz;
+          for (j = 0; j < N; j++) { var s = S[j], X = x - s[0], Y = y - s[1], Z = z - s[2], t = clamp((X * s[3] + Y * s[4] + Z * s[5]) * s[6], 0, 1); X -= t * s[3]; Y -= t * s[4]; Z -= t * s[5]; var q = X * X + Y * Y + Z * Z; if (q < best) { best = q; bi = j; bt = t; bx = X; by = Y; bz = Z; } }
+          var r = S[bi], up = bx * r[7] + by * r[8] + bz * r[9], side = Math.sqrt(Math.max(best - up * up, 0)), T = (bi + bt) / N, f = T < 0.42 ? 0.72 + 0.28 * Math.sin(T / 0.42 * Math.PI / 2) : Math.max(1 - Math.pow((T - 0.42) / 0.58, 1.3), 0.05);
+          var e = side / (w * f), g = Math.abs(up) / (h * f), k = Math.pow(Math.pow(e, 1.12) + Math.pow(g, 1.12), 0.8929);
+          return k < 1e-6 ? -Math.min(w, h) * f : (k - 1) * Math.sqrt(best) / k * 0.86;
+        };
+      }
+
+      // A flat outline looked up from a table of samples 0.5 mm apart, for outlines with many corners. r: how far out it is needed exactly.
+      function table2(g, r) {
+        var n = Math.ceil(r * 4) + 1, v = new Float32Array(n * n), i, j;
+        for (j = 0; j < n; j++) for (i = 0; i < n; i++) v[i + j * n] = g(i / 2 - r, j / 2 - r);
+        return function (x, y) {
+          var a = clamp((x + r) * 2, 0, n - 1.001), b = clamp((y + r) * 2, 0, n - 1.001), i = a | 0, j = b | 0, p = i + j * n, s = a - i, t = b - j, off = Math.hypot(Math.max(Math.abs(x) - r, 0), Math.max(Math.abs(y) - r, 0));
+          return (v[p] + (v[p + 1] - v[p]) * s) * (1 - t) + (v[p + n] + (v[p + n + 1] - v[p + n]) * s) * t + off;
+        };
+      }
+      // Many small shapes joined at once. Each 6 mm cube of space remembers which of them can matter in it.
+      function crowd(list, k) {
+        var S = 6, seen = new Map();
+        return function (x, y, z) {
+          var a = Math.floor(x / S), b = Math.floor(y / S), c = Math.floor(z / S), id = (a + 50) * 1e6 + (b + 50) * 1e3 + c + 50, near = seen.get(id), d, e, i;
+          if (!near) {
+            var v = list.map(function (f) { return f((a + 0.5) * S, (b + 0.5) * S, (c + 0.5) * S); }), m = Math.min.apply(null, v) + 11.5;
+            near = list.filter(function (f, n) { return v[n] <= m; }); seen.set(id, near);
+          }
+          d = near[0](x, y, z);
+          for (i = 1; i < near.length; i++) { e = near[i](x, y, z); if (e < d + k) d = smin(d, e, k); else if (e < d) d = e; }
+          return d;
+        };
+      }
+
+      // ---- Marching cubes (case table worked out here instead of typed in) ----
+      var CORNER = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+      var EDGE = [[0, 1], [1, 2], [3, 2], [0, 3], [4, 5], [5, 6], [7, 6], [4, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+      var FACE = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 4, 7, 3]]; // counter-clockwise from outside
+      var MC = (function () {
+        var id = {}, faces = [], table = [];
+        EDGE.forEach(function (e, i) { id[e[0] + '_' + e[1]] = id[e[1] + '_' + e[0]] = i; faces.push([]); });
+        FACE.forEach(function (f, fi) { for (var k = 0; k < 4; k++) faces[id[f[k] + '_' + f[(k + 1) % 4]]].push(fi); });
+        function shareFace(a, b) { return faces[a].some(function (f) { return faces[b].indexOf(f) >= 0; }); }
+        for (var m = 0; m < 256; m++) {
+          var next = {}, tris = [];
+          FACE.forEach(function (f) { // each run of inside corners on a face is cut off on its own, so neighbours always agree
+            for (var k = 0; k < 4; k++) {
+              var a = f[k], b = f[(k + 1) % 4];
+              if ((m >> a & 1) || !(m >> b & 1)) continue; // edge entering a run
+              var j = k + 1;
+              while (m >> f[(j + 1) % 4] & 1) j++;
+              next[id[f[j % 4] + '_' + f[(j + 1) % 4]]] = id[a + '_' + b];
+            }
+          });
+          var seen = {};
+          Object.keys(next).forEach(function (s) {
+            if (seen[s]) return;
+            var loop = [], e = +s;
+            while (!seen[e]) { seen[e] = 1; loop.push(e); e = next[e]; }
+            var best = 0, bestBad = 99;
+            for (var r = 0; r < loop.length; r++) { // fan from the corner whose diagonals stay off the cube's faces
+              var bad = 0;
+              for (var q = 2; q < loop.length - 1; q++) if (shareFace(loop[r], loop[(r + q) % loop.length])) bad++;
+              if (bad < bestBad) { bestBad = bad; best = r; }
+            }
+            for (var t = 1; t < loop.length - 1; t++) tris.push(loop[best], loop[(best + t + 1) % loop.length], loop[(best + t) % loop.length]);
+          });
+          table.push(tris);
+        }
+        return table;
+      })();
+
+      // Samples of a shape on a box of nodes. Layers sit half a cell off z = 0, so the bed cut lands exactly on the bed.
+      function Grid(lo, hi, c) {
+        this.c = c;
+        this.o = [Math.floor(lo[0] / c - 2) * c, Math.floor(lo[1] / c - 2) * c, -0.5 * c];
+        this.n = [Math.ceil((hi[0] - this.o[0]) / c) + 3, Math.ceil((hi[1] - this.o[1]) / c) + 3, Math.ceil(hi[2] / c) + 4];
+        this.v = new Float32Array(this.n[0] * this.n[1] * this.n[2]);
+      }
+      // Fills the grid with f, or joins f to what is there. Blocks of nodes far outside take the value at their centre.
+      Grid.prototype.sample = function (f, join) {
+        var n = this.n, o = this.o, c = this.c, v = this.v, B = 5, far = c * 6.5;
+        for (var k0 = 0; k0 < n[2]; k0 += B) for (var j0 = 0; j0 < n[1]; j0 += B) for (var i0 = 0; i0 < n[0]; i0 += B) {
+          var i1 = Math.min(i0 + B, n[0]), j1 = Math.min(j0 + B, n[1]), k1 = Math.min(k0 + B, n[2]);
+          var m = f(o[0] + (i0 + 2) * c, o[1] + (j0 + 2) * c, o[2] + (k0 + 2) * c), skip = m > far;
+          if (skip && join) continue;
+          for (var k = k0; k < k1; k++) for (var j = j0; j < j1; j++) for (var i = i0, p = i0 + n[0] * (j + n[1] * k); i < i1; i++, p++) {
+            var d = skip ? m : f(o[0] + i * c, o[1] + j * c, o[2] + k * c);
+            if (!join || d < v[p]) v[p] = d;
+          }
+        }
+        return this;
+      };
+      // Cuts away wherever one of the functions is positive. A block of nodes only looks at the cuts that come near it.
+      Grid.prototype.trim = function (cuts) {
+        var n = this.n, o = this.o, c = this.c, v = this.v, B = 5, lim = 2.5 * c;
+        for (var k0 = 0; k0 < n[2]; k0 += B) for (var j0 = 0; j0 < n[1]; j0 += B) for (var i0 = 0; i0 < n[0]; i0 += B) {
+          var near = null, i1 = Math.min(i0 + B, n[0]), j1 = Math.min(j0 + B, n[1]), k1 = Math.min(k0 + B, n[2]);
+          for (var k = k0; k < k1; k++) for (var j = j0; j < j1; j++) for (var i = i0, p = i0 + n[0] * (j + n[1] * k); i < i1; i++, p++) {
+            var q = v[p];
+            if (q > lim) continue;
+            if (!near) near = cuts.filter(function (f) { return f(o[0] + (i0 + 2) * c, o[1] + (j0 + 2) * c, o[2] + (k0 + 2) * c) > -6 * c; });
+            for (var s = 0; s < near.length; s++) { var d = near[s](o[0] + i * c, o[1] + j * c, o[2] + k * c); if (d > q) q = d; }
+            v[p] = q;
+          }
+        }
+        return this;
+      };
+      // Closes the shape at the bed and at the edges of the box.
+      Grid.prototype.close = function () {
+        var n = this.n, v = this.v, p = 0, e = 0.5 * this.c;
+        for (var k = 0; k < n[2]; k++) for (var j = 0; j < n[1]; j++) for (var i = 0; i < n[0]; i++, p++) {
+          if ((k === 0 || k === n[2] - 1 || j === 0 || j === n[1] - 1 || i === 0 || i === n[0] - 1) && v[p] < e) v[p] = e;
+          else if (k === 1 && v[p] < -e) v[p] = -e;
+        }
+        return this;
+      };
+      // Props everything up from the bed: a layer has to cover the one above it, less `reach` mm of overhang per mm of height.
+      // Each layer is the one above pulled in sideways by that much, looking at the eight nodes around.
+      Grid.prototype.prop = function (reach) {
+        var w = this.n[0], L = w * this.n[1], v = this.v, d = 0.2 * reach * this.c, s = Math.min(reach, 1), t = Math.min(reach / Math.SQRT2, 1), near = [1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w];
+        for (var i = v.length - L - 1; i >= 0; i--) {
+          var u = v[i + L], old = v[i], q = u + d;
+          if (q >= old) continue;
+          for (var j = 0; j < 8 && q < old; j++) { var e = u + (v[i + L + near[j]] - u) * (j < 4 ? s : t); if (e > q) q = e; }
+          if (q < old) v[i] = q;
+        }
+        return this;
+      };
+      // A copy with only the part above (side 1) or below (side -1) height h.
+      Grid.prototype.slice = function (h, side) {
+        var g = Object.create(Grid.prototype), L = this.n[0] * this.n[1], v = this.v.slice();
+        g.c = this.c; g.o = this.o; g.n = this.n; g.v = v;
+        for (var i = 0; i < v.length; i++) { var d = side * (h - (this.o[2] + Math.floor(i / L) * this.c)); if (d > v[i]) v[i] = d; }
+        return g;
+      };
+      Grid.prototype.at = function (x, y, z) {
+        var n = this.n, c = this.c, a = (x - this.o[0]) / c, b = (y - this.o[1]) / c, d = (z - this.o[2]) / c;
+        var i = Math.floor(a), j = Math.floor(b), k = Math.floor(d);
+        if (i < 0 || j < 0 || i > n[0] - 2 || j > n[1] - 2 || k > n[2] - 2) return 9 + c * (Math.max(-a, a - n[0] + 1, 0) + Math.max(-b, b - n[1] + 1, 0) + Math.max(d - n[2] + 1, 0));
+        if (d < 1) { k = 1; d = 1; } // the lowest layer only closes the shape, see close()
+        a -= i; b -= j; d -= k;
+        var v = this.v, p = i + n[0] * (j + n[1] * k), q = p + n[0], L = n[0] * n[1];
+        function row(s) { return v[s] + (v[s + 1] - v[s]) * a; }
+        var e = row(p), f = row(p + L);
+        return (e + (row(q) - e) * b) * (1 - d) + (f + (row(q + L) - f) * b) * d;
+      };
+      // The triangles, three corners each. `idx` on the result says which corners are the same point, for smooth shading.
+      Grid.prototype.mesh = function () {
+        var n = this.n, c = this.c, o = this.o, v = this.v, w = n[0], L = w * n[1], off = [0, 1, 1 + w, w, L, L + 1, L + 1 + w, L + w];
+        var here = new Int32Array(L * 3).fill(-1), next = new Int32Array(L * 3).fill(-1), pos = [], out = [], i, j, k, e; // the points on the edges of this layer and the next
+        function vert(p, i, j, k, e) {
+          var a = EDGE[e][0], b = EDGE[e][1], pa = p + off[a], axis = e >= 8 ? 2 : (e % 4 === 1 || e % 4 === 3) ? 1 : 0, up = pa - k * L >= L, ids = up ? next : here, key = (pa - (up ? k + 1 : k) * L) * 3 + axis, id = ids[key];
+          if (id >= 0) return id;
+          var va = v[pa], vb = v[p + off[b]], t = clamp(va / (va - vb), 0.03, 0.97), A = CORNER[a], q = [i + A[0], j + A[1], k + A[2]];
+          q[axis] += t;
+          id = ids[key] = pos.length / 3;
+          var z = o[2] + q[2] * c;
+          pos.push(o[0] + q[0] * c, o[1] + q[1] * c, z < 0.2 * c ? 0 : z);
+          return id;
+        }
+        for (k = 0; k < n[2] - 1; k++) {
+          for (j = 0; j < n[1] - 1; j++) {
+            var p = w * (j + n[1] * k), m, r = (v[p] < 0 ? 1 : 0) | (v[p + w] < 0 ? 8 : 0) | (v[p + L] < 0 ? 16 : 0) | (v[p + L + w] < 0 ? 128 : 0); // the four corners shared with the cell before
+            for (i = 0; i < w - 1; i++, p++) {
+              m = r | (v[p + 1] < 0 ? 2 : 0) | (v[p + 1 + w] < 0 ? 4 : 0) | (v[p + 1 + L] < 0 ? 32 : 0) | (v[p + 1 + L + w] < 0 ? 64 : 0);
+              r = (m & 2) >> 1 | (m & 4) << 1 | (m & 32) >> 1 | (m & 64) << 1;
+              if (m === 0 || m === 255) continue;
+              var t = MC[m];
+              for (e = 0; e < t.length; e++) out.push(vert(p, i, j, k, t[e]));
+            }
+          }
+          var was = here; here = next; next = was.fill(-1);
+        }
+        var tri = new Float32Array(out.length * 3);
+        for (i = 0; i < out.length; i++) { tri[i * 3] = pos[out[i] * 3]; tri[i * 3 + 1] = pos[out[i] * 3 + 1]; tri[i * 3 + 2] = pos[out[i] * 3 + 2]; }
+        tri.idx = Uint32Array.from(out);
+        return tri;
+      };
+
+      // ---- Print-in-place ball joint between two body pieces standing on the bed ----
+      // z0: the gap plane, R: ball radius, g: clearance, bed: bed height. The piece in front (z > z0) carries the ball. Its centre is
+      // 0.7 R up, so ball and stem print straight off the bed; the cavity in the piece behind closes with a 45 degree roof.
+      // A ball under 4.5 mm would slip out of a plain round cavity (tools/flexi/check-joints.mjs): its underside tapers at 45 degrees and so
+      // does the cavity, which leaves a hole at the bed that is smaller than the ball.
+      function hitch(z0, R, g, bed) {
+        var K = R < 4.5 ? 0.76 * R : BIG, slack = 1.25 * g, cz = z0 - R - 0.9, h = bed + 0.7 * R, stem = 0.46 * R, Rs = R + g, flare = Math.min(0.87, Math.asin((R - (R < 4.5 ? 0.9 : 0.45)) / (R + g))), widen = R < 4.5 ? clamp((R - 0.3 - stem - g) / Math.sqrt(Rs * Rs - (R - 0.3) * (R - 0.3)), 0.1, 0.36) : 0.4, ca = Math.cos(flare), sa = Math.sin(flare);
+        return {
+          c: [0, h, cz], R: R,
+          peg: function (len) {          // the ball and its stem, reaching len mm forward into its host
+            return function (x, y, z) {
+              var a = z - cz, w = y - h, wu = Math.max(w, 0), t = clamp(a, 0, len);
+              return smin(Math.max(Math.sqrt(a * a + x * x + w * w) - R, (Math.sqrt(a * a + x * x) - w) * 0.7071 - K), Math.sqrt((a - t) * (a - t) + x * x + wu * wu) - stem, 0.8);
+            };
+          },
+          cut: function (x, y, z) {      // cavity and flared mouth, as a bone cut (positive inside)
+            var a = z - cz, w = y - h, r = Math.sqrt(a * a + x * x), d = Math.max(Math.sqrt(r * r + w * w) - Rs, (r - w) * 0.7071 - K - slack);
+            if (w > 0) d = Math.min(d, Math.max((r + w) * 0.7071 - Rs, w - Rs * 1.36, Rs * 0.7071 - w));    // roof, from where it touches the ball's cavity
+            var q = Math.sqrt(x * x + (w > 0 ? w * w : 0));
+            return -Math.min(d, Math.max(Math.min(q * ca - a * sa, (q - stem - g - widen * a) * 0.93), -a));    // mouth, with room for the stem down to the bed
+          }
+        };
+      }
+
+      // A ball on a stem. u: from the ball towards the piece it belongs to. The socket closes with a 45 degree roof when it opens downward.
+      function ballPin(c, u, R, stem, g, lean) {
+        function along(x, y, z) { return (x - c[0]) * u[0] + (y - c[1]) * u[1] + (z - c[2]) * u[2]; }
+        function dist(x, y, z) { return Math.hypot(x - c[0], y - c[1], z - c[2]); }
+        return {
+          c: c, R: R,
+          pin: function (len) { var s = cap(c, [c[0] + u[0] * len, c[1] + u[1] * len, c[2] + u[2] * len], stem, stem * 1.12); return function (x, y, z) { return smin(dist(x, y, z) - R, Math.max(s(x, y, z), along(x, y, z) - len), 0.8); }; }, // len: how far the stem goes, from the middle of the ball
+          cut: function (x, y, z) {
+            var d = dist(x, y, z), t = along(x, y, z), q = Math.sqrt(Math.max(d * d - t * t, 0)), w = y - c[1], s = d - R - g;
+            if (u[1] < 0.3 && w > 0) s = Math.min(s, Math.max((Math.hypot(x - c[0], z - c[2]) + w) * 0.7071 - R - g, w - (R + g) * 1.3));
+            return -Math.min(s, Math.max((q - stem - g - lean * Math.max(t, 0)) * 0.95, -t));
+          }
+        };
+      }
+
+      // ---- Joints that print hanging free, without support inside ----
+      // A pin for sideways wiggle: two cones base to base on an upright axis, on a stem of diamond section, so every face is 45 degrees or steeper.
+      // c: its centre, in the piece behind; the stem runs to +z into the piece in front.
+      function conePin(c, R, g, flare) { // flare: how fast the mouth widens for the stem, which is also how far it swings
+        if (flare === undefined) flare = 0.24;
+        var sx = 0.46 * R, sy = 0.74 * R, top = R - 0.9, q = Math.hypot(sx, sy);
+        function stem(x, w, e) { return (Math.abs(x) * sy + Math.abs(w) * sx - sx * sy) / q - e; }
+        return {
+          c: c, R: R,
+          pin: function (len) {
+            return function (x, y, z) { var w = y - c[1], a = z - c[2], r = Math.hypot(x, a); return smin(Math.max((r + Math.abs(w) - R) * 0.7071, r - R + 0.5, Math.abs(w) - top), Math.max(stem(x, w, 0), -a, a - len), 0.5); };
+          },
+          cut: function (x, y, z) { // positive inside
+            var w = y - c[1], a = z - c[2], r = Math.hypot(x, a);
+            return -Math.min(Math.max((r + Math.abs(w) - R) * 0.7071 - g, r - R + 0.5 - g, w - top - g - 0.12, -w - top - 0.56), Math.max(stem(x, w, g + flare * Math.max(a, 0)), -a));
+          }
+        };
+      }
+
+      // A knee that prints lying down: a flat tongue between two cheeks, held by a 45 degree cone on each side. The axis runs along x through (0, yc, 0).
+      // The fork belongs to the piece on the -z side and the tongue to the one on the +z side. R: radius of both, t: half the tongue, w: half the whole width.
+      function hinge(yc, R, g, t, w, low) { // low: how far the neck of the tongue reaches below the axis (yc takes it down to the bed)
+        var rb = 0.54 * R, deep = Math.min(w - t - g, 0.72 * rb), far = R * 1.1 + g; // far: what each side leaves free round the axis, foot of the print included
+        function drop(y, z, r) { var v = y - yc; return Math.min(Math.hypot(v, z) - r, Math.max((Math.abs(z) - v - 1.414 * r) * 0.7071, v + 0.7071 * r)); } // a disc that stands on the bed
+        return {
+          y: yc, R: R, far: far, w: w,
+          cheeks: function (x, y, z) { return Math.max(Math.abs(x) - w, drop(y, z, R)); },                       // the round end of the fork
+          slot: function (x, y, z) {                                                                             // positive where the fork is open
+            var X = Math.abs(x), r = Math.hypot(y - yc, z);
+            return -Math.min(Math.max(X - t - g, -far - z), Math.max((r + X - t - rb) * 0.7071 - g, X - t - deep - g, t - X));
+          },
+          clear: function (x, y, z) { var v = y - yc, u = v > 0.7071 * far ? 1.414 * far - v : Math.sqrt(Math.max(far * far - v * v, 0)); return (u - z) * 0.7071; }, // positive where the piece with the tongue has to stop
+          tongue: function (x, y, z) {
+            var X = Math.abs(x), r = Math.hypot(y - yc, z);
+            var slab = Math.max(X - t, Math.min(drop(y, z, R), Math.max(Math.abs(y - yc) - 0.84 * R, -z, z - far - 0.8), low ? Math.max(Math.abs(y - yc + low / 2) - low / 2, -z, z - far - 0.8) : BIG));
+            return Math.min(slab, Math.max((r + X - t - rb) * 0.7071, X - t - deep));
+          }
+        };
+      }
+      // One long body cut across into pieces that turn sideways on cone pins. s runs from the nose of the animal to its tail.
+      // L: { J: where the pins sit, R: their radii, face: where each cut runs in the middle, mid: heights, crown: the s that is z = 0 for the piece in front }, sl: how much the gap opens to the sides.
+      // Piece 0 is the front one, drawn in rig axes (z forwards); piece k hangs on pin k - 1, which is its origin, with its own z towards the tail.
+      function slices(L, g, sl) {
+        var J = L.J, n = J.length, fk = 1 / Math.sqrt(1 + sl * sl), pins = J.map(function (q, j) { return conePin([0, L.mid[j], 0], L.R[j], Math.min(g, 0.55)); });
+        function pinned(f, j) { return function (x, y, s) { return f(x, y, J[j] - s); }; }
+        var o = {
+          n: n,
+          own: function (k, f) { return k ? function (x, y, z) { return f(x, y, J[k - 1] + z); } : function (x, y, z) { return f(-x, y, L.crown - z); }; }, // from (x, y, s) to the axes of piece k
+          front: function (k) { var f = L.face[k - 1]; return function (x, y, s) { return (f + g / 2 + sl * Math.abs(x) - s) * fk; }; }, // positive ahead of piece k
+          rear: function (k) { var f = L.face[k]; return function (x, y, s) { return s - f + g / 2; }; },                                // positive behind it
+          hollow: function (k) { return k ? [[o.own(k, pinned(pins[k - 1].cut, k - 1)), 0.3]] : []; },                                  // room for the pin of the piece in front
+          pin: function (k) { return o.own(k, pinned(pins[k].pin(k ? Math.min(L.R[k] + 5.4, J[k] - J[k - 1] - L.R[k - 1] - g - 1) : L.R[k] + 5.4), k)); },
+          box: function (k, X, y0, y1, s0, s1, q) { return Object.assign({ box: k ? [[-X, y0, s0 - J[k - 1]], [X, y1, s1 - J[k - 1]]] : [[-X, y0, L.crown - s1], [X, y1, L.crown - s0]] }, q); }
+        };
+        return o;
+      }
+
+      // Solid all round the socket for ball r of joint J, up to the gap plane. A rounded head or stub curves away before it gets there
+      // and leaves the ball nothing to hold on to, so its shape needs this added. Drawn like the socket, along +z.
+      function cuff(J, r, g, wall, high) { // wall: thickness beside the cavity, high: not taller than this
+        var w = r + g + (wall || 2.8), top = Math.min(J.c[1] + 1.36 * (r + g) + 1.4, high || 99), z1 = J.c[2] + r + 0.9 - g / 2;
+        return function (x, y, z) { var X = Math.abs(x) / w, Y = Math.max(y, 0) / top; return Math.max((Math.pow(X * X * X * X + Y * Y * Y * Y, 0.25) - 1) * Math.min(w, top) * 0.9, J.c[2] - 2 - z, z - z1); };
+      }
+
+      // ---- Click-in ball joint for a piece printed on its own ----
+      // c: ball centre, R: ball radius. The ball stands on an upright post and is split, so it squeezes through the socket's lip,
+      // which is `bite` mm tighter all round. down: how far the split runs below the centre (longer bends easier).
+      function snap(c, R, stem, down, flare) {
+        var bite = 0.09 * R, lip = R - bite, drop = Math.sqrt(R * R - lip * lip), Rs = R + 0.12, fc = Math.cos(flare), fs = Math.sin(flare);
+        return {
+          c: c, R: R,
+          post: function (foot, r1) {    // from height foot (radius r1) up to the ball
+            return function (x, y, z) {
+              x -= c[0]; y -= c[1]; z -= c[2];
+              var r = Math.sqrt(x * x + z * z), t = clamp((c[1] - 0.55 * R - (y + c[1])) / Math.max(c[1] - 0.55 * R - foot, 0.1), 0, 1);
+              var d = smin(Math.sqrt(r * r + y * y) - R, Math.max(r - lerp(stem, r1, t * t), y, foot - c[1] - y), 1.2);
+              d = Math.max(d, Math.abs(z) - R + bite + 0.1);
+              return Math.max(d, -Math.max(Math.abs(x) - 0.14 * R, -down - y)); // the split
+            };
+          },
+          cut: function (x, y, z) {      // positive inside the socket, which opens downward
+            x -= c[0]; y -= c[1]; z -= c[2];
+            var r = Math.sqrt(x * x + z * z), d = Math.sqrt(r * r + y * y) - Rs;
+            if (y > 0) d = Math.min(d, Math.max((r + y) * 0.7071 - Rs, y - Rs * 1.36));
+            return -Math.min(d, Math.max((r - lip) * fc + (y + drop + 1.4) * fs, y + drop + 1.4), Math.max(r - lip, y)); // flare, then a 1.4 mm deep lip
+          }
+        };
+      }
+
+      // ---- Rig: bones, entries, cuts ----
+      // Finished pieces are kept in Rig.memo under `key`, the settings they depend on, so an edit only rebuilds what it touches.
+      function Rig(cell) { this.cell = cell; this.bones = {}; this.entries = []; this.key = ''; }
+      Rig.memo = new Map();
+      // bed: the height this bone stands on when printed.
+      // cuts: [f, bias, ...]: f is positive where this bone may not be. The bias is added for wearables: below zero the body stops
+      // short and the wearable forms the face (joint gaps), above zero the wearable stops short (sockets), so no two faces coincide.
+      // lying: the piece prints on its back, so its height is z and `bed` is the z of its back.
+      Rig.prototype.bone = function (id, bed, cuts, lying) { this.bones[id] = { id: id, bed: bed, cuts: cuts || [], lying: !!lying, skin: null, at: null }; return this; };
+      // Adds a paintable piece to a bone. o: { box: [lo, hi], reach, cell, add: shape joined after the cuts, avoid: [[bone, mm or
+      // function], ...], under: extra mm cut back at the joint faces, for a layer worn beneath another,
+      // sole: { y, name, color } makes the part below height y a second paintable piece }
+      Rig.prototype.add = function (bone, name, f, color, o) {
+        var B = this.bones[bone], self = this, bed = B.bed, lying = B.lying, worn = !!B.skin, id = bone + '|' + name + '|' + this.cell + '|' + this.key + (o.sole ? '|sole' + o.sole.y.toFixed(2) : ''), old = Rig.memo.get(id);
+        function print(f) { return lying ? function (a, b, c) { return f(a, b, c + bed); } : function (a, b, c) { return f(a, c + bed, -b); }; }
+        function own(g) {
+          B.skin = g;
+          B.at = lying ? function (x, y, z) { var v = g.at(x, y, Math.max(z, bed) - bed); return z < bed ? Math.hypot(Math.max(v, 0), bed - z) : v; } : function (x, y, z) { var v = g.at(x, -z, Math.max(y, bed) - bed); return y < bed ? Math.hypot(Math.max(v, 0), bed - y) : v; };
+        }
+        function emit(tris, sole) {
+          if (tris.length) self.entries.push({ bone: bone, name: name, tris: tris, color: color });
+          if (sole && sole.length) self.entries.push({ bone: bone, name: o.sole.name, tris: sole, color: o.sole.color });
+        }
+        function skinOf(g) {
+          var tris = g.mesh();
+          for (var i = 0; i < tris.length; i += 3) { if (lying) tris[i + 2] += bed; else { var b = tris[i + 1]; tris[i + 1] = tris[i + 2] + bed; tris[i + 2] = -b; } }
+          return tris;
+        }
+        if (old) {
+          Rig.memo.delete(id); Rig.memo.set(id, old); // most recently used last
+          if (!worn) own(old.g);
+          emit(old.tris, old.sole);
+          return;
+        }
+        var lo = o.box[0], hi = o.box[1], g = lying ? new Grid([lo[0], lo[1], 0], [hi[0], hi[1], hi[2] - bed], o.cell || this.cell) : new Grid([lo[0], -hi[2], 0], [hi[0], -lo[2], hi[1] - bed], o.cell || this.cell);
+        var cuts = B.cuts.map(function (c) { var b = worn ? Math.max(c[1], 0) : Math.max(-c[1], 0); return function (x, y, z) { return c[0](x, y, z) + b + (o.under || 0); }; });
+        g.sample(print(f));
+        if (!o.free) g.prop(o.reach || 0.9); // free: hangs clear of the bed, as drawn
+        (o.avoid || []).forEach(function (a) {
+          var at = self.bones[a[0]] && self.bones[a[0]].at;
+          if (at) cuts.push(function (x, y, z) { return (typeof a[1] === 'function' ? a[1](x, y, z) : a[1]) - at(x, y, z); });
+        });
+        g.trim(cuts.map(print));
+        if (o.add) g.sample(print(o.add), true);
+        g.close();
+        if (!worn) own(g);
+        var tris, sole = null;
+        if (o.sole) { tris = skinOf(g.slice(o.sole.y - bed - 0.25, 1)); sole = skinOf(g.slice(o.sole.y - bed + 0.25, -1)); } // half a millimetre of overlap
+        else tris = skinOf(g);
+        emit(tris, sole);
+        Rig.memo.set(id, { g: worn ? null : g, tris: tris, sole: sole });
+        if (Rig.memo.size > 600) Rig.memo.delete(Rig.memo.keys().next().value);
+      };
+      // The bone's skin seen from the front at (x, y): the point there and the outward normal.
+      Rig.prototype.front = function (bone, x, y) {
+        var at = this.bones[bone].at, z = 45, v, e = 0.8;
+        while (z > -45 && (v = at(x, y, z)) > 0) z -= Math.max(Math.min(v, 6) * 0.6, 0.05);
+        var n = [at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)];
+        var l = Math.hypot(n[0], n[1], n[2]) || 1;
+        return { p: [x, y, z], n: [n[0] / l, n[1] / l, n[2] / l] };
+      };
+      // Point on a bone's skin at angle th around the upright line through z = zc (0 = front), at height y.
+      Rig.prototype.around = function (bone, y, th, zc) {
+        var at = this.bones[bone].at, r = 40, v, s = Math.sin(th), c = Math.cos(th);
+        while (r > 1 && (v = at(r * s, y, zc + r * c)) > 0) r -= Math.max(Math.min(v, 6) * 0.6, 0.05);
+        return { p: [r * s, y, zc + r * c], r: r };
+      };
+      // Stands a shape (drawn upright around y) at point o along the direction n.
+      function standOn(f, o, n) {
+        var l = Math.hypot(n[0], n[1], n[2]), nx = n[0] / l, ny = n[1] / l, nz = n[2] / l, q = 1 / (1 + ny);
+        return function (x, y, z) { // the shortest turn that takes up to n, undone
+          x -= o[0]; y -= o[1]; z -= o[2];
+          var a = nx * x + nz * z;
+          return f(x - nx * (y + a * q), ny * y + a, z - nz * (y + a * q));
+        };
+      }
+      // Lays a shape (drawn in x/y, thickness z) on the skin at (x, y), turned rz degrees and facing outward.
+      Rig.prototype.onFront = function (bone, f, x, y, rz, k, lift) {
+        var s = this.front(bone, x, y), n = s.n, l = Math.hypot(n[2], n[0]) || 1, ux = n[2] / l, uz = -n[0] / l; // u = up x n, v = n x u
+        var vx = n[1] * uz, vy = n[2] * ux - n[0] * uz, vz = -n[1] * ux, c = Math.cos((rz || 0) * TAU / 360), q = Math.sin((rz || 0) * TAU / 360);
+        var o = [s.p[0] + n[0] * (lift || 0), s.p[1] + n[1] * (lift || 0), s.p[2] + n[2] * (lift || 0)];
+        k = k || 1;
+        return function (x, y, z) {
+          x -= o[0]; y -= o[1]; z -= o[2];
+          var a = x * ux + z * uz, b = x * vx + y * vy + z * vz, w = x * n[0] + y * n[1] + z * n[2];
+          return f((c * a + q * b) / k, (c * b - q * a) / k, w / k) * k;
+        };
+      };
+
+      // Lets things drawn for an upright neck or a level tail be worn on a leaning one: a look at the rig turned about the x axis. o: origin, a: lean in radians.
+      function leaning(R, bone, o, a) {
+        var c = Math.cos(a), s = Math.sin(a), V = Object.create(Rig.prototype), at = R.bones[bone].at;
+        V.bones = {}; V.bones[bone] = { at: function (x, y, z) { return at(x, o[1] + y * c - z * s, o[2] + y * s + z * c); } };
+        Object.defineProperty(V, 'key', { get: function () { return R.key; }, set: function (v) { R.key = v; } });
+        V.add = function (b, name, f, color, q) {
+          var r = 0; q.box.forEach(function (v) { r = Math.max(r, Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])); });
+          R.add(b, name, function (x, y, z) { y -= o[1]; z -= o[2]; return f(x, y * c + z * s, z * c - y * s); }, color, Object.assign({}, q, { box: q.world || [[q.box[0][0], Math.max(o[1] - r, R.bones[b].bed), o[2] - r], [q.box[1][0], o[1] + r, o[2] + r]] }));
+        };
+        return V;
+      }
+
+      // ---- Chains of links (arms, tails), printed in place ----
+      // A link is drawn on its own with the middle of its inner ball at the origin and the chain running along +z.
+      // Its sizes: { r: ball radius, w, h: half width and height (side, top: how far its own shape reaches, if that is further), from: the gap in front, to: the gap at the far end, next: where the next ball sits }.
+      // Moves a shape or a triangle list from a link's own frame to its place in the chain.
+      // The result is kept with the list, so a link that did not change stays the same array from build to build.
+      function placeRing(tris, at) {
+        var put = tris.put || (tris.put = new Map()), id = at.x + ',' + at.z + ',' + at.turn;
+        if (put.has(id)) return put.get(id);
+        if (put.size > 60) put.clear();
+        var c = Math.cos(at.turn), s = Math.sin(at.turn), out = new Float32Array(tris.length);
+        for (var i = 0; i < tris.length; i += 3) { out[i] = tris[i] * c + tris[i + 2] * s + at.x; out[i + 1] = tris[i + 1]; out[i + 2] = tris[i + 2] * c - tris[i] * s + at.z; }
+        out.idx = tris.idx; put.set(id, out);
+        return out;
+      }
+      function around(f, turn, r) { // a function drawn along +z, turned to face a chain and moved r mm out
+        var c = Math.cos(turn), s = Math.sin(turn);
+        return function (x, y, z) { return f(x * c - z * s, y, x * s + z * c - r); };
+      }
+      // The socket for the ball of the ring that follows: cavity, mouth, and a slot on top so the chain can curl up, wider towards the mouth for the sideways curl.
+      function socket(J, r, g, closed) { // closed: no slot, just the roofed cavity
+        var half = 0.46 * r + g + 0.1, c = J.c;
+        if (closed) return function (x, y, z) { var ease = (r < 4.5 ? 0.25 : 0.35) * clamp(1.6 - y, 0, 1); return Math.max(J.cut(x, y, z) + 0.4 * ease, J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9); };
+        return function (x, y, z) {
+          var ease = 0.15 + 0.2 * clamp(1.4 - y, 0, 1); // more room at the first layers, which print wide
+          return Math.max(J.cut(x, y, z), J.cut(x, y, z + ease) - Math.max(0, ease - z + c[2]) * 9, Math.min(y - c[1], half + 0.3 * Math.max(z - c[2], 0) - Math.hypot(x, Math.min(z - c[2], 0))));
+        };
+      }
+      function mix(a, b, t) { // two '#rrggbb' colours
+        var o = '#';
+        for (var i = 1; i < 7; i += 2) o += ('0' + Math.round(lerp(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16)).slice(-2);
+        return o;
+      }
+      // The cuts and the hook of link a, with link b after it (none for the tip). slotted: the sockets are open on top.
+      function linkJoint(a, b, g, slotted) {
+        var own = hitch(a.from, a.r, g, 0), peg = own.peg(a.from + 1.5 - 0.46 * a.r); // ends inside the wall before the next ball
+        var sl = a.slope || 0.33, lift = a.lift || 0, fk = 0.94 / Math.sqrt(1 + Math.max(0, sl * sl + lift * lift - 0.11)); // slope: how far it can curl sideways, lift: how far it can curl up
+        var front = function (x, y, z) { return (a.from + g / 2 + sl * Math.hypot(x, (a.ky === undefined ? 0.4 : a.ky) * (y - a.r)) + lift * Math.max(y - a.r, 0) - z) * fk; };
+        var fin = function (x, y, z) { // fills the slot above the stem, sloping so the chain can still curl up
+          return Math.max(Math.abs(x) - 0.44 * a.r, (y - a.r * 1.25 - (z + 0.2 * a.r) * 1.05) * 0.69, y - a.h * 0.86, -z - 0.2 * a.r, z - a.from - 1.4);
+        };
+        var cuts = [[front, 0]];
+        if (b) cuts.push([socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g), 0], [function (x, y, z) { return z - a.to + g / 2; }, 0]);
+        return { front: front, cuts: cuts, hook: slotted ? any([peg, fin], 0.6) : peg };
+      }
+
+      // A leg's axle: a stem that flares at 45 degrees into a double cone, so it prints lying down and cannot pull out. a: distance
+      // from the middle of the body, rad: distance from the axle line, x0: the face of the body.
+      function axle(a, rad, x0) {
+        var am = x0 - 3.2, lim = a < am ? 4.7 - (am - a) : Math.max(2.7, 4.7 - (a - am));
+        return Math.max((rad - lim) * 0.7071, am - 3.7 - a);
+      }
+
+      // One spike of the back, standing at point o. half: half length of a sail piece.
+      function spike(kind, o, k, half) {
+        if (kind === 1) return cap([o[0], o[1], o[2]], [o[0], o[1] + 5.6 * k, o[2] - 1 * k], 3.1 * k, 0.9 * k);
+        if (kind === 2) return put(slab(poly2([[-4, -1], [4, -1], [5, 3], [0, 9], [-5, 3]]), 1.3, 0.7), o, 0, k, 0, 90);
+        if (kind === 3) return ell([o[0], o[1] + 0.6 * k, o[2]], [3.2 * k, 3.4 * k, 3.6 * k]);
+        if (kind === 4) return put(slab(heart2(4.6), 1.5, 0.8), [o[0], o[1] + 3.2 * k, o[2]], 0, k, 0, 90);
+        return function (x, y, z) { // a sail: a thin wavy-topped fin
+          var u = clamp((z - o[2]) / half, -1, 1);
+          return Math.max(Math.abs(x - o[0]) - 1.1, Math.abs(z - o[2]) - half, y - o[1] - (5 + 2.4 * Math.cos(u * Math.PI / 2)) * k, o[1] - 2 - y) * 0.9;
+        };
+      }
+
+      // ---- Whole chains ----
+      // Fills in from, next and to. wall: solid length between a link's own ball and the next socket, len: length of the last link.
+      function sizeLinks(links, g) {
+        links.forEach(function (a, i) {
+          var b = links[i + 1];
+          a.from = a.r + 0.9; a.next = b ? a.from + (a.wall || 2.4) + b.r + g : 0; a.to = b ? a.next + b.r + 0.9 : a.from + a.len;
+        });
+        return links;
+      }
+      // Where each link sits, starting at (x, z) and heading turn. bend(i) is the turn at link i's joint.
+      function runLinks(links, x, z, turn, bend) {
+        return links.map(function (a, i) {
+          if (i) turn += bend(i);
+          var at = { x: x, z: z, turn: turn, bend: i ? bend(i) : 0 };
+          x += a.next * Math.sin(turn); z += a.next * Math.cos(turn);
+          return at;
+        });
+      }
+      function openLink(a, b, g) { return a.h * 0.9 < 0.7 * b.r + 1.36 * (b.r + g) + 1.3; } // too low to roof over the next ball: the socket gets a slot on top
+      // The plain body of a link: round on top, flat below, a little narrower where it hooks in. pinch: 0..1.
+      function linkBody(a, tip, pinch) {
+        var len = a.to - a.from, q = pinch === undefined ? 0.2 : pinch;
+        return function (x, y, z) {
+          var u = clamp((z - a.from) / len, 0, 1), e = tip ? Math.sqrt(Math.max(1 - Math.pow(clamp((u - 0.2) / 0.8, 0, 1), 2), 0.02)) : 1 - 0.35 * q * u, s = (1 - q + q * Math.sin(clamp(u / 0.4, 0, 1) * Math.PI / 2)) * e, w = a.w * s, h = a.h * (tip ? 0.35 + 0.65 * s : s) * 0.56;
+          return (Math.hypot(x / w, (y - h * 0.78) / h) - 1) * Math.min(w, h) * 0.9;
+        };
+      }
+      // Builds every link in its own frame in rig S. o: { g, id: bone name before the number, color(i), key(i), shape(a, i, tip), cuts(a, i), sole(a, i), first: true when the piece in front has a slotted socket,
+      // deco(a, i, c) adds what sits on a link; c: { id, tip, at, mid, top(z): height of the skin, box } }
+      // same(i): optional; links with the same sizes and the same answer are built once and copied, so whatever o draws has to follow from it.
+      function buildLinks(S, links, o) {
+        var g = o.g, seen = {};
+        links.forEach(function (a, i) {
+          var b = links[i + 1], prev = links[i - 1], tip = !b, id = o.id + i, J = linkJoint(a, b, g, prev ? openLink(prev, a, g) : !!o.first), k = tip ? 0.3 : a.round || 1.4;
+          if (b && !openLink(a, b, g)) J.cuts[1] = [socket(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, true), 0];
+          var shape = o.shape && o.shape(a, i, tip) || linkBody(a, tip), rim = b && b.r < 3.1 && cuff(hitch(a.next + b.r + 0.9, b.r, g, 0), b.r, g, 1.4, 0.88 * a.h);
+          if (rim) shape = any([shape, rim], 0.8); // a slim round link has hardly any wall beside the ball near the bed
+          var top = function (z, x) { var y = a.h + 4; while (y > 0 && S.bones[id].at(x || 0, y, z) > 0) y -= 0.1; return y; };
+          var f = function (x, y, z) { return smax(smax(shape(x, y, z), J.front(x, y, z) + 0.1, 1.4), z - a.to + g / 2 + 0.1, k); };
+          var box = { box: [[-a.w - 9, 0, -a.r - 2], [a.w + 9, a.h + 14, a.to + 18]], cell: o.fine };
+          a.front = J.front;
+          var sig = o.same && [a.r, a.w, a.h, a.next, a.to, a.slope, a.lift, b ? b.r : 0, prev ? openLink(prev, a, g) : '', o.key(i), o.same(i)].join('|'), twin = sig && seen[sig];
+          if (twin) {
+            S.bones[id] = twin.bone;
+            twin.list.forEach(function (e) { S.entries.push({ bone: id, name: e.name === twin.id ? id : e.name.replace(/\d+/, i + 1), tris: e.tris, color: e.color }); });
+            return;
+          }
+          var first = S.entries.length;
+          S.key = o.key(i);
+          S.bone(id, 0, J.cuts.concat(o.cuts ? o.cuts(a, i) : []));
+          S.add(id, id, f, o.color(i), { add: J.hook, box: [[-(a.side || a.w) - 3, 0, -a.r - 2], [(a.side || a.w) + 3, (a.top || a.h) + 3, a.to + (tip ? 3 : 1)]], sole: o.sole && o.sole(a, i) });
+          if (o.deco) o.deco(a, i, { id: id, tip: tip, at: S.bones[id].at, mid: lerp(a.from, a.to, tip ? 0.3 : 0.56), top: top, box: box });
+          if (sig) seen[sig] = { id: id, bone: S.bones[id], list: S.entries.slice(first) };
+        });
+      }
+      // Copies the finished links into rig R at their places in the chain.
+      function placeLinks(R, S, id, chain, rename) {
+        S.entries.forEach(function (e) {
+          if (e.bone.indexOf(id) !== 0 || isNaN(e.bone.slice(id.length))) return;
+          R.entries.push({ bone: rename ? rename(e.bone) : e.bone, name: rename ? rename(e.name) : e.name, tris: placeRing(e.tris, chain[+e.bone.slice(id.length)]), color: e.color });
+        });
+      }
+      // A forearm and hand (or a shin and foot) that lie on the bed in front of an upper leg and hook into it with the same ball joints as a
+      // tail, so elbows, wrists, knees and ankles really bend. links: sizes, inner one first. at: { x, z, turn } of the first ball, inside the upper leg.
+      // The upper leg needs `host` melted into its shape and `cuts` among its cuts.
+      function foreLeg(links, g, at) {
+        sizeLinks(links, g);
+        var a = links[0], J = hitch(a.from, a.r, g, 0), c = Math.cos(at.turn), s = Math.sin(at.turn);
+        function own(f) { return function (x, y, z) { x -= at.x; z -= at.z; return f(x * c - z * s, y, x * s + z * c); }; }
+        var w = a.r + g + 2.2;
+        return {
+          links: links, chain: runLinks(links, at.x, at.z, at.turn, function () { return 0; }), own: own,
+          host: own(any([cuff(J, a.r, g, 2.2), cap([0, w * 0.76, -0.6], [0, w * 0.76, a.from - 1], w)], 1)),
+          cuts: [[own(socket(J, a.r, g, true)), 0.3], [own(function (x, y, z) { return Math.min(z - a.from + g / 2, (z - a.from + a.h + 1.5 - y) * 0.7071); }), 0]] // above the joint the upper leg may lean out over it
+        };
+      }
+      // For something bigger than its link (a saddle, wings): it may reach past the ends of link a once it is above height y0.
+      function above(a, y0, g) { return function (x, y, z) { var past = Math.max(a.front(x, y, z), z - a.to + g / 2); return Math.min(past, y0 + Math.max(past, 0) - y); }; } // the reach slopes up at 45°
+      // A fin that slopes from its root down to the tip. Under its rim it narrows at 45 degrees to a keel that stands on the bed, so it needs no support.
+      // here(x, z): its outline from above, U(x, z): how far out a point is, len: to the tip, hr: height of the rim at the root, keel(x, z): the strip it stands on.
+      function slopingFin(here, U, len, hr, keel, swell) {
+        function rim(x, z) { var t = 1 - clamp(U(x, z) / (len * 0.86), 0, 1); return 0.5 + (hr - 0.5) * t * t; }
+        return {
+          rim: rim,
+          at: function (x, y, z) {
+            var d = here(x, z), m = rim(x, z);
+            return smax(Math.min(Math.max(d, (d + m - y) * 0.7071), Math.max(keel(x, z), y - m)), (y - m - 1.7 - (swell === undefined ? 2.6 : swell) * (1 - Math.exp(Math.min(d, 0) / 4))) * 0.8, 1);
+          }
+        };
+      }
+      // A shallow groove all round a shape at the surface where h(x, y, z) = 0.
+      function groove(f, h, half, deep) { return function (x, y, z) { var d = f(x, y, z); return Math.max(d, Math.min(half - Math.abs(h(x, y, z)), d + deep)); }; }
+      // Makes a placed link known to rig R as well, so that legs can keep clear of it and things can be put on it in the animal's own axes.
+      function shareLink(R, S, id, at) {
+        var B = S.bones[id], c = Math.cos(at.turn), s = Math.sin(at.turn);
+        function own(f) { return function (x, y, z) { x -= at.x; z -= at.z; return f(x * c - z * s, y, x * s + z * c); }; }
+        R.bones[id] = { id: id, bed: B.bed, lying: false, skin: B.skin, at: own(B.at), cuts: B.cuts.map(function (q) { return [own(q[0]), q[1]]; }) };
+      }
+
+      // =======================================================================
+      // Wardrobe shared by the dress-up animals (source: tools/flexi-v2/wardrobe.js): colours, hats, glasses, neckwear and things to hold.
+      // An animal supplies its rig and says where each kind goes; anything that only fits one animal lives in that animal's file.
+      // =======================================================================
+      var COLORS = [
+        ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
+        ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
+        ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
+        ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a'], ['Espresso', '#4d403c'], ['Pumpkin', '#f07f2e'], ['Lagoon', '#2a74a8'], ['Ocean', '#3568ac'], ['Aqua', '#a6dfe3'], ['Navy', '#24408e']
+      ];
+      function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
+
+      // Every wearable: the slot it goes in, its default main and trim colour. The order gives the number stored in the parameter.
+      var RACK = {
+        hat: { id: 'hat', label: 'Hats', items: [
+          ['Bare head'], ['Party hat', 'Bubblegum', 'Cream'], ['Beanie', 'Sky', 'Cream'], ['Santa hat', 'Cherry', 'Cream'], ['Top hat', 'Liquorice', 'Cherry'],
+          ['Crown', 'Gold', 'Cherry'], ['Chef hat', 'Cream', 'Silver'], ['Cowboy hat', 'Cocoa', 'Gold'], ['Bunny ears', 'Cream', 'Bubblegum'],
+          ['Flower crown', 'Bubblegum', 'Butter'], ['Big bow', 'Bubblegum', 'Cherry'], ['Eggshell', 'Cream', 'Mint'], ['Wizard hat', 'Grape', 'Gold']] },
+        eyewear: { id: 'eyewear', label: 'Glasses', items: [
+          ['No glasses'], ['Round', 'Liquorice', 'Sky'], ['Hearts', 'Cherry', 'Blush'], ['Stars', 'Gold', 'Lilac'], ['Shades', 'Liquorice', 'Blueberry']] },
+        neck: { id: 'neck', label: 'Neck', items: [
+          ['Bare neck'], ['Scarf', 'Cherry', 'Cream'], ['Bow tie', 'Blueberry', 'Gold'], ['Bandana', 'Cherry', 'Cream'], ['Pearls', 'Cream', 'Gold'],
+          ['Bell collar', 'Cherry', 'Gold'], ['Flower lei', 'Bubblegum', 'Butter']] },
+        hold: { id: 'hold', label: 'Holding', items: [
+          ['Empty wings'], ['Flower', 'Bubblegum', 'Butter'], ['Lollipop', 'Cherry', 'Cream'], ['Balloon', 'Sky', 'Cream'], ['Star wand', 'Gold', 'Lilac'],
+          ['Ice cream', 'Blush', 'Peach'], ['Painted egg', 'Lilac', 'Butter']] },
+        saddle: { id: 'saddle', label: 'Back', items: [
+          ['Bare back'], ['Saddle', 'Cocoa', 'Gold'], ['Cosy blanket', 'Blueberry', 'Cream'], ['Backpack', 'Cherry', 'Butter'], ['Big bow', 'Bubblegum', 'Cherry'], ['Flower garland', 'Blush', 'Butter']] },
+        paws: { id: 'paws', label: 'Paws', items: [
+          ['Bare paws'], ['Striped socks', 'Mint', 'Cream'], ['Rain boots', 'Sky', 'Butter'], ['Bangles', 'Gold', 'Cherry']] },
+        tailwear: { id: 'tailwear', label: 'Tail', items: [
+          ['Bare tail'], ['Bow', 'Cherry', 'Cream'], ['Rings', 'Gold', 'Sky'], ['Tail warmer', 'Lilac', 'Cream'], ['Bells', 'Cherry', 'Gold']] }
+      };
+      // The colour of the item worn in a slot (trim: its second colour), as picked or the item's own.
+      function itemColor(wardrobe, p, slot, trim) {
+        var it = wardrobe.filter(function (w) { return w.id === slot; })[0].items[Math.round(p[slot])], c = p[slot + (trim ? 'Trim' : 'Color')];
+        return COLORS[c >= 0 ? Math.round(c) : hue(it[trim ? 2 : 1])][1];
+      }
+      var EYES = ['Sparkly', 'Happy', 'Sleepy', 'Wink'];
+      function band(y0, h) { return function (x, y) { return Math.abs(y - y0) - h; }; }
+      function ring(n, y, r0, f) { var l = []; for (var q = 0; q < n; q++) l.push(f(q / n * TAU, q)); return l; }
+      function box3(a, b, c, x0, y0, z0) { return function (x, y, z) { return Math.max(Math.abs(x - x0) - a, Math.abs(y - y0) - b, Math.abs(z - z0) - c); }; }
+
+      // The eyes: 0 open with a glint, 1 happy, 2 sleepy, 3 wink. Returns the dark shapes and the glints, on the head's skin.
+      function eyeShapes(R, style, ex, ey, es) {
+        var ink = [], shine = [];
+        [-1, 1].forEach(function (s) {
+          if (style === 0 || (style === 3 && s < 0)) {
+            ink.push(R.onFront('head', ell([0, 0, 0], [4.2 * es, 4.8 * es, 1.5]), s * ex, ey, 0));
+            shine.push(R.onFront('head', ell([0.5 * es, 1.7 * es, 1.2], [1.5 * es, 1.6 * es, 0.8]), s * ex, ey, 0));
+          } else {
+            var dn = style === 2 ? -1 : 1, arc = [];
+            for (var a = 0; a <= 8; a++) { var t = (a / 8 - 0.5) * 2.3; arc.push([4.3 * es * Math.sin(t), dn * (3.7 * es * Math.cos(t) - 2 * es), 0.1, 1]); }
+            if (style === 2) arc.push([4.3 * es * Math.sin(1.15) + 1.3, -0.4 * es, 0.1, 0.8]);
+            ink.push(R.onFront('head', path(arc), s * ex, ey, 0));
+          }
+        });
+        return { ink: ink, shine: shine };
+      }
+
+      // Hats and glasses, on a bone called head. L: hc and hr (centre and radii of the crown), top, chin (its bed height), hk (scale), eye.
+      function wearHead(p, R, L, o) {
+        var key = o.key, hat = Math.round(p.hat), specs = Math.round(p.eyewear), i, a, col = o.col;
+        // ---- hats: drawn around the y axis with the brim at v = 0, then placed on the head ----
+        if (hat) {
+          key('hat', 'hatSize', 'hatTilt'); R.key += o.headKey || ''; // headKey: whatever else changes the top of the head
+          var main = [], trim = [], v = p.hatSize / 100, hk = L.hk * 0.9, k = v * hk, sit = 4.6, reach = 0.9, m, big = 21;
+          if (hat === 1) {
+            m = turned(function (y) { return 11.5 - y * 0.42; }, 25, 1);
+            main = [m]; trim = [ball([0, 26, 0], 4), put(torus(11.2, 1.5), [0, 1, 0])];
+            [6, 12.5, 19].forEach(function (y) { trim.push(both(grow(m, 0.6), band(y, 1.3))); });
+          } else if (hat === 2) {
+            m = ell([0, 0.5, 0], [17.4, 15.4, 14.6]);
+            main = [both(function (x, y, z) { return m(x, y, z) - 0.55 * Math.abs(Math.cos(Math.atan2(x, z) * 11)); }, function (x, y) { return -y - 1; })];
+            trim = [put(torus(16.4, 3), [0, 0, 0]), ball([0, 17, 0], 5)]; sit = 7;
+          } else if (hat === 3) {
+            main = [any([both(ell([0, 0, 0], [16, 14, 14]), function (x, y) { return -y - 1; }), path([[0, 7, 0, 9.5], [4, 15, 0, 7], [12, 19, 0, 5], [19, 15, 0, 3.4], [22, 8, 0, 2.4]])], 3)];
+            trim = [put(torus(15.6, 3.3), [0, 0, 0]), ball([22.6, 5, 0], 4.4)]; sit = 6.5;
+          } else if (hat === 4) {
+            m = turned(function (y) { return 10.4 + y * 0.09; }, 18, 1.2);
+            main = [m, turned(function () { return 17; }, 2.6, 1.2)]; trim = [both(grow(m, 0.7), band(5, 2.2))]; sit = 3.4;
+          } else if (hat === 5) {
+            main = [function (x, y, z) { var r = Math.hypot(x, z), t = Math.abs((Math.atan2(x, z) / TAU * 6 + 12.5) % 1 - 0.5) * 2, e = r - 13 - y * 0.12, h = y - 5.5 - 6.5 * (1 - t) * 1; return Math.max(e * 0.95, -y, h * 0.62); }];
+            trim = [put(torus(13, 1.4), [0, 1.4, 0])]; main = [any(main.concat(ring(6, 0, 0, function (t) { return ball([14.4 * Math.sin(t), 12.4, 14.4 * Math.cos(t)], 1.8); })))];
+            trim = trim.concat(ring(6, 0, 0, function (t) { return ball([13.4 * Math.sin(t), 5.6, 13.4 * Math.cos(t)], 1.9); })); sit = 4;
+          } else if (hat === 6) {
+            main = [any([ell([0, 14, 0], [11, 8, 10])].concat(ring(7, 0, 0, function (t) { return ball([9.4 * Math.sin(t), 12.5, 7.4 * Math.cos(t)], 6.6); })), 1.2), turned(function () { return 11; }, 12, 0.8)];
+            trim = [turned(function () { return 11.9; }, 5, 1)];
+          } else if (hat === 7) {
+            var brim = slab(ell2([0, 0], [23.5, 15.5]), 1.5, 1.3);
+            main = [any([function (x, y, z) { var c = Math.min(Math.abs(x) / 24, 1.1), yy = y - 6 * c * c; return brim(x, z, yy - 0.8) * 0.8; }, function (x, y, z) { return smax(ell([0, 5, 0], [12.4, 10.4, 10.4])(x, y, z), -cap([0, 18, -20], [0, 18, 20], 5)(x, y, z), 2.5); }], 1.4)];
+            trim = [both(ell([0, 5, 0], [13.2, 11.2, 11.2]), band(4, 1.5))]; sit = 3.2; big = 26;
+          } else if (hat === 8) {
+            main = [-1, 1].map(function (s) { return put(ell([0, 13, 0], [5.4, 15.5, 4.6]), [s * 8, 0, -2], s * -12); });
+            trim = [-1, 1].map(function (s) { return put(ell([0, 13, 4.2], [3, 11.6, 1.4]), [s * 8, 0, -2], s * -12); }); sit = 5;
+          } else if (hat === 9 && L.wreath) { // eyes on the sides: the flowers lie in a ring on top instead
+            main = [put(torus(11.6, 1.3), [0, 0.6, 0])].concat(ring(8, 0, 0, function (t, q) { return put(flat(slab(flower2(5, q % 2 ? 4.2 : 5.2, 1.8), 1.5, 0.9)), [11.6 * Math.sin(t), 1.8, 11.6 * Math.cos(t)]); }));
+            trim = ring(8, 0, 0, function (t) { return ell([11.6 * Math.sin(t), 3, 11.6 * Math.cos(t)], [1.8, 1.5, 1.8]); }); sit = 3.4;
+          } else if (hat === 9) {
+            var blooms = [];
+            for (i = -3; i <= 3; i++) { // seven flowers across the brow
+              a = i * 0.42;
+              var fx = L.hr[0] * 0.92 * Math.sin(a), fy = L.hc[1] + L.hr[1] * (0.86 * Math.cos(a) - 0.12), fs = (i % 2 ? 3.9 : 5) * v * hk;
+              blooms.push(R.onFront('head', slab(flower2(5, fs, fs * 0.38), 1.7, 1), fx * 0.93, fy, i * 24, 1, 0.8));
+              trim.push(R.onFront('head', ball([0, 0, 0], fs * 0.36), fx * 0.93, fy, 0, 1, 2.6));
+            }
+            R.add('head', 'hat', any(blooms), col('hat'), { box: [[-34, L.hc[1] - 8, -6], [34, L.top + 14, 42]], cell: o.fine, reach: reach });
+            R.add('head', 'hatTrim', any(trim), col('hat', 1), { box: [[-34, L.hc[1] - 8, -6], [34, L.top + 14, 42]], cell: o.fine, reach: 0.9 });
+          } else if (hat === 10) {
+            main = [put(pillow(poly2([[0, 3], [11, 9.5], [15, 8.4], [16, 0], [15, -8.4], [11, -9.5], [0, -3], [-11, -9.5], [-15, -8.4], [-16, 0], [-15, 8.4], [-11, 9.5]]), 2, 3), [0, 8, 0])];
+            trim = [put(ell([0, 0, 0], [3.8, 4.6, 5.6]), [0, 8, 0])]; sit = 3.4;
+          } else if (hat === 11) {
+            m = ell([0, -2, 0], [21, 18.6, 17]);
+            main = [both(m, function (x, y, z) { var t = Math.abs((Math.atan2(x, z) / TAU * 11 + 11) % 1 - 0.5) * 2; return (0.2 + t * 4.6 - y) * 0.7; })];
+            trim = [[-8, 9, 2.1], [6, 12, 1.7], [1, 7.4, 1.4], [12, 7, 1.7]].map(function (q) { var z = 17 * Math.sqrt(Math.max(0, 1 - q[0] * q[0] / 441 - (q[1] + 2) * (q[1] + 2) / 346)); return ball([q[0], q[1], z - q[2] * 0.45], q[2]); }); sit = 8.4;
+          } else {
+            m = path([[0, 0, 0, 11.5], [0, 9, 0, 8.6], [2, 18, 0, 5.6], [7, 25, 0, 3.4], [12, 27.5, 0, 1.8]]);
+            main = [any([both(m, function (x, y) { return -y; }), turned(function () { return 19; }, 2.4, 1.1)], 2)];
+            trim = [both(grow(m, 0.7), band(4.4, 1.6)), put(slab(star2(5, 3.6, 1.7), 1.6, 0.5), [1, 12, 7.8], 10), put(slab(star2(5, 2.4, 1.1), 1.6, 0.5), [-4, 17, 4.4], -14), put(slab(star2(5, 2.4, 1.1), 1.5, 0.5), [6, 20, 4], 20)]; sit = 3.2; big = 20;
+          }
+          if (main.length) {
+            var tilt = p.hatTilt, r = tilt * TAU / 360, at = [-Math.sin(r) * (L.hr[1] - sit * k), L.hc[1] + Math.cos(r) * (L.hr[1] - sit * k), L.hc[2]];
+            var hb = { box: [[at[0] - 34 * k, L.chin, at[2] - big * k - 4], [at[0] + 34 * k, at[1] + 36 * k, at[2] + big * k + 4]], cell: o.fine + (o.draft ? 0.2 : 0.1), reach: reach };
+            R.add('head', 'hat', put(any(main), at, tilt, k), col('hat'), hb);
+            R.add('head', 'hatTrim', put(any(trim), at, tilt, k), col('hat', 1), hb);
+          }
+        }
+        // ---- glasses ----
+        if (specs) {
+          key('eyewear', 'eyeGap');
+          var gs = L.hk * 0.96, ex = Math.max(L.eye[0], 8.4 * gs), ey = L.eye[1], shape, fr = [], ln = [];
+          shape = specs === 1 ? disc2(7) : specs === 2 ? heart2(8) : specs === 3 ? star2(5, 9.4, 5) : box2(7.2, 5, 2.6);
+          [-1, 1].forEach(function (s) {
+            var f2 = function (x, y) { return Math.abs(shape(x, y)) - 0.95; };
+            fr.push(R.onFront('head', slab(f2, 1.7, 0.6), s * ex, ey, 0, gs, 1.6));
+            if (specs > 1) ln.push(R.onFront('head', slab(shape, 1.1, 0.4), s * ex, ey, 0, gs, 1.5));
+            var tm = R.front('head', s * (L.temple || L.hr[0] * 0.98), ey + 1).p, e0 = R.front('head', s * (ex + 6.6 * gs), ey + 1);
+            fr.push(cap([s * (ex + 6.6 * gs), ey + 1, e0.p[2] + 0.8], [tm[0], tm[1], tm[2]], 1.1));
+          });
+          var b0 = R.front('head', 0, ey + 1.5).p[2] + 0.7;
+          fr.push(path([[-2, ey + 1, b0, 1.1], [0, ey + 1.8, b0 + 0.3, 1.1], [2, ey + 1, b0, 1.1]]));
+          var sb = { box: [[-L.hr[0] - 7, ey - 14, -2], [L.hr[0] + 7, ey + 14, 44]], cell: o.draft ? 0.9 : 0.5, reach: 0.9 };
+          if (ln.length) R.add('head', 'glassesLens', any(ln), col('eyewear', 1), sb);
+          R.add('head', 'glasses', any(fr), col('eyewear'), sb);
+        }
+      }
+
+      // Neckwear. n0: { bone, y: height of the collar, z: middle of the neck, box, lift: extra mm over an outfit }. Set the key first.
+      function wearNeck(p, R, n0, o) {
+        var neck = Math.round(p.neck), i, a, col = o.col, skin = o.skin;
+        if (neck) {
+          var ny = n0.y, zc = n0.z, nb = n0.box, B = n0.bone, ex2 = n0.lift || 0, spots = [], c1 = col('neck'), c2 = col('neck', 1);
+          var wrap = function (y0, h, t) { var s = skin(B, 0); return function (x, y, z) { var q = (y - y0) / h, d = s(x, y0 + (y - y0) * 0.3, z); return Math.max(d - t * Math.sqrt(Math.max(0, 1 - q * q)), Math.abs(y - y0) - h); }; };
+          if (neck === 1) {
+            R.add(B, 'neck', any([wrap(ny, 3.6, 3), R.onFront(B, any([slab(box2(3.3, 5.6, 1), 1.7, 0.9)]), 7.4, ny - 6.4, -12, 1, 1), R.onFront(B, ell([0, 0, 0], [4, 3.6, 3.4]), 6.4, ny - 1.2, 0, 1, 1)], 0.6), c1, nb);
+            R.add(B, 'neckTrim', any([R.onFront(B, slab(box2(3.6, 0.8, 0.4), 2.3, 0.5), 7.1, ny - 6, -12, 1, 1), R.onFront(B, slab(box2(3.6, 0.8, 0.4), 2.3, 0.5), 7.8, ny - 9.2, -12, 1, 1)].concat([-0.9, -0.45, 1.05, 1.5, -1.35].map(function (t) {
+              return both(wrap(ny, 3.6, 3.5), function (x, y, z) { return (Math.abs(Math.atan2(x, z - zc) - t) - 0.075) * 15; });
+            }))), c2, nb);
+          } else if (neck === 2) {
+            var bow = poly2([[0, 1.2], [8.6, 4.6], [9.6, 3.6], [9.6, -3.6], [8.6, -4.6], [0, -1.2], [-8.6, -4.6], [-9.6, -3.6], [-9.6, 3.6], [-8.6, 4.6]]);
+            R.add(B, 'neck', R.onFront(B, slab(bow, 2.6, 1.6), 0, ny - 2.8, 0, 1, 1.4 + ex2), c1, nb);
+            R.add(B, 'neckTrim', R.onFront(B, ell([0, 0, 0], [2.4, 2.8, 3.6]), 0, ny - 2.8, 0, 1, 1.6 + ex2), c2, nb);
+          } else if (neck === 3) {
+            R.add(B, 'neck', any([wrap(ny + 0.4, 2.4, 2.4), both(skin(B, 1.7 + ex2), poly2([[-14, ny + 1.2], [14, ny + 1.2], [1, ny - 11.8], [-1, ny - 11.8]]), function (x, y, z) { return zc - z; })], 0.8), c1, nb);
+            [[-6, ny - 2.4], [0, ny - 2.4], [6, ny - 2.4], [-3, ny - 5.8], [3, ny - 5.8], [0, ny - 9.2]].forEach(function (q) { spots.push(R.onFront(B, slab(disc2(0.95), 1.2, 0.4), q[0], q[1], 0, 1, 1.5 + ex2)); });
+            R.add(B, 'neckTrim', any(spots), c2, nb);
+          } else if (neck === 7) { // a plain collar with a buckle
+            R.add(B, 'neck', wrap(ny, 2.7, 2.6), c1, nb);
+            R.add(B, 'neckTrim', any([R.onFront(B, less(slab(box2(3.6, 3.3, 0.9), 1.6, 0.6), box2(1.9, 1.6, 0.4)), 0, ny, 0, 1, 2.2 + ex2), R.onFront(B, slab(box2(0.7, 2.6, 0.4), 1.4, 0.4), 0, ny, 90, 1, 2.2 + ex2)]), c2, nb);
+          } else if (neck === 4 || neck === 6) {
+            var n = neck === 4 ? (n0.round ? 16 : 8) : 4, cs = []; // round: beads go all the way round
+            for (i = -n; i <= n; i++) {
+              a = i * (neck === 4 ? 0.19 : 0.31);
+              var yy = ny - 3.4 * Math.max(0, Math.cos(a)), q = R.around(B, yy, a, zc);
+              if (neck === 4) (i === 0 ? cs : spots).push(ball(q.p, i === 0 ? 2.8 : 2.05));
+              else { spots.push(R.onFront(B, slab(flower2(5, 4, 1.4), 1.5, 0.8), q.p[0] * 0.97, yy, i * 20, 1, 0.9 + ex2)); cs.push(R.onFront(B, ball([0, 0, 0], 1.5), q.p[0] * 0.97, yy, 0, 1, 2.4 + ex2)); }
+            }
+            R.add(B, 'neck', any(spots), c1, nb); R.add(B, 'neckTrim', any(cs), c2, nb);
+          } else {
+            R.add(B, 'neck', wrap(ny - 0.4, 2, 2.4), c1, nb);
+            R.add(B, 'neckTrim', less(R.onFront(B, ball([0, 0, 0], 3.7), 0, ny - 4.2, 0, 1, 2), R.onFront(B, any([box3(2.6, 0.45, 0.9, 0, -0.8, 3.6), ball([0, -0.8, 3.7], 0.95)]), 0, ny - 4.2, 0, 1, 2)), c2, nb);
+          }
+        }
+      }
+
+      // Something to hold on a stick that stands on the bed. h0: { bone, bed, x, z, lean: mm sideways per mm up, avoid }. Set the key first.
+      function carry(p, R, h0, o) {
+        var hold = Math.round(p.hold), col = o.col;
+        if (hold) {
+          var BED = h0.bed, hx = h0.x, hz = h0.z, hy = BED + (h0.grip || 11), S = p.holdSize / 100, hm, ht, stick = '#fffaf0', up;
+          var rod = function (y0, y1, r) { return cap([hx, Math.max(y0, BED), hz], [hx, y1, hz], r); };
+          var hbx = { box: [[hx - 19 * S, BED, hz - 15 * S], [hx + 14 + 20 * S, hy + 30 + 28 * S, hz + 15 * S]], cell: o.fine + 0.1, reach: 0.9, avoid: h0.avoid };
+          var tip = function (f) { return function (x, y, z) { return f(x - (y - BED) * h0.lean, y, z); }; };
+          if (hold === 1) {
+            up = hy + 14 + 5 * S; stick = '#4fb86a';
+            hm = put(slab(flower2(6, 8.4, 3), 2.6, 1.4), [hx, up, hz], 0, S); ht = put(ell([0, 0, 2], [3.3, 3.3, 2.6]), [hx, up, hz], 0, S);
+            R.add(h0.bone, 'holdStick', tip(any([rod(hy - 13, up, 1.9), put(ell([0, 0, 0], [5, 2.1, 2.4]), [hx + 4, hy - 3, hz], 40)], 0.6)), stick, hbx);
+          } else if (hold === 2) {
+            up = hy + 13 + 6 * S;
+            hm = put(ell([0, 0, 0], [8.4, 8.4, 4.4]), [hx, up, hz], 0, S);
+            ht = put(function (x, y, z) { var r = Math.hypot(x, y), t = Math.atan2(y, x), w = ((r - t / TAU * 4.2) / 4.2 % 1 + 1) % 1; return Math.max((Math.abs(w - 0.5) - 0.2) * 4.2, ell([0, 0, 0], [8.8, 8.8, 5])(x, y, z), 2 - z); }, [hx, up, hz], 0, S);
+            R.add(h0.bone, 'holdStick', tip(rod(hy - 13, up, 1.9)), stick, hbx);
+          } else if (hold === 3) {
+            up = hy + 22 + 12 * S;
+            hm = put(any([ell([0, 0, 0], [10, 12, 9]), ell([0, -12.4, 0], [2.6, 1.8, 2.6])], 0.8), [hx, up, hz + 2], 0, S);
+            ht = put(ell([-3.8, 5, 6.6], [1.9, 3, 1.4]), [hx, up, hz + 2], 25, S);
+            R.add(h0.bone, 'holdStick', tip(rod(hy - 13, up, 1.8)), stick, hbx);
+          } else if (hold === 4) {
+            up = hy + 13 + 6 * S;
+            hm = put(slab(star2(5, 10, 5.2), 3, 1.4), [hx, up, hz], 0, S); ht = any([rod(hy - 13, up - 4 * S, 1.9), put(ball([0, 0, 2.6], 2.2), [hx, up, hz], 0, S)]);
+          } else if (hold === 5) {
+            up = hy + 1;
+            hm = put(any([ball([0, 13, 1], 6.6), ball([0, 20.4, 1], 5)], 0.8), [hx, up, hz], 0, S);
+            ht = put(turned(function (y) { return 1.4 + y * 0.42; }, 11.4, 0.8), [hx, up, hz], 0, S);
+            var cone = ht, wx = function (x, y) { var a = ((x + y) / 3.2 % 1 + 1) % 1, b = ((x - y) / 3.2 % 1 + 1) % 1; return 0.35 * (Math.min(Math.abs(a - 0.5), Math.abs(b - 0.5)) < 0.12 ? 1 : 0); };
+            ht = function (x, y, z) { return cone(x, y, z) + wx(x, y); };
+          } else {
+            up = BED + 9.3 * S;
+            var egg = function (x, y, z) { return ell([0, 0, 0], [7.4 - y * 0.12, 9.4, 7])(x, y, z); };
+            hm = put(egg, [hx, up, hz], 0, S);
+            ht = put(both(grow(egg, 0.6), function (x, y) { var w = Math.abs(((x / 4.4) % 1 + 1) % 1 - 0.5) * 3; return Math.min(Math.abs(y + 0.4 - w) - 1, Math.abs(y - 5.2) - 0.8, Math.abs(y + 5.4) - 0.8) * 0.7; }), [hx, up, hz], 0, S);
+          }
+          R.add(h0.bone, 'hold', tip(hm), col('hold'), hbx);
+          R.add(h0.bone, 'holdTrim', tip(ht), col('hold', 1), hbx);
+        }
+      }
+
+      // Glasses for a head with its eyes on the sides: a frame round each eye, held by a strap over the top. Everything hugs the skin and is drawn from
+      // the side, so no rim starts in mid-air. q: { skin: the bare head, ey, ez: the eyes, k: size, hk: size of the strap, W: half width, top }.
+      function goggles(p, R, q, o) {
+        var kind = Math.round(p.eyewear), shape = kind === 1 ? disc2(6.4) : kind === 2 ? heart2(7.4) : kind === 3 ? star2(5, 9, 5) : box2(7, 4.8, 2.4), at = R.bones.head.at, r = 11 * Math.max(q.k, q.hk);
+        if (!kind) return;
+        o.key('eyewear', 'eyeGap', 'cheeks');
+        var gb = { box: [[-q.W - 4, 0, q.ez - r], [q.W + 4, q.top + 6, q.ez + r]], cell: o.draft ? 0.9 : 0.5, reach: 0.8 }; // props itself up from the bed
+        var from = function (y, z) { return shape((z - q.ez) / q.k, (y - q.ey) / q.k) * q.k; }, near = function (x, y, z) { return Math.min(q.skin(x, y, z), at(x, y, z)); };
+        var strap = function (x, y, z) { return smax(q.skin(x, y, z) - 1.2, Math.max(Math.abs(z - q.ez) - 1.7, q.ey + 5 * q.hk - y), 0.6); };
+        if (kind > 1) R.add('head', 'glassesLens', function (x, y, z) { return Math.max(near(x, y, z) - 1.5, from(y, z)); }, o.col('eyewear', 1), gb);
+        R.add('head', 'glasses', any([function (x, y, z) { return smax(near(x, y, z) - 2.1, Math.abs(from(y, z)) - 1.05, 0.7); }, strap]), o.col('eyewear'), gb);
+      }
+
+      // A shoe on a foot that prints standing. f0: { bone, name, x, z: middle of the ankle, leg: the click-in post, box, drop: height of the ankle opening }. Set the key first.
+      function wearShoe(p, R, f0, o) {
+        var shoes = Math.round(p.shoes);
+        var c1 = o.col('shoes'), c2 = o.col('shoes', 1), X = f0.x, Z = f0.z, main, trim;
+        var set = function (f) { return function (x, y, z) { return f(x, y - (f0.drop || 11.6), z + 5 - Z); }; }; // shoes are drawn with the opening at y = 0
+        if (shoes === 1) {
+          main = any([ell([X, -5.4, 7], [7.6, 6.8, 9]), both(ell([X, -2, 5], [6.8, 9, 7]), function (x, y) { return y + 0.6; })], 2);
+          trim = any([both(ell([X, -5.8, 7], [8.4, 8, 9.8]), function (x, y) { return y + 9.4; }), both(ell([X, -2, 5], [7.8, 10, 8]), function (x, y) { return Math.abs(y + 1.7) - 1.1; })]);
+        } else if (shoes === 2) {
+          main = both(ell([X, -6, 7], [7.4, 6.4, 9.4]), function (x, y) { return y + 1; });
+          trim = any([both(ell([X, -6, 7], [8.3, 7.6, 10.2]), function (x, y) { return y + 9; }), laces(10), laces(12.4), laces(7.6)]);
+        } else {
+          main = any([ell([X, -6.6, 7], [7.8, 5.4, 9.4]), path([[X - 3, -5, 11, 2.4], [X - 4.6, 0.6, 9, 1.9]]), path([[X + 3, -5, 11, 2.4], [X + 4.6, 0.6, 9, 1.9]])], 1);
+          trim = any([ball([X, -7, 16], 1.5), ball([X - 3.2, -5.4, 14.8], 0.9), ball([X + 3.2, -5.4, 14.8], 0.9)]);
+        }
+        R.add(f0.bone, f0.name, set(main), c1, { box: f0.box, add: f0.leg, cell: o.fine });
+        R.add(f0.bone, f0.name + 'Trim', set(trim), c2, { box: f0.box, cell: o.fine });
+        function laces(z0) { return both(grow(main, 0.7), function (x, y, z) { return Math.max(Math.abs(z - z0) - 0.7, Math.abs(x - X) - 3.4, -5 - y); }); }
+      }
+
+      // ---- For animals on four legs with a linked tail ----
+      function pawWear(p, R, id, s, o) {
+        var it = Math.round(p.paws), at = R.bones[id].at, c1 = o.col('paws'), c2 = o.col('paws', 1), top = o.top || (o.hind ? 8.4 : 11.5), nm = 'paw' + id.slice(3);
+        if (!it) return;
+        R.key += '|' + it;
+        var bx = Object.assign({}, o.box, { cell: o.fine, avoid: o.avoid || [['chest', 1], ['rump', 1]].concat(o.hind ? [[id.replace('H', 'F'), 2.6]] : []) });
+        function shell(t, y0, y1) { return function (x, y, z) { return smax(at(x, y, z) - t, Math.max(y0 - y, y - y1, o.hind ? o.pz - 10 - z : -9), 0.8); }; }
+        if (it === 1) {
+          R.add(id, nm, shell(0.7, -1, top), c1, bx);
+          R.add(id, nm + 'Trim', function (x, y, z) { return Math.max(shell(1.05, -1, top)(x, y, z), Math.abs(((y + 0.3) / 4 % 1 + 1) % 1 - 0.5) * 4 - 0.95); }, c2, bx);
+        } else if (it === 2) {
+          var boot = any([ell([o.px, 2.6, o.pz + 2.4], [8 * o.fk, 6.4 * o.fk, 10 * o.fk])]);
+          R.add(id, nm, any([function (x, y, z) { return Math.max(boot(s * x, y, z), -y); }, shell(1.4, -1, top)], 1.5), c1, bx);
+          R.add(id, nm + 'Trim', any([shell(2, top - 2.4, top), function (x, y, z) { return Math.max(boot(s * x, y, z) - 0.8, y - 1.8); }]), c2, bx);
+        } else {
+          R.add(id, nm, shell(1.3, top - 3.4, top - 0.6), c1, bx);
+          R.add(id, nm + 'Trim', both(shell(1.8, top - 2.6, top - 1.4), function (x, y, z) { return Math.abs(((x + z) / 3 % 1 + 1) % 1 - 0.5) * 3 - 0.8; }), c2, bx);
+        }
+      }
+      function tailWear(p, S, id, i, a, last, o) {
+        var it = Math.round(p.tailwear), at = S.bones[id].at, c1 = o.col('tailwear'), c2 = o.col('tailwear', 1), here = Math.max(last - 2, 0), nm = 'tailwear' + (i + 1), k = Math.min(a.w / 7, 1.7);
+        if (!it) return;
+        S.key += '|' + it + (i === here);
+        var bx = { box: [[-a.w - 10, 0, a.from - 1], [a.w + 10, a.h + 16, a.to + 2]], cell: o.fine, under: 0.12 };
+        function shell(t, z0, z1) { return function (x, y, z) { return smax(at(x, y, z) - t, Math.max(z0 - z, z - z1), 0.8); }; }
+        if (it === 1 && i === here) {
+          S.add(id, nm, any([shell(1, o.mid - 1.6, o.mid + 1.6), put(pillow(poly2([[0, 1.6], [6, 6], [8.6, 5], [9, 0], [8.6, -5], [6, -6], [0, -1.6], [-6, -6], [-8.6, -5], [-9, 0], [-8.6, 5], [-6, 6]]), 1, 1.8), [0, o.top + 3.4 * k, o.mid], 0, k)]), c1, bx);
+          S.add(id, nm + 'Trim', ell([0, o.top + 3.4 * k, o.mid], [2.4 * k, 2.8 * k, 3.4 * k]), c2, bx);
+        } else if (it === 2 && i > 0 && i < last) {
+          S.add(id, nm + (i % 2 ? '' : 'Trim'), shell(1, o.mid - 1.2, o.mid + 1.2), i % 2 ? c1 : c2, bx);
+        } else if (it === 3 && i >= last - 3 && i < last) {
+          S.add(id, nm, shell(0.7, a.from - 1, a.to + 2), c1, bx);
+          S.add(id, nm + 'Trim', shell(1.05, o.mid - 1.3, o.mid + 1.3), c2, Object.assign({}, bx, { under: 0.24 }));
+        } else if (it === 4 && (i === here || i === here - 2)) {
+          S.add(id, nm, shell(0.9, o.mid - 1.4, o.mid + 1.4), c1, bx);
+          S.add(id, nm + 'Trim', any([-1, 1].map(function (s) { return ball([s * a.w * 0.8, a.h * 0.72, o.mid], 2.7 * k); })), c2, bx);
+        }
+      }
+      // Saddles and packs, drawn for a back whose middle is at z = -18. o.seat moves them: { bone, z: its middle, flip: -1 when the bone's front is towards -z,
+      // drop: how much lower this back is, box, avoid }. Without it they go on the rump of an animal that sits like the dragon.
+      function backWear(p, R, L, o) {
+        var it = Math.round(p.saddle), c1 = o.col('saddle'), c2 = o.col('saddle', 1), ck = L.ck, g = L.g, seat = o.seat || { z: -18 }, B = seat.bone || 'rump', fl = seat.flip || 1, z0 = seat.z, dn = seat.drop || 0, legs = ['legFL', 'legFR', 'legHL', 'legHR'].map(function (b) { return [b, g + 0.5]; });
+        if (!it) return;
+        var bx = { box: seat.box || [[-26 * ck, 6, -L.end - 4], [26 * ck, 60, 4]], cell: o.fine + 0.1, avoid: seat.avoid || legs.concat([['head', 1.4]]) }, ty = o.onTop(B, z0 + fl), rAt = skinAt(0);
+        function skinAt(t) { var at = R.bones[B].at; return function (x, y, z) { return at(x, y, z0 + fl * (z + 18)) - t; }; }
+        function add(name, f, color) { R.add(B, name, function (x, y, z) { return f(x, y, fl * (z - z0) - 18); }, color, bx); }
+        function cloth(t, f) { var at = skinAt(t); return function (x, y, z) { return smax(at(x, y, z), f(x, y, z), 0.8); }; }
+        if (it === 1) {
+          add('saddle', any([cloth(1.6, function (x, y, z) { return Math.max(Math.abs(z + 18) - 7.4, 17 - dn - y); }), function (x, y, z) { // the seat, dipped in the middle
+            var q = (z + 18) / 9; return Math.max(ell([0, ty + 0.6, -18], [8.6, 6.4, 9.4])(x, y, z), y - ty - 1.6 - 3.6 * q * q, ty - 4 - y);
+          }], 1), c1);
+          add('saddleTrim', any([cloth(1.9, function (x, y, z) { return Math.max(Math.abs(Math.abs(z + 18) - 6.6) - 0.8, 17 - dn - y); }), ball([0, ty + 3.9, -12.2], 2.4)]), c2);
+        } else if (it === 2) {
+          add('saddle', cloth(1.1, function (x, y, z) { return Math.max(-30 - z, 13 - dn - y); }), c1);
+          add('saddleTrim', cloth(1.5, function (x, y, z) { return Math.max(-30 - z, 13 - dn - y, Math.min(Math.abs(y - 15 + dn) - 1.2, Math.abs(z + 28) - 1.2, Math.max(Math.abs(Math.abs(x) - 5) - 1, 20 - dn - y))); }), c2);
+        } else if (it === 3) { // rests on the rump behind the wings
+          var bag = put(slab(box2(8, 7.6, 3), 5.4, 2.4), [0, ty + 6, -20]);
+          add('saddle', any([bag, cloth(1.2, function (x, y, z) { return Math.max(Math.abs(Math.abs(x) - 5.6) - 1.6, -27 - z, 17 - dn - y); })]), c1);
+          add('saddleTrim', any([put(slab(box2(5.6, 3.4, 1.6), 1.4, 0.7), [0, ty + 4.4, -26]), put(slab(box2(8.4, 1.4, 0.8), 6, 1), [0, ty + 11.4, -20]), put(slab(disc2(1.4), 1, 0.4), [0, ty + 4.4, -27.6])]), c2);
+        } else if (it === 4) {
+          add('saddle', any([put(pillow(poly2([[0, 3], [9, 8.4], [13.6, 7.4], [14.4, 0], [13.6, -7.4], [9, -8.4], [0, -3], [-9, -8.4], [-13.6, -7.4], [-14.4, 0], [-13.6, 7.4], [-9, 8.4]]), 1.8, 2.6), [0, ty + 6.4, -20]), cloth(1, function (x, y, z) { return Math.max(Math.abs(z + 20) - 2.6, 12 - dn - y); })]), c1);
+          add('saddleTrim', ell([0, ty + 6.4, -20], [3.4, 4.2, 5]), c2);
+        } else {
+          var buds = [], eyes = [];
+          for (var i = -4; i <= 4; i++) { // flowers over the back, side to side
+            var a = i * 0.33, r = 34, x, y;
+            while (r > 2 && rAt(x = r * Math.sin(a), y = 14 - dn + r * Math.cos(a), -19) > 0) r -= 0.1;
+            x = r * Math.sin(a); y = 14 - dn + r * Math.cos(a);
+            buds.push(standOn((function (f) { return function (x, y, z) { return f(x, z, y); }; })(slab(flower2(5, i % 2 ? 3.4 : 4.4, 1.4), 1.3, 0.8)), [x, y, -19], [Math.sin(a), Math.cos(a), 0]));
+            eyes.push(ball([x + 1.2 * Math.sin(a), y + 1.2 * Math.cos(a), -19], i % 2 ? 1.3 : 1.7));
+          }
+          add('saddle', any(buds), c1); add('saddleTrim', any(eyes), c2);
+        }
+      }
+
+      // Something held by the link at the end of a tail, out mm along it.
+      // o.holdBed: where the stick starts, for a link too tall to be pierced from the bed up.
+      function tailHold(p, R, L, n, out, o) {
+        var at = L.chain[n], a = L.links[n], b = L.links[n + 1], c = Math.cos(at.turn), s = Math.sin(at.turn);
+        R.bone('link' + n, 0, [[function (x, y, z) { // keeps clear of the links before and after
+          x -= at.x; z -= at.z;
+          var u = x * s + z * c;
+          return Math.max(Math.min(a.front(x * c - z * s, y, u), (n ? L.links[n - 1].h : 0) + 3 - y), b ? Math.min(u - a.to + L.g / 2, b.h + 3 - y) : -BIG);
+        }, 0]]);
+        carry(p, R, { bone: 'link' + n, bed: o.holdBed || 0, x: at.x + out * s, z: at.z + out * c, lean: 0, grip: 5, avoid: o.holdAvoid || [] }, o);
+      }
+
+      // ---- For long low animals made of links: things worn round one link or along the back, drawn in the link's own frame ----
+      // The collar items of RACK.neck. a: the link, c: what buildLinks passes to deco.
+      function collar(p, S, a, c, o) {
+        var it = Math.round(p.neck), at = c.at, c1 = o.col('neck'), c2 = o.col('neck', 1), k = a.w / 11, m = c.mid, ty = c.top(m), bx = Object.assign({}, c.box, { under: 0.12 });
+        if (!it) return;
+        S.key += '|n' + it;
+        function shell(t, h) { return function (x, y, z) { var q = (z - m) / h; return Math.max(at(x, y, z) - t * Math.sqrt(Math.max(0, 1 - q * q * 0.8)), Math.abs(z - m) - h); }; }
+        function round(n, lo, f) { var l = []; for (var i = -n; i <= n; i++) { var t = i / n * lo, r = a.h + a.w, x, y; while (r > 1 && at(x = r * Math.sin(t), y = a.h * 0.35 + r * Math.cos(t), m) > 0) r -= 0.1; l.push(f([x, y, m], [Math.sin(t), Math.cos(t), 0], i)); } return l; }
+        if (it === 1) {
+          var ends = [-1, 0.4].map(function (d) { return cap([a.w * 0.62, ty * 0.86, m + d], [a.w * 1.05 + 1, ty * 0.3, m + d * 3.4], 2.3 * k, 2 * k); });
+          S.add(c.id, 'neck', any([shell(2, 3), any(ends)], 0.6), c1, bx);
+          S.add(c.id, 'neckTrim', both(any([shell(2.5, 3.1)].concat(ends.map(function (f) { return grow(f, 0.5); }))), function (x, y, z) { return Math.abs(((Math.atan2(x, y - a.h * 0.35) / 0.42) % 1 + 1) % 1 - 0.5) * 4 - 0.8; }), c2, bx);
+        } else if (it === 2) {
+          var bow = poly2([[0, 1.2], [8.6, 4.8], [9.6, 3.6], [9.6, -3.6], [8.6, -4.8], [0, -1.2], [-8.6, -4.8], [-9.6, -3.6], [-9.6, 3.6], [-8.6, 4.8]]);
+          S.add(c.id, 'neck', any([shell(0.9, 1.6), put(pillow(bow, 1.2, 2), [0, ty + 4.4 * k, m], 0, k)]), c1, bx);
+          S.add(c.id, 'neckTrim', ell([0, ty + 4.2 * k, m], [2.4 * k, 2.8 * k, 3.2 * k]), c2, bx);
+        } else if (it === 3) {
+          S.add(c.id, 'neck', function (x, y, z) { return Math.max(at(x, y, z) - 1.3, m - 2.6 - z, z - m - 3.2 + Math.abs(x) * 0.45); }, c1, bx);
+          S.add(c.id, 'neckTrim', any(round(3, 1.1, function (q, n) { return ball([q[0] + n[0] * 0.9, q[1] + n[1] * 0.9, q[2] - 0.6], 1.15); })), c2, bx);
+        } else if (it === 4 || it === 6) {
+          if (it === 4) { S.add(c.id, 'neck', any(round(6, 1.75, function (q) { return ball(q, 1.9 * Math.sqrt(k)); })), c1, bx); S.add(c.id, 'neckTrim', ball([0, ty + 0.8, m + 0.2], 2.5 * Math.sqrt(k)), c2, bx); }
+          else {
+            S.add(c.id, 'neck', any(round(3, 1.45, function (q, n, i) { return standOn(flat(slab(flower2(5, (i % 2 ? 3.6 : 4.4) * k, 1.4 * k), 1.3, 0.8)), q, [n[0], n[1] + 1e-4, 0]); })), c1, bx);
+            S.add(c.id, 'neckTrim', any(round(3, 1.45, function (q, n) { return ball([q[0] + n[0] * 1.1, q[1] + n[1] * 1.1, q[2]], 1.5 * k); })), c2, bx);
+          }
+        } else {
+          S.add(c.id, 'neck', shell(1.2, 1.7), c1, bx);
+          S.add(c.id, 'neckTrim', less(ball([0, ty + 2.4 * k, m], 3.3 * k), any([box3(2.4 * k, 9, 0.4, 0, ty + 7 * k, m)])), c2, bx);
+        }
+      }
+      // A striped jumper on a body link.
+      function jumper(S, a, c, o) {
+        var at = c.at, c1 = o.col('saddle'), c2 = o.col('saddle', 1), i = +c.id.replace(/\D/g, '') + 1, low = Math.min(2.4, a.h * 0.16);
+        S.key += '|j';
+        S.add(c.id, 'saddleL' + i, function (x, y, z) { return Math.max(at(x, y, z) - 0.8, low - y); }, c1, Object.assign({}, c.box, { under: 0.14 }));
+        S.add(c.id, 'saddleL' + i + 'Trim', function (x, y, z) { return Math.max(at(x, y, z) - 1.15, low - y, Math.abs(z - c.mid) - 1.6); }, c2, Object.assign({}, c.box, { under: 0.24 }));
+      }
+      var LONG_BACK = { id: 'saddle', label: 'Back', items: RACK.saddle.items.concat([['Striped jumper', 'Cherry', 'Cream'], ['Butterfly wings', 'Lilac', 'Bubblegum']]) };
+      // Butterfly wings standing on the back: seat as for backWear, k: size.
+      function backWings(p, R, seat, o, k, up) { // up: mm to raise them, the web below fills itself in
+        k = k || 1; up = up || 0;
+        var y = o.onTop(seat.bone, seat.z) + up, bx = { box: [[-26 * k, 2, seat.z - 9 * k], [26 * k, y + 34 * k, seat.z + 9 * k]], cell: o.fine }, at = [0, y - 0.4, seat.z], wing = any([ell2([11, 14], [9.6, 9]), ell2([8.6, 4], [7, 6]), rod2([1, 2], [9, 9], 3, 4)], 1.6);
+        R.add(seat.bone, 'saddle', any([put(function (x, y, z) { return slab(function (a, b) { return wing(Math.abs(a), b); }, 1.6, 1)(x, y, z + Math.abs(x) * 0.22); }, at, 0, k), cap([0, y - up, seat.z], [0, y + 1, seat.z], 2.4 * k)], 0.8), o.col('saddle'), bx);
+        R.add(seat.bone, 'saddleTrim', put(function (x, y, z) { x = Math.abs(x); return Math.max(Math.min(Math.hypot(x - 11.4, y - 15) - 5, Math.hypot(x - 9.4, y - 4) - 2.8), Math.abs(z + x * 0.22) - 2.3); }, at, 0, k), o.col('saddle', 1), bx);
+      }
+      function flat(f) { return function (x, y, z) { return f(x, z, y); }; } // an outline shape laid down
+      // Things worn along a slim body: a jumper, wings, bows, a string of lights, flowers.
+      var SLIM_BACK = { id: 'saddle', label: 'Body', items: [['Bare'], ['Striped jumper', 'Cherry', 'Cream'], ['Butterfly wings', 'Lilac', 'Bubblegum'], ['Row of bows', 'Bubblegum', 'Cherry'], ['Party lights', 'Cherry', 'Butter'], ['Flower garland', 'Blush', 'Butter']] };
+      // n: how far along the outfit this link is.
+      function slimWear(p, S, a, c, n, o) {
+        var it = Math.round(p.saddle), k = a.w / 8, m = c.mid, y = c.top(m), i = +c.id.replace(/\D/g, '') + 1, bx = Object.assign({}, c.box, { under: 0.12 }), c1 = o.col('saddle'), c2 = o.col('saddle', 1), at = c.at;
+        if (it === 1) return jumper(S, a, c, o);
+        S.key += '|b' + it;
+        if (it === 3 && n % 3 === 0) {
+          S.add(c.id, 'saddleL' + i, any([function (x, y, z) { return Math.max(at(x, y, z) - 0.8, Math.abs(z - m) - 1.3); }, put(pillow(poly2([[0, 1.4], [5.4, 5.4], [7.8, 4.6], [8.2, 0], [7.8, -4.6], [5.4, -5.4], [0, -1.4], [-5.4, -5.4], [-7.8, -4.6], [-8.2, 0], [-7.8, 4.6], [-5.4, 5.4]]), 1, 1.7), [0, y + 3 * k, m], 0, k)]), c1, bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', ell([0, y + 3 * k, m], [2.2 * k, 2.5 * k, 3 * k]), c2, bx);
+        } else if (it === 4) {
+          S.add(c.id, 'saddleL' + i, function (x, y, z) { return Math.max(at(x, y, z) - 0.5, Math.abs(z - m) - 0.8); }, '#4fb86a', bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', any([-1, 1].map(function (s) { return ell([s * a.w * 0.62, y - 0.5 * k, m], [1.7 * k, 2.2 * k, 1.7 * k]); })), n % 2 ? c1 : c2, bx);
+        } else if (it === 5 && n % 2 === 0) {
+          S.add(c.id, 'saddleL' + i, put(flat(slab(flower2(5, 5.4, 2), 1.3, 0.8)), [0, y + 0.7, m], 0, k), c1, bx);
+          S.add(c.id, 'saddleL' + i + 'Trim', ell([0, y + 1.6 * k, m], [1.9 * k, 1.5 * k, 1.9 * k]), c2, bx);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Caterpillar: a big round head standing on a chest with two little arms, then a row of fat round rings and a tail with a face of its own.
+      // The rings turn on cone pins and every ring has two short legs on hinges. It prints in place, all in one straight line.
+      // -----------------------------------------------------------------------
+      var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, SLIM_BACK, RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1)) }];
+      var PATTERNS = ['Plain', 'Patches', 'Diamonds', 'Stripes', 'Hearts', 'Dots', 'Saddles'], CROWNS = ['Plain', 'Y mark', 'Heart', 'Star', 'Cap'], MOUTHS = ['Little mouth', 'Big smile', 'Tongue out', 'Surprised'], TAILS = ['Little face', 'Horn', 'Heart', 'Star', 'Bobble'], FEELERS = ['None', 'Balls', 'Clubs', 'Tufts'];
+      var RAINBOW = [0, 1, 2, 3, 1, 0, 4, 2, 3, 4]; // which ring colour each ring has, over and over
+      var PITCH = 13.4, PIN = 3.9, LEAD = PIN + 1.1; // mm from one pin to the next, the size of a pin, and how far a ring starts in front of its pin
+
+      // Sizes for the current sliders, in mm at 100% size. The middle of the head is at z = 0, the rings follow behind it (z < 0); s = -z.
+      // links[i] is ring i, drawn from its own pin with z towards the tail; the last one is the tail.
+      function layout(p) {
+        var g = clamp(p.gap / (p.size / 100), 0.32, 0.5), hk = p.headSize / 100, ck = p.chub / 100, n = Math.round(p.links), kind = Math.round(p.tailTip), L = { g: g, chin: 0, links: [], crown: 0, ck: ck }, i;
+        L.hr = [18.6 * hk, 16.4 * hk, 16 * hk]; L.hc = [0, 21 + 15.4 * hk, 0]; L.top = L.hc[1] + L.hr[1]; L.hk = hk; L.wreath = true;
+        L.J = []; L.R = []; L.face = []; L.mid = [];
+        for (i = 0; i < n; i++) { L.J.push(25.6 + PITCH * i); L.R.push(PIN); L.face.push(L.J[i] - LEAD); L.mid.push(11.4); }
+        for (i = 0; i < n; i++) {
+          var tip = i === n - 1, f = Math.round(20 * (tip ? 0.8 : i > n - 4 ? 1 - 0.05 * (i - n + 4) : 1)) / 20; // the last rings are a little smaller
+          L.links.push({ r: PIN, w: 15.4 * f * ck, h: 28 * f * (0.5 + 0.5 * ck), from: -LEAD, next: tip ? 0 : PITCH, to: tip ? (kind === 0 ? 17 : kind === 1 ? 20 : 13) : PITCH - LEAD });
+        }
+        L.chain = L.J.map(function (J) { return { x: 0, z: -J, turn: Math.PI, bend: 0 }; });
+        // legs: a short shin and a round foot, on two hinges that lie on the bed
+        L.m = PITCH / 2 - LEAD; // the middle of a ring
+        L.hinge = hinge(3.5, 3.5, Math.min(g, 0.5), 1.3, 3.3); L.shin = 9; L.foot = 7.4; L.legs = [];
+        L.links.forEach(function (a, i) {
+          if (i === n - 1) return;
+          a.x0 = a.w - 3.4;
+          [-1, 1].forEach(function (sd) { L.legs.push({ id: 'leg' + (sd < 0 ? 'L' : 'R') + (i + 1), i: i, s: sd, chain: [0, L.shin].map(function (x) { return { x: sd * (a.x0 + x), z: -L.J[i] - L.m, turn: sd * Math.PI / 2 }; }) }); });
+        });
+        L.arm = { x0: 11.4 * (0.5 + 0.5 * ck), z: -8.4 }; // little arms on the chest, on the same hinges
+        [-1, 1].forEach(function (sd) { L.legs.push({ id: 'arm' + (sd < 0 ? 'L' : 'R'), i: -1, s: sd, chain: [{ x: sd * L.arm.x0, z: L.arm.z, turn: sd * Math.PI / 2 }] }); });
+        return L;
+      }
+
+      function buildCaterpillar(p, draft) {
+        var L = layout(p), g = L.g, R = new Rig(draft ? 1.2 : 0.62), S = new Rig(draft ? 1.2 : 0.62), fine = draft ? 1 : 0.55, hk = p.headSize / 100;
+        function paint(k) { return COLORS[Math.round(p[k])][1]; }
+        function col(slot, trim) { return itemColor(WARDROBE, p, slot, trim); }
+        function skin(b, t) { var at = R.bones[b].at; return function (x, y, z) { return at(x, y, z) - t; }; }
+        var base = [p.size, p.gap, p.chub, draft ? 1 : 0].join(','), hide = paint('skin'), mark = paint('mark'), pat = Math.round(p.pattern), last = L.links.length - 1, back = Math.round(p.saddle), kind = Math.round(p.tailTip), rb = Math.round(p.rainbow), kn = L.hinge;
+        function key() { R.key = [base, p.headSize].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
+        function tone(i) { return i < 0 ? hide : i === last && kind !== 1 ? mark : rb === 0 ? paint('r' + RAINBOW[i % 10]) : rb === 1 && i % 2 === 0 ? mark : hide; }
+        var dress0 = 1, dress1 = Math.min(last - 2, dress0 + (back === 1 ? 7 : 99)), seatLink = 2;
+        var blot = [null, any([rod2([0, 2.4], [-3, -1.6], 1.7, 1.5), rod2([-3, -1.6], [3, -1.6], 1.5), rod2([3, -1.6], [0, 2.4], 1.5, 1.7), disc2(2.4)], 1), poly2([[0, 3.7], [5, 0], [0, -3.7], [-5, 0]]), null, function (x, y) { return heart2(4)(x, y + 0.4); }, null, any([rod2([-4.6, 0], [4.6, 0], 2.2), disc2(3)], 1)][pat];
+
+        // ---- the rings ----
+        var cut = slices(L, g, 0.24), seen = {};
+        // A fat ring: round over the top, narrowing at 42 degrees below its widest point down to a flat foot
+        function ring(a, from, to) {
+          var rim = a.h * 0.42, len = to - from;
+          return function (x, y, z) {
+            var u = Math.abs(clamp((z - from) / len, 0, 1) * 2 - 1), q = 1 - 0.36 * u * u * u, w = a.w * q, h = (a.h - rim) * (q * 1.24 - 0.24), X = (Math.abs(x) + Math.max(rim - y, 0) * 0.9) / w, Y = Math.max(y - rim, 0) / h;
+            return (Math.hypot(X, Y) - 1) * Math.min(w, h) * 0.8;
+          };
+        }
+        // The hinge of a leg or an arm on both sides of a piece: f is drawn at |x| = x0, z = m
+        function side(f, x0, m) { return function (x, y, z) { return f(z - m, y, Math.abs(x) - x0); }; }
+        function slit(x, y, z) { return Math.min(kn.slot(x, y, z), (kn.y + kn.R + g + 1.9 - Math.abs(x) - y) * 0.7071); } // roofed over just above the hinge
+        function arch(x0, m, low) { // positive inside a pointed arch in the flank, where a leg goes through
+          return function (x, y, z) { var u = Math.abs(x) - x0 + kn.far, v = kn.w + 1.2 - Math.abs(z - m); return Math.min(u, v, (low + Math.min(Math.max(v, 0), Math.max(u, 0) + 1.6) - y) * 0.7071); };
+        }
+        function forked(f, x0, m) { // the arch with the fork in it
+          var fork = side(kn.cheeks, x0, m), open = arch(x0, m, kn.y + kn.R - 0.6);
+          return function (x, y, z) {
+            var d = smax(f(x, y, z), open(x, y, z), 0.8);
+            return smin(d, Math.max(fork(x, y, z), x0 - 6 - Math.abs(x)), 0.8);
+          };
+        }
+        function tailShape(a) {
+          var c = a.from, k = 1.62, l;
+          if (kind === 1) return function (x, y, z) { var u = clamp((z - c) / (a.to - c), 0, 1), w = a.w * (1.05 - 0.8 * u), h = a.h * (0.56 - 0.4 * u); return (Math.hypot(x / w, (y - h * 0.78) / h) - 1) * Math.min(w, h) * 0.9; };
+          if (kind === 0) return any([ell([0, 6 * k, c + 6 * k], [7.4 * k, 6.8 * k, 7.4 * k]), ell([0, 4.4 * k, c + 11.6 * k], [3.6 * k, 2.7 * k, 2.6 * k])].concat([-1, 1].map(function (sd) { return cap([sd * 3.7 * k, 10.6 * k, c + 6.4 * k], [sd * 5 * k, 14.2 * k, c + 7.4 * k], 1.6 * k, 1.35 * k); })), 0.7); // a little back-to-front face: two ears and a snout
+          if (kind === 4) return ell([0, 9.6, c + 9.4], [11.4, 10.8, 10.4]);
+          l = ring(a, c, c + 13);
+          return any([function (x, y, z) { return smax(l(x, y, z), z - c - 11, 2); }, put(pillow(kind === 2 ? heart2(10) : star2(5, 12.6, 6.4), 1.6, 2.6), [0, 4, c + 13], 0, 1, kind === 2 ? 90 : -90)], 1.4);
+        }
+        L.links.forEach(function (a, i) {
+          var id = 'link' + i, k = i + 1, n1 = i + 1, tip = i === last, m = tip ? 3 : L.m, dressed = back && i >= dress0 && i <= dress1, bare = dressed && back === 1;
+          a.front = cut.own(k, cut.front(k));
+          var sig = [a.w, a.h, tip, i === 0 && Math.round(p.neck), dressed ? back === 3 ? (i - dress0) % 3 : back + (i - dress0) % 2 : '', pat === 3 ? i % 2 : '', p.tailwear && i > last - 3 ? i : '', back === 2 && i === seatLink].join(), twin = seen[sig];
+          if (twin) { // the same ring once more, in its own colour
+            S.bones[id] = twin.bone;
+            twin.list.forEach(function (e) { S.entries.push({ bone: id, name: e.name === twin.id ? id : e.name.replace(/\d+/, n1), tris: e.tris, color: e.name === twin.id ? tone(i) : e.color }); });
+            return;
+          }
+          var first = S.entries.length, plump = tip ? tailShape(a) : ring(a, a.from, a.to);
+          function trimmed(f) { return function (x, y, z) { var d = smax(f(x, y, z), a.front(x, y, z) + 0.1, 1.6); return tip ? d : smax(d, z - a.to + g / 2 + 0.1, 1.6); }; }
+          var cuts = [[a.front, 0]].concat(cut.hollow(k));
+          if (!tip) cuts.push([cut.own(k, cut.rear(k)), 0], [side(slit, a.x0, L.m), 0]);
+          S.bone(id, 0, cuts);
+          S.key = [base, tip ? kind : '', a.w, a.h].join(',');
+          var plain = trimmed(plump), whole = tip ? plain : forked(plain, a.x0, L.m);
+          S.add(id, id, whole, tone(i), { box: [[-a.w - 3, 0, a.from - 1], [a.w + 3, a.h + (tip ? 6 : 2), tip ? a.to + 9 : PITCH + 5]], add: tip ? undefined : cut.pin(k) });
+          if (!tip) S.bones[id].cuts.push([arch(a.x0, L.m, kn.y + kn.R + 0.4), 0]); // whatever the ring wears leaves room for its legs
+          var at = S.bones[id].at, top = function (z, x) { var y = a.h + 8; while (y > 0 && at(x || 0, y, z) > 0) y -= 0.1; return y; };
+          var c = { id: id, tip: tip, at: at, mid: m, top: top, box: { box: [[-a.w - 9, 0, a.from - 1], [a.w + 9, a.h + 14, a.to + 1]], cell: fine } }, worn = Object.assign({}, c, { at: function (x, y, z) { return Math.max(plain(x, y, z), z - a.to, a.from - z); } }), thin = Object.assign({}, c.box, { reach: 1.4, under: 0.1 }), q = a.w / 13;
+          S.key += '|' + [sig, pat, p.gems, p.scales, p.links].join(',');
+          if (pat && !bare && !tip && !(i === 0 && p.neck)) S.add(id, 'mark' + n1, function (x, y, z) {
+            var d = pat === 3 ? Math.abs(z - m) - 2 * q : pat === 5 ? Math.min(Math.hypot(Math.abs(x) - 3.4 * q, z - m), Math.hypot(Math.abs(x) - 6.6 * q, z - m - 0.6 * q) + 0.4) - 1.6 * q : blot(x / q, (m - z) / q) * q;
+            return Math.max(at(x, y, z) - 0.45, d, a.h * (pat === 3 ? 0.42 : 0.5) - y, a.front(x, y, z) + 0.5);
+          }, pat === 3 && i % 2 ? paint('gemB') : mark, thin);
+          function dots(y, z, r) { return any([-1, 1].map(function (s) { var x = a.w + 2; while (x > 0 && at(s * x, y, z) > 0) x -= 0.1; return ell([s * (x - 0.15), y, z], r); })); }
+          if (p.gems >= 1 && !bare && !tip) {
+            S.add(id, 'gemA' + n1, dots(a.h * 0.6, m + 0.6 * q, [0.9, 1.6 * q, 1.2 * q]), paint('gemA'), thin);
+            S.add(id, 'gemB' + n1, dots(a.h * 0.43, m - 0.2 * q, [0.8, 0.9 * q, 1.35 * q]), paint('gemB'), thin);
+          }
+          if (p.scales >= 1 && !bare && !tip) S.add(id, 'scales' + n1, any([[0.8, -1.7], [0.8, 0.9], [0.7, -0.5], [0.7, 2]].map(function (r) { return dots(a.h * r[0], m + r[1] * q, [0.45, 1 * q, 1.05 * q]); })), tone(i), thin);
+          if (i === 0) collar(p, S, a, worn, { col: col });
+          if (dressed && back !== 2) slimWear(p, S, a, worn, i - dress0, { col: col });
+          if (i > last - 3) tailWear(p, S, id, i, a, last, { col: col, fine: fine, mid: m, top: top(m) });
+          seen[sig] = { id: id, bone: S.bones[id], list: S.entries.slice(first) };
+        });
+        placeLinks(R, S, 'link', L.chain);
+        L.links.forEach(function (a, i) { shareLink(R, S, 'link' + i, L.chain[i]); });
+
+        // ---- legs: made once, copied to both sides of every ring ----
+        S.key = [base, 'leg'].join(',');
+        function next(f) { return function (x, y, z) { return f(x, y, z - L.shin); }; }
+        var lb = { box: [[-5, 0, -1], [5, 9, 16]], cell: draft ? 0.9 : 0.5 };
+        S.bone('leg0', 0, [[kn.clear, 0], [next(kn.slot), 0]]);
+        S.add('leg0', 'shin', function (x, y, z) { return smin(smax(cap([0, 3.4, 3], [0, 3.4, L.shin], 3.5, 3.3)(x, y, z), z - L.shin + 3, 1), Math.max(next(kn.cheeks)(x, y, z), L.shin - kn.far - 2 - z), 1); }, hide, Object.assign({ add: kn.tongue }, lb));
+        S.bone('leg1', 0, [[kn.clear, 0]]);
+        S.add('leg1', 'foot', any([ell([0, 3.2, L.foot * 0.66], [3.7, 3.5, 4]), cap([0, 3.3, 3], [0, 3.2, 5], 3)], 0.8), hide, Object.assign({ add: kn.tongue }, lb));
+        S.bone('arm', 0, [[kn.clear, 0]]);
+        S.add('arm', 'arm', cap([0, 3.5, 3], [0, 3.5, 9.4], 3.6, 3.3), hide, Object.assign({ add: kn.tongue }, lb));
+        L.legs.forEach(function (q) {
+          S.entries.forEach(function (e) {
+            var m = /^leg(\d)$/.exec(e.bone), arm = q.i < 0;
+            if (arm ? e.bone === 'arm' : m) R.entries.push({ bone: q.id + '_' + (arm ? 0 : m[1]), name: q.id + (arm ? '' : e.name), tris: placeRing(e.tris, q.chain[arm ? 0 : +m[1]]), color: tone(q.i) });
+          });
+        });
+
+        // ---- head and chest, one piece: the chest leans forward at 45 degrees from its foot, and the head stands on it ----
+        var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 24 * hk, hy = L.hc[1], ex = 8.7 * hk * eg, ey = hy + 0.4 * hk, es = p.eyeSize / 100 * hk * 0.82, ck = 0.5 + 0.5 * L.ck, wall = L.face[0] - g / 2;
+        var ball0 = any([ell(L.hc, L.hr), ell([0, hy - 5 * hk, 1.4 * hk], [(18.2 + 1.6 * chk) * hk, 10.6 * hk, 15.4 * hk]), ell([0, hy - 7.2 * hk, 11.6 * hk], [6.6 * hk, 4.2 * hk, 5.4 * hk])], 3);
+        function chinned(x, y, z) { return smax(ball0(x, y, z), (Math.hypot(x, z + 2) - 12.6 * ck - (y - 19)) * 0.7071, 2); } // under the chin it widens at 45 degrees
+        var chest = any([cap([0, 9.6, -15], [0, 20.4, -3.6], 13.4 * ck, 12.6 * ck), cap([0, 11, -15], [0, 11, -L.J[0] - 2], 12 * ck, 11 * ck)], 3);
+        var trunk = forked(any([chinned, chest], 1.6), L.arm.x0, L.arm.z), HB = { box: [[-W, 0, -L.J[0] - L.R[0] - 1], [W, L.top + 2, 24 * hk]] };
+        R.bone('head', 0, [[cut.own(0, cut.rear(0)), 0], [side(slit, L.arm.x0, L.arm.z), 0]]);
+        key('cheeks');
+        R.add('head', 'head', function (x, y, z) { return smax(trunk(x, y, z), -z - wall + 0.1, 3); }, hide, Object.assign({ add: cut.pin(0) }, HB));
+        var at = R.bones.head.at, thin = { box: HB.box, cell: draft ? 0.8 : 0.45, reach: 1.4 };
+        function rim(t, y) { return R.around('head', y, t, 2 * hk).p; }
+        var crown = Math.round(p.crown);
+        if (crown) {
+          key('cheeks', 'crown');
+          var m2 = [null, any([rod2([0, 9], [0, 4.6], 1.9, 2.3), rod2([0, 4.6], [-6.4, -4.6], 2.2, 2.6), rod2([0, 4.6], [6.4, -4.6], 2.2, 2.6)], 1.4), function (x, z) { return heart2(6.4)(x, 1 - z); }, star2(5, 7.4, 3.7), ell2([0, -4], [10, 9.4])][crown];
+          R.add('head', 'crown', function (x, y, z) { x /= hk; z /= hk; var d = Math.min(m2(x, z), crown === 1 ? ell2([0, 13.2], [2.6, 1.3])(x, z) : BIG) * hk; return Math.max(at(x * hk, y, z * hk) - 0.45, d, hy + 1 * hk - y); }, mark, thin);
+          R.add('head', 'temples', function (x, y, z) { return Math.max(at(x, y, z) - 0.45, any([ell2([-4 * hk, hy + 3 * hk], [4 * hk, 2.5 * hk]), ell2([-5.4 * hk, hy + 0.6 * hk], [2.6 * hk, 2.6 * hk])], 1)(z, y), 8 * hk - Math.abs(x)); }, mark, thin);
+        }
+        var feel = Math.round(p.feelers);
+        if (feel) {
+          key('cheeks', 'feelers', 'headSize');
+          var fl = [];
+          [-1, 1].forEach(function (s) {
+            var t = [s * 11.6 * hk, hy + 24.4 * hk, 1.4 * hk];
+            fl.push(path([[s * 6.6 * hk, hy + 14 * hk, 0, 2.3 * hk], [s * 8 * hk, hy + 20 * hk, 0.6 * hk, 2 * hk], [t[0], t[1], t[2], 1.9 * hk]]));
+            if (feel === 1) fl.push(ball(t, 2.8 * hk));
+            if (feel === 2) fl.push(ell([t[0], t[1] + 1.6 * hk, t[2]], [2.6 * hk, 4.4 * hk, 2.6 * hk]));
+            if (feel === 3) [[-1.6, 0.5], [1.6, 0.5], [0, 2.4]].forEach(function (q) { fl.push(ball([t[0] + q[0] * hk, t[1] + (0.4 + q[1]) * hk, t[2]], 2 * hk)); });
+          });
+          R.add('head', 'feelers', any(fl, 0.8), mark, { box: [[-W, hy + 8 * hk, -4 * hk], [W, hy + 34 * hk, 8 * hk]], cell: draft ? 0.8 : 0.45 });
+        }
+        if (p.scales >= 1) {
+          key('cheeks', 'scales');
+          var lips = [];
+          for (var i = -6; i <= 6; i++) if (Math.abs(i) > 1) { var t = i * 0.2; lips.push(ball(rim(t, hy - (9 - 3 * Math.pow(Math.abs(t) / 1.2, 2)) * hk), 1.6 * hk)); }
+          R.add('head', 'lips', both(any(lips), function (x, y, z) { return at(x, y, z) - 0.6; }), hide, thin);
+        }
+        // the mouth runs along the lower edge of the muzzle, up into the cheeks
+        var mouth = Math.round(p.mouth), my = hy - 10.2 * hk;
+        key('cheeks', 'mouth', 'eyeGap');
+        function smile(w, up, r) { var l = []; for (var i = -8; i <= 8; i++) { var x = i / 8 * w * hk, y = my + up * hk * Math.pow(Math.abs(i / 8), 2); l.push([x, y, R.front('head', x, y).p[2], r]); } l = path(l); return function (x, y, z) { return Math.max(l(x, y, z), at(x, y, z) - 0.3); }; }
+        var ink = mix(hide, '#7a2b10', 0.45);
+        if (mouth === 1) R.add('head', 'mouth', smile(6.4, 3, 0.55), ink, thin);
+        else if (mouth === 3) R.add('head', 'mouth', R.onFront('head', ell([0, 0, 0], [2.3 * hk, 2.6 * hk, 0.9]), 0, my + 0.6 * hk), '#8a3b2e', thin);
+        else R.add('head', 'mouth', smile(4.4, 1.4, 0.7), ink, thin);
+        if (mouth === 2) { // the tongue hangs down flat on the chin
+          R.add('head', 'tongue', R.onFront('head', function (x, y, z) { return Math.max(rod2([0, 0.4], [0, -2.6], 1.9)(x / hk, y / hk) * hk, Math.abs(z) - 0.8); }, 0, my - 0.4 * hk, 0), '#ec3b4f', thin);
+        }
+        R.add('head', 'nostrils', any([-1, 1].map(function (s) { return R.onFront('head', ell([0, 0, 0], [0.8 * hk, 0.9 * hk, 0.5]), s * 2.5 * hk, hy - 5 * hk, 0); })), ink, thin);
+
+        // ---- eyes ----
+        key('eyes', 'eyeSize', 'eyeGap', 'cheeks');
+        var eyes = eyeShapes(R, Math.round(p.eyes), ex, ey, es), eb = { box: [[-W, ey - 10 * es, -6], [W, ey + 9 * es, 24 * hk]], cell: draft ? 0.8 : 0.45, reach: 3 };
+        R.add('head', 'eyes', any(eyes.ink), '#24222c', eb);
+        if (eyes.shine.length) R.add('head', 'shine', any(eyes.shine), '#ffffff', eb);
+        if (p.blush >= 1) R.add('head', 'blush', any([-1, 1].map(function (s) { return R.onFront('head', ell([0, 0, 0], [2.4 * hk, 1.6 * hk, 0.75]), s * 11.4 * hk, hy - 6.4 * hk, 0); })), '#ff8f9f', thin);
+
+        // ---- wardrobe ----
+        function onTop(b, z) { var y = L.top + 4; while (y > 0 && R.bones[b].at(0, y, z) > 0) y -= 0.1; return y; }
+        var o = { col: col, skin: skin, fine: fine, draft: draft, key: key, onTop: onTop };
+        L.eye = [ex, ey]; L.temple = L.hr[0]; L.eyeLift = 1;
+        wearHead(p, R, L, o);
+        if (back === 2) { // drawn on its own ring, then placed like the ring
+          S.key = [base, p.links].join(','); S.entries = [];
+          var a = L.links[seatLink], keep = S.bones['link' + seatLink];
+          S.bones['link' + seatLink] = Object.assign({}, keep, { cuts: [[above(a, a.h + 1, g), 0]].concat(cut.hollow(seatLink + 1)) }); // keeps the pin clear
+          backWings(p, S, { bone: 'link' + seatLink, z: L.m }, { col: col, fine: fine, onTop: function (b, z) { var y = 40; while (y > 0 && keep.at(0, y, z) > 0) y -= 0.1; return y; } }, 0.9, 5);
+          placeLinks(R, S, 'link', L.chain);
+        }
+        if (p.hold) {
+          key('hold', 'holdSize', 'links', 'tailTip', 'gap', 'size');
+          var out = L.links[last].from + 13.5, high = 40;
+          while (high > 0 && S.bones['link' + last].at(0, high, out) > 0) high -= 0.1;
+          tailHold(p, R, L, last, out, Math.round(p.hold) === 6 ? Object.assign({ holdBed: high - 3.2 }, o) : o); // the egg lies on the tail, it would vanish inside
+        }
+        return { rig: R, L: L };
+      }
+
+      // =======================================================================
+      // Mesher (source: tools/flexi-v2/mesher.js): turns build()'s pieces into the shown meshes, and runs that in background workers so
+      // the page never waits for it. A worker is started from this page's own script text, so it works in the standalone download too.
+      // =======================================================================
+      // The pieces standing up: scaled, feet on the ground, centred. light: with welded meshes for the 3D view (`mesh`) instead of plain
+      // triangles (`positions`). Each entry has a rough `box` [lo, hi], from every tenth triangle.
+      function pack(made, p, light) {
+        var list = made.rig.entries, k = p.size / 100, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], i, c;
+        list.forEach(function (e) { var t = e.tris; for (i = 0; i < t.length; i++) { c = i % 3; if (t[i] < lo[c]) lo[c] = t[i]; if (t[i] > hi[c]) hi[c] = t[i]; } });
+        var off = [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k];
+        return { k: k, off: off, L: made.L, entries: list.map(function (e) {
+          var t = e.tris, box = [BIG, BIG, BIG, -BIG, -BIG, -BIG], out = { name: e.name, bone: e.bone, color: e.color, box: box, tris: t };
+          for (i = 0; i < t.length; i += 90) for (c = 0; c < 3; c++) { var q = t[i + c] * k + off[c]; if (q < box[c]) box[c] = q; if (q > box[c + 3]) box[c + 3] = q; }
+          if (!light) {
+            var s = out.positions = new Float32Array(t.length);
+            for (i = 0; i < t.length; i += 3) { s[i] = t[i] * k + off[0]; s[i + 1] = t[i + 1] * k + off[1]; s[i + 2] = t[i + 2] * k + off[2]; }
+          }
+          return out;
+        }) };
+      }
+      // Which corners of a triangle list are one point, and the smooth normals there. Kept on the list, as they do not depend on the size.
+      function weld(t) {
+        if (t.weld) return t.weld;
+        var idx = t.idx || Uint32Array.from({ length: t.length / 3 }, function (v, i) { return i; }), n = 0, i, a, b, c;
+        for (i = 0; i < idx.length; i++) if (idx[i] >= n) n = idx[i] + 1;
+        var first = new Uint32Array(n), N = new Float32Array(n * 3);
+        for (i = idx.length - 1; i >= 0; i--) first[idx[i]] = i;
+        for (i = 0; i < t.length; i += 9) {
+          var ux = t[i + 3] - t[i], uy = t[i + 4] - t[i + 1], uz = t[i + 5] - t[i + 2], wx = t[i + 6] - t[i], wy = t[i + 7] - t[i + 1], wz = t[i + 8] - t[i + 2];
+          var x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+          a = idx[i / 3] * 3; b = idx[i / 3 + 1] * 3; c = idx[i / 3 + 2] * 3;
+          N[a] += x; N[a + 1] += y; N[a + 2] += z; N[b] += x; N[b + 1] += y; N[b + 2] += z; N[c] += x; N[c + 1] += y; N[c + 2] += z;
+        }
+        for (i = 0; i < N.length; i += 3) { var l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+        return t.weld = { first: first, normal: N, index: n < 65536 ? Uint16Array.from(idx) : idx };
+      }
+      // What the engine draws: { position, normal, index, lo, hi, mid: average of the triangle centres }.
+      function weldedMesh(t, k, off) {
+        var w = weld(t), n = w.first.length, pos = new Float32Array(n * 3), lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], mid = [0, 0, 0], i, c;
+        for (i = 0; i < n; i++) for (c = 0; c < 3; c++) { var q = pos[i * 3 + c] = t[w.first[i] * 3 + c] * k + off[c]; if (q < lo[c]) lo[c] = q; if (q > hi[c]) hi[c] = q; }
+        for (i = 0; i < t.length; i++) mid[i % 3] += t[i];
+        for (c = 0; c < 3; c++) mid[c] = mid[c] / (t.length / 3) * k + off[c];
+        return { position: pos, normal: w.normal, index: w.index, lo: lo, hi: hi, mid: mid };
+      }
+      // An entry's plain triangles, worked out only when something asks for them (exports, the print check, the Workshop).
+      function lazyPositions(e) {
+        Object.defineProperty(e, 'positions', { enumerable: true, configurable: true, get: function () {
+          var m = e.mesh, t = new Float32Array(m.index.length * 3);
+          for (var i = 0; i < m.index.length; i++) { var v = m.index[i] * 3; t[i * 3] = m.position[v]; t[i * 3 + 1] = m.position[v + 1]; t[i * 3 + 2] = m.position[v + 2]; }
+          Object.defineProperty(e, 'positions', { value: t, writable: true, enumerable: true, configurable: true });
+          return t;
+        } });
+        return e;
+      }
+      function plain(v) { // a copy without the functions, which cannot be sent
+        if (Array.isArray(v)) return v.map(plain);
+        if (!v || typeof v !== 'object' || ArrayBuffer.isView(v)) return v;
+        var o = {};
+        Object.keys(v).forEach(function (k) { if (typeof v[k] !== 'function') o[k] = plain(v[k]); });
+        return o;
+      }
+
+      // ---- in the worker ----
+      // Answers { seq, p, draft }. A mesh the page already has from the last answer is only named (`id`), not sent again.
+      function serve(build) {
+        var ids = new WeakMap(), count = 0, had = {};
+        self.onmessage = function (ev) {
+          var q = ev.data, r = pack(build(q.p, q.draft), q.p, true), at = [r.k].concat(r.off).join(), now = {}, move = [];
+          r.L = plain(r.L); r.seq = q.seq; r.p = q.p; r.draft = q.draft;
+          r.entries.forEach(function (e) {
+            var was = ids.get(e.tris);
+            if (!was || was.at !== at) ids.set(e.tris, was = { at: at, id: ++count });
+            e.id = was.id; now[e.id] = true;
+            if (!had[e.id]) { e.mesh = weldedMesh(e.tris, r.k, r.off); had[e.id] = true; move.push(e.mesh.position.buffer); }
+            delete e.tris;
+          });
+          had = now;
+          self.postMessage(r, move);
+        };
+      }
+
+      // ---- on the page ----
+      // One background builder: ask(job) answers through got(result). Only the newest waiting job is kept. Null where there are no workers.
+      function builder(build, got, failed) {
+        var text = typeof SOURCE === 'string' ? SOURCE : '', from = text.indexOf('//' + '#shapes'), to = text.indexOf('//' + '#end'), have = {}, busy = false, next = null, w;
+        if (from < 0 || to < from || typeof Worker === 'undefined' || typeof Blob === 'undefined') return null;
+        try {
+          var url = URL.createObjectURL(new Blob(["'use strict';\n" + text.slice(from, to) + '\nserve(' + build.name + ');'], { type: 'text/javascript' }));
+          w = new Worker(url);
+        } catch (e) { return null; }
+        function send(q) { busy = true; w.postMessage(q); }
+        w.onmessage = function (ev) {
+          var r = ev.data, now = {};
+          r.entries.forEach(function (e) { e.mesh = now[e.id] = e.mesh || now[e.id] || have[e.id]; });
+          have = now; busy = false;
+          if (next) { var q = next; next = null; send(q); }
+          got(r);
+        };
+        w.onerror = function (ev) { if (ev.preventDefault) ev.preventDefault(); w.terminate(); failed(); };
+        return { ask: function (q) { if (busy) next = q; else send(q); }, idle: function () { return !busy; } };
+      }
+
+      //#end
+      // =======================================================================
+      // Flexi v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
+      // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
+      // =======================================================================
+      var Pet = (function () {
+        var env = null, T = null, rig = null, acts = [], bits = [], slotFx = {}, sq = 0, sqV = 0, blinkAt = 1.5, last = 0, gaze = [0, 0], look = [0, 0];
+        var podium = null, tex = {}, dancing = true, sound = false, audio = null, still = false;
+        var calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (calm) dancing = false;
+        function now() { return performance.now() / 1000; }
+        function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+        function back(t) { t = clamp(t, 0, 1) - 1; return 1 + 2.7 * t * t * t + 1.7 * t * t; }
+        function bounce(t) { // 1 at the top, 0 landed, two small hops
+          if (t < 0.45) return 1 - (t / 0.45) * (t / 0.45);
+          if (t < 0.75) { t = (t - 0.6) / 0.15; return 0.16 * (1 - t * t); }
+          if (t < 1) { t = (t - 0.875) / 0.125; return 0.04 * (1 - t * t); }
+          return 0;
+        }
+        function hump(t) { return Math.sin(clamp(t, 0, 1) * Math.PI); }
+
+        // ---- little sprites ----
+        function drawBit(kind) {
+          var c = document.createElement('canvas'), x = c.getContext('2d'), i;
+          c.width = c.height = 64; x.translate(32, 32); x.lineJoin = 'round'; x.lineWidth = 5; x.strokeStyle = '#ffffff';
+          x.beginPath();
+          if (kind === 'heart') { x.fillStyle = '#ff6f9f'; x.moveTo(0, 20); x.bezierCurveTo(-34, -4, -18, -28, 0, -12); x.bezierCurveTo(18, -28, 34, -4, 0, 20); }
+          else if (kind === 'star') { x.fillStyle = '#ffc93c'; for (i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 11 : 25; x.lineTo(r * Math.cos(a), r * Math.sin(a)); } x.closePath(); }
+          else if (kind === 'note') { x.fillStyle = '#8a5be0'; x.ellipse(-9, 14, 9, 7, -0.3, 0, TAU); x.rect(-3, -20, 4, 34); x.rect(-3, -20, 18, 7); }
+          else if (kind === 'feather') { x.fillStyle = '#ffe58a'; x.ellipse(0, 0, 8, 24, 0.5, 0, TAU); }
+          else { x.fillStyle = '#ffffff'; for (i = 0; i < 8; i++) { var b = i * Math.PI / 4, q = i % 2 ? 5 : 24; x.lineTo(q * Math.cos(b), q * Math.sin(b)); } x.closePath(); x.strokeStyle = '#bcdcff'; }
+          x.stroke(); x.fill();
+          return new T.CanvasTexture(c);
+        }
+        function burst(kinds, at, n, spread) {
+          if (!env || !dancing) return;
+          for (var i = 0; i < n; i++) {
+            var kind = kinds[i % kinds.length], m = new T.SpriteMaterial({ map: tex[kind] || (tex[kind] = drawBit(kind)), transparent: true, depthWrite: false }), s = new T.Sprite(m);
+            var a = Math.random() * TAU, v = spread * (0.5 + Math.random() * 0.6);
+            s.position.set(at[0], at[1], at[2] + 6);
+            env.scene.add(s);
+            bits.push({ s: s, t: now(), life: 0.9 + Math.random() * 0.6, v: [Math.cos(a) * v, Math.abs(Math.sin(a)) * v + 14, 10 + Math.random() * 14], size: 6 + Math.random() * 5, spin: Math.random() * 3 - 1.5, fall: kind === 'feather' ? 10 : 38 });
+          }
+        }
+
+        // ---- chirps: a few short sine sweeps made on the spot ----
+        function chirp(notes) {
+          if (!sound) return;
+          try {
+            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            notes.forEach(function (f, i) {
+              var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.11;
+              o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.07);
+              g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+              o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.12);
+            });
+          } catch (e) { sound = false; }
+        }
+
+        // ---- reactions: each adds to the pose while it runs ----
+        var MOVES = {
+          nod: [0.7, function (o, t) { o.nod += 0.2 * Math.sin(t * TAU * 1.5) * (1 - t); }],
+          shake: [0.8, function (o, t) { o.yawHead += 0.38 * Math.sin(t * TAU * 2.5) * (1 - t); }],
+          shimmy: [1, function (o, t) { var s = Math.sin(t * TAU * 3) * hump(t); o.waist += 0.2 * s; o.head -= 0.16 * s; o.wing += 0.3 * hump(t); }],
+          twirl: [0.95, function (o, t) { o.yaw += TAU * ease(t); o.y += 9 * hump(t); o.wing += 0.7 * hump(t); }],
+          flap: [0.9, function (o, t) { o.wing += (0.45 + 0.45 * Math.sin(t * TAU * 4)) * hump(t); o.y += 5 * hump(t); }],
+          tap: [0.9, function (o, t) { o.footL += 0.35 * Math.max(0, Math.sin(t * TAU * 2)); o.footR += 0.35 * Math.max(0, -Math.sin(t * TAU * 2)); o.roll += 0.05 * Math.sin(t * TAU * 2); }],
+          hop: [0.75, function (o, t) { o.y += 15 * hump(t); o.footL += 0.3 * hump(t); o.footR += 0.3 * hump(t); o.wing += 0.55 * hump(t); }],
+          wave: [1.2, function (o, t) { o.wingR += (0.3 + 0.22 * Math.sin(t * TAU * 3)) * hump(t); o.head -= 0.1 * hump(t); }],
+          tilt: [0.9, function (o, t) { o.head += 0.2 * hump(t); o.blink = Math.max(o.blink, t > 0.35 && t < 0.5 ? 1 : 0); }],
+          fluffUp: [0.7, function (o, t) { o.yaw += 0.22 * Math.sin(t * TAU * 5) * (1 - t); o.puff += 0.07 * hump(t); }],
+          party: [1.5, function (o, t) { o.yaw += TAU * ease(t * 1.25); o.y += 14 * Math.abs(Math.sin(t * Math.PI * 2)); o.wing += 0.5 + 0.4 * Math.sin(t * TAU * 5) - 0.5 * ease(t * 4 - 3); o.head += 0.14 * Math.sin(t * TAU * 3) * (1 - t); }]
+        };
+        function play(name) {
+          if (!dancing) return;
+          for (var i = 0; i < acts.length; i++) if (acts[i].name === name && now() - acts[i].t < MOVES[name][0] * 0.6) return;
+          acts.push({ name: name, t: now() });
+        }
+        function bump(v) { if (dancing && Math.abs(sqV) < 3) sqV += v; }
+        function drop(slot, how) { if (dancing) slotFx[slot] = { t: now(), how: how }; }
+        function where(bone) { // a point in the scene in front of a bone
+          var c = rig && rig.mid[bone];
+          return c ? [c[0] + env.modelGroup.position.x, c[1], c[2] + env.modelGroup.position.z] : [0, 40, 20];
+        }
+
+        // ---- frame ----
+        var M = null;
+        function about(out, p, rx, ry, rz) { // turn about the point p
+          M.e.set(rx, ry, rz); M.a.makeRotationFromEuler(M.e);
+          M.b.makeTranslation(p[0], p[1], p[2]); out.multiply(M.b).multiply(M.a); M.b.makeTranslation(-p[0], -p[1], -p[2]); out.multiply(M.b);
+          return out;
+        }
+        function frame() { // false when nothing moves, so the engine can skip drawing
+          if (!env || !rig) return false;
+          var t = now(), dt = Math.min(0.05, t - last), i;
+          last = t;
+          var printing = !env.modelGroup.visible || (document.getElementById('mm-tab-print') || { getAttribute: function () {} }).getAttribute('aria-selected') === 'true';
+          podium.visible = !printing; env.plateMesh.parent.visible = printing;
+          podium.scale.setScalar(rig.podium || 1);
+          env.hemi.groundColor.set(printing ? '#1e293b' : '#c3d8ee');
+          var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
+          still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
+          if (still && rig.chain) env.modelGroup.position.set(0, 0, 0); // a chain is only curled up while it plays
+          else env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
+          sqV += (-170 * sq - 11 * sqV) * dt; sq = clamp(sq + sqV * dt, -0.2, 0.2);
+          var o = { y: 0, yaw: 0, roll: 0, head: 0, yawHead: 0, nod: 0, waist: 0, wing: 0, wingL: 0, wingR: 0, footL: 0, footR: 0, blink: 0, puff: 0 };
+          if (dancing) {
+            var idle = document.getElementById('mm-tab-color') && document.getElementById('mm-tab-color').getAttribute('aria-selected') === 'true' ? 0.3 : 1; // calmer while painting
+            o.head += 0.035 * Math.sin(t * 1.3) * idle; o.waist += 0.03 * Math.sin(t * 1.3 + 1) * idle; o.wing += 0.05 * (1 + Math.sin(t * 2.1)) * idle; o.puff += 0.009 * Math.sin(t * 2.6);
+            look[0] += (gaze[0] - look[0]) * Math.min(1, dt * 5); look[1] += (gaze[1] - look[1]) * Math.min(1, dt * 5);
+            o.yawHead += look[0] * 0.3 * idle; o.nod += look[1] * 0.14 * idle;
+            if (t > blinkAt) { if (t > blinkAt + 0.14) blinkAt = t + 1.8 + Math.random() * 3.2; else o.blink = 1; }
+            for (i = acts.length - 1; i >= 0; i--) {
+              var u = (t - acts[i].t) / MOVES[acts[i].name][0];
+              if (u >= 1) { if (/hop|twirl|party|flap/.test(acts[i].name)) sqV -= 1.6; acts.splice(i, 1); } else MOVES[acts[i].name][1](o, u);
+            }
+          }
+          pose(still ? null : o, t);
+          for (i = bits.length - 1; i >= 0; i--) {
+            var b = bits[i], q = (t - b.t) / b.life;
+            if (q >= 1) { env.scene.remove(b.s); b.s.material.dispose(); bits.splice(i, 1); continue; }
+            b.v[1] -= b.fall * dt;
+            b.s.position.x += b.v[0] * dt; b.s.position.y += b.v[1] * dt; b.s.position.z += b.v[2] * dt;
+            b.s.scale.setScalar(b.size * back(q * 5)); b.s.material.opacity = 1 - ease(q * 2.2 - 1.2); b.s.material.rotation += b.spin * dt;
+          }
+          return !still && (dancing || Math.abs(sq) + Math.abs(sqV) > 1e-3) || bits.length > 0;
+        }
+        function pose(o, t) {
+          var B = {}, kids = env.modelGroup.children, x0 = rig.off[0], z0 = rig.stand;
+          if (o) {
+            var root = new T.Matrix4(), sy = 1 + sq + o.puff * 0.4, sx = 1 - sq * 0.55 + o.puff * 0.6;
+            root.makeTranslation(0, o.y, 0);
+            about(root, [x0, 0, z0], 0, o.yaw + (rig.turn || 0), o.roll);
+            M.b.makeTranslation(x0, 0, z0); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-x0, 0, -z0); root.multiply(M.b);
+            B = rig.pose(o, root, about, t);
+          }
+          kids.forEach(function (m) {
+            var info = rig.parts[m.name];
+            if (!info || !m.isMesh) return;
+            m.matrixAutoUpdate = false;
+            if (!o) { m.matrix.identity(); return; }
+            m.matrix.copy(B[info.bone] || B.body);
+            if (o.blink && (m.name === 'eyes' || m.name === 'shine' || m.name === 'eyeWhites') && rig.eyeY !== null) squeeze(m.matrix, 0, rig.eyeY, 0, 1, 0.12, 1);
+            var fx = info.slot && slotFx[info.slot];
+            if (!fx) return;
+            var u = (t - fx.t) / (fx.how === 'drop' ? 0.75 : 0.55), c = rig.slotMid[info.slot + (info.bone === 'footL' ? 'L' : '')] || rig.slotMid[info.slot];
+            if (u >= 1) return;
+            if (fx.how === 'drop') { M.b.makeTranslation(0, 46 * bounce(u), 0); m.matrix.multiply(M.b); }
+            else if (fx.how === 'slide') { M.b.makeTranslation(0, 0, 40 * (1 - back(u))); m.matrix.multiply(M.b); }
+            else { var k = Math.max(0.02, back(u)); squeeze(m.matrix, c[0], c[1], c[2], k, k, k); }
+          });
+        }
+        function squeeze(m, x, y, z, a, b, c) { M.b.makeTranslation(x, y, z); m.multiply(M.b); M.b.makeScale(a, b, c); m.multiply(M.b); M.b.makeTranslation(-x, -y, -z); m.multiply(M.b); }
+
+        function start(e) {
+          env = e; T = e.THREE; last = now();
+          M = { a: new T.Matrix4(), b: new T.Matrix4(), e: new T.Euler() };
+          e.plateMesh.material.color.set('#cfdff0');
+          podium = new T.Group();
+          function tier(r0, r1, h, y, color) { var m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 72), new T.MeshStandardMaterial({ color: color, roughness: 0.95 })); m.position.y = y; podium.add(m); }
+          tier(56, 57, 4, -2.3, '#f6fbff'); tier(57.6, 57.6, 1.5, -2.6, '#5aa2f0'); tier(66, 68, 6, -7.4, '#bcdcff');
+          for (var i = 0; i < 20; i++) { var d = new T.Mesh(new T.SphereGeometry(2.1, 14, 10), new T.MeshStandardMaterial({ color: i % 2 ? '#ffffff' : '#ffe27a', roughness: 0.9 })); d.position.set(62 * Math.sin(i / 20 * TAU), -4, 62 * Math.cos(i / 20 * TAU)); podium.add(d); }
+          var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128;
+          var g = x.createRadialGradient(64, 64, 6, 64, 64, 62); g.addColorStop(0, 'rgba(60,95,150,0.42)'); g.addColorStop(1, 'rgba(60,95,150,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+          var sh = new T.Mesh(new T.PlaneGeometry(66, 34), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = -0.2; podium.add(sh);
+          e.scene.add(podium);
+          window.addEventListener('pointermove', function (ev) {
+            var r = e.container.getBoundingClientRect();
+            gaze = [clamp((ev.clientX - r.left - r.width / 2) / r.width, -1, 1), clamp((ev.clientY - r.top - r.height / 2) / r.height, -1, 1)];
+          }, { passive: true });
+        }
+        return {
+          start: start, frame: frame, play: play, bump: bump, drop: drop, chirp: chirp, live: function () { return !!env; },
+          burst: function (kinds, bone, n, spread) { if (env) burst(kinds, where(bone), n, spread || 26); },
+          setRig: function (r) { rig = r; },
+          dancing: function (v) { if (v !== undefined) { dancing = v; acts = []; slotFx = {}; sq = sqV = 0; } return dancing; },
+          sound: function (v) { if (v !== undefined) sound = v; return sound; }
+        };
+      })();
+
+      // =======================================================================
+      // Dress Up tab (source: tools/flexi-v2/dress-tab.js): category pills, picture cards, colours.
+      // Everything it changes is a normal parameter, so presets, the Workshop and the print check all see it.
+      // =======================================================================
+      // o: { wardrobe, colors, looks, extras: colour-only categories, shot(slot): camera frame, sheet: url of the ready-made pictures, picture(params, got): packed model for a picture, base(): params, surprise(), bare() }
+      function dressTab(o) {
+        var api = null, open = 'looks', nodes = {}, pics = {}, queue = [], waiting = [], shooter = null, sync = function () {};
+        function el(tag, cls, text, on) {
+          var n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text) n.textContent = text;
+          if (tag === 'button') n.type = 'button';
+          if (on) n.addEventListener('click', on);
+          return n;
+        }
+        // ---- pictures ----
+        // They always show the default animal, so they ship as one sheet (tools/flexi-v2/cards.html draws it with cards() below). Without the
+        // sheet, as in the standalone download, each picture is drawn from the real pieces when its card is shown.
+        var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
+        function every() { // [key, params, camera frame] in the order of the sheet
+          if (list) return list;
+          list = o.looks.map(function (l) { return ['look-' + l.label, Object.assign(o.base(), l.values), o.shot('looks')]; });
+          o.wardrobe.forEach(function (w) { w.items.forEach(function (it, i) { var v = o.base(); v[w.id] = i; list.push([w.id + i, v, o.shot(w.id)]); }); });
+          list.forEach(function (c) { c[1].size = 100; });
+          return list;
+        }
+        function shoot(r, f, T) { // r: a packed model with welded meshes
+          if (!shooter) {
+            shooter = { r: new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), c: new T.OrthographicCamera(-1, 1, 1, -1, 1, 900) };
+            shooter.r.setSize(SIDE, SIDE);
+          }
+          var s = new T.Scene(), l = new T.DirectionalLight(0xffffff, 0.4);
+          l.position.set(-40, 80, 90); s.add(l); s.add(new T.HemisphereLight(0xffffff, 0xcfe0f2, 0.78));
+          r.entries.forEach(function (e) {
+            var g = new T.BufferGeometry(), m;
+            g.setAttribute('position', new T.BufferAttribute(e.mesh.position, 3)); g.setAttribute('normal', new T.BufferAttribute(e.mesh.normal, 3)); g.setIndex(new T.BufferAttribute(e.mesh.index, 1));
+            m = new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 }));
+            m.position.set(-r.off[0], -r.off[1], -r.off[2]); s.add(m);
+          });
+          var c = shooter.c, h = f[2] / 2;
+          c.left = -h; c.right = h; c.top = h; c.bottom = -h; c.updateProjectionMatrix();
+          var z = f[3] === undefined ? 10 : f[3], v = f[4] || [60, 40, 260 - z]; // f: x and y of the middle, height, then optionally its z and the way to the camera
+          c.position.set(f[0] + v[0], f[1] + v[1], z + v[2]); c.lookAt(f[0], f[1], z);
+          shooter.r.render(s, c);
+          s.traverse(function (m) { if (m.geometry) { m.geometry.dispose(); m.material.dispose(); } });
+          return shooter.r.domElement;
+        }
+        function cards(T) { // the whole sheet, in full detail
+          var all = every(), n = document.createElement('canvas'), x = n.getContext('2d');
+          n.width = COLS * SIDE; n.height = Math.ceil(all.length / COLS) * SIDE;
+          all.forEach(function (q, i) { x.drawImage(shoot(o.picture(q[1]), q[2], T), i % COLS * SIDE, Math.floor(i / COLS) * SIDE, SIDE, SIDE); });
+          return n;
+        }
+        function paint(c) {
+          var i = every().map(function (q) { return q[0]; }).indexOf(c.key), rows = Math.ceil(every().length / COLS);
+          if (pics[c.key]) c.pic.style.backgroundImage = 'url(' + pics[c.key] + ')';
+          else if (sheet && sheet.src) {
+            c.pic.style.backgroundImage = 'url("' + sheet.src + '")'; c.pic.style.backgroundSize = COLS * 100 + '% ' + rows * 100 + '%';
+            c.pic.style.backgroundPosition = i % COLS / (COLS - 1) * 100 + '% ' + (rows > 1 ? Math.floor(i / COLS) / (rows - 1) * 100 : 0) + '%';
+          } else if (sheet === false) { queue.push({ key: c.key, pic: c.pic, params: every()[i][1], f: every()[i][2] }); if (queue.length === 1) setTimeout(work, 60); }
+          else waiting.push(c);
+        }
+        function want(key, pic) {
+          if (sheet === null) {
+            var img = new Image(), done = function (ok) { sheet = ok ? img : false; waiting.splice(0).forEach(paint); };
+            sheet = 'wait';
+            img.onload = function () { done(img.naturalWidth === COLS * SIDE && img.naturalHeight === Math.ceil(every().length / COLS) * SIDE); }; // another size: an old sheet
+            img.onerror = function () { done(false); };
+            img.src = o.sheet;
+          }
+          paint({ key: key, pic: pic });
+        }
+        function work() {
+          var q = queue[0];
+          if (!q) return;
+          function next() { q.pic.style.backgroundImage = 'url(' + pics[q.key] + ')'; if (queue[0] !== q) return; queue.shift(); if (queue.length) setTimeout(work, 12); }
+          if (pics[q.key]) { next(); return; }
+          o.picture(q.params, function (r) { try { pics[q.key] = shoot(r, q.f, api.THREE).toDataURL('image/png'); } catch (e) { pics[q.key] = 'data:,'; } next(); });
+        }
+        // ---- pieces of the panel ----
+        function card(label, key, on, pressed) {
+          var b = el('button', 'mm-dress-card', '', on), pic = el('i', 'mm-dress-pic');
+          b.appendChild(pic); b.appendChild(el('span', '', label));
+          b.setAttribute('aria-pressed', 'false');
+          b.sync = function () { b.setAttribute('aria-pressed', String(pressed())); };
+          want(key, pic);
+          return b;
+        }
+        function dots(title, key, own) {
+          var w = el('div', 'mm-dress-colors'), row = el('div', 'mm-dress-dots');
+          w.appendChild(el('span', 'mm-dress-label', title));
+          o.colors.forEach(function (c, i) {
+            var b = el('button', 'mm-dress-dot', '', function () { var v = {}; v[key] = i; api.setParams(v); });
+            b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', title + ': ' + c[0]);
+            b.sync = function () { var v = api.params[key]; b.setAttribute('aria-pressed', String((v < 0 ? own() : v) === i)); };
+            row.appendChild(b);
+          });
+          w.appendChild(row);
+          return w;
+        }
+        function each(root, fn) { Array.prototype.forEach.call(root.querySelectorAll('button'), fn); }
+        function draw() {
+          var box = nodes.box, w = o.wardrobe.filter(function (x) { return x.id === open; })[0];
+          queue = []; waiting = []; box.innerHTML = '';
+          var grid = el('div', 'mm-dress-grid');
+          if (open === 'looks') {
+            grid.className += ' mm-dress-grid--big';
+            o.looks.forEach(function (l) {
+              grid.appendChild(card(l.label, 'look-' + l.label, function () { api.setParams(l.values); },
+                function () { return Object.keys(l.values).every(function (k) { return api.params[k] === l.values[k]; }); }));
+            });
+            box.appendChild(grid);
+          } else if (w) {
+            w.items.forEach(function (it, i) {
+              grid.appendChild(card(it[0], w.id + i, function () {
+                var n = {}; n[w.id] = i; if (api.params[w.id] !== i) n[w.id + 'Color'] = n[w.id + 'Trim'] = -1; // a new item starts in its own colours
+                api.setParams(n);
+              }, function () { return Math.round(api.params[w.id]) === i; }));
+            });
+            box.appendChild(grid);
+            var own = function (k) { return function () { var it = w.items[Math.round(api.params[w.id])]; return o.colorIndex(it[k]); }; };
+            nodes.colors = el('div'); nodes.colors.appendChild(dots('Main colour', w.id + 'Color', own(1))); nodes.colors.appendChild(dots('Trim colour', w.id + 'Trim', own(2)));
+            box.appendChild(nodes.colors);
+          } else {
+            o.extras.forEach(function (x) { if (x.id === open) x.colors.forEach(function (c) { box.appendChild(dots(c[0], c[1], function () { return c[2] ? c[2](api.params) : 0; })); }); });
+          }
+          sync();
+        }
+        sync = function () {
+          if (!nodes.box) return;
+          each(nodes.pills, function (b) { b.setAttribute('aria-pressed', String(b.name === open)); });
+          each(nodes.box, function (b) { if (b.sync) b.sync(); });
+          if (nodes.colors) nodes.colors.hidden = o.wardrobe.some(function (x) { return x.id === open; }) && !Math.round(api.params[open]);
+        };
+        return {
+          tab: { id: 'dress', label: 'Dress Up', hint: 'Tap an outfit piece to change it, tap your ' + (o.pet || 'pet') + ' to say hi',
+            mount: function (container, a) {
+              api = a;
+              var top = el('div', 'mm-dress-actions');
+              top.appendChild(el('button', 'mm-btn mm-btn--solid', 'Surprise me!', function () { api.setParams(o.surprise()); }));
+              top.appendChild(el('button', 'mm-btn', 'Undress', function () { api.setParams(o.bare()); }));
+              container.appendChild(top);
+              nodes.pills = el('div', 'mm-dress-pills');
+              [{ id: 'looks', label: 'Looks' }].concat(o.wardrobe, o.extras).forEach(function (c) {
+                var b = el('button', 'mm-dress-pill', c.label, function () { open = c.id; draw(); }); b.name = c.id; nodes.pills.appendChild(b);
+              });
+              container.appendChild(nodes.pills);
+              nodes.box = el('div', 'mm-dress-box'); container.appendChild(nodes.box);
+              var foot = el('div', 'mm-dress-actions');
+              function toggle(label, get, set) {
+                var b = el('button', 'mm-btn', '', function () { set(!get()); show(); });
+                function show() { b.textContent = label + (get() ? ': on' : ': off'); b.setAttribute('aria-pressed', String(get())); }
+                show(); foot.appendChild(b);
+              }
+              toggle('Dancing', Pet.dancing, Pet.dancing); toggle('Chirps', Pet.sound, function (v) { Pet.sound(v); if (v) Pet.chirp([1500, 2000]); });
+              container.appendChild(foot);
+              // the pictures wait until the tab is first opened
+              var btn = document.getElementById('mm-tab-dress'), first = true;
+              if (btn) btn.addEventListener('click', function () { if (first) { first = false; draw(); } });
+              sync();
+            } },
+          sync: function () { sync(); }, cards: cards,
+          show: function (slot) { if (slot !== open && o.wardrobe.some(function (x) { return x.id === slot; })) { open = slot; draw(); } }
+        };
+      }
+
+      // =======================================================================
+      // Page kit for the dress-up animals (source: tools/flexi-v2/page-kit.js): looks, reactions, the display list and the wardrobe parameters.
+      // =======================================================================
+      // Returns wear(v), a whole look: anything not named comes off and the colours go back to each item's own.
+      function looksFor(wardrobe) {
+        return function (v) {
+          var r = { hatSize: 100, hatTilt: 0, holdSize: 100 };
+          wardrobe.forEach(function (w) { r[w.id] = 0; r[w.id + 'Color'] = r[w.id + 'Trim'] = -1; });
+          return Object.assign(r, v);
+        };
+      }
+      function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+      function never() { return false; }
+      function dial(face, group, key, label, min, max, extra) { return Object.assign({ group: group, key: key, label: label, unit: '%', min: min, max: max, step: 5, value: face[key] === undefined ? 100 : face[key] }, extra); }
+      function select(face, group, key, label, options, extra) { return Object.assign({ group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: face[key] || 0, options: options }, extra); }
+      // o: { pet: what to call it, wardrobe, wearLook, looks, face: default settings, paints: colour-only settings, extras, shot, chest: bone sparkles come from,
+      //   build(p, draft): { rig, L }, slotOf(meshName), inPlace: RegExp of the bones that print joined together,
+      //   skeleton(L, piv, p): { stand: z of the feet, pose(o, root, about), ... } for the stage,
+      //   react: { setting: move }, wear: { slot: [how it arrives, move, sprites, bone] }, boop: { bone: move }, surprise(v), often: { slot: chance } }
+      function petPage(o) {
+        var state = null, view = null, cache = null, dress;
+        function react(p) {
+          var old = state, slots = 0;
+          state = Object.assign({}, p);
+          if (!old || !Pet.live()) return;
+          var changed = Object.keys(state).filter(function (k) { return state[k] !== old[k]; });
+          if (!changed.length) return;
+          o.wardrobe.forEach(function (w) {
+            if (changed.indexOf(w.id) < 0) return;
+            slots++;
+            if (state[w.id]) Pet.drop(w.id, o.wear[w.id][0]);
+          });
+          if (slots > 1) { // a whole outfit
+            Pet.play('party'); Pet.burst(['heart', 'star', 'spark'], o.chest, 18, 46); Pet.chirp([1500, 1900, 2300, 2800]);
+            return;
+          }
+          changed.forEach(function (k) {
+            var w = o.wear[k], base = k.replace(/(Color|Trim)$/, '');
+            if (w) {
+              if (state[k]) { Pet.play(w[1]); Pet.burst(w[2], w[3], 9); Pet.chirp([1700, 2300]); } else { Pet.play('shake'); Pet.chirp([1900, 1400]); }
+            } else if (o.wear[base] && state[base]) { Pet.play(o.wear[base][1] === 'twirl' ? 'shimmy' : o.wear[base][1]); Pet.burst(['spark'], o.wear[base][3], 4, 18); }
+            else if (o.react[k]) {
+              Pet.play(o.react[k]);
+              if (k === 'fur' || k === 'fluff') Pet.burst(['feather'], o.chest, 5, 30);
+              if (k === 'beak') { Pet.burst(['note'], 'head', 4); Pet.chirp([1800, 2400, 2100]); }
+            }
+          });
+          Pet.bump(1.5);
+        }
+
+        // Takes a packed model (see pack in mesher.js) as the shown one and returns the engine's mesh list.
+        function adopt(r) {
+          var parts = {}, mid = {}, slotMid = {}, box = {}, L = r.L;
+          function note(key, q) { var b = box[key] || (box[key] = [BIG, BIG, BIG, -BIG, -BIG, -BIG]); for (var a = 0; a < 3; a++) { if (q[a] < b[a]) b[a] = q[a]; if (q[a + 3] > b[a + 3]) b[a + 3] = q[a + 3]; } }
+          var out = r.entries.map(function (e) {
+            var slot = o.slotOf(e.name), n = { name: e.name, color: e.color, singlePart: true, bone: e.bone };
+            note('b' + e.bone, e.box); if (slot) note('s' + slot + (e.bone === 'footL' ? 'L' : ''), e.box);
+            parts[e.name] = { bone: e.bone, slot: slot };
+            if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); }
+            return n;
+          });
+          out.standing = true; // on the ground and centred already
+          Object.keys(box).forEach(function (n) { var b = box[n]; (n[0] === 'b' ? mid : slotMid)[n.slice(1)] = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, n[0] === 'b' ? b[5] : (b[2] + b[5]) / 2]; });
+          function piv(j) { return [j.c[0] * r.k + r.off[0], j.c[1] * r.k + r.off[1], j.c[2] * r.k + r.off[2]]; }
+          view = Object.assign({ off: r.off, k: r.k, parts: parts, mid: mid, slotMid: slotMid, eyeY: L.eye[1] * r.k + r.off[1] }, o.skeleton(L, piv, r.p));
+          react(r.p);
+          Pet.setRig(view);
+          return cache = out;
+        }
+        // On the page itself, for the check scripts, for browsers without workers and for an export that cannot wait.
+        function buildHere(p, draft) {
+          var r = pack(o.build(p, draft), p, false), bodies = window.MM_FLEXI_BODIES = {};
+          r.p = Object.assign({}, p);
+          r.entries.forEach(function (e) { if (o.inPlace.test(e.bone)) (bodies[e.bone] = bodies[e.bone] || []).push(e.positions); }); // the pieces that print in place, for tools/flexi/check-flexi.mjs
+          return adopt(r);
+        }
+
+        // In the browser two background builders do the work: one makes the finished model, the other quick rough ones to look at meanwhile.
+        var fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true };
+        function got(r) {
+          if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return; // something newer or better is on screen
+          shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
+          var list = adopt(r);
+          later(list, r.seq === seq && !r.draft);
+        }
+        function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
+        // The engine's cfg.buildLater: true when the model for p will arrive through done(entries, finished), false to call build() at once.
+        var started = null;
+        function buildLater(p, api, done) {
+          if (!started) { started = api; watchSliders(api); fine = builder(o.build, got, failed); rough = fine && builder(o.build, got, failed); }
+          later = done;
+          var key = JSON.stringify(p), old = state;
+          if (!fine || !rough || (key === shown.key && !shown.draft)) return false;
+          var q = { seq: ++seq, p: JSON.parse(key), draft: false }, live = Pet.live() && old;
+          if (live) { dress.sync(); Pet.bump(1); }
+          // Clothes and colours take a moment. For anything that changes the body a rough model comes first.
+          var body = !old || Object.keys(q.p).some(function (k) { return q.p[k] !== old[k] && !o.wear[k.replace(/(Color|Trim)$/, '')] && o.paints.indexOf(k) < 0; });
+          if (!dragging) fine.ask(q);
+          if (dragging || body) rough.ask(Object.assign({}, q, { draft: true }));
+          return true;
+        }
+
+        // While a slider is held only rough models are built, so it keeps up; letting go builds the real one.
+        var dragging = false;
+        function watchSliders(api) {
+          document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') dragging = true; }, true);
+          ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (dragging) { dragging = false; api.rebuild(); } }, true); });
+        }
+
+        var drawer = null, asked = null; // the builder for pictures that are not on the sheet
+        dress = dressTab({
+          pet: o.pet, wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, colorIndex: hue, extras: o.extras, shot: o.shot,
+          sheet: '../assets/dress-cards/' + PAGE + '.webp',
+          picture: function (p, got) { // without got: at once and in full detail, for the sheet
+            var here = function (draft) { var r = pack(o.build(p, draft), p, true); r.entries.forEach(function (e) { e.mesh = weldedMesh(e.tris, r.k, r.off); }); return r; };
+            if (!got) return here(false);
+            asked = { n: asked ? asked.n + 1 : 1, got: got, here: here };
+            if (drawer === null) drawer = builder(o.build, function (r) { if (r.seq === asked.n) asked.got(r); }, function () { drawer = false; asked.got(asked.here(true)); }) || false;
+            if (drawer) drawer.ask({ seq: asked.n, p: p, draft: true }); else got(here(true));
+          },
+          base: function () { return Object.assign({}, o.face, o.wearLook({})); },
+          bare: function () { return o.wearLook({}); },
+          surprise: function () {
+            var v = o.wearLook(Object.assign({ hatTilt: pick([-12, -6, 0, 0, 6, 12]), eyes: pick([0, 0, 0, 1, 3]) }, o.surprise()));
+            o.wardrobe.forEach(function (w) {
+              if (Math.random() > o.often[w.id]) return;
+              v[w.id] = 1 + Math.floor(Math.random() * (w.items.length - 1));
+              if (Math.random() < 0.6) { v[w.id + 'Color'] = Math.floor(Math.random() * COLORS.length); v[w.id + 'Trim'] = pick([2, 1, 15, 7, 5].filter(function (c) { return c !== v[w.id + 'Color']; })); }
+            });
+            return v;
+          }
+        });
+        var hidden = [];
+        o.wardrobe.forEach(function (w) {
+          hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id, label: w.label, unit: '', min: 0, max: w.items.length - 1, step: 1, value: o.face[w.id] || 0, showIf: never });
+          ['Color', 'Trim'].forEach(function (c) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: w.id + c, label: w.label + ' ' + c.toLowerCase(), unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }); });
+        });
+        o.paints.forEach(function (k) { hidden.push({ group: 'Wardrobe', tab: 'dress', key: k, label: k, unit: '', min: Math.min(0, o.face[k]), max: COLORS.length - 1, step: 1, value: o.face[k], showIf: never }); });
+        function boop(hit, inDress) {
+          var info = view && view.parts[hit.meshName];
+          if (!info) return;
+          if (inDress && info.slot) dress.show(info.slot);
+          Pet.play(o.boop(info.bone));
+          Pet.burst(['heart'], info.bone, 5); Pet.bump(2); Pet.chirp([1800, 2400]);
+        }
+        window.MM_DRESS_CARDS = dress.cards; // for tools/flexi-v2/cards.html
+        dress.tab.onPick = function (hit) { boop(hit, true); };
+        return {
+          hidden: hidden, tab: dress.tab, view: function () { return view; }, meshes: function () { return cache; },
+          fit: [dial(o.face, 'Fit', 'hatSize', 'Hat size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hat > 0; } }),
+            { group: 'Fit', tab: 'dress', key: 'hatTilt', label: 'Hat tilt', unit: '°', min: -25, max: 25, step: 1, value: 0, showIf: function (p) { return p.hat > 0 && p.hat !== 9; } },
+            dial(o.face, 'Fit', 'holdSize', 'Held item size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hold > 0; } })],
+          buildLater: buildLater,
+          build: function (p) {
+            var key = JSON.stringify(p), draft = dragging && !fine && Pet.live();
+            if (cache && !draft && key === shown.key && !shown.draft) return cache;
+            shown = { seq: ++seq, key: key, draft: draft }; // answers still on their way are out of date
+            buildHere(p, draft);
+            dress.sync();
+            return cache;
+          },
+          onPaint: function (part) { var i = view && view.parts[part.kind]; Pet.play('fluffUp'); Pet.burst(['spark', 'heart'], i ? i.bone : o.chest, 7); Pet.chirp([2000, 2500]); },
+          onPick: function (hit) { boop(hit, false); }
+        };
+      }
+
+      // Lays the printed pieces side by side on the bed. list: the display meshes, groupOf(entry): which piece it belongs to,
+      // lying(group): true for a piece that prints on its back, or a function that turns a point [x, y, z] into its print pose. Rows fill from the back of the bed, wide enough for a 180 mm one.
+      function plateUp(list, groupOf, lying) {
+        var groups = {}, order = [], gap = 6, x = 0, z = 0, deep = 0, wide = 0, i, c;
+        list = list.map(function (e) {
+          var n = groupOf(e), flat = lying(n), t = new Float32Array(e.positions.length), b = groups[n];
+          if (!b) { b = groups[n] = { lo: [BIG, BIG, BIG], hi: [-BIG, -BIG, -BIG] }; order.push(b); }
+          if (typeof flat === 'function') for (i = 0; i < t.length; i += 3) t.set(flat([e.positions[i], e.positions[i + 1], e.positions[i + 2]]), i);
+          else for (i = 0; i < t.length; i += 3) { t[i] = e.positions[i]; t[i + 1] = e.positions[i + (flat ? 2 : 1)]; t[i + 2] = flat ? -e.positions[i + 1] : e.positions[i + 2]; }
+          for (i = 0; i < t.length; i++) { c = i % 3; if (t[i] < b.lo[c]) b.lo[c] = t[i]; if (t[i] > b.hi[c]) b.hi[c] = t[i]; }
+          return { name: e.name, positions: t, group: b };
+        });
+        order.sort(function (a, b) { return (b.hi[2] - b.lo[2]) - (a.hi[2] - a.lo[2]); });
+        var limit = Math.max(150, order[0].hi[0] - order[0].lo[0]);
+        order.forEach(function (b) {
+          var w = b.hi[0] - b.lo[0];
+          if (x && x + w > limit) { x = 0; z += deep + gap; deep = 0; }
+          b.at = [x - b.lo[0], -b.lo[1], z - b.lo[2]];
+          x += w + gap; wide = Math.max(wide, x - gap); deep = Math.max(deep, b.hi[2] - b.lo[2]);
+        });
+        return list.map(function (e) {
+          var at = e.group.at, t = e.positions;
+          for (i = 0; i < t.length; i += 3) { t[i] += at[0] - wide / 2; t[i + 1] += at[1]; t[i + 2] += at[2] - (z + deep) / 2; }
+          return { name: e.name, positions: t };
+        });
+      }
+
+      // Names for the Color tab that several animals share.
+      var WORN = {
+        hat: 'Hat', hatTrim: 'Hat trim', glasses: 'Glasses', glassesLens: 'Lenses', neck: 'Neckwear', neckTrim: 'Neckwear trim', saddle: 'Back item', saddleTrim: 'Back item trim', hold: 'Held item', holdTrim: 'Held item trim', holdStick: 'Stick'
+      };
+      function legParts(extra) { // extra: { name ending: label }
+        var o = {};
+        [['L', 'Left'], ['R', 'Right']].forEach(function (s) {
+          [['F', ' front'], ['H', ' hind']].forEach(function (h) {
+            var id = h[0] + s[0], name = s[1] + h[1];
+            o['leg' + id] = name + ' leg'; o['paw' + id] = name + ' pawwear'; o['paw' + id + 'Trim'] = name + ' pawwear trim';
+            Object.keys(extra).forEach(function (k) { o['leg' + id + k] = name + ' ' + extra[k]; });
+          });
+        });
+        return o;
+      }
+      function tailParts(n) {
+        var o = {};
+        for (var i = 1; i <= n; i++) { o['link' + (i - 1)] = 'Tail link ' + i; o['marks' + i] = 'Tail marking ' + i; o['tailwear' + i] = 'Tailwear ' + i; o['tailwear' + i + 'Trim'] = 'Tailwear trim ' + i; }
+        return o;
+      }
+
+      // ---- Posing a chain of links on the stage ----
+      // list: [{ x, z, turn, bend, r }], one per joint, each link hooked to the piece before it. root: the link that stays put.
+      function chainJoints(piv, chain, links) { return chain.map(function (c, i) { return { p: piv({ c: [c.x, 0.7 * links[i].r, c.z] }), turn: c.turn, bend: c.bend }; }); }
+      // Matrices for the links and for the piece in front of link 0 (key -1). yaw(i): the bend wanted at joint i, lift(i): how far it curls up.
+      function poseChain(joints, root, m0, about, yaw, lift) {
+        var B = {}, i, m, j, y, l;
+        B[root] = m = m0;
+        for (i = root + 1; i < joints.length; i++) {
+          j = joints[i]; y = yaw(i) - j.bend; l = lift ? lift(i) : 0;
+          m = about(m.clone(), j.p, 0, y, 0);
+          if (l) { about(m, j.p, 0, j.turn, 0); about(m, j.p, -l, 0, 0); about(m, j.p, 0, -j.turn, 0); }
+          B[i] = m;
+        }
+        for (i = root, m = m0; i >= 0; i--) { // the other way: the piece in front turns against the link behind it
+          j = joints[i]; y = yaw(i) - j.bend; l = lift ? lift(i) : 0; m = m.clone();
+          if (l) { about(m, j.p, 0, j.turn, 0); about(m, j.p, l, 0, 0); about(m, j.p, 0, -j.turn, 0); }
+          B[i - 1] = m = about(m, j.p, 0, -y, 0);
+        }
+        return B;
+      }
+      // Where to stand a posed chain on the stage, seen from above. yaw and lift as above, pad: from joint 0 to the front of the head,
+      // look: which way the head should face, fwd: mm to bring it towards the viewer.
+      function chainSpan(joints, root, yaw, pad, look, fwd, lift) {
+        var lo = [BIG, BIG], hi = [-BIG, -BIG], n = joints.length, i, q, t, up = 0;
+        function see(q) { for (var a = 0; a < 2; a++) { lo[a] = Math.min(lo[a], q[a]); hi[a] = Math.max(hi[a], q[a]); } }
+        function gap(i) { return Math.hypot(joints[i + 1].p[0] - joints[i].p[0], joints[i + 1].p[2] - joints[i].p[2]); }
+        q = [joints[root].p[0], joints[root].p[2]]; t = joints[root].turn; see(q);
+        for (i = root; i < n - 1; i++) { if (i > root) t += yaw(i); q = [q[0] + gap(i) * Math.sin(t), q[1] + gap(i) * Math.cos(t)]; see(q); }
+        q = [joints[root].p[0], joints[root].p[2]]; t = joints[root].turn;
+        for (i = root; i >= 0; i--) {
+          t -= yaw(i); up += lift ? lift(i) : 0;
+          var g = (i ? gap(i - 1) : pad) * Math.cos(up);
+          q = [q[0] - g * Math.sin(t), q[1] - g * Math.cos(t)]; see(q);
+        }
+        var turn = look + Math.PI - t;
+        return { x: (lo[0] + hi[0]) / 2 + fwd * Math.sin(turn), z: (lo[1] + hi[1]) / 2 - fwd * Math.cos(turn), turn: turn, reach: Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2 };
+      }
+      function linkParts(n, names) { // names: { mesh name before the number: label }
+        var o = {};
+        for (var i = 1; i <= n; i++) { o['link' + (i - 1)] = 'Link ' + i; Object.keys(names).forEach(function (k) { o[k + i] = names[k] + ' ' + i; }); ['tailwear', 'saddleL'].forEach(function (k) { var t = k === 'tailwear' ? 'Tailwear ' : 'Jumper '; o[k + i] = t + i; o[k + i + 'Trim'] = t + 'trim ' + i; }); }
+        return o;
+      }
+      // The same for a limb that hangs from a piece with matrix m0: yaw and lift are what each joint adds to the printed pose.
+      function poseLimb(joints, m0, about, yaw, lift) {
+        var m = m0;
+        return joints.map(function (j, i) {
+          m = about(m.clone(), j.p, 0, yaw(i) + j.turn, 0);
+          about(m, j.p, -lift(i), 0, 0); about(m, j.p, 0, -j.turn, 0);
+          return m;
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // The page: sliders, looks, reactions and the display / print poses
+      // -----------------------------------------------------------------------
+      var wear = looksFor(WARDROBE);
+      var LOOKS = [
+        { label: 'Cosy caterpillar', values: wear({ hat: 2, neck: 1, saddle: 1, tailwear: 3 }) },
+        { label: 'Birthday', values: wear({ hat: 1, neck: 2, neckColor: 8, saddle: 3, hold: 3, hatTilt: -8 }) },
+        { label: 'Santa caterpillar', values: wear({ hat: 3, neck: 5, saddle: 4, saddleColor: 5, saddleTrim: 13, tailwear: 4 }) },
+        { label: 'Party lights', values: wear({ hat: 10, eyewear: 3, saddle: 4, saddleColor: 6, saddleTrim: 10, tailwear: 1 }) },
+        { label: 'Little sultan', values: wear({ hat: 5, neck: 4, neckColor: 15, neckTrim: 9, tailwear: 2 }) },
+        { label: 'Garden party', values: wear({ hat: 9, neck: 6, saddle: 5, hold: 1 }) },
+        { label: 'Butterfly', values: wear({ hat: 9, hatColor: 8, neck: 4, saddle: 2, tailwear: 1, tailwearColor: 8 }) },
+        { label: 'Little wizard', values: wear({ hat: 12, eyewear: 1, eyewearColor: 15, neck: 1, neckColor: 9, neckTrim: 15, hold: 4 }) },
+        { label: 'Cowpoke', values: wear({ hat: 7, neck: 3, tailwear: 2, tailwearColor: 14, tailwearTrim: 15 }) },
+        { label: 'Black tie', values: wear({ hat: 4, neck: 2, neckColor: 5, tailwear: 1, tailwearColor: 17 }) },
+        { label: 'Beach day', values: wear({ eyewear: 4, neck: 6, neckColor: 4, hold: 5 }) },
+        { label: 'Just hatched', values: wear({ hat: 11, tailwear: 1, tailwearColor: 12 }) }
+      ];
+      var FACE = {
+        size: 100, headSize: 100, chub: 100, links: 11, feelers: 1, rainbow: 0, cheeks: 50, crown: 0, eyes: 0, eyeSize: 100, eyeGap: 100, mouth: 1, blush: 0, pattern: 0, gems: 0, scales: 0, tailTip: 0, coil: 80, gap: 0.4,
+        skin: hue('Chick Yellow'), r0: hue('Pumpkin'), r1: hue('Chick Yellow'), r2: hue('Teal'), r3: hue('Leaf'), r4: hue('Orchid'), mark: hue('Pumpkin'), gemA: hue('Carrot'), gemB: hue('Teal')
+      };
+      function dye(skin, mark, a, b) { return { skin: hue(skin), mark: hue(mark), gemA: hue(a), gemB: hue(b) }; }
+      var DYES = [
+        dye('Chick Yellow', 'Pumpkin', 'Carrot', 'Teal'), dye('Leaf', 'Lime', 'Gold', 'Sky'), dye('Bubblegum', 'Cherry', 'Violet', 'Mint'), dye('Sky', 'Blueberry', 'Chick Yellow', 'Bubblegum'),
+        dye('Coral', 'Liquorice', 'Cream', 'Gold'), dye('Lilac', 'Violet', 'Bubblegum', 'Mint'), dye('Cream', 'Cocoa', 'Tangerine', 'Leaf'), dye('Mint', 'Orchid', 'Coral', 'Blueberry')
+      ];
+      function noodle(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
+      var PRESETS = [
+        { label: 'Default caterpillar', values: Object.assign({}, FACE, wear({})) },
+        noodle('Leaf muncher', 1, { pattern: 2, crown: 4, tailTip: 1, mouth: 2 }),
+        noodle('Love bug', 2, { pattern: 4, crown: 2, tailTip: 2, blush: 1, mouth: 1 }),
+        noodle('Rain stripes', 3, { pattern: 5, crown: 3, tailTip: 4, mouth: 1 }),
+        noodle('Coral bands', 4, { pattern: 3, crown: 4, gems: 0, tailTip: 1, mouth: 2 }),
+        noodle('Candy stripe', 5, { pattern: 6, crown: 2, tailTip: 3, blush: 1 }),
+        noodle('Hawkmoth', 6, { pattern: 6, crown: 1, tailTip: 1, mouth: 2, links: 15, feelers: 2, rainbow: 1 }),
+        noodle('Short and round', 7, { links: 8, chub: 112, headSize: 115, cheeks: 100, pattern: 5, blush: 1, mouth: 3 })
+      ].concat(LOOKS);
+
+      function slotOf(name) { return /^hat/.test(name) ? 'hat' : /^glasses/.test(name) ? 'eyewear' : /^neck/.test(name) ? 'neck' : /^saddle/.test(name) ? 'saddle' : /^tailwear/.test(name) ? 'tailwear' : /^hold/.test(name) ? 'hold' : null; }
+
+      // What to do for each edited setting.
+      var REACT = {
+        size: 'hop', headSize: 'nod', chub: 'shimmy', links: 'shimmy', feelers: 'nod', cheeks: 'nod', crown: 'nod', eyes: 'tilt', eyeSize: 'tilt', eyeGap: 'tilt', mouth: 'nod', blush: 'tilt', pattern: 'shimmy', gems: 'shimmy', scales: 'shimmy', tailTip: 'wave', rainbow: 'shimmy', coil: 'shimmy', gap: 'shimmy',
+        hatSize: 'nod', hatTilt: 'tilt', holdSize: 'wave', skin: 'fluffUp', mark: 'shimmy', gemA: 'shimmy', gemB: 'shimmy'
+      };
+      var WEAR = { // slot: [how it arrives, move, sprites, where]
+        hat: ['drop', 'nod', ['star', 'spark'], 'head'], eyewear: ['slide', 'shake', ['spark', 'star'], 'head'], neck: ['pop', 'shimmy', ['heart'], 'link0'], saddle: ['drop', 'shimmy', ['spark', 'star'], 'link3'],
+        tailwear: ['slide', 'wave', ['heart', 'spark'], 'link9'], hold: ['pop', 'wave', ['heart', 'star'], 'link10']
+      };
+      // The joints for the stage: the rings stand on their feet in a curve that comes back towards you.
+      function skeleton(L, piv, p) {
+        var J = chainJoints(piv, L.chain, L.links), n = J.length, k = p.size / 100, high = 5.6 * k, drop = Math.asin(5.6 / L.shin), bend = -Math.min(0.235, 2.6 / n) * p.coil / 100;
+        var legs = L.legs.map(function (q) { return { id: q.id, i: q.i, s: q.s, joints: q.chain.map(function (c) { return { p: piv({ c: [c.x, L.hinge.y, c.z] }), turn: c.turn, bend: 0 }; }) }; });
+        function rest(i) { return i ? bend : 0.6 * bend; }
+        var span = chainSpan(J, 1, rest, 14 * k, -0.12, 6 * k);
+        return {
+          chain: true, off: [span.x, 0, 0], stand: span.z, turn: span.turn, podium: Math.max((span.reach + 14 * k) / 60, 0.7),
+          pose: function (o, root, about, t) {
+            var live = Pet.dancing() ? 1 : 0, sway = clamp(o.waist, -0.4, 0.4), wag = Math.max(o.wingR, 0) + Math.max(o.wing, 0) * 0.5, B = {}, up = root.clone(); up.elements[13] += high;
+            var M = poseChain(J, 1, up, about, function (i) {
+              if (i < 2) return rest(i) - o.yawHead * 0.2 - o.head * 0.12;
+              return rest(i) + live * 0.035 * Math.sin(t * 1.5 - i * 0.75) + sway * 0.1 * Math.sin(i * 0.8) + (i > n - 4 ? 0.1 * wag * Math.sin(t * 20) : 0);
+            });
+            for (var i = 0; i < n; i++) B['link' + i] = M[i];
+            legs.forEach(function (q) {
+              var step = Math.max(q.s < 0 ? o.footL : o.footR, 0) * 0.4 * (q.i % 2) + live * 0.08 * Math.max(Math.sin(t * 3 + q.i * 1.3 + (q.s < 0 ? 0 : 3)), 0);
+              poseLimb(q.joints, M[q.i], about, function () { return 0; }, function (i) { return q.i < 0 ? -0.45 : i === 0 ? step - drop : drop - step * 0.4; }).forEach(function (m, i) { B[q.id + '_' + i] = m; });
+            });
+            B.head = M[-1].clone();
+            return B;
+          }
+        };
+      }
+      var page = petPage({
+        pet: 'caterpillar', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'gemA', 'gemB', 'r0', 'r1', 'r2', 'r3', 'r4'], chest: 'link1', build: buildCaterpillar, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
+        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Rings 1 and 6', 'r0'], ['Rings 2 and 5', 'r1'], ['Rings 3 and 8', 'r2'], ['Rings 4 and 9', 'r3'], ['Rings 7 and 10', 'r4']] }],
+        shot: function (s) { return { looks: [0, 18, 176, -76, [150, 110, 130]], hat: [0, 50, 70], eyewear: [0, 38, 50], neck: [0, 16, 56, -24, [150, 60, 90]], saddle: [0, 16, 128, -80, [160, 110, 60]], tailwear: [0, 14, 84, -146, [140, 100, -40]], hold: [0, 24, 92, -156, [110, 80, -120]] }[s]; }, // centre x, y and height
+        surprise: function () {
+          return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([1, 1, 2, 3, 4, 5, 6]), crown: pick([1, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]) });
+        },
+        often: { hat: 0.85, eyewear: 0.35, neck: 0.7, saddle: 0.6, tailwear: 0.5, hold: 0.35 },
+        boop: function (bone) { return bone === 'head' ? 'tilt' : /^leg/.test(bone) ? 'tap' : 'shimmy'; }
+      });
+      var PARTS = Object.assign({
+        head: 'Head', crown: 'Head marking', temples: 'Side patches', lips: 'Lip scales', mouth: 'Mouth', tongue: 'Tongue', nostrils: 'Nostrils', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
+      }, WORN, linkParts(30, { mark: 'Marking', gemA: 'Upper spots', gemB: 'Lower spots', scales: 'Scales' }));
+      for (var li = 1; li < 20; li++) [['L', 'left'], ['R', 'right']].forEach(function (sd) { PARTS['leg' + sd[0] + li + 'shin'] = 'Ring ' + li + ', ' + sd[1] + ' leg'; PARTS['leg' + sd[0] + li + 'foot'] = 'Ring ' + li + ', ' + sd[1] + ' foot'; });
+      PARTS.armL = 'Left arm'; PARTS.armR = 'Right arm';
+      window.MM_GENERATOR = {
+        code: 'MM-187',
+        category: 'FLEXI // DRESS UP',
+        title: 'Flexi Caterpillar',
+        fileName: 'flexi-caterpillar',
+        supportAdvice: 'The caterpillar prints in a straight line as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
+        customStage: true,
+        minFrame: 160,
+        coloredTabs: ['dress'],
+        defaultColor: '#ffd84d',
+        palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
+        partNames: PARTS,
+        parameters: [
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 120), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Rings and tail', unit: '', min: 6, max: 18, step: 1, value: 11 }, select(FACE, 'Body', 'rainbow', 'Ring colours', ['Rainbow', 'Two-tone', 'Plain']), select(FACE, 'Body', 'feelers', 'Antennae', FEELERS), select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
+          select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'crown', 'Head marking', CROWNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']), select(FACE, 'Markings', 'scales', 'Scales', ['Off', 'On']),
+          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 115), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 106), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
+          dial(FACE, 'Pose on screen', 'coil', 'Curve', 0, 100),
+          { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
+        ].concat(page.fit, page.hidden),
+        presets: PRESETS,
+        tabs: [page.tab],
+        build: page.build,
+        buildLater: page.buildLater,
+        easyDraw: true,
+        onStage: Pet.start,
+        onFrame: Pet.frame,
+        onPaint: page.onPaint,
+        onPick: page.onPick
+      };
+
+    })();
+  </script>
+  <script src="shared/export-utils.js"></script>
+  <script src="shared/mesh-utils.js"></script>
+  <script src="shared/sculpt.js"></script>
+  <script src="shared/generator-core.js"></script>
+</body>
+</html>

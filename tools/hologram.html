@@ -72,6 +72,7 @@ iframe { position: absolute; left: -9999px; top: 0; width: 1100px; height: 800px
   }
 
   function renderModel(stage, cfg, id) {
+    var kEdge = cfg.edge === undefined ? K_EDGE : cfg.edge, kWire = cfg.wire === undefined ? K_WIRE : cfg.wire, kBody = cfg.body === undefined ? K_BODY : cfg.body;   // dense models (thousands of bricks) blow out at the usual line strength
     var T = stage.THREE;
     var data = stage.getModelData();
     if (cfg.hide) data = data.filter(function (e) { return cfg.hide.indexOf(e.name) < 0; });   // parts to leave out of the hologram (e.g. loose strips beside the model)
@@ -118,10 +119,10 @@ iframe { position: absolute; left: -9999px; top: 0; width: 1100px; height: 800px
       uniforms: { uColor: { value: col } },
       transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
       vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'const float K_BODY = ' + K_BODY.toFixed(3) + '; uniform vec3 uColor; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uColor * (0.03 + K_BODY * pow(f, 2.4)), 1.0); }'
+      fragmentShader: 'const float K_BODY = ' + kBody.toFixed(3) + '; uniform vec3 uColor; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uColor * (0.03 + K_BODY * pow(f, 2.4)), 1.0); }'
     });
-    var edges = new T.LineSegments(new T.EdgesGeometry(geo, K_ANGLE), new T.LineBasicMaterial({ color: col, transparent: true, opacity: dark ? 0.9 : K_EDGE, blending: dark ? T.NormalBlending : T.AdditiveBlending, depthWrite: false }));
-    var mesh = new T.LineSegments(new T.WireframeGeometry(geo), new T.LineBasicMaterial({ color: col, transparent: true, opacity: K_WIRE, blending: T.AdditiveBlending, depthWrite: false }));
+    var edges = new T.LineSegments(new T.EdgesGeometry(geo, K_ANGLE), new T.LineBasicMaterial({ color: col, transparent: true, opacity: dark ? 0.9 : kEdge, blending: dark ? T.NormalBlending : T.AdditiveBlending, depthWrite: false }));
+    var mesh = new T.LineSegments(new T.WireframeGeometry(geo), new T.LineBasicMaterial({ color: col, transparent: true, opacity: kWire, blending: T.AdditiveBlending, depthWrite: false }));
     var root = new T.Group();
     var bodyMesh = new T.Mesh(geo, body);
     root.add(bodyMesh, mesh, edges);

@@ -8,12 +8,32 @@
 // Units are millimetres, Y up, bed at y = 0. Input is the same [{ name, positions }] list build() returns.
 //
 //   var r = MM_PRINT_CHECK.check(entries, { angle: 45, minWall: 0.8, cell: 0.4 });
+//   entries may carry piece: 'name' when the model prints as separate pieces: each is checked by itself
 //   r.issues -> [{ kind, severity: 'error' | 'warn', message, y0, y1, area }]
 (function (root) {
   'use strict';
 
   function check(entries, opt) {
     opt = opt || {};
+    // Entries may name the separate piece they print as (entry.piece). Each piece is then checked by itself, on its own fine grid.
+    if (entries.some(function (q) { return q.piece; })) {
+      var piles = {}, kinds = {}, all = { ok: true, issues: [], spots: [], solid: 0, cell: 0, vox: null, ms: 0, grid: [0, 0, 0] };
+      entries.forEach(function (q) { (piles[q.piece || ''] = piles[q.piece || ''] || []).push({ name: q.name, positions: q.positions }); });
+      Object.keys(piles).forEach(function (name) {
+        var r = check(piles[name], opt);
+        if (r.skipped) all.skipped = true;
+        all.ms += r.ms; all.solid += r.solid || 0; all.cell = Math.max(all.cell, r.cell || 0); if (r.grid) all.grid = r.grid;
+        all.spots = all.spots.concat(r.spots || []);
+        r.issues.forEach(function (n) { (kinds[n.kind] = kinds[n.kind] || []).push(n); });
+      });
+      Object.keys(kinds).forEach(function (kind) { // one line per kind: the worst piece speaks, the areas add up
+        var l = kinds[kind].sort(function (a, b) { return a.severity !== b.severity ? (a.severity === 'error' ? -1 : 1) : b.area - a.area; });
+        all.issues.push(Object.assign({}, l[0], { area: l.reduce(function (t, n) { return t + n.area; }, 0), message: l[0].message + (l.length > 1 ? ' ' + (l.length - 1) + ' more piece' + (l.length > 2 ? 's have' : ' has') + ' the same.' : '') }));
+      });
+      all.issues.sort(function (a, b) { return (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1); });
+      all.ok = !all.issues.length;
+      return all;
+    }
     var minWall = opt.minWall || 0.8;
     var angle = opt.angle || 45;
     // bridgeGap (mm): a solid within this distance straight below still counts as support. For deliberate print-in-place gaps

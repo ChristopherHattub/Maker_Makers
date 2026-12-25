@@ -19,3 +19,6 @@ tmp/
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Python
+__pycache__/

@@ -8,10 +8,10 @@ The plate sizes in `DEVICES` are rough values taken from published console dimen
 
 | Device | Plate (x by z, mm) | Corner radius | Notes |
 | --- | --- | --- | --- |
-| Switch dock | 160 x 92 | 9 | Fits the 184 mm preview bed. |
-| Switch 2 dock | 178 x 100 | 10 | Fits the 184 mm bed. |
-| PS5 side panel | 380 x 250 | 28 | Bigger than most beds; the engine grows the preview bed. |
-| Xbox Series X front | 148 x 298 | 6 | The front face only. The top is left clear because it holds the fan vents. Taller than 256 mm, so the preview bed grows to 350 mm. |
+| Small dock plate | 160 x 92 | 9 | Fits the 184 mm preview bed. |
+| Wide dock plate | 178 x 100 | 10 | Fits the 184 mm bed. |
+| Large side panel | 380 x 250 | 28 | Bigger than most beds; the engine grows the preview bed. |
+| Tall front plate | 148 x 298 | 6 | The front face only. The top is left clear because it holds the fan vents. Taller than 256 mm, so the preview bed grows to 350 mm. |
 
 ## Parts
 

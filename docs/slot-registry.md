@@ -6,14 +6,14 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 
 | Slots | State |
 | --- | --- |
-| 1-75 | Built, except **slots 4, 9, 14 and 39, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed). 71 generators. |
+| 1-75 | Built, except **slots 4, 9, 14, 39 and 62, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed; 62 was the Floating Shelf Bracket, removed 2026-12-24). 70 generators. |
 | 76-90 | Built: the animals. 80 and 81 are the first version ([animals.md](animals.md)), the rest are solid dress-up animals ([animals-v2.md](animals-v2.md)). |
 | 91-100 | Retired: the first ten flexi creatures, removed 2026-12-23 in favour of the dress-up flexis (166-173). Don't reuse. |
 | 101 | Built: Text Generator. |
 | 102 | Built: Fancy Ring. |
 | 103 | Built: Pin Maker. |
 | 104 | Built: Paper Towel Holder. |
-| 105 | Built: Sedan Maker. |
+| 105 | Built: Vehicle Generator (was the Sedan Maker). |
 | 106 | Built: Console Faceplate. |
 | 107 | Built: Holiday Tree Topper. |
 | 108 | Built: Nutcracker (print-in-place jaw). |
@@ -31,10 +31,11 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 120 | Built: Kalimba Maker. |
 | 121 | Built: Zoetrope. |
 | 122 | Built: Gravity Walker (print-in-place rear legs, with a ramp). |
-| 123 | Built: Bird Feeder (three-part kit, no supports). |
+| 123 | Built: Bird House (building game, [bird-house.md](bird-house.md); replaced the Bird Feeder). |
 | 124 | Built: Bear Builder (solid dress-up animal). |
 | 129 | Built: Bee & Beetle Bugs (solid dress-up animal). |
 | 132 | Built: Crab & Lobster (solid dress-up animal). |
+| 138 | Built: Character Creator (tabletop mini: name, race, class, pose, companion, base). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
 | 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf and 165 Trophy Maker are built but not merged). |
@@ -46,9 +47,38 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 172 | Built: Flexi Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Flexi Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 200 | Built: Food Tower (stacking game, [food-tower.md](food-tower.md)). |
+| 184 | Built: Flexi Whale (dress-up flexi with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
+| 179 | Built: Flexi Crow & Raven (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 180 | Built: Flexi Seagull (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 181 | Built: Flexi Chicken (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 182 | Built: Flexi Falcon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 183 | Built: Flexi Pigeon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
+| 176 | Built: Flexi Monkey (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 174 | Built: Flexi Dog (dress-up flexi with breed presets, [flexi-v2.md](flexi-v2.md)). |
+| 175 | Built: Flexi Lion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 151 | Built: Cryptex Puzzle Box (lettered rings, print-in-place lock, no supports). |
+| 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
+| 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
+| 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
+| 140 | Built: Cosmic Gem Gauntlet 2.0 (wearable, hinged fingers print in place, cuff and gems separate; unprinted). |
 | 125+ | Free (check open PRs first). Any number works. |
+| 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
+| 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
+| 124+ | Free (check open PRs first; slots 124-136 are being built in parallel). Any number works. |
+| 126 | Built: Bunny & Hare Sitter (animal kit; sitting bunny, standing hare, loaf). |
+| 134 | Built: Spirograph Art Plate. |
+| 133 | Built: Peacock & Flamingo (display bird on a pedestal). |
+| 125 | Built: Frog & Toad (tree frog, bullfrog, toad; open mouth, tongue and fly, lily pad). |
+| 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 168 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+| 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
+| 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
+| 138+ | Free (check open PRs first). Any number works. |
+Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+| 141-150 | Built: the ten Play Food generators ([food.md](food.md)). |
+| 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
+Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -106,15 +136,15 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 54 | Clover Chain | stpatricks | `clover-chain.html` |
 | 55 | Firework Burst | july4 | `firework-burst.html` |
 | 56 | Star-Spangled Star | july4 | `star-spangled-star.html` |
-| 57 | Geo Vase | decor | `geo-vase.html` (flute style and fade, belly roundness) |
-| 58 | Tea Light Lantern | decor | `tealight-lantern.html` (body shapes Straight, Tapered, Flared, Round drum; Stamps tab; fire warning is a second export modal) |
-| 59 | Coaster Set | decor | `coaster-set.html` (Stripes and Crosshatch patterns, pattern turn) |
-| 60 | Photo Frame Maker | decor | `photo-frame.html` (Ogee and Double bead edges, loop and easel leg sizes) |
-| 61 | Wall Hook Rack | organization | `wall-hook-rack.html` (end margin, peg height) |
-| 62 | Floating Shelf Bracket | decor | `shelf-bracket.html` (frame bar width, lattice holes, plate corners) |
-| 63 | Bookend Builder | decor | `bookend-builder.html` (each style has its own sliders) |
-| 64 | Cable and Remote Caddy | organization | `remote-caddy.html` (finger scoop, foot corners) |
-| 65 | Tray Maker | organization | `tray-maker.html` (first column and row size) |
+| 57 | Geo Vase | decor | `geo-vase.html` (built from `tools/home-v2/`; body shapes, surfaces, rims, feet) |
+| 58 | Tea Light Lantern | decor | `tealight-lantern.html` (built from `tools/home-v2/`; 18 cut-out patterns, Stamps tab; fire warning is a second export modal) |
+| 59 | Coaster Set | decor | `coaster-set.html` (built from `tools/home-v2/`; 12 outlines, 22 patterns, 4 holders) |
+| 60 | Photo Frame Maker | decor | `photo-frame.html` (built from `tools/home-v2/`; 6 shapes, 15 mouldings, desk stand or loop) |
+| 61 | *(unused gap)* | | Held the Wall Hook Rack, removed December 2026; do not reuse |
+| 62 | *(unused gap)* | | Held the Floating Shelf Bracket, removed December 2026; do not reuse |
+| 63 | Bookend Builder | decor | `bookend-builder.html` (built from `tools/home-v2/`; 12 scenes, 5 split figures) |
+| 64 | Remote & Desk Caddy | organization | `remote-caddy.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
+| 65 | Tray Maker | organization | `tray-maker.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 66 | Dice Tower | tabletop | `dice-tower.html` |
 | 67 | Dice Vault | tabletop | `dice-vault.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
 | 68 | Custom Dice Maker | tabletop | `custom-dice.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
@@ -140,40 +170,43 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 88 | Elephant Builder | animals | `elephant-builder.html` |
 | 89 | Alien & Monster Maker | animals | `monster-maker.html` |
 | 90 | Horse Builder | animals | `horse-builder.html` |
+| 126 | Bunny & Hare Sitter | animals, easter | `bunny-sitter.html` (sitting bunny, standing long-legged hare or loaf; upright or lop ears, tail styles, carrot, tulip or daisy; unprinted) |
+| 127 | Fox & Wolf | animals | `fox-wolf.html` |
 | 101 | Text Generator | personal | `text-generator.html` |
 | 102 | Fancy Ring | jewelry | `fancy-ring.html` |
 | 103 | Pin Maker | jewelry | `pin-maker.html` |
-| 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (countertop, wall and under-cabinet mounts; stamps; split rod; magnets) |
-| 105 | Sedan Maker | toys | `sedan-maker.html` (print-in-place wheels; Car parts stamps) |
-| 106 | Console Faceplate | toys | `console-faceplate.html` (Switch / Switch 2 dock, PS5 panel, Xbox Series X front; eight designs; sizes are estimates) |
+| 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
+| 105 | Vehicle Generator | toys | `vehicle-maker.html` (sedan, sport sedan, hatchback, SUV, pickup, van; round print-in-place tires; Garage menu) |
+| 106 | Console Faceplate | toys | `console-faceplate.html` (small and wide dock plates, large side panel, tall front plate; eight designs; sizes are estimates) |
 | 107 | Holiday Tree Topper | christmas | `holiday-tree-topper.html` (faceted star, heart or gem on a print-in-place spinning fluted bell and socket) |
 | 108 | Nutcracker | christmas | `nutcracker.html` (print-in-place jaw on diamond pins, about 40 mix-and-match options) |
 | 109 | Marble Run | toys | `marble-run.html` (zigzag marble tower; Simulate tab drops balls) |
 | 110 | Energy Saber | toys | `energy-saber.html` (telescoping print-in-place blade tubes; hilt styles) |
-| 111 | Battery Dispenser | organization | `battery-dispenser.html` (AA and AAA gravity stacks, pull one and the next drops; one part, no supports) |
-| 112 | Pet Bowl Housing | organization | `pet-bowl-housing.html` (holder with a pocket for your own bowl; single or double; outlines, patterns, tray / link bar / platform) |
+| 111 | Battery Dispenser | organization | `battery-dispenser.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
+| 112 | Pet Bowl Housing | organization | `pet-bowl-housing.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 113 | Gingerbread House | christmas | `gingerbread-house.html` (one piece, hollow, open underneath) |
 | 114 | Fidget Spinner | fidgets | `fidget-spinner.html` (six styles; print-in-place hub or 608 bearing; arm pockets; raised name) |
 | 115 | Stamp Maker | personal | `stamp-maker.html` (mirrored relief text + 18 icons, 5 layouts, one-piece tapered grip) |
 | 116 | Wall Panel Maker | decor | `wall-panel.html` (text panel; Elements tab with drag-and-drop print-in-place checkboxes, sliders, progress bars, dials) |
-| 117 | Cable Organizer | organization | `cable-organizer.html` (desk edge clip, under-desk tray, clip strip; slot count and cable thickness) |
+| 117 | Cable Organizer | organization | `cable-organizer.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 118 | Self-Watering Planter | garden | `self-watering-planter.html` (pot, wicking insert and saucer printed in place) |
-| 119 | Headphone & Controller Stand | organization | `headphone-controller-stand.html` (desk and wall headphone stands, controller rack and shelf; Console Faceplate designs) |
+| 119 | Headphone & Controller Stand | organization | `headphone-controller-stand.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 120 | Kalimba Maker | toys | `kalimba-maker.html` (tines cut into the board, tuned from beam theory; roof closes with no supports; click-to-hear) |
 | 121 | Zoetrope | toys | `zoetrope.html` (spinning slotted drum, print-in-place pin, printable picture strip) |
 | 122 | Gravity Walker | toys | `gravity-walker.html` (walks down a ramp: body foot plus two print-in-place rear legs, printable ramp; unprinted) |
-| 123 | Bird Feeder | garden | `bird-feeder.html` (hanging gazebo kit: tray with posts, seed hopper with arched ports, cone roof; prints as three flat parts) |
+| 123 | Bird House | garden | `bird-house.html` (drag-and-stamp house builder; prints as pieces that click together) |
 | 124 | Bear Builder | animals | `bear-builder.html` |
 | 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` |
 | 132 | Crab & Lobster | animals | `crab-lobster.html` |
 | 160 | Audio Box Figure | toys | `audio-box-figure.html` (twelve sculpted characters, hats, headphones and neckwear on a base with six outlines, rim ring, decorations, curved name, magnet pockets (one, two or four) and NFC tag pocket, open or sealed; compatible with Toniebox; unprinted) |
+| 138 | Character Creator | tabletop | `character-creator.html` (a tabletop miniature built like a video-game character: name, 6 races, 12 classes, 6 poses, 5 companions with 3 poses each, 4 base shapes with ground cover and a name plaque; sculpt tab off) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
 | 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 body shapes, 4 handles, Hebrew letters; unprinted) |
 | 156 | Menorah Creator | hanukkah | `menorah-creator.html` (curved, chevron, row, circle; cups, bases, printed candles; unprinted) |
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
-| 163 | Item Clicker | fidgets | `item-clicker.html` (eleven item-shaped clickers for an MX-style switch with per-item design sliders: base plus cap; unprinted) |
+| 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | toys | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
@@ -184,6 +217,43 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 171 | Flexi Snake | flexi | `flexi-baby-snake.html` (dress-up flexi snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
 | 172 | Flexi Cat | flexi | `flexi-baby-cat.html` (dress-up flexi cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
 | 173 | Flexi Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
+| 184 | Flexi Whale | flexi | `flexi-whale.html` (dress-up flexi whale in three species, humpback, orca and beluga: chain of linked bands, two turning flippers, flat fluke, dorsal fin options; prints flat in one piece; built from `tools/flexi-v2`; unprinted) |
+| 178 | Flexi Fish | flexi | `flexi-fish-v2.html` (dress-up flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead, swordfish; 3 to 5 body pieces that wiggle side to side on cone pins, ribbed fins, manta with jointed wings, prints in one go; built from `tools/flexi-v2`; unprinted. The older `flexi-fish.html` is slot 81) |
+| 177 | Flexi Seahorse | flexi | `flexi-baby-seahorse.html` (dress-up flexi seahorse: a standing ringed torso, a head with a long snout that turns, and a coiling tail of 20 links by default; prints standing in one piece, small supports under the jaw; built from `tools/flexi-v2`; unprinted) |
+| 185 | Flexi Grasshopper | flexi | `flexi-grasshopper.html` (dress-up flexi grasshopper: neck shield, long veined wings, striped abdomen, big hind legs; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 186 | Flexi Beetle | flexi | `flexi-beetle.html` (dress-up flexi beetle: painted dome shell in slices, optional rhino horn or stag jaws; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 187 | Flexi Caterpillar | flexi | `flexi-caterpillar.html` (dress-up flexi caterpillar: upright head and chest with hinged arms, round rings with a pair of hinged legs each, tail with a face; prints in a straight line in place; built from `tools/flexi-v2`; unprinted) |
+| 188 | Flexi Ant | flexi | `flexi-ant.html` (dress-up flexi ant: big head, bent antennae, thin hinged waist, round striped abdomen; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 179 | Flexi Crow & Raven | flexi | `flexi-crow.html` (dress-up flexi bird, styles: crow, raven, jackdaw, magpie, blue jay; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 180 | Flexi Seagull | flexi | `flexi-seagull.html` (dress-up flexi bird, styles: herring gull, black-headed gull, Arctic tern, puffin; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 181 | Flexi Chicken | flexi | `flexi-chicken.html` (dress-up flexi bird, styles: hen, rooster, silkie, speckled hen; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 182 | Flexi Falcon | flexi | `flexi-falcon.html` (dress-up flexi bird, styles: falcon, kestrel, bald eagle, owl; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 183 | Flexi Pigeon | flexi | `flexi-pigeon.html` (dress-up flexi bird, styles: pigeon, street pigeon, white dove, fantail, pouter; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 176 | Flexi Monkey | flexi | `flexi-baby-monkey.html` (dress-up flexi monkey: a sitting baby monkey with round ears, face patch, hair tuft, banana to hold; prints sitting up in one piece with the head, arms, legs and tail jointed in place; built from `tools/flexi-v2`; unprinted) |
+| 174 | Flexi Dog | flexi | `flexi-baby-dog.html` (dress-up flexi dog with breed presets, 1-4 waist rings, turning legs and head, five tails; prints standing in one piece with small supports; built from `tools/flexi-v2`; unprinted) |
+| 175 | Flexi Lion | flexi | `flexi-baby-lion.html` (dress-up flexi lion: a lion cub lying down with six mane styles, one of them jointed, a beard, jointed legs and a tufted jointed tail; prints in one piece, head included; built from `tools/flexi-v2`; unprinted) |
+| 151 | Cryptex Puzzle Box | toys | `cryptex-puzzle-box.html` (3 to 7 lettered rings around a core; cap slides out only when the secret word is spelled; unprinted) |
+| 152 | Lithophane Maker | decor | `lithophane-maker.html` (picture to relief: flat or curved panel, round or faceted lamp; standing, leaning, flat or hanging; window shapes; own picture or built-in; unprinted) |
+| 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (heart, star, flower, moon, tree, gingerbread person and more, or a picture silhouette; flange cutter, handle bars, matching press stamp; unprinted) |
+| 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (wayfarer, aviator, round, cat-eye, hexagon, square or heart lenses; brow bar, arms with print-in-place pin hinges that fold left arm first; printed upside down on the brow; unprinted) |
+| 135 | Mandala Coaster | decor | `mandala-coaster.html` (symmetry 6 to 24, 2 to 6 petal rings, five petal shapes, relief or cut-through look, ornament loop) |
+| 130 | Giraffe & Zebra Stackers | toys | `giraffe-zebra-stacker.html` (keyed rod, 3-12 stackable neck rings with spot or stripe stamps, giraffe/zebra/baby head, horns or mane; prints as a flat kit; unprinted) |
+| 128 | Bat Builder | halloween | `bat-builder.html` (flat support-free bat: scalloped wings with 2-6 bone beads, ears, cute or Halloween face, fangs, perched or hanging with a loop; unprinted) |
+| 134 | Spirograph Art Plate | decor | `spirograph-plate.html` (nested spirograph curves on a circle, hexagon or star plaque; hanging hole) |
+| 133 | Peacock & Flamingo | animals | `peacock-flamingo.html` (peacock with a fanned tail and eye patterns, or a flamingo on one or two legs; round, hexagon or square pedestal; [peacock-flamingo.md](peacock-flamingo.md)) |
+| 125 | Frog & Toad | animals | `frog-toad.html` (sculpted tree frog, bullfrog or toad; open mouth, tongue and fly, lily pad; unprinted) |
+| 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |
+| 140 | Cosmic Gem Gauntlet 2.0 | jewelry | `cosmic-gem-gauntlet-2.html` (wearable armoured gauntlet: 11 print-in-place hinges, Sovereign or Voidclaw style, option buttons only, slide-on cuff, press-in gems; unprinted) |
+| 141 | Strawberry & Berries | food | `berry-patch.html` (strawberry lying or standing with seeds and calyx, raspberry, blackberry, blueberry cluster, cherry pair; bite; built from `tools/food/berry-patch.js`; unprinted) |
+| 142 | Donut Shop | food | `donut-shop.html` (ring, filled, French cruller, long john; glaze, drips, sprinkles, drizzle, bite; unprinted) |
+| 143 | Pizza Party | food | `pizza-party.html` (whole pizza, slices that fit together or one slice; crust, sauce, cheese, six toppings; flat layered shells; unprinted) |
+| 144 | Sushi Bar | food | `sushi-bar.html` (maki, inside-out roll, nigiri, onigiri, platter on a board; unprinted) |
+| 145 | Burger Stacker | food | `burger-stacker.html` (sesame bun, 1-3 patties, melted cheese, tomato, lettuce, onion, pickles; unprinted) |
+| 146 | Ice Cream Parlor | food | `ice-cream-parlor.html` (waffle, sugar or cake cone or a cup, 1-4 scoops, sauce, sprinkles, cherry, wafer; unprinted) |
+| 147 | Taco Builder | food | `taco-builder.html` (1-3 crunchy or soft tacos with fillings; unprinted) |
+| 148 | Macarons & Cookies | food | `cookie-jar.html` (macaron, chocolate chip, cream sandwich, iced sugar cookie in five shapes; unprinted) |
+| 149 | Fruit Slices | food | `fruit-slices.html` (citrus wheels, kiwi, watermelon and apple slices; whole, half, quarter or wedge; glass-rim slot; flat layered shells; unprinted) |
+| 150 | Bakery Bread | food | `bakery-bread.html` (croissant, soft pretzel, baguette, round loaf, cinnamon roll, pull-apart rolls; scores, flour, toppings; unprinted) |
 
 ## Groups (BUNDLES)
 
@@ -192,7 +262,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | hanukkah | Hanukkah | 6 |
 | halloween | Halloween | 5 |
 | christmas | Christmas | 8 |
-| easter | Easter & Spring | 6 |
+| easter | Easter & Spring | 7 |
 | valentines | Valentine's | 2 |
 | thanksgiving | Thanksgiving & Fall | 7 |
 | newyear | New Year & Party | 4 |
@@ -202,18 +272,18 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | fidgets | Fidgets & Clickers | 10 |
 | personal | Personalised | 2 |
 | pottery | Pottery | 1 |
-| decor | Home & Decor | 8 |
-| organization | Organisation | 4 |
-| organization | Organisation | 3 |
+| decor | Home & Decor | 7 |
+| organization | Organisation | 7 |
 | toys | Toys & Games | 1 |
 | garden | Garden | 1 |
 | toys | Toys & Games | 3 |
 | toys | Toys & Games | 2 |
 | garden | Garden | planned (empty) |
-| flexi | Flexi Creatures | 8 |
+| flexi | Flexi Creatures | 23 |
 | animals | Animals & Creatures | 16 |
-| jewelry | Jewellery & Wearables | 1 |
+| jewelry | Jewellery & Wearables | 3 |
 | tabletop | Tabletop & Gaming | 10 |
+| food | Play Food | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.
 
 ## Regenerating this table

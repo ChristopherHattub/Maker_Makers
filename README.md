@@ -13,7 +13,7 @@ No build step and no dependencies: it is plain HTML, CSS and JavaScript, so it r
 ├── js/
 │   ├── programs.js       # Slot registry: GENERATORS and BUNDLES (map regions)
 │   ├── worldmap.js       # Homepage world map
-│   ├── workshop.js       # Workshop 3D editor
+│   ├── workshop*.js      # Workshop 3D editor
 │   ├── guides.js         # Printing guides page: link list and search
 │   └── app.js            # Router (#/generator, #/workshop, #/map, #/guides), viewer, printer map
 ├── data/                 # Printer listings (verified) and OSM candidates

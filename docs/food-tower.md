@@ -27,7 +27,7 @@ The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/b
 
 ## Physics
 
-Rapier 0.14.0 (Apache 2.0) is self-hosted in `vendor/rapier/` with its WebAssembly inlined, about 2 MB. It loads only when a game starts (or in the standalone download, where the engine inlines `vendorScripts`).
+Rapier 0.14.0 (Apache 2.0) is self-hosted in `vendor/rapier/` with its WebAssembly inlined, about 2 MB. It loads only when a game starts.
 
 Collision shapes are a cylinder or a box with a narrower foot (`bodyOf`). **Do not use convex hulls**: resting flat on each other they creep and never settle, in every Rapier version tried (0.12 to 0.21).
 

@@ -1,6 +1,6 @@
 # Hanukkah generators (slots 155-159 and 161)
 
-Group `hanukkah` in `js/programs.js`. All six are unprinted; every claim about fit and clearance is unproven until a real print. Each page embeds its own copy of the geometry kit (as the Fidget Spinner does); the Hebrew block letters are drawn as stroke polylines in each page (`HEB`), because the site loads no fonts. **Letter shapes are hand drawn: check them with someone who reads Hebrew before relying on them.**
+Group `hanukkah` in `js/programs.js`. All six are unprinted; every claim about fit and clearance is unproven until a real print. Each page embeds its own copy of the geometry kit (as the Fidget Spinner does); the Hebrew letters are embedded in each page, because the site loads no fonts. The **Dreidel Creator** uses real outlines (`HEBG`) traced from Liberation Sans Bold (SIL Open Font License 1.1) for Nun, Gimel, Hey, Shin and Pe, with precomputed inward offsets so the raised letters get stepped walls about 35 degrees from vertical; the shin is wide (1.22 times its height), so letters shrink to fit narrow faces. The **Gelt Coins & Chain** and **Hanukkah Fidgets** pages still have the older hand-drawn stroke letters (`HEB`); **those shapes are crude: check them with someone who reads Hebrew before relying on them.**
 
 | Slot | Page | What it is |
 | --- | --- | --- |

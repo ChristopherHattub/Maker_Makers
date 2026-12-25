@@ -5,7 +5,7 @@
       // o: { looks: [{ label, values }], cats: [{ key, label, items, show(params), only: RegExp of the pieces to draw, with: extra params, view }],
       //      paints: [[label, param key]], own(params, key): colour index of the style itself, base(): params, picture(params, got), sheet: url, surprise() }
       function styleTab(o) {
-        var api = null, open = 'looks', nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
+        var api = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
         var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
         function el(tag, cls, text, on) {
           var n = document.createElement(tag);
@@ -93,28 +93,35 @@
         }
         function each(root, fn) { Array.prototype.forEach.call(root.querySelectorAll('button'), fn); }
         function shown(c) { return !c.show || c.show(api.params); }
+        function row(title, cat) { // a heading and one scrolling row of cards, about three and a half in view
+          var sec = el('section', 'mm-dress-sec'), strip = el('div', 'mm-dress-row');
+          sec.appendChild(el('span', 'mm-dress-label', title)); sec.appendChild(strip); sec.cat = cat; nodes.secs.push(sec); nodes.box.appendChild(sec);
+          return strip;
+        }
         function drawBox() {
-          var box = nodes.box, w = o.cats.filter(function (x) { return x.key === open; })[0], grid = el('div', 'mm-dress-grid');
-          queue = []; waiting = []; box.innerHTML = '';
-          if (open === 'looks') {
-            grid.className += ' mm-dress-grid--big';
-            o.looks.forEach(function (l) {
-              grid.appendChild(card(l.label, 'look-' + l.label, function () { api.setParams(l.values); }, function () { return Object.keys(l.values).every(function (k) { return api.params[k] === l.values[k]; }); }));
-            });
-            box.appendChild(grid);
-          } else if (w) {
-            w.items.forEach(function (it, i) { grid.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
-            box.appendChild(grid);
-          } else {
-            box.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
-            var sp = el('div'); sp.style.height = '0.8rem'; box.appendChild(sp);
-            o.paints.forEach(function (c) { box.appendChild(dots(c[0], c[1])); });
+          var box = nodes.box;
+          queue = []; waiting = []; nodes.secs = []; box.innerHTML = '';
+          var strip = row('Looks', null);
+          o.looks.forEach(function (l) {
+            strip.appendChild(card(l.label, 'look-' + l.label, function () { api.setParams(l.values); }, function () { return Object.keys(l.values).every(function (k) { return api.params[k] === l.values[k]; }); }));
+          });
+          o.cats.forEach(function (w) {
+            var s = row(w.label, w);
+            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
+          });
+          if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
+            var col = el('section', 'mm-dress-sec');
+            col.appendChild(el('span', 'mm-dress-label', 'Colours'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
+            o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
+            box.appendChild(col);
           }
           sync();
         }
         function sync() {
           if (!nodes.box) return;
-          each(nodes.pills, function (b) { b.setAttribute('aria-pressed', String(b.name === open)); if (b.cat) b.hidden = !shown(b.cat); });
+          (nodes.secs || []).forEach(function (s) { s.hidden = !!s.cat && !shown(s.cat); });
           each(nodes.box, function (b) { if (b.sync) b.sync(); });
         }
         return {
@@ -124,11 +131,6 @@
               var top = el('div', 'mm-dress-actions');
               top.appendChild(el('button', 'mm-btn mm-btn--solid', 'Surprise me!', function () { api.setParams(o.surprise()); }));
               container.appendChild(top);
-              nodes.pills = el('div', 'mm-dress-pills');
-              [{ key: 'looks', label: 'Looks' }].concat(o.cats, [{ key: 'colours', label: 'Colours' }]).forEach(function (c) {
-                var b = el('button', 'mm-dress-pill', c.label, function () { open = c.key; drawBox(); }); b.name = c.key; b.cat = c; nodes.pills.appendChild(b);
-              });
-              container.appendChild(nodes.pills);
               nodes.box = el('div', 'mm-dress-box'); container.appendChild(nodes.box);
               var foot = el('div', 'mm-dress-actions');
               function toggle(label, f) {
@@ -136,10 +138,10 @@
                 function show() { b.textContent = label + (f() ? ': on' : ': off'); b.setAttribute('aria-pressed', String(f())); }
                 show(); foot.appendChild(b);
               }
-              toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; });
-              container.appendChild(foot);
-              var btn = document.getElementById('mm-tab-styles'), first = true; // the pictures wait until the tab is first opened
-              if (btn) btn.addEventListener('click', function () { if (first) { first = false; drawBox(); } });
+              if (typeof Stage !== 'undefined') { toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; }); container.appendChild(foot); } // pages without the game stage have no toggles
+              var btn = document.getElementById('mm-tab-styles'), first = true; 
+              function open1() { if (first) { first = false; drawBox(); } }
+              setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
               sync();
             } },
           sync: sync, cards: cards

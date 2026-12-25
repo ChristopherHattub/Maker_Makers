@@ -22,7 +22,7 @@
         L.temple = 21.5 * hk;
         for (i = 0; i < n; i++) {
           var t = i / Math.max(n - 1, 1), f = lerp(1, 0.7, t) * tk;
-          L.rings.push({ r: 3.2 * f, w: 7.9 * f, h: 11.8 * f });
+          L.rings.push({ r: 3.2 * lerp(1, 0.88, t) * tk, w: 7.9 * f, h: 11.8 * f });
         }
         L.rings.forEach(function (a, i) {
           var b = L.rings[i + 1];
@@ -56,7 +56,7 @@
         var hatOn = Math.round(p.hat), knot = hatOn && [8, 9].indexOf(hatOn) < 0 ? 0 : Math.round(p.knot), tk = p.armSize / 100;
         var dome = ell([0, L.hc[1], 0], L.hr), cheek = p.cheeks / 100, up = L.hc[1] - 8.4 * hk; // up: height of the eyes
         var cheeks = [-1, 1].map(function (s) { return ell([s * 11.6 * hk, up - 1.6, 10.6 * hk], [(9 + 2.4 * cheek) * hk, 9.4 * hk, (8.4 + 2.4 * cheek) * hk]); });
-        var face = any([function (x, y, z) { return dome(x, y, z + 3 + 0.15 * (y - 17)) * 0.98; }].concat(cheeks), 5); // the dome leans back
+        var face = any([function (x, y, z) { return dome(x, y, z + 3 + 0.15 * (y - 17)) * 0.98; }].concat(cheeks), 8); // the dome leans back
         var stalk = function (x, y, z) { return Math.max(Math.hypot(x, z) - 15.4 * Math.sqrt(hk) + 0.1 * (y - 12), y - L.hc[1]); };
         var skirt = L.arms.map(function (arm) { return around(cap([0, 7, 7], [0, 4.8 * tk, 21], 7.4, 6.4 * tk), arm.a, 0); });
         var body = any([any([face, stalk], 6)].concat(skirt), 4), mainF = body;

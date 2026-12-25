@@ -1,0 +1,63 @@
+/* Garden theme: a sunny sky, leafy panels and the builder's own bits (toolbar, stamp chip, inspector). */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.birdhouse {
+  --s-bg: #e6f5da; --s-panel: #fcfff8; --s-panel-a: rgba(252, 255, 248, 0.97); --s-accent: #2f7d3b; --s-accent-dim: rgba(70, 150, 80, 0.4);
+  --s-text: #24402a; --s-muted: #4f6e54; --s-amber: #a8620a; --s-green: #1f7f5c; --s-edge: #b9dfa3;
+  --s-card: #f0f9e8; --s-card-a: rgba(252, 255, 248, 0.92);
+  --s-stage: radial-gradient(circle at 16% 17%, #fff 0 5%, transparent 5.3%), radial-gradient(circle at 21% 14%, #fff 0 7%, transparent 7.3%), radial-gradient(circle at 27% 17%, #fff 0 5%, transparent 5.3%),
+    radial-gradient(circle at 74% 24%, #fff 0 4%, transparent 4.3%), radial-gradient(circle at 78% 21%, #fff 0 6%, transparent 6.3%), radial-gradient(circle at 83% 24%, #fff 0 4%, transparent 4.3%), linear-gradient(180deg, #8fd0fb 0%, #c8eaff 52%, #eefaf0 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(#d3ecc2 12%, transparent 13%), radial-gradient(#d3ecc2 12%, transparent 13%);
+  background-size: 44px 44px; background-position: 0 0, 22px 22px;
+}
+.birdhouse .mm-tab, .birdhouse .mm-btn, .birdhouse .mm-acc-title, .birdhouse .mm-gen-title { letter-spacing: 0.02em; }
+.birdhouse .mm-tab[aria-selected="true"] { background: #2f7d3b; color: #fff; }
+.birdhouse .mm-swatch { background: #f0f9e8; border-radius: 12px; }
+.birdhouse .mm-printchip, .birdhouse .mm-printlist, .birdhouse .mm-toast, .birdhouse .mm-viewport .mm-btn { background: rgba(252, 255, 248, 0.94); color: #24402a; }
+.birdhouse .mm-stage canvas { touch-action: none; }
+.birdhouse .mm-dress-pill { min-height: 38px; }
+.birdhouse .is-lift { touch-action: pan-y; cursor: grab; }
+.birdhouse .mm-dress-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.birdhouse .mm-btn:disabled { opacity: 0.45; }
+.mm-bld-actions .mm-btn { flex: 0 1 auto; padding-inline: 0.9rem; }
+.mm-bld-actions .mm-btn--solid { flex: 1; }
+.mm-bld-note { margin: 0 0 0.7rem; color: var(--s-muted); font-size: 0.88rem; line-height: 1.4; }
+.mm-bld-paints .mm-dress-dot { width: 44px; height: 44px; }
+.mm-bld-carry { position: fixed; left: -44px; top: -44px; width: 88px; height: 88px; z-index: 60; pointer-events: none; background: center / contain no-repeat; filter: drop-shadow(0 8px 6px rgba(20, 60, 30, 0.35)); }
+.mm-bld-carry.is-drop { left: -22px; top: -22px; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50% 50% 50% 8px; }
+.mm-bld-carry.is-over { opacity: 0; }
+.mm-bld-bar { position: absolute; z-index: 6; left: 50%; bottom: 3.1rem; transform: translateX(-50%); max-width: calc(100% - 1rem); padding: 0.45rem 0.6rem; background: rgba(252, 255, 248, 0.96); border-radius: 18px; box-shadow: 0 3px 0 var(--s-edge), 0 8px 22px rgba(30, 70, 40, 0.18); font-family: var(--s-font); color: var(--s-text); }
+.mm-bld-bar.is-top { bottom: auto; top: 3.4rem; }
+.mm-bld-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem; }
+.mm-bld-row b { font-weight: 600; font-size: 0.92rem; margin-right: 0.3rem; }
+.mm-bld-tool { min-width: 38px; min-height: 38px; padding: 0 0.7rem; border: 0; border-radius: 999px; background: #e4f3d8; color: var(--s-text); font: 600 0.88rem var(--s-font); cursor: pointer; }
+.mm-bld-tool:hover { background: #d2ebc0; }
+.mm-bld-tool:active { transform: scale(0.93); }
+.mm-bld-tool:focus-visible { outline: 3px solid var(--s-accent); outline-offset: 2px; }
+.mm-bld-dots { display: flex; gap: 0.35rem; margin-top: 0.4rem; padding: 0.25rem; overflow-x: auto; }
+.mm-bld-dots .mm-dress-dot { flex: 0 0 auto; width: 30px; height: 30px; }
+.mm-bld-chip { position: absolute; z-index: 6; left: 50%; top: 3.3rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.35rem 0.3rem 1rem; background: #2f7d3b; color: #fff; border-radius: 999px; font: 600 0.92rem var(--s-font); white-space: nowrap; box-shadow: 0 4px 12px rgba(30, 70, 40, 0.25); }
+.mm-bld-chip .mm-bld-tool { min-height: 34px; }
+.mm-bld-bar[hidden], .mm-bld-chip[hidden] { display: none; }
+.mm-bld-inspector { margin: 0.4rem 0 1rem; padding: 0.7rem 0.9rem; background: var(--s-card); border-radius: 14px; font-size: 0.88rem; }
+.mm-bld-inspector ul { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+.mm-bld-inspector li { padding-left: 1.5rem; position: relative; line-height: 1.35; }
+.mm-bld-inspector li::before { content: '!'; position: absolute; left: 0; top: 0.05rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: #f2b13c; color: #3d2a00; font-size: 0.75rem; font-weight: 700; text-align: center; line-height: 1.05rem; }
+.mm-bld-inspector li.is-ok::before { content: '\2713'; background: #2f7d3b; color: #fff; }
+.mm-embed .mm-bld-inspector { display: none; }
+@media (max-width: 860px) {
+  .mm-bld-paints .mm-dress-dot { width: 48px; height: 48px; }
+  .mm-bld-slot { position: sticky; top: 0; z-index: 5; }
+  .mm-bld-bar.is-panel { position: static; transform: none; max-width: none; margin: 0 0 0.7rem; padding: 0.4rem 0.5rem; background: #e4f3d8; box-shadow: none; }
+  .mm-bld-bar.is-panel .mm-bld-tool { background: #fcfff8; min-height: 44px; min-width: 44px; }
+  .mm-bld-bar.is-panel .mm-dress-dot { width: 38px; height: 38px; }
+  .birdhouse .mm-dress-pills { flex-wrap: nowrap; overflow-x: auto; width: 0; min-width: 100%; padding: 0.1rem 0 0.4rem; scrollbar-width: none; }
+  .is-panel .mm-bld-dots { width: 0; min-width: 100%; box-sizing: border-box; }
+  /* the cards are one strip you swipe sideways, so dragging a card up always takes it into the garden */
+  .birdhouse .mm-dress-box .mm-dress-grid { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 5.3rem; margin-bottom: 0.6rem; overflow-x: auto; overscroll-behavior-x: contain; width: 0; min-width: 100%; box-sizing: border-box; padding: 0.15rem 0.15rem 0.5rem; }
+  .birdhouse .mm-dress-box.is-one .mm-dress-grid { grid-template-rows: auto; }
+  .birdhouse .is-lift { touch-action: pan-x; }
+  .mm-bld-note { margin-bottom: 0.45rem; font-size: 0.84rem; }
+  .birdhouse .mm-dress-pill { flex: 0 0 auto; min-height: 44px; }
+  .mm-bld-chip { top: 3rem; }
+}

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
+  <script src="shared/style-cards.js"></script>
 </head>
 <body class="mm-gen">
   <script src="shared/fonts-text.js"></script>
@@ -939,6 +940,88 @@
       var BORDERS = [['line', 'Border line'], ['none', 'No border']];
       var MIRRORS = [['mirror', 'Mirrored (prints ready to stamp)'], ['normal', 'Reads normally (preview only)']];
 
+      // -----------------------------------------------------------------------
+      // Styles tab: picture cards for every choice (programs/shared/style-cards.js). Each card is drawn from build() with that one choice changed.
+      // The pictures read normally even when the stamp itself is mirrored, so you can see what each choice makes.
+      // -----------------------------------------------------------------------
+      var nameUI = null;
+      function pictureOf(over) {
+        var saved = Object.assign({}, state), savedNote = noteEl, p = {};
+        MM_GENERATOR.parameters.forEach(function (q) { p[q.key] = q.value; });
+        Object.assign(p, over.params || {});
+        try {
+          Object.assign(state, over.state || {});
+          noteEl = null;
+          if (!(over.state && over.state.mirror)) state.mirror = 'normal'; // the Mirroring cards set it themselves
+          var lines = String(state.text).split('\n').slice(0, 2).map(function (l) { return l.slice(0, 12); }).join('\n');
+          state.text = lines.trim() ? lines : 'STAMP';
+          return build(p);
+        } finally { Object.assign(state, saved); noteEl = savedNote; }
+      }
+      function lookItem(look) {
+        return {
+          label: look.label,
+          apply: function (api) { Object.keys(look.state).forEach(function (k) { state[k] = look.state[k]; }); api.setParams(look.params); if (nameUI) nameUI(); },
+          active: function () { return Object.keys(look.state).every(function (k) { return state[k] === look.state[k]; }); },
+          pic: function () { return pictureOf({ state: Object.assign({}, look.state, { mirror: 'normal' }), params: look.params }); }
+        };
+      }
+      function pickItems(key, list, short, extra) {
+        return list.map(function (o) {
+          return {
+            label: short ? short[o[0]] || o[1] : o[1],
+            apply: function (api) { state[key] = o[0]; api.rebuild(); },
+            active: function () { return state[key] === o[0]; },
+            pic: function () { var s = Object.assign({}, extra && extra(o[0])); s[key] = o[0]; return pictureOf({ state: s }); }
+          };
+        });
+      }
+      var LAYOUT_SHORT = { stack: 'Icon above', side: 'Icon beside', text: 'Text only', icon: 'Icon only', seal: 'Round seal' };
+      var HANDLE_SHORT = { grip: 'Tapered grip', none: 'Flat plate' }, MIRROR_SHORT = { mirror: 'Mirrored', normal: 'Reads normally' };
+      var iconItems = ICON_IDS.map(function (id) {
+        return {
+          label: ICONS[id].label,
+          apply: function (api) { state.icon = id; if (state.layout === 'text') state.layout = 'stack'; api.rebuild(); },
+          active: function () { return state.icon === id; },
+          pic: function () { return pictureOf({ state: { icon: id, layout: 'icon', shape: 'circle' } }); }
+        };
+      });
+      var cards = window.MMCards.tab({
+        id: 'design', label: 'Styles', hint: 'Type your text, tap a look or an icon, then fine-tune it in Parametric',
+        head: function (container, api) {
+          var box = document.createElement('div'), lab = document.createElement('label'), ta = document.createElement('textarea');
+          box.className = 'mm-slider'; lab.textContent = 'Your text (up to 5 lines; a round seal puts line 1 on top, line 2 underneath)';
+          ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.rows = 3; ta.maxLength = 100; ta.placeholder = 'Type here (new line = new row)'; ta.spellcheck = false; ta.autocomplete = 'off'; ta.value = state.text;
+          ta.addEventListener('input', function () { state.text = ta.value; api.rebuild(); cards.refresh(); });
+          box.appendChild(lab); box.appendChild(ta); container.appendChild(box);
+          noteEl = document.createElement('p'); noteEl.className = 'mm-note'; container.appendChild(noteEl);
+          var help = document.createElement('p');
+          help.className = 'mm-note'; help.textContent = 'The stamp prints with the raised design facing up and the handle on the bed, with no supports. Flip it over to use: the design is mirrored so it stamps the right way round.';
+          container.appendChild(help);
+          nameUI = function () { ta.value = state.text; };
+          refreshUI = function () { nameUI(); api.rebuild(); };
+          setTimeout(function () { api.centerCamera('iso'); }, 60);
+        },
+        looks: LOOKS.map(lookItem),
+        rows: [
+          { title: 'Layout', items: pickItems('layout', LAYOUTS, LAYOUT_SHORT) },
+          { title: 'Icon', show: function () { return state.layout !== 'text'; }, items: iconItems },
+          { title: 'Font', show: function () { return state.layout !== 'icon'; }, items: pickItems('font', FONT_IDS.map(function (k) { return [k, FONTDATA[k].label]; })) },
+          { title: 'Capitals', show: function () { return state.layout !== 'icon'; }, items: pickItems('caps', [['typed', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']]) },
+          { title: 'Alignment', show: function () { return state.layout !== 'icon' && state.layout !== 'seal'; }, items: pickItems('align', [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']]) },
+          { title: 'Plate shape', show: function () { return state.layout !== 'seal'; }, items: pickItems('shape', SHAPES) },
+          { title: 'Handle', items: pickItems('handle', HANDLES, HANDLE_SHORT) },
+          { title: 'Border', items: pickItems('border', BORDERS) },
+          { title: 'Mirroring', items: pickItems('mirror', MIRRORS, MIRROR_SHORT) }
+        ],
+        surprise: function (api) {
+          var pick = function (l) { return l[Math.floor(Math.random() * l.length)]; };
+          lookItem(pick(LOOKS)).apply(api);
+          state.icon = pick(ICON_IDS); state.font = pick(FONT_IDS); state.shape = pick(SHAPES)[0];
+          api.rebuild();
+        }
+      });
+
       window.MM_GENERATOR = {
         code: 'MM-115',
         sculpt: false,
@@ -979,111 +1062,7 @@
           { label: 'Small and neat', values: { textHeight: 6, spacing: 0.4, bold: 0.1, iconSize: 14, plateT: 2.4, relief: 1.2, borderW: 1, pad: 3, gripBase: 65, gripH: 10 } }
         ],
 
-        tabs: [{
-          id: 'design',
-          label: 'Design',
-          hint: 'Type your text, pick an icon and a font, then tune the sliders',
-          mount: function (container, api) {
-            var h = function (tag, attrs, text) {
-              var node = document.createElement(tag);
-              Object.keys(attrs || {}).forEach(function (k) {
-                if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), attrs[k]);
-                else node.setAttribute(k, attrs[k]);
-              });
-              if (text) node.textContent = text;
-              return node;
-            };
-            var field = function (label, control) {
-              var wrap = h('div', { class: 'mm-slider' });
-              var head = h('div', { class: 'mm-slider-head' });
-              head.appendChild(h('label', {}, label));
-              wrap.appendChild(head);
-              wrap.appendChild(control);
-              return wrap;
-            };
-            var select = function (key, options) {
-              var sel = h('select', {});
-              options.forEach(function (o) { sel.appendChild(h('option', { value: o[0] }, o[1])); });
-              sel.value = state[key];
-              sel.addEventListener('change', function () { state[key] = sel.value; syncFields(); api.rebuild(); });
-              return sel;
-            };
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Your stamp'));
-            var selLayout = select('layout', LAYOUTS);
-            container.appendChild(field('Layout', selLayout));
-            var ta = h('textarea', { rows: '3', maxlength: '100', placeholder: 'Type here (new line = new row)', spellcheck: 'false', autocomplete: 'off' });
-            ta.value = state.text;
-            ta.addEventListener('input', function () { state.text = ta.value; api.rebuild(); });
-            var fText = field('Text (up to 5 lines; round seal uses line 1 on top, line 2 underneath)', ta);
-            container.appendChild(fText);
-            var selFont = select('font', FONT_IDS.map(function (k) { return [k, FONTDATA[k].label]; }));
-            var selCase = select('caps', [['typed', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']]);
-            var selAlign = select('align', [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']]);
-            var fFont = field('Font', selFont), fCase = field('Capitals', selCase), fAlign = field('Alignment', selAlign);
-            container.appendChild(fFont); container.appendChild(fCase); container.appendChild(fAlign);
-            noteEl = h('p', { class: 'mm-note' });
-            container.appendChild(noteEl);
-
-            var hIcon = h('h3', { class: 'mm-group-title' }, 'Icon');
-            container.appendChild(hIcon);
-            var chips = h('div', { class: 'mm-icon-chips' }), iconBtns = {};
-            ICON_IDS.forEach(function (id) {
-              var btn = h('button', {
-                class: 'mm-icon-chip', type: 'button', title: ICONS[id].label, 'aria-pressed': String(id === state.icon),
-                onclick: function () { state.icon = id; refreshUI(); api.rebuild(); }
-              });
-              btn.innerHTML = iconSvg(id) + '<span>' + ICONS[id].label + '</span>';
-              iconBtns[id] = btn;
-              chips.appendChild(btn);
-            });
-            container.appendChild(chips);
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Plate and handle'));
-            var selShape = select('shape', SHAPES), selHandle = select('handle', HANDLES), selBorder = select('border', BORDERS), selMirror = select('mirror', MIRRORS);
-            var fShape = field('Plate shape', selShape);
-            container.appendChild(fShape);
-            container.appendChild(field('Handle', selHandle));
-            container.appendChild(field('Border', selBorder));
-            container.appendChild(field('Mirroring', selMirror));
-            container.appendChild(h('p', { class: 'mm-note' }, 'The stamp prints with the raised design facing up and the handle on the bed, with no supports. Flip it over to use: the design is mirrored so it prints the right way round on paper. Use a firm ink pad and press straight down.'));
-
-            var syncFields = function () {
-              var lay = state.layout;
-              fText.hidden = lay === 'icon';
-              fFont.hidden = fCase.hidden = lay === 'icon';
-              fAlign.hidden = lay === 'icon' || lay === 'seal';
-              hIcon.hidden = chips.hidden = lay === 'text';
-              fShape.hidden = lay === 'seal';
-            };
-            syncFields();
-
-            container.appendChild(h('h3', { class: 'mm-group-title' }, 'Quick looks'));
-            var looks = h('div', { class: 'mm-chips' });
-            LOOKS.forEach(function (look) {
-              looks.appendChild(h('button', {
-                class: 'mm-chip', type: 'button', 'aria-pressed': 'false',
-                onclick: function () {
-                  Object.keys(look.state).forEach(function (k) { state[k] = look.state[k]; });
-                  api.setParams(look.params);
-                  refreshUI();
-                  api.toast(look.label + ' applied');
-                }
-              }, look.label));
-            });
-            container.appendChild(looks);
-            container.appendChild(h('p', { class: 'mm-note' }, 'Fonts are open-licence (SIL OFL). Thin script fonts print best large and a little bold. Keep letters at least 5 mm tall for a clean imprint.'));
-
-            refreshUI = function () {
-              ta.value = state.text; selLayout.value = state.layout; selFont.value = state.font; selCase.value = state.caps;
-              selAlign.value = state.align; selShape.value = state.shape; selHandle.value = state.handle; selBorder.value = state.border; selMirror.value = state.mirror;
-              Object.keys(iconBtns).forEach(function (k) { iconBtns[k].setAttribute('aria-pressed', String(k === state.icon)); });
-              syncFields();
-              api.rebuild();
-            };
-            setTimeout(function () { api.centerCamera('iso'); }, 60);
-          }
-        }],
+        tabs: [cards.tab],
 
         build: function (p) { return build(p); }
       };

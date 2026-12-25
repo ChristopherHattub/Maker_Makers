@@ -146,6 +146,7 @@
 
       function dressChick(p, R, L, o) {
         var key = o.key, g = L.g, outfit = Math.round(p.outfit), hold = Math.round(p.hold), col = o.col, skin = o.skin;
+        o.headKey = '|' + p.tuft + ',' + p.tuftSize;
         wearHead(p, R, L, o);
         // ---- outfits: a layer just outside the skin of each body piece ----
         key('outfit', 'wingSize'); R.key += hold ? 1 : 0;
@@ -187,6 +188,6 @@
         // ---- neck and wing ----
         key('neck', 'outfit', 'wingSize'); R.key += hold ? 1 : 0;
         wearNeck(p, R, { bone: 'chest', y: 38.8, z: L.cc[2], lift: outfit ? 0.5 : 0, box: Object.assign({ reach: 0.9, avoid: wings.concat([['head', g + 1]]) }, o.boxes.chest, { cell: o.fine + 0.1 }) }, o);
-        key('hold', 'holdSize', 'wingSize');
+        key('hold', 'holdSize', 'wingSize', 'outfit');
         carry(p, R, { bone: 'wingR', bed: BED, x: L.wingX + 3.4, z: 9, lean: 0.16, avoid: [['head', g + 1.8], ['chest', g + 1.2]] }, o); // against the outside of the wing, leaning out past the head
       }
