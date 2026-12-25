@@ -777,5 +777,17 @@
     "sat": 80,
     "light": 60
   },
+  "crocs-faceplate": {
+    "hue": 205,
+    "sat": 75,
+    "light": 76,
+    "stand": true,
+    "hide": [
+      "pins"
+    ]
+  },
+  "food-tower": {
+    "hue": 30
+  },
   "trophy-maker": {"query": "start=grand", "hue": 44, "sat": 92, "light": 60}
 }

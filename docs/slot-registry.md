@@ -38,6 +38,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 138 | Built: Character Creator (tabletop mini: name, race, class, pose, companion, base). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
+| 162 | Built: Crocs Faceplate (clog faceplate with snap pegs; flat by default; unprinted). |
 | 165 | Built: Trophy Maker (build on an empty table with 65 Blender parts, [trophy-maker.md](trophy-maker.md); unprinted). |
 | 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf is built but not merged). |
 | 167 | Built: Flexi Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
@@ -47,6 +48,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 171 | Built: Flexi Snake (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 172 | Built: Flexi Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Flexi Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 200 | Built: Food Tower (stacking game, [food-tower.md](food-tower.md)). |
 | 184 | Built: Flexi Whale (dress-up flexi with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
 | 179 | Built: Flexi Crow & Raven (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
 | 180 | Built: Flexi Seagull (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
@@ -71,7 +73,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 125 | Built: Frog & Toad (tree frog, bullfrog, toad; open mouth, tongue and fly, lily pad). |
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 170 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
@@ -206,7 +208,9 @@ Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
+| 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (size presets, hole-grid snap pegs, separate pins or one piece, raised or inlaid name, patterns, optional dome; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
+| 200 | Food Tower | toys | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
 | 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |

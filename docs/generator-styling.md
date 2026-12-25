@@ -66,6 +66,9 @@ Keep those exact tags; the generator pages and tools rely on them.
 | `printMeshes(params, api, built)` | no | Returns the meshes that are really printed, when they differ from the display pose (see [Display pose and print plate](#display-pose-and-print-plate)). |
 | `printReady()` | no | Returns false while the generator is still making the mesh that is really printed (for example a fine mesh made in a background worker). The live print check waits and retries every 300 ms instead of calling `printMeshes` early. |
 | `coloredTabs` | no | Array of generator tab ids that show the part colors (mesh `color` fields and Color-tab paint) instead of the neutral Parametric grey. Holiday Tree's Decorate tab uses it. |
+| `modelTabLabel`, `modelTitle`, `modelLockedHint` | no | Other names for the Parametric tab and its heading, and the tooltip while `api.lockModel(true)` disables the tab. Food Tower. |
+| `hideColorTab` | no | Leaves out the Color tab. |
+| `printButton` | no | `true` replaces the Print tab with a green PRINT button at the bottom right of the 3D view (also `api.print()`). Its popup is the consent modal with a file name field and Export .OBJ. |
 | `hideModelTab` | no | Hides the Parametric tab. Move its controls into a generator tab with `api.takeParams()` (Holiday Tree does). |
 | `showcase` | no | Jewellery render for one tab (see [Showcase render](#showcase-render)). |
 | `minFrame` | no | Smallest model size in mm the camera frames (default 120). Set it for small models. |
@@ -169,7 +172,7 @@ Parameters are sliders only when they are real quantities. Categorical parameter
 
 - **Two options**: two buttons side by side, both always visible, the selected one highlighted (`.mm-toggle`). This covers every on/off switch.
 - **Three or more options**: a dropdown (`<select>`), or a wrapping row of buttons (`.mm-toggle--many`, two per row, three per row for three, six or more than four options) when the parameter sets `buttons: true` or the generator sets `cfg.optionButtons: true`. `buttons: false` on a parameter keeps its dropdown.
-- **Picture pickers** (`choices: [{ label, svg }]`, see Key Clicker's body shape) stay as icon buttons, with any number of options.
+- **Picture pickers** (`choices: [{ label, svg }]`, see Key Clicker's body shape) stay as icon buttons, with any number of options. Add `dots: true` for square pictures with a circle under each that fills green when picked (Food Tower's plaque).
 - **Picture tiles** (`choices` with `tiles: true`, see the Dice Tower): rounded square pictures with the name underneath and a green border on the selected one, `cols` per row (default 3; use 2 for a pair). A choice has a `label` and either `svg` (drawn in an 80 x 80 box) or `img` (an address, a data URI, or a function of the parameters that returns one). Optional: `value` (default: its position), for choices that stand for a size, and `note`, a small second line. Keep `min`, `max` and `step` on the parameter for the checks.
 
 A slider can also have `icon: function (value) { return '<svg …>'; }`, a small drawing beside its title that follows the value, and `warn: function (value) { return 'text' or ''; }`, a message that shows under the slider for six seconds when it is moved to a value that needs one.

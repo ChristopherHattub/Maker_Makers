@@ -49,6 +49,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [giraffe-zebra-stacker.md](giraffe-zebra-stacker.md) | Giraffe & Zebra Stackers (slot 130): keyed rod, neck rings, stamps, head shapes, toppers, print layout, check notes. |
 | [mangle-walker.md](mangle-walker.md) | The Mangle Rack Walker (slot 137): racetrack rack and crank gear, guide grooves, tooth geometry, mesh simulation, print notes. |
 | [marble-run.md](marble-run.md) | The Marble Run (slot 109): zigzag tower layout, support-free track profile, the ball simulation |
+| [food-tower.md](food-tower.md) | The Food Tower (slot 200): stacking game, Rapier physics, the foods, how undersides slope to print without supports |
 | [nutcracker.md](nutcracker.md) | The Nutcracker (slot 108): print-in-place jaw (quarter disc in a concentric bowl on diamond pins), hats, tolerance, how it was checked. |
 | [stamp-maker.md](stamp-maker.md) | The Stamp Maker (slot 115): mirrored relief text and icons on a plate with a one-piece tapered grip, layouts, icon list |
 | [gravity-walker.md](gravity-walker.md) | The Gravity Walker (slot 122): a ramp-walking toy with print-in-place rear legs, the walking simulation and how to retune it |
@@ -82,6 +83,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |
 | [printability-ci.md](printability-ci.md) | The GitHub Actions printability check: per-generator jobs, when they run, the known-errors baseline |
+| [crocs-faceplate.md](crocs-faceplate.md) | The Crocs Faceplate (slot 162): hole-grid snap pegs, the two peg builds, dome curve, unverified dimensions |
 | [deployment.md](deployment.md) | Publishing to GitHub Pages |
 | [contributing.md](contributing.md) | Conventions and checklists for changes |
 

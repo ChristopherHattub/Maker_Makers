@@ -710,6 +710,15 @@ const GENERATORS = [
     description: 'A zigzag marble tower: balls roll down sloped tracks, drop through a gap onto the next track and collect in a ramp at the base. Set the marble size (steel or glass), the number of tracks, the width, the slope and the front lip, then open the Simulate tab to drop balls and watch the run work, or click a track to drop one there. Every track has a 45 degree underside, so the tower prints upright with no supports; the rolling is only simulated and untested on a real printer. Paint each track in the Color tool and export .STL.'
   },
   {
+    slot: 200,
+    title: 'Food Tower',
+    bundle: 'toys',
+    category: 'GAMES // STACKING',
+    thumbnailUrl: 'assets/thumbnails/food-tower.svg',
+    programUrl: 'programs/food-tower.html',
+    description: 'A stacking game that ends in a 3D print. A chef hat swings burgers, donuts, cake, sushi and two dozen more foods over a plate; let go within four seconds and pile them as high as you can. Real physics lets them lean and topple, and the size, toppings, colors and landing spot change every time, so every tower is different. When you are done, set its size, add a name plaque and press Print to download your own tower as a colored .OBJ. Every food is flat, sturdy and beveled underneath, so towers print with few or no supports.'
+  },
+  {
     slot: 106,
     title: 'Console Faceplate',
     bundle: 'toys',
@@ -1059,6 +1068,15 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/hanukkah-fidgets.svg',
     programUrl: 'programs/hanukkah-fidgets.html',
     description: 'A dreidel fidget spinner: a four-lobed spinner with the Hebrew letters Nun, Gimel, Hey and Shin (or Pe) on the arms and a dreidel or Star of David emblem on a print-in-place hub, or a 608 bearing version. Also Star of David six-arm, menorah three-arm and weighted versions. Paint parts in the Color tool and export .STL.'
+  },
+  {
+    slot: 162,
+    title: 'Crocs Faceplate',
+    bundle: 'jewelry',
+    category: 'WEARABLES // SHOE CHARMS',
+    thumbnailUrl: 'assets/thumbnails/crocs-faceplate.svg',
+    programUrl: 'programs/crocs-faceplate.html',
+    description: 'A faceplate that covers the top of a clog and snaps into its charm holes with two to four split pegs. Shoe size presets, your measured hole spacing and tolerance, six outlines, cut-out patterns, a raised name and border, separate snap pins or a one-piece build, and an optional dome curve. Defaults print flat with no supports. Paint parts in the Color tool and export .STL. Not made or endorsed by Crocs.'
   },
   {
     slot: 161,

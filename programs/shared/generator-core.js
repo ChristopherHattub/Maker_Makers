@@ -119,10 +119,11 @@
   ];
 
   // Consent gate shown before a file download. Confirm runs the download; Cancel or Esc closes.
-  function confirmDownload(label, proceed) {
+  // print (cfg.printButton) turns it into the PRINT popup: the file name on top, the terms below, one Export button.
+  function confirmDownload(label, proceed, print) {
     if (document.getElementById('mm-consent')) return;
     var agree = el('input', { type: 'checkbox', id: 'mm-consent-agree' });
-    var go = el('button', { class: 'mm-btn mm-btn--solid', type: 'button', text: 'Confirm & Download', disabled: 'disabled' });
+    var go = el('button', { class: 'mm-btn mm-btn--solid', type: 'button', text: print ? 'Export .OBJ' : 'Confirm & Download', disabled: 'disabled' });
     var prev = document.activeElement;
     function close() {
       document.removeEventListener('keydown', onKey, true);
@@ -141,21 +142,30 @@
       el('p', {}, [el('strong', { text: 'Safety Warning: ' }), document.createTextNode('3D printed objects can shatter or break into small, sharp pieces. Items generated with this tool (such as articulated lanyard links, figures, or small accessories) are a severe choking hazard and are strictly not intended for young children.')]),
       el('p', { text: 'Additionally, if you are generating custom lamp shades or lighting fixtures, do not use them with incandescent bulbs or high-heat sockets. Materials like Matte PLA and Silk PETG will warp, melt, and pose a severe fire hazard.' })
     ];
+    var name = null;
+    if (print) {
+      name = el('input', { type: 'text', id: 'mm-print-name', maxlength: '60', value: $('mm-file-name').value, spellcheck: 'false' });
+      name.addEventListener('input', function () { $('mm-file-name').value = name.value; });
+      items = [
+        el('label', { class: 'mm-file-field' }, [document.createTextNode('File name'), name]),
+        el('p', { class: 'mm-note', text: 'You get a .zip with the .obj file and its colors. Open it in Bambu Studio, OrcaSlicer or PrusaSlicer.' })
+      ].concat(items);
+    }
     var modal = el('div', { class: 'mm-modal', id: 'mm-consent', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mm-consent-title' }, [
       el('div', { class: 'mm-modal-box' }, [
-        el('h2', { id: 'mm-consent-title', class: 'mm-modal-title', text: 'Before you download' }),
+        el('h2', { id: 'mm-consent-title', class: 'mm-modal-title', text: print ? 'Print' : 'Before you download' }),
         el('div', { class: 'mm-modal-body' }, items),
         el('label', { class: 'mm-check mm-modal-agree' }, [agree, el('span', { text: 'I understand and accept these safety risks.' })]),
         el('div', { class: 'mm-modal-actions' }, [
           el('button', { class: 'mm-btn', type: 'button', text: 'Cancel', onclick: close }),
           go
         ])
-      ])
+      ].concat(print ? [disclaimerBlock()] : []))
     ]);
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(modal);
-    agree.focus();
+    (name || agree).focus();
   }
 
   // Optional second warning for models with a specific hazard (cfg.exportWarning = { title, paragraphs, agree }).
@@ -243,6 +253,8 @@
     handle.addEventListener('pointercancel', end);
   }
 
+  function openPrint() { confirmDownload('.OBJ', exportObj, true); }
+
   // Builds the whole page from the config so every generator looks the same.
   function buildShell() {
     var header = el('header', { class: 'mm-gen-header' }, [
@@ -256,7 +268,7 @@
       ])
     ]);
 
-    var tabModel = el('button', { class: 'mm-tab', type: 'button', id: 'mm-tab-model', 'aria-selected': 'true', text: 'Parametric', onclick: function () { setTab('model'); } });
+    var tabModel = el('button', { class: 'mm-tab', type: 'button', id: 'mm-tab-model', 'aria-selected': 'true', text: cfg.modelTabLabel || 'Parametric', onclick: function () { setTab('model'); } });
     var tabColor = el('button', { class: 'mm-tab', type: 'button', id: 'mm-tab-color', 'aria-selected': 'false', text: 'Color tool', onclick: function () { setTab('color'); } });
 
     var tabPrint = el('button', { class: 'mm-tab', type: 'button', id: 'mm-tab-print', 'aria-selected': 'false', text: 'Print', onclick: function () { setTab('print'); } });
@@ -304,7 +316,7 @@
 
     var panel = el('aside', { class: 'mm-panel' }, [
       sheetHandle,
-      el('div', { class: 'mm-tabs', role: 'tablist' }, tabOrder().concat([tabColor, tabPrint])),
+      el('div', { class: 'mm-tabs', role: 'tablist' }, tabOrder().concat(cfg.hideColorTab ? [] : [tabColor], cfg.printButton ? [] : [tabPrint])),
       modelBody
     ].concat(extraTabs.map(function (t) { return t.body; }), [
       colorBody,
@@ -327,7 +339,7 @@
         el('button', { class: 'mm-btn', type: 'button', text: 'Iso', onclick: function () { centerCamera('iso'); } }),
         el('button', { class: 'mm-btn', type: 'button', id: 'mm-colors-toggle', 'aria-pressed': 'true', text: 'Colors', title: 'Show or hide colors in the Parametric view', onclick: function () { toggleColors(); } })
       ])
-    ]);
+    ].concat(cfg.printButton ? [el('button', { class: 'mm-print-btn', type: 'button', id: 'mm-print-btn', text: 'Print', onclick: openPrint })] : []));
 
     var main = el('main', { class: 'mm-main' }, [panel, viewport]);
     setupSheetHandle(main, sheetHandle);
@@ -384,7 +396,7 @@
       return acc;
     });
 
-    dom.modelBody.appendChild(el('h2', { class: 'mm-section-title', text: 'Parametric controls' }));
+    dom.modelBody.appendChild(el('h2', { class: 'mm-section-title', text: cfg.modelTitle || 'Parametric controls' }));
     if (presetsRow) dom.modelBody.appendChild(presetsRow);
     sections.forEach(function (s) { dom.modelBody.appendChild(s); });
 
@@ -518,14 +530,14 @@
         }
         b.appendChild(el('span', { class: 'mm-tile-name', text: c.label }));
         if (c.note) b.appendChild(el('span', { class: 'mm-tile-note', text: c.note }));
-      } else b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span>' + c.label + '</span>';
+      } else b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span>' + c.label + '</span>' + (p.dots ? '<i class="mm-choice-dot"></i>' : '');
       btns.push(b);
     });
     sliderRefs[p.key] = { choices: true, sync: sync };
     sync();
     return el('div', { class: 'mm-slider' }, [
       el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label }), label]),
-      el('div', p.tiles ? { class: 'mm-tiles', role: 'group', 'aria-label': p.label, style: '--mm-cols:' + (p.cols || 3) } : { class: 'mm-choices' }, btns)
+      el('div', p.tiles ? { class: 'mm-tiles', role: 'group', 'aria-label': p.label, style: '--mm-cols:' + (p.cols || 3) } : { class: 'mm-choices' + (p.dots ? ' mm-choices--dots' : '') }, btns)
     ]);
   }
 
@@ -1197,6 +1209,7 @@
     if (res.issues.length) list.appendChild(el('p', { class: 'mm-printnote', text: cfg.supportAdvice || 'Red dots in the 3D view show where. Turn on supports in your slicer, or change the settings until the check is green.' }));
     if (res.issues.length) {
       printMarks = new T.Group();
+      printMarks.name = 'print-marks';   // a page may hide them in a tab of its own
       (res.spots || []).slice(0, 40).forEach(function (sp) {
         var m = new T.Mesh(new T.SphereGeometry(Math.max(1.2, Math.min(4, Math.sqrt(sp.area) / 2.2)), 12, 8), new T.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.55, depthTest: false }));
         m.position.set(sp.x, sp.y, sp.z);
@@ -2165,6 +2178,8 @@
     setSpin: function (on) { showcaseSpin = !!on; updateShowcase(); },
     toast: toast,
     centerCamera: centerCamera,
+    print: openPrint, // the PRINT popup (cfg.printButton)
+    lockModel: function (on) { dom.tabModel.disabled = !!on; dom.tabModel.title = on ? cfg.modelLockedHint || '' : ''; }, // the Parametric tab waits until there is something to edit
     sculpt: SC ? SC.state : { tool: 'select', edits: {}, strokes: [], undo: [], redo: [], sel: null, shift: null, draft: false },   // no sculpt.js: generators still read an empty state
     // Moves the Parametric controls (presets, groups, View) out of the hidden Parametric tab, for a generator tab's own menu.
     takeParams: function () {

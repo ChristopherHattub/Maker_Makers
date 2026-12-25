@@ -23,7 +23,7 @@ No build step and no dependencies: it is plain HTML, CSS and JavaScript, so it r
 ├── scripts/              # Dev server, hologram / preview build scripts, scripts/ci (printability job)
 ├── ci/                   # printability-baseline.json (known print-check errors)
 ├── .github/workflows/    # printability.yml: one printability job per generator
-├── vendor/               # Self-hosted three.js, Leaflet, CSG bundle and fonts (no CDN is contacted)
+├── vendor/               # Self-hosted three.js, Leaflet, Rapier, CSG bundle and fonts (no CDN is contacted)
 ├── docs/                 # Full documentation
 └── .nojekyll             # Tells Pages to serve files as-is
 ```

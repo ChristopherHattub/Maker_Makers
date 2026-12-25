@@ -894,5 +894,20 @@
   "yaw": 20,
   "elev": 34
  },
- "trophy-maker": {"query": "start=grand", "yaw": 24, "elev": 14, "fill": 0.8, "colors": {"gold": "#eab23a", "black": "#23252e", "ink": "#15161c", "blue": "#2f6be0"}}
+ "crocs-faceplate": {
+  "colors": {
+   "plate": "#93c5fd",
+   "border": "#c084fc",
+   "text": "#334155",
+   "pins": "#fde047",
+   "pegs": "#fde047"
+  },
+  "elev": 52,
+  "yaw": 20
+ },
+ "food-tower": {
+  "yaw": 24,
+  "elev": 10
+ },
+  "trophy-maker": {"query": "start=grand", "yaw": 24, "elev": 14, "fill": 0.8, "colors": {"gold": "#eab23a", "black": "#23252e", "ink": "#15161c", "blue": "#2f6be0"}}
 }
