@@ -8,7 +8,7 @@ The site is a single HTML page (`index.html`) with five screens that share one p
 index.html
  ├── Header (brand, screen buttons, "Printing Guides")
  ├── <main>
- │    ├── #splash-screen    generator world map (pannable regions of tiles, js/worldmap.js)
+ │    ├── #splash-screen    generator map (covered groups that zoom in, js/worldmap.js)
  │    ├── #viewer-screen    generator viewer (iframe + top bar)
  │    ├── #workshop-screen  Workshop 3D editor (js/workshop.js)
  │    ├── #map-screen       printer map (search, directory list, Leaflet)
@@ -32,7 +32,8 @@ Only one screen is visible at a time. Navigation sets `location.hash`; `renderRo
 | Hash | Renderer | Reached from | Notes |
 | --- | --- | --- | --- |
 | (none) | `renderSplash()` | `showSplashScreen()`, brand block, "Generators" | Blanks the generator iframe |
-| `#/generator/SLOT-NN` | `renderProgram(id)` | `openProgram(id)` (map tiles and panel) | Loads `programUrl` into the iframe with `location.replace` (no extra history entry) or shows the empty-bay message |
+| `#/group/<id>` | `renderSplash()` | A group on the map, `backToMap()` | The map zoomed into that group (`worldMapShown()` reads the id) |
+| `#/generator/SLOT-NN` | `renderProgram(id)` | `openProgram(id)` (map tiles) | Loads `programUrl` into the iframe with `location.replace` (no extra history entry) or shows the empty-bay message |
 | `#/workshop` | `renderWorkshop()` | Workshop tile, `sendToWorkshop()` | Calls `openWorkshop()` in `js/workshop.js` |
 | `#/map`, `#/map/TX` | `renderPrinterMap(code)` in `js/printer-map.js` | `showPrinterMapScreen()` | Loads the data and creates the Leaflet map on first open; a state code shows that state |
 

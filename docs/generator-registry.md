@@ -23,15 +23,15 @@ The homepage shows generators as grouped, connected tiles. Generators are listed
 ```js
 {
   id: 'halloween',                    // Used by the generator `bundle` field
-  name: 'Halloween',                  // Region heading
-  description: 'Plain text.',         // Shown in the homepage bar when the tile is hovered
-  accent: '#ff8a1f',                  // Region tint, connectors and hover glow
+  name: 'Halloween',                  // The big title across the region
+  description: 'Plain text.',         // Shown in the homepage bar
+  accent: '#ff8a1f',                  // Colour of the region and its cover
   planned: false,                     // true = reserved placeholder region with no generators yet
   generators: ['SLOT-02', 'SLOT-03']  // Optional ordered member ids
 }
 ```
 
-Members are the ids in `generators` plus every `GENERATORS` entry whose `bundle` field names the group. Position and size are automatic: each region is sized to its tiles and packed around the Workshop tile. Older entries still carry `at` and `size`; they are ignored. Any generator in no group lands in an automatic "More" region. See [homepage.md](homepage.md).
+Members are the ids in `generators` plus every `GENERATORS` entry whose `bundle` field names the group. Where a group sits comes from `WORLD_PLAN` in `js/worldmap.js` (add a new group's id there); its size follows from its number of tiles. Any generator in no group lands in an automatic "More" region. See [homepage.md](homepage.md).
 
 The full list of built slots, reserved ranges and the next free slot is in [slot-registry.md](slot-registry.md).
 
