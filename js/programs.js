@@ -1331,6 +1331,15 @@ const GENERATORS = [
     description: 'A sitting bunny, a loaf or a long-legged standing hare, sculpted as one soft surface that prints with no supports. Choose upright, lop or half-lop ears and their length and spread, the muzzle from cute to hare, a pom-pom, fluffy or hare tail, plain, patched or blaze markings, and a carrot, tulip or daisy prop. Paint parts in the Color tool and export .STL.'
   },
   {
+    slot: 128,
+    title: 'Bat Builder',
+    bundle: 'halloween',
+    category: 'SPOOKY // CREATURES',
+    thumbnailUrl: 'assets/thumbnails/bat-builder.svg',
+    programUrl: 'programs/bat-builder.html',
+    description: 'A flat-lying bat that prints with no supports: a domed body and head, a scalloped wing membrane with raised wing bones, ears, eyes, nose, mouth and fangs. Set the wingspan, how many wing bones each wing has (2 to 6), the scallop depth, ear size and flare, and the fang length. Pick a cute or Halloween face, perch the bat or hang it upside down with a printed loop for a cord. Wing bones, eyes, fangs and the rest are separate parts to paint in the Color tool, then export .STL. Unprinted: the ear lean and the loop strength are untested.'
+  },
+  {
     slot: 154,
     title: 'Sunglasses Maker',
     bundle: 'personal',

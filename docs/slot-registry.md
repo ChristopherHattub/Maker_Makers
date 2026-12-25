@@ -221,6 +221,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (wayfarer, aviator, round, cat-eye, hexagon, square or heart lenses; brow bar, arms with print-in-place pin hinges that fold left arm first; printed upside down on the brow; unprinted) |
 | 135 | Mandala Coaster | decor | `mandala-coaster.html` (symmetry 6 to 24, 2 to 6 petal rings, five petal shapes, relief or cut-through look, ornament loop) |
 | 130 | Giraffe & Zebra Stackers | toys | `giraffe-zebra-stacker.html` (keyed rod, 3-12 stackable neck rings with spot or stripe stamps, giraffe/zebra/baby head, horns or mane; prints as a flat kit; unprinted) |
+| 128 | Bat Builder | halloween | `bat-builder.html` (flat support-free bat: scalloped wings with 2-6 bone beads, ears, cute or Halloween face, fangs, perched or hanging with a loop; unprinted) |
 
 ## Groups (BUNDLES)
 
