@@ -721,5 +721,10 @@
     "sat": 70,
     "light": 72,
     "stand": false
+  },
+  "cosmic-gem-gauntlet-2": {
+    "hue": 44,
+    "sat": 90,
+    "light": 70
   }
 }

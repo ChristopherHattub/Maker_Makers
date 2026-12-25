@@ -849,5 +849,9 @@
   "yaw": 28,
   "elev": 22,
   "fill": 0.8
+ },
+ "cosmic-gem-gauntlet-2": {
+  "yaw": 24,
+  "elev": 12
  }
 }

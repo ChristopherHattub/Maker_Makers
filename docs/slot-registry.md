@@ -59,6 +59,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
 | 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
 | 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
+| 140 | Built: Cosmic Gem Gauntlet 2.0 (wearable, hinged fingers print in place, cuff and gems separate; unprinted). |
 | 125+ | Free (check open PRs first). Any number works. |
 | 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
 | 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
@@ -237,6 +238,7 @@ Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 133 | Peacock & Flamingo | animals | `peacock-flamingo.html` (peacock with a fanned tail and eye patterns, or a flamingo on one or two legs; round, hexagon or square pedestal; [peacock-flamingo.md](peacock-flamingo.md)) |
 | 125 | Frog & Toad | animals | `frog-toad.html` (sculpted tree frog, bullfrog or toad; open mouth, tongue and fly, lily pad; unprinted) |
 | 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |
+| 140 | Cosmic Gem Gauntlet 2.0 | jewelry | `cosmic-gem-gauntlet-2.html` (wearable armoured gauntlet: 11 print-in-place hinges, Sovereign or Voidclaw style, option buttons only, slide-on cuff, press-in gems; unprinted) |
 
 ## Groups (BUNDLES)
 
@@ -264,7 +266,7 @@ Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | garden | Garden | planned (empty) |
 | flexi | Flexi Creatures | 23 |
 | animals | Animals & Creatures | 16 |
-| jewelry | Jewellery & Wearables | 1 |
+| jewelry | Jewellery & Wearables | 3 |
 | tabletop | Tabletop & Gaming | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.
 
