@@ -753,7 +753,7 @@
         var text = spell(p.name).slice(0, 10), k = 0.36 * s, x = 0, H = 11.6 * s, T = 3 * s, set = [];
         if (!text.trim()) return;
         text.trim().split('').forEach(function (c) { if (c === ' ') { x += 7 * k; return; } var d = MODELS.letter[c]; set.push([c, d, x + d.w * k / 2]); x += d.w * k + 0.5 * s; });
-        x -= 0.5 * s; var W = Math.max(x + 9 * s, 26 * s), y = foot + 3.4 * s - H / 2;
+        x -= 0.5 * s; var W = Math.max(x + 9 * s, 26 * s), y = foot + 2.4 * s - H / 2;
         M.add('ribbon', 'plate', own(p.rainbow >= 1 ? '#ffffff' : '#ff6f91', p.cRibbon), keep(['ribbon', W, H, T, y].join(), function () {
           var o = outline(rect(W, H), H * 0.32, 0.8);
           return shift(loft([o.push(0, -0.4), o.push(0.4, 0), o.push(T - 0.7, 0), o.push(T, -0.7)]), [0, y, 0], 90);
@@ -762,7 +762,7 @@
           var E = [[W / 2 - 4 * s, -H * 0.62], [W / 2 + 6 * s, -H * 0.62], [W / 2 + 3 * s, -H * 0.2], [W / 2 + 6 * s, H * 0.24], [W / 2 - 4 * s, H * 0.24]], T2 = T * 0.62;
           var one = shift(loft([atY(E, 0), atY(E, T2)]), [0, y, 0], 90); return merge([one, mirror(one)]);
         }));
-        set.forEach(function (q, i) { M.add('name ' + (i + 1), 'plate', own(p.rainbow >= 1 ? CANDY[i % CANDY.length] : '#ffffff', p.cName), keep(['name', q[0], k, q[2], x, y, T].join(), function () { return placed(q[1].parts[0].m, [q[2] - x / 2, y, T - 0.2], k, k * 0.62, 0); })); });
+        set.forEach(function (q, i) { M.add('name ' + (i + 1), 'plate', own(p.rainbow >= 1 ? CANDY[i % CANDY.length] : '#ffffff', p.cName), keep(['name', q[0], k, q[2], x, y, T].join(), function () { return placed(q[1].parts[0].m, [q[2] - x / 2, y - 0.9 * s, T - 0.2], k, k * 0.62, 0); })); });
       }
       function buildFace(p, draft) {
         var M = new Model(), fit = { gap: p.gap, snap: p.snap };
