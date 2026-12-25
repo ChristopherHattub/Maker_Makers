@@ -735,52 +735,78 @@
   "berry-patch": {
     "hue": 352,
     "sat": 80,
-    "light": 62
+    "light": 62,
+    "wire": 0.002,
+    "edge": 0.3
   },
   "donut-shop": {
     "hue": 330,
     "sat": 80,
-    "light": 70
+    "light": 70,
+    "wire": 0.002,
+    "edge": 0.3,
+    "stand": true
   },
   "pizza-party": {
     "hue": 28,
     "sat": 85,
-    "light": 62
+    "light": 62,
+    "wire": 0.004,
+    "edge": 0.6
   },
   "sushi-bar": {
     "hue": 12,
     "sat": 80,
-    "light": 66
+    "light": 66,
+    "wire": 0.002,
+    "edge": 0.3
   },
   "burger-stacker": {
     "hue": 26,
     "sat": 80,
-    "light": 58
+    "light": 58,
+    "wire": 0.0004,
+    "edge": 0.12,
+    "body": 0.22,
+    "hide": ["patty0", "sauce2"]
   },
   "ice-cream-parlor": {
     "hue": 322,
     "sat": 75,
-    "light": 72
+    "light": 72,
+    "wire": 0.002,
+    "edge": 0.3
   },
   "taco-builder": {
     "hue": 40,
     "sat": 85,
-    "light": 62
+    "light": 62,
+    "wire": 0.002,
+    "edge": 0.3
   },
   "cookie-jar": {
     "hue": 300,
     "sat": 65,
-    "light": 72
+    "light": 72,
+    "wire": 0.002,
+    "edge": 0.3,
+    "stand": true
   },
   "fruit-slices": {
     "hue": 30,
     "sat": 90,
-    "light": 62
+    "light": 62,
+    "wire": 0.004,
+    "edge": 0.6,
+    "stand": true
   },
   "bakery-bread": {
     "hue": 32,
     "sat": 80,
-    "light": 60
+    "light": 60,
+    "wire": 0.004,
+    "edge": 0.6,
+    "stand": true
   },
   "crocs-faceplate": {
     "hue": 205,

@@ -1,0 +1,19 @@
+/* Play food theme: a sweet shop window, for the Play Food generators. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.snacktime {
+  --s-bg: #ffe9e4; --s-panel: #fffaf5; --s-panel-a: rgba(255, 250, 245, 0.97); --s-accent: #c2385d; --s-accent-dim: rgba(194, 56, 93, 0.36);
+  --s-text: #4a2a33; --s-muted: #83606a; --s-amber: #9c5210; --s-green: #28704a; --s-edge: #f3cfc9;
+  --s-card: #fff0ea; --s-card-a: rgba(255, 250, 245, 0.92);
+  --s-stage: radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.75) 0 5%, transparent 5.3%), radial-gradient(circle at 21% 15%, rgba(255, 255, 255, 0.75) 0 6.5%, transparent 6.8%), radial-gradient(circle at 28% 18.5%, rgba(255, 255, 255, 0.75) 0 4.6%, transparent 4.9%),
+    radial-gradient(circle at 76% 25%, rgba(255, 255, 255, 0.6) 0 4%, transparent 4.3%), radial-gradient(circle at 82% 22%, rgba(255, 255, 255, 0.6) 0 5.4%, transparent 5.7%), linear-gradient(180deg, #bfe6f5 0%, #d9f0ef 40%, #fde4d6 74%, #fbd0c6 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(circle at 12px 12px, #ffd9d3 0 3px, transparent 3.4px), radial-gradient(circle at 36px 36px, #ffdfc9 0 3px, transparent 3.4px);
+  background-size: 48px 48px;
+}
+.snacktime .mm-tab, .snacktime .mm-btn, .snacktime .mm-acc-title, .snacktime .mm-gen-title { letter-spacing: 0.02em; }
+.snacktime .mm-tab[aria-selected="true"] { background: #c2385d; color: #fff; }
+.snacktime .mm-stage canvas { cursor: pointer !important; }
+.snacktime .mm-swatch { background: #fff0ea; border-radius: 12px; }
+.snacktime .mm-printchip, .snacktime .mm-printlist, .snacktime .mm-toast, .snacktime .mm-viewport .mm-btn { background: rgba(255, 250, 245, 0.94); color: #4a2a33; }
+.snacktime .food-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
+.snacktime .food-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }

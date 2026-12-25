@@ -860,8 +860,8 @@
   "elev": 12
  },
  "berry-patch": {
-  "yaw": 30,
-  "elev": 30
+  "yaw": 14,
+  "elev": 14
  },
  "donut-shop": {
   "yaw": 20,
@@ -872,8 +872,8 @@
   "elev": 42
  },
  "sushi-bar": {
-  "yaw": 25,
-  "elev": 32
+  "yaw": 18,
+  "elev": 22
  },
  "burger-stacker": {
   "yaw": 20,
@@ -892,8 +892,12 @@
   "elev": 32
  },
  "fruit-slices": {
-  "yaw": 15,
-  "elev": 44
+  "yaw": 10,
+  "elev": 44,
+  "colors": {
+   "skin": "#f57c00",
+   "flesh": "#ff8f1a"
+  }
  },
  "bakery-bread": {
   "yaw": 20,

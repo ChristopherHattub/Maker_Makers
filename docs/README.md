@@ -24,7 +24,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124) |
 | [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Flexi Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
 | [fox-wolf.md](fox-wolf.md) | Fox & Wolf (slot 127): bust or full body, sitting or howling, ear shapes, tail curl, smooth to low-poly style |
-| [food.md](food.md) | The ten Play Food generators (slots 141-150): the food kit, build script, sculpted vs flat layered shells, support-free rules and checks |
+| [food-v2.md](food-v2.md) | The ten Play Food generators (slots 141-150): files, shared faces, hats and plates, printing rules and checks |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
 | [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
 | [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
