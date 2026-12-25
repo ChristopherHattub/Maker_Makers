@@ -76,7 +76,7 @@ T('cornucopia', '#4a2360', ('#7a3b9e', '#ff9d7a', 'halo', '#ffd08a'), ('#a8622f'
   lambda: (wheat(-1.7, 1.2), wheat(1.75, 1.3), pumpkin(-1.0, -.6, 0, .26), acorn(.2, -.9, 0, .28), leaves(7)))
 T('leaf-press', '#5c1f10', ('#3f8f8a', '#c8e6c0', 'plain'), ('#8a5a34', 'planks', '#96643b'), dict(k=1, yaw=0, pitch=76, roll=14, fit=(2.7, 2.75), pos=(0, 0, .1)),
   lambda: (tome(-1.7, 1.2, 0, .3, 1.5, '#c8402e'), tome(-1.38, 1.2, 0, .26, 1.3, '#2f6f6a', 6), acorn(1.45, -.3, 0, .4), leaf(1.6, 1.4, 2.6, .4, '#ffb02e', 40), leaf(-1.4, 1.5, 2.8, .32, '#e8622c', -60)))
-T('pumpkin-pie-slice', '#6b1f2a', ('#ffd9a0', '#fff2dc', 'checks', '#ffcf8f'), ('#d9445a', 'checker', '#ffffff'), dict(k=0, yaw=28, pitch=22, fit=(2.5, 2.1), pos=(0, 0, .12), move={n: (-60.6, 20.5, -1.5) for n in ('top', 'rim', 'cream', 'eyes', 'shine', 'mouth', 'blush', 'spice')}),
+T('pumpkin-pie-slice', '#6b1f2a', ('#ffd9a0', '#fff2dc', 'checks', '#ffcf8f'), ('#d9445a', 'checker', '#ffffff'), dict(k=0, yaw=28, pitch=8, fit=(2.7, 2.1), pos=(0, 0, .12), move={n: (-60.6, 20.5, -1.5) for n in ('top', 'rim', 'cream', 'eyes', 'shine', 'mouth', 'blush', 'spice')}),
   lambda: (dish(0, .3, 0, 1.75, '#ffffff', '#e4475b'), cup(-1.65, 1.6, 0, .75, '#4ad0c0'), pumpkin(1.65, 1.5, 0, .42)))
 T('acorn-pinecone-set', '#3f2a14', ('#8fc27a', '#eaf0b0', 'halo', '#ffffd0'), ('#7a9a4a', 'bumps', '#6a8a40'), dict(k=0, yaw=0, fit=(3.4, 2.2), pos=(0, 0, .05)),
   lambda: (stump(0, 1.6, 0, 1.4, .9), mushroom(-1.6, .9, 0, .5), mushroom(1.65, 1.0, 0, .6, '#ff8a4a'), leaves(8, ('#ffb02e', '#e8622c', '#8fae3a')), grass(-.9, -.7, 0, .3)))
@@ -180,7 +180,7 @@ T('accordion-lampshade', '#4a2f0a', ('#2a3f7a', '#7a6bd0', 'halo', '#ffd98a'), (
   lambda: (cyl(0, 0, 0, .6, .12, '#ffcf6b'), cyl(0, 0, .1, .07, 1.1, '#ffcf6b', b=0), ball(0, 0, 1.5, .25, '#fff0c0', glow=9), chair_side(), book(-1.45, .4, 0, .8, .2, .6, '#4ad0c0', 15), book(-1.45, .4, .2, .7, .16, .55, '#ff7f9f', -5), stars(6)), light=dict(amb=.5))
 T('modular-shelf', '#2f3a6b', ('#ffd98a', '#fff3cf', 'plain'), ('#8fb8ff',), dict(yaw=-16, fit=(2.7, 2.8)),
   lambda: (plant(1.6, .6), window(-1.5, 3, 2.6, 1.1, 1.3, '#fff', '#9fe0ff', .5), box(1.5, -.4, 0, .4, .4, .4, '#ff7f6b', .04, 20), frame(1.65, 2.8, 2.7, .7, .9, '#fff', '#ff9ecb')))
-T('lithophane-maker', '#3a2350', ('#1f1a4a', '#6a4a9e', 'halo', '#ffcf8a'), ('#3a2f78',), dict(k=0, yaw=12, fit=(2.7, 2.5), colors={'*': '#fff0cc'}),
+T('lithophane-maker', '#3a2350', ('#1f1a4a', '#6a4a9e', 'halo', '#ffcf8a'), ('#3a2f78',), dict(k=0, yaw=12, fit=(2.7, 2.6), colors={'topper': '#6a3fa8', 'topper_in': '#ff9ac0', 'base': '#6a3fa8', 'beads': '#8a5bd0'}, backlit=('panel', 0, 2.1)),
   lambda: (ball(0, .9, 1.2, .5, '#ffe6a8', glow=7), stars(12, '#fff1b8'), cloud(-1.65, .6, .4, .45, '#b9a8f0'), cloud(1.65, .8, .35, .5, '#b9a8f0'), moon(1.25, 2.6, 3.0, .38)), light=dict(amb=.5, key=.75))
 T('cookie-cutter', '#6b2c12', ('#9ad8f5', '#e9f8ff', 'checks', '#aee1f8'), ('#f0d3a4', 'plain'), dict(k=1, yaw=0, pitch=62, fit=(3.2, 2.5), pos=(0, 0, .3)),
   lambda: (rolling_pin(0, 1.8, .35), cookie(-1.55, -.4, 0, .32), cookie(1.6, -.3, 0, .36), flour(), bowl(1.65, 1.0, 0, .7, '#ff8fa3')))
