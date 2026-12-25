@@ -33,14 +33,10 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [accordion-lampshade.md](accordion-lampshade.md) | The Accordion Lampshade (slot 139): vase-mode pleated shade, spider peg fit, finials, print plates and slicer settings, print-test notes. |
 | [bird-house.md](bird-house.md) | The Bird House (slot 123): the building game, its Blender parts, how the pieces click together, check results. |
 | [cryptex-puzzle-box.md](cryptex-puzzle-box.md) | The Cryptex Puzzle Box (slot 151): ring and cap lock mechanism, secret word, letters, print-test notes. |
-| [lithophane-maker.md](lithophane-maker.md) | The Lithophane Maker (slot 152): forms, print orientations, picture to thickness, support-free slope limit, print-test notes. |
-| [cookie-cutter.md](cookie-cutter.md) | The Cookie Cutter Maker (slot 153): shapes, distance-field outlines, ring-solid cutter, handle, press stamp, print-test notes. |
 | [sunglasses-maker.md](sunglasses-maker.md) | The Sunglasses Maker (slot 154): lenses, toppers, snap-in hinge, fit test |
 | [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker, Crocs Faceplate and Sunglasses Maker |
-| [mandala-coaster.md](mandala-coaster.md) | The Mandala Coaster (slot 135): rings of petals with rotational symmetry, relief or cut-through look, ornament loop, check notes. |
 | [bunny-sitter.md](bunny-sitter.md) | The Bunny & Hare Sitter (slot 126): three poses, ear styles, tails, props, how the standing hare stays support-free. |
 | [bat-builder.md](bat-builder.md) | The Bat Builder (slot 128): flat support-free bat, scalloped wings with bone beads, ears, cute and Halloween faces, hanging loop, checks. |
-| [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
 | [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133): ring-solid builders, the 45-degree belly cone, the fan plane and its spread limit, flamingo stance and beak, pedestal fit, check notes. |
 | [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125): sculpted tree frog, bullfrog and toad, pointed-arch open mouth, tongue and fly, lily pad shell, print-check limits. |
 | [character-creator.md](character-creator.md) | The Character Creator (slot 138): race, class, pose, companion and base choices, how the mini is built and what is unproven. |
@@ -63,6 +59,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [modular-shelf.md](modular-shelf.md) | The Modular Wall Shelf (slot 164): 1x1 piece grid, drag-and-drop Sections tab, zoom decorating, colours, print orientation |
 | [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
 | [home-v2.md](home-v2.md) | The seven Home & Decor generators: source files in `tools/home-v2/`, rules, checks and pictures |
+| [craft-v2.md](craft-v2.md) | The six Art & Craft generators (pottery, planter, spirograph, mandala, lithophane, cookie cutter): source files in `tools/craft-v2/`, rules, checks and what is unproven |
 | [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |
 | [style-cards.md](style-cards.md) | The picture-card Styles tab of the Name Keychain, Text Generator and Stamp Maker |
 | [organize-v2.md](organize-v2.md) | The seven organizers (tray, caddy, cable organizer, paper towel holder, headphone stand, battery dispenser, pet bowl): source files in `tools/organize-v2/`, the function test, rules |

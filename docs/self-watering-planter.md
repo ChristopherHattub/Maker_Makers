@@ -1,6 +1,6 @@
 # Self-Watering Planter (slot 118)
 
-`programs/self-watering-planter.html`. A different thing from the Flower Pot (slot 33, a decorative planter with tap-to-plant flowers). Checked only by `check-mesh.mjs`; not printed yet.
+Built from `tools/craft-v2/self-watering-planter.js` since 2026-12-25 ([craft-v2.md](craft-v2.md)); never edit `programs/self-watering-planter.html` by hand. This page explains the mechanism. A different thing from the Flower Pot (slot 33, a decorative planter with tap-to-plant flowers). Not printed yet.
 
 ## Three parts, printed in place, no supports
 
@@ -9,7 +9,7 @@
 - **Drainage saucer**: a pedestal with a cone seat for the pot and a moat around it.
 
 All gaps are the **Clearance** slider (0.3 to 0.6 mm, default 0.4), measured vertically, so every contact is a 45 degree cone and nothing needs support.
-**Snap-off tacks**: six thin posts under the pot tip and four under the insert tip bridge the clearance so the first layer over it is held. One twist of the pot breaks them. Switch them off in the Print group.
+**Snap-off tacks**: six thin posts under the pot tip and four under the insert tip bridge the clearance so the first layer over it is held. One twist of the pot breaks them. They are left out when one part is printed on its own (What to print).
 
 ## Shapes
 
@@ -17,7 +17,7 @@ Every part is a surface of revolution scaled by a plan shape (round, square, hex
 
 ## Print check note
 
-The check cuts the model into layers about 0.5 to 1 mm tall, so a 0.4 mm clearance can land on a layer and read as a flat overhang. `build()` picks the saucer pit height (2.6 to 4.2 mm) and the pot floor thickness (up to 0.9 mm extra) so both clearances fall between layers (`pickTune`). That is a few tenths of a millimetre either way; nothing else changes.
+The check cuts the model into layers about 0.5 to 1 mm tall, so a 0.4 mm clearance can land on a layer and read as a flat overhang. `Mechanism.make` picks the saucer pit height (2.6 to 4.2 mm) and the pot floor thickness (up to 0.9 mm extra) so both clearances fall between layers (`pickTune`). That is a few tenths of a millimetre either way; nothing else changes.
 
 ## Unproven
 

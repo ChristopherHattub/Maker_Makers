@@ -55,3 +55,5 @@ Known print-check errors: magnet and weight pocket roofs (short bridges), Candy 
 - **Side-panel renders** use the models' own colours (`scripts/panel-thumbs-config.json` only sets the angle).
 - **Holograms:** these meshes are dense and glow white with the default look. Add to the render URL: `&wire=0.004&edge=0.25&angle=34` (dice, card box, chess), `&wire=0.001&edge=0.3&angle=30` (dice vault), `&wire=0&edge=0.35&angle=40&body=0.12` (miniature base, hex tile).
 - The SVG thumbnails still show the first versions. They are only the fallback for the renders.
+
+Optional hooks of `tabletopPage`: `cardColors(entry, model)` paints a card's piece dot by dot (the glowing lithophane), and `hold(fn)` hands the page a switch for rough models during a drag of its own (the Pottery Wheel).

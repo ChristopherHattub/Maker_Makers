@@ -61,7 +61,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 175 | Built: Flexi Lion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 151 | Built: Cryptex Puzzle Box (lettered rings, print-in-place lock, no supports). |
 | 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
-| 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
+| 153 | Built: Cookie Cutter Maker (38 pictures or your own; cutter, handle, stamp; no supports). |
 | 154 | Built: Sunglasses Maker (second version: 12 lenses, 15 toppers, arms that click on; no supports; unprinted). |
 | 140 | Archived: Cosmic Gem Gauntlet 2.0 (off the live site 2026-12-25, page kept). |
 | 125+ | Free (check open PRs first). Any number works. |
@@ -98,7 +98,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 11 | Name Keychain | personal | `name-keychain.html` |
 | 12 | Image Clicker | fidgets | `image-clicker.html` |
 | 13 | Snowman Builder | christmas | `ornament-stacker.html` |
-| 15 | Pottery Wheel | pottery | `pottery-wheel.html` |
+| 15 | Pottery Wheel | pottery | `pottery-wheel.html` (shape by hand, faces, glazes, paintings, handles; built from `tools/craft-v2/`) |
 | 16 | Gift Box | christmas | `gift-box-2.html` |
 | 17 | Turkey Builder | thanksgiving | `turkey-builder.html` |
 | 18 | Cornucopia | thanksgiving | `cornucopia.html` |
@@ -192,7 +192,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 115 | Stamp Maker | personal | `stamp-maker.html` (mirrored relief text + 18 icons, 5 layouts, one-piece tapered grip) |
 | 116 | Wall Panel Maker | decor | `wall-panel.html` (text panel; Elements tab with drag-and-drop print-in-place checkboxes, sliders, progress bars, dials) |
 | 117 | Cable Organizer | organization | `cable-organizer.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
-| 118 | Self-Watering Planter | garden | `self-watering-planter.html` (pot, wicking insert and saucer printed in place) |
+| 118 | Self-Watering Planter | garden | `self-watering-planter.html` (pot, wicking insert and saucer printed in place, with faces and paintings; built from `tools/craft-v2/`) |
 | 119 | Headphone & Controller Stand | organization | `headphone-controller-stand.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 120 | Kalimba Maker | toys | `kalimba-maker.html` (tines cut into the board, tuned from beam theory; roof closes with no supports; click-to-hear) |
 | 121 | Zoetrope | toys | `zoetrope.html` (spinning slotted drum, print-in-place pin, printable picture strip) |
@@ -238,13 +238,13 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 174 | Flexi Dog | flexi | `flexi-baby-dog.html` (dress-up flexi dog with breed presets, 1-4 waist rings, turning legs and head, five tails; prints standing in one piece with small supports; built from `tools/flexi-v2`; unprinted) |
 | 175 | Flexi Lion | flexi | `flexi-baby-lion.html` (dress-up flexi lion: a lion cub lying down with six mane styles, one of them jointed, a beard, jointed legs and a tufted jointed tail; prints in one piece, head included; built from `tools/flexi-v2`; unprinted) |
 | 151 | Cryptex Puzzle Box | toys | `cryptex-puzzle-box.html` (3 to 7 lettered rings around a core; cap slides out only when the secret word is spelled; unprinted) |
-| 152 | Lithophane Maker | decor | `lithophane-maker.html` (picture to relief: flat or curved panel, round or faceted lamp; standing, leaning, flat or hanging; window shapes; own picture or built-in; unprinted) |
-| 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (heart, star, flower, moon, tree, gingerbread person and more, or a picture silhouette; flange cutter, handle bars, matching press stamp; unprinted) |
+| 152 | Lithophane Maker | decor | `lithophane-maker.html` (own photo or fifteen scenes as a glowing panel, lamp or lantern, with toppers and frames; built from `tools/craft-v2/`) |
+| 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (38 pictures, simple shapes or your own silhouette, with a matching stamp; built from `tools/craft-v2/`) |
+| 135 | Mandala Coaster | decor | `mandala-coaster.html` (twelve petals, layered, inlay or lace, ornament loop; built from `tools/craft-v2/`) |
 | 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (12 lens shapes, toppers, lens pictures, arms that snap into the front; prints flat in three pieces; unprinted) |
-| 135 | Mandala Coaster | decor | `mandala-coaster.html` (symmetry 6 to 24, 2 to 6 petal rings, five petal shapes, relief or cut-through look, ornament loop) |
 | 130 | Giraffe & Zebra Stackers | toys | `giraffe-zebra-stacker.html` (keyed rod, 3-12 stackable neck rings with spot or stripe stamps, giraffe/zebra/baby head, horns or mane; prints as a flat kit; unprinted) |
 | 128 | Bat Builder | halloween | `bat-builder.html` (flat support-free bat: scalloped wings with 2-6 bone beads, ears, cute or Halloween face, fangs, perched or hanging with a loop; unprinted) |
-| 134 | Spirograph Art Plate | decor | `spirograph-plate.html` (nested spirograph curves on a circle, hexagon or star plaque; hanging hole) |
+| 134 | Spirograph Art Plate | decor | `spirograph-plate.html` (ten kinds of curve on twelve plates; hang it or stand it up; built from `tools/craft-v2/`) |
 | 133 | Peacock & Flamingo | animals | `peacock-flamingo.html` (peacock with a fanned tail and eye patterns, or a flamingo on one or two legs; round, hexagon or square pedestal; [peacock-flamingo.md](peacock-flamingo.md)) |
 | 125 | Frog & Toad | animals | `frog-toad.html` (sculpted tree frog, bullfrog or toad; open mouth, tongue and fly, lily pad; unprinted) |
 | 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |

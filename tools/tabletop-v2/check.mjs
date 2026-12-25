@@ -17,7 +17,7 @@ for (const a of (opt('on') || '').split(' ').filter(Boolean)) base[a.split('=')[
 const fixed = Object.fromEntries(args.filter((a, i) => args[i - 1] !== '--on' && /^\w+=/.test(a)).map((a) => [a.split('=')[0], +a.split('=')[1]]));
 let jobs = Object.keys(fixed).length ? [['given', fixed]] : opt('on') ? [['given', {}]] : cfg.presets.map((p) => [p.label, p.values]);
 if (!Object.keys(fixed).length) for (const p of cfg.parameters) {
-  if (/^(c[A-Z]|t\d+$)/.test(p.key) || (p.showIf && !p.showIf(base))) continue; // colours, the letters of a name, and settings that do nothing here
+  if (/^(c[A-Z]|t\d+$)/.test(p.key) || (!p.options && p.showIf && !p.showIf(base))) continue; // colours, the letters of a name, and settings that do nothing here
   for (const v of p.options ? p.options.map((_, i) => p.min + i) : [p.min, p.max]) if (v !== base[p.key]) jobs.push([p.key + '=' + v, { [p.key]: v }]);
 }
 jobs = jobs.filter((j, i) => (!only || j[0].includes(only)) && i % shards === shard - 1);
