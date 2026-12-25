@@ -958,7 +958,7 @@
       }
       var RELIEF_PARTS = { leaf: 'Maple leaf', nut: 'Acorn', nutCap: 'Acorn cap', nutLeaf: 'Acorn leaf', pumpkin: 'Pumpkin', pumpkinStem: 'Pumpkin stem', feathers: 'Feathers', feathers2: 'Feathers, second color', turkey: 'Turkey', turkeyFace: 'Turkey beak and feet', snood: 'Turkey wattle', heart: 'Heart', wheat: 'Wheat', flower: 'Sunflower', flowerHeart: 'Sunflower middle', corn: 'Corn', husk: 'Corn husk', apple: 'Apple', stems: 'Stem', leaves: 'Leaf', mushroom: 'Mushroom', mushroomCap: 'Mushroom cap', mushroomDots: 'Mushroom dots', robin: 'Robin', robinBelly: 'Robin belly', robinEyes: 'Robin eye', robinBeak: 'Robin beak', ladybug: 'Ladybug', ladybugDots: 'Ladybug dots', pie: 'Pie', pieCrust: 'Pie crust', cream: 'Cream', grapes: 'Grapes', eyes: 'Eyes', shine: 'Eye sparkle', mouth: 'Smile', blush: 'Cheeks' };
       var FEATHERS = [['#b5472a', '#f28c28', '#ffd23f', '#8b5a2b', '#a86f3a'], ['#2f7f86', '#7cc7b5', '#fdf1d6', '#6b4a86', '#8a68a8'], ['#ff8fc0', '#ffd23f', '#8fe0c0', '#f6d9b8', '#fdeedd'], ['#6b4226', '#fdf1d6', '#c98a45', '#5a3a22', '#7a5232'], ['#d7263d', '#ffffff', '#2f5bd8', '#c98a45', '#deab6b']];
-      var PAINTS = { cFan: /^feathers$/, cMid: /^featherMid$/, cBody: /^(body|fanRoot|wings)$/, cHat: /^(hat|leafCrown)$/ };
+      var PAINTS = { cFan: /^feather(s|Web)$/, cMid: /^featherMid$/, cBody: /^(body|fanRoot|wings)$/, cHat: /^(hat|leafCrown)$/ };
       //#sculpts turkey-body turkey-wing tail-feather wattle beak hat-pilgrim hat-top hat-cowboy hat-straw blossom pumpkin-squat stem-curly corn-cob corn-husk apple leaf-plain
       function buildTurkey(p, draft) {
         var C = FEATHERS[p.scheme], F = new Fig(p, draft, [-66, 66, 0, 112, -30, 40], 0.55), k = p.plump / 100, rb = 19 * k, hb = 17 * k + 2, hr = 9.6 * p.head / 100;
@@ -983,7 +983,7 @@
         }
         function row(g, z0, z1, name, color, cell) { var b = baked(g, -62, -14, 62, 92, 0.45); F.on('fan').add(name, function (x, y, z) { return smax(b(x, y), Math.max(z - z1, z0 - z), 1.6); }, color, { fine: cell }); }
         var sa = p.spread * TAU / 360, tx = (L - 3) * Math.sin(sa), tyy = 13 * k + (L - 3) * Math.cos(sa) - wide * 0.5, web = poly2([[0, 0], [Math.max(tx - Math.max(tyy, 0), 6), 0], [tx, Math.max(tyy, 0.1)], [0, 13 * k]]), outer = fan(n, L, wide, p.spread); // the web holds up feathers that stick out sideways
-        row(tyy > 0 ? function (x, y) { return Math.min(outer(x, y), web(Math.abs(x), y) + 0.6); } : outer, zf - T, zf + 0.4, 'feathers', C[0]);
+        row(tyy > 0 ? function (x, y) { return Math.min(outer(x, y), web(Math.abs(x), y) + 0.6); } : outer, zf - T, zf + 0.4, 'featherWeb', C[0]);
         F.add('feathers', plumes(n, L, wide, p.spread, zf - 1, 1), C[0], { reach: 0.8 });
         var inner = Math.min(p.spread, 84);
         if (p.rows > 0) F.add('featherMid', plumes(n, L * 0.8, wide * 0.8, inner, zf + 0.6, 1.1), C[1], { fine: 0.45, reach: 0.8 });
@@ -1763,7 +1763,7 @@
 
       holidayPage({
         code: 'MM-017', category: 'FALL // FIGURES', title: 'Turkey Builder', fileName: 'Turkey_Builder', minFrame: 100,
-        partNames: { body: 'Body', fanRoot: 'Tail root', belly: 'Belly feathers', head: 'Head', feathers: 'Tail feathers', featherMid: 'Middle feather row', featherInner: 'Inner feather row', wings: 'Wings', feet: 'Feet', beak: 'Beak', snood: 'Wattle', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Cheeks', hat: 'Hat', hatBrim: 'Hat brim', hatBand: 'Hat band', hatPom: 'Hat trim', hatBuckle: 'Hat buckle', pumpkin: 'Pumpkin', corn: 'Corn', husk: 'Corn husk', cornFoot: 'Corn foot', apple: 'Apple', stems: 'Stems', leaves: 'Leaves', mouth: 'Smile', leafCrown: 'Leaf crown', scarf: 'Scarf', bow: 'Bow' },
+        partNames: { body: 'Body', fanRoot: 'Tail root', belly: 'Belly feathers', head: 'Head', feathers: 'Tail feathers', featherWeb: 'Back of the tail', featherMid: 'Middle feather row', featherInner: 'Inner feather row', wings: 'Wings', feet: 'Feet', beak: 'Beak', snood: 'Wattle', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Cheeks', hat: 'Hat', hatBrim: 'Hat brim', hatBand: 'Hat band', hatPom: 'Hat trim', hatBuckle: 'Hat buckle', pumpkin: 'Pumpkin', corn: 'Corn', husk: 'Corn husk', cornFoot: 'Corn foot', apple: 'Apple', stems: 'Stems', leaves: 'Leaves', mouth: 'Smile', leafCrown: 'Leaf crown', scarf: 'Scarf', bow: 'Bow' },
         styles: { view: [16, 10], hint: 'Pick the feathers, a hat and a friend', cats: [{ key: 'scheme', label: 'Colors' }, { key: 'wings', label: 'Wings' }, { key: 'friend', label: 'Next to the turkey' }, { key: 'hat', label: 'Hats', view: [14, 12] }, { key: 'neckwear', label: 'Neckwear', view: [14, 12] }, { key: 'eyes', label: 'Eyes', view: [8, 6] }] },
         paints: [['Tail feathers', 'cFan'], ['Middle feathers', 'cMid'], ['Body', 'cBody'], ['Hat', 'cHat']],
         stickers: { on: /./, sizes: [4, 18, 8], shapes: [['heart', 'Heart'], ['star', 'Star'], ['flower', 'Flower'], ['dot', 'Dot']] },

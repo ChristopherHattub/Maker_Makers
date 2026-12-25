@@ -12,6 +12,8 @@ node tools/holiday/cards.mjs spider             # redraw its picture cards (need
 
 `check.mjs` and `scripts/ci/check-generator.mjs` need `npm install --no-save three@0.128.0` once.
 
+State on 25 Dec 2026: every surface is closed, nothing floats, and 37 of the 50 pass the overhang check on their first look. The other 13 (ghost, witch hat, snowman, nutcracker, gingerbread house, dreidel, infinity cube, gear toy, confetti cannon, egg basket, turkey, cornucopia, scarecrow) show small spots that the baseline records. `check.mjs` changes one option at a time, so also try mixed options after a shape change: a lid or a stacking tier can go wrong only together with a plate, leaf or hat.
+
 ## Which generators
 
 `pages.mjs` lists every page with its theme and the shared parts it uses.
