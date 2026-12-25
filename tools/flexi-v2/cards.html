@@ -15,7 +15,7 @@
       'use strict';
       var ask = new URLSearchParams(location.search), out = document.getElementById('out');
       var FLEXI = 'chick,octopus,penguin,dragon,scorpion,snake,cat,crocodile,dog,lion,monkey,seahorse'.split(',');
-      var BY_PAGE = 'flexi-chicken,flexi-crow,flexi-falcon,flexi-pigeon,flexi-seagull,flexi-fish-v2,flexi-whale,flexi-ant,flexi-beetle,flexi-caterpillar,flexi-grasshopper,cat-sculptor,bear-builder,dog-builder,elephant-builder,horse-builder,dragon-maker,owl-stacker,penguin-pals,turtle-tortoise,octopus-squid,mushroom-critters,dino-builder,shark-trophy,monster-maker,crab-lobster,bee-beetle-bugs'.split(',');
+      var BY_PAGE = 'flexi-chicken,flexi-crow,flexi-falcon,flexi-pigeon,flexi-seagull,flexi-fish-v2,flexi-whale,flexi-ant,flexi-beetle,flexi-caterpillar,flexi-grasshopper,cat-sculptor,bear-builder,dog-builder,elephant-builder,horse-builder,dragon-maker,owl-stacker,penguin-pals,turtle-tortoise,octopus-squid,mushroom-critters,dino-builder,shark-trophy,monster-maker,crab-lobster,bee-beetle-bugs,fox-wolf,bunny-sitter,frog-toad,bat-builder,peacock-flamingo'.split(',');
       var pets = ask.get('pets') ? ask.get('pets').split(',') : FLEXI.concat(BY_PAGE), port = ask.get('port') || '5190';
       function say(text) { var p = document.createElement('p'); p.textContent = text; out.appendChild(p); }
       function next() {

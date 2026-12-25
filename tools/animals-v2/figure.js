@@ -28,7 +28,7 @@
         this.shape = shape; this.key = shape; this.draft = draft; this.fine = draft ? 1.15 : 0.6; this.alias = {}; this.own = {};
       }
       Fig.prototype = Object.create(Rig.prototype);
-      // pieces: [{ id, f, k: how softly it melts into the ones before, color, name }]. o: { reach: overhang allowed, cut: a hole in the finished figure }
+      // pieces: [{ id, f, k: how softly it melts into the ones before, color, name }]. o: { reach: overhang allowed, cut: a hole in the finished figure, footing: below this height pieces meet along upright walls, so a thin stand leaves no slivers under the feet }
       Fig.prototype.fuse = function (pieces, o) {
         o = o || {};
         var self = this, c = this.cell, n = pieces.length, same = pieces.map(function (q) { return pieces.map(function (r) { return q.color === r.color; }); }), id = 'fuse|' + c + '|' + this.shape + '|' + same.map(function (r) { return r.indexOf(true); }).join(), old = Rig.memo.get(id);
@@ -46,7 +46,7 @@
           if (n > 1) for (var kk = 0, pp = 0; kk < N[2]; kk++) for (var jj = 0; jj < N[1]; jj++) for (var aa = 0; aa < N[0]; aa++, pp++) {
             var v = g.v[pp], m1 = BIG, m2 = BIG, who = 0, two = 0;
             if (v > 2 * c) continue;
-            for (i = 0; i < n; i++) { w = fs[i] = pieces[i].f(O[0] + aa * c, O[2] + kk * c, -O[1] - jj * c); if (w < m1) { m2 = m1; two = who; m1 = w; who = i; } else if (w < m2) { m2 = w; two = i; } }
+            for (i = 0; i < n; i++) { w = fs[i] = pieces[i].f(O[0] + aa * c, Math.max(O[2] + kk * c, o.footing || 0), -O[1] - jj * c); if (w < m1) { m2 = m1; two = who; m1 = w; who = i; } else if (w < m2) { m2 = w; two = i; } }
             for (i = 0; i < n; i++) { var s = (fs[i] - (i === who ? m2 : m1)) / 2 - (same[i][i === who ? two : who] ? 0.7 : 0); if (s < 5) hs[i][pp] = Math.max(v, Math.min(s, Math.max(v + 0.9, s - 2.6))); } // under the skin the pieces reach into each other, and pieces of one colour also overlap a little on it, which hides the seam
           }
           var tris = pieces.map(function (q, i) {
@@ -74,6 +74,7 @@
         pieces.forEach(function (q, i) {
           self.bones[q.id] = { id: q.id, bed: 0, cuts: [], lying: false, skin: G, at: skin };
           self.own[q.id] = share(i); self.own[q.id].f = q.f;
+          if (self.tilt && self.tilt.bones.indexOf(q.id) >= 0) self.bones[q.id].at = self.tilt.untilt(skin);
           if (old.tris[i].length) self.entries.push({ bone: q.id, name: q.name || q.id, tris: old.tris[i], color: q.color });
         });
         return this;
@@ -85,7 +86,8 @@
         o = o || {};
         var real = this.alias[bone] || bone, c = Math.max(o.cell || this.fine, this.draft ? 1 : 0.45), id = bone + '|' + name + '|' + c + '|' + this.key, old = Rig.memo.get(id);
         if (!old) {
-          if (o.box && (o.clip || /^saddle/.test(name))) f = (function (f, a, b) { return function (x, y, z) { return Math.max(f(x, y, z), a[0] - x, x - b[0], a[1] - y, y - b[1], a[2] - z, z - b[2]); }; })(f, o.box[0], o.box[1]);
+          if (this.tilt && !o.world && this.tilt.bones.indexOf(real) >= 0) f = (function (f, box, t) { return t.tilt(box && o.clip ? function (x, y, z) { return Math.max(f(x, y, z), box[0][0] - x, x - box[1][0], box[0][1] - y, y - box[1][1], box[0][2] - z, z - box[1][2]); } : f); })(f, o.box, this.tilt);
+          else if (o.box && (o.clip || /^saddle/.test(name))) f = (function (f, a, b) { return function (x, y, z) { return Math.max(f(x, y, z), a[0] - x, x - b[0], a[1] - y, y - b[1], a[2] - z, z - b[2]); }; })(f, o.box[0], o.box[1]);
           var b = boundsOf(f, 4), t = new Float32Array(0);
           if (b) {
             var bed = Math.max(0, b[0][1] - (o.drop === undefined ? 12 : o.drop)), g = new Grid([b[0][0], -b[1][2], 0], [b[1][0], -b[0][2], b[1][1] - bed], c), h = function (x, y, z) { return f(x, z + bed, -y); };
@@ -104,13 +106,22 @@
         var self = this, skin = this.skin;
         (bones || ['body']).forEach(function (b, i) {
           if (!self.own[b]) return;
-          var own = self.own[b];
+          var own = self.own[b], mask1 = self.tilt && self.tilt.bones.indexOf(b) >= 0 ? self.tilt.tilt(mask) : mask;
           self.add(b, name + (i ? b.charAt(0).toUpperCase() + b.slice(1) : ''), function (x, y, z) {
-            var d = Math.max(mask(x, y, z), skin(x, y, z) - (t || 0.45));
+            var d = Math.max(mask1(x, y, z), skin(x, y, z) - (t || 0.45));
             return d > 6 ? d : Math.max(d, own(x, y, z), -4 - skin(x, y, z));
-          }, color, { cell: self.fine + 0.05, reach: 1.1, drop: 3 });
+          }, color, { cell: self.fine + 0.05, reach: 1.1, drop: 3, world: true });
         });
       };
+      // Leans some pieces back (a howling head): they, their faces and their hats are drawn upright and turned `deg` degrees back about the point at. Set R.tilt before fuse().
+      function leanBack(deg, at, bones) {
+        var s = Math.sin(deg / 360 * TAU), c = Math.cos(deg / 360 * TAU);
+        return {
+          bones: bones,
+          tilt: function (f) { return function (x, y, z) { y -= at[1]; z -= at[2]; return f(x, y * c - z * s + at[1], z * c + y * s + at[2]); }; },
+          untilt: function (f) { return function (x, y, z) { y -= at[1]; z -= at[2]; return f(x, y * c + z * s + at[1], z * c - y * s + at[2]); }; }
+        };
+      }
       Fig.prototype.front = function (bone, x, y) {
         var at = this.bones[bone].at, z = 95, v, e = 0.8;
         for (var y0 = y, tries = 0; tries < 24; tries++) { // a point past the edge slides in to the nearest skin
@@ -287,6 +298,8 @@
           return d * 0.8 - h * best * (bald ? clamp(bald(x, y, z) / 2.5, 0, 1) : 1);
         };
       }
+      // A crescent moon standing on the bed behind a figure, open towards the upper right. c: [x, z] of its middle, R: its radius.
+      function crescent(c, R) { var g = function (a, b) { return Math.max(Math.hypot(a, b - R) - R, R * 0.75 - Math.hypot(a - R * 0.33, b - R * 1.28)); }, s = slab(g, 3.4, 1.6); return function (x, y, z) { return s(x - c[0], y, z - c[1]); }; }
       // An upright plate in the plane of the spine, such as a fin: outline g over (z, y), standing at [x, y, z].
       function upPlate(g, at, half, e) { var s = slab(g, half || 1.8, e || 1.3); return function (x, y, z) { return s(z - at[2], y - at[1], x - at[0]); }; }
       // The neck of a creature lying flat: its skin cut off behind z, so a collar goes round the neck and not along the back.
@@ -316,7 +329,8 @@
         if (d.tail) pieces.push({ id: 'tail', f: rope(d.tail), k: 3, color: d.tailColor || fur });
         if (d.tip) pieces.push({ id: 'tailTip', f: d.tip.f, k: d.tip.k || 1.2, color: d.tip.color });
         (d.more || []).forEach(function (m) { pieces.push(m); });
-        R.fuse(pieces, { cut: d.cut });
+        if (d.tilt) { R.tilt = d.tilt; pieces.forEach(function (q) { if (d.tilt.bones.indexOf(q.id) >= 0) q.f = d.tilt.tilt(q.f); }); }
+        R.fuse(pieces, { cut: d.cut, reach: d.reach, footing: d.footing });
         var eye = d.face ? face(p, R, Object.assign({ k: k, dark: mix(fur, '#3a1c14', 0.6), brow: mix(fur, '#ffffff', 0.3) }, d.face)).eye : [10 * k, Y + 15 * k];
         if (d.toes) toes(R, q, d.toes[0], d.toes[1], d.toes[2]);
         R.key = R.shape;

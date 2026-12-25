@@ -2,6 +2,7 @@
       // Figure page (source: tools/animals-v2/figure-page.js): turns an animal's description into its whole page.
       // =======================================================================
       // o: { kinds: the setting that picks the species, code, title, fileName, pet, category, build, wardrobe, params: [...], face: default settings, paints: { key: [label, colour name] }, dyes, presets: [[label, values, look?], ...],
+      //   cards: true for picture cards instead of menus in the Parametric tab, cardShots: { setting: frame }, cardBase: { setting: values the picture needs },
       //   looks: [[label, wardrobe values], ...], parts: extra part names, shots: { slot: frame }, surprise(), often }
       function figurePage(o) {
         var W = o.wardrobe, wear = looksFor(W), F = Object.assign({ size: 100, headSize: 100, chub: 100, eyes: 0, eyeSize: 100, eyeGap: 100, brows: 1, mouth: 1, blush: 1 }, o.face), paints = Object.keys(o.paints);
@@ -44,8 +45,15 @@
           };
         }
         var shots = Object.assign({ looks: [0, 40, 112], hat: [0, 78, 74], eyewear: [0, 62, 56], neck: [0, 42, 58], saddle: [0, 30, 88, -14, [-150, 110, -170]], paws: [0, 10, 62], tailwear: [0, 14, 84, -20, [-190, 90, -120]], hold: [10, 26, 80] }, o.shots);
+        var faces = [select(F, 'Face', 'eyes', 'Eyes', EYES), dial(F, 'Face', 'eyeSize', 'Eye size', 70, 120), dial(F, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(F, 'Face', 'mouth', 'Mouth', MOUTHS), select(F, 'Face', 'brows', 'Brows', ['Off', 'On']), select(F, 'Face', 'blush', 'Blush', ['Off', 'On'])].filter(function (q) { return !(o.without || []).some(function (k) { return k === q.key; }); });
+        var carded = o.cards ? o.params.concat(faces).filter(function (q) { return q.options; }) : [], options = [];
+        carded.forEach(function (q) {
+          var f = (o.cardShots || {})[q.key] || { Head: shots.hat, Ears: shots.hat, Face: shots.eyewear, Tail: shots.tailwear }[q.group] || shots.looks;
+          q.cards = q.options.map(function (label, i) { var v = Object.assign({}, tint((o.cardBase || {})[q.key] || {})); v[q.key] = i; options.push(['opt-' + q.key + i, v, f]); return { value: i, label: label }; });
+          q.cardPic = function (node, c) { page.picture('opt-' + q.key + c.value, node); };
+        });
         var page = petPage({
-          pet: o.pet, wardrobe: W, wearLook: wear, looks: LOOKS, face: F, paints: paints, chest: 'body', build: o.build, slotOf: slotOf, inPlace: /^$/, skeleton: skeleton, react: REACT, wear: WEAR,
+          options: options, pet: o.pet, wardrobe: W, wearLook: wear, looks: LOOKS, face: F, paints: paints, chest: 'body', build: o.build, slotOf: slotOf, inPlace: /^$/, skeleton: skeleton, react: REACT, wear: WEAR,
           extras: [{ id: 'colors', label: 'Colours', colors: paints.map(function (k) { return [o.paints[k][0], k, function (p) { return naturalHue(o.paints, k, p[o.kinds]); }]; }) }],
           shot: function (s) { return shots[s]; },
           surprise: function () { return Object.assign({}, tint(pick(o.dyes)), o.surprise ? o.surprise(pick) : {}); },
@@ -62,7 +70,7 @@
           defaultColor: COLORS[naturalHue(o.paints, paints[0], 0)][1], palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }), partNames: parts,
           parameters: o.params.filter(function (q) { return q.first; }).concat([dial(F, 'Body', 'size', 'Size', 60, 180), dial(F, 'Body', 'chub', 'Chubbiness', 88, 118), dial(F, 'Head', 'headSize', 'Head size', 85, 120)],
             o.params.filter(function (q) { return !q.first; }),
-            [select(F, 'Face', 'eyes', 'Eyes', EYES), dial(F, 'Face', 'eyeSize', 'Eye size', 70, 120), dial(F, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(F, 'Face', 'mouth', 'Mouth', MOUTHS), select(F, 'Face', 'brows', 'Brows', ['Off', 'On']), select(F, 'Face', 'blush', 'Blush', ['Off', 'On'])].filter(function (q) { return !(o.without || []).some(function (k) { return k === q.key; }); }), page.fit.filter(function (q) { return has[q.key === 'holdSize' ? 'hold' : 'hat']; }), page.hidden),
+            faces, page.fit.filter(function (q) { return has[q.key === 'holdSize' ? 'hold' : 'hat']; }), page.hidden),
           presets: presets.concat(LOOKS), tabs: [page.tab], build: page.build, buildLater: page.buildLater, easyDraw: true, onStage: Pet.start, onFrame: Pet.frame, onPaint: page.onPaint, onPick: page.onPick
         };
       }

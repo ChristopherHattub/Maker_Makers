@@ -109,7 +109,7 @@
 
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         dress = dressTab({
-          pet: o.pet, wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, colorIndex: hue, extras: o.extras, shot: o.shot,
+          pet: o.pet, wardrobe: o.wardrobe, colors: COLORS, looks: o.looks, options: o.options, colorIndex: hue, extras: o.extras, shot: o.shot,
           sheet: '../assets/dress-cards/' + PAGE + '.webp',
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft), p, true); r.entries.forEach(function (e) { e.mesh = weldedMesh(e.tris, r.k, r.off); }); return r; };
@@ -146,7 +146,7 @@
         window.MM_DRESS_CARDS = dress.cards; // for tools/flexi-v2/cards.html
         dress.tab.onPick = function (hit) { boop(hit, true); };
         return {
-          hidden: hidden, tab: dress.tab, view: function () { return view; }, meshes: function () { return cache; },
+          hidden: hidden, tab: dress.tab, picture: function (key, node) { dress.want(key, node, true); }, view: function () { return view; }, meshes: function () { return cache; },
           fit: [dial(o.face, 'Fit', 'hatSize', 'Hat size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hat > 0; } }),
             { group: 'Fit', tab: 'dress', key: 'hatTilt', label: 'Hat tilt', unit: '°', min: -25, max: 25, step: 1, value: 0, showIf: function (p) { return p.hat > 0 && p.hat !== 9; } },
             dial(o.face, 'Fit', 'holdSize', 'Held item size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hold > 0; } })],

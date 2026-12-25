@@ -20,10 +20,10 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [slot-registry.md](slot-registry.md) | Every built slot, reserved ranges and groups |
 | [generator-styling.md](generator-styling.md) | The shared generator engine: layout, config fields, build() output, Parametric / Sculpt / Color / Print tabs, print check, exports, and the visual rules |
 | [animals-v2.md](animals-v2.md) | The sixteen solid dress-up animals (slots 76-79, 82-90, 124, 129, 132): kit, build script, checks, pictures |
-| [animals.md](animals.md) | The first animal kit, now only behind the Articulated Snake (80) and Flexi Fish (81) |
+| [animals.md](animals.md) | The first animal kit, now only behind the archived Articulated Snake (80) and Flexi Fish (81) |
 | [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124) |
 | [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Flexi Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
-| [fox-wolf.md](fox-wolf.md) | Fox & Wolf (slot 127): bust or full body, sitting or howling, ear shapes, tail curl, smooth to low-poly style |
+| [fox-wolf.md](fox-wolf.md) | Fox & Wolf (slot 127), v2: animals, poses, the leaning howl |
 | [food.md](food.md) | The ten Play Food generators (slots 141-150): the food kit, build script, sculpted vs flat layered shells, support-free rules and checks |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
 | [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
@@ -33,12 +33,17 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [accordion-lampshade.md](accordion-lampshade.md) | The Accordion Lampshade (slot 139): vase-mode pleated shade, spider peg fit, finials, print plates and slicer settings, print-test notes. |
 | [bird-house.md](bird-house.md) | The Bird House (slot 123): the building game, its Blender parts, how the pieces click together, check results. |
 | [cryptex-puzzle-box.md](cryptex-puzzle-box.md) | The Cryptex Puzzle Box (slot 151): ring and cap lock mechanism, secret word, letters, print-test notes. |
+| [lithophane-maker.md](lithophane-maker.md) | The Lithophane Maker (slot 152): forms, print orientations, picture to thickness, support-free slope limit, print-test notes. |
+| [cookie-cutter.md](cookie-cutter.md) | The Cookie Cutter Maker (slot 153): shapes, distance-field outlines, ring-solid cutter, handle, press stamp, print-test notes. |
+| [sunglasses-maker.md](sunglasses-maker.md) | The Sunglasses Maker (slot 154): lens styles, upside-down print, print-in-place pin hinge, fold order, print-test notes. |
+| [mandala-coaster.md](mandala-coaster.md) | The Mandala Coaster (slot 135): rings of petals with rotational symmetry, relief or cut-through look, ornament loop, check notes. |
+| [bunny-sitter.md](bunny-sitter.md) | The Bunny & Hare Sitter (slot 126), v2: animals, poses, ears, treats |
+| [bat-builder.md](bat-builder.md) | The Bat Builder (slot 128), v2: support-free standing wings, the hanging branch |
+| [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
+| [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133), v2: the fan plate, eye spots, flamingo legs and beak |
+| [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125), v2: kinds, poses, stands, the fly and the long tongue |
 | [sunglasses-maker.md](sunglasses-maker.md) | The Sunglasses Maker (slot 154): lenses, toppers, snap-in hinge, fit test |
 | [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker, Crocs Faceplate and Sunglasses Maker |
-| [bunny-sitter.md](bunny-sitter.md) | The Bunny & Hare Sitter (slot 126): three poses, ear styles, tails, props, how the standing hare stays support-free. |
-| [bat-builder.md](bat-builder.md) | The Bat Builder (slot 128): flat support-free bat, scalloped wings with bone beads, ears, cute and Halloween faces, hanging loop, checks. |
-| [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133): ring-solid builders, the 45-degree belly cone, the fan plane and its spread limit, flamingo stance and beak, pedestal fit, check notes. |
-| [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125): sculpted tree frog, bullfrog and toad, pointed-arch open mouth, tongue and fly, lily pad shell, print-check limits. |
 | [character-creator.md](character-creator.md) | The Character Creator (slot 138): race, class, pose, companion and base choices, how the mini is built and what is unproven. |
 | [cosmic-gem-gauntlet-2.md](cosmic-gem-gauntlet-2.md) | The Cosmic Gem Gauntlet 2.0 (slot 140): wearable gauntlet with 11 print-in-place hinges, two styles, option buttons, cuff, gems, print heights, support-free rules, check results. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |

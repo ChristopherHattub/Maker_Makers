@@ -2356,5 +2356,129 @@
     "Black tie": [
       "overhang"
     ]
+  },
+  "frog-toad": {
+    "Belly flop": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Garden fairy": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ]
+  },
+  "bunny-sitter": {
+    "Standing hare": [
+      "overhang"
+    ],
+    "Easter bunny": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Royal": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "fox-wolf": {
+    "Howling wolf": [
+      "overhang"
+    ],
+    "Begging fox": [
+      "overhang"
+    ],
+    "Wolf bust": [
+      "overhang"
+    ],
+    "Moonlight fox": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ],
+    "Sweet tooth": [
+      "overhang"
+    ]
+  },
+  "peacock-flamingo": {
+    "Flamingo on one leg": [
+      "overhang"
+    ],
+    "Party flamingo": [
+      "overhang"
+    ],
+    "Birthday": [
+      "overhang"
+    ],
+    "Santa": [
+      "overhang"
+    ],
+    "School run": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Easter": [
+      "overhang"
+    ],
+    "Black tie": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ]
+  },
+  "bat-builder": {
+    "Moonlight bat": [
+      "overhang"
+    ],
+    "Little wizard": [
+      "overhang"
+    ],
+    "Movie star": [
+      "overhang"
+    ]
   }
 }

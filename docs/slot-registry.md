@@ -7,7 +7,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | Slots | State |
 | --- | --- |
 | 1-75 | Built, except **slots 4, 9, 14, 39 and 62, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed; 62 was the Floating Shelf Bracket, removed 2026-12-24). 70 generators. |
-| 76-90 | Built: the animals. 80 and 81 are the first version ([animals.md](animals.md)), the rest are solid dress-up animals ([animals-v2.md](animals-v2.md)). |
+| 76-90 | Built: the animals. 80 and 81 are archived ([animals.md](animals.md)), the rest are solid dress-up animals ([animals-v2.md](animals-v2.md)). |
 | 91-100 | Retired: the first ten flexi creatures, removed 2026-12-23 in favour of the dress-up flexis (166-173). Don't reuse. |
 | 101 | Built: Text Generator. |
 | 102 | Built: Fancy Ring. |
@@ -68,20 +68,20 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
 | 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
 | 124+ | Free (check open PRs first; slots 124-136 are being built in parallel). Any number works. |
-| 126 | Built: Bunny & Hare Sitter (animal kit; sitting bunny, standing hare, loaf). |
+| 126 | Built: Bunny & Hare Sitter (v2, solid dress-up animal). |
 | 134 | Built: Spirograph Art Plate. |
-| 133 | Built: Peacock & Flamingo (display bird on a pedestal). |
-| 125 | Built: Frog & Toad (tree frog, bullfrog, toad; open mouth, tongue and fly, lily pad). |
+| 133 | Built: Peacock & Flamingo (v2, solid dress-up animal). |
+| 125 | Built: Frog & Toad (v2, solid dress-up animal). |
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 169 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 168 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
-Total built: 169 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 168 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 141-150 | Built: the ten Play Food generators ([food.md](food.md)). |
 | 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
-Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -163,7 +163,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 78 | Cat Sculptor | animals | `cat-sculptor.html` |
 | 79 | Dog Builder | animals | `dog-builder.html` |
 | 80 | *(archived)* | | Articulated Snake, taken off the live site 2026-12-25; entry kept in `data/archived-generators.txt`; slot reserved |
-| 81 | Flexi Fish | animals | `flexi-fish.html` |
+| 81 | *(archived)* | | Flexi Fish, first version, taken off the live site 2026-12-25; replaced by the nine-species Flexi Fish (178); entry kept in `data/archived-generators.txt`; slot reserved |
 | 82 | Turtle & Tortoise | animals | `turtle-tortoise.html` |
 | 83 | Owl Stacker | animals | `owl-stacker.html` |
 | 84 | Penguin Pals | animals | `penguin-pals.html` |
@@ -173,8 +173,8 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 88 | Elephant Builder | animals | `elephant-builder.html` |
 | 89 | Alien & Monster Maker | animals | `monster-maker.html` |
 | 90 | Horse Builder | animals | `horse-builder.html` |
-| 126 | Bunny & Hare Sitter | animals, easter | `bunny-sitter.html` (sitting bunny, standing long-legged hare or loaf; upright or lop ears, tail styles, carrot, tulip or daisy; unprinted) |
-| 127 | Fox & Wolf | animals | `fox-wolf.html` |
+| 126 | Bunny & Hare Sitter | animals, easter | `bunny-sitter.html` (second version, 2026-12-25; built from `tools/animals-v2/`; unprinted) |
+| 127 | Fox & Wolf | animals | `fox-wolf.html` (second version, 2026-12-25; built from `tools/animals-v2/`; unprinted) |
 | 101 | Text Generator | personal | `text-generator.html` |
 | 102 | Fancy Ring | jewelry | `fancy-ring.html` |
 | 103 | Pin Maker | jewelry | `pin-maker.html` (30 shapes or your own picture, faces, extras, draw, stamps, five backs; unprinted) |
@@ -243,10 +243,10 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 135 | Mandala Coaster | decor | `mandala-coaster.html` (twelve petals, layered, inlay or lace, ornament loop; built from `tools/craft-v2/`) |
 | 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (12 lens shapes, toppers, lens pictures, arms that snap into the front; prints flat in three pieces; unprinted) |
 | 130 | Giraffe & Zebra Stackers | toys | `giraffe-zebra-stacker.html` (keyed rod, 3-12 stackable neck rings with spot or stripe stamps, giraffe/zebra/baby head, horns or mane; prints as a flat kit; unprinted) |
-| 128 | Bat Builder | halloween | `bat-builder.html` (flat support-free bat: scalloped wings with 2-6 bone beads, ears, cute or Halloween face, fangs, perched or hanging with a loop; unprinted) |
+| 128 | Bat Builder | halloween | `bat-builder.html` (second version, 2026-12-25; built from `tools/animals-v2/`; unprinted) |
+| 133 | Peacock & Flamingo | animals | `peacock-flamingo.html` (second version, 2026-12-25; built from `tools/animals-v2/`; unprinted) |
+| 125 | Frog & Toad | animals | `frog-toad.html` (second version, 2026-12-25; built from `tools/animals-v2/`; unprinted) |
 | 134 | Spirograph Art Plate | decor | `spirograph-plate.html` (ten kinds of curve on twelve plates; hang it or stand it up; built from `tools/craft-v2/`) |
-| 133 | Peacock & Flamingo | animals | `peacock-flamingo.html` (peacock with a fanned tail and eye patterns, or a flamingo on one or two legs; round, hexagon or square pedestal; [peacock-flamingo.md](peacock-flamingo.md)) |
-| 125 | Frog & Toad | animals | `frog-toad.html` (sculpted tree frog, bullfrog or toad; open mouth, tongue and fly, lily pad; unprinted) |
 | 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |
 | 140 | *(archived)* | | Cosmic Gem Gauntlet 2.0, taken off the live site 2026-12-25; entry kept in `data/archived-generators.txt`; slot reserved |
 | 141 | Strawberry & Berries | food | `berry-patch.html` (strawberry lying or standing with seeds and calyx, raspberry, blackberry, blueberry cluster, cherry pair; bite; built from `tools/food/berry-patch.js`; unprinted) |

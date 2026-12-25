@@ -2,7 +2,7 @@
       // Dress Up tab (source: tools/flexi-v2/dress-tab.js): category pills, picture cards, colours.
       // Everything it changes is a normal parameter, so presets, the Workshop and the print check all see it.
       // =======================================================================
-      // o: { wardrobe, colors, looks, extras: colour-only categories, shot(slot): camera frame, sheet: url of the ready-made pictures, picture(params, got): packed model for a picture, base(): params, surprise(), bare() }
+      // o: { options: more pictures for the sheet, [[key, params, frame], ...], drawn with want(key, node) wherever the page shows them, wardrobe, colors, looks, extras: colour-only categories, shot(slot): camera frame, sheet: url of the ready-made pictures, picture(params, got): packed model for a picture, base(): params, surprise(), bare() }
       function dressTab(o) {
         var api = null, open = 'looks', nodes = {}, pics = {}, queue = [], waiting = [], shooter = null, sync = function () {};
         function el(tag, cls, text, on) {
@@ -21,6 +21,7 @@
           if (list) return list;
           list = o.looks.map(function (l) { return ['look-' + l.label, Object.assign(o.base(), l.values), o.shot('looks')]; });
           o.wardrobe.forEach(function (w) { w.items.forEach(function (it, i) { var v = o.base(); v[w.id] = i; list.push([w.id + i, v, o.shot(w.id)]); }); });
+          (o.options || []).forEach(function (q) { list.push([q[0], Object.assign(o.base(), q[1]), q[2]]); });
           list.forEach(function (c) { c[1].size = 100; });
           return list;
         }
@@ -57,10 +58,10 @@
           else if (sheet && sheet.src) {
             c.pic.style.backgroundImage = 'url("' + sheet.src + '")'; c.pic.style.backgroundSize = COLS * 100 + '% ' + rows * 100 + '%';
             c.pic.style.backgroundPosition = i % COLS / (COLS - 1) * 100 + '% ' + (rows > 1 ? Math.floor(i / COLS) / (rows - 1) * 100 : 0) + '%';
-          } else if (sheet === false) { queue.push({ key: c.key, pic: c.pic, params: every()[i][1], f: every()[i][2] }); if (queue.length === 1) setTimeout(work, 60); }
+          } else if (sheet === false) { queue.push({ key: c.key, pic: c.pic, keep: c.keep, params: every()[i][1], f: every()[i][2] }); if (queue.length === 1) setTimeout(work, 60); }
           else waiting.push(c);
         }
-        function want(key, pic) {
+        function want(key, pic, keep) { // keep: shown outside this tab, so opening another category does not call it off
           if (sheet === null) {
             var img = new Image(), done = function (ok) { sheet = ok ? img : false; waiting.splice(0).forEach(paint); };
             sheet = 'wait';
@@ -68,7 +69,7 @@
             img.onerror = function () { done(false); };
             img.src = o.sheet;
           }
-          paint({ key: key, pic: pic });
+          paint({ key: key, pic: pic, keep: keep });
         }
         function work() {
           var q = queue[0];
@@ -98,10 +99,12 @@
           w.appendChild(row);
           return w;
         }
+        function kept(q) { return q.keep; }
         function each(root, fn) { Array.prototype.forEach.call(root.querySelectorAll('button'), fn); }
         function draw() {
           var box = nodes.box, w = o.wardrobe.filter(function (x) { return x.id === open; })[0];
-          queue = []; waiting = []; box.innerHTML = '';
+          var busy = queue.length; queue = queue.filter(kept); waiting = waiting.filter(kept); box.innerHTML = '';
+          if (busy && queue.length) setTimeout(work, 60);
           var grid = el('div', 'mm-dress-grid');
           if (open === 'looks') {
             grid.className += ' mm-dress-grid--big';
@@ -159,7 +162,7 @@
               if (btn) btn.addEventListener('click', function () { if (first) { first = false; draw(); } });
               sync();
             } },
-          sync: function () { sync(); }, cards: cards,
+          sync: function () { sync(); }, cards: cards, want: want,
           show: function (slot) { if (slot !== open && o.wardrobe.some(function (x) { return x.id === slot; })) { open = slot; draw(); } }
         };
       }

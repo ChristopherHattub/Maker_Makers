@@ -331,8 +331,8 @@
   "elev": 14
  },
  "fox-wolf": {
-  "yaw": 58,
-  "elev": 16
+  "yaw": 28,
+  "elev": 14
  },
  "dog-builder": {
   "yaw": 28,
@@ -403,8 +403,8 @@
   "elev": 14
  },
  "bunny-sitter": {
-  "yaw": 48,
-  "elev": 14
+  "yaw": 28,
+  "elev": 12
  },
  "pin-maker": { "yaw": 14, "elev": 58 },
  "paper-towel-holder": {
@@ -726,53 +726,20 @@
   "elev": 60
  },
  "bat-builder": {
-  "colors": {
-   "body": "#4b3f6b",
-   "wings": "#7a58a8",
-   "bones": "#3a2f57",
-   "ears": "#4b3f6b",
-   "innerEars": "#fda4af",
-   "eyes": "#fde68a",
-   "pupils": "#1b1530",
-   "glints": "#ffffff",
-   "brows": "#3a2f57",
-   "nose": "#fda4af",
-   "mouth": "#1b1530",
-   "fangs": "#f8fafc",
-   "fur": "#6d5a8a",
-   "loop": "#fdba74"
-  },
-  "elev": 58,
-  "yaw": 0
+  "yaw": 14,
+  "elev": 10
  },
  "spirograph-plate": {
   "yaw": 0,
   "elev": 60
  },
  "peacock-flamingo": {
-  "colors": {
-   "base": "#e2e8f0",
-   "body": "#2f6fb5",
-   "wing": "#14b8a6",
-   "neck": "#2f6fb5",
-   "head": "#2f6fb5",
-   "beak": "#fcd34d",
-   "beakTip": "#334155",
-   "eye": "#1e293b",
-   "crest": "#fcd34d",
-   "legs": "#c9a27a",
-   "feet": "#c9a27a",
-   "stalk": "#14866f",
-   "fanbase": "#14866f",
-   "feathers": "#34d399",
-   "eyeRim": "#fcd34d",
-   "eyeIris": "#2563eb",
-   "eyePupil": "#1e3a8a"
-  }
+  "yaw": 18,
+  "elev": 10
  },
  "frog-toad": {
-  "yaw": 38,
-  "elev": 24
+  "yaw": 24,
+  "elev": 16
  },
  "mangle-walker": {
   "colors": {

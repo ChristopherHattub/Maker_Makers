@@ -15,8 +15,7 @@
   "bat-builder": {
     "hue": 275,
     "sat": 70,
-    "light": 72,
-    "fill": 1.05
+    "light": 72
   },
   "spider": {
     "hue": 275,
@@ -494,7 +493,6 @@
   },
   "bunny-sitter": {
     "hue": 335,
-    "yaw0": 50,
     "sat": 60,
     "light": 80
   },
@@ -705,16 +703,12 @@
     "light": 78
   },
   "peacock-flamingo": {
-    "hue": 172,
-    "yaw0": 50
+    "hue": 172
   },
   "frog-toad": {
     "hue": 105,
     "sat": 70,
-    "light": 68,
-    "hide": [
-      "pad"
-    ]
+    "light": 68
   },
   "mangle-walker": {
     "hue": 190,
@@ -791,5 +785,10 @@
   "food-tower": {
     "hue": 30
   },
-  "trophy-maker": {"query": "start=grand", "hue": 44, "sat": 92, "light": 60}
+  "trophy-maker": {
+    "query": "start=grand",
+    "hue": 44,
+    "sat": 92,
+    "light": 60
+  }
 }
