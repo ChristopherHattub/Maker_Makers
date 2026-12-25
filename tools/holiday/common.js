@@ -33,3 +33,4 @@
         return baked(g, -R * 1.4, -R * 1.4, R * 1.4, R * 1.4, R / 60);
       }
       function cloverStem(R, w) { return any([rod2([0, 0], [R * 0.12, -R * 0.65], w * 0.7, w), rod2([R * 0.12, -R * 0.65], [R * 0.42, -R * 1.12], w, w * 1.2)]); }
+      function off2(g, d) { return function (x, y) { return g(x, y) - d; }; }

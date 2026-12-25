@@ -1,49 +1,70 @@
-# Holiday kit
+# Holiday kit (v2)
 
-Twenty-five holiday and birthday generators are built from one shape kit in `tools/holiday/`. Edit the sources there, never the built pages in `programs/`, then run:
+All fifty holiday and birthday generators are built from one kit in `tools/holiday/`. Edit the sources there, never the built pages in `programs/`, then run:
 
 ```
-node tools/holiday/build.mjs            # all of them
-node tools/holiday/build.mjs spider     # one or more by name
-node scripts/ci/check-generator.mjs spider
+node tools/holiday/build.mjs                    # all of them
+node tools/holiday/build.mjs spider             # one or more by name
+node tools/holiday/check.mjs spider --looks     # every look: closed surfaces, floating parts, overhangs, and on which piece
+node tools/holiday/check.mjs spider             # the same for every option and both ends of every slider
+node tools/holiday/cards.mjs spider             # redraw its picture cards (needs playwright)
 ```
+
+`check.mjs` and `scripts/ci/check-generator.mjs` need `npm install --no-save three@0.128.0` once.
+
+State on 25 Dec 2026: every surface is closed, nothing floats, and 37 of the 50 pass the overhang check on their first look. The other 13 (ghost, witch hat, snowman, nutcracker, gingerbread house, dreidel, infinity cube, gear toy, confetti cannon, egg basket, turkey, cornucopia, scarecrow) show small spots that the baseline records. `check.mjs` changes one option at a time, so also try mixed options after a shape change: a lid or a stacking tier can go wrong only together with a plate, leaf or hat.
 
 ## Which generators
 
-- **Sculpted** (`SOLID` in `build.mjs`): Spider 3, Skull Sculptor 7, Turkey Builder, Cornucopia, Acorn & Pinecone Set, Scarecrow Stacker, Pumpkin Pie Slice, Egg Decorator, Bunny Builder, Chick Hatcher, Flower Pot Planter, Egg Hunt Basket, Confetti Cannon, Pot of Gold, Leprechaun Hat.
-- **Flat** (`FLAT`): Leaf Press Ornament, Conversation Hearts, Valentine Card, Gratitude Place Cards, Candle Number Topper, Lucky Horseshoe, Clover Chain, Banner Letters, Firework Burst, Star-Spangled Star.
+`pages.mjs` lists every page with its theme and the shared parts it uses.
 
-The other holiday generators (Ghost, Pumpkin, Witch Hat, Snowflake, Holiday Tree, Gift Box, Snowman, Gingerbread House, cakes, Hanukkah and so on) are hand-written pages and are not touched by the build.
+| Theme | Generators |
+| --- | --- |
+| `halloween` | Ghost Builder, Pumpkin Plotter, Witch Hat, Skull Sculptor, Spider |
+| `christmas` | Holiday Tree, Gift Box, Snowman Builder (`ornament-stacker`), Tree Topper, Nutcracker, Gingerbread House, Snowflake Studio |
+| `hanukkah` | Dreidel, Menorah, Gelt Coins & Chain, Menorah Gear Toy, Fidgets, Infinity Cube ([hanukkah.md](hanukkah.md)) |
+| `newyear` | Confetti Cannon, Party Hat Maker, Party Whistle, Countdown Clock |
+| `valentines` | Conversation Hearts, Valentine Card |
+| `easter` | Egg Decorator, Bunny Builder, Chick Hatcher, Flower Pot, Butterfly Wings, Egg Hunt Basket |
+| `birthday` | Cake Stacker, Candle Number, Pinata, Banner Letters, Party Popper, Cupcake Maker, Birthday Crown |
+| `stpatricks` | Pot of Gold, Leprechaun Hat, Lucky Horseshoe, Clover Chain |
+| `july4` | Firework Burst, Star-Spangled Star |
+| `harvest` | Turkey Builder, Cornucopia, Leaf Press, Pumpkin Pie Slice, Acorn & Pinecone Set, Scarecrow Stacker, Gratitude Place Cards |
+
+## What a page has
+
+- A first **Styles** tab: Looks (the presets), then one row of picture cards per choice. The pictures are one sheet per page, `assets/style-cards/<name>.webp`; a sheet of the wrong size is ignored and the cards are drawn live, so redraw it after changing a look, an option or a shape.
+- A page theme and a small animated scene for the holiday (`themes.mjs`, `scenes.js`), a tap reaction and a "Surprise me" button. The page and stage come from `tools/tabletop-v2/`.
+- Most pages have a **Stickers** tab: pick a shape and tap the model. Stickers are raised by about 0.9 mm and are their own colour.
+- **Paints** recolour the main pieces, and the Color tool, Sculpt tab and exports work as on every other page.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `build.mjs` | Joins the parts into one page. Reads `tools/flexi-v2/kit.js` and `mesher.js` as they are, so a change there changes these pages at the next build |
-| `common.js` | Clovers, `baked` (a slow outline turned into a lookup grid), curves, colour mixing |
-| `solids.js` | Faces, hats, bows, food and `crowd` (many small shapes at the price of a few) |
-| `flat.js` | 2D outlines, `outline()` (marching squares), `Flat.plate / prism / push / turned`, and lettering: `text2`, and `write2`, which wraps and sizes words to fit an outline |
-| `page.js` | `holidayPage`, `flatPage`, the parameter helpers `opt`, `num`, `sizeParam`, and `looks` (presets name only what differs from the defaults) |
-| `<name>.js` | One generator: shapes between `//#shapes` and `//#page`, the config after it |
+| `<name>.js` | One generator: shapes up to `//#page`, the config after it. `PAINTS` says which pieces a paint colours; `//#sculpts a b c` names the Blender sculpts it needs |
+| `build.mjs`, `pages.mjs` | Put the parts together into one page |
+| `solids.js` | `Fig`: named, coloured pieces from distance functions; `eyes`, `smile`, `lay` (put a shape on a face), `crowd` (many small shapes at the price of a few) |
+| `flat.js` | `Flat`: outlines cut into plates (`plate`, `prism`, `turned`), sculpts lying on them (`solid`, `puff`, `face`), stickers (`stuck`) and lettering (`text2`, `write2`) |
+| `adapt.js` | Hands the pieces to the page, applies size and paints, reads the sculpts (`blend`, `model`) |
+| `page.js` | `holidayPage`, `flatPage`, `opt`, `num`, `sizeParam`, `looks` |
+| `hats.js`, `stickers.js`, `treats.js`, `party.js`, `hanukkah.js`, `july4.js`, `harvest.js` | Parts shared by several pages |
+| `blender/` | The models: `*_sculpts.py` (one function per sculpt), `kit.py`, `bake.py`, `look.py`, and the baked results in `lib/` |
 
-## Styles tab and harvest theme (Thanksgiving, slots 17-23)
+## Blender sculpts
 
-The seven Thanksgiving generators (Turkey Builder, Cornucopia, Leaf Press, Pumpkin Pie Slice, Acorn & Pinecone Set, Scarecrow Stacker, Gratitude Place Cards) have the v2 look: a first **Styles** tab of picture cards (every preset, then one row per choice, long rows scroll sideways) and the warm **harvest** page theme (`theme.css`). Parametric is the second tab.
-
-- A page opts in with `styles: { cats: [{ key, label, view, only }] }` in its config; each `key` is a parameter with `options`. Presets become the Looks row. `styles.js` wires it to `tools/tabletop-v2/style-tab.js` (shared with the tabletop kit); no animation, no colour dots (the colour schemes are options).
-- The pictures are a sheet per page, `assets/style-cards/<name>.webp`. Redraw after changing a shape, preset or option: `node tools/holiday/cards.mjs [name]` (needs playwright). A sheet of the wrong size is ignored and the cards are drawn live.
-- The other holiday generators have no `styles:` entry yet and keep the old page.
+Each sculpt is a Python function that builds a mesh with Blender (`pip install bpy numpy scipy scikit-image`). `python3 tools/holiday/blender/bake.py <names>` turns it into a small distance grid in `blender/lib/<name>.json`, and only the grids a page names are built into it. `python3 tools/holiday/blender/look.py out.png <names>` renders a contact sheet. Because a sculpt is a distance function, it can be stretched, cut, melted into other shapes and coloured in zones, and the result is always a closed surface.
 
 ## Rules
 
-- A sculpted shape is a function `f(x, y, z)` giving a distance in mm, negative inside. Outside its own region it must return at least 4; a small constant there makes the mesher fill the whole box and the page crawls.
-- Build shapes once, outside the per-sample function.
-- Sculpted pages need a `size` parameter, or `p.size = 100` in the build.
-- `Grid.prop` adds 42 degree props under parts that would start in mid-air. Flat plates lie on the bed and need none.
+- A shape is a function `f(x, y, z)` giving a distance in mm, negative inside. Far outside it must return a large value; a small constant there makes the mesher fill the whole box and the page crawls.
+- Build shapes once, outside the per-sample function, and use `baked` for slow outlines.
+- The parameter key `size` belongs to the size slider and scales the whole model. Never use it for anything else.
+- Props at 42 degrees are added under parts that would start in mid-air (`reach`, `drop`). A piece with a gap or a cavity that must stay open needs `free: true`.
+- A hollow roof must be steeper than 45 degrees. A wide hat brim high above everything needs `under` in `hatOn`.
 - Every colour of a flat plate is its own part, stacked by height, so the OBJ export maps to filaments and a single-nozzle printer can swap at a layer.
-- Typed words live in the parameters (`cfg.texts`), so presets and the Workshop keep them. Characters missing from the font are skipped.
-- In `shared/fonts-text.js` the `m` command is absolute and all others are relative.
+- Clearances of working parts (nutcracker jaw, topper spinner, gelt links, gear toy, fidget rings, infinity cube hinges, party popper) are described in the source next to the shape. Those pieces are meshed finer and get no props.
 
 ## Print notes
 
-Nothing here has been printed. Every default and preset is watertight. The flat ones have no overhangs. Some sculpted presets leave small patches the print check still flags (turkey tail feathers, pinecone scales, scarecrow, hollow eggs, confetti bursts); each patch is a few mm² and they are listed in `ci/printability-baseline.json`. The card stands (0.3 mm slot gap) and the pie box lid gap are unproven.
+Nothing here has been printed. Every look is a closed surface and most print without supports; what the print check still flags is small patches (see `ci/printability-baseline.json`). Print fits (lids, plugs, print-in-place gaps, card slots) are unproven.

@@ -10,7 +10,7 @@ const GENERATORS = [
     category: 'SPOOKY // FIGURES',
     thumbnailUrl: 'assets/thumbnails/ghost-builder.svg',
     programUrl: 'programs/ghost-builder.html',
-    description: 'Parametric ghost with folds, arms, a face and embossed stamps and carved jack-o-lantern faces. Paint parts in the Color tool and export .STL.'
+    description: 'A cute sheet ghost: classic, chubby, reaching out or with kitty ears. Pick one of seven faces, a witch hat, bow or crown, something to hold, a friend beside it and a cloud to float on, then add stickers.'
   },
   {
     slot: 2,
@@ -19,7 +19,7 @@ const GENERATORS = [
     category: 'SPOOKY // HARVEST',
     thumbnailUrl: 'assets/thumbnails/pumpkin-plotter.svg',
     programUrl: 'programs/pumpkin-plotter.html',
-    description: 'Parametric pumpkin with adjustable ribs, texture, a curly stem, an optional hollow inside and embossed stamps and carved jack-o-lantern faces. Paint parts in the Color tool and export .STL.'
+    description: 'A jack-o-lantern in five pumpkin shapes, solid or hollow with a lid for a tealight. Choose from nine faces, curly stems, a leafy vine, hats and a black cat, or draw your own carving in the Carve tab.'
   },
   {
     slot: 5,
@@ -28,7 +28,7 @@ const GENERATORS = [
     category: 'SPOOKY // HEADWEAR',
     thumbnailUrl: 'assets/thumbnails/witch-hat.svg',
     programUrl: 'programs/witch-hat.html',
-    description: 'Parametric witch hat with adjustable cone height, swoop, lean and floppy tip, a curled or wavy brim, a raised hat band and a flat solid or hollow underside. Paint parts in the Color tool and export .STL.'
+    description: 'A witch hat with five crowns and three brims. Dress it with a ribbon or braid, a buckle, pumpkin, bat, star, moon or bow, and little pumpkins round the brim. Solid, or hollow to wear on something.'
   },
   {
     slot: 7,
@@ -37,7 +37,7 @@ const GENERATORS = [
     category: 'SPOOKY // BONES',
     thumbnailUrl: 'assets/thumbnails/skull-sculptor.svg',
     programUrl: 'programs/skull-sculptor.html',
-    description: 'A smooth sculpted skull with real cheekbones and jaw. Choose round, heart, star, sleepy or square sockets, six kinds of teeth, glowing eyes and an open jaw, then dress it as a sugar skull, a pirate, a cracked relic or a king. Paint parts in the Color tool and export .STL.'
+    description: 'A smooth, friendly skull. Choose heart, star or round eye sockets, glowing eyes, teeth, flowers or stitches, a hat on top and something to stand on, then add stickers.'
   },
   {
     slot: 3,
@@ -46,7 +46,7 @@ const GENERATORS = [
     category: 'SPOOKY // CREATURES',
     thumbnailUrl: 'assets/thumbnails/spider.svg',
     programUrl: 'programs/spider.html',
-    description: 'A cute round spider with big shiny eyes. Pick a round, long or pointy body, a heart, star, hourglass, skull, striped or spotted back, a witch hat, bow or top hat, striped socks and a fuzzy coat, then set the legs, knees and extra eyes. Paint parts in the Color tool and export .STL.'
+    description: 'A cute round spider with big shiny eyes and striped socks. Pick its body, back markings, mouth, skin, a hat and something to stand on, then add stickers. The feet stand on the bed.'
   },
   {
     slot: 6,
@@ -55,7 +55,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // ORNAMENTS',
     thumbnailUrl: 'assets/thumbnails/snowflake.svg',
     programUrl: 'programs/snowflake.html',
-    description: 'Flat printable snowflake ornament: set the number and length of arms, add rows of branches, change the centre and arm tips, and add a hanging loop. A Styles tab of picture cards (fern, lace, crystal and more) sets a whole look. Paint parts in the Color tool and export .STL.'
+    description: 'A flat snowflake ornament with icing looks, seven kinds of tips, faces and little figures in the middle. Set the arms and branches, add a hanging loop, and print it with no supports.'
   },
   {
     slot: 8,
@@ -64,7 +64,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // TREES',
     thumbnailUrl: 'assets/thumbnails/holiday-tree.svg',
     programUrl: 'programs/holiday-tree.html',
-    description: 'Tiered Christmas tree with adjustable height, width, tier count and wavy bough edges, a trunk, a snow base, baubles and a ball or star topper. Every bough has a self-supporting underside. A Styles tab of picture cards sets a whole look. Paint parts in the Color tool and export .STL.'
+    description: 'A Christmas tree in several shapes, from fluffy to swirly to a gnome. Hang baubles, sweets and garlands, put a star on the tip, give it a face and snow, and choose what it stands in.'
   },
   {
     slot: 10,
@@ -96,7 +96,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // SNOWMAN',
     thumbnailUrl: 'assets/thumbnails/ornament-stacker.svg',
     programUrl: 'programs/ornament-stacker.html',
-    description: 'A snowman-building game: start from a dressed snowman (classic, Santa, cowboy, party and more), pick one to four snowballs, then drag hats, faces, scarves, buttons, three kinds of arms and six kinds of mittens from a picture catalog onto the snowman, with a guide showing where each lands. Add as many as you like, paint parts in the Color tool and export .STL.'
+    description: 'A snowman to dress: hats, scarves, arms, faces, noses, buttons and a friend beside it. One to four snowballs, printed standing up.'
   },
   {
     slot: 15,
@@ -113,7 +113,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // GIFTS',
     thumbnailUrl: 'assets/thumbnails/gift-box-2.svg',
     programUrl: 'programs/gift-box-2.html',
-    description: 'A working gift box with a lid that slips over a hollow box, shown in a cozy Christmas workshop with a turning table, fireplace, tree and falling snow. Ten presets plus square, round or hexagon shapes, wall, lid fit, ribbon bands and a classic, pom-pom or flat bow, then tap the box to stick on stars, hearts, trees and more, or your own words in ten font styles and any size. Paint parts in the Color tool and export .STL.'
+    description: 'A working gift box with a lid, with picture cards for the box, wrapping paper, ribbon, topper and name tag. Shown in a cozy Christmas workshop.'
   },
   {
     slot: 17,
@@ -122,7 +122,7 @@ const GENERATORS = [
     category: 'FALL // FIGURES',
     thumbnailUrl: 'assets/thumbnails/turkey-builder.svg',
     programUrl: 'programs/turkey-builder.html',
-    description: 'A plump cartoon turkey with a fan of up to three rows of feathers. Add a pilgrim hat, beanie or leaf crown, a scarf or bow tie, belly feathers and one of five color schemes, then set the plumpness, neck and feather spread. Paint parts in the Color tool and export .STL.'
+    description: 'A plump cartoon turkey with a fan of sculpted feathers. Choose its colors, folded or waving wings, one of nine hats, a scarf or bow tie, and a smiling pumpkin, corn or apple beside it.'
   },
   {
     slot: 18,
@@ -131,7 +131,7 @@ const GENERATORS = [
     category: 'FALL // HARVEST',
     thumbnailUrl: 'assets/thumbnails/cornucopia.svg',
     programUrl: 'programs/cornucopia.html',
-    description: 'A curled horn of plenty spilling pumpkins, apples, grapes, corn and more. Choose basket weave, rope coils, ribs or a smooth horn, add a bow and autumn leaves, and set the curl, the mouth and how full it is. Paint parts in the Color tool and export .STL.'
+    description: 'A horn of plenty spilling pumpkins, apples, grapes and corn, or bread and wheat, or garden flowers. Pick the weave, color and bow, and let a crow or a robin sit on top.'
   },
   {
     slot: 19,
@@ -140,7 +140,7 @@ const GENERATORS = [
     category: 'FALL // LEAVES',
     thumbnailUrl: 'assets/thumbnails/leaf-press.svg',
     programUrl: 'programs/leaf-press.html',
-    description: 'A maple, oak, birch, ginkgo or beech leaf with a full network of raised veins, as a hanging ornament, a coaster or a cookie stamp. Six autumn colors, two-tone leaves, jagged edges and vein sliders. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'A maple, oak, birch, ginkgo or beech leaf, pressed or puffy, with a face, ladybug, acorn or robin on it. Make it an ornament, a coaster or a cookie stamp. Prints flat.'
   },
   {
     slot: 20,
@@ -149,7 +149,7 @@ const GENERATORS = [
     category: 'FALL // KITCHEN',
     thumbnailUrl: 'assets/thumbnails/pumpkin-pie-slice.svg',
     programUrl: 'programs/pumpkin-pie-slice.html',
-    description: 'A slice of pie that is a box with a lid, or a solid slice. Six pies (pumpkin, cherry, blueberry, apple, key lime, chocolate), five toppings such as whipped cream and lattice, and an optional smiling face. Paint parts in the Color tool and export .STL.'
+    description: 'A slice of pie that is a box with a lid, or a solid slice. Six pies, a smiling face, and whipped cream, lattice, berries, a leaf, a pumpkin, a sunflower or acorns on top.'
   },
   {
     slot: 21,
@@ -158,7 +158,7 @@ const GENERATORS = [
     category: 'FALL // FOREST',
     thumbnailUrl: 'assets/thumbnails/acorn-pinecone-set.svg',
     programUrl: 'programs/acorn-pinecone-set.html',
-    description: 'Acorns with scaled, knitted or smooth caps and pinecones with real rows of scales. Give them faces, leaves, frosted tips or hanging loops, and set how many of each and every size. Paint parts in the Color tool and export .STL.'
+    description: 'Acorns with smiling faces, scaled, knitted or smooth caps, hats and bows, next to sculpted pinecones. Add a mushroom or a robin, frosted tips or hanging loops.'
   },
   {
     slot: 22,
@@ -167,7 +167,7 @@ const GENERATORS = [
     category: 'FALL // FIGURES',
     thumbnailUrl: 'assets/thumbnails/scarecrow-stacker.svg',
     programUrl: 'programs/scarecrow-stacker.html',
-    description: 'A friendly sack-faced scarecrow with straw cuffs. Pick patches, dungarees or a vest, a straw, floppy or top hat, a pumpkin head, a crow friend, and a hay bale or sprouting ground to stand on. Paint parts in the Color tool and export .STL.'
+    description: 'A friendly scarecrow to dress: shirt, dungarees, vest or dress, seven hats and a pumpkin head. Stand it on hay with a crow or robin, a little pumpkin or corn.'
   },
   {
     slot: 23,
@@ -176,7 +176,7 @@ const GENERATORS = [
     category: 'FALL // TABLE',
     thumbnailUrl: 'assets/thumbnails/gratitude-place-cards.svg',
     programUrl: 'programs/gratitude-place-cards.html',
-    description: 'Name cards for the Thanksgiving table: type the names, then pick a maple leaf, acorn, pumpkin, turkey, heart or wheat picture, a card shape, a border and colors. Each card stands in a slotted bar printed beside it. Paint parts in the Color tool and export .STL.'
+    description: 'Name cards for the Thanksgiving table. Type the names, then pick one of fourteen sculpted pictures, a card shape, a border and colors. Each card prints flat with a slotted stand.'
   },
   {
     slot: 24,
@@ -185,7 +185,7 @@ const GENERATORS = [
     category: 'NEW YEAR // COUNTDOWN',
     thumbnailUrl: 'assets/thumbnails/countdown-clock.svg',
     programUrl: 'programs/countdown-clock.html',
-    description: 'A flat New Year clock face: drag the hands on a live clock to set the time, pick the year, then add ticks, numbers, a starburst and an optional cake stick or hang loop. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A New Year clock for the cake: round, star, heart, flower or alarm clock. Set the time with two sliders, then add rays, a face, a top hat and the year. Prints flat.'
   },
   {
     slot: 25,
@@ -194,16 +194,16 @@ const GENERATORS = [
     category: 'NEW YEAR // PARTY POPPER',
     thumbnailUrl: 'assets/thumbnails/confetti-cannon.svg',
     programUrl: 'programs/confetti-cannon.html',
-    description: 'A party popper mid-pop, with stars, dots, hearts and streamers bursting out of the top. Choose the pattern, a smiling face, a round, star or cloud stand, and how high, wide and full the burst is. Paint parts in the Color tool and export .STL.'
+    description: 'A party cone, champagne bottle, present or rocket in the middle of its pop, with confetti and streamers held in the air. Add a face, a pattern and a round, star or cloud stand.'
   },
   {
     slot: 26,
-    title: 'Party Hat Spinner',
+    title: 'Party Hat Maker',
     bundle: 'newyear',
     category: 'NEW YEAR // PARTY HATS',
     thumbnailUrl: 'assets/thumbnails/party-hat.svg',
     programUrl: 'programs/party-hat.html',
-    description: 'A hollow cone party hat you decorate: paint raised and carved patterns on a wrap-around grid, mirror them around the hat, or click shapes straight onto it. Add a brim band and a pom-pom, point or flat top. Paint parts in the Color tool and export .STL.'
+    description: 'A party hat in seven shapes: cone, kitty, unicorn, flat top, stacked, round or bent tip. Add a pompom, star, flame or number, a fluffy or ruffled trim, a face and stickers. It can take an elastic band.'
   },
   {
     slot: 27,
@@ -212,7 +212,7 @@ const GENERATORS = [
     category: 'NEW YEAR // NOISE MAKERS',
     thumbnailUrl: 'assets/thumbnails/party-whistle.svg',
     programUrl: 'programs/party-whistle.html',
-    description: 'A noise maker you blow into: a duct whistle with a tunable chamber length, air slot and window, plus party bands and a lanyard loop. Prints flat. Tune the sound with the sliders (the pitch depends on your printer, so test a few). Paint parts in the Color tool and export .STL.'
+    description: 'A noise maker you blow into, as a classic whistle, birdie, kitty, rocket, bottle or wave. Add a pattern, face, charm and a loop for a string, and tune the sound with the chamber length.'
   },
   {
     slot: 28,
@@ -221,7 +221,7 @@ const GENERATORS = [
     category: "VALENTINE'S // CANDY",
     thumbnailUrl: 'assets/thumbnails/conversation-hearts.svg',
     programUrl: 'programs/conversation-hearts.html',
-    description: 'Candy hearts, squares, rounds, ovals and stars with your own words on each one, fitted to the shape for you. Print them loose or joined in a row, with soft edges, an edge line, bold letters and a keychain loop. Paint parts in the Color tool and export .STL.'
+    description: 'Candies in eight shapes, from hearts and stars to teddies and clouds, with your own words or a little face on each one, fitted to the shape for you. Print them loose or joined in a row.'
   },
   {
     slot: 29,
@@ -230,7 +230,7 @@ const GENERATORS = [
     category: "VALENTINE'S // CARDS",
     thumbnailUrl: 'assets/thumbnails/valentines-card.svg',
     programUrl: 'programs/valentines-card.html',
-    description: 'A flat Valentine card with your own words, a heart picture (arrow, balloons, love letter and more), a border and a scalloped lace edge. It stands in a slotted foot printed beside it. Six color schemes. Paint parts in the Color tool and export .STL.'
+    description: 'A Valentine card with your own words and a sculpted picture such as a teddy, lovebirds or roses. Add a border and a lace edge, and stand it in its slotted foot. Prints flat.'
   },
   {
     slot: 30,
@@ -239,7 +239,7 @@ const GENERATORS = [
     category: 'EASTER // EGGS',
     thumbnailUrl: 'assets/thumbnails/egg-decorator.svg',
     programUrl: 'programs/egg-decorator.html',
-    description: 'An Easter egg with raised folk flowers, stripes, waves, dots, hearts, stars or lattice in seven color schemes. Add a face, bunny ears or a bow, stand it in an egg cup or grass nest, and print it solid or hollow. Paint parts in the Color tool and export .STL.'
+    description: 'An Easter egg with raised flowers, stripes, dots, hearts or lattice. Give it a face, ears, a bow or a hat, stand it in a cup or nest, or make it a hollow ornament. Add your own stickers.'
   },
   {
     slot: 31,
@@ -248,7 +248,7 @@ const GENERATORS = [
     category: 'EASTER // BUNNIES',
     thumbnailUrl: 'assets/thumbnails/bunny-builder.svg',
     programUrl: 'programs/bunny-builder.html',
-    description: 'A chubby sitting Easter bunny with big eyes. Ears up, floppy or lop, a carrot, egg, flower or heart to hold, a bow tie, scarf or waistcoat, a flower crown or top hat, and six fur colors. Paint parts in the Color tool and export .STL.'
+    description: 'A chubby Easter bunny with ears up, floppy or lop. Give it something to hold, an outfit, a hat, a face and a fur color, then add stickers. Prints standing up.'
   },
   {
     slot: 32,
@@ -257,7 +257,7 @@ const GENERATORS = [
     category: 'EASTER // HATCHING',
     thumbnailUrl: 'assets/thumbnails/chick-hatcher.svg',
     programUrl: 'programs/chick-hatcher.html',
-    description: 'A baby peeking out of a cracked egg: a chick, dinosaur, turtle or duckling. Decorate the shell with dots, hearts, stars or zigzags, add a nest, a bow or a shell hat, and set the jagged edge and how far it peeks out. Paint parts in the Color tool and export .STL.'
+    description: 'A baby peeking out of a cracked egg: chick, dinosaur, turtle, duckling, bunny, unicorn, penguin or bear cub. Decorate the shell, set it in a nest and put a hat on its head.'
   },
   {
     slot: 33,
@@ -266,7 +266,7 @@ const GENERATORS = [
     category: 'SPRING // GARDEN',
     thumbnailUrl: 'assets/thumbnails/flower-pot.svg',
     programUrl: 'programs/flower-pot.html',
-    description: 'A pot full of daisies, tulips, sunflowers, blossoms or cactus, or an empty pot with a drain hole for a real plant. Terracotta, round, fluted or woven pots, a smiling face, hearts or dots, and sliders for every size. Paint parts in the Color tool and export .STL.'
+    description: 'A pot of sculpted flowers, or an empty pot with a drain hole for a real plant. Pick the flowers, the pot, a decoration and a smiling face.'
   },
   {
     slot: 34,
@@ -275,7 +275,7 @@ const GENERATORS = [
     category: 'SPRING // BUTTERFLIES',
     thumbnailUrl: 'assets/thumbnails/butterfly-wings.svg',
     programUrl: 'programs/butterfly-wings.html',
-    description: 'A flat butterfly: drag the wing handles on a live canvas while the other wing mirrors, then add veins, a raised edge and spots by clicking the wings. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'A flat butterfly with a cute face, in six wing shapes and eight patterns. Add spots of your own, a bow or a flower, and make it a decoration, a hanging ornament or a fridge magnet.'
   },
   {
     slot: 35,
@@ -284,7 +284,7 @@ const GENERATORS = [
     category: 'EASTER // BASKETS',
     thumbnailUrl: 'assets/thumbnails/egg-basket.svg',
     programUrl: 'programs/egg-basket.html',
-    description: 'A woven Easter basket in wicker, ribs or diamonds, round, bucket, square or oval. Fill it with grass and patterned eggs or leave it empty for real treats, with a rope handle and a bow. Paint parts in the Color tool and export .STL.'
+    description: 'An Easter basket in several shapes and weaves, with a face, a trim and a handle. Fill it with grass and patterned eggs, or leave it empty for real treats.'
   },
   {
     slot: 36,
@@ -293,7 +293,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // CAKES',
     thumbnailUrl: 'assets/thumbnails/cake-stacker.svg',
     programUrl: 'programs/cake-stacker.html',
-    description: 'Tiered birthday cake: drag each tier wider or taller in the Tiers tab, then add fluted sides, frosting drips, sprinkles, candle rings and a plate. Paint parts in the Color tool and export .STL.'
+    description: 'A birthday cake: round, square, heart or flower shaped, in one to several tiers. Pick the frosting, the topping, a face and a cake stand, or print the tiers separately and stack them.'
   },
   {
     slot: 37,
@@ -302,7 +302,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // CANDLES',
     thumbnailUrl: 'assets/thumbnails/candle-number.svg',
     programUrl: 'programs/candle-number.html',
-    description: 'Chunky birthday numbers on cake spikes, with a bold outline. Fill them with stripes, dots, sprinkles or an inner line, and put a candle or a crown on top. Set the age, height, boldness and spikes. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'Chunky birthday numbers on cake spikes. Set the age, then add a pattern, a face and something on top: a candle, crown, bow, unicorn horn, top hat, star or rose.'
   },
   {
     slot: 38,
@@ -311,7 +311,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // PINATAS',
     thumbnailUrl: 'assets/thumbnails/pinata.svg',
     programUrl: 'programs/pinata.html',
-    description: 'A hollow party pinata in two halves: choose a round, star or flower shape, add rows of tissue fringe, a hang loop and a pull tab, and pull the string to place the lid. Paint parts in the Color tool and export .STL.'
+    description: 'A hollow pinata with a hidden pocket for sweets: party ball, star, heart, llama, donkey, unicorn or dinosaur, covered in rows of tissue fringe. Pull the string to open it.'
   },
   {
     slot: 40,
@@ -320,7 +320,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // BANNERS',
     thumbnailUrl: 'assets/thumbnails/banner-letters.svg',
     programUrl: 'programs/banner-letters.html',
-    description: 'Type a message and get a party banner: pennant, swallowtail, round, square or scalloped flags on a drooping string, or loose flags with ribbon slots. Seven color themes, trim, and star or heart flags at the ends. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'Type a message and get a party banner. Eight flag shapes, seven color themes, trims and end flags with stars, balloons or gifts, joined on a string or as loose flags with ribbon slots.'
   },
   {
     slot: 41,
@@ -329,7 +329,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/party-popper.svg',
     programUrl: 'programs/party-popper.html',
-    description: 'A print-in-place fidget: a confetti-finned ring spins on a cone and clicks over matching teeth as it turns. Set clicks per turn, click strength, fit gap and fins. Paint parts in the Color tool and export .STL.'
+    description: 'A fidget that clicks as you turn it: a star, flower, pompom, swirl or heart ring round a cap with a face. Prints in place. Set the clicks per turn and how strong they are.'
   },
   {
     slot: 42,
@@ -338,7 +338,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // CUPCAKES',
     thumbnailUrl: 'assets/thumbnails/cupcake-maker.svg',
     programUrl: 'programs/cupcake-maker.html',
-    description: 'A fluted cupcake liner with a muffin top and a piped frosting swirl: set the turns, height and star nozzle, then add a cherry, candle, flag or sprinkles. Paint parts in the Color tool and export .STL.'
+    description: 'A cupcake with five kinds of frosting and eleven toppers, from a cherry to a unicorn. Add sprinkles, a face and a patterned paper cup, or make it a box with a lid.'
   },
   {
     slot: 43,
@@ -347,7 +347,7 @@ const GENERATORS = [
     category: 'BIRTHDAY // HATS',
     thumbnailUrl: 'assets/thumbnails/birthday-crown.svg',
     programUrl: 'programs/birthday-crown.html',
-    description: 'A wearable birthday crown sized by head circumference: choose points, arches, castle or wave peaks, add jewels, band dots and a front plaque with the age. Paint parts in the Color tool and export .STL.'
+    description: 'A birthday crown to wear, sized by head circumference. Eight crown shapes with roses, a bow, a unicorn or kitty ears at the front, a plaque for the age, jewels and pompoms.'
   },
   {
     slot: 44,
@@ -419,7 +419,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // GOLD",
     thumbnailUrl: 'assets/thumbnails/pot-of-gold.svg',
     programUrl: 'programs/pot-of-gold.html',
-    description: 'A round cauldron heaped with gold coins, with a belt and buckle, a lucky clover or a smiling face on the front. Add a rainbow with clouds, spilled coins and handles, and set the size of the pot and the heap. Paint parts in the Color tool and export .STL.'
+    description: 'A cauldron heaped with gold coins, with something hiding in the gold, a rainbow with clouds and a smiling face. Or leave it empty as a candy bowl.'
   },
   {
     slot: 52,
@@ -428,7 +428,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // HATS",
     thumbnailUrl: 'assets/thumbnails/leprechaun-hat.svg',
     programUrl: 'programs/leprechaun-hat.html',
-    description: 'A tall green hat with a curled brim, a band, a buckle and a clover, or a whole bearded gnome wearing it. Add a feather, a dent in the top and coins beside it, and set the crown, brim and band. Paint parts in the Color tool and export .STL.'
+    description: 'A tall green hat with a buckle, clover and feather, or a whole bearded leprechaun wearing it. Pick the hat front, beard, eyes and colors.'
   },
   {
     slot: 53,
@@ -437,7 +437,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // LUCKY CHARMS",
     thumbnailUrl: 'assets/thumbnails/lucky-horseshoe.svg',
     programUrl: 'programs/lucky-horseshoe.html',
-    description: 'A flat horseshoe with a fuller groove and square nail holes, dressed with one or three clovers and your own words. Open end up or down, hanging holes, and sliders for the band, the wrap and the nails. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'A flat horseshoe dressed with clovers, a bow or other little extras, a face and your own words. Open end up or down, with hanging holes. Prints with no supports.'
   },
   {
     slot: 54,
@@ -446,7 +446,7 @@ const GENERATORS = [
     category: "ST PATRICK'S // LUCKY CHARMS",
     thumbnailUrl: 'assets/thumbnails/clover-chain.svg',
     programUrl: 'programs/clover-chain.html',
-    description: 'A row of three- or four-leaf clovers joined in one strip. Add veins or two-tone leaves, golden middles, stems, every-other colors and rings at the ends. Long chains fold back to fit the bed. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'A row of puffy three- or four-leaf clovers joined in one strip, with faces and charms in between and rings at the ends. Long chains fold into rows to fit the bed.'
   },
   {
     slot: 55,
@@ -455,7 +455,7 @@ const GENERATORS = [
     category: "FOURTH OF JULY // FIREWORKS",
     thumbnailUrl: 'assets/thumbnails/firework-burst.svg',
     programUrl: 'programs/firework-burst.html',
-    description: 'A flat firework of curling trails tipped with balls, stars, twinkles, hearts or drops, in one or more rings. Put a star, a dome or your own text in the middle, hang it from a loop or push it into a cake or plant pot on a stick. Paint parts in the Color tool and export .STL.'
+    description: 'A flat firework of curling trails tipped with sparks, with a face, a badge or your own text in the middle. Hang it from a loop or put it on a cake or plant stick.'
   },
   {
     slot: 56,
@@ -464,7 +464,7 @@ const GENERATORS = [
     category: "FOURTH OF JULY // STARS",
     thumbnailUrl: 'assets/thumbnails/star-spangled-star.svg',
     programUrl: 'programs/star-spangled-star.html',
-    description: 'A Fourth of July star plaque in five designs: star and spangles, stars and stripes (straight or waving), all stripes, stars in stars, and a folded barn star. Set the points, roundness, border and hanging loop. Prints flat. Paint parts in the Color tool and export .STL.'
+    description: 'A Fourth of July star plaque in five designs, with a face or a sculpted eagle, rocket, patriot hat, popsicle or torch in the middle. Flat or waving stripes, a border and a hanging loop.'
   },
   {
     slot: 57,
@@ -770,7 +770,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // TREE DECOR',
     thumbnailUrl: 'assets/thumbnails/holiday-tree-topper.svg',
     programUrl: 'programs/holiday-tree-topper.html',
-    description: 'A faceted crystal star (four or five points), heart or gem on a fluted bell that sits on a socket for the tree tip. Set the size, pointiness and puff, the tree tip width and the socket depth, and choose a smooth or fluted bell and a socket collar. The bell is printed in place on a captured post, so the topper spins on its socket with a 0.4 mm clearance you can change, or print it fixed. Every downward surface is 40 degrees or steeper from vertical; the bell\'s first layers bridge a 0.4 mm gap over a ledge. Paint parts in the Color tool and export .STL.'
+    description: 'A tree topper on a bell that sits on the tip of your tree and can spin on its socket. Nine tops: puffy star, crystal twinkle, heart, snowflake, angel, gem, reindeer, gingerbread kid and bow.'
   },
   {
     slot: 110,
@@ -788,7 +788,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // HOUSES',
     thumbnailUrl: 'assets/thumbnails/gingerbread-house.svg',
     programUrl: 'programs/gingerbread-house.html',
-    description: 'Decorate a gingerbread house: tap 38 candies, icing shapes, buttons, snowflakes and holiday treats in eight colors onto the walls, roof and snow, on a snowy night scene. It prints as one piece with nothing to assemble. Set the length, depth, wall height and roof pitch, pick a raised door or open doorway, one of five window shapes, a colour theme, roof and yard styles, tile rows on the roof, a chimney, gumdrops and a snow base with a scalloped edge. Print it hollow, so it stands over an LED tea light, or solid. The eaves sit on 45 degree corbels and every window top is pointed, so it prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A gingerbread cottage, long house, tent house or round tower. Choose the roof, sweets, windows, door, chimney and yard, then press on your own candies.'
   },
   {
     slot: 112,
@@ -941,7 +941,7 @@ const GENERATORS = [
     category: 'CHRISTMAS // FIGURES',
     thumbnailUrl: 'assets/thumbnails/nutcracker.svg',
     programUrl: 'programs/nutcracker.html',
-    description: 'A toy-soldier nutcracker standing on a plinth, with a working jaw that prints in place: the chin swings on two pins inside a bowl with a tolerance gap you set, no supports and no gluing. Pick a shako, crown or spike helmet, size the head, mouth, face and hat, and set the moustache and nose. Paint parts in the Color tool and export .STL.'
+    description: 'A toy-soldier nutcracker with a jaw that really moves, printed in place. Pick its hat, coat, beard, moustache, hair, something to carry and what it stands on.'
   },
   {
     slot: 120,
@@ -1013,7 +1013,7 @@ const GENERATORS = [
     category: 'HANUKKAH // GAMES',
     thumbnailUrl: 'assets/thumbnails/dreidel-creator.svg',
     programUrl: 'programs/dreidel-creator.html',
-    description: 'A spinning dreidel you design: square, pentagon, hexagon, octagon or rounded body, four handle styles, a long or short point, and the four Hebrew letters (Nun Gimel Hey Shin, or Pe for Israel) raised on the sides, with optional plates behind them. Prints point down with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A spinning dreidel in five bodies with four tips. Hebrew letters (Nun Gimel Hey Shin, or Pe for Israel), pictures or a smiling face on the sides, and a candle, star, heart or crown on the handle.'
   },
   {
     slot: 156,
@@ -1022,7 +1022,7 @@ const GENERATORS = [
     category: 'HANUKKAH // DECOR',
     thumbnailUrl: 'assets/thumbnails/menorah-creator.svg',
     programUrl: 'programs/menorah-creator.html',
-    description: 'A nine-light Hanukkah menorah in four styles: curved branches, chevron, straight row or a circle of eight round a raised helper light. Choose candle spacing, arm thickness, plain, tulip or collar cups, a candle hole that fits real candles, a round, square, hexagon or Star of David base, and optional printed candles with 0 to 8 flames lit. Prints upright with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A nine-light Hanukkah menorah: classic arms, straight arms, an olive tree, donuts, dreidel blocks or a long dachshund. Cups for real candles, or printed toy candles that must never be lit.'
   },
   {
     slot: 157,
@@ -1031,7 +1031,7 @@ const GENERATORS = [
     category: 'HANUKKAH // GELT',
     thumbnailUrl: 'assets/thumbnails/gelt-chain.svg',
     programUrl: 'programs/gelt-chain.html',
-    description: 'Chocolate-gelt style coins, single or linked into a print-in-place garland. Each link lies flat and hinges on a peg from the coin lug, so the chain drapes like bunting and can curve into a wreath. Pick 1 to 9 coins, a Star of David, menorah, dreidel, Hebrew letter, Chai or mixed design, round, reeded, scalloped or hexagon edges, and hanging loops. Paint parts in the Color tool and export .STL.'
+    description: 'Chocolate-gelt coins with menorahs, dreidels, doves, donuts and smileys, single or linked into a garland that prints in place, straight, in an arc or in a ring.'
   },
   {
     slot: 158,
@@ -1040,7 +1040,7 @@ const GENERATORS = [
     category: 'HANUKKAH // GEAR TOYS',
     thumbnailUrl: 'assets/thumbnails/menorah-gear-toy.svg',
     programUrl: 'programs/menorah-gear-toy.html',
-    description: 'A menorah plaque with a thumb wheel. Each night, turn it a quarter turn: a gold band on a hidden gear wheel slides under the flame windows and one more flame lights, from the right, until all eight burn beside the helper flame. Everything prints flat and in place with no supports. Choose nested-arch or ray arms, night numbers and the gear fit. Unprinted. Export .STL.'
+    description: 'A menorah plaque with a thumb wheel. Turn it each night and one more flame lights up behind the windows. Six pictures, four shapes and four knobs, printed in place.'
   },
   {
     slot: 159,
@@ -1049,7 +1049,7 @@ const GENERATORS = [
     category: 'HANUKKAH // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/hanukkah-fidgets.svg',
     programUrl: 'programs/hanukkah-fidgets.html',
-    description: 'A dreidel fidget spinner: a four-lobed spinner with the Hebrew letters Nun, Gimel, Hey and Shin (or Pe) on the arms and a dreidel or Star of David emblem on a print-in-place hub, or a 608 bearing version. Also Star of David six-arm, menorah three-arm and weighted versions. Paint parts in the Color tool and export .STL.'
+    description: 'A Hanukkah fidget spinner in eight shapes, from donuts to dreidels to flames. Put letters, a name, stars or faces on the arms. The middle prints in place or takes a 608 bearing.'
   },
   {
     slot: 162,
@@ -1067,7 +1067,7 @@ const GENERATORS = [
     category: 'HANUKKAH // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/infinity-cube.svg',
     programUrl: 'programs/infinity-cube.html',
-    description: 'An infinity fidget cube printed in place: eight cubes in a ring joined by knuckle hinges on the outer seams, folding through a simulated set of positions. Blue and white cubes with an engraved Star of David or dreidel diamond on the faces. Paint parts in the Color tool and export .STL.'
+    description: 'A folding cube of eight blocks that prints in place and turns inside out. Pictures of dreidels, menorahs, flames and smileys, in flat color or carved in, or one big picture across the cube.'
   },
   {
     slot: 160,

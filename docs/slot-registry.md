@@ -108,7 +108,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 23 | Gratitude Place Cards | thanksgiving | `gratitude-place-cards.html` |
 | 24 | Countdown Clock Topper | newyear | `countdown-clock.html` |
 | 25 | Confetti Cannon | newyear | `confetti-cannon.html` |
-| 26 | Party Hat Spinner | newyear | `party-hat.html` |
+| 26 | Party Hat Maker | newyear | `party-hat.html` |
 | 27 | Party Whistle | newyear | `party-whistle.html` |
 | 28 | Conversation Hearts | valentines | `conversation-hearts.html` |
 | 29 | Valentine Card | valentines | `valentines-card.html` |
@@ -203,10 +203,10 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 160 | Audio Box Figure | toys | `audio-box-figure.html` (built from `tools/toys-v2/`; 23 characters with outfits on a base with magnet and NFC pockets and a name; compatible with Toniebox; unprinted) |
 | 138 | Character Creator | tabletop | `character-creator.html` (built from `tools/toys-v2/`; 11 races, 16 classes, outfits, hand items, six poses, 24 companions, nine bases, name plate; unprinted) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
-| 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 body shapes, 4 handles, Hebrew letters; unprinted) |
-| 156 | Menorah Creator | hanukkah | `menorah-creator.html` (curved, chevron, row, circle; cups, bases, printed candles; unprinted) |
+| 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 bodies, 4 tips, Hebrew letters; unprinted) |
+| 156 | Menorah Creator | hanukkah | `menorah-creator.html` (six designs, cups, bases, printed toy candles; unprinted) |
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
-| 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
+| 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (knob reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
 | 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (characters held on by split snap pins that are their eyes, shoe sizes; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |

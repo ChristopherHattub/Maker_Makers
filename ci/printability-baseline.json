@@ -1,9 +1,6 @@
 {
   "acorn-pinecone-set": {
-    "Frosty pinecones": [
-      "overhang"
-    ],
-    "Tree ornaments": [
+    "Woodland friends": [
       "overhang"
     ]
   },
@@ -18,6 +15,9 @@
   "bunny-builder": {
     "Chocolate bunny": [
       "overhang"
+    ],
+    "Egg hunter": [
+      "overhang"
     ]
   },
   "burger-stacker": {
@@ -29,46 +29,11 @@
     ]
   },
   "butterfly-wings": {
-    "defaults": [
-      "overhang"
-    ],
-    "Monarch": [
-      "overhang"
-    ],
-    "Plain wings": [
-      "overhang"
-    ],
-    "Spotty": [
+    "Swallowtail": [
       "overhang"
     ],
     "Fridge magnet size": [
       "overhang"
-    ],
-    "Big and bold": [
-      "overhang"
-    ]
-  },
-  "cake-stacker": {
-    "defaults": [
-      "overhang"
-    ],
-    "Birthday cake": [
-      "overhang"
-    ],
-    "Wedding cake": [
-      "overhang"
-    ],
-    "Tall tower": [
-      "overhang"
-    ],
-    "Mini cake": [
-      "overhang"
-    ],
-    "Drippy": [
-      "overhang"
-    ],
-    "Plain stack": [
-      "floating"
     ]
   },
   "character-standee": {
@@ -95,15 +60,18 @@
     ]
   },
   "chick-hatcher": {
-    "Baby dino": [
+    "Baby turtle": [
       "overhang"
     ],
-    "Baby turtle": [
+    "Penguin surprise": [
       "overhang"
     ]
   },
   "confetti-cannon": {
     "defaults": [
+      "overhang"
+    ],
+    "Default": [
       "overhang"
     ],
     "New Year's Eve": [
@@ -117,10 +85,22 @@
     ],
     "Fourth of July": [
       "overhang"
+    ],
+    "Champagne": [
+      "overhang"
+    ],
+    "Surprise box": [
+      "overhang"
+    ],
+    "Rocket": [
+      "overhang"
     ]
   },
   "cornucopia": {
     "defaults": [
+      "overhang"
+    ],
+    "Default": [
       "overhang"
     ],
     "Full harvest": [
@@ -138,30 +118,16 @@
     "Terracotta": [
       "overhang"
     ],
+    "Bread basket": [
+      "overhang"
+    ],
+    "Garden horn": [
+      "overhang"
+    ],
+    "Crow on watch": [
+      "overhang"
+    ],
     "Empty horn": [
-      "overhang"
-    ]
-  },
-  "cupcake-maker": {
-    "defaults": [
-      "overhang"
-    ],
-    "Classic cupcake": [
-      "overhang"
-    ],
-    "Tall swirl": [
-      "overhang"
-    ],
-    "Mini cupcake": [
-      "overhang"
-    ],
-    "Birthday candle": [
-      "overhang"
-    ],
-    "Smooth round nozzle": [
-      "overhang"
-    ],
-    "Party flag": [
       "overhang"
     ]
   },
@@ -253,6 +219,9 @@
     "defaults": [
       "overhang"
     ],
+    "Default": [
+      "overhang"
+    ],
     "Easter morning": [
       "overhang"
     ],
@@ -261,19 +230,22 @@
     ],
     "Mint picnic": [
       "overhang"
+    ],
+    "Tall tote": [
+      "overhang"
+    ],
+    "Chick basket": [
+      "overhang"
+    ],
+    "Flower girl": [
+      "overhang"
+    ],
+    "Spring bouquet": [
+      "overhang"
     ]
   },
   "egg-decorator": {
-    "Wavy lemon": [
-      "overhang"
-    ],
-    "Lattice": [
-      "overhang"
-    ],
     "Hollow ornament": [
-      "overhang"
-    ],
-    "Candy stripes": [
       "overhang"
     ]
   },
@@ -557,53 +529,12 @@
     ]
   },
   "flower-pot": {
-    "Sunny sunflower": [
-      "overhang"
-    ],
     "Cherry blossoms": [
       "overhang"
     ]
   },
   "game-pawn": {
     "Weighted pawn": [
-      "overhang"
-    ]
-  },
-  "gift-box-2": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default gift box": [
-      "overhang"
-    ],
-    "Round hatbox": [
-      "overhang"
-    ],
-    "Hexagon treasure": [
-      "overhang"
-    ],
-    "Tall tower": [
-      "overhang"
-    ],
-    "Flat box": [
-      "overhang"
-    ],
-    "Pom-pom present": [
-      "overhang"
-    ],
-    "Jewelry box": [
-      "overhang"
-    ],
-    "Candy tin": [
-      "overhang"
-    ],
-    "Shoebox": [
-      "overhang"
-    ],
-    "Plain box": [
-      "overhang"
-    ],
-    "Closed (display)": [
       "overhang"
     ]
   },
@@ -645,25 +576,19 @@
     ]
   },
   "holiday-tree": {
-    "defaults": [
+    "Candy cane forest": [
       "overhang"
     ],
-    "Default tree": [
+    "Angel and gold": [
       "overhang"
     ],
-    "Slim spruce": [
+    "Fluffy friend": [
       "overhang"
     ],
-    "Fat pine": [
+    "Ice palace": [
       "overhang"
     ],
-    "Frosty": [
-      "overhang"
-    ],
-    "Party tree": [
-      "overhang"
-    ],
-    "Mini 3-tier": [
+    "Gingerbread party": [
       "overhang"
     ]
   },
@@ -700,22 +625,31 @@
     "defaults": [
       "overhang"
     ],
-    "Star of David cube": [
+    "Default": [
       "overhang"
     ],
-    "Plain cube": [
+    "Festival mix": [
       "overhang"
     ],
-    "Dreidel diamonds": [
+    "Star cube": [
       "overhang"
     ],
-    "Big desk cube": [
+    "Letter blocks": [
       "overhang"
     ],
-    "Loose hinges": [
+    "Smiley cube": [
       "overhang"
     ],
-    "Default infinity cube": [
+    "Big star": [
+      "overhang"
+    ],
+    "Big smile": [
+      "overhang"
+    ],
+    "Chocolate": [
+      "overhang"
+    ],
+    "One color, carved": [
       "overhang"
     ]
   },
@@ -728,28 +662,37 @@
     ],
     "White-bearded gnome": [
       "overhang"
+    ],
+    "Lucky leprechaun": [
+      "overhang"
     ]
   },
   "menorah-gear-toy": {
     "defaults": [
       "overhang"
     ],
-    "Nested arches": [
+    "Default": [
       "overhang"
     ],
-    "Sunburst rays": [
+    "Eight nights": [
       "overhang"
     ],
-    "Loose fit": [
+    "Smiling sun": [
       "overhang"
     ],
-    "Tight fit": [
+    "Star window": [
       "overhang"
     ],
-    "No numbers": [
+    "Peace dove": [
       "overhang"
     ],
-    "Default gear toy": [
+    "Donut knob": [
+      "overhang"
+    ],
+    "Oil jug": [
+      "overhang"
+    ],
+    "Little house": [
       "overhang"
     ]
   },
@@ -762,121 +705,55 @@
     "defaults": [
       "overhang"
     ],
-    "Classic trio": [
+    "Default": [
       "overhang"
     ],
-    "Tiny buddy": [
+    "Frosty friend": [
       "overhang"
     ],
-    "Tall stack": [
+    "Santa's helper": [
       "overhang"
     ],
-    "Santa snowman": [
+    "Cozy knit": [
       "overhang"
     ],
-    "Cowboy snowman": [
+    "Sweeping up": [
       "overhang"
     ],
-    "Party snowman": [
-      "overhang"
-    ]
-  },
-  "party-popper": {
-    "defaults": [
+    "Birthday snowman": [
       "overhang"
     ],
-    "Default spinner": [
+    "Cowboy snow": [
       "overhang"
     ],
-    "Chunky ratchet": [
+    "Melting smile": [
       "overhang"
     ],
-    "Smooth tick": [
+    "Hat seller": [
       "overhang"
     ],
-    "Starburst": [
-      "overhang"
-    ],
-    "Mini popper": [
-      "overhang"
-    ],
-    "Plain ring": [
-      "overhang"
-    ]
-  },
-  "party-whistle": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default whistle": [
-      "overhang"
-    ],
-    "Shrill squeaker": [
-      "overhang"
-    ],
-    "Deep hooter": [
-      "overhang"
-    ],
-    "Fat and breathy": [
-      "overhang"
-    ],
-    "Pocket whistle": [
+    "Bird watcher": [
       "overhang"
     ]
   },
   "pinata": {
-    "defaults": [
+    "Spiky star": [
       "overhang"
     ],
-    "Star pinata": [
-      "overhang"
-    ],
-    "Round party ball": [
-      "overhang"
-    ],
-    "Flower pinata": [
-      "overhang"
-    ],
-    "Mini candy box": [
-      "overhang"
-    ],
-    "Display (lid closed)": [
-      "overhang"
-    ],
-    "Plain bowl and lid": [
+    "Party ball": [
       "overhang"
     ]
   },
   "pot-of-gold": {
+    "Gold and clover": [
+      "overhang"
+    ],
     "Just the gold": [
       "overhang"
     ]
   },
   "pumpkin-plotter": {
-    "defaults": [
-      "floating",
-      "overhang"
-    ],
-    "Classic pumpkin": [
-      "floating",
-      "overhang"
-    ],
-    "Tall gourd": [
-      "overhang"
-    ],
-    "Squat fairy-tale": [
-      "floating",
-      "overhang"
-    ],
-    "Warty swirl": [
-      "floating",
-      "overhang"
-    ],
-    "Hollow lantern": [
-      "overhang"
-    ],
-    "Default pumpkin": [
-      "floating",
+    "Lantern with lid": [
       "overhang"
     ]
   },
@@ -884,7 +761,13 @@
     "defaults": [
       "overhang"
     ],
+    "Default": [
+      "overhang"
+    ],
     "Farm friend": [
+      "overhang"
+    ],
+    "Patchwork": [
       "overhang"
     ],
     "Pumpkin head": [
@@ -893,10 +776,13 @@
     "Top hat gent": [
       "overhang"
     ],
-    "Pastel cutie": [
+    "Tall and skinny": [
       "overhang"
     ],
-    "Tall and skinny": [
+    "Rodeo hand": [
+      "overhang"
+    ],
+    "Harvest pilgrim": [
       "overhang"
     ],
     "Bare head with crow": [
@@ -985,6 +871,9 @@
     "defaults": [
       "overhang"
     ],
+    "Default": [
+      "overhang"
+    ],
     "Pilgrim tom": [
       "overhang"
     ],
@@ -1005,28 +894,43 @@
     ],
     "Parade float": [
       "overhang"
+    ],
+    "Farm hand": [
+      "overhang"
+    ],
+    "Pumpkin pal": [
+      "overhang"
+    ],
+    "Flower child": [
+      "overhang"
+    ],
+    "Party bird": [
+      "overhang"
     ]
   },
   "witch-hat": {
     "defaults": [
       "overhang"
     ],
-    "Classic witch": [
+    "Default": [
       "overhang"
     ],
-    "Tall & swoopy": [
+    "Crooked witch": [
       "overhang"
     ],
-    "Floppy tip": [
+    "Storybook": [
       "overhang"
     ],
-    "Wavy brim": [
+    "Pumpkin picker": [
       "overhang"
     ],
-    "Hollow lightweight": [
+    "Moon reader": [
       "overhang"
     ],
-    "Default witch hat": [
+    "Frost witch": [
+      "overhang"
+    ],
+    "Jar topper": [
       "overhang"
     ]
   },
@@ -2424,6 +2328,192 @@
       "overhang"
     ],
     "Ocean pearl": [
+      "overhang"
+    ]
+  },
+  "skull-sculptor": {
+    "Poet by candlelight": [
+      "overhang"
+    ],
+    "Rose garden": [
+      "overhang"
+    ],
+    "Witch bones": [
+      "overhang"
+    ],
+    "Vampire count": [
+      "overhang"
+    ],
+    "Skelly Claus": [
+      "overhang"
+    ]
+  },
+  "spider": {
+    "Pumpkin crawler": [
+      "overhang"
+    ]
+  },
+  "countdown-clock": {
+    "Sweet midnight": [
+      "overhang"
+    ]
+  },
+  "menorah-creator": {
+    "Olive tree": [
+      "overhang"
+    ],
+    "Jelly donuts": [
+      "overhang"
+    ],
+    "Dachshund": [
+      "overhang"
+    ]
+  },
+  "birthday-crown": {
+    "Rose princess": [
+      "overhang"
+    ],
+    "Unicorn": [
+      "overhang"
+    ],
+    "Flower fairy": [
+      "overhang"
+    ]
+  },
+  "dreidel-creator": {
+    "defaults": [
+      "overhang"
+    ],
+    "Default": [
+      "overhang"
+    ],
+    "Classic blue": [
+      "overhang"
+    ],
+    "Candle top": [
+      "overhang"
+    ],
+    "Wooden bell": [
+      "overhang"
+    ],
+    "Picture dreidel": [
+      "overhang"
+    ],
+    "Israeli dreidel": [
+      "overhang"
+    ],
+    "Lucky six": [
+      "overhang"
+    ],
+    "Bubble gum": [
+      "overhang"
+    ]
+  },
+  "ghost-builder": {
+    "defaults": [
+      "overhang"
+    ],
+    "Default": [
+      "overhang"
+    ],
+    "Little witch": [
+      "overhang"
+    ],
+    "Trick or treater": [
+      "overhang"
+    ],
+    "Party ghost": [
+      "overhang"
+    ],
+    "Boo to you": [
+      "overhang"
+    ],
+    "Cloud nap": [
+      "overhang"
+    ],
+    "Midnight king": [
+      "overhang"
+    ],
+    "Pumpkin head": [
+      "overhang"
+    ],
+    "Swooping spook": [
+      "overhang"
+    ]
+  },
+  "nutcracker": {
+    "defaults": [
+      "overhang"
+    ],
+    "Default": [
+      "overhang"
+    ],
+    "Palace guard": [
+      "overhang"
+    ],
+    "Santa's soldier": [
+      "overhang"
+    ],
+    "Sugar plum": [
+      "overhang"
+    ],
+    "Snow captain": [
+      "overhang"
+    ],
+    "Mister Topper": [
+      "overhang"
+    ],
+    "Gingerbread guard": [
+      "overhang"
+    ]
+  },
+  "party-hat": {
+    "Confetti stack": [
+      "overhang"
+    ]
+  },
+  "lucky-horseshoe": {
+    "Lavender bow": [
+      "overhang"
+    ]
+  },
+  "hanukkah-fidgets": {
+    "Ring of fire": [
+      "overhang"
+    ],
+    "Swirl": [
+      "overhang"
+    ]
+  },
+  "gingerbread-house": {
+    "defaults": [
+      "overhang"
+    ],
+    "Default": [
+      "overhang"
+    ],
+    "Sweet cottage": [
+      "overhang"
+    ],
+    "Merry long house": [
+      "overhang"
+    ],
+    "Candy tower": [
+      "overhang"
+    ],
+    "Strawberry cake": [
+      "overhang"
+    ],
+    "Chocolate chalet": [
+      "overhang"
+    ],
+    "Frosty lodge": [
+      "overhang"
+    ],
+    "Lantern house": [
+      "overhang"
+    ],
+    "Decorate it yourself": [
       "overhang"
     ]
   }

@@ -5,7 +5,6 @@
       function union2() { var l = arguments; return function (x, y) { var d = l[0](x, y); for (var i = 1; i < l.length; i++) d = Math.min(d, l[i](x, y)); return d; }; }
       function minus2(a, b) { return function (x, y) { return Math.max(a(x, y), -b(x, y)); }; }
       function meet2(a, b) { return function (x, y) { return Math.max(a(x, y), b(x, y)); }; }
-      function off2(g, d) { return function (x, y) { return g(x, y) - d; }; }
       function move2(g, dx, dy, deg, k) {
         var c = Math.cos((deg || 0) * TAU / 360), s = Math.sin((deg || 0) * TAU / 360); k = k || 1;
         return function (x, y) { x = (x - dx) / k; y = (y - dy) / k; return g(c * x + s * y, c * y - s * x) * k; };
@@ -56,6 +55,7 @@
       // g cut from height y0 to y1. o: { box: [x0, y0, x1, y1], cell, soft: mm the top edge is rounded over, foot: mm the bottom edge is chamfered, turn: function (x, y, z) placing the points }
       Flat.prototype.plate = function (name, g, y0, y1, color, o) {
         var self = this, steps = o.soft ? Math.max(2, Math.round(o.soft / 0.3)) : 1, k;
+        if (steps > 1) g = baked(g, o.box[0] - 0.02, o.box[1] - 0.02, o.box[2] + 0.4, o.box[3] + 0.4, o.cell || 0.3);
         for (k = 0; k < steps; k++) { // nested plates, each a printed layer or so taller and a little smaller
           var u = o.soft ? k / steps : 0, inset = o.soft ? o.soft * (1 - Math.sqrt(1 - u * u)) : 0, top = o.soft ? y1 - o.soft + o.soft * (k + 1) / steps : y1;
           self.prism(name, inset ? off2(g, -inset) : g, y0 + (k ? 0.01 * k : 0), top, color, o);
@@ -80,6 +80,22 @@
         return this;
       };
       Flat.prototype.push = function (name, tris, color) { if (!this.list[name]) { this.list[name] = { t: [], c: color }; this.order.push(name); } var t = this.list[name].t; for (var i = 0; i < tris.length; i++) t.push(tris[i]); return this; };
+      // A drawn outline [[x, y], ...] with holes, cut from y0 to y1 exactly as drawn (gears and other shapes that must fit).
+      Flat.prototype.cut = function (name, l, holes, y0, y1, color) {
+        var V = this.T.Vector2, out = [], way = function (q, s) { return area2(q) * s < 0 ? q.slice().reverse() : q; }, v = function (q) { return q.map(function (a) { return new V(a[0], a[1]); }); }, all, pts;
+        l = way(l, 1); holes = (holes || []).map(function (h) { return way(h, -1); }); all = [l].concat(holes); pts = [].concat.apply([], all);
+        function p(q, y) { out.push(q[0], y, -q[1]); }
+        this.T.ShapeUtils.triangulateShape(v(l), holes.map(v)).forEach(function (t) { var a = pts[t[0]], b = pts[t[1]], c = pts[t[2]]; if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) { var q = b; b = c; c = q; } p(a, y1); p(b, y1); p(c, y1); p(a, y0); p(c, y0); p(b, y0); });
+        all.forEach(function (q) { for (var i = 0; i < q.length; i++) { var a = q[i], b = q[(i + 1) % q.length]; p(a, y0); p(b, y0); p(b, y1); p(a, y0); p(b, y1); p(a, y1); } });
+        return this.push(name, out, color);
+      };
+      // A closed outline [[radius, height], ...] turned round the middle: a ring with a groove inside.
+      Flat.prototype.hoop = function (name, l, color, seg) {
+        var out = [], n = seg || 96, i, k; if (area2(l) < 0) l = l.slice().reverse();
+        function q(p, i) { var a = i % n / n * TAU; return [p[0] * Math.sin(a), p[1], p[0] * Math.cos(a)]; }
+        for (k = 0; k < l.length; k++) for (i = 0; i < n; i++) { var A = l[k], B = l[(k + 1) % l.length], a = q(A, i), b = q(A, i + 1), c = q(B, i + 1), d = q(B, i); out.push.apply(out, a.concat(b, c, a, c, d)); }
+        return this.push(name, out, color);
+      };
       // A solid of revolution standing at (x, z): profile [[radius, height], ...] from the bottom up.
       Flat.prototype.turned = function (name, prof, x, z, color, seg) {
         var out = [], n = seg || 48, i, k;
@@ -91,7 +107,39 @@
         }
         return this.push(name, out, color);
       };
-      Flat.prototype.done = function () { var self = this; return this.order.map(function (n) { return { name: n, positions: new Float32Array(self.list[n].t), color: self.list[n].c, singlePart: true }; }); };
+      // A sculpted piece lying on the bed: f(x, y, h) with h the height. o: { box: [x0, y0, x1, y1], top: how high to look, bed: the height it starts at,
+      // cell, free: no props, reach }. Blender sculpts that face the viewer (z) lie down on their backs this way: F.solid(name, put(blend('rose'), ...), ...)
+      Flat.prototype.solid = function (name, f, color, o) {
+        var bed = o.bed || 0, b = o.box, g = new Grid([b[0], b[1], 0], [b[2], b[3], o.top - bed], o.cell || 0.42);
+        g.sample(function (x, y, h) { return f(x, y, h + bed); }); if (!o.free) g.prop(o.reach || 0.9);
+        var t = g.close().mesh();
+        for (var i = 0; i < t.length; i += 3) { var y = t[i + 1]; t[i + 1] = t[i + 2] + bed; t[i + 2] = -y; }
+        if (t.length) { if (!this.list[name]) this.order.push(name); this.list[name] = { raw: t, c: color }; }
+        return this;
+      };
+      // An outline puffed up like a pillow: h mm high in the middle, rounded over w mm from its edge.
+      function puffed(g, y0, h, w) { return function (x, y, z) { var d = g(x, y), t = clamp(-d / w, 0, 1); return Math.max(d, (z - y0 - h * Math.sqrt(1 - (1 - t) * (1 - t))) * 0.75, y0 - 0.4 - z); }; }
+      Flat.prototype.puff = function (name, g, y0, h, w, color, o) { return this.solid(name, puffed(g, y0, h, w), color, Object.assign({ bed: Math.max(0, y0 - 0.4), top: y0 + h + 0.6, free: true }, o)); };
+      // A little face drawn on a flat top: eyes, smile and cheeks around (x, y), r = how far the eyes sit from the middle.
+      Flat.prototype.face = function (style, x, y, r, top, ink) {
+        var e = r * 0.3, B = [x - r * 2, y - r * 1.6, x + r * 2, y + r * 1.4], o = { box: B, cell: Math.max(0.1, r * 0.035) }, both = function (g) { return function (a, b) { return g(Math.abs(a - x), b - y); }; }, arc = function (cx, cy, w, h, t) { var l = []; for (var i = 0; i <= 10; i++) { var q = -1 + i / 5; l.push([cx + q * w, cy + h * (1 - q * q), t]); } return line2(l); };
+        if (style === 1) { this.plate('eyes', both(function (a, b) { return (Math.hypot((a - r) / 0.84, b) - e) * 0.84; }), top - 0.4, top + 0.7, ink || '#20242e', o); this.plate('shine', function (a, b) { return Math.min(Math.hypot(a - x - r + e * 0.26, b - y - e * 0.36), Math.hypot(a - x + r + e * 0.26, b - y - e * 0.36)) - e * 0.33; }, top, top + 1.1, '#ffffff', o); }
+        else this.plate('eyes', both(arc(r, 0, e * 1.1, (style === 2 ? 1 : -1) * e * 1.05, e * 0.6)), top - 0.4, top + 0.7, ink || '#20242e', o);
+        this.plate('mouth', function (a, b) { return arc(0, -r * 0.34, r * 0.36, -r * 0.3, r * 0.13)(a - x, b - y); }, top - 0.4, top + 0.7, ink || '#20242e', o);
+        this.plate('blush', both(function (a, b) { return (Math.hypot((a - r * 1.5) / 1.4, b + r * 0.42) - r * 0.2); }), top - 0.4, top + 0.5, '#ff9dbb', o);
+        return this;
+      };
+      // The visitor's stickers as plates on a flat top; `within` keeps them on the shape.
+      Flat.prototype.stuck = function (p, top, within, up) {
+        var self = this, by = {};
+        stuckList(p).forEach(function (s) { (by[s.color] = by[s.color] || []).push(s); });
+        Object.keys(by).forEach(function (c) { by[c].forEach(function (s) {
+          var x = s.p[0], y = -s.p[2], r = s.r * 1.5; self.plate('sticker' + c, meet2(function (a, b) { return s.flat(a, s.p[1], -b); }, within), top - 0.4, top + (up || 0.9), hex(+c), { box: [x - r, y - r, x + r, y + r], cell: Math.max(0.12, s.r / 40) });
+        }); });
+        return this;
+      };
+      var FACES = ['None', 'Sparkly smile', 'Happy', 'Sleepy'];
+      Flat.prototype.done = function () { var self = this; return this.order.map(function (n) { var q = self.list[n]; return { name: n, positions: q.raw || new Float32Array(q.t), color: q.c, singlePart: true }; }); };
 
       // ---- Lettering ----
       var FONTS = [['round', 'Rounded'], ['bubble', 'Bubble'], ['script', 'Script'], ['slab', 'Slab'], ['comic', 'Comic'], ['tall', 'Tall'], ['block', 'Block']].filter(function (f) { return typeof FONTDATA !== 'undefined' && FONTDATA[f[0]]; });

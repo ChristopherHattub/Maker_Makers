@@ -37,17 +37,35 @@
         var g = baked(poly2(poly), 0, lo - 6, R + 6, hi + 6, Math.max(0.25, R / 160));
         return function (x, y, z) { return g(Math.sqrt(x * x + z * z), y); };
       }
-      // Many small shapes at once: [[shape, [x, y, z], radius], ...]; those out of reach are skipped, so a crowd stays cheap.
+      // The kit's prop() again, but it passes over the empty air, which is most of a grid.
+      Grid.prototype.prop = function (reach) {
+        var w = this.n[0], L = w * this.n[1], v = this.v, d = 0.2 * reach * this.c, s = Math.min(reach, 1), t = Math.min(reach / Math.SQRT2, 1), near = [1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w], lim = 3 * this.c;
+        for (var i = v.length - L - 1; i >= 0; i--) {
+          var u = v[i + L]; if (u > lim) continue;
+          var old = v[i], q = u + d; if (q >= old) continue;
+          for (var j = 0; j < 8 && q < old; j++) { var e = u + (v[i + L + near[j]] - u) * (j < 4 ? s : t); if (e > q) q = e; }
+          if (q < old) v[i] = q;
+        }
+        return this;
+      };
+      // Many small shapes at once: [[shape, [x, y, z], radius], ...]. Space is cut into boxes that know which ones come near, so a crowd stays cheap.
       function crowd(list) {
+        var S = 6, M = 4, bins = new Map();
+        list.forEach(function (q) {
+          var c = q[1], r = q[2] + M, lo = c.map(function (v) { return Math.floor((v - r) / S); }), hi = c.map(function (v) { return Math.floor((v + r) / S); });
+          for (var i = lo[0]; i <= hi[0]; i++) for (var j = lo[1]; j <= hi[1]; j++) for (var k = lo[2]; k <= hi[2]; k++) { var id = (i + 500) * 1e6 + (j + 500) * 1e3 + k + 500, b = bins.get(id); if (b) b.push(q); else bins.set(id, [q]); }
+        });
         return function (x, y, z) {
-          var d = BIG;
-          for (var i = 0; i < list.length; i++) {
-            var c = list[i][1], a = x - c[0], b = y - c[1], e = z - c[2], far = Math.sqrt(a * a + b * b + e * e) - list[i][2];
-            if (far < d) d = Math.min(d, far > 4 ? far : list[i][0](x, y, z));
+          var b = bins.get((Math.floor(x / S) + 500) * 1e6 + (Math.floor(y / S) + 500) * 1e3 + Math.floor(z / S) + 500), d = M;
+          if (b) for (var i = 0; i < b.length; i++) {
+            var c = b[i][1], e = x - c[0], g = y - c[1], h = z - c[2], far = Math.sqrt(e * e + g * g + h * h) - b[i][2];
+            if (far < d) d = Math.min(d, far > M ? far : b[i][0](x, y, z));
           }
           return d;
         };
       }
+      // A rod as one of a crowd.
+      function limb(a, b, ra, rb) { return [cap(a, b, ra, rb), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 2 + Math.max(ra, rb === undefined ? ra : rb)]; }
       function less2(a, b) { return function (x, y) { return Math.max(a(x, y), -b(x, y)); }; }
       function both2(x) { return function (a, y, z) { return x(Math.abs(a), y, z); }; } // the same on both sides
       function spin(f, n, turn) { // n copies around the y axis; f is drawn at +z and must stay within its wedge
@@ -55,24 +73,41 @@
         return function (x, y, z) { var a = Math.atan2(x, z) - (turn || 0), r = Math.sqrt(x * x + z * z); a -= Math.round(a / w) * w; return f(r * Math.sin(a), y, r * Math.cos(a)); };
       }
 
+      // The skin of `body` seen from the upright line through (cx, cz), at height y and angle a (0 = front): [point, outward direction].
+      function skinAt(body, a, y, out, cx, cz) {
+        var s = Math.sin(a), c = Math.cos(a), r = out || 60, v; cx = cx || 0; cz = cz || 0;
+        while (r > 0.5 && (v = body(cx + s * r, y, cz + c * r)) > 0.02) r -= Math.max(v * 0.7, 0.06);
+        var p = [cx + s * r, y, cz + c * r], e = 0.6, n = [body(p[0] + e, y, p[2]) - body(p[0] - e, y, p[2]), body(p[0], y + e, p[2]) - body(p[0], y - e, p[2]), body(p[0], y, p[2] + e) - body(p[0], y, p[2] - e)], l = Math.hypot(n[0], n[1], n[2]) || 1;
+        return [p, [n[0] / l, n[1] / l, n[2] / l], r];
+      }
       // One figure: named, coloured pieces. The first piece added to a place ('body', 'head', ...) is its skin, for putting things on.
       function Fig(p, draft, box, cell) {
         Rig.memo.clear();
         this.R = new Rig((cell || 0.5) * (draft ? 1.9 : 1)); this.draft = draft; this.box = box; this.at = 'body'; this.R.bone('body', 0, []);
       }
       Fig.prototype.on = function (place) { this.at = place; if (!this.R.bones[place]) this.R.bone(place, 0, []); return this; };
+      // foot: below this height the piece goes straight down to the bed, so it sticks well and its edge is not a feather.
+      // drop: how far below itself a piece may be propped up, in mm (14 unless said otherwise). floor: the height of its own bed, for a piece that prints apart from the rest. free: no props, for a piece that prints another way up.
       // o: { fine: cell size, reach: overhang per mm of height (0.9 = 42 degrees), box: [x0, x1, y0, y1, z0, z1] to look in }. The grid
       // is fitted to the shape by a quick coarse look at it first.
       Fig.prototype.add = function (name, f, color, o) {
         o = o || {};
+        if (o.foot) { var whole = f, h = o.foot; f = function (x, y, z) { return whole(x, y < h ? h : y, z); }; }
         var id = this.at, B = this.R.bones[id], skin = B.skin, at = B.at, b = o.box || this.box, S = 2.4, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG];
-        for (var y = Math.max(b[2], 0); y <= b[3]; y += S) for (var z = b[4]; z <= b[5]; z += S) for (var x = b[0]; x <= b[1]; x += S) if (f(x, y, z) < S * 0.95) {
-          if (x < lo[0]) lo[0] = x; if (x > hi[0]) hi[0] = x; if (y < lo[1]) lo[1] = y; if (y > hi[1]) hi[1] = y; if (z < lo[2]) lo[2] = z; if (z > hi[2]) hi[2] = z;
+        var Q = S * 3;
+        for (var y0 = Math.max(b[2], 0); y0 <= b[3]; y0 += Q) for (var z0 = b[4]; z0 <= b[5]; z0 += Q) for (var x0 = b[0]; x0 <= b[1]; x0 += Q) {
+          if (f(x0 + S, y0 + S, z0 + S) > S * 5.2) continue; // nothing of it in this block
+          for (var y = y0; y < y0 + Q - 0.1; y += S) for (var z = z0; z < z0 + Q - 0.1; z += S) for (var x = x0; x < x0 + Q - 0.1; x += S) if (f(x, y, z) < S * 0.95) {
+            if (x < lo[0]) lo[0] = x; if (x > hi[0]) hi[0] = x; if (y < lo[1]) lo[1] = y; if (y > hi[1]) hi[1] = y; if (z < lo[2]) lo[2] = z; if (z > hi[2]) hi[2] = z;
+          }
         }
         if (lo[0] > hi[0]) return this;
         for (var k = 0; k < 3; k++) { lo[k] -= S; hi[k] += S; }
         this.R.key = String(this.n = (this.n || 0) + 1);
-        this.R.add(id, name, f, color, { box: [lo, hi], reach: o.reach, cell: this.draft ? undefined : o.fine });
+        // A piece high up starts a little below itself, not on the bed: `drop` mm for the props under it.
+        var was = B.bed; B.bed = o.floor !== undefined ? o.floor : Math.max(0, lo[1] - (o.drop === undefined ? 14 : o.drop));
+        this.R.add(id, name, f, color, { box: [lo, hi], reach: o.reach, free: o.free, cell: this.draft ? undefined : o.fine });
+        B.bed = was;
         if (skin) { B.skin = skin; B.at = at; }
         return this;
       };
@@ -106,4 +141,4 @@
         for (var i = 0; i <= 10; i++) { var t = -1 + i / 5; pts.push([x + t * w, y - deep * (1 - t * t)]); }
         return this.stroke(name || 'mouth', pts, r, color);
       };
-      Fig.prototype.done = function () { return { rig: this.R, L: {} }; };
+      Fig.prototype.done = function (L) { return { rig: this.R, L: L || {} }; };

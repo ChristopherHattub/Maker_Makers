@@ -38,7 +38,7 @@
 │   ├── hologram.html        Renders a generator's real model as a 24-frame hologram atlas
 │   ├── panel-thumbs.html    Renders the full-colour side-panel previews (assets/thumbnails/panel/)
 │   ├── animals/             Sources, shared kit, builder, thumbnails and print check for the animals (slots 76-90)
-│   ├── holiday/             Sources and build script of 25 holiday generators (docs/holiday-kit.md)
+│   ├── holiday/             Sources, Blender sculpts and build script of the 50 holiday generators (docs/holiday-kit.md)
 │   ├── flexi/               Shape and joint kit used by tools/animals, and the clearance check
 │   ├── gauntlet2/           sweep.mjs: print check over every option of the Cosmic Gem Gauntlet 2.0 (slot 140)
 │   ├── food-v2/             Sources, shared food shapes, builder and check for the Play Food generators (slots 141-150; see food-v2.md)

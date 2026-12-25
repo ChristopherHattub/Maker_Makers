@@ -1,92 +1,62 @@
       // =======================================================================
-      // Holiday kit, page side (source: tools/holiday/page.js): fills in the generator config and builds in the background (see mesher.js).
+      // Holiday kit, page side (source: tools/holiday/page.js): a generator names its settings and looks, the tabletop page kit makes the page:
+      // picture cards for every choice, background builders, the scene and its reactions.
       // =======================================================================
       function sizeParam(v) { return { group: 'Size', key: 'size', label: 'Size', unit: '%', min: 50, max: 200, step: 5, value: v || 100 }; }
       function opt(group, key, label, options, value, showIf) { var q = { group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: value || 0, options: options }; if (showIf) q.showIf = showIf; return q; }
       function num(group, key, label, min, max, value, unit, step, showIf) { var q = { group: group, key: key, label: label, unit: unit === undefined ? '%' : unit, min: min, max: max, step: step || (unit === undefined ? 5 : 1), value: value }; if (showIf) q.showIf = showIf; return q; }
       // Presets name only what differs from the defaults.
-      function looks(params, list) {
-        return list.map(function (l) { var v = {}; params.forEach(function (q) { v[q.key] = q.value; }); return { label: l[0], values: Object.assign(v, l[1]) }; });
+      function looks(params, list, texts) {
+        return list.map(function (l) { var v = {}; params.forEach(function (q) { v[q.key] = q.value; }); (texts || []).forEach(function (t) { v[t.key] = t.value; }); v.stuck = ''; Object.keys(PAINTS || {}).forEach(function (k) { v[k] = -1; }); return { label: l[0], values: Object.assign(v, l[1]) }; });
       }
-      var HOLIDAY_COLORS = [['Snow White', '#ffffff'], ['Cream', '#fdf1d6'], ['Sunny Yellow', '#ffd23f'], ['Pumpkin', '#f28c28'], ['Berry Red', '#d7263d'], ['Candy Pink', '#ff8fc0'], ['Lavender', '#b79cf0'], ['Grape', '#6d3fb0'],
-        ['Sky Blue', '#7cc7f5'], ['Royal Blue', '#2f5bd8'], ['Mint', '#8fe0c0'], ['Leaf Green', '#3f9b4e'], ['Caramel', '#c98a45'], ['Chocolate', '#6b4226'], ['Silver', '#b8bec9'], ['Midnight', '#20242e']];
-      function holidayPage(cfg, build) {
-        cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
-        cfg.presets = looks(cfg.parameters, cfg.presets);
-        cfg.easyDraw = true;
-        if (cfg.styles) holidayStyles(cfg, build, false);
-        function show(r) {
-          var out = r.entries.map(function (e) { var n = { name: e.name, color: e.color, singlePart: true }; if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); } return n; });
-          out.standing = true;
-          return out;
+      var FEST = { halloween: ['star', 'flame', 'spark'], christmas: ['spark', 'star'], hanukkah: ['star', 'flame'], newyear: ['star', 'spark'], valentines: ['heart'], easter: ['leaf', 'heart', 'star'], birthday: ['star', 'heart', 'spark'], stpatricks: ['leaf', 'star'], july4: ['star', 'spark'], harvest: ['leaf', 'star'] }[SCENE];
+      // cfg: code, category, title, fileName, minFrame, partNames, parameters, presets [[label, changes]], styles { cats: [{ key, label, view, only }], view, hint },
+      //      texts [{ key, label, value, max, hint }], phrases, stickers (see stickerTab), paints [[label, key of PAINTS]], print (true: build's L.print lays the pieces on the bed),
+      //      react { setting: [move, pieces, sprites] }, idle, tap, tick, extra { more engine settings }
+      function holidayPage(cfg) {
+        var S = cfg.styles || {}, byKey = {}, texts = cfg.texts || [], drop = cfg.drop || [];
+        cfg.parameters.forEach(function (q) { byKey[q.key] = q; });
+        var react = cfg.react || {};
+        cfg.parameters.forEach(function (q) { if (!react[q.key]) react[q.key] = q.options ? ['pop', null, FEST, 0.03] : ['swell', null]; });
+        react.size = ['swell'];
+        var page = tabletopPage({
+          build: make, code: cfg.code, category: cfg.category, title: cfg.title, fileName: cfg.fileName, minFrame: cfg.minFrame, partNames: cfg.partNames, parameters: cfg.parameters,
+          looks: looks(cfg.parameters, cfg.presets, texts), presets: [], paints: cfg.paints || [], hint: S.hint || 'Pick a look, mix the cards, then fine-tune the sliders in Parametric', view: S.view || (FLAT ? [0, 62] : [24, 16]),
+          cats: (S.cats || []).map(function (c) { var q = byKey[c.key]; return Object.assign({}, c, { label: c.label || q.label, items: q.options, show: q.showIf }); }),
+          own: function (p, key) { return cfg.own ? cfg.own(p, key) : 0; }, react: react, confetti: FEST, idle: cfg.idle || (FLAT ? ['hop'] : ['hop', 'wobble', 'nod']), tap: cfg.tap, tick: cfg.tick, plate: cfg.print, table: cfg.table || (FLAT ? 1.35 : 1.7), tilt: cfg.tilt === undefined ? (FLAT ? 58 : 0) : cfg.tilt, jump: cfg.jump || (FLAT ? 0.2 : 0.45),
+          surprise: cfg.surprise ? function (v) { return cfg.surprise(v); } : undefined, openGroups: cfg.openGroups, extra: cfg.extra
+        });
+        if (texts.length) wordsBox(page, texts, cfg.phrases);
+        if (cfg.stickers) {
+          page.tabs = page.tabs.concat(stickerTab(cfg.stickers)); page.coloredTabs = page.coloredTabs.concat(cfg.stickers.id || 'stick');
+          page.presets.forEach(function (q) { if (q.values.stuck === undefined) q.values.stuck = ''; });
         }
-        cfg.build = function (p) { return show(pack(build(p, false), p, false)); };
-        var fine = null, rough = null, later = null, api0 = null, seq = 0, shown = { seq: 0, key: '', draft: true }, dragging = false;
-        function got(r) {
-          if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return;
-          shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
-          later(show(r), r.seq === seq && !r.draft);
-        }
-        function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; api0.rebuild(); } }
-        cfg.buildLater = function (p, api, done) {
-          if (!api0) {
-            api0 = api; fine = builder(build, got, failed); rough = fine && builder(build, got, failed);
-            document.addEventListener('pointerdown', function (e) { if (e.target && e.target.type === 'range') dragging = true; }, true);
-            ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (dragging) { dragging = false; api.rebuild(); } }, true); });
-          }
-          later = done;
-          var key = JSON.stringify(p);
-          if (!fine || !rough || (key === shown.key && !shown.draft)) return false;
-          var q = { seq: ++seq, p: JSON.parse(key), draft: false };
-          if (!dragging) fine.ask(q);
-          rough.ask(Object.assign({}, q, { draft: true }));
-          return true;
-        };
-        window.MM_GENERATOR = cfg;
+        window.MM_GENERATOR = page;
       }
-      // Flat models: built straight away, without a worker. cfg.texts = [{ key, label, value, max, hint }] become boxes in the Parametric tab and
-      // live in the parameters, so presets and the Workshop carry them; cfg.phrases are one-tap messages for the box last used.
-      function flatPage(cfg, build) {
-        cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
-        cfg.presets = looks(cfg.parameters, cfg.presets);
-        var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
-        cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
-        cfg.creaseShading = 40; // flat faces stay flat
-        if (cfg.styles) holidayStyles(cfg, build, true, texts);
-        cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
-          var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
-          s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);
-          s.camera.lookAt(t);
-          s.controls.update();
-        };
-        cfg.build = function (p, api) {
-          texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; var b = boxes[t.key]; if (b && b !== document.activeElement) b.value = p[t.key]; });
-          var F = new Flat(api.THREE);
-          build(p, F);
-          return F.done();
-        };
-        function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
-        if (!texts.length) return void (window.MM_GENERATOR = cfg);
-        cfg.extrasTitle = 'Your words';
-        cfg.openGroups = ['Your words'];
-        cfg.mount = function (box, api) {
+      // Text boxes at the top of the Styles tab. The words are settings like any other (params[key]), so looks, cards and the Workshop carry them.
+      function wordsBox(page, texts, phrases) {
+        var tab = page.tabs[0], was = tab.mount, base = page.build, later = page.buildLater, last = texts[0].key;
+        function fill(p) { texts.forEach(function (t) { if (p[t.key] === undefined) p[t.key] = t.value; }); return p; }
+        page.presets.forEach(function (q) { fill(q.values); });
+        page.build = function (p, api) { return base(fill(p), api); };
+        page.buildLater = function (p, api, done) { return later(fill(p), api, done); };
+        tab.mount = function (container, api) {
+          was(container, api);
+          function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+          var box = el('section', 'mm-dress-sec'), timer = null, boxes = [];
+          function set(k, v) { var o = {}; o[k] = v; api.setParams(o); }
           texts.forEach(function (t) {
-            var input = el('input'), wrap = el('div', 'mm-slider'), head = el('div', 'mm-slider-head'), label = el('label', '', t.label);
-            input.type = 'text'; input.maxLength = t.max || 30; input.autocomplete = 'off'; input.spellcheck = false; input.id = 'mm-text-' + t.key; label.htmlFor = input.id;
-            if (api.params[t.key] === undefined) api.params[t.key] = t.value;
-            input.value = api.params[t.key]; input.placeholder = t.hint || '';
-            input.addEventListener('input', function () { api.params[t.key] = input.value; api.rebuild(); });
-            input.addEventListener('focus', function () { last = t.key; });
-            head.appendChild(label); wrap.appendChild(head); wrap.appendChild(input); box.appendChild(wrap); boxes[t.key] = input;
+            var l = el('label', 'mm-dress-label', t.label), i = el('input', 'fest-text');
+            l.htmlFor = i.id = 'fest-' + t.key; i.type = 'text'; i.maxLength = t.max || 30; i.placeholder = t.hint || ''; i.autocomplete = 'off'; i.spellcheck = false; i.value = fill(api.params)[t.key];
+            i.addEventListener('focus', function () { last = t.key; });
+            i.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { set(t.key, i.value); }, 220); });
+            box.appendChild(l); box.appendChild(i); boxes.push([t, i, l]);
           });
-          box.appendChild(el('p', 'mm-note', 'Type <3 for a heart. The words shrink and wrap to fit.'));
-          if (cfg.phrases) {
-            box.appendChild(el('h3', 'mm-group-title', 'Quick words'));
-            var row = el('div', 'mm-chips');
-            cfg.phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { api.params[last] = q; boxes[last].value = q; api.rebuild(); }); row.appendChild(b); });
-            box.appendChild(row);
-          }
+          if (phrases) { var row = el('div', 'mm-chips'); row.style.marginTop = '0.6rem'; phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { set(last, q); }); row.appendChild(b); }); box.appendChild(row); }
+          box.appendChild(el('p', 'mm-note', 'Type <3 for a heart. The words shrink to fit.'));
+          container.insertBefore(box, container.children[1] || null);
+          setInterval(function () { boxes.forEach(function (b) { var v = api.params[b[0].key]; if (v !== undefined && document.activeElement !== b[1] && b[1].value !== v) b[1].value = v; var hide = !!b[0].showIf && !b[0].showIf(api.params); b[1].hidden = b[2].hidden = hide; }); }, 300);
         };
-        window.MM_GENERATOR = cfg;
       }
+      function flatPage(cfg) { holidayPage(cfg); }
       function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }
