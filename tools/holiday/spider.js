@@ -25,7 +25,7 @@
         F.on('head');
         var er = rH * 0.27 * p.eyeSize / 100, ey = yH + rH * 0.22;
         F.eyes(p.eyes, er * 1.35, ey, er, { color: p.scheme === 1 ? '#ff5a5a' : '#20242e' });
-        if (p.extraEyes) { var small = []; for (i = 0; i < p.extraEyes; i++) { var q = i === 0 ? [er * 0.75, ey + er * 1.65] : i === 1 ? [er * 2.05, ey + er * 1.3] : [er * 2.75, ey + er * 0.35]; small.push(F.lay(ball([0, 0, 0], er * 0.42), q[0], q[1]), F.lay(ball([0, 0, 0], er * 0.42), -q[0], q[1])); } F.add('smallEyes', any(small), p.scheme === 1 ? '#ff5a5a' : '#20242e', { fine: 0.3 }); }
+        if (p.extraEyes) { var small = [], sr = Math.min(er, rH * 0.29); for (i = 0; i < p.extraEyes; i++) { var q = i === 0 ? [sr * 0.75, ey + sr * 1.65] : i === 1 ? [sr * 2.05, ey + sr * 1.3] : [sr * 2.75, ey + sr * 0.35]; small.push(F.lay(ball([0, 0, 0], sr * 0.42), q[0], q[1]), F.lay(ball([0, 0, 0], sr * 0.42), -q[0], q[1])); } F.add('smallEyes', any(small), p.scheme === 1 ? '#ff5a5a' : '#20242e', { fine: 0.3 }); }
         if (p.mouth === 0 || p.mouth === 1) F.smile(0, yH - rH * 0.28, rH * 0.3, rH * 0.14, 0.75, p.scheme === 1 ? '#ffffff' : '#20242e');
         if (p.mouth === 1) F.add('fangs', any([-1, 1].map(function (s) { var o = F.front(s * rH * 0.17, yH - rH * 0.4); return cap([o[0], o[1], o[2]], [o[0], o[1] - rH * 0.2, o[2] - 0.2], 1, 0.6); })), '#ffffff', { fine: 0.3 });
         F.add('blush', any([-1, 1].map(function (s) { return F.lay(ell([0, 0, 0], [er * 0.62, er * 0.42, 0.7]), s * er * 2.5, ey - er * 1.25); })), '#ff9dbb', { fine: 0.35 });

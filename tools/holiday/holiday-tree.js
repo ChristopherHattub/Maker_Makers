@@ -47,7 +47,7 @@
         // On the tip
         var tx = TIPS[p.tree][0] * W, k = p.topSize / 100, ty = top - 3 * H;
         F.on('topper');
-        if (p.topper === 1) F.add('topper', model('star-puffy', [tx, ty + 8.6 * k, 0], k), '#ffc93c', { fine: 0.45 });
+        if (p.topper === 1) F.add('topper', any([model('star-puffy', [tx, ty + 8.6 * k, 0], k), cap([tx, ty, 0], [tx, ty + 8 * k, 0], 2.2, 2)], 0.8), '#ffc93c', { fine: 0.45 });
         if (p.topper === 2) F.add('topper', model('snowflake-puffy', [tx, ty + 10.4 * k, 0], [k, k, k * 1.15]), '#e8f3ff', { fine: 0.42 });
         if (p.topper === 3) {
           F.add('topper', model('angel', [tx, ty - 3, 0], 0.8 * k), '#ffffff', { fine: 0.42 }); F.add('wings', model('angel-wings', [tx, ty - 3 - 1.4 * k, -4.2 * k], 0.8 * k), '#ffe7a3', { fine: 0.4 });
