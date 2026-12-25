@@ -5,7 +5,6 @@
       // of a little stage scene. Two pins under the rack ride in stadium-shaped grooves in the base, exactly the path the rack must take.
       // The end arcs have 10 more teeth than the gear, the smallest step that keeps involute teeth from fouling. Everything prints in place, flat.
       // =======================================================================
-      var PI = Math.PI;
       // Stadium (two straight runs of half length hl joined by half circles of radius r), counter-clockwise.
       function stadiumPts(hl, r, nSeg) {
         var pts = [], i, a;
@@ -139,27 +138,6 @@
         if (k === 6) return [manyOf(5, function (i) { var x = -w * 0.8 + i * w * 0.4, t = h * (0.52 + 0.22 * F()); return poly2([[x - w * 0.34, 0], [x + w * 0.34, 0], [x, t]]); }), hillsBelow(function (x) { return h * (0.2 + 0.05 * sin(x / 11)); }), at2(cut2(disc2(h * 0.13), at2(disc2(h * 0.11), h * 0.06, h * 0.03)), w * 0.6, h * 0.8), manyOf(9, function (i) { return at2(disc2(1.1), -w * 0.85 + i * w * 0.21, h * (0.68 + 0.2 * F())); })];
         return [or2(at2(box2(w * 0.5, h * 0.42, 0.2), 0, 0), manyOf(8, function (i) { return at2(box2(w * 0.035, 2.4, 0.2), -w * 0.46 + i * w * 0.131, h * 0.44); }), manyOf(4, function (i) { var x = [-0.6, -0.22, 0.22, 0.6][i] * w, t = h * [0.56, 0.68, 0.68, 0.56][i]; return or2(at2(box2(w * 0.075, t, 0.2), x, 0), poly2([[x - w * 0.11, t - 0.4], [x + w * 0.11, t - 0.4], [x, t + h * 0.22]])); })), hillsBelow(function (x) { return h * (0.17 + 0.04 * sin(x / 12)); }), manyOf(4, function (i) { return at2(poly2([[0, 0], [5, 1.8], [0, 3.6]]), [-0.6, -0.22, 0.22, 0.6][i] * w - 0.5, h * [0.78, 0.9, 0.9, 0.78][i] - 0.4); }), cloud2(w * 0.84, h * 0.72, h * 0.06)];
       }
-      function vehicle(k, s) { // parts of the four riders without a face, about 22 mm long at s = 1, standing on 0, nose to the right
-        var l = [];
-        function add(n, c, f, lo, hi, prop) { l.push({ name: n, color: hex(c), tris: keep(['vehicle', k, n, s].join(), function () { return shift(sculpt(f, lo, hi, 0.42 / s, prop === undefined ? {} : { prop: prop }), [0, 0, 0], 0, 0, 0, s); }) }); }
-        if (k === 10) {
-          var hull = function (x, y, z) { var t = clamp((x + 12) / 26, 0, 1), w = 5.6 * Math.pow(Math.max(1 - Math.pow(t, 3.2), 0.001), 0.5) * (0.72 + 0.28 * clamp(y / 6, 0, 1)); return Math.max(Math.abs(z) - w, y - 6 - 2.2 * t * t, -y, -12 - x, x - 14) * 0.85 - 0.2; };
-          add('body', C.red, hull, [-13, 0, -7], [15, 9, 7]); add('stripe', C.snow, where(grow(hull, 0.45), function (x, y) { return Math.abs(y - 4) - 0.9; }), [-13, 2, -7], [15, 6, 7]); add('cabin', C.ivory, put(rounded3(4, 4, 3, 1), [-5.5, 8, 0]), [-10, 4, -4], [-1, 12.4, 4]); add('windows', C.sky, twin2(put(rounded3(1, 1.1, 0.6, 0.3), [-7, 9.3, 2.9]), put(rounded3(1, 1.1, 0.6, 0.3), [-4, 9.3, 2.9])), [-9, 7.6, -4], [-2, 11, 4]);
-          add('mast', C.walnut, cap([1, 3, 0], [1, 28, 0], 1.1, 0.9), [-1, 3, -2], [3, 29.4, 2]); add('sail', C.snow, slab(poly2([[1.4, 9], [1.4, 27], [13, 9]]), 0.9, 0.3), [1, 8, -1.5], [14, 28, 1.5]); add('sail2', C.sunny, slab(poly2([[0.6, 13.4], [0.6, 25], [-6.8, 13.4]]), 0.9, 0.3), [-8, 13, -1.5], [1, 26, 1.5], 1); add('flag', C.blue, slab(poly2([[1, 25.6], [1, 29.6], [-4.4, 29.6]]), 0.8, 0.2), [-5, 25, -1.2], [2, 30, 1.2]);
-        } else if (k === 11) {
-          add('body', C.snow, any([turned(function (y) { return 6.2 * Math.pow(Math.sin(PI * clamp(0.16 + y / 27, 0, 1)), 0.8); }, 22.5, 0.4)]), [-7, 0, -7], [7, 23, 7]); add('nose_cone', C.red, both(turned(function (y) { return 6.45 * Math.pow(Math.sin(PI * clamp(0.16 + y / 27, 0, 1)), 0.8); }, 23.4, 0.3), function (x, y) { return 16.5 - y; }), [-7, 16, -7], [7, 24.4, 7]);
-          add('fins', C.red, any([0, 1, 2, 3].map(function (i) { return put(slab(poly2([[3, 0], [9.6, 0], [9.6, 3.2], [5, 10.5], [3, 10]]), 1, 0.4), [0, 0, 0], 0, 1, 0, 45 + i * 90); })), [-8, 0, -8], [8, 11, 8]); add('windows', C.sky, any([put(slab(disc2(2.3), 0.9, 0.3), [0, 12.6, 5.9]), put(slab(disc2(1.4), 0.9, 0.3), [0, 7.4, 6])]), [-3, 5, 4.6], [3, 15.4, 7]);
-        } else if (k === 12) {
-          add('body', C.red, any([put(rounded3(11.4, 2.9, 5, 1.6), [0, 5, 0]), put(ell([0, 0, 0], [6.4, 4.6, 4.2]), [-1.4, 7, 0])], 1), [-12.4, 2, -6], [12.4, 12.6, 6]); add('windows', C.sky, put(ell([0, 0, 0], [5.4, 3.6, 4.5]), [-0.8, 8, 0]), [-7, 8, -5], [5, 12.2, 5]); add('stripe', C.snow, put(rounded3(11.8, 3.25, 1.1, 0.8), [0, 5, 0]), [-12.4, 2.4, -2], [12.4, 9, 2]);
-          add('wheels', C.onyx, any([-7, 7].map(function (x) { return put(slab(disc2(3.4), 6, 0.7), [x, 3.4, 0]); })), [-11, 0, -6.4], [11, 7, 6.4]); add('hubs', C.sunny, any([-7, 7].map(function (x) { return put(slab(disc2(1.5), 6.5, 0.3), [x, 3.4, 0]); })), [-9, 1.7, -6.8], [9, 5.2, 6.8]); add('spoiler', C.sunny, any([put(rounded3(1.7, 0.7, 5, 0.4), [-10.6, 11, 0]), put(rounded3(0.8, 3, 2.6, 0.4), [-10.2, 8.6, 0])]), [-13, 5, -6], [-8, 12, 6]);
-        } else {
-          var w = any([ell([1, 5.4, 0], [10, 6, 6.4]), path([[-6, 5, 0, 4], [-12, 8.6, 0, 2.2], [-14.4, 12.6, 0, 1.4]]), twin2(cap([-14.2, 12, 0], [-16.4, 14.6, 4], 1.6, 1))], 1.4), cut = function (x, y, z) { return Math.max(w(x, y, z), -y); };
-          add('body', C.blue, cut, [-18, 0, -7.4], [12, 16.5, 7.4]); add('belly', C.snow, where(grow(cut, 0.4), function (x, y) { return Math.max(y - 3.6 - 0.02 * x * x * (x > 0 ? 0.4 : 0), -6 - x, -y); }), [-7, 0, -7.6], [12.4, 6, 7.6]); add('eyes', C.onyx, twin2(ell([7, 6, 4.9], [1, 1.25, 0.9])), [5.4, 4, -6.4], [8.4, 8, 6.4]); add('cheeks', C.rose, twin2(ell([5.2, 4.2, 5.6], [1.2, 0.8, 0.6])), [3.6, 3, -6.6], [6.8, 5.4, 6.6]);
-          add('spout', C.sky, any([cap([1, 9, 0], [1, 15.4, 0], 1.3, 1.2), cap([1, 14.6, 0], [4, 17.6, 0], 1.3, 1.1), cap([1, 14.6, 0], [-2, 17.6, 0], 1.3, 1.1)]), [-4, 8, -2], [6, 19.2, 2]); add('fins', C.blue, twin2(path([[2, 3, 5, 1.8], [-1.4, 1.6, 9.4, 1.2]])), [-4, 0, -11], [5, 5.6, 11]);
-        }
-        return l;
-      }
-      function twin2() { var f = any(Array.prototype.slice.call(arguments)); return function (x, y, z) { return f(x, y, Math.abs(z)); }; } // the same left and right of a thing that looks along x
       function flatRing(outer, holes, y0, y1, b) { return prism([{ outer: loop2(outer, true), holes: holes.map(function (h) { return loop2(h, false); }) }], y0, y1, b || 0); }
       function moveUV(l, x, v) { return l.map(function (q) { return [q[0] + x, q[1] + v]; }); }
       function buildMangle(p) {
