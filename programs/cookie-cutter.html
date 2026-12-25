@@ -26,11 +26,29 @@
     .craftroom .mm-printchip, .craftroom .mm-printlist, .craftroom .mm-toast, .craftroom .mm-viewport .mm-btn { background: rgba(255, 250, 246, 0.94); color: #43303a; }
     .craftroom .home-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
     .craftroom .home-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }
+    /* The lithophane lamp is on: the room goes dark (a layer that fades in over the bright window). */
+    .craftroom .mm-stage::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; pointer-events: none; background: radial-gradient(circle at 50% 48%, #5a3d3f 0%, #2d2438 46%, #171527 100%); }
+    .craftroom .mm-stage.lights-out::before { opacity: 1; }
+    /* Pottery Wheel: the tools that float over the picture and the ring that shows the finger */
+    .pw-tools { position: absolute; z-index: 3; top: 3.4rem; left: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.35rem; max-width: calc(100% - 1.5rem); }
+    .pw-tool { display: flex; flex-direction: column; align-items: center; gap: 0.05rem; width: 3.6rem; padding: 0.35rem 0.1rem 0.3rem; border: 2px solid var(--s-edge); border-radius: 14px; background: var(--s-panel-a); color: var(--s-text); font: 600 0.72rem var(--s-font); cursor: pointer; }
+    .pw-tool svg { width: 1.7rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .pw-tool:hover { border-color: var(--s-accent); }
+    .pw-tool[aria-pressed="true"] { background: var(--s-accent); border-color: var(--s-accent); color: #fff; }
+    .pw-tool:focus-visible { outline: 3px solid var(--s-accent); outline-offset: 2px; }
+    .pw-stat { position: absolute; z-index: 3; left: 0.75rem; bottom: 3.6rem; max-width: calc(100% - 9rem); font-size: 0.72rem; pointer-events: none; }
+    .pw-finger { display: none; position: absolute; left: 0; top: 0; z-index: 2; border: 2px solid var(--s-accent); border-radius: 50%; background: rgba(168, 71, 92, 0.12); pointer-events: none; }
+    .pw-finger.on { background: rgba(168, 71, 92, 0.3); }
+    @media (max-width: 640px) {
+      .pw-tools { top: 0.5rem; left: 0.5rem; gap: 0.3rem; flex-direction: column; max-height: 11.5rem; }
+      .pw-tool { width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; border-radius: 12px; }
+      .pw-tool span, .pw-stat { display: none; }
+    }
   </style>
 </head>
 <body class="mm-gen mm-soft craftroom">
   <script>
-    // Cookie Cutter Maker. Generated from tools/craft-v2 (drawings.js, craft.js, cookie-cutter.js), tools/home-v2 (plates.js, room.js), tools/tabletop-v2
+    // Cookie Cutter Maker. Generated from tools/craft-v2 (drawings.js, friends.js, craft.js, cookie-cutter.js), tools/home-v2 (plates.js, room.js), tools/tabletop-v2
     // and tools/flexi-v2/kit.js: edit those and run node tools/craft-v2/build.mjs. See docs/craft-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -1849,6 +1867,7 @@
         }
         style.tab.onPick = tap;
         if (o.tick) Stage.onTick(o.tick);
+        if (o.hold) o.hold(function (on) { if (dragging === on) return; dragging = on; if (!on && started) started.rebuild(); }); // for a page with a drag of its own: rough models while it lasts
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
           code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,

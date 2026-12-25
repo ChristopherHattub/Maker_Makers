@@ -33,7 +33,7 @@ ${read('craft-v2/theme.css').replace(/^(?=.)/gm, '    ')}
 </head>
 <body class="mm-gen mm-soft craftroom">
   <script>
-    // ${title}. Generated from tools/craft-v2 (drawings.js, craft.js, ${name}.js), tools/home-v2 (plates.js, room.js), tools/tabletop-v2
+    // ${title}. Generated from tools/craft-v2 (drawings.js, friends.js, craft.js, ${name}.js), tools/home-v2 (plates.js, room.js), tools/tabletop-v2
     // and tools/flexi-v2/kit.js: edit those and run node tools/craft-v2/build.mjs. See docs/craft-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -41,7 +41,7 @@ ${read('craft-v2/theme.css').replace(/^(?=.)/gm, '    ')}
       var SOURCE = document.currentScript && document.currentScript.text, PAGE = '${name}';
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
-${[kit(), read('tabletop-v2/solids.js'), read('tabletop-v2/emblems.js'), read('home-v2/plates.js'), read('craft-v2/drawings.js'), shapes.trimEnd(), read('tabletop-v2/mesher.js')].join('\n')}
+${[kit(), read('tabletop-v2/solids.js'), read('tabletop-v2/emblems.js'), read('home-v2/plates.js'), read('craft-v2/drawings.js'), ...(shapes.includes('befriend(') ? [read('craft-v2/friends.js')] : []), shapes.trimEnd(), read('tabletop-v2/mesher.js')].join('\n')}
       //#end
 ${[read('tabletop-v2/stage.js'), read('home-v2/room.js'), read('tabletop-v2/style-tab.js'), read('tabletop-v2/page-kit.js'), read('craft-v2/craft.js'), page.trimEnd().replace(/^\n/, '')].join('\n')}
     })();

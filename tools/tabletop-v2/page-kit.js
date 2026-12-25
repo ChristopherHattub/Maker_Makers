@@ -113,6 +113,7 @@
         }
         style.tab.onPick = tap;
         if (o.tick) Stage.onTick(o.tick);
+        if (o.hold) o.hold(function (on) { if (dragging === on) return; dragging = on; if (!on && started) started.rebuild(); }); // for a page with a drag of its own: rough models while it lasts
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
           code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,

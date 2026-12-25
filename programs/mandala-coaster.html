@@ -26,11 +26,29 @@
     .craftroom .mm-printchip, .craftroom .mm-printlist, .craftroom .mm-toast, .craftroom .mm-viewport .mm-btn { background: rgba(255, 250, 246, 0.94); color: #43303a; }
     .craftroom .home-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
     .craftroom .home-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }
+    /* The lithophane lamp is on: the room goes dark (a layer that fades in over the bright window). */
+    .craftroom .mm-stage::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; pointer-events: none; background: radial-gradient(circle at 50% 48%, #5a3d3f 0%, #2d2438 46%, #171527 100%); }
+    .craftroom .mm-stage.lights-out::before { opacity: 1; }
+    /* Pottery Wheel: the tools that float over the picture and the ring that shows the finger */
+    .pw-tools { position: absolute; z-index: 3; top: 3.4rem; left: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.35rem; max-width: calc(100% - 1.5rem); }
+    .pw-tool { display: flex; flex-direction: column; align-items: center; gap: 0.05rem; width: 3.6rem; padding: 0.35rem 0.1rem 0.3rem; border: 2px solid var(--s-edge); border-radius: 14px; background: var(--s-panel-a); color: var(--s-text); font: 600 0.72rem var(--s-font); cursor: pointer; }
+    .pw-tool svg { width: 1.7rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .pw-tool:hover { border-color: var(--s-accent); }
+    .pw-tool[aria-pressed="true"] { background: var(--s-accent); border-color: var(--s-accent); color: #fff; }
+    .pw-tool:focus-visible { outline: 3px solid var(--s-accent); outline-offset: 2px; }
+    .pw-stat { position: absolute; z-index: 3; left: 0.75rem; bottom: 3.6rem; max-width: calc(100% - 9rem); font-size: 0.72rem; pointer-events: none; }
+    .pw-finger { display: none; position: absolute; left: 0; top: 0; z-index: 2; border: 2px solid var(--s-accent); border-radius: 50%; background: rgba(168, 71, 92, 0.12); pointer-events: none; }
+    .pw-finger.on { background: rgba(168, 71, 92, 0.3); }
+    @media (max-width: 640px) {
+      .pw-tools { top: 0.5rem; left: 0.5rem; gap: 0.3rem; flex-direction: column; max-height: 11.5rem; }
+      .pw-tool { width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; border-radius: 12px; }
+      .pw-tool span, .pw-stat { display: none; }
+    }
   </style>
 </head>
 <body class="mm-gen mm-soft craftroom">
   <script>
-    // Mandala Coaster. Generated from tools/craft-v2 (drawings.js, craft.js, mandala-coaster.js), tools/home-v2 (plates.js, room.js), tools/tabletop-v2
+    // Mandala Coaster. Generated from tools/craft-v2 (drawings.js, friends.js, craft.js, mandala-coaster.js), tools/home-v2 (plates.js, room.js), tools/tabletop-v2
     // and tools/flexi-v2/kit.js: edit those and run node tools/craft-v2/build.mjs. See docs/craft-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -947,6 +965,16 @@
         return unpacked.pic;
       }
       function shortKey(s) { var h = 5381; s = s || ''; for (var i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return s.length + '-' + h; }
+      function alongEdge(f, E, d, step, fn) { // fn(x, y, angle of the edge) every `step` mm along the outline d mm inside; returns one list of shapes
+        var out = [];
+        cutout(function (x, y) { return f(x, y) + d; }, [-E, -E], [E, E], 0.5, { tol: 0.03, exact: true }).forEach(function (s) {
+          var l = s.outer, L = 0, i, at = 0; l.forEach(function (q, i) { var n = l[(i + 1) % l.length]; L += Math.hypot(n[0] - q[0], n[1] - q[1]); });
+          var n = Math.max(8, Math.round(L / step)), h = L / n, want = 0;
+          for (i = 0; i < l.length; i++) { var a = l[i], b = l[(i + 1) % l.length], e = Math.hypot(b[0] - a[0], b[1] - a[1]); while (want < at + e && out.length < n) { var t = (want - at) / e; out.push(fn(lerp(a[0], b[0], t), lerp(a[1], b[1], t), Math.atan2(b[1] - a[1], b[0] - a[0]), h, out.length)); want += h; } at += e; }
+        });
+        return out;
+      }
+      function shapeAt(pts, x, y, a) { var c = Math.cos(a), s = Math.sin(a); return { outer: pts.map(function (q) { return [q[0] * c - q[1] * s + x, q[0] * s + q[1] * c + y]; }), holes: [] }; }
       // =======================================================================
       // Mandala Coaster (source: tools/craft-v2/mandala-coaster.js): rings of petals around a sign, each ring a layer of its own colour. Every
       // piece is cut straight up from the bed or from the plate, so nothing needs supports.
@@ -1420,7 +1448,9 @@
             if (cat.only && !cat.only.test(e.name)) return;
             var g = new T.BufferGeometry(), p = e.mesh.position, i;
             g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(e.mesh.normal, 3)); g.setIndex(new T.BufferAttribute(e.mesh.index, 1));
-            s.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
+            var own = o.cardColors && o.cardColors(e, r); // a page may colour the dots of a piece itself, such as a lithophane lit from behind
+            if (own) g.setAttribute('color', new T.BufferAttribute(own, 3));
+            s.add(new T.Mesh(g, own ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
             for (i = 0; i < p.length; i += 9) { q.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(inv); lo[0] = Math.min(lo[0], q.x); hi[0] = Math.max(hi[0], q.x); lo[1] = Math.min(lo[1], q.y); hi[1] = Math.max(hi[1], q.y); }
           });
           var h = Math.max(hi[0] - lo[0], hi[1] - lo[1], 1) * 0.54, x = (lo[0] + hi[0]) / 2, y = (lo[1] + hi[1]) / 2;
@@ -1627,7 +1657,7 @@
         }
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         style = styleTab({
-          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
+          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, cardColors: o.cardColors, sheet: '../assets/style-cards/' + PAGE + '.webp',
           base: function () { return Object.assign({}, defaults); },
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft)); r.entries.forEach(function (e) { e.mesh = placedMesh(e.tris, r.off); }); return r; };
@@ -1651,6 +1681,7 @@
         }
         style.tab.onPick = tap;
         if (o.tick) Stage.onTick(o.tick);
+        if (o.hold) o.hold(function (on) { if (dragging === on) return; dragging = on; if (!on && started) started.rebuild(); }); // for a page with a drag of its own: rough models while it lasts
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
           code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,
@@ -1710,7 +1741,7 @@
           [l, input, row, n].forEach(function (e) { box.appendChild(e); });
           container.insertBefore(box, container.children[1] || null);
           var last = null;
-          function show() { var v = api.params[o.key] || ''; if (v === last) return; last = v; drop.hidden = !v; n.textContent = v ? 'Using ' + v.slice(0, v.indexOf(':')).split(',').slice(2).join(',') : o.note; }
+          function show() { var v = api.params[o.key] || ''; if (v === last) return; last = v; drop.style.display = v ? '' : 'none'; n.textContent = v ? 'Using ' + v.slice(0, v.indexOf(':')).split(',').slice(2).join(',') : o.note; }
           show(); setInterval(show, 400);
         };
         return cfg;
