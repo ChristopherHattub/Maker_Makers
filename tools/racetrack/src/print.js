@@ -60,12 +60,12 @@
         var N = {}, out = [];
         towers(items).forEach(function (t) {
           var S = [], posts = 0, k;
-          t.parts.forEach(function (p) { if (p[0] === 'post') { posts++; if (posts % 2) S.push('2 x ' + PARTS.post.name); } else if (p[0] !== 'foot') S.push(PARTS[p[0]].name); });
+          t.parts.forEach(function (p) { if (p[0] === 'post') { posts++; if (posts % 2) S.push('two ' + PARTS.post.name + 's'); } else if (p[0] !== 'foot') S.push(PARTS[p[0]].name); });
           k = S.join(', then ') + (t.feet ? '; clip ' + (t.feet.length === 2 ? 'a ' + PARTS.foot.name + ' to both legs' : 'a ' + PARTS.foot.name + ' to the leg with room for it') : '');
           if (!N[k]) { N[k] = 0; out.push(k); }
           N[k]++;
         });
-        return out.map(function (k) { return N[k] + ' x ' + k; });
+        return out.map(function (k) { return N[k] + (N[k] > 1 ? ' towers: ' : ' tower: ') + k; });
       }
       function saveKit(colors) {
         API.confirmDownload(colors ? '.OBJ' : '.STL', function () {

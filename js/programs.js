@@ -689,7 +689,7 @@ const GENERATORS = [
     category: 'TOYS // RACETRACKS',
     thumbnailUrl: 'assets/thumbnails/racetrack-builder.svg',
     programUrl: 'programs/racetrack-builder.html',
-    description: 'Build a racetrack for toy cars from pieces that click together: straights, curves, banked turns, crossings, hills, bridges, a loop, a jump and a shark pool. Every new piece snaps onto the glowing end, Close the loop finds the way back to the start, and seven ready-made circuits get you going. Dress it up with ramps, boost pads, gates, grandstands and more, then press Try it out! and race your own track against rivals, on a computer or a phone. No sliders: the Print tab lists every part, how many you need, and saves them one by one or as a kit in .STL or colored .OBJ. All parts print without supports on a 180 mm bed; the click fit and the slopes are untested on a real printer.'
+    description: 'Build a racetrack for toy cars from pieces that click together: straights, curves, banked turns, crossings, hills, a loop, a jump and a shark pool. Drag pieces onto the table or tap them onto the glowing end, climb up to six levels on ramps and spirals with towers under every joint, and let Close the loop find the way back to the start. Ten ready-made circuits get you going. Choose 1 to 4 lanes, the rails, the lines and the bridge legs. Dress it up with ramps, boost pads, gates, grandstands and more, then press Try it out! and race your own track against rivals, on a computer or a phone. The Print tab lists every part, how many you need, and saves them one by one or as a kit in .STL or colored .OBJ. Parts print without supports, with 1 or 2 lanes on a 180 mm bed; the click fit and the slopes are untested on a real printer.'
   },
   {
     slot: 119,

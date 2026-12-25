@@ -236,7 +236,7 @@
         (G.C.closed ? [[0, 'Time trial'], [1, '1 rival'], [2, '2 rivals'], [3, '3 rivals']] : [[0, 'Time trial'], [1, '1 rival']]).forEach(function (r) { var b = el('button', 'rt-rival', r[1], function () { rivals = r[0]; marksOn(); grid(); save(); }); b.dataset.v = r[0]; riv.appendChild(b); });
         var marksOn = function () { [[row, car.id], [pal, car.color], [riv, String(G.C.closed ? rivals : Math.min(1, rivals))]].forEach(function (q) { q[0].querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === q[1])); }); }); };
         box.appendChild(row); box.appendChild(pal); box.appendChild(riv); marksOn();
-        cardFill('Pick your racer', (G.C.closed ? G.laps + ' laps. ' : 'Your track is still open, so this is a sprint to its end. ') + (touchPlay ? 'The car speeds up by itself. Steer on the left, brake and boost on the right.' : 'Arrow keys or WASD to drive, Space to boost, Esc to pause.'), [['Race!', countdown], ['Keep building', endGame]], box);
+        cardFill('Pick your racer', (G.C.closed ? G.laps + ' laps. ' : 'Your track is still open, so this is a sprint to its end. ') + (opt.lanes === 1 ? 'On one lane the cars pass through each other. ' : '') + (touchPlay ? 'The car speeds up by itself. Steer on the left, brake and boost on the right.' : 'Arrow keys or WASD to drive, Space to boost, Esc to pause.'), [['Race!', countdown], ['Keep building', endGame]], box);
       }
       function countdown() {
         audio(); if (sound && sound.x.state === 'suspended') sound.x.resume();

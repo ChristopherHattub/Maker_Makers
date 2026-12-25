@@ -213,7 +213,7 @@ Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`
 | 162 | Shoe Faceplate Maker | jewelry | `shoe-faceplate-maker.html` (21 faces with loose eyes, hats and a name ribbon, held on by two snap buttons; built from `tools/shoe-v2/`; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
-| 202 | Racetrack Builder | toys | `racetrack-builder.html` (modular track pieces, props and a driving game on the built track; no sliders; built from `tools/racetrack/`; unprinted) |
+| 202 | Racetrack Builder | toys | `racetrack-builder.html` (modular track pieces, 1 to 4 lanes, up to six levels, props and a driving game on the built track; built from `tools/racetrack/`; unprinted) |
 | 201 | Monster Mixer | games | `monster-mixer.html` (catch falling parts to build a monster; the monster is the printed model; built from `tools/monster-mixer/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
