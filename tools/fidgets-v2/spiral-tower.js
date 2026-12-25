@@ -54,7 +54,7 @@
           slider('Tower', 'topSize', 'Figure size', '%', 60, 130, 5, 90, { showIf: function (p) { return p.topper > 3; } }),
           slider('Fit', 'post', 'Post radius', ' mm', 2.5, 5, 0.25, 3.5), slider('Fit', 'gap', 'Gap between tiers (height)', ' mm', 0.25, 0.6, 0.05, 0.35), slider('Fit', 'pinClear', 'Gap around post', ' mm', 0.25, 0.7, 0.05, 0.4)
         ],
-        plate: true, extra: { printCheckOptions: { bridgeGap: 0.7 } },
+        plate: true, extra: { embedPrint: true, printCheckOptions: { bridgeGap: 0.7 } },
         looks: [
           look('Rainbow star', { form: 4, topper: 2, twist: 9 }), look('Birthday cake', { form: 0, layer: 3, tiers: 4, height: 9, set: 1, topper: 14, foot: 1, twist: 0, radius: 28 }), look('Christmas tree', { form: 19, tiers: 9, cA: C.leaf, cB: C.lime, cPost: C.cocoa, topper: 16, twist: 15, taper: 0.3, topSize: 70 }), look('Kitty tower', { form: 6, tiers: 6, topper: 4, set: 5, twist: 0, line: 1, taper: 0.7, radius: 22 }),
           look('Flower power', { form: 5, topper: 3, foot: 1, set: 5, cPost: C.leaf, twist: 15 }), look('Love tower', { form: 3, topper: 1, set: 6, twist: 10 }), look('Cookie stack', { form: 0, layer: 2, tiers: 5, height: 8, set: 9, line: 1, taper: 1, twist: 0, topper: 5 }), look('Steam works', { form: 12, set: 7, line: 5, taper: 0.7, tiers: 7 }),

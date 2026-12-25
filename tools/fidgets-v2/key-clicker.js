@@ -74,7 +74,7 @@
           slider('Keys', 'size', 'Button size (grows if the switch needs more room)', ' mm', 20, 36, 1, 20), slider('Keys', 'height', 'Button height', ' mm', 11.4, 15, 0.2, 11.6), slider('Keys', 'round', 'Top edge rounding', ' mm', 0.4, 1.6, 0.1, 1), slider('Keys', 'gap', 'Wall between buttons', ' mm', 1.6, 8, 0.2, 3),
           choice('Body', 'body', 'Body', BODIES), slider('Body', 'margin', 'Border round the buttons', ' mm', 2.4, 10, 0.2, 4), choice('Body', 'loop', 'Keyring', LOOPS), choice('Fit', 'fit', 'Switch stem fit', FIT_NAMES, 1)
         ],
-        plate: true, extra: { params: { word: 'WASD' } },
+        plate: true, extra: { embedPrint: true, params: { word: 'WASD' } },
         looks: [
           look('Candy keys', {}), look('Kitty pad', { body: 3, count: 3, cap: 11, deco: 8, set: 5, cCap: C.pink }), look('Arrow keys', { line: 3, deco: 3, set: 2, cBody: C.navy, cCap: C.sky }), look('Mood board', { count: 6, line: 1, cap: 0, deco: 2, set: 0, cBody: C.snow }), look('Flower ring', { count: 7, line: 4, cap: 0, deco: 6, set: 1, body: 1, cBody: C.leaf }), look('Froggy', { body: 6, count: 2, cap: 0, deco: 4, set: 4, cCap: C.lemon }),
           look('Bear hug', { body: 4, count: 1, cap: 3, deco: 8, cCap: C.cherry, size: 28 }), look('Bunny pair', { body: 5, count: 2, cap: 5, deco: 1, set: 5 }), look('Cloud nine', { body: 2, count: 3, cap: 4, deco: 1, set: 11, cCap: C.lemon, cBody: C.sky }), look('Game night', { body: 7, count: 4, cap: 0, deco: 0, word: 'ABXY', set: 0, line: 1 }), look('Number pad', { count: 9, line: 2, deco: 0, word: '123456789', set: 9, cBody: C.cocoa }), look('Caterpillar', { body: 8, count: 4, cap: 0, deco: 5, set: 0 }),

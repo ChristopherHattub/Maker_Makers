@@ -98,7 +98,7 @@
           choice('Button', 'art', 'Picture', ART_NAMES), choice('Button', 'frame', 'Button shape', ['Cut to the picture'].concat(HOUSINGS.slice(1))), slider('Button', 'size', 'Picture size (grows if the switch needs more room)', ' mm', 26, 70, 1, 34), slider('Button', 'height', 'Button height', ' mm', 11.4, 15, 0.2, 11.6),
           choice('Body', 'housing', 'Body', HOUSINGS), slider('Body', 'margin', 'Wall round the button', ' mm', 2, 8, 0.2, 3), choice('Body', 'loop', 'Keyring', LOOPS, 1), choice('Fit', 'fit', 'Switch stem fit', FIT_NAMES, 1)
         ],
-        plate: true, extra: { params: { mine: '' } },
+        plate: true, extra: { embedPrint: true, params: { mine: '' } },
         looks: [
           look('Sweetheart', { cBody: C.pink }), look('Kitty', { art: 2, cBody: C.sky }), look('Panda', { art: 3, cBody: C.mint }), look('Frog', { art: 4, cBody: C.leaf }), look('Donut', { art: 11, cBody: C.berry }), look('Rainbow cloud', { art: 8, cBody: C.blue }), look('Strawberry', { art: 10, cBody: C.leaf }), look('Good egg', { art: 12, cBody: C.ink }),
           look('Boo', { art: 14, cBody: C.grape }), look('Flower', { art: 7, housing: 4, cBody: C.leaf }), look('Space', { art: 15, housing: 1, cBody: C.grape }), look('Arcade', { art: 18, housing: 2, cBody: C.cherry }), look('Mix tape', { art: 17, housing: 2, cBody: C.orange, loop: 0 }), look('Star badge', { art: 1, frame: 1, cCap: C.navy, cBody: C.lemon }), look('Mushroom', { art: 9, cBody: C.lime }), look('Power up', { art: 16, housing: 5, cBody: C.lemon })

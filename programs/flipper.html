@@ -1130,18 +1130,55 @@
         return W;
       }
       var START = 0.3;
+      // Fewer triangles for a closed sculpted surface: a corner moves onto a neighbour while every face it ever belonged to stays within `tol` mm
+      function thinned(t, tol) {
+        var ids = new Map(), P = [], T = [], at = [], Q = [], i, j, k, pass;
+        for (i = 0; i < t.length; i += 3) { var key = Math.round(t[i] * 2000) + ',' + Math.round(t[i + 1] * 2000) + ',' + Math.round(t[i + 2] * 2000), v = ids.get(key); if (v === undefined) { ids.set(key, v = P.length); P.push([t[i], t[i + 1], t[i + 2]]); at.push([]); Q.push(new Float64Array(10)); } T.push(v); }
+        function normal(a, b, c) { var x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], u = c[0] - a[0], v = c[1] - a[1], w = c[2] - a[2]; return [y * w - z * v, z * u - x * w, x * v - y * u]; }
+        var F = []; for (i = 0; i < T.length; i += 3) if (T[i] !== T[i + 1] && T[i + 1] !== T[i + 2] && T[i] !== T[i + 2]) F.push([T[i], T[i + 1], T[i + 2]]);
+        F.forEach(function (f, q) {
+          var n = normal(P[f[0]], P[f[1]], P[f[2]]), l = Math.hypot(n[0], n[1], n[2]) || 1, a = n[0] / l, b = n[1] / l, c = n[2] / l, d = -(a * P[f[0]][0] + b * P[f[0]][1] + c * P[f[0]][2]), m = l > 1e-9 ? [a * a, a * b, a * c, a * d, b * b, b * c, b * d, c * c, c * d, d * d] : null;
+          f.forEach(function (v) { at[v].push(q); if (m) for (var i = 0; i < 10; i++) Q[v][i] += m[i]; });
+        });
+        function off(q, p) { var x = p[0], y = p[1], z = p[2]; return q[0] * x * x + 2 * q[1] * x * y + 2 * q[2] * x * z + 2 * q[3] * x + q[4] * y * y + 2 * q[5] * y * z + 2 * q[6] * y + q[7] * z * z + 2 * q[8] * z + q[9]; }
+        function round(v) { var s = new Set(); at[v].forEach(function (q) { F[q].forEach(function (w) { if (w !== v) s.add(w); }); }); return s; }
+        for (pass = 0; pass < 8; pass++) {
+          var lim = tol * tol * Math.min(1, Math.pow(4, pass - 4)), did = 0;
+          for (i = 0; i < P.length; i++) {
+            if (!at[i].length) continue;
+            var near = round(i), to = Array.from(near).map(function (u) { return [off(Q[i], P[u]), u]; }).filter(function (e) { return e[0] < lim; }).sort(function (a, b) { return a[0] - b[0]; });
+            for (j = 0; j < to.length && j < 4; j++) {
+              var u = to[j][1], both = 0; round(u).forEach(function (w) { if (near.has(w)) both++; });
+              if (both !== 2) continue;
+              var fine = at[i].every(function (q) {
+                var f = F[q]; if (f.indexOf(u) >= 0) return true;
+                var a = f.map(function (w) { return P[w]; }), b = f.map(function (w) { return P[w === i ? u : w]; }), m = normal(a[0], a[1], a[2]), n = normal(b[0], b[1], b[2]), lm = Math.hypot(m[0], m[1], m[2]), ln = Math.hypot(n[0], n[1], n[2]), far = 0;
+                for (k = 0; k < 3; k++) far = Math.max(far, Math.hypot(b[k][0] - b[(k + 1) % 3][0], b[k][1] - b[(k + 1) % 3][1], b[k][2] - b[(k + 1) % 3][2]));
+                return ln > far * 0.02 && (lm < 1e-9 || m[0] * n[0] + m[1] * n[1] + m[2] * n[2] > 0.8 * lm * ln);
+              });
+              if (!fine) continue;
+              at[i].forEach(function (q) { var f = F[q]; if (f.indexOf(u) >= 0) { f.forEach(function (w) { if (w !== i) at[w].splice(at[w].indexOf(q), 1); }); F[q] = null; } else { f[f.indexOf(i)] = u; at[u].push(q); } });
+              at[i] = []; for (k = 0; k < 10; k++) Q[u][k] += Q[i][k]; did++;
+              break;
+            }
+          }
+          if (pass > 4 && !did) break;
+        }
+        var out = []; F.forEach(function (f) { if (f) f.forEach(function (v) { out.push(P[v][0], P[v][1], P[v][2]); }); });
+        return new Float32Array(out);
+      }
       function buildFlipper(p, draft) {
         var M = new Model(), d = p.size, l = p.ratio * d, L = Math.hypot(d, l), Rb = p.hinge, e = 0.55, g = 0.45, arm = 4, by = l - 0.6 - arm - g, loose = p.pin / 2 + 0.15, snug = p.pin / 2 + 0.04, clear = Rb + 0.55, set = PALETTES[Math.round(p.set)], W0 = ringPose(START, d, l, Rb), j, f;
         // One piece, standing on its barrel: x along the barrel, y up to the fork, whose hinge runs along z
         var tear = or2(disc2(Rb), poly2([[-0.7071 * Rb, -0.7071 * Rb], [0, -1.4142 * Rb], [0.7071 * Rb, -0.7071 * Rb]]));
         function drill(r) { return or2(disc2(r), poly2([[-0.7071 * r, 0.7071 * r], [0.7071 * r, 0.7071 * r], [0, 1.4142 * r]])); } // a hole with a pointed roof
         var holeA = drill(loose), holeB = drill(snug), body = keep(['flip', d, l, Rb, p.pin, draft].join(), function () {
-          return sculpt(function (x, y, z) {
+          return thinned(sculpt(function (x, y, z) {
             var ax = Math.abs(x), az = Math.abs(z), b = smax((d * az - l * y) / L, (d * ax + l * y - l * d) / L, 1.6) + e, r0 = Math.hypot(z, y), r1 = Math.hypot(x, y - d);
             b = Math.max(b, -Math.max(by - ax, (y - clear - ax + by) * 0.707), -Math.max(az - by - g, r1 - clear)); // room for the neighbours' forks and barrel
             var barrel = Math.max(r0 - Rb, ax - by, -Rb * 0.78 - y), fork = Math.max(tear(x, y - d), az - l + 0.6, by + g - az);
             return Math.max(Math.min(b, barrel, fork), -holeA(z, y), -holeB(x, y - d));
-          }, [-l - 1, -Rb * 0.78 - 1, -l - 1], [l + 1, d + Rb + 1, l + 1], draft ? 0.6 : 0.4, { prop: 0 });
+          }, [-l - 1, -Rb * 0.78 - 1, -l - 1], [l + 1, d + Rb + 1, l + 1], draft ? 0.6 : 0.4, { prop: 0 }), 0.03);
         });
         // Picture sides: a frame [origin, across, up, out] for each of the four faces, in the coordinates of the standing piece
         var V = [[0, d / L, l / L], [-l / L, -d / L, 0], [0, d / L, -l / L], [l / L, -d / L, 0]], N = [[0, -l / L, d / L], [-d / L, l / L, 0], [0, -l / L, -d / L], [d / L, l / L, 0]], O = [[0, 0, 0], [0, d, 0], [0, 0, 0], [0, d, 0]];
@@ -1809,7 +1846,7 @@
           choice('Flipper', 'pics', 'Pictures', PIC_NAMES), choice('Flipper', 'set', 'Colour set', PALETTE_NAMES), slider('Flipper', 'size', 'Piece length (hinge to hinge)', ' mm', 34, 56, 1, 42), slider('Flipper', 'ratio', 'Slimness (hinge length / length)', '', 0.42, 0.49, 0.01, 0.46, { format: function (v) { return Math.round(v * 100) + '%'; } }), slider('Flipper', 'pic', 'Picture size', '%', 60, 110, 5, 100),
           slider('Hinges', 'hinge', 'Hinge size (radius)', ' mm', 2.8, 4, 0.1, 3.2), slider('Hinges', 'pin', 'Pin (1.75 = a piece of filament)', ' mm', 1.5, 3, 0.05, 1.75)
         ],
-        plate: true, extra: { printCheckOptions: { bridgeGap: 0 } },
+        plate: true, extra: { embedPrint: true, printCheckOptions: { bridgeGap: 0 } },
         looks: [
           look('Moody ring', {}), look('Animal friends', { pics: 1, set: 5 }), look('Four seasons', { pics: 2, set: 1, cA: C.pink, cB: C.orange, cC: C.caramel, cD: C.sky }), look('Space trip', { pics: 3, set: 6, cMark: C.lemon }), look('Weather wheel', { pics: 4, set: 0, cA: C.orange, cB: C.sky, cC: C.grape, cD: C.blue }), look('Card shark', { pics: 5, set: 1, cA: C.cherry, cB: C.ink, cC: C.cherry, cD: C.ink, cBody: C.snow }),
           look('Pet parade', { pics: 6, set: 3 }), look('Counting ring', { pics: 7, set: 1 }), look('Love loop', { pics: 8, set: 3, cA: C.cherry, cB: C.pink, cC: C.berry, cD: C.lilac, cBody: C.snow }), look('Colour magic', { pics: 9, set: 1, cBody: C.ink }), look('Deep sea', { pics: 6, set: 2 }), look('Clockmaker', { pics: 9, set: 7 })

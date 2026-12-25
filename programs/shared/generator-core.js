@@ -1260,12 +1260,17 @@
   }
   // Settings, extras, paint and coloured triangles for the Workshop. Each part has one color, or with paint on it a color list
   // (pal) and an index into it for every triangle (tint).
+  // With cfg.embedPrint the Workshop gets the print layout (printMeshes) instead of the assembled view; embedIndex: which mesh each part is.
+  var embedIndex = null;
   function embedModel() {
     if (paints.length) ensureParts();
+    var flat = cfg.embedPrint && printOn() ? {} : null;
+    if (flat) printEntries().forEach(function (e) { flat[e.name] = e.positions; });
+    embedIndex = modelData.map(function (e, i) { return i; }).filter(function (i) { return !flat || flat[modelData[i].name]; });
     return { params: JSON.parse(JSON.stringify(params)), state: cfg.embedState ? JSON.parse(JSON.stringify(cfg.embedState.get())) : null,
       paints: JSON.parse(JSON.stringify(paints)),
-      parts: modelData.map(function (e, meshIndex) {
-        var out = { name: e.name || 'body', positions: e.positions.slice(), color: e.color || null };
+      parts: embedIndex.map(function (meshIndex) {
+        var e = modelData[meshIndex], out = { name: e.name || 'body', positions: (flat ? flat[e.name] : e.positions).slice(), color: e.color || null };
         if (!paints.length) return out;
         var ids = partIdsByMesh[meshIndex], pal = [], tint = new Uint8Array(ids.length);
         for (var t = 0; t < ids.length; t++) {
@@ -1280,7 +1285,8 @@
   if (EMBED) window.addEventListener('message', function (e) {
     if (e.source !== window.parent || !e.data) return;
     if (e.data.type === 'mm-pick') {   // a click on the model in the Workshop's own view, in this page's coordinates
-      var handler = tabHandlers(), d = e.data;
+      var handler = tabHandlers(), d = Object.assign({}, e.data);
+      if (embedIndex && embedIndex[d.meshIndex] !== undefined) d.meshIndex = embedIndex[d.meshIndex];
       if (activeTab === 'color') {
         ensureParts();
         if (partIdsByMesh[d.meshIndex] && d.triangle < partIdsByMesh[d.meshIndex].length) paintPart(parts[globalPartIndex(d.meshIndex, d.triangle)], selectedColor);

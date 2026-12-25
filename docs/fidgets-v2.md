@@ -46,4 +46,4 @@ Each variant has to be watertight, have no folded faces, and pass the print chec
 
 ## The switch (`clicker.js`)
 
-Fixed on purpose, so that no slider can break the fit: 14.15 mm square plate hole, 1.5 mm plate, room of 15.1 mm below it, floor 1.6 mm, plate top at 10.2 mm and body top at 18.8 mm. The stem travels 4 mm. The hollow under a button is 16.4 mm square and closes at 45 degrees round a post with a cross socket (Snug, Normal, Loose). 0.6 mm of play round every button. Test fit one before printing a set.
+Fixed on purpose, so that no slider can break the fit: 14.15 mm square plate hole, 1.5 mm plate, room of 14.95 mm below it, floor 1.6 mm, plate top at 10.2 mm and body top at 18.8 mm. The stem travels 4 mm. The hollow under a button is 16.4 mm square and closes at 45 degrees round a post with a cross socket (Snug, Normal, Loose). 0.6 mm of play round every button. Test fit one before printing a set.

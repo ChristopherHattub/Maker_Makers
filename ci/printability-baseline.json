@@ -305,17 +305,6 @@
       "overhang"
     ]
   },
-  "fidget-slider": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default slider": [
-      "overhang"
-    ],
-    "Tiny and tight": [
-      "overhang"
-    ]
-  },
   "flexi-baby-cat": {
     "Pudgy fold": [
       "overhang"
@@ -595,23 +584,6 @@
       "overhang"
     ]
   },
-  "flipper": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default flipper": [
-      "overhang"
-    ],
-    "Squashed pose": [
-      "overhang"
-    ],
-    "Tall pose": [
-      "overhang"
-    ],
-    "Mini": [
-      "overhang"
-    ]
-  },
   "flower-pot": {
     "Sunny sunflower": [
       "overhang"
@@ -622,20 +594,6 @@
   },
   "game-pawn": {
     "Weighted pawn": [
-      "overhang"
-    ]
-  },
-  "gear-train": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default gear train": [
-      "overhang"
-    ],
-    "Straight line of five": [
-      "overhang"
-    ],
-    "Tiny seven": [
       "overhang"
     ]
   },
@@ -754,23 +712,6 @@
       "overhang"
     ],
     "Movie star": [
-      "overhang"
-    ]
-  },
-  "image-clicker": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default clicker": [
-      "overhang"
-    ],
-    "Chunky button": [
-      "overhang"
-    ],
-    "Slim pocket clicker": [
-      "overhang"
-    ],
-    "Soft long hinge": [
       "overhang"
     ]
   },
@@ -963,11 +904,6 @@
       "overhang"
     ]
   },
-  "rattle-ball": {
-    "Classic icosahedron (needs supports)": [
-      "overhang"
-    ]
-  },
   "scarecrow-stacker": {
     "defaults": [
       "overhang"
@@ -1066,23 +1002,6 @@
       "overhang"
     ],
     "Baja truck": [
-      "overhang"
-    ]
-  },
-  "spiral-tower": {
-    "defaults": [
-      "overhang"
-    ],
-    "Default hex tower": [
-      "overhang"
-    ],
-    "Pyramid of triangles": [
-      "overhang"
-    ],
-    "Round stack": [
-      "overhang"
-    ],
-    "Tall square twist": [
       "overhang"
     ]
   },

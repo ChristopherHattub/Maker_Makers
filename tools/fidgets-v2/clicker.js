@@ -29,7 +29,7 @@
         S.floor(loop, through, 0, true, [o1].concat(through)).wall(o1, loop, 0, 0.5).wall(loop, loop, 0.5, TOP - 1).wall(loop, o2, TOP - 1, TOP).floor(loop, wells.concat(through), TOP, false, [o2].concat(wells, through));
         through.forEach(function (h) { S.wall(h, h, 0, TOP, true); });
         keys.forEach(function (k, i) {
-          var hole = moved2(squareLoop(14.15, 0.4, n), k.x, k.y), room = moved2(squareLoop(15.1, 0.4, n), k.x, k.y);
+          var hole = moved2(squareLoop(14.15, 0.4, n), k.x, k.y), room = moved2(squareLoop(14.95, 0.4, n), k.x, k.y);
           S.wall(wells[i], wells[i], PLATE, TOP, true).floor(wells[i], [hole], PLATE).wall(hole, hole, PLATE - 1.5, PLATE, true).floor(room, [hole], PLATE - 1.5, true).wall(room, room, FLOOR, PLATE - 1.5, true).floor(room, [], FLOOR);
         });
         return S.done();
