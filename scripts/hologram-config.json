@@ -5,7 +5,9 @@
   },
   "vehicle-maker": {
     "hue": 28,
-    "hide": ["shim"]
+    "hide": [
+      "shim"
+    ]
   },
   "pumpkin-plotter": {
     "hue": 28
@@ -54,7 +56,14 @@
     "sat": 85,
     "light": 62,
     "stand": true,
-    "hide": ["seat", "socket", "hole1", "hole2", "hole3", "hole4"]
+    "hide": [
+      "seat",
+      "socket",
+      "hole1",
+      "hole2",
+      "hole3",
+      "hole4"
+    ]
   },
   "key-clicker": {
     "hue": 185,
@@ -297,11 +306,6 @@
     "sat": 80,
     "light": 62
   },
-  "wall-hook-rack": {
-    "hue": 28,
-    "sat": 75,
-    "light": 60
-  },
   "bookend-builder": {
     "hue": 150,
     "sat": 70,
@@ -311,6 +315,26 @@
     "hue": 195,
     "sat": 85,
     "light": 62
+  },
+  "cable-organizer": {
+    "hue": 330,
+    "sat": 70,
+    "light": 68
+  },
+  "paper-towel-holder": {
+    "hue": 35,
+    "sat": 70,
+    "light": 66
+  },
+  "headphone-controller-stand": {
+    "hue": 265,
+    "sat": 70,
+    "light": 70
+  },
+  "pet-bowl-housing": {
+    "hue": 20,
+    "sat": 80,
+    "light": 66
   },
   "tray-maker": {
     "hue": 18,

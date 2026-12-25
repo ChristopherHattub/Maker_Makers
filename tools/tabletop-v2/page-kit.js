@@ -127,7 +127,7 @@
         if (!cfg.openGroups.length) cfg.openGroups = groups.slice(0, 1);
         if (o.plate) cfg.printMeshes = function (p, api, built) { // every piece the way it lies on the bed
           var list = cache || built, to = view.L.print, off = view.off;
-          return list.map(function (e) {
+          return list.filter(function (e) { return to[e.bone] !== null; }).map(function (e) { // null: left out of this print
             var m = to[e.bone] || [[0, 0, 0]], t = e.positions.slice();
             for (var i = 0; i < t.length; i += 3) { t[i] -= off[0]; t[i + 1] -= off[1]; t[i + 2] -= off[2]; } // back to build() coordinates
             return { name: e.name, positions: shift(t, m[0], m[1], m[2], m[3]) };

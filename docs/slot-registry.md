@@ -109,10 +109,11 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 58 | Tea Light Lantern | decor | `tealight-lantern.html` (built from `tools/home-v2/`; 18 cut-out patterns, Stamps tab; fire warning is a second export modal) |
 | 59 | Coaster Set | decor | `coaster-set.html` (built from `tools/home-v2/`; 12 outlines, 22 patterns, 4 holders) |
 | 60 | Photo Frame Maker | decor | `photo-frame.html` (built from `tools/home-v2/`; 6 shapes, 15 mouldings, desk stand or loop) |
-| 61 | Wall Hook Rack | organization | `wall-hook-rack.html` (end margin, peg height) |
+| 61 | *(unused gap)* | | Held the Wall Hook Rack, removed December 2026; do not reuse |
+| 62 | *(unused gap)* | | Held the Floating Shelf Bracket, removed December 2026; do not reuse |
 | 63 | Bookend Builder | decor | `bookend-builder.html` (built from `tools/home-v2/`; 12 scenes, 5 split figures) |
-| 64 | Cable and Remote Caddy | organization | `remote-caddy.html` (finger scoop, foot corners) |
-| 65 | Tray Maker | organization | `tray-maker.html` (first column and row size) |
+| 64 | Remote & Desk Caddy | organization | `remote-caddy.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
+| 65 | Tray Maker | organization | `tray-maker.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 66 | Dice Tower | tabletop | `dice-tower.html` |
 | 67 | Dice Vault | tabletop | `dice-vault.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
 | 68 | Custom Dice Maker | tabletop | `custom-dice.html` (v2, built from `tools/tabletop-v2`, [tabletop-v2.md](tabletop-v2.md); unprinted) |
@@ -141,22 +142,22 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 101 | Text Generator | personal | `text-generator.html` |
 | 102 | Fancy Ring | jewelry | `fancy-ring.html` |
 | 103 | Pin Maker | jewelry | `pin-maker.html` |
-| 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (countertop, wall and under-cabinet mounts; stamps; split rod; magnets) |
+| 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 105 | Vehicle Generator | toys | `vehicle-maker.html` (sedan, sport sedan, hatchback, SUV, pickup, van; round print-in-place tires; Garage menu) |
 | 106 | Console Faceplate | toys | `console-faceplate.html` (Switch / Switch 2 dock, PS5 panel, Xbox Series X front; eight designs; sizes are estimates) |
 | 107 | Holiday Tree Topper | christmas | `holiday-tree-topper.html` (faceted star, heart or gem on a print-in-place spinning fluted bell and socket) |
 | 108 | Nutcracker | christmas | `nutcracker.html` (print-in-place jaw on diamond pins, about 40 mix-and-match options) |
 | 109 | Marble Run | toys | `marble-run.html` (zigzag marble tower; Simulate tab drops balls) |
 | 110 | Energy Saber | toys | `energy-saber.html` (telescoping print-in-place blade tubes; hilt styles) |
-| 111 | Battery Dispenser | organization | `battery-dispenser.html` (AA and AAA gravity stacks, pull one and the next drops; one part, no supports) |
-| 112 | Pet Bowl Housing | organization | `pet-bowl-housing.html` (holder with a pocket for your own bowl; single or double; outlines, patterns, tray / link bar / platform) |
+| 111 | Battery Dispenser | organization | `battery-dispenser.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
+| 112 | Pet Bowl Housing | organization | `pet-bowl-housing.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 113 | Gingerbread House | christmas | `gingerbread-house.html` (one piece, hollow, open underneath) |
 | 114 | Fidget Spinner | fidgets | `fidget-spinner.html` (six styles; print-in-place hub or 608 bearing; arm pockets; raised name) |
 | 115 | Stamp Maker | personal | `stamp-maker.html` (mirrored relief text + 18 icons, 5 layouts, one-piece tapered grip) |
 | 116 | Wall Panel Maker | decor | `wall-panel.html` (text panel; Elements tab with drag-and-drop print-in-place checkboxes, sliders, progress bars, dials) |
-| 117 | Cable Organizer | organization | `cable-organizer.html` (desk edge clip, under-desk tray, clip strip; slot count and cable thickness) |
+| 117 | Cable Organizer | organization | `cable-organizer.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 118 | Self-Watering Planter | garden | `self-watering-planter.html` (pot, wicking insert and saucer printed in place) |
-| 119 | Headphone & Controller Stand | organization | `headphone-controller-stand.html` (desk and wall headphone stands, controller rack and shelf; Console Faceplate designs) |
+| 119 | Headphone & Controller Stand | organization | `headphone-controller-stand.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 120 | Kalimba Maker | toys | `kalimba-maker.html` (tines cut into the board, tuned from beam theory; roof closes with no supports; click-to-hear) |
 | 121 | Zoetrope | toys | `zoetrope.html` (spinning slotted drum, print-in-place pin, printable picture strip) |
 | 122 | Gravity Walker | toys | `gravity-walker.html` (walks down a ramp: body foot plus two print-in-place rear legs, printable ramp; unprinted) |
@@ -200,8 +201,7 @@ Total built: 124 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | personal | Personalised | 2 |
 | pottery | Pottery | 1 |
 | decor | Home & Decor | 7 |
-| organization | Organisation | 4 |
-| organization | Organisation | 3 |
+| organization | Organisation | 7 |
 | toys | Toys & Games | 1 |
 | garden | Garden | 1 |
 | toys | Toys & Games | 3 |
