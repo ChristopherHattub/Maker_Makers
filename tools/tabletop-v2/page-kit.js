@@ -89,7 +89,7 @@
         }
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         style = styleTab({
-          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
+          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, cardColors: o.cardColors, sheet: '../assets/style-cards/' + PAGE + '.webp',
           base: function () { return Object.assign({}, defaults); },
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft)); r.entries.forEach(function (e) { e.mesh = placedMesh(e.tris, r.off); }); return r; };

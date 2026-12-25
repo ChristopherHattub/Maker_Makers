@@ -31,7 +31,9 @@
             if (cat.only && !cat.only.test(e.name)) return;
             var g = new T.BufferGeometry(), p = e.mesh.position, i;
             g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(e.mesh.normal, 3)); g.setIndex(new T.BufferAttribute(e.mesh.index, 1));
-            s.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
+            var own = o.cardColors && o.cardColors(e, r); // a page may colour the dots of a piece itself, such as a lithophane lit from behind
+            if (own) g.setAttribute('color', new T.BufferAttribute(own, 3));
+            s.add(new T.Mesh(g, own ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
             for (i = 0; i < p.length; i += 9) { q.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(inv); lo[0] = Math.min(lo[0], q.x); hi[0] = Math.max(hi[0], q.x); lo[1] = Math.min(lo[1], q.y); hi[1] = Math.max(hi[1], q.y); }
           });
           var h = Math.max(hi[0] - lo[0], hi[1] - lo[1], 1) * 0.54, x = (lo[0] + hi[0]) / 2, y = (lo[1] + hi[1]) / 2;

@@ -1,0 +1,21 @@
+/* Craft room theme: blush paper, washi dots and a bright window, for the art and craft generators. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.craftroom {
+  --s-bg: #f7e3dc; --s-panel: #fffaf6; --s-panel-a: rgba(255, 250, 246, 0.97); --s-accent: #a8475c; --s-accent-dim: rgba(168, 71, 92, 0.36);
+  --s-text: #43303a; --s-muted: #7b5f69; --s-amber: #9a5316; --s-green: #2b6a48; --s-edge: #ecccc3;
+  --s-card: #fbeee8; --s-card-a: rgba(255, 250, 246, 0.92);
+  --s-stage: radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.75) 0 4%, transparent 11%), radial-gradient(circle at 84% 14%, rgba(255, 255, 255, 0.6) 0 3%, transparent 9%), linear-gradient(180deg, #cfe9ea 0%, #e3efe6 46%, #f8e6d6 72%, #ecc6b2 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(circle at 12px 12px, #f1cfc7 0 2.4px, transparent 2.8px), radial-gradient(circle at 36px 36px, #cfe3dc 0 2.4px, transparent 2.8px);
+  background-size: 48px 48px;
+}
+.craftroom .mm-tab, .craftroom .mm-btn, .craftroom .mm-acc-title, .craftroom .mm-gen-title { letter-spacing: 0.02em; }
+.craftroom .mm-tab[aria-selected="true"] { background: #a8475c; color: #fff; }
+.craftroom .mm-stage canvas { cursor: pointer !important; }
+.craftroom .mm-swatch { background: #fbeee8; border-radius: 12px; }
+.craftroom .mm-printchip, .craftroom .mm-printlist, .craftroom .mm-toast, .craftroom .mm-viewport .mm-btn { background: rgba(255, 250, 246, 0.94); color: #43303a; }
+.craftroom .home-text { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; border: 2px solid var(--s-edge); border-radius: 12px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
+.craftroom .home-text:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }
+/* The lithophane lamp is on: the room goes dark (a layer that fades in over the bright window). */
+.craftroom .mm-stage::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; pointer-events: none; background: radial-gradient(circle at 50% 48%, #5a3d3f 0%, #2d2438 46%, #171527 100%); }
+.craftroom .mm-stage.lights-out::before { opacity: 1; }
