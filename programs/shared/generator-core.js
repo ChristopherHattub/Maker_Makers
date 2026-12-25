@@ -569,7 +569,34 @@
     ]);
   }
 
+  // Picture cards for a parameter: cards: [{ value, label }], cardPic(node, card) draws the picture. fine: true keeps the slider under them.
+  // onCard(card) can take over what a tap does.
+  function cardsFor(p) {
+    var fine = null, fineRef = null;
+    if (p.fine) { fine = sliderFor(Object.assign({}, p, { cards: null, label: p.fineLabel || 'Exact' })); fineRef = sliderRefs[p.key]; }
+    var btns = p.cards.map(function (c) {
+      var pic = el('i', { class: 'mm-dress-pic' });
+      if (p.cardPic) p.cardPic(pic, c);
+      return el('button', { type: 'button', class: 'mm-dress-card', 'aria-label': p.label + ': ' + c.label, onclick: function () {
+        if (p.onCard) { p.onCard(c); return; }
+        var v = {}; v[p.key] = c.value; setParams(v);
+      } }, [pic, el('span', { text: c.label })]);
+    });
+    function sync() {
+      btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(Math.abs(p.cards[i].value - params[p.key]) < (p.step || 1) / 2)); });
+      if (fineRef) { fineRef.input.value = String(params[p.key]); fineRef.output.textContent = formatParam(p, params[p.key]); }
+    }
+    if (fine) fine.addEventListener('input', sync);
+    sliderRefs[p.key] = { choices: true, sync: sync };
+    sync();
+    return el('div', { class: 'mm-slider mm-cards' }, [
+      el('div', { class: 'mm-slider-head' }, [el('label', { text: p.label })]),
+      el('div', { class: 'mm-dress-grid mm-card-row' }, btns)
+    ].concat(fine ? [fine] : []));
+  }
+
   function sliderFor(p) {
+    if (p.cards) return cardsFor(p);
     if (p.choices) return choicesFor(p);
     var names = optionNames(p);
     if (names) return optionsFor(p, names);
@@ -734,7 +761,7 @@
     refreshColors();
     renderPartList();
     toast('Painted ' + part.label);
-    if (typeof cfg.onPaint === 'function') cfg.onPaint(part, color); // lets a generator react (Flexi Chick)
+    if (typeof cfg.onPaint === 'function' && cfg.onPaint(part, color) === true) { paints.pop(); part.color = null; scheduleRebuild(); } // lets a generator react (Flexi Chick); true: it keeps the colour itself (Bird House)
   }
 
   function distance(a, b) {
@@ -1102,7 +1129,7 @@
         };
       }
       printWorkerBusy = true;
-      printWorker.postMessage({ seq: seq, opt: cfg.printCheckOptions || {}, entries: printEntries().map(function (e) { return { name: e.name, positions: e.positions }; }) });
+      printWorker.postMessage({ seq: seq, opt: cfg.printCheckOptions || {}, entries: printEntries().map(function (e) { return { name: e.name, piece: e.piece, positions: e.positions }; }) });
       return true;
     } catch (err) {
       printWorkerFailed = true; printWorkerBusy = false; printWorker = null;

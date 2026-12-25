@@ -483,10 +483,10 @@
       "pictures"
     ]
   },
-  "bird-feeder": {
+  "bird-house": {
     "hue": 110,
-    "sat": 65,
-    "light": 78
+    "sat": 80,
+    "light": 52
   },
   "kalimba-maker": {
     "hue": 30,

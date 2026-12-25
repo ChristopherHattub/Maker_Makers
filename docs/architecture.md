@@ -63,6 +63,7 @@ Markup is built with template strings and assigned with `innerHTML`. The homepag
 | Active generator | `activeProgram` in `app.js` | Page session |
 | Homepage sort and tile arrangement | `localStorage` key `mm-home-layout` | Per browser, survives reloads |
 | Workshop scene autosave | `localStorage` key `mm-workshop-v1` (catalog shapes only) | Per browser, survives reloads |
+| Bird House autosave | `localStorage` key `mm-bird-house` | Per browser, survives reloads |
 | Model handed to the Workshop | `window.MM_WORKSHOP_INBOX` | Until the Workshop picks it up |
 | Verified printer list | `PUBLIC_PRINTERS`, loaded from `data/public-printers.json` | Page session |
 | Leaflet map and markers | `leafletMap`, `markersLayer`, `userMarker` | Page session |

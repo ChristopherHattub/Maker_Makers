@@ -896,6 +896,10 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-dress-row > .mm-dress-card { flex: 0 0 calc((100% - 3 * var(--gap)) / 3.5); min-width: 0; scroll-snap-align: start; }
 .mm-dress-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.55rem; margin-bottom: 0.9rem; }
 .mm-dress-grid--big { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+/* Picture cards for a parameter (cards: [...]) */
+.mm-card-row { grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); margin-bottom: 0.5rem; }
+.mm-cards .mm-slider-head { margin-bottom: 0.4rem; }
+.mm-cards > .mm-slider { margin: 0 0 0.4rem; }
 .mm-dress-card {
   display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.3rem 0.3rem 0.45rem; overflow: hidden;
   border: 2px solid var(--bp-cyan-dim); border-radius: 16px; background: var(--s-card, rgba(6, 21, 45, 0.7)); color: var(--bp-white);
