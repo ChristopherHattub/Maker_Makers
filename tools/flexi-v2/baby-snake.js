@@ -9,8 +9,8 @@
         var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, L = { g: g, chin: 0, links: [] }, i, l = L.links, n = Math.round(p.links), kind = Math.round(p.tailTip);
         L.hr = [13.6 * hk, 9.8 * hk, 13 * hk]; L.hc = [0, 9.6 * hk, -0.5 * hk]; L.top = L.hc[1] + L.hr[1]; L.hk = 0.66 * hk; L.wreath = true;
         for (i = 0; i < n; i++) {
-          var u = i / (n - 1), f = u < 0.12 ? lerp(0.88, 1, u / 0.12) : lerp(1, 0.6, Math.pow((u - 0.12) / 0.88, 2.4)); f = Math.round(f * 20) / 20; var r = 2.8 * lerp(1, f, 0.45) * lerp(1, ck, 0.5);
-          l.push({ r: r, w: 7.7 * f * ck, h: Math.max(12.8 * f * ck, 7.6), wall: 2, slope: i < NECK ? 0.26 : 0.5, lift: i && i < NECK ? 0.26 : 0, round: 1, len: kind === 0 ? 26 : kind > 1 && kind < 4 ? 17 : 15 });
+          var u = i / (n - 1), f = u < 0.12 ? lerp(0.88, 1, u / 0.12) : lerp(1, 0.6, Math.pow((u - 0.12) / 0.88, 2.4)); f = Math.round(f * 20) / 20; var r = 2.8 * lerp(1, f, 0.25) * lerp(1, ck, 0.5);
+          l.push({ r: r, w: Math.max(7.7 * f * ck, 5.4), h: Math.max(12.8 * f * ck, 8.5), wall: 2, slope: i < NECK ? 0.26 : 0.5, lift: i && i < NECK ? 0.26 : 0, round: 1, len: kind === 0 ? 26 : kind > 1 && kind < 4 ? 17 : 15 });
         }
         sizeLinks(l, g);
         L.r0 = 8.4 * hk; L.end = L.r0 + l[0].from; L.joint0 = hitch(l[0].from, l[0].r, g, 0);
@@ -71,6 +71,7 @@
         var chk = p.cheeks / 100, eg = p.eyeGap / 100, W = 18 * hk, ex = 10.2 * hk * eg, ey = 11.6 * hk, es = p.eyeSize / 100 * hk * 0.86;
         var headF = any([ell([0, 9.2 * hk, -2.6 * hk], [13.4 * hk, 9.8 * hk, 12.4 * hk]), ell([0, 7 * hk, 8.6 * hk], [9.8 * hk, 6.9 * hk, 12.6 * hk])].concat([-1, 1].map(function (s) { return ell([s * 7.4 * hk, 6 * hk, -1 * hk], [(6 + 2 * chk) * hk, 5.6 * hk, 8 * hk]); }), [-1, 1].map(function (s) { return ell([s * 7.6 * hk, 13.4 * hk, 4.4 * hk], [4.6 * hk, 4 * hk, 6 * hk]); })), 5);
         var wall = L.end - g / 2, sock = around(socket(L.joint0, L.links[0].r, g, true), Math.PI, L.r0), HB = { box: [[-W, 0, -L.end - 2], [W, 24 * hk, 26 * hk]] };
+        headF = any([headF, around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)], 2);
         R.bone('head', 0, [[sock, 0.3], [function (x, y, z) { return -z - wall; }, 0]]);
         key('cheeks');
         R.add('head', 'head', function (x, y, z) { return smax(headF(x, y, z), -z - wall + 0.1, 2.4); }, hide, HB);

@@ -93,7 +93,7 @@
             nails.push(cap([tx, 2.1 * fk, tz + 1], [tx + 2.7 * fk * Math.sin(a), 1.2 * fk, tz + 1 + 3.5 * fk * Math.cos(a)], 1.9 * fk, 0.7));
           });
           var leg = any([limb, any([ell([px, 3.2, pz - 1], [5.6 * fk, 4.4 * fk, 6 * fk])].concat(toes), 1)], 2), f = function (x, y, z) { return leg(s * x, y, z); };
-          var box = { box: [[Math.min(s * (x0 - 1), s * (X + 14)), 0, hind ? -37 : -8], [Math.max(s * (x0 - 1), s * (X + 14)), hind ? 30 : 34, hind ? 4 : 28]], cell: draft ? 1.2 : 0.65 }, body = hind ? 'rump' : 'chest';
+          var box = { box: [[Math.min(s * (x0 - 8), s * (X + 14)), 0, hind ? -37 : -8], [Math.max(s * (x0 - 8), s * (X + 14)), hind ? 30 : 34, hind ? 4 : 28]], cell: draft ? 1.2 : 0.65 }, body = hind ? 'rump' : 'chest';
           R.bone(id, 0, [[function (x) { return x0 + g - s * x; }, 0]]);
           key('pawSize');
           R.add(id, id, f, paint('skin'), Object.assign({ avoid: [['chest', g + 0.2], ['rump', g + 0.2]].concat(hind ? [[id.replace('H', 'F'), 1]] : []), add: function (x, y, z) { return Math.max(axle(s * x, Math.hypot(y - c[0], z - c[1]), x0), s * x - x0 - 3); } }, box));
@@ -114,7 +114,7 @@
         var brows = [-1, 1].map(function (s) { return ell([s * ex * 0.94, ey + 8 * es, HZ + 9.4 * hk], [6.4 * hk, 3.4 * hk, 4.2 * hk]); });
         headF = any([headF].concat(brows), 5);
         R.bone('head', CHIN, [[L.jNeck.cut, 0.3]]);
-        key('cheeks', 'snout');
+        key('cheeks', 'snout', 'eyeSize', 'eyeGap');
         R.add('head', 'head', headF, paint('skin'), { box: [[-W, CHIN, HZ - 21 * hk], [W, L.top + 4, HZ + 32 * hk]] });
         dragonFace(p, R, L, { near: near, ex: ex, ey: ey, es: es, sn: sn, hot: hot, paint: paint, key: key, hides: hides, fine: fine, draft: draft });
         function near(y0, y1, x) { return { box: [[-(x || W), y0, 0], [x || W, y1, 46]], cell: draft ? 0.8 : 0.45, reach: 1.2 }; }
@@ -248,7 +248,7 @@
         if (ef) R.add('head', 'ears', ef, skinC, big);
         if (inner) R.add('head', 'earLining', inner, o.paint('wing'), big);
         // ---- crest, cheek spikes, brow scales ----
-        key('crest', 'cheeks', 'spikeSize'); R.key += crest;
+        key('crest', 'cheeks', 'spikeSize', 'snout', 'eyeSize', 'eyeGap'); R.key += crest;
         var sk = p.spikeSize / 100 * hk, fz = R.front('head', 0, Y + 28 * hk).p[2], tl = null;
         if (crest === 1) tl = any([cap([0, Y + 27.6 * hk, fz - 1.6], [0, Y + 27.6 * hk + 7.6 * sk, fz + 1.8 * sk], 3.2 * sk, 0.9 * sk), cap([-3.4 * hk, L.top - 2, HZ + 3], [-4 * hk, L.top + 5.6 * sk, HZ + 3], 3.2 * sk, 0.9 * sk), cap([4 * hk, L.top - 2, HZ - 4], [4.6 * hk, L.top + 5 * sk, HZ - 5], 3 * sk, 0.9 * sk)]);
         else if (crest === 2) tl = function (x, y, z) { var a = Math.atan2(z - HZ + 1, y - Y - 17 * hk), r = Math.hypot(y - Y - 17 * hk, z - HZ + 1), w = 0.5 + 0.5 * Math.cos(a * 7); return Math.max(Math.abs(x) - 1.7 * sk - 0.4, r - 17 * hk - (3 + 4 * w) * sk, Math.abs(a) * 14 - 17, 10 - r) * 0.8; };

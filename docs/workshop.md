@@ -1,38 +1,63 @@
-# Workshop: free-range 3D editor
+# Workshop: the 3D editor
 
-A large tile in the middle of the homepage map opens `#/workshop`, a 3D editor for combining shapes and imported STLs.
+A large tile in the middle of the homepage map opens `#/workshop`, an editor for combining shapes, text, drawings, imported STLs and generator models.
+
+Layout: **Add a shape** on the left, the 3D view in the middle, the **edit panel** for the picked shape on the right, and a short bar on top (project name, undo, redo, Open, Save, more). On a phone the same panels are sheets behind three buttons at the bottom: Add, Edit and Shapes.
 
 ## Using it
 
-- **Add:** pick a shape in the tab at the top. Collapsed, it shows the current set as a horizontal strip; "All sets" pulls down every set, and the search box filters across all sets.
-- **Move:** drag a shape across the bed. **Turn / Size:** the gizmo buttons (keys R, S). The side panel has big picture buttons instead of number boxes: a move pad, spin / tip / flip, bigger / smaller / taller / flatter / wider / thinner, and colour dots. Shape pictures in the tab are renders of the real 3D shapes.
-- **Import / export:** Open STL (or drop files on the viewport); Save STL writes the whole visible scene as one file.
-- **Generators:** the Generators set lists the finished generators (fidgets, clickers and other functional models are left out for now). Adding one places that generator's real default model. Double-click it to zoom in and open a mini editor (the generator's own Parametric controls) beside it; the shape rebuilds as you change sliders.
-- **From a generator:** the site viewer's top bar has Save STL and Send to Workshop. Send to Workshop opens the Workshop with the current model, its settings and any stamps loaded as an editable shape (`window.MM_WORKSHOP_INBOX`, filled by `sendToWorkshop()` in `js/app.js`).
-- **Text:** the Text shape accepts any keyboard character; edit text, height and thickness in the inspector. The inspector also has an "Open the Text Generator" button (slot 101: fonts, plaques, shadowboxes, LED letters; use Send to Workshop to bring the result back).
-- **Quality of life:** undo/redo, duplicate, delete, multi-select (shift-click), drop to bed, centre, mirror, hide, lock, colour, snap, top/front/iso views, a build-plate size with out-of-bounds warning, autosave.
-- **Merge / Cut / Intersect:** select two or more shapes (the first selected is the base) and use the Combine buttons in the inspector. The result is one new shape; Ctrl+Z restores the originals. It uses three-bvh-csg 0.0.16 (with three 0.160), loaded from esm.sh on first use, and works best on closed shapes.
-- **Up / Down** lift a shape off the bed (it floats) and lower it back; it never goes below the bed, and "To bed" drops it.
-- **Hold to repeat:** holding a Move, Turn or Size button in the side panel keeps pressing it (after a short delay) until let go; the whole hold is one undo step (`pointerdown` handler in `wsInit`, `wsVisualAction(a, true)`). Keyboard activation still acts once.
-- **Arrow keys** nudge the selection (tiny / small / big step chips set the size; Shift = 5x, Alt = 1 mm, PageUp / PageDown = up / down). The Centre button in the left toolbar zooms the view onto the selected shape.
-- **Editing a generator shape:** double-click it for a controls-only mini editor. The shape updates in the main view as you change sliders. It is locked in place (no moving, scaling, adding or deleting) until you press Done. Click the shape in the main view to stamp or place things; the click is converted to the generator's coordinates and sent to its active tool (`mm-pick`). Stamps are kept with the shape (generators with stamps export `embedState`).
-- **Save:** Save STL and Save OBJ (a zip with .obj + .mtl that keeps each shape's colour for Bambu, Orca and Prusa; no print settings) are in the top bar and the side panel.
-- **Keys:** M/R/S move/rotate/scale (shown on the left tool buttons), G snap, B drop to bed, H hide, F focus, Ctrl+D duplicate, Ctrl+Z / Ctrl+Shift+Z undo / redo, Del delete.
+- **Add:** sets are Basic, Useful (plate, tray, gear, hook, bracket, screw hole, keyhole, slot), Text and signs, Items and Generators, with a search box across all of them. Most shapes have sliders (teeth, corners, wall, screw size) in the edit panel.
+- **Move, Turn, Size:** drag a shape over the bed, use the coloured handles, or use the big buttons. Holding a button repeats it, and the whole hold is one undo step. The Move / Turn / Size switch stays pinned to the edge of the panel.
+- **Exact sizes:** type into Wide, Deep and Tall. Plain numbers are mm; `2.5cm` and `1/2in` also work. The link button keeps the proportions. In Size mode the 3D view shows measuring lines; tap a number to type it.
+- **Holes:** Hole turns a shape into a hole that cuts every solid it touches. It stays movable, and pressing Hole again makes it solid. A hole inside a group cuts only that group.
+- **Several shapes:** Pick more (or Shift-click), then Group, Merge, Cut, Overlap, line up, or stack. The first one picked is the one that stays put, and the one that is cut.
+- **Lay flat:** tap a face to turn that face onto the bed.
+- **Repeat:** a row, grid or circle of copies, shown live before you press Done.
+- **Text:** ten smooth fonts, the ones the Text Generator uses. A character that no font has falls back to the old pixel letters.
+- **Draw:** draw an outline, or use a pen and an eraser. Drop in an SVG, PNG or JPG and it is traced into a solid. "Change the drawing" opens it again.
+- **Print check:** the chip on the 3D view runs the same check as the generators ([Print check](generator-styling.md#print-check-live-warning-chip)) on everything visible. Its list has one-tap fixes: put it on the bed, find a better side. It is an estimate. Above 500,000 triangles it does not run.
+- **Projects:** tap the project name to rename it, start another, or switch. Several are kept in the browser. "Project file" saves a `.workshop` file for a backup or another device; Open or a drop reads it back.
+- **Save:** OBJ with colours (zip of .obj + .mtl for Bambu Studio, OrcaSlicer and PrusaSlicer) or STL. Hidden shapes and holes are left out, cuts are applied, and the download goes through the site's consent dialog.
+- **Generators:** adding one places its real default model with its colours. Double-click it, or press "Change this shape", for its own controls beside the 3D view, Color tab included. Clicking the model there paints or stamps it. Press Done when finished.
+- **From a generator:** Send to Workshop in the viewer's top bar brings the current model with its settings, stamps and paint (`window.MM_WORKSHOP_INBOX`, filled by `sendToWorkshop()` in `js/app.js`).
+- **Keys:** M / R / S tool, G snap, B to bed, H hide, F fit, arrows slide (Shift 5 steps, Alt 1 mm), PageUp / PageDown lift, Ctrl+D copy, Ctrl+A pick all, Ctrl+Z / Ctrl+Shift+Z undo / redo, Del delete, Esc let go. They are listed under More > Help.
 
 ## Privacy
 
-Nothing is uploaded. Files are read in the browser. Autosave goes to `localStorage` only (key `mm-workshop-v1`), and holds catalog shapes, not imported STLs or generator shapes.
+Nothing is uploaded. Files and pictures are read in the browser, and pictures are only drawn onto a canvas, so nothing inside an SVG can run. Work is kept in this browser: the open project's shape list in `localStorage` (`mm-workshop-v1`), and triangles and other projects in IndexedDB (`mm-workshop`, stores `geo` and `projects`). If storage is full or blocked, the editor says so and suggests a project file.
 
 ## How it is built
 
-- `js/workshop.js` loads the self-hosted three.js from `vendor/` (same version as the generators; the CSG bundle loads on first Merge / Cut) and holds the catalog, scene, history and STL code. `css/workshop.css` holds the editor and tile styles.
-- The homepage tile is `workshopTileHTML()` in `js/worldmap.js`; its position is `WORKSHOP` at the top of that file. It is not a generator and has no hologram sprite: its art is an animated SVG.
-- The scene is Z-up like a slicer, so exports need no axis change.
+| File | Holds |
+| --- | --- |
+| `js/workshop.js` | Loader, layout, 3D view, picking, moving, edit panel, merge / cut, undo |
+| `js/workshop-shapes.js` | The shape catalog, text and outline shapes |
+| `js/workshop-tools.js` | Worker calls, colours, live holes, groups, lining up, exact sizes, repeat, print check |
+| `js/workshop-draw.js` | Drawing board and picture tracing |
+| `js/workshop-files.js` | STL import, STL / OBJ export, autosave, projects, project files |
+| `js/workshop-worker.js` | Background work: solids (three-bvh-csg) and the print check |
+| `css/workshop.css` | Editor and homepage tile styles |
+
+Only `js/workshop.js` is in `index.html`. The rest (`WS_LIBS`), three.js and the font outlines load the first time the Workshop opens; the CSG bundle loads in the worker on the first cut. Without workers the same code runs on the page.
+
+- The scene is Z-up like a slicer, so exports need no axis change. All state is in the global `WS`.
+- **Moving goes through one path.** `wsTxBegin`, then `wsTxMove` / `wsTxTurn` / `wsTxScale` / `wsTxMirror`, then `wsTxSettle`, always on the whole selection from its starting pose, so a group never drifts apart.
+- **Use `wsBox(o)` for sizes.** three r128's `Box3.setFromObject` gives a loose box for turned shapes, which made them float above the bed.
+- **Holes:** `o.geo` is the whole shape and `o.cut` the shape with holes taken out. `wsRefreshCuts()` rebuilds the ones whose key (`wsCutKey`) changed. Moving a solid and its hole together needs no new cut.
+- **Colours:** a shape with several colours has `o.pal` and one index per triangle in `geo.userData.ci`. Merge, cut and export keep them.
+- **Drawing is on demand:** call `wsWake()` after changing something in the scene.
+- **Undo** (`wsCommit()`) stores the shape list; triangles are shared, not copied.
+- **A `.workshop` file** is a plain uncompressed zip with the project as JSON and the triangles as binary files.
+- The homepage tile is `workshopTileHTML()` in `js/worldmap.js`, placed by `WORKSHOP` at the top of that file.
 
 ## Adding shapes
 
-The sets are Basic, Text & Symbols, Items and Generators. Add an entry to a set in `wsCatalog()`: `{ id, name, icon, build(params) }`, where `build` returns a Z-up geometry in mm (`U` rotates a Y-up three.js primitive, `merge` joins parts). Give it `params` to make it editable in the inspector. Generator shapes are listed automatically from `PROGRAMS`, leaving out the `fidgets` group and the ids in the `functional` set (SLOT-27, SLOT-41). They work through `?embed=workshop` in `programs/shared/generator-core.js`: the page shows only the Parametric tab and posts its built model to the parent after every rebuild (`mm-model`); the parent can send `mm-set-params`.
+Add an entry to a set in `js/workshop-shapes.js`: `{ id, name, icon, params, fields, build(params) }`. `build` returns a closed Z-up geometry in mm, `params` are the defaults, and `fields` are the sliders and lists in the edit panel. Avoid open edges: holes and merging need closed shapes.
 
-## Not done yet
+Generators are listed automatically from `PROGRAMS`, leaving out the `fidgets` group and the ids in `functional` (SLOT-27, SLOT-41). They talk to the Workshop through `?embed=workshop` ([Workshop embed](generator-styling.md#workshop-embed)).
 
-Generator shapes are single-colour in the Workshop (Color-tool paint is not carried over), and they are not kept by autosave. The mini editor has no Color or Print tab. Other state outside a generator's sliders is only kept if the generator defines `embedState`. Per-part colour inside one shape is also not done.
+## Known limits
+
+- Merge, cut and holes can come out rough on shapes with gaps or with parts that overlap themselves, such as some imported STLs or script lettering.
+- The mini editor has no Print tab. State outside a generator's sliders is only kept if the generator defines `embedState`.
+- Shapes made here have not been test-printed.

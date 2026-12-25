@@ -1,10 +1,12 @@
 # Animal generators, first version
+# Animal generators (slots 76-90, plus Frog & Toad, slot 125)
+Slot 125 ([frog-toad.md](frog-toad.md)) is built by the same kit and `build.mjs`; it sets `S.reach = 1.0` and adds its lily pad as a separate shell.
 
 > **Only the Articulated Snake (80) and Flexi Fish (81) still use this kit.** The other animals were replaced by the dress-up version on 2026-12-24, see [animals-v2.md](animals-v2.md). Their old sources stay in `tools/animals/` for reference and are not built; the notes below about them are history.
 
 Slot 124, the Bear Builder, is also built with this kit: see [bear-builder.md](bear-builder.md).
 
-Fifteen generators in the `animals` group: Dino Builder, Dragon Maker, Cat Sculptor, Dog Builder, Articulated Snake, Flexi Fish, Turtle & Tortoise, Owl Stacker, Penguin Pals, Octopus & Squid, Mushroom Critters, Shark Fin Trophy, Elephant Builder, Alien & Monster Maker, Horse Builder.
+Fifteen generators in the `animals` group (slots 76-90; the Bunny & Hare Sitter, slot 126, joins them: [bunny-sitter.md](bunny-sitter.md)): Dino Builder, Dragon Maker, Cat Sculptor, Dog Builder, Articulated Snake, Flexi Fish, Turtle & Tortoise, Owl Stacker, Penguin Pals, Octopus & Squid, Mushroom Critters, Shark Fin Trophy, Elephant Builder, Alien & Monster Maker, Horse Builder.
 
 The Crab & Lobster (slot 132, [crab-lobster.md](crab-lobster.md)) joins the `animals` group and is built with the same `build.mjs` from `tools/animals/crab-lobster.js`, but from plain shells rather than `Sculpt` forms.
 

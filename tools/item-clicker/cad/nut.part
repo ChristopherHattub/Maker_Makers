@@ -1,0 +1,13 @@
+partdown 3
+part "Twist nut" {
+  material "PLA"
+  color "#ff9f1c"
+  made by print(walls: 4, infill: 60)
+  sketch nut_plan on xy { nut = ngon(6, across: 14 mm) }
+  nut = extrude(nut_plan, 5 mm)
+  bore = hole(nut.top, at: [0, 0], d: 7.9 mm)
+  corners = chamfer(edges(nut.top + nut.bottom, nut.sides), 0.5 mm)
+  // 0.4 mm of play on each side
+  turns = thread(bore.wall, pitch: 2.5 mm, depth: 1.05 mm, angle: 90 deg, root: 0.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

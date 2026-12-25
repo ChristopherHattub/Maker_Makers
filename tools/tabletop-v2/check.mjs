@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks a tabletop v2 generator over every preset, every option and both ends of every slider: watertight, no floating parts, overhangs
-// (and which piece they are on). Usage: node tools/tabletop-v2/check.mjs <name> [--shard 1/4] [--only text] [key=value ...]
+// (and which piece they are on). Usage: node tools/tabletop-v2/check.mjs <name> [--shard 1/4] [--only text] [--on "key=value ..."] [key=value ...]
+// --on tries the options and sliders with these settings in place of the defaults, for settings that only show in another mode
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -12,11 +13,12 @@ const win = {}, pc = {};
 vm.runInNewContext(script, { window: win, document: {}, console });
 vm.runInNewContext(readFileSync(new URL('programs/shared/print-check.js', root), 'utf8'), { window: pc });
 const cfg = win.MM_GENERATOR, base = Object.fromEntries(cfg.parameters.map((p) => [p.key, p.value]));
-const fixed = Object.fromEntries(args.filter((a) => /^\w+=/.test(a)).map((a) => [a.split('=')[0], +a.split('=')[1]]));
-let jobs = Object.keys(fixed).length ? [['given', fixed]] : cfg.presets.map((p) => [p.label, p.values]);
+for (const a of (opt('on') || '').split(' ').filter(Boolean)) base[a.split('=')[0]] = +a.split('=')[1];
+const fixed = Object.fromEntries(args.filter((a, i) => args[i - 1] !== '--on' && /^\w+=/.test(a)).map((a) => [a.split('=')[0], +a.split('=')[1]]));
+let jobs = Object.keys(fixed).length ? [['given', fixed]] : opt('on') ? [['given', {}]] : cfg.presets.map((p) => [p.label, p.values]);
 if (!Object.keys(fixed).length) for (const p of cfg.parameters) {
-  if (/^c[A-Z]/.test(p.key)) continue;
-  for (const v of p.options ? p.options.map((_, i) => p.min + i) : [p.min, p.max]) if (v !== p.value) jobs.push([p.key + '=' + v, { [p.key]: v }]);
+  if (/^(c[A-Z]|t\d+$)/.test(p.key) || (p.showIf && !p.showIf(base))) continue; // colours, the letters of a name, and settings that do nothing here
+  for (const v of p.options ? p.options.map((_, i) => p.min + i) : [p.min, p.max]) if (v !== base[p.key]) jobs.push([p.key + '=' + v, { [p.key]: v }]);
 }
 jobs = jobs.filter((j, i) => (!only || j[0].includes(only)) && i % shards === shard - 1);
 

@@ -53,6 +53,7 @@
       flatPage({
         code: 'MM-019', category: 'FALL // LEAVES', title: 'Leaf Press Ornament', fileName: 'Leaf_Press', minFrame: 70,
         partNames: { leaf: 'Leaf', glow: 'Leaf middle', veins: 'Veins and stem', coaster: 'Coaster', rim: 'Rim', stamp: 'Stamp back', knob: 'Handle (glue on)' },
+        styles: { cats: [{ key: 'leaf', label: 'Leaves' }, { key: 'scheme', label: 'Colors' }, { key: 'mode', label: 'Make', view: [20, 52] }] },
         parameters: [
           opt('Leaf', 'leaf', 'Leaf', LEAVES.map(function (l) { return l.name; }), 0), opt('Leaf', 'mode', 'Make', ['Ornament', 'Coaster', 'Cookie stamp'], 0), opt('Leaf', 'scheme', 'Colors', ['Red maple', 'Bronze', 'Gold', 'Green', 'Burgundy', 'Plum'], 0), num('Leaf', 'size', 'Leaf size', 35, 120, 75, 'mm', 1), num('Leaf', 'thick', 'Thickness', 1.6, 6, 2.6, 'mm', 0.2), num('Leaf', 'serr', 'Jagged edge', 0, 160, 100, '%', 10, function (p) { return p.leaf === 2; }), opt('Leaf', 'glow', 'Two-tone leaf', ['Off', 'On'], 1, function (p) { return p.mode < 2; }),
           num('Veins', 'veinW', 'Vein width', 0.8, 3, 1.5, 'mm', 0.1), num('Veins', 'veinH', 'Vein height', 0.6, 2.5, 1.2, 'mm', 0.1),
