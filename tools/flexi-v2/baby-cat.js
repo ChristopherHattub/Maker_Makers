@@ -49,7 +49,7 @@
         var peg = 4.9 + 1.5 - 1.84;
         R.add('chest', 'chest', soft(bodyF, [seam(0, 1)]), fur, { box: [[-bw, 0, -26], [bw, CHIN + 13, 20]], add: any([L.jNeck.post(CHIN - 10, 3.7), L.joints[0].peg(peg + 3)]) });
         R.add('waist', 'waist', soft(bodyF, [seam(0, -1), seam(1, 1)]), fur, { box: [[-bw, 0, -36], [bw, CHIN, 0]], add: L.joints[1].peg(peg) });
-        R.add('rump', 'rump', soft(bodyF, [seam(1, -1)]), fur, { box: [[-bw, 0, -L.end - 3], [bw, 40, -14]] });
+        R.add('rump', 'rump', soft(any([bodyF, around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)], 2), [seam(1, -1)]), fur, { box: [[-bw, 0, -L.end - 3], [bw, 40, -14]] });
 
         // ---- legs: each turns on an axle in the body; elbow and wrist are grooves ----
         var fk = p.pawSize / 100, boots = Math.round(p.paws) === 2;
@@ -63,7 +63,7 @@
             tips.push(ell([tx, 1.5 * fk, tz + 1.6 * fk], [1.35 * fk, 1.4 * fk, 1.25 * fk]));
           });
           var paw = any([ell([px, 3.4, pz - 1], [5.6 * fk, 4.6 * fk, 6.2 * fk])].concat(toes), 0.8), leg = any([limb, paw], 0.8), f = function (x, y, z) { return leg(s * x, y, z); };
-          var box = { box: [[Math.min(s * (x0 - 1), s * (X + 14)), 0, hind ? -43 : -8], [Math.max(s * (x0 - 1), s * (X + 14)), hind ? 31 : 35, hind ? 2 : 22]], cell: draft ? 1.2 : 0.65 };
+          var box = { box: [[Math.min(s * (x0 - 8), s * (X + 14)), 0, hind ? -43 : -8], [Math.max(s * (x0 - 8), s * (X + 14)), hind ? 31 : 35, hind ? 2 : 22]], cell: draft ? 1.2 : 0.65 };
           R.bone(id, 0, [[function (x) { return x0 + g - s * x; }, 0]]);
           key('pawSize');
           R.add(id, id, f, fur, Object.assign({ avoid: [['chest', g + 0.2], ['waist', g + 0.2], ['rump', g + 0.2]].concat(hind ? [[id.replace('H', 'F'), 1]] : []), add: function (x, y, z) { return Math.max(axle(s * x, Math.hypot(y - c[0], z - c[1]), x0), s * x - x0 - 3); } }, box));
