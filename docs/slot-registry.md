@@ -109,7 +109,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 23 | Gratitude Place Cards | thanksgiving | `gratitude-place-cards.html` |
 | 24 | Countdown Clock Topper | newyear | `countdown-clock.html` |
 | 25 | Confetti Cannon | newyear | `confetti-cannon.html` |
-| 26 | Party Hat Spinner | newyear | `party-hat.html` |
+| 26 | Party Hat Maker | newyear | `party-hat.html` |
 | 27 | Party Whistle | newyear | `party-whistle.html` |
 | 28 | Conversation Hearts | valentines | `conversation-hearts.html` |
 | 29 | Valentine Card | valentines | `valentines-card.html` |
@@ -181,8 +181,8 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 104 | Paper Towel Holder | organization | `paper-towel-holder.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
 | 105 | Vehicle Generator | toys | `vehicle-maker.html` (sedan, sport sedan, hatchback, SUV, pickup, van; round print-in-place tires; Garage menu) |
 | 106 | Console Faceplate | toys | `console-faceplate.html` (small and wide dock plates, large side panel, tall front plate; eight designs; sizes are estimates) |
-| 107 | Holiday Tree Topper | christmas | `holiday-tree-topper.html` (faceted star, heart or gem on a print-in-place spinning fluted bell and socket) |
-| 108 | Nutcracker | christmas | `nutcracker.html` (print-in-place jaw on diamond pins, about 40 mix-and-match options) |
+| 107 | Holiday Tree Topper | christmas | `holiday-tree-topper.html` (nine heads on a print-in-place spinning bell and socket) |
+| 108 | Nutcracker | christmas | `nutcracker.html` (print-in-place jaw on diamond pins) |
 | 109 | Marble Run | toys | `marble-run.html` (zigzag marble tower; Simulate tab drops balls) |
 | 110 | Energy Saber | toys | `energy-saber.html` (telescoping print-in-place blade tubes; hilt styles) |
 | 111 | Battery Dispenser | organization | `battery-dispenser.html` (v2, built from `tools/organize-v2`, [organize-v2.md](organize-v2.md); unprinted) |
@@ -204,10 +204,10 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 160 | Audio Box Figure | toys | `audio-box-figure.html` (twelve sculpted characters, hats, headphones and neckwear on a base with six outlines, rim ring, decorations, curved name, magnet pockets (one, two or four) and NFC tag pocket, open or sealed; compatible with Toniebox; unprinted) |
 | 138 | Character Creator | tabletop | `character-creator.html` (a tabletop miniature built like a video-game character: name, 6 races, 12 classes, 6 poses, 5 companions with 3 poses each, 4 base shapes with ground cover and a name plaque; sculpt tab off) |
 | 139 | Accordion Lampshade | decor | `accordion-lampshade.html` (diamond-pleat vase-mode shade, three-arm harp spider with self-sizing pegs, four finial styles; shade and small parts export as two plates with slicer settings) |
-| 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 body shapes, 4 handles, Hebrew letters; unprinted) |
-| 156 | Menorah Creator | hanukkah | `menorah-creator.html` (curved, chevron, row, circle; cups, bases, printed candles; unprinted) |
+| 155 | Dreidel Creator | hanukkah | `dreidel-creator.html` (5 bodies, 4 tips, Hebrew letters; unprinted) |
+| 156 | Menorah Creator | hanukkah | `menorah-creator.html` (six designs, cups, bases, printed toy candles; unprinted) |
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
-| 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
+| 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (knob reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
 | 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (size presets, hole-grid snap pegs, separate pins or one piece, raised or inlaid name, patterns, optional dome; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |

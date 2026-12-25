@@ -1,10 +1,4 @@
 {
- "ghost-builder": {
-  "colors": {
-   "body": "#f5f7ff",
-   "face": "#1b2236"
-  }
- },
  "gravity-walker": {
   "colors": {
    "body": "#f1f5f9",
@@ -17,46 +11,6 @@
   },
   "yaw": 38,
   "elev": 24
- },
- "pumpkin-plotter": {
-  "colors": {
-   "body": "#f28c28",
-   "top": "#f28c28",
-   "stem": "#4f8a3a"
-  }
- },
- "witch-hat": {
-  "colors": {
-   "brim": "#3b2a63",
-   "cone": "#5b3a9a",
-   "band": "#f2a31b"
-  }
- },
- "snowflake": {
-  "colors": {
-   "arms": "#cfeaff",
-   "branches": "#cfeaff",
-   "hub": "#6bb8f5",
-   "loop": "#6bb8f5"
-  }
- },
- "holiday-tree": {
-  "colors": {
-   "tree": "#2e8b4e",
-   "trunk": "#7a4b26",
-   "base": "#8b2e2e",
-   "topper": "#ffd23f",
-   "ornament": "#e63946"
-  }
- },
- "gift-box-2": {
-  "colors": {
-   "box": "#d7263d",
-   "lid": "#b81d31",
-   "ribbon": "#ffd23f",
-   "bow": "#ffd23f",
-   "knot": "#f2b705"
-  }
  },
  "modular-shelf": {
   "colors": {},
@@ -95,85 +49,6 @@
    "outer": "#b5651d",
    "rim": "#8a4a14",
    "inner": "#d98c4a"
-  }
- },
- "countdown-clock": {
-  "colors": {
-   "face": "#f5f7ff",
-   "rim": "#1d4ed8",
-   "burst": "#ffd23f",
-   "ticks": "#1d2230",
-   "numerals": "#1d2230",
-   "year": "#d7263d",
-   "hands": "#1d2230"
-  }
- },
- "party-hat": {
-  "colors": {
-   "hat": "#7b3fe4",
-   "brim": "#ffd23f",
-   "pom": "#ff5ca8"
-  }
- },
- "party-whistle": {
-  "colors": {
-   "body": "#2ec4b6",
-   "plug": "#ffd23f",
-   "lip": "#ff5ca8",
-   "bands": "#ffd23f",
-   "loop": "#ff5ca8"
-  }
- },
- "butterfly-wings": {
-  "colors": {
-   "wings": "#ff8f3d",
-   "veins": "#7a2e14",
-   "border": "#2a1a4a",
-   "spots": "#fff3b0",
-   "body": "#2a1a4a",
-   "antennae": "#2a1a4a"
-  }
- },
- "cake-stacker": {
-  "colors": {
-   "plate": "#e8edf5",
-   "cake": "#f2c98a",
-   "frosting": "#ff9ec2",
-   "sprinkles": "#3b82f6",
-   "candles": "#ffd23f"
-  }
- },
- "pinata": {
-  "colors": {
-   "body": "#ff5ca8",
-   "lid": "#ffd23f",
-   "fringe": "#2ec4b6"
-  }
- },
- "party-popper": {
-  "colors": {
-   "popper": "#ff5ca8",
-   "cap": "#ffd23f",
-   "ring": "#2ec4b6",
-   "fins": "#7b3fe4"
-  }
- },
- "cupcake-maker": {
-  "colors": {
-   "liner": "#ff9ec2",
-   "cake": "#c98a52",
-   "frosting": "#ffb3d1",
-   "topper": "#d7263d",
-   "sprinkles": "#3b82f6"
-  }
- },
- "birthday-crown": {
-  "colors": {
-   "band": "#ffd23f",
-   "jewels": "#ff5ca8",
-   "dots": "#2ec4b6",
-   "plaque": "#7b3fe4",
-   "number": "#ffffff"
   }
  },
  "gear-train": {
@@ -450,22 +325,6 @@
   "yaw": 26,
   "elev": 16
  },
- "gingerbread-house": {
-  "colors": {
-   "walls": "#c98a55",
-   "roof": "#9a5a32",
-   "door": "#e0525a",
-   "knob": "#f2c94c",
-   "chimney": "#e0525a",
-   "candy": "#e0525a",
-   "candy2": "#9fd8b4",
-   "base": "#f6f1e7",
-   "trim": "#fffdf7",
-   "drips": "#fffdf7"
-  },
-  "yaw": 30,
-  "elev": 24
- },
  "marble-run": {
   "colors": {
    "frame": "#f1e7d0",
@@ -551,41 +410,9 @@
   "yaw": 32,
   "elev": 16
  },
- "holiday-tree-topper": {
-  "colors": {
-   "base": "#c8372d",
-   "cap": "#f2c14e",
-   "star": "#ffd84d"
-  },
-  "yaw": 20,
-  "elev": 18
- },
  "pet-bowl-housing": {
   "yaw": 24,
   "elev": 30
- },
- "nutcracker": {
-  "colors": {
-   "base": "#6b4329",
-   "coat": "#c8372d",
-   "trim": "#f2c14e",
-   "jewel": "#4aa3e8",
-   "boots": "#2b2f3a",
-   "arms": "#c8372d",
-   "hands": "#f6e8d0",
-   "head": "#f0c9a0",
-   "cheeks": "#e8756f",
-   "eyes": "#2b2f3a",
-   "brows": "#ffffff",
-   "nose": "#e8a07a",
-   "mustache": "#ffffff",
-   "hat": "#c8372d",
-   "hatTrim": "#f2c14e",
-   "topper": "#f2c14e",
-   "jaw": "#f0c9a0"
-  },
-  "yaw": 20,
-  "elev": 10
  },
  "self-watering-planter": {
   "colors": {
@@ -649,12 +476,6 @@
  "flexi-baby-crocodile": {
   "yaw": -2,
   "elev": 34
- },
- "skull-sculptor": {
-  "yaw": 18
- },
- "spider": {
-  "yaw": -12
  },
  "flexi-baby-monkey": {
   "yaw": 12,
@@ -914,5 +735,16 @@
   "yaw": 24,
   "elev": 10
  },
-  "trophy-maker": {"query": "start=grand", "yaw": 24, "elev": 14, "fill": 0.8, "colors": {"gold": "#eab23a", "black": "#23252e", "ink": "#15161c", "blue": "#2f6be0"}}
+ "trophy-maker": {
+  "query": "start=grand",
+  "yaw": 24,
+  "elev": 14,
+  "fill": 0.8,
+  "colors": {
+   "gold": "#eab23a",
+   "black": "#23252e",
+   "ink": "#15161c",
+   "blue": "#2f6be0"
+  }
+ }
 }
