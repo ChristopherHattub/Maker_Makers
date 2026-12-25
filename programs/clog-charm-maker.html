@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MM-162 Crocs Faceplate // Maker Makers</title>
+  <title>MM-162 Clog Charm Maker // Maker Makers</title>
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
@@ -14,7 +14,7 @@
   <script src="shared/parts-cute.js"></script>
   <script src="shared/parts-critters.js"></script>
   <script>
-    // Crocs Faceplate, second version (docs/crocs-faceplate.md). A big soft face for the top of a clog, held by split snap pins through
+    // Clog Charm Maker, second version (docs/clog-charm-maker.md). A big soft face for the top of a clog, held by split snap pins through
     // the shoe's own holes. The heads of the pins are the eyes, so nothing looks bolted on.
     //  - The plate prints on its back, the pins stand on their heads. No supports.
     //  - The page shows the plate with its pins in; the Print tab and the exports lay everything flat.
@@ -183,7 +183,7 @@
           box.appendChild(lab); box.appendChild(wordInput); container.appendChild(box);
           noteEl = document.createElement('p'); noteEl.className = 'mm-note'; container.appendChild(noteEl);
           var tip = document.createElement('p'); tip.className = 'mm-note';
-          tip.textContent = 'Set your shoe size in Parametric. Shoes vary, so print one pin first and try it in a hole. PETG or TPU pins bend better than PLA. Small parts: not for children under 3. Not made or endorsed by Crocs.';
+          tip.textContent = 'Set your shoe size in Parametric. Shoes vary, so print one pin first and try it in a hole. PETG or TPU pins bend better than PLA. Small parts: not for children under 3. Not made or endorsed by any shoe brand.';
           container.appendChild(tip);
         },
         sliders: [
@@ -198,7 +198,7 @@
           s('Plate', 'rim', 'Rim width', ' mm', 1.2, 4, 0.2, 2.2, { showIf: function (p) { return Math.round(p.edge) === 1; } }), s('Plate', 'letters', 'Letter height', ' mm', 6, 20, 0.5, 11, { showIf: function (p) { return Math.round(p.word) > 0; } })
         ],
         config: {
-          code: 'MM-162', category: 'WEARABLES // SHOE CHARMS', title: 'Crocs Faceplate', fileName: 'Crocs_Faceplate', minFrame: 90, defaultColor: '#86d97a',
+          code: 'MM-162', category: 'WEARABLES // SHOE CHARMS', title: 'Clog Charm Maker', fileName: 'Clog_Charm_Maker', minFrame: 90, defaultColor: '#86d97a',
           palette: [{ name: 'Leaf', color: '#86d97a' }, { name: 'Bone White', color: '#f1f5f9' }, { name: 'Shadow Black', color: '#2b3340' }, { name: 'Berry Sorbet', color: '#fda4af' }, { name: 'Sunny Yellow', color: '#fde047' }, { name: 'Glow Mint', color: '#a7f3d0' }, { name: 'Phantom Ice', color: '#93c5fd' }, { name: 'Lavender Mist', color: '#d8b4fe' }, { name: 'Pumpkin Matte', color: '#fdba74' }, { name: 'Cherry', color: '#ef4444' }],
           partNames: { plate: 'Plate', pins: 'Snap pins', 'pin dots': 'Pin dots' }, openGroups: ['Shoe'], flatView: true,
           printCheckOptions: { bedGap: 1 }, // the optional dents in the pin heads lie face down: 3 mm bridges

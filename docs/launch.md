@@ -17,5 +17,5 @@ Paths are all relative, so nothing in the site changes. `robots.txt` and `sitema
 ## Before posting
 
 - Terms: the footer "Full terms" holds the use rule (personal use, no reselling files). LICENSE matches it. Have a lawyer review before paid packs.
-- Branded designs (for example the Crocs Faceplate) say "not made or endorsed" and are excluded from any future sell-prints license.
+- Branded designs (for example the Clog Charm Maker, renamed from a brand-name title) say "not made or endorsed" and are excluded from any future sell-prints license.
 - Nothing has been physically printed yet; say so honestly in the launch post.

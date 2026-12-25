@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks a wearable generator over every option, both ends of every slider and some random mixes (what "Surprise me" can make):
 // watertight, no floating parts, no overhangs. The looks are covered by scripts/ci/check-generator.mjs.
-// Usage: node tools/wearables-v2/sweep.mjs <pin-maker|crocs-faceplate|sunglasses-maker> [--shard 1/4] [--mixes 40] [-v]
+// Usage: node tools/wearables-v2/sweep.mjs <pin-maker|clog-charm-maker|sunglasses-maker> [--shard 1/4] [--mixes 40] [-v]
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { load } from './load.mjs';

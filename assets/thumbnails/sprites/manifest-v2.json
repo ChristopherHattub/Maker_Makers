@@ -6426,9 +6426,9 @@
       "source": "holo",
       "poster": "poster-taco-builder.webp"
     },
-    "crocs-faceplate": {
+    "clog-charm-maker": {
       "slot": 162,
-      "file": "holo-crocs-faceplate.webp",
+      "file": "holo-clog-charm-maker.webp",
       "width": 1728,
       "height": 1152,
       "cols": 6,
@@ -6463,7 +6463,7 @@
         23
       ],
       "source": "holo",
-      "poster": "poster-crocs-faceplate.webp"
+      "poster": "poster-clog-charm-maker.webp"
     },
     "food-tower": {
       "slot": 200,
