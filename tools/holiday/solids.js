@@ -73,6 +73,13 @@
         return function (x, y, z) { var a = Math.atan2(x, z) - (turn || 0), r = Math.sqrt(x * x + z * z); a -= Math.round(a / w) * w; return f(r * Math.sin(a), y, r * Math.cos(a)); };
       }
 
+      // The skin of `body` seen from the upright line through (cx, cz), at height y and angle a (0 = front): [point, outward direction].
+      function skinAt(body, a, y, out, cx, cz) {
+        var s = Math.sin(a), c = Math.cos(a), r = out || 60, v; cx = cx || 0; cz = cz || 0;
+        while (r > 0.5 && (v = body(cx + s * r, y, cz + c * r)) > 0.02) r -= Math.max(v * 0.7, 0.06);
+        var p = [cx + s * r, y, cz + c * r], e = 0.6, n = [body(p[0] + e, y, p[2]) - body(p[0] - e, y, p[2]), body(p[0], y + e, p[2]) - body(p[0], y - e, p[2]), body(p[0], y, p[2] + e) - body(p[0], y, p[2] - e)], l = Math.hypot(n[0], n[1], n[2]) || 1;
+        return [p, [n[0] / l, n[1] / l, n[2] / l], r];
+      }
       // One figure: named, coloured pieces. The first piece added to a place ('body', 'head', ...) is its skin, for putting things on.
       function Fig(p, draft, box, cell) {
         Rig.memo.clear();
