@@ -8,7 +8,7 @@ export const PAGES = {
   ...T('newyear', 'confetti-cannon party-hat party-whistle', 'countdown-clock', { 'confetti-cannon': PARTY, 'party-hat': PARTYTEXT, 'party-whistle': PARTY }),
   ...T('valentines', '', 'conversation-hearts valentines-card'),
   ...T('easter', 'egg-decorator bunny-builder chick-hatcher flower-pot egg-basket', 'butterfly-wings'),
-  ...T('birthday', 'cake-stacker pinata party-popper cupcake-maker birthday-crown', 'candle-number banner-letters'),
+  ...T('birthday', 'cake-stacker pinata party-popper cupcake-maker birthday-crown', 'candle-number banner-letters', { 'cake-stacker': PARTYTEXT, 'cupcake-maker': PARTYTEXT, pinata: PARTY, 'party-popper': PARTY, 'birthday-crown': PARTYTEXT }),
   ...T('stpatricks', 'pot-of-gold leprechaun-hat', 'lucky-horseshoe clover-chain'),
   ...T('july4', '', 'firework-burst star-spangled-star'),
   ...T('harvest', 'turkey-builder cornucopia acorn-pinecone-set scarecrow-stacker pumpkin-pie-slice', 'leaf-press gratitude-place-cards')

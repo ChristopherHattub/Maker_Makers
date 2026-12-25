@@ -5,7 +5,6 @@
       function union2() { var l = arguments; return function (x, y) { var d = l[0](x, y); for (var i = 1; i < l.length; i++) d = Math.min(d, l[i](x, y)); return d; }; }
       function minus2(a, b) { return function (x, y) { return Math.max(a(x, y), -b(x, y)); }; }
       function meet2(a, b) { return function (x, y) { return Math.max(a(x, y), b(x, y)); }; }
-      function off2(g, d) { return function (x, y) { return g(x, y) - d; }; }
       function move2(g, dx, dy, deg, k) {
         var c = Math.cos((deg || 0) * TAU / 360), s = Math.sin((deg || 0) * TAU / 360); k = k || 1;
         return function (x, y) { x = (x - dx) / k; y = (y - dy) / k; return g(c * x + s * y, c * y - s * x) * k; };
