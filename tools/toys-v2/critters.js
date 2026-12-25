@@ -127,3 +127,17 @@
           return new Float32Array(t);
         }));
       }
+      // A whole little animal sitting on y = 0, R: radius of its head. About 3 R tall and 1.8 R wide. Same colours as critter().
+      function buddy(kind, R, o) {
+        o = o || {};
+        var own = o.own || CRITTER_OWN[kind], u = clamp(0.045, 0.32 / R, 0.7 / R), l = [], egg = ell([0, 0.62, -0.02], [0.84, 0.92, 0.76]), wings = kind === 0 || kind === 5 || kind === 12, flat = function (f) { return function (x, y, z) { return Math.max(f(x, y, z), -y); }; };
+        function add(n, c, f, lo, hi) { l.push({ name: n, color: hex(c), tris: keep(['buddy', kind, n, R.toFixed(2)].join(), function () { return shift(sculpt(f, lo, hi, u), [0, 0, 0], 0, 0, 0, R); }) }); }
+        add('body', own[0], flat(kind === 10 ? put(rounded3(0.68, 0.72, 0.56, 0.2), [0, 0.68, 0]) : egg), [-0.95, 0, -0.95], [0.95, 1.6, 0.95]);
+        add('belly', kind === 3 || kind === 11 ? C.ivory : own[1], kind === 10 ? slab(at2(box2(0.4, 0.3, 0.1), 0, 0.78), 0.61, 0.05) : where(grow(egg, 0.04), function (x, y, z) { return z < 0 ? 1 : Math.max(ell2([0, 0.62], [0.52, 0.6])(x, y), 0.02 - y); }), [-0.6, 0, 0.1], [0.6, 1.3, 0.85]);
+        add('arms', own[0], twin(any([put(ell([0, 0, 0], wings ? [0.17, 0.46, 0.3] : [0.2, 0.36, 0.22]), [0.8, 0.82, 0.12], wings ? 20 : 32, 1, -18), ball([0.55, 0.85, 0], 0.26)], 0.08)), [-1.25, 0.2, -0.4], [1.25, 1.45, 0.6]);
+        add('feet', wings ? own[2] : own[0], flat(twin(ell([0.42, 0.1, 0.56], [0.3, 0.24, 0.42]))), [-0.8, 0, 0], [0.8, 0.4, 1.05]);
+        if (kind === 13 || kind === 8) add('tail', own[0], flat(path([[0, 0.3, -0.5, 0.36], [0, 0.22, -1.05, 0.22], [0, 0.34, -1.4, 0.08]])), [-0.4, 0, -1.55], [0.4, 0.75, -0.1]);
+        critter(kind, R, { own: own }).forEach(function (e) { l.push({ name: e.name, color: e.color, tris: keep(['buddyh', kind, e.name, R.toFixed(2)].join(), function () { return shift(e.tris, [0, 2.05 * R, 0.04 * R]); }) }); });
+        if (o.hat) hat(o.hat, R).forEach(function (e) { l.push({ name: e.name, color: e.color, tris: keep(['buddyt', o.hat, e.name, R.toFixed(2)].join(), function () { return shift(e.tris, [0, 2.05 * R, 0.04 * R]); }) }); });
+        return l;
+      }
