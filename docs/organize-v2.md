@@ -51,4 +51,4 @@ node tools/tabletop-v2/check.mjs pet-bowl-housing --on "kind=1 tilt=10"   # the 
 
 ## Pictures
 
-Style cards: `node tools/tabletop-v2/cards.mjs <name>` after any change to a shape, style or default. Hologram tiles were rendered with `&wire=0.003&edge=0.3&angle=30`. The SVG thumbnails still show the first versions; they are only the fallback.
+Style cards: `node tools/tabletop-v2/cards.mjs <name>` after any change to a shape, style or default. The SVG thumbnails still show the first versions; they are only the fallback.

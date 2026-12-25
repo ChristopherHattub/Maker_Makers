@@ -4,7 +4,7 @@ Agents: start at [../CLAUDE.md](../CLAUDE.md).
 
 Maker Makers is a static website with three jobs:
 
-1. **Generator showcase.** A pannable, zoomable world map of grouped generator tiles (with spinning hologram previews, packed around a central Workshop tile, plus placeholder groups for future generators). Each parametric generator is a standalone HTML page that exports STL and colored OBJ.
+1. **Generator showcase.** A pannable, zoomable world map of grouped generator tiles (each a Blender scene, packed around a central Workshop tile, plus placeholder groups for future generators). Each parametric generator is a standalone HTML page that exports STL and colored OBJ.
 2. **Workshop.** A free-range 3D editor for combining shapes, generator models and imported STLs.
 3. **Public printer radar.** A free, keyless map of public 3D printers across the United States, searchable by ZIP code, town or state (no location request).
 
@@ -42,7 +42,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
 | [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133), v2: the fan plate, eye spots, flamingo legs and beak |
 | [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125), v2: kinds, poses, stands, the fly and the long tongue |
-| [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker, Clog Faceplate Maker and Sunglasses Maker |
+| [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker and Sunglasses Maker |
 | [cosmic-gem-gauntlet-2.md](cosmic-gem-gauntlet-2.md) | The Cosmic Gem Gauntlet 2.0 (slot 140): wearable gauntlet with 11 print-in-place hinges, two styles, option buttons, cuff, gems, print heights, support-free rules, check results. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
@@ -79,13 +79,15 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [fancy-ring.md](fancy-ring.md) | The Fancy Ring (slot 102): real jewellery options, the studio render and how it prints in parts |
 | [text-generator.md](text-generator.md) | The Text Generator (slot 101): packed OFL fonts, build styles, triangulation, offsets and the checks |
 | [dice-tower.md](dice-tower.md) | The Dice Tower (slot 66): dice path, twelve themes, picture tiles, stamps |
-| [hologram-tiles.md](hologram-tiles.md) | Hover holograms rendered from the real models (posters, `build-holo.py`) |
-| [sprite-sheet-skill.md](sprite-sheet-skill.md) | Retired: the older Gemini-drawn hover-frame workflow (historical) |
-| [homepage.md](homepage.md) | The pannable world map of grouped generator tiles, sorting, and the full-colour side-panel previews |
+| [homepage-tiles.md](homepage-tiles.md) | Homepage tiles: Blender scenes round the real models, how to add or redo one |
+| [homepage.md](homepage.md) | The generator map: covered groups, zooming in, where groups sit, sorting |
+| [tile-style-guide.md](tile-style-guide.md) | Style guide for the homepage tiles: composition, colour, mood by group, checklist for new ones |
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |
 | [printability-ci.md](printability-ci.md) | The GitHub Actions printability check: per-generator jobs, when they run, the known-errors baseline |
-| [clog-faceplate-maker.md](clog-faceplate-maker.md) | The Clog Faceplate Maker (slot 162): characters whose eyes are the snap pins, unverified dimensions |
+| [shoe-faceplate-maker.md](shoe-faceplate-maker.md) | The Shoe Faceplate Maker (slot 162): faces with loose eyes on snap buttons |
+| [shoe-charm-maker.md](shoe-charm-maker.md) | The Shoe Charm Maker (slot 189): charms, badges and letters on a snap button |
+| [shoe-v2.md](shoe-v2.md) | The kit behind both shoe pages: Blender models, sockets, snap button, sizes and their sources, checks |
 | [deployment.md](deployment.md) | Publishing to GitHub Pages |
 | [contributing.md](contributing.md) | Conventions and checklists for changes |
 

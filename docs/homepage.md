@@ -1,64 +1,62 @@
-# Homepage: the generator world map
+# Homepage: the generator map
 
-The whole home screen is one big pannable, zoomable 2D map. Every group of generators is a tinted **region**, and every generator is a **tile** inside its region. Regions are packed in rings around the central Workshop tile, so the map reads like a heatmap of what exists. Regions marked `planned` show where future generators will go.
+The home screen is one map. Every group of generators is a coloured **region**, every generator is a **tile** in it, and the Workshop sits in the middle. The map fits the window, so there is nothing to scroll.
 
 ## Using it
 
-- **Pan:** drag, trackpad scroll, or arrow keys.
-- **Zoom:** pinch on touch screens, Ctrl+scroll (or trackpad pinch), the + and minus buttons, or the + and - keys. The square button (or key 0) shows the whole map. The minimap at bottom left jumps the camera.
-- **Select a tile:** the camera snaps to it and a details panel opens with the group (description, counts, a strip of its generators) and the tile (picture, category, description).
-- **Open it:** select the tile again, or press "Open generator" in the panel. This goes to the generator editor.
-- **Select an empty planned group's slot:** the panel explains it is reserved.
-- **Select a region heading:** frames the whole group and shows the group panel.
-- **Search:** the box in the top left dims every tile that does not match (title, category, description or group) and pans to the first match.
-- **Keyboard:** Tab moves between tiles and selects the focused one, Enter opens it, Esc closes the panel.
+- **Overview** (what you see on entry): every group is under a translucent cover in its own colour, with its name across it in big letters. Hovering a group clears its cover a little and describes it in the bar.
+- **Featured Generators:** the strip of blueprint paper above the map holds seven tiles that open with one click. It slides away while a group is open. On a phone the row scrolls sideways.
+- **Zoom in:** click or tap a group, scroll in on it, or pinch it. The groups next door stay covered; clicking one goes straight there.
+- **Open a generator:** one click on its tile, once its group is zoomed in. Hovering a tile shows its description in the bar.
+- **Zoom back out:** the All groups button, scrolling out, pinching, Esc, a click on the empty space round the map, or the browser's Back button.
+- **Coming back from a generator** (browser Back or "Back to Generators") returns to the group it was opened from. Every group has its own address, `#/group/<id>`.
+- **Search** lights up the matching tiles under the covers; Enter zooms to the group with the best match.
+- **Keyboard:** Tab moves between groups (or between the tiles of the open group), Enter opens, Esc goes back out.
+- The large tile in the middle opens the Workshop ([workshop.md](workshop.md)).
 
-Each tile shows the shared base tile with the generator's name (on a solid riveted name plate, two lines at most) and slot number as text. Hovering (or focusing) it pops out a spinning hologram of the generator's real 3D model; see [hologram-tiles.md](hologram-tiles.md). The large tile in the middle opens the Workshop ([workshop.md](workshop.md)). Zoomed far out, region names enlarge and tile labels hide. Reduced-motion settings turn the animations off. The site collects no data: search and camera state live only in the page, and the sort and arrangement stay in the visitor's own browser.
+How the tile pictures are made: [homepage-tiles.md](homepage-tiles.md).
 
-## Layout, sorting and rearranging
+## Where the groups sit
 
-- **Auto layout:** the map is laid out by code, not by hand. Each group's outline is sized to its tiles (a near-square block with the header on top; a part-filled last row is cut out of the outline, so there is no empty space). Groups are then packed in rings around the Workshop tile: each goes to the free spot closest to the Workshop that touches something already placed, so the map builds outward from the centre. Empty (`planned`) groups are small placeholders at the edge.
-- **Start view:** each time the page loads, the camera centres on the Workshop tile.
-- **Sort** (dropdown under the search box): groups with the biggest nearest the middle (default), groups A to Z, groups newest first, or no groups at all (one block, A to Z or newest first). Changing it plays a short transition (`worldSortTo`): the hologram visuals flicker off, the tiles glide to their new cells, then the holograms flicker back on. It is skipped under reduced motion.
-- **Rearrange:** press the button, then drag any tile to a new spot in its group or into another group. Taps do nothing while it is on; press Done to go back to panning. Moving a tile only moves one transform while dragging and one marker, so it stays smooth. "Reset" forgets the arrangement.
-- The sort and arrangement are saved in this browser's `localStorage` (`mm-home-layout`). Nothing is sent anywhere.
+`WORLD_PLAN` in `js/worldmap.js` is the map as nested rows and columns of group ids, one plan for wide windows and one for tall ones (phones). Every row and column is shared out by number of tiles, so groups keep their place and their neighbours when generators are added, and the map always fills the window.
+
+- **The year ring** (`YEAR_RING`) is next to the Workshop: the holidays run clockwise like the numbers on a clock, New Year at 12, then Valentine's, St. Patrick's, Easter, Fourth of July at 6, Birthdays (no date of their own, so they fill the gap before autumn), Halloween, Thanksgiving, Hanukkah and Christmas.
+- **Outside the ring**, related groups touch: Articulated Animals, Animals and Play Food; Toys, Games, Tabletop and Fidgets; Personalised, Jewellery and Home & Decor; Organisation, Pottery and Garden.
+- `MIN_WEIGHT` is the room a very small group still gets (its name has to fit), `WORKSHOP_WEIGHT` the size of the Workshop tile. Inside a region, `regionGrid` picks the columns that make the tiles largest.
+
+## Changing the featured generators
+
+`FEATURED` in `js/programs.js` lists the seven slot ids, left to right. An id that is not on the site is left out.
 
 ## Adding to the map
 
 Everything is data in `js/programs.js`; see [generator-registry.md](generator-registry.md).
 
-- **New generator in an existing group:** give it `bundle: '<group id>'`. The group grows and the layout re-packs by itself.
-- **New group:** add a `BUNDLES` entry (id, name, accent, description). Position and size are automatic; any `at` or `size` fields are ignored.
-- **Reserve space for a future group:** add the entry with `planned: true` and no generators.
-- **Generators in no group** appear in an automatic "More" region.
+- **New generator in an existing group:** give it `bundle: '<group id>'`. The map makes room by itself.
+- **New group:** add a `BUNDLES` entry (id, name, accent, description) and put its id in `WORLD_PLAN`, in both the landscape and the portrait plan, next to its relatives. A group that no plan names appears at the edge of the map.
+- **Reserve space for a future group:** the same, with `planned: true` and no generators.
+- **Generators in no group** appear in an automatic "More" group.
+
+## Sorting and rearranging
+
+- **Sort:** groups as they come, with their tiles A to Z, or newest first; or no groups at all (one block, A to Z or newest first), where tiles open with one click and the map pans and zooms freely.
+- **Rearrange:** press the button, then drag any tile to a new spot in its group or into another group; press Done to finish. "Reset" forgets the arrangement.
+- Both are saved in this browser's `localStorage` (`mm-home-layout`). Nothing is sent anywhere.
 
 ## How it is built
 
-- `js/worldmap.js` holds layout, rendering, camera, selection, input and the minimap. The map is a `div` moved with one CSS `transform`, so panning and zooming stay smooth.
-- Camera cost: pointer, wheel and key events only update `worldState.cam`; `worldApply` writes the transform (and the minimap) once per animation frame. Nothing in that path reads layout (the viewport rectangle is cached and refreshed per gesture and on resize). While the camera moves the `moving` class is on the map (tiles ignore the pointer, so hover effects do not start and stop under a sliding map), and the zoomed-out "far" look (`far` class, thresholds `FAR_ON` / `FAR_OFF` with a gap so it never flickers) is applied only when the camera settles, because restyling the map mid-gesture repaints the whole layer and stalls it. The minimap's region background is painted once into a cached canvas and reused every frame; it is skipped when the minimap is hidden (phones). Search waits for a short pause in typing. Stepping between tiles of one group only swaps the panel's detail part.
-- Planned regions paint their empty cells as a repeating background, and taps are mapped to cells with arithmetic.
-- Region outlines are SVG paths computed from the tile count; layout is `layoutWorld`, sort and the saved arrangement are `worldViewGroups`.
-- The map fills the window between the header and footer, so the disclaimer stays visible.
-- Styles are the "HOMEPAGE WORLD MAP" section at the end of `css/styles.css`.
-- Paint cost: the map is repainted whenever the camera settles at a new scale, so nothing on it (apart from the hologram layer) uses a blurred `box-shadow`, `backdrop-filter` or `filter` on a per-tile or per-connector basis. Tile connectors are gradients with the glow baked in, the selected-slot pulse fades a pre-drawn glow by `opacity`, the Workshop tile's glow is an SVG filter inside the drawing and only its transform animates (paused while the map is zoomed out), and the overlays on top of the map (title box, details panel, header on this screen) are near-opaque instead of blurred. Keep new map visuals to gradients, opacity and transform.
+- `js/worldmap.js` holds layout, rendering, views, camera and input. The map is a `div` moved with one CSS `transform`.
+- **Views:** `worldState.view` is the open group's id or null. `worldGo` changes it together with the address; `worldSetView` applies it (also when the address changes by itself) and `worldHomeCam` is the camera that frames it. Stepping out uses `history.back()` when the group was entered from the map, so zooming in and out leaves no trail of history entries.
+- **Covers:** `.region-cover` is a button over the tiles. Tiles under a cover are `inert`, so they take no clicks and no focus. `fitName` breaks a name into the lines that let it be biggest and measures it on a canvas.
+- **Zooming by scroll or pinch** is continuous, but past a threshold `worldZoomAt` switches the view; the rest of that gesture is ignored (`wheelLock`), and one that stops short springs back (`worldSettled`).
+- **Camera cost:** pointer, wheel and key events only update `worldState.cam`; `worldFlush` writes the transform once per frame. The map is its own layer (`will-change`) only while the `moving` class is on, so it is redrawn sharp when it settles.
+- **Resizing** lays the map out again when the window's proportions change by more than 4 %.
+- **Paint cost:** no `backdrop-filter`, `filter` or blurred shadows per tile. Keep new map visuals to flat colours, gradients, opacity and transform.
+- Styles are the "HOMEPAGE WORLD MAP" section of `css/styles.css`.
 
 ## Side-panel previews (full colour)
 
-The preview in the right-hand panel (and the little group thumbnails) is `assets/thumbnails/panel/<id>.webp`, a 640 x 480
-render of the generator's real model with themed part colours on a studio backdrop. `js/worldmap.js` `panelThumbUrl()` picks it
-and falls back to the SVG thumbnail when no render exists. Re-render with the same receiver flow as the holograms:
-
-```
-node scripts/dev-server.mjs --port 5185 &
-node scripts/receive-render.mjs --out /tmp/panel &
-# open in a browser with WebGL:  http://localhost:5185/tools/panel-thumbs.html?gen=all&save=1   (or gen=<id>[,<id>])
-python3 scripts/build-panel-thumbs.py /tmp/panel
-```
-
-`scripts/panel-thumbs-config.json` (keyed by thumbnail id) sets `colors` (part name from the generator's build output to hex;
-a name without its trailing number, e.g. `tier`, matches `tier0..n`, and an array is a ramp), `hide` (parts to leave out, e.g. a
-shell that covers the subject), `query` (added to the page address, for a page that starts empty), `elev`, `yaw`, `fill` and `pan`. Parts with no entry keep the colour the generator's Color tab
-gives them. A new generator needs a config entry with themed colours, then a render.
+`assets/thumbnails/panel/<id>.webp` were the pictures of the details panel, which went away on 2026-12-25 when tiles began to open with one click. Nothing on the site shows them now, so new generators do not need one. The pictures and their tools (`tools/panel-thumbs.html`, `scripts/build-panel-thumbs.py`, `scripts/panel-thumbs-config.json`) are still in the repo.
 
 ## Growing further
 

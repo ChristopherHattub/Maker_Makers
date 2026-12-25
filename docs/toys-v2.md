@@ -48,7 +48,7 @@ node tools/mangle-walker/mesh-sim.mjs                      # do the teeth foul?
 
 All looks are closed solids. 31 looks keep small overhang spots, listed in `ci/printability-baseline.json`: the walker's round soles and heads (10 looks, 12 to 57 mm²), nine Character Creator looks (8 to 29 mm², under sleeves, capes and hat brims) and twelve more spread over the others (24 mm² or less). They should print a little rough without supports.
 
-After changing a look or a default, redraw the style cards (`node tools/tabletop-v2/cards.mjs <name>`), the [hologram tile](hologram-tiles.md) and the [side-panel picture](homepage.md#side-panel-previews-full-colour).
+After changing a look or a default, redraw the style cards (`node tools/tabletop-v2/cards.mjs <name>`), the [homepage tile](homepage-tiles.md) and the [side-panel picture](homepage.md#side-panel-previews-full-colour).
 
 ## Unproven (needs a real print)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tiny upload receiver for tools/hologram.html: POST /save?name=<file> writes the body to the --out directory.
+// Tiny upload receiver for tools/panel-thumbs.html: POST /save?name=<file> writes the body to the --out directory.
 // Usage: node scripts/receive-render.mjs --out <dir> [--port 5190]
 import http from 'node:http';
 import fs from 'node:fs';

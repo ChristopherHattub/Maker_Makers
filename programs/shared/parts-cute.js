@@ -1,4 +1,4 @@
-/* Cute kit: soft flat shapes for the wearable generators (Pin Maker, Clog Faceplate Maker, Sunglasses Maker). docs/wearables-v2.md
+/* Cute kit: soft flat shapes for the wearable generators (Pin Maker, Sunglasses Maker). docs/wearables-v2.md
  *
  * A shape is a function f(x, y) that gives the distance to its edge in mm (negative inside) with f.b = [x0, y0, x1, y1], a box
  * that holds it. Shapes are joined, blended and cut as functions; puff() turns one into a closed body with a flat back and a

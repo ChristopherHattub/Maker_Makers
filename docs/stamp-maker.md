@@ -17,7 +17,7 @@ The grip widens along a gentle curve (about 1.2 times 45 degrees at its steepest
 - **Plate:** rounded rectangle, square, circle, oval, pill, hexagon, scallop badge, heart, with an optional border line. The design sits 1.6 mm proud by default.
 - Glyph code (outlines, triangulation, offsets) is the Text Generator's. Joined script letters get a 0.013 mm alternate offset so touching glyphs never share an exact edge (keeps the mesh manifold).
 
-Hologram tile (`holo-stamp-maker.webp`, poster, manifest) and the side-panel render (`panel/stamp-maker.webp`, config in `scripts/panel-thumbs-config.json`) are made.
+Homepage tile and the side-panel render (`panel/stamp-maker.webp`, config in `scripts/panel-thumbs-config.json`) are made.
 
 Parts for the Color tool: Stamp body, Border line, Icon, Lettering (two-colour stamps print the icon and lettering in another filament).
 

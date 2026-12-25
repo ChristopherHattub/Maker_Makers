@@ -33,7 +33,7 @@ Thanks for helping with Maker Makers. The project is small on purpose: plain fil
 - [ ] `check-mesh.mjs` passes for the defaults and every preset
 - [ ] Thumbnail SVG in `assets/thumbnails/`
 - [ ] Slot added in `js/programs.js` (`title`, `category`, `thumbnailUrl`, `programUrl`, `description`, `bundle`)
-- [ ] Hologram tile rendered and committed (`holo-<id>.webp`, `manifest-v2.json`)
+- [ ] Homepage tile rendered and committed (`tiles/<id>.webp`, `tiles/large/<id>.webp`, `js/tile-colors.js`)
 - [ ] Viewer, exports and phone layout checked on that slot
 
 The full workflow is in the generator skill (`.claude/skills/makermakers-generator/SKILL.md`).

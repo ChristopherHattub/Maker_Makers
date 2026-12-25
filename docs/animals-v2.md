@@ -62,4 +62,4 @@ Defaults show no red chip. Every preset and look was checked after the last shap
 
 ## Pictures
 
-After a shape, look or default changes: redraw the Dress Up sheet (`tools/flexi-v2/cards.html?pets=<page name>`, see [flexi-v2.md](flexi-v2.md#speed)), the panel render and the hologram. The `.svg` thumbnail is only a fallback and wraps the panel render.
+After a shape, look or default changes: redraw the Dress Up sheet (`tools/flexi-v2/cards.html?pets=<page name>`, see [flexi-v2.md](flexi-v2.md#speed)), the panel render and the [homepage tile](homepage-tiles.md). The `.svg` thumbnail is only a fallback and wraps the panel render.
