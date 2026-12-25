@@ -836,7 +836,6 @@ body.mm-soft {
 body.mm-gen.mm-embed .mm-gen-header,
 body.mm-gen.mm-embed .mm-viewport,
 body.mm-gen.mm-embed .mm-sheet-handle,
-body.mm-gen.mm-embed #mm-tab-color,
 body.mm-gen.mm-embed #mm-tab-print { display: none !important; }
 body.mm-gen.mm-embed { height: 100vh; overflow: hidden; }
 body.mm-gen.mm-embed .mm-main { display: block !important; margin: 0 !important; height: 100vh; }
