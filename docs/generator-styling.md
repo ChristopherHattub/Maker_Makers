@@ -322,7 +322,7 @@ Use these in `mount()` so extra controls look like the rest of the panel:
 7. Add a slot entry in `js/programs.js`, pointing `programUrl` at the page (see [generator-registry.md](generator-registry.md)).
 8. Do nothing for the footer disclaimer: the engine adds it.
 9. Open the page in the preview. Check that the Color tool lists sensible parts, that paint survives a slider change, that the STL opens.
-10. Render its hologram tile for the homepage (see [hologram-tiles.md](hologram-tiles.md)).
+10. Make its homepage tile (see [homepage-tiles.md](homepage-tiles.md)).
 
 ## Workshop embed
 

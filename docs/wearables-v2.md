@@ -34,4 +34,4 @@ node tools/wearables-v2/fit.mjs                               # sunglasses hinge
 
 ## Pictures
 
-After changing a default, render the [hologram tile](hologram-tiles.md) and the [side-panel picture](homepage.md#side-panel-previews-full-colour) again. The style cards draw themselves from the real model. The SVG thumbnails still show the first versions; they are only the fallback.
+After changing a default, render the [homepage tile](homepage-tiles.md) and the [side-panel picture](homepage.md#side-panel-previews-full-colour) again. The style cards draw themselves from the real model. The SVG thumbnails still show the first versions; they are only the fallback.

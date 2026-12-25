@@ -10,7 +10,7 @@ The homepage shows generators as grouped, connected tiles. Generators are listed
   title: '',               // Tile label and viewer title
   category: '',            // Short label, e.g. "CHRISTMAS // GIFTS" (also searchable)
   bundle: 'christmas',     // Optional: group id (or array of ids); none = the automatic "More" region
-  thumbnailUrl: '',        // SVG for the details panel and the Workshop; its basename is the hologram tile id
+  thumbnailUrl: '',        // SVG for the Workshop; its basename is the homepage tile id
   programUrl: '',          // Standalone generator HTML loaded in the viewer iframe
   description: ''          // Searched by the homepage search box
 }
@@ -23,21 +23,21 @@ The homepage shows generators as grouped, connected tiles. Generators are listed
 ```js
 {
   id: 'halloween',                    // Used by the generator `bundle` field
-  name: 'Halloween',                  // Region heading
-  description: 'Plain text.',         // Shown under the heading and in the details panel
-  accent: '#ff8a1f',                  // Region tint, connectors and hover glow
+  name: 'Halloween',                  // The big title across the region
+  description: 'Plain text.',         // Shown in the homepage bar
+  accent: '#ff8a1f',                  // Colour of the region and its cover
   planned: false,                     // true = reserved placeholder region with no generators yet
   generators: ['SLOT-02', 'SLOT-03']  // Optional ordered member ids
 }
 ```
 
-Members are the ids in `generators` plus every `GENERATORS` entry whose `bundle` field names the group. Position and size are automatic: each region is sized to its tiles and packed around the Workshop tile. Older entries still carry `at` and `size`; they are ignored. Any generator in no group lands in an automatic "More" region. See [homepage.md](homepage.md).
+Members are the ids in `generators` plus every `GENERATORS` entry whose `bundle` field names the group. Where a group sits comes from `WORLD_PLAN` in `js/worldmap.js` (add a new group's id there); its size follows from its number of tiles. Any generator in no group lands in an automatic "More" region. See [homepage.md](homepage.md).
 
 The full list of built slots, reserved ranges and the next free slot is in [slot-registry.md](slot-registry.md).
 
 ## Active slots
 
-A slot is **active** when it has a `programUrl`, and only active slots get a homepage tile. Slots in use today: 1 to 123 and 137, except 14 and 39 (124 to 136 are in open pull requests) (see [slot-registry.md](slot-registry.md)). The homepage tile shows the generator's hologram (`assets/thumbnails/sprites/holo-<id>.webp`, see [hologram-tiles.md](hologram-tiles.md)); a tile with no hologram and no `thumbnailUrl` shows a plus sign. The viewer reads `programUrl` directly.
+A slot is **active** when it has a `programUrl`, and only active slots get a homepage tile. Slots in use today: 1 to 123 and 137, except 14 and 39 (124 to 136 are in open pull requests) (see [slot-registry.md](slot-registry.md)). The homepage tile shows the generator's Blender scene (`assets/thumbnails/tiles/<id>.webp`, see [homepage-tiles.md](homepage-tiles.md)); a tile with no hologram and no `thumbnailUrl` shows a plus sign. The viewer reads `programUrl` directly.
 
 ## The generator contract
 
@@ -70,8 +70,8 @@ Use relative paths only, such as `programs/ghost-builder.html`, never a path sta
 
    Fields you leave out stay blank.
 
-4. Render its hologram tile (see [hologram-tiles.md](hologram-tiles.md)) and commit `holo-<id>.webp` with `manifest-v2.json`.
-5. Run `npm run dev` and open the tile to check the hologram, the details panel, the viewer, Save STL and Send to Workshop. See [development.md](development.md).
+4. Make its homepage tile (see [homepage-tiles.md](homepage-tiles.md)).
+5. Run `npm run dev` and open the tile to check the tile, the viewer, Save STL and Send to Workshop. See [development.md](development.md).
 
 The full step-by-step (printability checks, palette, thumbnail style) is in the generator skill, `.claude/skills/makermakers-generator/SKILL.md`.
 

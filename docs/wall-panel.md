@@ -55,4 +55,4 @@ State: the element list lives in the page (`items`) and goes to the Workshop thr
 - Unprinted. Check first: the 0.35 mm clearance and 0.3 mm gap (dials and sliders may bind or wobble), the 0.5 mm chip-to-stop gap, the thin (about 1.3 mm) bridge at the top of each chip cavity, and how the chip's first layer over the 0.3 mm gap looks.
 - Elements are single-colour per element type in the Color tool, not per element.
 - Text is one line per Label and always flat on the panel (no engraved or stepped text).
-- The hologram tile and side-panel preview show the default to-do layout.
+- The side-panel preview shows the default to-do layout.

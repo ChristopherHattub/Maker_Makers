@@ -179,7 +179,6 @@ async function wsInit(root) {
   window.addEventListener('message', wsMiniMessage);
   wsBuildBed();
   wsMakeThumbs();
-  fetch('assets/thumbnails/sprites/manifest-v2.json').then(x => (x.ok ? x.json() : null)).then(m => { if (m) { WS.holo = m; wsRenderCatalog(); } }).catch(() => {});
   wsRenderCatalog();
   wsBindUI();
   wsResize();
@@ -1028,10 +1027,10 @@ function wsAction(a, btn) {
 
 // ---------------------------------------------------------------- add panel
 
-// Generator cards use the homepage hologram art: the 192 px poster is a few KB (the 24-frame atlas is hundreds, so it is never fetched here).
+// Generator cards use the small homepage tile art (js/tile-colors.js lists the generators that have it).
 function wsCard(i) {
-  const id = i.img && i.img.replace(/^.*\/([^/]+)\.\w+$/, '$1'), e = WS.holo && id && WS.holo.tiles[id];
-  const src = e && e.poster ? 'assets/thumbnails/sprites/' + e.poster : i.img || i.thumb;
+  const id = i.img && tileId(i.img);
+  const src = id && typeof TILE_COLORS !== 'undefined' && TILE_COLORS[id] ? `${TILE_DIR}${id}.webp` : i.img || i.thumb;
   const ic = src ? `<img src="${escapeHTML(src)}" alt="" loading="lazy" draggable="false">` : `<span class="ws-emoji">${i.icon}</span>`;
   return `<button class="ws-card" data-add="${escapeHTML(i.id)}" title="${escapeHTML(i.name)}">${ic}<span>${escapeHTML(i.name)}</span></button>`;
 }

@@ -2304,7 +2304,7 @@
       getEmbed: function () {   // read by the site's "Send to Workshop" button
         settleBuild();
         return embedModel();
-      } };   // read by tools/hologram.html
+      } };   // read by tools/panel-thumbs.html
     if (typeof cfg.onStage === 'function') cfg.onStage({ THREE: T, scene: scene, camera: camera, renderer: renderer, controls: controls, hemi: hemi, key: key, rim: rim, plateMesh: plateMesh, grid: grid, container: container, modelGroup: modelGroup });
     applyLighting();
     var lsel = $('mm-light-modes');

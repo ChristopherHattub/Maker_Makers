@@ -4,7 +4,7 @@ Agents: start at [../CLAUDE.md](../CLAUDE.md).
 
 Maker Makers is a static website with three jobs:
 
-1. **Generator showcase.** A pannable, zoomable world map of grouped generator tiles (with spinning hologram previews, packed around a central Workshop tile, plus placeholder groups for future generators). Each parametric generator is a standalone HTML page that exports STL and colored OBJ.
+1. **Generator showcase.** A pannable, zoomable world map of grouped generator tiles (each a Blender scene, packed around a central Workshop tile, plus placeholder groups for future generators). Each parametric generator is a standalone HTML page that exports STL and colored OBJ.
 2. **Workshop.** A free-range 3D editor for combining shapes, generator models and imported STLs.
 3. **Public printer radar.** A free, keyless map of public 3D printers across the United States, searchable by ZIP code, town or state (no location request).
 
@@ -80,9 +80,9 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [fancy-ring.md](fancy-ring.md) | The Fancy Ring (slot 102): real jewellery options, the studio render and how it prints in parts |
 | [text-generator.md](text-generator.md) | The Text Generator (slot 101): packed OFL fonts, build styles, triangulation, offsets and the checks |
 | [dice-tower.md](dice-tower.md) | The Dice Tower (slot 66): dice path, twelve themes, picture tiles, stamps |
-| [hologram-tiles.md](hologram-tiles.md) | Hover holograms rendered from the real models (posters, `build-holo.py`) |
-| [sprite-sheet-skill.md](sprite-sheet-skill.md) | Retired: the older Gemini-drawn hover-frame workflow (historical) |
-| [homepage.md](homepage.md) | The pannable world map of grouped generator tiles, sorting, and the full-colour side-panel previews |
+| [homepage-tiles.md](homepage-tiles.md) | Homepage tiles: Blender scenes round the real models, how to add or redo one |
+| [homepage.md](homepage.md) | The generator map: covered groups, zooming in, where groups sit, sorting |
+| [tile-style-guide.md](tile-style-guide.md) | Style guide for the homepage tiles: composition, colour, mood by group, checklist for new ones |
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |
 | [printability-ci.md](printability-ci.md) | The GitHub Actions printability check: per-generator jobs, when they run, the known-errors baseline |

@@ -742,12 +742,12 @@ body.on-splash header { backdrop-filter: none; }
   position: absolute;
   inset: 0;
   overflow: hidden;
-  cursor: grab;
   touch-action: none;
   outline: none;
 }
 
-.world-viewport.panning { cursor: grabbing; }
+.world.zoomed .world-viewport, .world.flat .world-viewport, .world.arranging .world-viewport { cursor: grab; }
+.world .world-viewport.panning { cursor: grabbing; }
 /* While the camera moves, tiles ignore the pointer, so hover effects do not start and stop under a sliding map */
 .world.moving .world-canvas { pointer-events: none; }
 .world-viewport:focus-visible { box-shadow: inset 0 0 0 2px var(--bp-cyan); }
@@ -759,169 +759,156 @@ body.on-splash header { backdrop-filter: none; }
   width: 0;
   height: 0;
   transform-origin: 0 0;
-  will-change: transform;
 }
 
-/* Overlays */
-.world-hud, .world-controls, .world-minimap, .world-hint, .world-panel {
+.world.moving .world-canvas { will-change: transform; }
+
+/* The bar on top of the map: where you are, the way back, search and sort */
+.world-bar {
   position: absolute;
   z-index: 20;
-}
-
-.world-title {
-  left: 1rem;
-  top: 1rem;
-  width: min(300px, calc(100% - 2rem));
-  padding: 0.75rem 0.9rem;
-  background: rgba(6, 21, 45, 0.94);
-  border: 1px solid var(--bp-cyan-dim);
-}
-
-.world-title h2 { font-size: 1rem; letter-spacing: 3px; text-transform: uppercase; }
-.world-title p { font-size: 0.68rem; color: #8ab4e1; margin: 0.15rem 0 0.55rem; }
-.world-title .bp-input { width: 100%; min-width: 0; padding: 0.4rem 0.6rem; font-size: 0.78rem; }
-
-.world-controls {
-  right: 1rem;
-  top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.world-controls .btn { width: 2.4rem; height: 2.4rem; padding: 0; font-size: 1.1rem; background: rgba(6, 21, 45, 0.88); }
-
-.world-minimap {
-  left: 1rem;
-  bottom: 1rem;
-  width: 180px;
-  height: 120px;
-  background: rgba(6, 21, 45, 0.88);
-  border: 1px solid var(--bp-cyan-dim);
-  cursor: pointer;
-  touch-action: none;
-}
-
-.world-hint {
-  left: 50%;
-  bottom: 1rem;
-  transform: translateX(-50%);
-  max-width: calc(100% - 260px);
-  padding: 0.4rem 0.8rem;
-  font-size: 0.68rem;
-  text-align: center;
-  color: #8ab4e1;
-  background: rgba(6, 21, 45, 0.85);
-  border: 1px solid var(--bp-cyan-dim);
-  pointer-events: none;
-  transition: opacity 0.6s;
-}
-
-.world-hint.gone { opacity: 0; }
-
-/* Regions: the tinted "heat" of each group */
-.region {
-  position: absolute;
-}
-
-/* The outline hugs the tiles (a part-filled last row is cut away), so it is drawn as a path, not a CSS border */
-.region-shape {
-  position: absolute;
   left: 0;
+  right: 0;
   top: 0;
-  overflow: visible;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  height: 56px;
+  padding: 0 0.75rem;
+  background: rgba(6, 21, 45, 0.96);
+  border-bottom: 1px solid var(--bp-cyan-dim);
+}
+
+.world-back { flex: none; padding: 0.5rem 0.9rem; font-weight: 700; background: var(--bp-cyan); color: #04101f; }
+.world-back[hidden], .world-tools [hidden] { display: none; }
+.world-where { flex: 1; min-width: 0; }
+.world-where h2, .world-where p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.world-where h2 { font: 600 1.1rem/1.2 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.world-where p { font-size: 0.72rem; color: #a5c8ec; }
+.world-tools { flex: none; display: flex; align-items: center; gap: 0.4rem; }
+.world-tools .bp-input { min-width: 0; padding: 0.4rem 0.6rem; font-size: 0.78rem; }
+.world-tools input { width: 200px; }
+.world-tools select { width: 190px; }
+.world-tools .btn { padding: 0.4rem 0.7rem; font-size: 0.74rem; white-space: nowrap; }
+.world-tools .btn[aria-pressed="true"] { background: var(--bp-cyan); color: #04101f; }
+.world-tools .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.world-tools-toggle { display: none; }
+
+/* Featured generators: one row of tiles on a strip of blueprint paper, under the bar. It slides away when a group opens. */
+.world-featured {
+  position: absolute;
+  z-index: 15;
+  left: 0;
+  right: 0;
+  top: 56px;
+  display: flex;
+  align-items: stretch;
+  height: 124px;
+  background:
+    linear-gradient(rgba(190, 225, 255, 0.16) 1px, transparent 1px) 0 -1px / 60px 60px,
+    linear-gradient(90deg, rgba(190, 225, 255, 0.16) 1px, transparent 1px) -1px 0 / 60px 60px,
+    linear-gradient(rgba(190, 225, 255, 0.07) 1px, transparent 1px) 0 -1px / 12px 12px,
+    linear-gradient(90deg, rgba(190, 225, 255, 0.07) 1px, transparent 1px) -1px 0 / 12px 12px,
+    #12408a;
+  border-bottom: 2px solid #cfe6ff;
+  transition: transform 0.45s cubic-bezier(0.3, 0.1, 0.2, 1), visibility 0.45s;
+}
+
+/* The drawing's inner frame */
+.world-featured::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(207, 230, 255, 0.6);
   pointer-events: none;
 }
 
-.region-shape path {
-  stroke-width: 1.5;
-  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
-  fill: color-mix(in srgb, var(--accent) 7%, rgba(6, 21, 45, 0.55));
-  transition: stroke 0.3s, fill 0.3s;
-}
+.world-featured.away { transform: translateY(-110%); visibility: hidden; }
 
-.region.planned .region-shape path {
-  stroke-dasharray: 6 5;
-  stroke: color-mix(in srgb, var(--accent) 28%, transparent);
-  fill: color-mix(in srgb, var(--accent) 3%, rgba(6, 21, 45, 0.4));
-}
-
-.region.selected .region-shape path {
-  stroke: var(--accent);
-  fill: color-mix(in srgb, var(--accent) 12%, rgba(6, 21, 45, 0.6));
-}
-
-/* Colour that bleeds past the border so neighbouring groups blend into one heatmap */
-.region-heat {
-  position: absolute;
-  inset: -70px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
-}
-
-.region.planned .region-heat {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 9%, transparent), transparent);
-}
-
-.region-inner {
-  position: absolute;
-}
-
-.region-head {
-  position: absolute;
-  left: 4px;
-  top: 0;
-  width: 100%;
-  height: 112px;
-  cursor: pointer;
-}
-
-.region-head h3 {
-  display: inline-block;
-  font-size: 1.1rem;
+.featured-title {
+  flex: none;
+  display: grid;
+  align-content: center;
+  margin: 5px 0 5px 5px;
+  padding: 0 1.1rem;
+  border-right: 1px solid rgba(207, 230, 255, 0.6);
+  font: 700 1.05rem/1.25 var(--font-tech);
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--accent);
-  margin-top: 0.7rem;
+  color: #eaf5ff;
 }
 
-.region-meta {
-  margin-left: 0.6rem;
-  font-size: 0.62rem;
-  color: var(--bp-bg-deep);
-  background: var(--accent);
-  padding: 0.05rem 0.45rem;
-  border-radius: 8px;
-  vertical-align: middle;
-}
+.featured-row { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-evenly; padding: 0 0.75rem; }
 
-.region.planned .region-meta { background: transparent; color: var(--accent); border: 1px solid var(--accent); opacity: 0.8; }
-
-.region-head p {
-  margin-top: 0.3rem;
-  max-width: 90%;
-  font-size: 0.74rem;
-  line-height: 1.35;
-  color: #8ab4e1;
-}
-
-.region-slots {
+/* Each tile sits in a drafting frame with corner marks */
+.featured-row .tile { position: relative; flex: none; width: 100px; height: 100px; }
+.featured-row .tile::before {
+  content: '';
   position: absolute;
-  left: 0;
+  inset: 0;
+  --c: #cfe6ff;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / 12px 1.5px, linear-gradient(var(--c) 0 0) 0 0 / 1.5px 12px,
+    linear-gradient(var(--c) 0 0) 100% 0 / 12px 1.5px, linear-gradient(var(--c) 0 0) 100% 0 / 1.5px 12px,
+    linear-gradient(var(--c) 0 0) 0 100% / 12px 1.5px, linear-gradient(var(--c) 0 0) 0 100% / 1.5px 12px,
+    linear-gradient(var(--c) 0 0) 100% 100% / 12px 1.5px, linear-gradient(var(--c) 0 0) 100% 100% / 1.5px 12px;
+  background-repeat: no-repeat;
+}
+.featured-row .tile-card { inset: 5px; border-radius: 10px; }
+.featured-row .tile-label { min-height: 20px; padding: 2px 4px 3px; font-size: 11px; }
+
+/* Regions: one coloured block per group */
+.region {
+  position: absolute;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--accent) 20%, #06152d);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
-/* Zoomed far out the labels would be unreadable, so the region names take over */
-.world.far .region-head { height: 112px; }
-.world.far .region-head h3 { font-size: 2.6rem; margin-top: 0.2rem; letter-spacing: 3px; }
-.world.far .region-head p, .world.far .region-meta { display: none; }
-.world.far .tile-label { display: none; }
+.region-slots { position: absolute; transform-origin: 0 0; }
 
-/* Tiles */
+/* The cover: the group's colour over all its tiles, with its name across it. It fades away when the group opens. */
+.region-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 80%, #0a1c40) 62%, transparent);
+  box-shadow: inset 0 0 0 3px var(--accent);
+  cursor: pointer;
+  transition: opacity 0.35s, background-color 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.region-name {
+  font: 600 60px/1 'Fredoka', ui-rounded, system-ui, sans-serif;   /* the size is set per group by worldFitNames */
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.16em #071630;
+  paint-order: stroke fill;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.region-cover:hover, .region-cover:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 80%, #0a1c40) 40%, transparent);
+  box-shadow: inset 0 0 0 6px #fff;
+}
+
+.region-cover:hover .region-name, .region-cover:focus-visible .region-name { transform: scale(1.05); }
+.region.open .region-cover { opacity: 0; pointer-events: none; }
+.region.open { z-index: 1; }   /* so a hovered tile can rise over the neighbours */
+
+/* Tiles: a Blender scene filling a rounded card, with the name on a plate in the scene's own dark colour (--cap) */
 .tile {
   position: absolute;
-  width: 112px;
-  height: 112px;
+  width: 128px;
+  height: 128px;
   padding: 0;
   border: 0;
   background: none;
@@ -931,77 +918,52 @@ body.on-splash header { backdrop-filter: none; }
   -webkit-tap-highlight-color: transparent;
 }
 
-.tile:hover, .tile:focus-visible, .tile.selected { z-index: 10; outline: none; }
-
-/* Connectors to the tile on the left and the tile above. The glow is baked into a gradient (no blurred box-shadow per connector). */
-.tile::before, .tile::after {
-  content: '';
-  position: absolute;
-  display: none;
-  opacity: 0.45;
-  transition: opacity 0.25s;
-  pointer-events: none;
-}
-
-.tile::before {
-  right: 100%; top: calc(50% - 5px); width: 16px; height: 12px;
-  background: linear-gradient(to bottom, transparent 8%, color-mix(in srgb, var(--accent) 16%, transparent) 33%, var(--accent) 41.7% 58.3%, color-mix(in srgb, var(--accent) 16%, transparent) 67%, transparent 92%);
-}
-.tile::after {
-  bottom: 100%; left: calc(50% - 5px); width: 12px; height: 16px;
-  background: linear-gradient(to right, transparent 8%, color-mix(in srgb, var(--accent) 16%, transparent) 33%, var(--accent) 41.7% 58.3%, color-mix(in srgb, var(--accent) 16%, transparent) 67%, transparent 92%);
-}
-.tile.has-left::before, .tile.has-up::after { display: block; }
+.tile:hover, .tile:focus-visible { z-index: 5; outline: none; }
 
 .tile-card {
   position: absolute;
-  inset: 0;
+  inset: 4px;
   display: block;
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--accent) 60%, var(--machinery-border));
-  background: var(--bp-bg-panel);
-  border-radius: 14px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.28s, border-color 0.2s;
+  border-radius: 16px;
+  background: var(--cap, var(--bp-bg-panel));
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.28s;
 }
 
-.tile-art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.tile-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; pointer-events: none; }
-.tile-empty { font-size: 2rem; color: var(--bp-cyan-dim); }
+.tile-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; pointer-events: none; }
+.tile-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; color: var(--bp-cyan-dim); }
 
 .tile-label {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0.25rem 0.35rem;
-  background: linear-gradient(transparent, rgba(6, 21, 45, 0.92) 60%);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.15;
+  display: grid;
+  place-items: center;
+  min-height: 25px;
+  padding: 3px 6px 4px;
+  background: var(--cap, #0a1f3d);
+  color: #fff;
+  font: 600 12.5px/1.05 'Fredoka', ui-rounded, system-ui, sans-serif;
   text-align: center;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  text-wrap: balance;
 }
 
-.tile:hover .tile-card, .tile:focus-visible .tile-card, .tile.selected .tile-card {
-  transform: translateY(-14px) scale(1.12);
-  border-color: var(--accent);
-  box-shadow: 0 18px 24px rgba(0, 0, 0, 0.55), 0 0 22px color-mix(in srgb, var(--accent) 65%, transparent);
+.tile-label span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+.tile:hover .tile-card, .tile:focus-visible .tile-card {
+  transform: translateY(-3px) scale(1.07);
+  box-shadow: 0 0 0 2.5px #fff, 0 10px 18px rgba(0, 0, 0, 0.5);
 }
 
-.tile:hover .tile-art img, .tile:focus-visible .tile-art img { transform: scale(1.1); }
-.tile:hover .tile-label, .tile:focus-visible .tile-label, .tile.selected .tile-label { color: var(--accent); }
-.tile:hover::before, .tile:hover::after, .tile.selected::before, .tile.selected::after { opacity: 1; }
-.tile:active .tile-card { transform: translateY(-6px) scale(1.04); }
+.tile:hover .tile-art, .tile:focus-visible .tile-art { transform: scale(1.07); }
+.tile:active .tile-card { transform: scale(1.02); }
 
-/* Selected empty slot */
+/* Where a dragged tile will land */
 .cell-cursor {
   position: absolute;
-  width: 112px;
-  height: 112px;
+  width: 128px;
+  height: 128px;
   border: 2px solid var(--accent);
   border-radius: 14px;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -1026,175 +988,52 @@ body.on-splash header { backdrop-filter: none; }
   50% { opacity: 1; }
 }
 
-/* Search: dim everything that is not a match */
+/* Search: matches light up, and the covers of their groups turn clear */
 .world.searching .tile:not(.match) { opacity: 0.25; }
-.world.searching .tile.match .tile-card { border-color: var(--accent); box-shadow: 0 0 16px var(--accent); }
+.world.searching .tile.match .tile-card { box-shadow: 0 0 0 4px #fff; }
+.world.searching .region:not(.has-match, .open) .region-cover { opacity: 0.45; }
+.world.searching .region.has-match:not(.open) .region-cover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.world.searching .region.has-match:not(.open) .region-name { opacity: 0.35; }
 
-/* Details panel */
-.world-panel {
-  right: 1rem;
-  top: 4.25rem;
-  bottom: 1rem;
-  width: 340px;
-  overflow-y: auto;
-  padding: 1.1rem;
-  background: rgba(6, 21, 45, 0.94);
-  border: 1px solid var(--accent);
-  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent);
-  animation: panel-in 0.3s ease-out;
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-.world-panel[hidden] { display: none; }
-
-@keyframes panel-in {
-  from { opacity: 0; transform: translateX(24px); }
-}
-
-.panel-close {
-  position: absolute;
-  right: 0.6rem;
-  top: 0.6rem;
-  background: none;
-  border: 1px solid var(--bp-cyan-dim);
-  color: var(--bp-cyan);
-  width: 1.9rem;
-  height: 1.9rem;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.panel-kicker { display: block; font-size: 0.62rem; letter-spacing: 2px; color: var(--accent); }
-.panel-group h3 { font-size: 1.2rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin: 0.1rem 0 0.3rem; }
-.panel-group p, .panel-tile p { font-size: 0.78rem; color: #b6d3f2; line-height: 1.45; }
-.panel-stats { margin: 0.6rem 0; font-size: 0.72rem; color: #8ab4e1; }
-.panel-stats strong { color: var(--accent); }
-.panel-soon { font-size: 0.74rem; color: #8ab4e1; padding: 0.5rem 0; }
-
-.panel-members { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 0.9rem; }
-
-.panel-member {
-  position: relative;
-  aspect-ratio: 1;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  border-radius: 8px;
-  background: var(--bp-bg-panel);
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.panel-member.on { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
-.panel-member img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.panel-member span { display: none; }
-
-.panel-tile {
-  margin-top: 0.4rem;
-  padding-top: 0.9rem;
-  border-top: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-.panel-art { aspect-ratio: 4 / 3; margin-bottom: 0.7rem; border: 1px solid var(--accent); border-radius: 10px; overflow: hidden; background: var(--bp-bg-panel); }
-.panel-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.panel-tile h4 { font-size: 1.05rem; margin: 0.1rem 0 0.35rem; }
-.panel-open { width: 100%; margin-top: 0.8rem; }
-.panel-note { display: block; margin-top: 0.4rem; font-size: 0.64rem; color: #6f96c2; text-align: center; }
+/* Rearranging: the covers are off, but the names stay faintly readable over the tiles */
+.world.arranging .region.open .region-cover { opacity: 0.35; background: none; }
+.world.arranging .tile { cursor: grab; }
+.world.arranging .region.dragging-from { z-index: 2; }
+.world.arranging .tile.dragging { cursor: grabbing; z-index: 40; opacity: 0.92; pointer-events: none; will-change: transform; }
 
 @media (max-width: 760px) {
-  .world-title { left: 0.5rem; top: 0.5rem; width: calc(100% - 3.9rem); padding: 0.4rem; }
-  .world-title .bp-input { padding: 0.3rem 0.5rem; font-size: 0.74rem; }
-  .world-sort { margin-top: 0.3rem; }
-  .world-controls { right: 0.5rem; top: 0.5rem; gap: 0.25rem; }
-  .world-controls .btn { width: 2.1rem; height: 2.1rem; }
-  .world-title h2, .world-title p { display: none; }
-  .world.has-selection .world-title { display: none; }
-  .world-minimap { display: none; }
-  .world-hint { bottom: 0.6rem; max-width: calc(100% - 1.5rem); }
-  /* Bottom sheet; the camera centres the selection in the half of the screen above it */
-  .world-panel {
-    left: 0.6rem;
-    right: 0.6rem;
-    top: auto;
-    bottom: 0.6rem;
-    width: auto;
-    height: calc(54% - 0.6rem);
-    animation: none;
+  .world-featured { top: 48px; height: 116px; display: block; }
+  .featured-title { display: block; margin: 0; padding: 9px 12px 0; border: 0; font-size: 0.72rem; line-height: 1; }
+  /* Still one row: it scrolls sideways */
+  .featured-row { justify-content: flex-start; gap: 6px; margin: 3px 6px 0; padding: 2px 6px 0; overflow-x: auto; scrollbar-width: none; }
+  .featured-row::-webkit-scrollbar { display: none; }
+  .featured-row .tile { width: 84px; height: 84px; }
+  .world-bar { height: 48px; gap: 0.5rem; padding: 0 0.5rem; }
+  .world-back { padding: 0.45rem 0.6rem; }
+  .world-where h2 { font-size: 1rem; }
+  .world-where p { font-size: 0.66rem; }
+  /* The tools fold away behind one button */
+  .world-tools-toggle { display: block; flex: none; padding: 0.45rem 0.7rem; font-size: 0.74rem; }
+  .world-tools { display: none; }
+  .world-tools.open {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding: 0.5rem;
+    background: rgba(6, 21, 45, 0.97);
+    border-bottom: 1px solid var(--bp-cyan-dim);
   }
+  .world-tools.open input { grid-column: 1 / -1; font-size: 16px; }   /* 16px: phones zoom the page into smaller inputs */
+  .world-tools input, .world-tools select { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile-card, .tile-art img, .region, .world-hint { transition: none; }
+  .tile-card, .tile-art, .region-cover, .region-name, .world-featured { transition: none; }
   .cell-cursor::after { animation: none; }
-  .world-panel { animation: none; }
 }
-
-/* Experimental view: tiles touch, pro artwork fills the whole cell */
-.world.exp .tile { width: 128px; height: 128px; }
-.world.exp .tile-card { border: 0; border-radius: 0; box-shadow: none; background: #000; }
-.world.exp .tile.has-pro .tile-label { display: none; }
-.world.exp .tile.has-pro .tile-card { background: transparent; }   /* pro art has chamfered, transparent corners: no black box behind it */
-.tile-sprite { position: absolute; inset: 0; background-repeat: no-repeat; pointer-events: none; display: none; }
-.world.exp .tile.has-sprite .tile-sprite { display: block; }
-.world.exp .tile.has-sprite .tile-art img { visibility: hidden; }
-.world.exp .tile:hover, .world.exp .tile:focus-visible, .world.exp .tile.selected { z-index: 2; }
-.world.exp .tile:hover .tile-card, .world.exp .tile:focus-visible .tile-card, .world.exp .tile.selected .tile-card {
-  transform: scale(1.06);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 65%, transparent);
-}
-.world.exp .tile:active .tile-card { transform: scale(1.02); }
-
-/* v2 hover tiles: shared base tile, text label and slot number, and a hologram layer that pops out past the frame */
-.tile-base, .tile-slot, .tile-obj { display: none; pointer-events: none; }
-.world.exp .tile.has-3d .tile-card { overflow: visible; background: transparent; }
-.world.exp .tile.has-3d .tile-art img { visibility: hidden; }
-.world.exp .tile.has-3d:hover, .world.exp .tile.has-3d:focus-visible { z-index: 5; }
-.world.exp .tile.has-3d .tile-base { display: block; position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; }
-.world.exp .tile.has-3d .tile-obj { display: block; position: absolute; left: 50%; top: 42%; background-repeat: no-repeat; }
-.world.exp .tile.has-3d .tile-obj.on { will-change: transform; }   /* only tiles popping out or turning get a layer (JS toggles .on) */
-.world.exp .tile.has-3d .tile-slot {
-  display: flex; align-items: center; position: absolute; left: 14%; top: 10%; width: 25%; height: 8%; padding-left: 4px;
-  font: 600 8px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.04em; color: #3fe6ff;
-}
-/* Name plate: a solid, riveted metal-and-glass plaque with a lit top edge, so the name reads against any model */
-.world.exp .tile.has-3d .tile-label {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; box-sizing: border-box; text-align: center;
-  left: 6%; right: 6%; bottom: 4.5%; padding: 3px 10px; white-space: normal; border-radius: 4px;
-  border: 1px solid color-mix(in srgb, var(--accent) 75%, #0a1f3d);
-  background:
-    radial-gradient(circle at 5px 50%, #8fb4d8 0 1px, #1c3a62 1.6px, transparent 2.2px),
-    radial-gradient(circle at calc(100% - 5px) 50%, #8fb4d8 0 1px, #1c3a62 1.6px, transparent 2.2px),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
-    linear-gradient(#15335c, #08182f 55%, #050f20);
-  box-shadow: inset 0 1px 0 rgba(160, 215, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.55), 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent);
-  font: 700 12px/1.1 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; text-shadow: 0 1px 1px #000;
-}
-.world.exp .tile.has-3d:hover .tile-label, .world.exp .tile.has-3d:focus-visible .tile-label { color: #fff; }
-
-/* Sort change: holograms flicker off, tiles glide (worldSortTo), holograms flicker on. --fd staggers each tile. */
-.world.holo-out .tile-obj, .world.holo-out .tile-slot { animation: holo-off 0.42s steps(1, end) var(--fd, 0ms) forwards; }
-.world.holo-hidden .tile-obj, .world.holo-hidden .tile-slot { opacity: 0; }
-.world.holo-in .tile-obj, .world.holo-in .tile-slot { animation: holo-on 0.52s steps(1, end) var(--fd, 0ms) backwards; }
-@keyframes holo-off { 0% { opacity: 1; } 12% { opacity: 0.25; } 24% { opacity: 1; } 40% { opacity: 0.1; } 52% { opacity: 0.75; } 66% { opacity: 0; } 78% { opacity: 0.4; } 100% { opacity: 0; } }
-@keyframes holo-on { 0% { opacity: 0; } 14% { opacity: 0.8; } 26% { opacity: 0.05; } 40% { opacity: 0.9; } 52% { opacity: 0.2; } 68% { opacity: 1; } 80% { opacity: 0.5; } 100% { opacity: 1; } }
-
-/* Sort and rearrange */
-.world-sort { display: flex; gap: 0.35rem; margin-top: 0.4rem; }
-.world-sort select { flex: 1; min-width: 0; padding: 0.35rem 0.4rem; font-size: 0.72rem; }
-.world-sort .btn { padding: 0.3rem 0.6rem; font-size: 0.72rem; white-space: nowrap; }
-.world-sort .btn[aria-pressed="true"] { background: var(--bp-cyan); color: #04101f; }
-.world-sort .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.world.arranging .tile { cursor: grab; }
-.world.arranging .tile.dragging { cursor: grabbing; z-index: 40; opacity: 0.92; pointer-events: none; will-change: transform; }
-.world.exp .cell-cursor { width: 128px; height: 128px; }
-.world-sort [hidden] { display: none; }
-
-/* Search / sort tools start collapsed behind one button */
-.world-tools-toggle { width: 100%; padding: 0.35rem 0.6rem; font-size: 0.72rem; text-align: left; }
-.world-tools-toggle.open span { display: inline-block; transform: rotate(180deg); }
-.world-tools { margin-top: 0.4rem; }
-.world-tools[hidden] { display: none; }
 
 /* Keyboard access: skip link and visible focus */
 .skip-link { position: absolute; left: 0.5rem; top: -4rem; z-index: 10000; padding: 0.5rem 0.9rem; background: var(--bp-cyan); color: #000; font-weight: 700; text-decoration: none; border-radius: 4px; }

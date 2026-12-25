@@ -712,7 +712,7 @@ const GENERATORS = [
   {
     slot: 200,
     title: 'Food Tower',
-    bundle: 'toys',
+    bundle: 'games',
     category: 'GAMES // STACKING',
     thumbnailUrl: 'assets/thumbnails/food-tower.svg',
     programUrl: 'programs/food-tower.html',
@@ -1107,207 +1107,207 @@ const GENERATORS = [
   },
   {
     slot: 166,
-    title: 'Flexi Chick',
+    title: 'Articulated Chick',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-chick.svg',
     programUrl: 'programs/flexi-baby-chick.html',
     description: 'A plump baby chick with a tilting head, a three-piece wiggly body, hinged wings and little three-toed feet, and a wardrobe to play with. Pick from 37 pieces in the Dress Up tab: hats, glasses, scarves and bow ties, outfits, things to hold and shoes, each with its own colours, or press Surprise me. The chick hops, twirls and flaps as you edit. The body and wings print in place; the head and legs click in afterwards. Unprinted so far.'
   },
   {
     slot: 167,
-    title: 'Flexi Octopus',
+    title: 'Articulated Octopus',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-octopus.svg',
     programUrl: 'programs/flexi-baby-octopus.html',
     description: 'A big-eyed baby octopus with a beaded topknot and eight bendy arms that prints in place in one go, and a wardrobe to play with. Pick from 35 pieces in the Dress Up tab: hats, glasses, scarves, a swim ring or a tutu, socks and rain boots for the arms and things to hold, each with its own colours, or press Surprise me. Choose the number of arms and links, the top of the head and the face. The octopus waves and twirls as you edit. Unprinted so far.'
   },
   {
     slot: 168,
-    title: 'Flexi Penguin',
+    title: 'Articulated Penguin',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-penguin.svg',
     programUrl: 'programs/flexi-baby-penguin.html',
     description: 'A round-eyed baby penguin with a banded body that bends at the waist and flippers that flap, and a wardrobe to play with. Pick from 38 pieces in the Dress Up tab: hats, glasses, scarves, outfits from a striped sweater to a raincoat, shoes and things to hold, each with its own colours, or press Surprise me. Choose the face markings, from king to rockhopper, the crest and the beak. The body prints lying on its back with its joints in place; the head and feet click in afterwards. Unprinted so far.'
   },
   {
     slot: 169,
-    title: 'Flexi Dragon',
+    title: 'Articulated Dragon',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-dragon.svg',
     programUrl: 'programs/flexi-baby-dragon.html',
     description: 'A big-eyed baby dragon with turning legs, folding wings and a long jointed tail. Mix eight horns, six ears, crests, snouts, five kinds of wings, back spikes and tail tips, then dress it up with hats, glasses, a saddle or backpack, boots, tail bows and bells, each with its own colours, or press Surprise me. It flaps, waves and shimmies as you edit. The body prints in one go with its legs and tail in place; the head and wings click in afterwards. Unprinted so far.'
   },
   {
     slot: 170,
-    title: 'Flexi Scorpion',
+    title: 'Articulated Scorpion',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-scorpion.svg',
     programUrl: 'programs/flexi-baby-scorpion.html',
     description: 'A round-headed baby scorpion with big soft pincers, eight bendy legs and a beaded tail that curls over its back on screen. Pick hats, glasses, scarves, saddles, jumpers, wings, socks and things to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the pincers, tail tip, markings and number of links. It snaps, scuttles and wiggles as you edit. Prints flat in one go. Unprinted so far.'
   },
   {
     slot: 171,
-    title: 'Flexi Snake',
+    title: 'Articulated Snake',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-snake.svg',
     programUrl: 'programs/flexi-baby-snake.html',
     description: 'A smiling baby snake with a long chain of rounded links that prints as a flat spiral in one go. Pick hats, glasses, scarves, a full-length striped jumper, party lights, garlands, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the length from 18 to 54 links, the pattern, tail tip, tongue and face. It slithers and bobs as you edit. Unprinted so far.'
   },
   {
     slot: 172,
-    title: 'Flexi Cat',
+    title: 'Articulated Cat',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-cat.svg',
     programUrl: 'programs/flexi-baby-cat.html',
     description: 'A big-eyed sitting baby kitten with turning legs and a jointed tail. Choose the coat, from tuxedo to calico, ears, whiskers and tail tip, then dress it up with hats, glasses, collars, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It purrs, nods and swishes as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
   },
   {
     slot: 173,
-    title: 'Flexi Crocodile',
+    title: 'Articulated Crocodile',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
     programUrl: 'programs/flexi-baby-crocodile.html',
     description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go. Unprinted so far.'
   },
   {
     slot: 184,
-    title: 'Flexi Whale',
+    title: 'Articulated Whale',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-whale.svg',
     programUrl: 'programs/flexi-whale.html',
     description: 'A big-eyed baby whale in three species: a blue humpback with head bumps, a pleated white throat and long knobbly flippers, a black and white orca with a tall fin and eye patches, or a white and aqua beluga with a round forehead and a smile. The body is a chain of jointed links with two turning flippers and a flat fluke, all printed in place in one go. Pick hats, glasses, scarves, jumpers, wings, tail bows and things to hold in the Dress Up tab, each with its own colours, or press Surprise me. Choose the fin, markings, mouth, fluke shape and number of links. It nods and sways as you edit. Unprinted so far.'
   },
   {
     slot: 178,
-    title: 'Flexi Fish',
+    title: 'Articulated Fish',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-fish-v2.svg',
     programUrl: 'programs/flexi-fish-v2.html',
-    description: 'A big-eyed flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body, ribbed fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side, and the manta flaps its jointed wings. Prints in one piece with the joints in place. Unprinted so far.'
+    description: 'A big-eyed articulated fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body, ribbed fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side, and the manta flaps its jointed wings. Prints in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 177,
-    title: 'Flexi Seahorse',
+    title: 'Articulated Seahorse',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-seahorse.svg',
     programUrl: 'programs/flexi-baby-seahorse.html',
     description: 'A big-eyed seahorse that stands up on a ringed body, with webbed crests, a flared snout, a head that turns and a jointed tail that coils. Prints standing in one piece, with a small support under the jaw. Pick the body style (smooth, ringed, spiny or knobbly), crest, dorsal fin, snout length, tail tip and markings, from the pygmy to the spiky seahorse. Dress it up with hats, glasses, scarves, body wear and things for the tail to hold in the Dress Up tab, each with its own colours, or press Surprise me. Unprinted so far.'
   },
   {
     slot: 185,
-    title: 'Flexi Grasshopper',
+    title: 'Articulated Grasshopper',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-grasshopper.svg',
     programUrl: 'programs/flexi-grasshopper.html',
     description: 'A big-eyed grasshopper with ringed antennae, a neck shield, long veined wings, a striped abdomen and big hind legs. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colours, or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 186,
-    title: 'Flexi Beetle',
+    title: 'Articulated Beetle',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-beetle.svg',
     programUrl: 'programs/flexi-beetle.html',
     description: 'A chunky beetle with a painted dome of a shell in slices, standing antennae and six sturdy legs that swing at the hip and bend at the hip, knee and ankle, so it can stand up. Choose a rhino horn or stag jaws, shell markings and trim, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 187,
-    title: 'Flexi Caterpillar',
+    title: 'Articulated Caterpillar',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-caterpillar.svg',
     programUrl: 'programs/flexi-caterpillar.html',
     description: 'A plump rainbow caterpillar with a big smiling head, two little arms, fat round rings with a pair of hinged legs each, and a tail with a face of its own. Pick the ring colours, patterns, antennae and tail, then dress it up with hats, scarves, jumpers and things to hold, or press Surprise me. Prints in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 188,
-    title: 'Flexi Ant',
+    title: 'Articulated Ant',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-ant.svg',
     programUrl: 'programs/flexi-ant.html',
     description: 'A cute ant with a big round head, bent antennae, six long legs, a thin waist and a round striped abdomen that can hang down. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
   },
   {
     slot: 179,
-    title: 'Flexi Crow & Raven',
+    title: 'Articulated Crow & Raven',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-crow.svg',
     programUrl: 'programs/flexi-crow.html',
     description: 'A sleek crow with layered feathers and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (crow, raven, jackdaw, magpie or blue jay), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 180,
-    title: 'Flexi Seagull',
+    title: 'Articulated Seagull',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-seagull.svg',
     programUrl: 'programs/flexi-seagull.html',
     description: 'A plump seagull with webbed feet, a big smiling bill and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (herring gull, black-headed gull, Arctic tern or puffin) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 181,
-    title: 'Flexi Chicken',
+    title: 'Articulated Chicken',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-chicken.svg',
     programUrl: 'programs/flexi-chicken.html',
     description: 'A round hen with a comb, wattles and an upright tail, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (hen, rooster, silkie or speckled hen), a comb or crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 182,
-    title: 'Flexi Falcon',
+    title: 'Articulated Falcon',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-falcon.svg',
     programUrl: 'programs/flexi-falcon.html',
     description: 'A proud bird of prey with a hooked bill, a frown and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (falcon, kestrel, bald eagle or owl) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 183,
-    title: 'Flexi Pigeon',
+    title: 'Articulated Pigeon',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-pigeon.svg',
     programUrl: 'programs/flexi-pigeon.html',
     description: 'A plump pigeon with a feathered collar and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (pigeon, street pigeon, white dove, fantail or pouter), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colours, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
   },
   {
     slot: 176,
-    title: 'Flexi Monkey',
+    title: 'Articulated Monkey',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-monkey.svg',
     programUrl: 'programs/flexi-baby-monkey.html',
     description: 'A big-eyed sitting baby monkey with round ears, a face patch, a curly tail and arms and legs that bend at the elbows, wrists, knees and ankles. Choose the fur, face patch, ears, hair tuft, belly patch and tail tip, from capuchin to snow monkey to sock monkey, then dress it up with hats, glasses, scarves, a backpack, socks, boots, tail bows and a banana to hold, each with its own colours, or press Surprise me. It nods, waves and swishes its tail as you edit. Prints sitting up in one piece with every joint in place, with little or no support. Unprinted so far.'
   },
   {
     slot: 174,
-    title: 'Flexi Dog',
+    title: 'Articulated Dog',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-dog.svg',
     programUrl: 'programs/flexi-baby-dog.html',
     description: 'A big-eyed standing dog whose head turns, legs swing and body wiggles, with one to four bendy rings and a tail that can be a nub, a curl, a linked whip or a bushy linked plume. Pick a breed (French bulldog, corgi, dachshund, husky, pug, dalmatian and more) or build your own from five face shapes, five kinds of ears, cheek fur, folds and wrinkles, face masks, blazes, patches, spots, a fluffy chest, socks and painted nails, then dress it up with hats, glasses, collars, saddles, socks, boots and tail bows, each with its own colours, or press Surprise me. Prints standing in one piece with every joint in place; it needs small tree supports under the belly and chin. Unprinted so far.'
   },
   {
     slot: 175,
-    title: 'Flexi Lion',
+    title: 'Articulated Lion',
     bundle: 'flexi',
-    category: 'FLEXI // DRESS UP',
+    category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-lion.svg',
     programUrl: 'programs/flexi-baby-lion.html',
     description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, legs that bend at the elbows, wrists and ankles, and a jointed tail with a tuft. Choose the mane style (layered locks, wild, cub fluff, mohawk, lioness, or a mane of jointed segments that move), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colours, or press Surprise me. It nods and swishes its tail as you edit. Prints in one piece with every joint in place, with a small support under the beard and chin. Unprinted so far.'
@@ -1512,75 +1512,81 @@ const GENERATORS = [
   }
 ];
 
-// Group registry.. A group (BUNDLES) is a region of the homepage world map. Related groups sit next to
-// each other (Halloween beside Christmas), so the map reads like a heatmap of what exists.
-// Add a group by appending an entry; add a generator to it with the `bundle: '<group id>'` field
-// (a string, or an array for several groups) or the `generators` list.
-//   id / name / description: region header and search text
-//   accent: CSS hex colour of the region's tint, connectors and hover glow
-//   at / size: ignored. The homepage sizes each region to its tiles and packs regions in rings around the Workshop
-//       tile automatically (see docs/homepage.md), so a new group needs no coordinates.
-//   planned: true for a region with no generators yet. It shows as empty slots to be filled later.
+// The seven generators in the Featured bar at the top of the homepage, left to right.
+const FEATURED = ['SLOT-200', 'SLOT-66', 'SLOT-105', 'SLOT-165', 'SLOT-169', 'SLOT-123', 'SLOT-103'];
+
+// Group registry. A group (BUNDLES) is a coloured region of the homepage world map.
+// Add a group by appending an entry and naming its id in WORLD_PLAN (js/worldmap.js), which says where it sits; add a
+// generator to it with the `bundle: '<group id>'` field (a string, or an array for several groups) or the `generators` list.
+//   id / name / description: the group's address, its big title on the map, and search text
+//   accent: CSS hex colour of the region, its cover and glow
+//   planned: true for a region with no generators yet
 //   generators: optional ordered list of ids ('SLOT-01') to control tile order
+// The size of a region follows from its number of generators (see docs/homepage.md).
 const BUNDLES = [
-  // Holidays
-  { id: 'hanukkah', name: 'Hanukkah', accent: '#4a7dff', at: [0, 0], size: [4, 2],
-    description: 'A dreidel, a menorah, gelt coin chains, a menorah gear toy and a dreidel fidget spinner.' },
-  { id: 'halloween', name: 'Halloween', accent: '#ff8a1f', at: [0, 0], size: [4, 2],
-    description: 'A ghost, a pumpkin, a spider, a witch hat and a skull.',
-    generators: ['SLOT-02', 'SLOT-03', 'SLOT-05', 'SLOT-07', 'SLOT-01'] },
-  { id: 'christmas', name: 'Christmas', accent: '#ff4d6d', at: [4, 0], size: [4, 2],
-    description: 'A snowman builder, snowflakes, a tiered tree, a gift box and a gingerbread house.',
-    generators: ['SLOT-13', 'SLOT-08', 'SLOT-16', 'SLOT-06', 'SLOT-113'] },
-  { id: 'easter', name: 'Easter & Spring', accent: '#c4f04a', at: [8, 0], size: [3, 2],
-    description: 'Decorate eggs, hatch a chick, build a bunny and plant flowers.',
-    generators: ['SLOT-30', 'SLOT-31', 'SLOT-32', 'SLOT-33', 'SLOT-34', 'SLOT-35'] },
-  { id: 'valentines', name: "Valentine's", accent: '#ff6ec7', at: [0, 3], size: [2, 1],
-    description: 'Candy hearts with love notes and a fold-up card.',
-    generators: ['SLOT-28', 'SLOT-29'] },
-  { id: 'thanksgiving', name: 'Thanksgiving & Fall', accent: '#d9822b', at: [2, 3], size: [7, 1],
-    description: 'Turkeys, harvest decor, fall leaves and place cards.',
-    generators: ['SLOT-17', 'SLOT-22', 'SLOT-18', 'SLOT-20', 'SLOT-19', 'SLOT-21', 'SLOT-23'] },
-  { id: 'newyear', name: 'New Year & Party', accent: '#ffd400', at: [9, 3], size: [4, 1],
+  // Holidays, in calendar order (they run clockwise round the Workshop)
+  { id: 'newyear', name: 'New Year & Party', accent: '#ffd400',
     description: 'A countdown clock, confetti cannon, party hats and a whistle to blow.',
     generators: ['SLOT-24', 'SLOT-25', 'SLOT-26', 'SLOT-27'] },
-  { id: 'birthday', name: 'Birthdays', accent: '#b388ff', at: [16, 3], size: [4, 2],
-    description: 'Cakes, cupcakes, candles, pinatas, balloons, banners, a popper spinner and a crown.',
-    generators: ['SLOT-36', 'SLOT-37', 'SLOT-42', 'SLOT-38', 'SLOT-39', 'SLOT-40', 'SLOT-41', 'SLOT-43'] },
-  { id: 'stpatricks', name: "St. Patrick's Day", accent: '#3ddc84', at: [20, 3], size: [4, 1],
+  { id: 'valentines', name: "Valentine's", accent: '#ff6ec7',
+    description: 'Candy hearts with love notes and a fold-up card.',
+    generators: ['SLOT-28', 'SLOT-29'] },
+  { id: 'stpatricks', name: "St. Patrick's Day", accent: '#3ddc84',
     description: 'A pot of gold, a leprechaun hat, a lucky horseshoe and a clover chain.',
     generators: ['SLOT-51', 'SLOT-52', 'SLOT-53', 'SLOT-54'] },
-  { id: 'july4', name: 'Fourth of July', accent: '#5b8cff', at: [20, 5], size: [3, 1],
+  { id: 'easter', name: 'Easter & Spring', accent: '#c4f04a',
+    description: 'Decorate eggs, hatch a chick, build a bunny and plant flowers.',
+    generators: ['SLOT-30', 'SLOT-31', 'SLOT-32', 'SLOT-33', 'SLOT-34', 'SLOT-35'] },
+  { id: 'july4', name: 'Fourth of July', accent: '#5b8cff',
     description: 'A firework burst and a star-spangled star.',
     generators: ['SLOT-55', 'SLOT-56'] },
-  // Fidgets & personal
-  { id: 'fidgets', name: 'Fidgets & Clickers', accent: '#00e5ff', at: [12, 0], size: [6, 2],
+  { id: 'birthday', name: 'Birthdays', accent: '#b388ff',
+    description: 'Cakes, cupcakes, candles, pinatas, balloons, banners, a popper spinner and a crown.',
+    generators: ['SLOT-36', 'SLOT-37', 'SLOT-42', 'SLOT-38', 'SLOT-39', 'SLOT-40', 'SLOT-41', 'SLOT-43'] },
+  { id: 'halloween', name: 'Halloween', accent: '#ff8a1f',
+    description: 'A ghost, a pumpkin, a spider, a witch hat and a skull.',
+    generators: ['SLOT-02', 'SLOT-03', 'SLOT-05', 'SLOT-07', 'SLOT-01'] },
+  { id: 'thanksgiving', name: 'Thanksgiving & Fall', accent: '#d9822b',
+    description: 'Turkeys, harvest decor, fall leaves and place cards.',
+    generators: ['SLOT-17', 'SLOT-22', 'SLOT-18', 'SLOT-20', 'SLOT-19', 'SLOT-21', 'SLOT-23'] },
+  { id: 'hanukkah', name: 'Hanukkah', accent: '#4a7dff',
+    description: 'A dreidel, a menorah, gelt coin chains, a menorah gear toy and a dreidel fidget spinner.' },
+  { id: 'christmas', name: 'Christmas', accent: '#ff4d6d',
+    description: 'A snowman builder, snowflakes, a tiered tree, a gift box and a gingerbread house.',
+    generators: ['SLOT-13', 'SLOT-08', 'SLOT-16', 'SLOT-06', 'SLOT-113'] },
+  // Creatures and food
+  { id: 'flexi', name: 'Articulated Animals', accent: '#5eead4',
+    description: 'Big-eyed print-in-place articulated animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, whale, birds and bugs.',
+    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-174', 'SLOT-175', 'SLOT-176', 'SLOT-177', 'SLOT-178', 'SLOT-179', 'SLOT-180', 'SLOT-181', 'SLOT-182', 'SLOT-183', 'SLOT-184', 'SLOT-185', 'SLOT-186', 'SLOT-187', 'SLOT-188'] },
+  { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b',
+    description: 'Pets, wildlife, sea life and fantasy beasts.' },
+  { id: 'food', name: 'Play Food', accent: '#ff9e6d',
+    description: 'Berries, donuts, pizza, sushi, burgers, ice cream, tacos, macarons, fruit and bread for a toy kitchen.' },
+  // Play
+  { id: 'toys', name: 'Toys', accent: '#ff5252',
+    description: 'Puzzles, spinners and pieces to play with.' },
+  { id: 'games', name: 'Games', accent: '#ffcf33',
+    description: 'Play first, then print what you made.' },
+  { id: 'tabletop', name: 'Tabletop & Gaming', accent: '#8f9bff',
+    description: 'Minis, terrain, dice and tokens.' },
+  { id: 'fidgets', name: 'Fidgets & Clickers', accent: '#00e5ff',
     description: 'Print-in-place clickers, keycap pads, gears, sliders, spinners and rattles.',
     generators: ['SLOT-10', 'SLOT-12'] },
-  { id: 'personal', name: 'Personalised', accent: '#ffae00', at: [13, 3], size: [3, 1],
+  // Personal and home
+  { id: 'personal', name: 'Personalised', accent: '#ffae00',
     description: 'Name plates, keychains and trophies.',
     generators: ['SLOT-11'] },
-  // Home, craft & play
-  { id: 'pottery', name: 'Pottery', accent: '#00ff9d', at: [0, 5], size: [4, 2],
+  { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff',
+    description: 'Rings, pendants and charms.' },
+  { id: 'decor', name: 'Home & Decor', accent: '#4aa3ff',
+    description: 'Vases, lamps, frames and wall art.' },
+  { id: 'organization', name: 'Organisation', accent: '#38d6c4',
+    description: 'Trays, holders, stands and storage.' },
+  { id: 'pottery', name: 'Pottery', accent: '#00ff9d',
     description: 'Throw and sculpt clay vessels.',
     generators: ['SLOT-15'] },
-  { id: 'decor', name: 'Home & Decor', accent: '#4aa3ff', at: [4, 5], size: [4, 2],
-    description: 'Vases, lamps, frames and wall art.' },
-  { id: 'organization', name: 'Organisation', accent: '#38d6c4', at: [16, 6], size: [4, 2],
-    description: 'Trays, holders, stands and storage.' },
-  { id: 'toys', name: 'Toys & Games', accent: '#ff5252', at: [12, 5], size: [4, 2],
-    description: 'Puzzles, spinners and pieces to play with.' },
-  { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],
-    description: 'Planters, markers and plant stands.' },
-  { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
-    description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, whale, birds and bugs.',
-    generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-174', 'SLOT-175', 'SLOT-176', 'SLOT-177', 'SLOT-178', 'SLOT-179', 'SLOT-180', 'SLOT-181', 'SLOT-182', 'SLOT-183', 'SLOT-184', 'SLOT-185', 'SLOT-186', 'SLOT-187', 'SLOT-188'] },
-  { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
-    description: 'Pets, wildlife, sea life and fantasy beasts.' },
-  { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],
-    description: 'Rings, pendants and charms.' },
-  { id: 'tabletop', name: 'Tabletop & Gaming', accent: '#8f9bff', at: [12, 9], size: [4, 2],
-    description: 'Minis, terrain, dice and tokens.' }
+  { id: 'garden', name: 'Garden', accent: '#7bd34a',
+    description: 'Planters, markers and plant stands.' }
 ];
 
 const highestSlot = GENERATORS.reduce((max, g) => Math.max(max, g.slot), 0);
@@ -1617,6 +1623,6 @@ BUNDLES.forEach(b => {
   const rest = PROGRAMS.filter(p => p.programUrl && !grouped.has(p.id));
   if (rest.length) {
     rest.forEach(p => { p.bundles = (p.bundles || []).concat('more'); });
-    BUNDLES.push({ id: 'more', name: 'More', description: 'Generators not in a group yet.', accent: '#7ab3ff', size: [4, 1], generators: [], members: rest });
+    BUNDLES.push({ id: 'more', name: 'More', description: 'Generators not in a group yet.', accent: '#7ab3ff', generators: [], members: rest });
   }
 })();

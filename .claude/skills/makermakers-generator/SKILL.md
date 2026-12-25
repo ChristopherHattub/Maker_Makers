@@ -18,7 +18,7 @@ Sources of truth (read them before changing anything, they may have moved on sin
 4. **Check printability** with the script: `node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html ["Preset label"]`. Run it for the defaults and for every preset, plus slider extremes (temporarily edit values).
 5. **Register the slot and thumbnail** (below).
 6. **Verify live** with the checklist at the end. Do not report done without opening it in the preview.
-7. **Hologram tile**: render poster + atlas per `docs/hologram-tiles.md`.
+7. **Homepage tile**: write its Blender scene and render it per `docs/homepage-tiles.md` and `docs/tile-style-guide.md`.
 8. **Docs**: update `docs/slot-registry.md` (and `docs/file-structure.md` if needed). Commit only your own files (other work may be in the tree: stage by path, never `git add -A`).
 
 ## Mobile layout is mandatory and engine-owned
@@ -143,8 +143,8 @@ Every generator's **defaults and presets must print with no supports, or as few 
 - Use the next free slot; the `code` in the config (`MM-0NN`) matches the slot number. Add `bundle: '<bundle id>'` to put it in a map region (see Bundles below); without one it lands in the automatic "More" region. Record the slot in `docs/slot-registry.md`. the next free slot is 107.
 - Titles, categories and descriptions are plain text (the homepage escapes them; keep them free of markup).
 - A slot with `programUrl` gets a homepage tile and loads in the viewer; without `thumbnailUrl` the tile shows a plus sign.
-- **Thumbnail**: see the next section. File `assets/thumbnails/<kebab-name>.svg`, same name as the page. It is shown in the homepage details panel and the Workshop's Generators set, and its basename is the hologram tile id.
-- **Hologram tile**: every new generator also gets a rendered hover hologram on the homepage. Follow `docs/hologram-tiles.md` (render `tools/hologram.html?gen=<thumbnail id>&save=1`, then `scripts/build-holo.py`) and commit `assets/thumbnails/sprites/holo-<id>.webp` plus `manifest-v2.json`. Tune colour in `scripts/hologram-config.json`.
+- **Thumbnail**: see the next section. File `assets/thumbnails/<kebab-name>.svg`, same name as the page. It is shown in the Workshop's Generators set, and its basename is the homepage tile id.
+- **Homepage tile**: every generator gets a Blender scene of its own on the homepage: a `T(...)` entry in `tools/tile-art/scenes.py`, rendered and built as in `docs/homepage-tiles.md`. Until then the tile shows the SVG thumbnail.
 
 ## Thumbnail style
 
@@ -184,7 +184,7 @@ Blueprint look: deep navy, cyan lines/active states, green ("Find local printer"
 Start the dev server with the preview tool (`maker-makers`, port 5173, from `.claude/launch.json`; never run servers with Bash), then:
 
 - [ ] `programs/<name>.html` loads standalone: no console errors, model visible, header shows code/category/title.
-- [ ] Open from the homepage map: the tile shows its hologram on hover, the details panel shows the thumbnail, the viewer iframe loads the generator, Save STL and Send to Workshop work, no placeholder "NO GENERATOR LOADED".
+- [ ] Open from the homepage map: the tile shows its Blender scene, the viewer iframe loads the generator, Save STL and Send to Workshop work, no placeholder "NO GENERATOR LOADED".
 - [ ] Every slider and preset rebuilds the model with no gaps, spikes or inside-out faces; try min and max of each. Triangle count stays reasonable.
 - [ ] `check-mesh.mjs` passes for defaults and each preset.
 - [ ] Color tab: palette shows 8 swatches, part list is sensible with readable names, painting by click and from the list works, paint survives a slider change, the Parametric tab shows the same colors and its Colors button toggles them off.

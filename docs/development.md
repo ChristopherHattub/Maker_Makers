@@ -49,7 +49,7 @@ The port can also be set with the `PORT` environment variable. The default is 51
 There are no automated tests or linters for the site. Check by hand:
 
 1. Start `npm run dev`.
-2. Load the home screen. Check the map tiles, the hologram on hover, the details panel, search, sort and the header buttons.
+2. Load the home screen. Check the group covers, zooming in and out, a tile, search, sort and the header buttons.
 3. Open a generator and check the viewer, the iframe, Save STL and Send to Workshop.
 4. Open the Workshop. Add a shape and a generator, make a hole, undo it, save an STL, then reload and check that everything is still there.
 5. Open the printer map and search a ZIP code, a town and a state, then check the pins, the list and a popup.

@@ -8,7 +8,7 @@ The site is a single HTML page (`index.html`) with five screens that share one p
 index.html
  ├── Header (brand, screen buttons, "Printing Guides")
  ├── <main>
- │    ├── #splash-screen    generator world map (pannable regions of tiles, js/worldmap.js)
+ │    ├── #splash-screen    generator map (covered groups that zoom in, js/worldmap.js)
  │    ├── #viewer-screen    generator viewer (iframe + top bar)
  │    ├── #workshop-screen  Workshop 3D editor (js/workshop.js)
  │    ├── #map-screen       printer map (search, directory list, Leaflet)
@@ -19,7 +19,7 @@ index.html
 Script load order at the bottom of `index.html`:
 
 1. `js/programs.js` defines `GENERATORS`, `BUNDLES` and the `PROGRAMS` array built from them (the slot registry).
-2. `js/worldmap.js` holds the homepage world map (layout, camera, hologram hover tiles, minimap, sort and rearrange).
+2. `js/worldmap.js` holds the homepage world map (layout, group covers, zooming, tiles, sort and rearrange).
 3. `js/workshop.js` holds the Workshop editor. It loads three.js and the other `js/workshop-*.js` files itself the first time the Workshop opens ([workshop.md](workshop.md)).
 4. `js/guides.js` holds the printing guides list (`GUIDES`) and its search. `js/printer-map.js` holds the printer map, which loads its data when the screen is first opened. `js/app.js` holds the router and viewer. At the end of the file it runs `initSplash()`, then renders the current route.
 
@@ -32,7 +32,8 @@ Only one screen is visible at a time. Navigation sets `location.hash`; `renderRo
 | Hash | Renderer | Reached from | Notes |
 | --- | --- | --- | --- |
 | (none) | `renderSplash()` | `showSplashScreen()`, brand block, "Generators" | Blanks the generator iframe |
-| `#/generator/SLOT-NN` | `renderProgram(id)` | `openProgram(id)` (map tiles and panel) | Loads `programUrl` into the iframe with `location.replace` (no extra history entry) or shows the empty-bay message |
+| `#/group/<id>` | `renderSplash()` | A group on the map, `backToMap()` | The map zoomed into that group (`worldMapShown()` reads the id) |
+| `#/generator/SLOT-NN` | `renderProgram(id)` | `openProgram(id)` (map tiles) | Loads `programUrl` into the iframe with `location.replace` (no extra history entry) or shows the empty-bay message |
 | `#/workshop` | `renderWorkshop()` | Workshop tile, `sendToWorkshop()` | Calls `openWorkshop()` in `js/workshop.js` |
 | `#/map`, `#/map/TX` | `renderPrinterMap(code)` in `js/printer-map.js` | `showPrinterMapScreen()` | Loads the data and creates the Leaflet map on first open; a state code shows that state |
 
@@ -51,7 +52,7 @@ The generator runs on the same origin, so the viewer can reach into the iframe. 
 Everything on the hub and viewer is generated from data at load time:
 
 - `initSplash()` calls `initWorldMap()` in `js/worldmap.js`, which lays out every group in `BUNDLES` as a region of tiles on the world map (see [homepage.md](homepage.md)).
-- Selecting a tile opens a details panel; selecting it again (or "Open generator") calls `openProgram('SLOT-NN')`.
+- Selecting a group zooms into it (`#/group/<id>`); one click on a tile there calls `openProgram('SLOT-NN')`.
 
 Markup is built with template strings and assigned with `innerHTML`. The homepage map escapes generator and group text with `escapeHTML()`. The printer map does the same, and only follows `http(s)` links.
 

@@ -60,7 +60,7 @@ Choice parameters must not have digits in their names (the engine shows a slider
 ## Not done / unproven
 
 - Nothing has been physically printed: the 0.2 mm shim gap, tire cradles, the 0.3 mm wheel tolerance, panel seams, and thin parts (wings, mirrors, antenna, rim spokes).
-- The drawn thumbnail `assets/thumbnails/vehicle-maker.svg` still shows the Sedan Maker; the hologram tile and side-panel render show the new sedan.
+- The drawn thumbnail `assets/thumbnails/vehicle-maker.svg` still shows the Sedan Maker; the homepage tile and side-panel render show the new vehicles.
 
 ## Add-ons tab (parts catalog)
 

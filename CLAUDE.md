@@ -17,7 +17,7 @@ GitHub Pages serves the repo root straight from `main` (no workflow, `.nojekyll`
 
 ## Architecture in one screen
 
-- `index.html` holds five screens shown one at a time: `#splash-screen` (homepage world map), `#viewer-screen` (generator iframe), `#workshop-screen`, `#map-screen` (printer map) and `#guides-screen` (searchable printing guides, replaced the old idea-submission button). URL hash: none = homepage, `#/generator/SLOT-NN`, `#/workshop`, `#/map`, `#/guides`. See [docs/architecture.md](docs/architecture.md).
+- `index.html` holds five screens shown one at a time: `#splash-screen` (homepage world map), `#viewer-screen` (generator iframe), `#workshop-screen`, `#map-screen` (printer map) and `#guides-screen` (searchable printing guides, replaced the old idea-submission button). URL hash: none = homepage, `#/group/<id>` = homepage zoomed into a group, `#/generator/SLOT-NN`, `#/workshop`, `#/map`, `#/guides`. See [docs/architecture.md](docs/architecture.md).
 - `js/programs.js` is the data: `GENERATORS` (slots) and `BUNDLES` (groups). Everything on the homepage is built from it. [docs/generator-registry.md](docs/generator-registry.md), [docs/slot-registry.md](docs/slot-registry.md).
 - `js/worldmap.js` lays out and renders the homepage; `js/workshop.js` plus the lazily loaded `js/workshop-*.js` files are the Workshop editor; `js/app.js` is navigation and viewer; `js/printer-map.js` is the printer map; `js/guides.js` is the printing guides page (a `GUIDES` link list plus search). [docs/homepage.md](docs/homepage.md), [docs/workshop.md](docs/workshop.md).
 - Each generator is one page in `programs/` holding only config + `build()`. The shared engine `programs/shared/generator-core.js` + `generator.css` supplies the UI, Color tool, exports and phone layout. **Never restyle a generator page or write per-generator mobile CSS**; fix it in the engine for everyone. [docs/generator-styling.md](docs/generator-styling.md).
@@ -36,7 +36,7 @@ GitHub Pages serves the repo root straight from `main` (no workflow, `.nojekyll`
 - The Pin Maker, Crocs Faceplate and Sunglasses Maker (slots 103, 162, 154) share `programs/shared/parts-cute.js` and `parts-critters.js`; run `tools/wearables-v2/sweep.mjs` after a change. [docs/wearables-v2.md](docs/wearables-v2.md).
 - Play Food generators (slots 141-150) come from `tools/food-v2/` (`node tools/food-v2/build.mjs [name]`) on the tabletop page kit; never edit their pages by hand, and run its `check.mjs` after changing a shape. [docs/food-v2.md](docs/food-v2.md).
 - All 50 holiday and birthday generators (Halloween, Christmas, Hanukkah, New Year, Valentine's, Easter, St. Patrick's, July 4, Thanksgiving, birthdays) are built from `tools/holiday/` with `node tools/holiday/build.mjs [names]`; edit the sources and the Blender sculpts (`tools/holiday/blender/`), not their pages, and run `check.mjs` after a shape change. [docs/holiday-kit.md](docs/holiday-kit.md).
-- Hover holograms on homepage tiles are rendered from the real models (`tools/hologram.html`, `scripts/build-holo.py`). A new generator needs a hologram render. [docs/hologram-tiles.md](docs/hologram-tiles.md).
+- Homepage tiles are Blender scenes built round the real models (`tools/tile-art/`, one `T(...)` entry per generator, `scripts/build-tiles.py`). A new generator needs a scene and a render, in the style of [docs/tile-style-guide.md](docs/tile-style-guide.md). [docs/homepage-tiles.md](docs/homepage-tiles.md).
 
 ## Slots
 
@@ -47,9 +47,8 @@ Slots 1-75 are built (14 and 39 are unused gaps; 4, 9, 61 and 62 held the retire
 1. Page in `programs/<name>.html` from the skill's template; run `check-mesh.mjs` on defaults, every preset and slider extremes.
 2. Thumbnail `assets/thumbnails/<name>.svg` from `thumbnail-template.svg`.
 3. `GENERATORS` entry in `js/programs.js` with the next free slot and a `bundle`.
-4. Hologram tile (poster + atlas) via [docs/hologram-tiles.md](docs/hologram-tiles.md).
-5. Side-panel preview render (full colour) via [docs/homepage.md](docs/homepage.md#side-panel-previews-full-colour).
-6. Verify live (desktop and 375x667 / 390x844), then update [docs/slot-registry.md](docs/slot-registry.md).
+4. Homepage tile: a Blender scene in `tools/tile-art/scenes.py`, via [docs/homepage-tiles.md](docs/homepage-tiles.md).
+5. Verify live (desktop and 375x667 / 390x844), then update [docs/slot-registry.md](docs/slot-registry.md).
 
 Defaults and presets should print with no supports. Say in a slider label which extremes bring supports back.
 
@@ -119,7 +118,6 @@ JS: single quotes, semicolons, 2-space indent, `var`/function style inside gener
 - **Sunglasses Maker** (slot 154): second version, prints flat in three pieces; the arms click between springy prongs. The hinge swing is only simulated (`tools/wearables-v2/fit.mjs`), unprinted: the snap, the prongs' life and the fit are unproven. Not eye protection. [docs/sunglasses-maker.md](docs/sunglasses-maker.md).
 - **Cosmic Gem Gauntlet 2.0** (slot 140, archived, not on the live site): a wearable gauntlet picked with option buttons only (two styles, no sliders). The hand prints upright in one piece with 11 print-in-place hinges (cone pivots, 0.45 mm default clearance, bell rims resting 0.3 mm over a ledge); the cuff slides on and the gems press in. Print check clean on every preset and option (`tools/gauntlet2/sweep.mjs`), but unprinted: the hinge clearance, the finger fit, the cuff sleeve fit and the gem press fit are unproven, and the hand is 200 to 283 mm tall on the plate. [docs/cosmic-gem-gauntlet-2.md](docs/cosmic-gem-gauntlet-2.md).
 - **Play Food v2** (slots 141-150): ten generators rebuilt with picture menus, faces and hats. Unprinted; the burger toy's peg (0.35 mm), the ice cream pegs (0.2 mm), the cone stand and thin sprinkles, whiskers and seeds are unproven. A few large burgers keep small overhangs. [docs/food-v2.md](docs/food-v2.md).
-- **Hologram tiles are weak for some generators** (thin, flat or low-contrast models read poorly). Retune with `scripts/hologram-config.json` or re-render.
 - **Sculpt mode**: rebuilt Dec 2026. Nothing sculpted has been printed; strong brushes can fold the surface into itself, and added wings and horns usually need supports. [docs/sculpt-mode.md](docs/sculpt-mode.md).
 - **Workshop**: rebuilt Dec 2026 (holes, projects, drawing, print check and more). Merge, cut and holes can be rough on shapes with gaps; nothing made in it has been printed. [docs/workshop.md](docs/workshop.md).
 - **Printer map**: 184 verified listings, read once on 2026-12-25 (nine older ones in October); nothing rechecks them. None yet in MS, NM or ND, and the 340 makerspaces are an older OpenStreetMap export. [docs/printer-map.md](docs/printer-map.md).
