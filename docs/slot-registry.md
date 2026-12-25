@@ -50,6 +50,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 172 | Built: Articulated Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Articulated Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 200 | Built: Food Tower (stacking game, [food-tower.md](food-tower.md)). |
+| 202 | Built: Racetrack Builder ([racetrack-builder.md](racetrack-builder.md)). |
 | 184 | Built: Articulated Whale (dress-up articulated with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
 | 179 | Built: Articulated Crow & Raven (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
 | 180 | Built: Articulated Seagull (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
@@ -211,6 +212,7 @@ Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 162 | Shoe Faceplate Maker | jewelry | `shoe-faceplate-maker.html` (21 faces with loose eyes, hats and a name ribbon, held on by two snap buttons; built from `tools/shoe-v2/`; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
+| 202 | Racetrack Builder | toys | `racetrack-builder.html` (modular track pieces, props and a driving game on the built track; no sliders; built from `tools/racetrack/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
 | 166 | Articulated Chick | flexi | `flexi-baby-chick.html` (dress-up articulated chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |

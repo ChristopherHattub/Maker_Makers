@@ -208,6 +208,8 @@ T('gravity-walker', '#2a1f6b', ('#6fd8c0', '#f2ffd0', 'plain'), ('#ffb04a', 'pla
   lambda: (ramp(), palm(-1.7, 2.0, 0, 1.3), volcano(1.5, 4.4, 0, 1.1, '#8a5ac0'), motion(1.7, 0, 1.4)))
 T('vehicle-maker', '#5a1f14', ('#3f7ae0', '#ffcf9f', 'plain'), ('#4a4f6b', 'plain'), dict(k=2, yaw=34, fit=(3.3, 2.2)),
   lambda: (road_line(), pyramid(-1.3, 5, 0, 1.9, '#d9784a'), pyramid(1.5, 5.4, 0, 2.2, '#c9643f'), cone_t(1.6, -.2, 0, .5), cone_t(-1.65, .6, 0, .5), sun(1.0, 6, 3.7, .6), cactus(1.7, 1.8, 0, .9)))
+T('racetrack-builder', '#3a1a6b', ('#6a4be0', '#ffc2b0', 'rays', '#7a5cec'), ('#ffdca0', 'planks', '#f7d194'), dict(yaw=-56, pitch=8, fit=(3.25, 2.7), pos=(.08, .55, 0)),
+  lambda: (cone_t(1.55, -.35, 0, .55), cone_t(-1.6, 1.0, 0, .5), block(-1.5, 2.6, 0, .75, .8, '#ff5a7a'), block(-1.5, 2.6, .82, .6, .55, '#4cd97b'), block(1.8, 2.8, 0, .7, 1.1, '#ffd23f'), cloud(-1.1, 5, 3.4, .45), cloud(1.3, 5, 3.1, .35)))
 T('marble-run', '#7a1f45', ('#ffb0dc', '#fff0c8', 'spiral', '#ffbfe3'), ('#a8f0d8',), dict(k=1, yaw=14, fit=(2.5, 2.9)),
   lambda: (marble(-1.35, -.3, .3, '#4aa8ff'), marble(1.35, -.5, .24, '#ff5a7a'), marble(1.65, .3, .34, '#ffd23f'), lolly(-1.65, 1.0, 0, 1.0, '#ff7fb0'), lolly(1.75, 1.4, 0, 1.1, '#8a7bff')))
 T('food-tower', '#5a1a24', ('#4fc4e8', '#fff0c8', 'rays', '#66cdec'), ('#ff7f5b', 'checker', '#ffffff'), dict(yaw=10, fit=(2.3, 3.2), pos=(0, 0, 0)),

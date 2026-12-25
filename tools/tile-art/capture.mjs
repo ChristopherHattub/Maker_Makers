@@ -51,6 +51,7 @@ async function readModel() {
   return { pos: await b64(P), col: await b64(C), parts };
 }
 
+const START = { 'trophy-maker': '?start=grand', 'racetrack-builder': '?start=tile' };   // pages that open empty
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ready = () => window.MM_STAGE?.getModelData && (MM_STAGE.getModelData() || []).some(e => e.positions?.length);
 await Promise.all([0, 1, 2, 3].map(async () => {
@@ -61,7 +62,7 @@ await Promise.all([0, 1, 2, 3].map(async () => {
       const page = await browser.newPage({ viewport: { width: 500, height: 400 } });
       try {
         if (k) await page.addInitScript(useLook, label);
-        await page.goto(`http://localhost:5185/${job.url}${job.id === 'trophy-maker' ? '?start=grand' : ''}`);
+        await page.goto(`http://localhost:5185/${job.url}${START[job.id] || ''}`);
         await page.waitForFunction(ready, null, { timeout: 60000, polling: 200 });
         if (k && !(await page.evaluate(() => window.lookFound))) throw new Error('no look called ' + label);
         await page.waitForTimeout(600);

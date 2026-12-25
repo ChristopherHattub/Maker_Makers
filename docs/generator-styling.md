@@ -82,6 +82,7 @@ Keep those exact tags; the generator pages and tools rely on them.
 | `buildLater(params, api, done)` | no | For slow models built in a worker. Return false to have `build()` called at once, or true and later call `done(entries, finished)`, with a rough model first if you like. The old model stays up meanwhile, the print check waits, and exports and Send to Workshop call `build()` if the finished model is not there yet. An entry may carry `mesh` (`{ position, normal, index, lo, hi, mid }`, one paintable part) so the engine draws it as is, with `positions` as a getter; `entries.standing = true` skips the placing on the plate. See [flexi-v2.md](flexi-v2.md#speed). |
 | `easyDraw` | no | `true` lowers the resolution in steps when frames are slow and skips drawing while nothing changes. `onFrame()` must then return `false` when nothing it animates is moving. |
 | `onPaint(part, color)` | no | Called after a part is painted in the Color tab, so a generator can react (Articulated Chick does a happy wiggle). Return `true` if the generator stored the colour itself (Bird House does): the engine then drops its own paint and rebuilds. |
+| `onClearPaint(api)` | no | Called when the visitor clears all paint. A generator that keeps the colours itself (`onPaint` returns `true`) drops them here (Racetrack Builder). |
 | `onHover(hit, api)` | no | Called on pointer move with the hit under the cursor, or `null`. |
 | `creaseShading` | no | Degrees. Shade a vertex only from faces within this angle of each other, so flat tops and straight walls keep crisp edges (Text Generator: 35). Default is fully smooth. |
 | `paintWholeMesh(name)` / `onPickEmpty(api)` | no | `paintWholeMesh` returns true for meshes where one click on the Color tab paints every part of that mesh (adds "Paint everything this color" and "Back to the default colors"). `onPickEmpty` runs when a click hits nothing (not on the Color tab). Modular Wall Shelf. |
@@ -214,7 +215,7 @@ Paint resets when the page reloads. The engine does not save it.
 | Export .STL | Binary STL, one solid, Z-up, on the bed. No color (STL cannot carry color). |
 | Export .OBJ (colors) | `<name>-obj.zip` with `<name>.obj` and `<name>.mtl`, one material per Color-tab color (see [Print tab](#print-tab)). |
 
-Every export goes through the engine's consent modal (`confirmDownload`); the download button stays disabled until the box is ticked.
+Every export goes through the engine's consent modal (`confirmDownload`; a page with a download of its own, such as the Racetrack Builder's kit of parts, calls `api.confirmDownload(label, proceed)`); the download button stays disabled until the box is ticked.
 
 The file name is the `File name` field in the Export block at the bottom of the Print tab, which starts from `fileName`.
 
