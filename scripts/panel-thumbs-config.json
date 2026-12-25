@@ -409,15 +409,7 @@
   "yaw": 48,
   "elev": 14
  },
- "pin-maker": {
-  "colors": {
-   "pin": "#f9a8d4",
-   "rim": "#fde047",
-   "stamp": "#ffffff"
-  },
-  "yaw": 18,
-  "elev": 52
- },
+ "pin-maker": { "yaw": 14, "elev": 58 },
  "paper-towel-holder": {
   "yaw": 25,
   "elev": 14
@@ -716,15 +708,7 @@
   "yaw": 38,
   "elev": 18
  },
- "sunglasses-maker": {
-  "colors": {
-   "frame": "#2b3340",
-   "lens": "#6cb4ee",
-   "arm": "#2b3340"
-  },
-  "yaw": 28,
-  "elev": 22
- },
+ "sunglasses-maker": { "yaw": 28, "elev": 22 },
  "cryptex-puzzle-box": {
   "colors": {
    "cap": "#c9a55a",
@@ -899,17 +883,7 @@
   "yaw": 20,
   "elev": 34
  },
- "crocs-faceplate": {
-  "colors": {
-   "plate": "#93c5fd",
-   "border": "#c084fc",
-   "text": "#334155",
-   "pins": "#fde047",
-   "pegs": "#fde047"
-  },
-  "elev": 52,
-  "yaw": 20
- },
+ "crocs-faceplate": { "elev": 58, "yaw": 14 },
  "food-tower": {
   "yaw": 24,
   "elev": 10

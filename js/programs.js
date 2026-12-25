@@ -662,7 +662,7 @@ const GENERATORS = [
     category: 'WEARABLE // BADGES',
     thumbnailUrl: 'assets/thumbnails/pin-maker.svg',
     programUrl: 'programs/pin-maker.html',
-    description: 'Turn a picture into a wearable badge pin. Choose a logo, drawing or photo (or a heart, star, shield, circle, tile or hexagon) and it is traced into the pin outline in your browser, with nothing uploaded. Set the size, plate thickness, border and raised rim, add a hanging hole, and use the Stamps tab for text and shapes that sit on the face. Flat back for gluing on a pin-back. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Make a cute badge pin: a kitty, frog, axolotl, ghost, donut and many more, or a pin traced from your own picture, right in your browser with nothing uploaded. Pick a face, a bow, crown or party hat, a pattern and a word, then draw on it or add stamps. The back holds a bar pin, a magnet, a printed clip or a key ring. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 104,
@@ -1067,7 +1067,7 @@ const GENERATORS = [
     category: 'WEARABLES // SHOE CHARMS',
     thumbnailUrl: 'assets/thumbnails/crocs-faceplate.svg',
     programUrl: 'programs/crocs-faceplate.html',
-    description: 'A faceplate that covers the top of a clog and snaps into its charm holes with two to four split pegs. Shoe size presets, your measured hole spacing and tolerance, six outlines, cut-out patterns, a raised name and border, separate snap pins or a one-piece build, and an optional dome curve. Defaults print flat with no supports. Paint parts in the Color tool and export .STL. Not made or endorsed by Crocs.'
+    description: 'A character for the front of your clogs, held on by its own eyes: the eyes are snap pins that go through the plate into the holes of the shoe. Choose a frog, kitty, panda, dino, robot and more, swap the eyes for stars, hearts, flowers or screws, and add a hat, a pattern or a name. Shoe sizes set the hole spacing. Prints flat with no supports. Paint parts in the Color tool and export .STL. Not made or endorsed by Crocs.'
   },
   {
     slot: 161,
@@ -1517,7 +1517,7 @@ const GENERATORS = [
     category: 'WEARABLES // SUNGLASSES',
     thumbnailUrl: 'assets/thumbnails/sunglasses-maker.svg',
     programUrl: 'programs/sunglasses-maker.html',
-    description: 'Design a pair of costume or toy sunglasses with folding arms on print-in-place hinges. Pick a lens style (wayfarer, aviator, round, cat-eye, hexagon, square or party hearts), then set the lens size, nose-bridge gap, rim width, brow bar and depth, and the arm length, height, thickness, ear bend and hinge clearance. Each hinge is a pin with a captured knuckle that swings after printing; fold the left arm in first, then the right. The frame prints upside down on its brow with the arms open and needs no supports. Paint the frame, lenses and arms in the Color tool and export .STL. Printed plastic is not eye protection.'
+    description: 'Party and costume sunglasses with arms that click on and fold. Mix twelve lens shapes with cat ears, crowns, daisies, flames, antlers or your own word on top, googly eyes or shutters in the lenses, and wavy, lightning or dino arms. Prints flat in three pieces with no supports. For fun, not eye protection. Paint parts in the Color tool and export .STL.'
   }
 ];
 
