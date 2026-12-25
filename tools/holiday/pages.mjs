@@ -4,7 +4,7 @@ const HANUKKAH = { libs: ['hanukkah'] }, STICK = { libs: ['stickers'] }, HATS = 
 export const PAGES = {
   ...T('halloween', 'ghost-builder pumpkin-plotter witch-hat skull-sculptor spider', '', { 'ghost-builder': STICK, 'pumpkin-plotter': STICK, 'witch-hat': STICK, 'skull-sculptor': HATS, spider: HATS }),
   ...T('christmas', 'holiday-tree gift-box-2 ornament-stacker holiday-tree-topper nutcracker gingerbread-house', 'snowflake', { 'holiday-tree': CHARMS, 'gingerbread-house': CHARMS, 'gift-box-2': { libs: ['stickers', 'treats'], fonts: true }, 'ornament-stacker': { libs: ['stickers', 'hats'] }, 'holiday-tree-topper': STICK, nutcracker: HATS }),
-  ...T('hanukkah', 'dreidel-creator menorah-creator infinity-cube', 'gelt-chain menorah-gear-toy hanukkah-fidgets', { 'dreidel-creator': HANUKKAH, 'menorah-creator': HANUKKAH, 'infinity-cube': HANUKKAH, 'gelt-chain': HANUKKAH, 'menorah-gear-toy': HANUKKAH, 'hanukkah-fidgets': HANUKKAH }),
+  ...T('hanukkah', 'dreidel-creator menorah-creator infinity-cube', 'gelt-chain menorah-gear-toy hanukkah-fidgets', { 'dreidel-creator': HANUKKAH, 'menorah-creator': HANUKKAH, 'infinity-cube': HANUKKAH, 'gelt-chain': HANUKKAH, 'menorah-gear-toy': { ...HANUKKAH, fonts: true }, 'hanukkah-fidgets': { ...HANUKKAH, fonts: true } }),
   ...T('newyear', 'confetti-cannon party-hat party-whistle', 'countdown-clock'),
   ...T('valentines', '', 'conversation-hearts valentines-card'),
   ...T('easter', 'egg-decorator bunny-builder chick-hatcher flower-pot egg-basket', 'butterfly-wings'),

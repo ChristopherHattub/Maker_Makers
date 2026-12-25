@@ -81,6 +81,22 @@
         return this;
       };
       Flat.prototype.push = function (name, tris, color) { if (!this.list[name]) { this.list[name] = { t: [], c: color }; this.order.push(name); } var t = this.list[name].t; for (var i = 0; i < tris.length; i++) t.push(tris[i]); return this; };
+      // A drawn outline [[x, y], ...] with holes, cut from y0 to y1 exactly as drawn (gears and other shapes that must fit).
+      Flat.prototype.cut = function (name, l, holes, y0, y1, color) {
+        var V = this.T.Vector2, out = [], way = function (q, s) { return area2(q) * s < 0 ? q.slice().reverse() : q; }, v = function (q) { return q.map(function (a) { return new V(a[0], a[1]); }); }, all, pts;
+        l = way(l, 1); holes = (holes || []).map(function (h) { return way(h, -1); }); all = [l].concat(holes); pts = [].concat.apply([], all);
+        function p(q, y) { out.push(q[0], y, -q[1]); }
+        this.T.ShapeUtils.triangulateShape(v(l), holes.map(v)).forEach(function (t) { var a = pts[t[0]], b = pts[t[1]], c = pts[t[2]]; if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) { var q = b; b = c; c = q; } p(a, y1); p(b, y1); p(c, y1); p(a, y0); p(c, y0); p(b, y0); });
+        all.forEach(function (q) { for (var i = 0; i < q.length; i++) { var a = q[i], b = q[(i + 1) % q.length]; p(a, y0); p(b, y0); p(b, y1); p(a, y0); p(b, y1); p(a, y1); } });
+        return this.push(name, out, color);
+      };
+      // A closed outline [[radius, height], ...] turned round the middle: a ring with a groove inside.
+      Flat.prototype.hoop = function (name, l, color, seg) {
+        var out = [], n = seg || 96, i, k; if (area2(l) < 0) l = l.slice().reverse();
+        function q(p, i) { var a = i % n / n * TAU; return [p[0] * Math.sin(a), p[1], p[0] * Math.cos(a)]; }
+        for (k = 0; k < l.length; k++) for (i = 0; i < n; i++) { var A = l[k], B = l[(k + 1) % l.length], a = q(A, i), b = q(A, i + 1), c = q(B, i + 1), d = q(B, i); out.push.apply(out, a.concat(b, c, a, c, d)); }
+        return this.push(name, out, color);
+      };
       // A solid of revolution standing at (x, z): profile [[radius, height], ...] from the bottom up.
       Flat.prototype.turned = function (name, prof, x, z, color, seg) {
         var out = [], n = seg || 48, i, k;
