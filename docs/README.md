@@ -34,6 +34,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [lithophane-maker.md](lithophane-maker.md) | The Lithophane Maker (slot 152): forms, print orientations, picture to thickness, support-free slope limit, print-test notes. |
 | [cookie-cutter.md](cookie-cutter.md) | The Cookie Cutter Maker (slot 153): shapes, distance-field outlines, ring-solid cutter, handle, press stamp, print-test notes. |
 | [sunglasses-maker.md](sunglasses-maker.md) | The Sunglasses Maker (slot 154): lens styles, upside-down print, print-in-place pin hinge, fold order, print-test notes. |
+| [mandala-coaster.md](mandala-coaster.md) | The Mandala Coaster (slot 135): rings of petals with rotational symmetry, relief or cut-through look, ornament loop, check notes. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
 | [marble-run.md](marble-run.md) | The Marble Run (slot 109): zigzag tower layout, support-free track profile, the ball simulation |

@@ -59,6 +59,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
 | 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
 | 125+ | Free (check open PRs first). Any number works. |
+| 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
 
 Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
@@ -214,6 +215,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 152 | Lithophane Maker | decor | `lithophane-maker.html` (picture to relief: flat or curved panel, round or faceted lamp; standing, leaning, flat or hanging; window shapes; own picture or built-in; unprinted) |
 | 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (heart, star, flower, moon, tree, gingerbread person and more, or a picture silhouette; flange cutter, handle bars, matching press stamp; unprinted) |
 | 154 | Sunglasses Maker | personal | `sunglasses-maker.html` (wayfarer, aviator, round, cat-eye, hexagon, square or heart lenses; brow bar, arms with print-in-place pin hinges that fold left arm first; printed upside down on the brow; unprinted) |
+| 135 | Mandala Coaster | decor | `mandala-coaster.html` (symmetry 6 to 24, 2 to 6 petal rings, five petal shapes, relief or cut-through look, ornament loop) |
 
 ## Groups (BUNDLES)
 
