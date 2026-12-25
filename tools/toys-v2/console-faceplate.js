@@ -151,7 +151,7 @@
           slider('Plate', 'thick', 'Plate thickness', ' mm', 2, 6, 0.5, 3), slider('Plate', 'rimW', 'Rim width', ' mm', 1.6, 5, 0.2, 2.4, { showIf: function (q) { return q.rim > 0; } }), slider('Plate', 'rimH', 'Rim height', ' mm', 0.5, 4, 0.5, 2, { showIf: function (q) { return q.rim > 0; } })
         ],
         looks: [
-          look('Sleepy cat', 'Cat face', {}), look('Rocket trip', 'Rocket and planets', { device: 1 }), look('Pixel party', 'Pixel monsters', { rim: 5 }), look('Mushroom wood', 'Mushroom wood', { device: 1, rim: 4 }), look('Dino valley', 'Dino valley', { rim: 3 }), look('Under the sea', 'Under the sea', { device: 1, rim: 2 }), look('Honeycomb', 'Honeycomb', { rim: 1 }), look('Rainbow', 'Rainbow clouds', { rim: 4 }),
+          look('Happy cat', 'Cat face', {}), look('Rocket trip', 'Rocket and planets', { device: 1 }), look('Pixel party', 'Pixel monsters', { rim: 5 }), look('Mushroom wood', 'Mushroom wood', { device: 1, rim: 4 }), look('Dino valley', 'Dino valley', { rim: 3 }), look('Under the sea', 'Under the sea', { device: 1, rim: 2 }), look('Honeycomb', 'Honeycomb', { rim: 1 }), look('Rainbow', 'Rainbow clouds', { rim: 4 }),
           look('Tall city', 'City at night', { device: 3 }), look('Tall castle', 'Castle', { device: 3, vents: 3 }), look('Big waves', 'Waves', { device: 2, thick: 3.5 }), look('Big rings', 'Broken rings', { device: 2, rim: 2, thick: 3.5 }), look('Racer with name', 'Racing flag', { device: 1, name: 'TURBO' }), look('Panda with name', 'Panda face', { name: 'PANDA', rim: 3 }), look('Robot circuit', 'Circuit', { device: 1, rim: 6 }), look('Dragon scales', 'Dragon scales', { rim: 6 })
         ],
         cats: [

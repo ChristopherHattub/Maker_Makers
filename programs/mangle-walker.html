@@ -890,17 +890,26 @@
       function rounded3(w, h, d, e) { return function (x, y, z) { var a = Math.abs(x) - w + e, b = Math.abs(y) - h + e, c = Math.abs(z) - d + e; return Math.min(Math.max(a, b, c), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) - e; }; }
       function cone3(a, b, ra, rb) { return cap(a, b, ra, rb); }
       function where(f, g) { return function (x, y, z) { var d = f(x, y, z); return d > 1 ? d : Math.max(d, g(x, y, z)); }; } // f only where g is negative
-      function critterParts(kind, own) { // [name, colour, distance function, middle, half size] in units of the head's radius
-        var S = own[0], B = own[1], A = own[2], l = [], base = ell([0, 0, 0], [1, 0.93, 0.95]);
+      var mood = 0; // set before drawing a head: 0 open eyes, 1 smiling, 2 a wink, 3 asleep
+      function pen(l, S) { // draws the parts of a head into the list l; S: skin colour
         function add(n, c, f, m, h) { l.push([n, c, f, m, h]); }
         function skin(f, h) { add('head', S, f, [0, 0, 0], h || [1.12, 1.05, 1.1]); }
         function eyes(f, x, y, r, tilt) {
-          var z = facing(f, x, y), e = twin(put(ell([0, 0, 0], [r * 0.82, r, r * 0.62]), [x, y, z - r * 0.18], 0, 1, 0, -(tilt || 14)));
+          if (mood) { // 1 smiling, 2 a wink, 3 asleep
+            var up = mood === 3 ? -1 : 1, arc = where(grow(f, 0.045), function (X, Y, Z) { if (Z < 0 || (mood === 2 && X < 0)) return 1; var a = Math.abs(X) - x, b = (Y - y) * up; return b < -r * 0.25 ? Math.min(Math.hypot(a - r * 0.92, b + r * 0.25), Math.hypot(a + r * 0.92, b + r * 0.25)) - r * 0.24 : Math.abs(Math.hypot(a, b + r * 0.1) - r * 0.94) - r * 0.24; });
+            add('eyes_shut', C.onyx, arc, [0, y, 0.55], [x + r * 1.4, r * 1.5, 0.6]); if (mood !== 2) return;
+          }
+          var z = facing(f, x, y), e = put(ell([0, 0, 0], [r * 0.82, r, r * 0.62]), [x, y, z - r * 0.18], 0, 1, 0, -(tilt || 14)), one = mood === 2 ? function (h) { return function (X, Y, Z) { return h(-X, Y, Z); }; } : twin; e = one(e);
           add('eyes', C.onyx, e, [0, y, z - r * 0.2], [x + r * 1.2, r * 1.2, r]);
-          var g = function (X, Y, Z) { return Math.min(ball([x - r * 0.26, y + r * 0.36, z + r * 0.28], r * 0.36)(X, Y, Z), ball([-x - r * 0.26, y + r * 0.36, z + r * 0.28], r * 0.36)(X, Y, Z)); };
+          var g = function (X, Y, Z) { return Math.min(mood === 2 ? 9 : ball([x - r * 0.26, y + r * 0.36, z + r * 0.28], r * 0.36)(X, Y, Z), ball([-x - r * 0.26, y + r * 0.36, z + r * 0.28], r * 0.36)(X, Y, Z)); };
           add('glints', C.snow, g, [0, y + r * 0.3, z + r * 0.2], [x + r, r * 0.6, r * 0.7]);
         }
         function cheeks(f, x, y, r) { var c = grow(f, 0.03); add('cheeks', C.rose, where(c, function (X, Y, Z) { return Z < 0 ? 1 : Math.hypot(Math.abs(X) - x, Y - y) - r; }), [0, y, 0.5], [x + r * 1.1, r * 1.1, 0.62]); }
+        return { add: add, skin: skin, eyes: eyes, cheeks: cheeks };
+      }
+      function critterParts(kind, own) { // [name, colour, distance function, middle, half size] in units of the head's radius
+        var S = own[0], B = own[1], A = own[2], l = [], base = ell([0, 0, 0], [1, 0.93, 0.95]);
+        var P = pen(l, S), add = P.add, skin = P.skin, eyes = P.eyes, cheeks = P.cheeks;
         var f, m, z;
         if (kind === 0) {
           f = any([base, path([[0, 0.7, 0], [0, 1.1, -0.1, 0.1], [0, 1.26, -0.32, 0.07]].map(function (q) { return [q[0], q[1], q[2], q[3] || 0.2]; }))], 0.12); skin(f, [1.1, 1.45, 1.05]); eyes(base, 0.4, 0.18, 0.2); cheeks(base, 0.62, -0.14, 0.17);
@@ -956,11 +965,57 @@
         }
         return l;
       }
+      var WILD_OWN = [[C.sunny, C.ivory, C.walnut, C.walnut, C.gold, C.moss], [C.snow, C.grey, C.onyx, C.onyx, C.silver, C.moss], [C.ivory, C.sand, C.oak, C.rose, C.teal, C.moss], [C.mint, C.ivory, C.teal, C.teal, C.moss, C.forest], [C.red, C.sunny, C.gold, C.gold, C.ember, C.grey], [C.rose, C.ivory, C.onyx, C.snow, C.red, C.sky], [C.moss, C.sunny, C.red, C.forest, C.sunny, C.sand]];
+      WILD_OWN.push([C.oak, C.ivory, C.walnut, C.walnut, C.ivory, C.moss], [C.snow, C.lilac, C.violet, C.lilac, C.lilac, C.grey]);
+      // ---- Nine more heads: kinds 14 and up ----
+      function wildHead(kind, own) {
+        var l = [], S = own[0], B = own[1], A = own[2], P = pen(l, S), add = P.add, f, sk, m;
+        function ears(at, r, tilt, lean) { var e = twin(put(ell([0, 0, 0], r), at, tilt, 1, lean || 0)); add('ears', S, any([e, twin(cap([0.4, 0.35, -0.1], [at[0] * 0.8, at[1] * 0.85, at[2]], 0.2, 0.14))], 0.05), [0, at[1], at[2]], [at[0] + 0.55, 0.62, 0.5]); add('inner_ears', C.rose, twin(put(ell([0, 0, 0], [r[0] * 0.6, r[1] * 0.68, 0.08]), [at[0], at[1], at[2] + r[2] * 0.82], tilt, 1, lean || 0)), [0, at[1], at[2] + 0.15], [at[0] + 0.45, 0.5, 0.3]); }
+        function nostrils(x, y, z) { add('nostrils', A === S ? C.onyx : A, twin(ball([x, y, z], 0.065)), [0, y, z], [x + 0.14, 0.13, 0.13]); }
+        if (kind < 3) {
+          sk = kind === 2 ? ell([0, 0, 0], [0.86, 0.92, 0.84]) : ell([0, 0.02, 0], [0.84, 0.92, 0.88]);
+          m = kind === 2 ? ell([0, -0.3, 0.66], [0.42, 0.34, 0.5]) : ell([0, -0.34, 0.72], [kind ? 0.52 : 0.54, 0.42, 0.6]);
+          f = any([sk, grow(m, -0.05)], 0.2); P.skin(f, [1, 1.05, 1.35]);
+          add('muzzle', B, where(grow(any([sk, m], 0.18), 0.035), function (x, y, z) { return (0.72 - z) * 0.9 + (y + 0.3) * 0.35; }), [0, -0.3, 0.9], [0.68, 0.6, 0.6]);
+          nostrils(0.2, -0.16, kind === 2 ? 1.12 : 1.25);
+          P.eyes(sk, 0.42, 0.2, 0.19, 18); P.cheeks(sk, 0.62, -0.1, 0.15);
+          if (kind === 0) { ears([0.95, 0.7, -0.1], [0.36, 0.2, 0.13], 50); add('horns', A, twin(any([cap([0.3, 0.6, -0.05], [0.38, 1.28, -0.08], 0.13, 0.1), ball([0.39, 1.36, -0.08], 0.19)], 0.04)), [0, 1.05, -0.05], [0.65, 0.58, 0.3]); add('head_spots', own[3], where(grow(sk, 0.04), any([ball([0, 0.85, 0.42], 0.17), twin(ball([0.62, 0.62, -0.38], 0.22)), twin(ball([0.86, -0.02, -0.22], 0.2)), ball([0.2, 0.5, -0.8], 0.24), ball([-0.4, 0.1, -0.85], 0.24), ball([0.34, -0.25, -0.85], 0.2)])), [0, 0.2, 0], [1, 1.1, 1.05]); }
+          if (kind === 1) { ears([0.62, 0.98, -0.12], [0.2, 0.4, 0.14], -22); add('head_stripes', own[3], where(grow(sk, 0.04), function (x, y, z) { var a = Math.abs(x); if (z > 0.35) return Math.max(Math.abs(a - 0.02 - (y - 0.45) * 0.36) - 0.055, 0.45 - y); return Math.max(Math.abs(((y * 2.3 + z * 0.9 + 10.1) % 1) - 0.5) * 0.43 - 0.1, z - 0.3, 0.16 - a); }), [0, 0.2, -0.05], [1, 0.95, 1.1]); }
+          if (kind === 2) { ears([0.5, 1.08, -0.1], [0.17, 0.44, 0.14], -12); add('wool', C.snow, any([ball([0, 0.88, 0.3], 0.34), ball([0.32, 0.82, 0.16], 0.3), ball([-0.32, 0.82, 0.16], 0.3), ball([0, 1.02, -0.1], 0.36), ball([0.3, 0.8, -0.35], 0.33), ball([-0.3, 0.8, -0.35], 0.33), ball([0, 0.6, -0.68], 0.32)], 0.05), [0, 0.8, -0.15], [0.75, 0.68, 0.95]); }
+        } else if (kind < 5) {
+          sk = any([ell([0, 0.08, -0.05], [0.84, 0.86, 0.84]), ell([0, -0.24, 0.62], [0.62, 0.42, 0.66])], 0.28); P.skin(sk, [1, 1.1, 1.42]); P.eyes(sk, 0.46, 0.34, 0.2, 24); P.cheeks(sk, 0.62, -0.1, 0.14); nostrils(0.2, -0.02, 1.16);
+          add('smile', A === S ? C.onyx : A, where(grow(sk, 0.03), function (x, y, z) { return z < 0.2 ? 1 : Math.max(Math.abs(y + 0.36 - 0.22 * x * x) - 0.04, Math.abs(x) - 0.46); }), [0, -0.3, 0.8], [0.6, 0.2, 0.62]);
+          if (kind === 3) add('head_spots', own[3], where(grow(sk, 0.04), any([ball([0, 0.92, 0.1], 0.2), twin(ball([0.5, 0.72, -0.3], 0.2)), twin(ball([0.82, 0.1, -0.3], 0.18)), ball([0, 0.5, -0.8], 0.26)])), [0, 0.4, -0.2], [1, 0.9, 0.95]);
+          else { add('horns', A, twin(path([[0.42, 0.62, -0.25, 0.2], [0.58, 1.08, -0.42, 0.14], [0.6, 1.42, -0.42, 0.05]])), [0, 0.98, -0.35], [0.8, 0.62, 0.4]); add('fins', B, twin(path([[0.7, 0.2, -0.3, 0.2], [1.12, 0.42, -0.42, 0.05]])), [0, 0.3, -0.35], [1.3, 0.45, 0.35]); add('crest', A, any([ball([0, 0.92, 0.12], 0.17), ball([0, 0.98, -0.22], 0.2), ball([0, 0.8, -0.58], 0.2)], 0.03), [0, 0.88, -0.2], [0.3, 0.4, 0.75]); }
+        } else if (kind === 5) {
+          sk = ell([0, 0, 0], [0.82, 0.86, 0.84]); P.skin(sk, [0.95, 1, 0.98]); P.eyes(sk, 0.4, 0.2, 0.19, 14); P.cheeks(sk, 0.58, -0.12, 0.15);
+          add('beak', B, path([[0, -0.08, 0.5, 0.4], [0, -0.12, 0.86, 0.3], [0, -0.36, 1.06, 0.24]]), [0, -0.2, 0.75], [0.45, 0.5, 0.65]); add('beak_tip', A, path([[0, -0.38, 1.06, 0.255], [0, -0.68, 1.1, 0.21], [0, -1, 1.02, 0.13]]), [0, -0.6, 1.05], [0.32, 0.5, 0.4]); // the tip reaches the bed, so the beak stands on it
+          add('tuft', own[4], any([path([[0, 0.7, 0, 0.18], [0, 1.12, -0.12, 0.13], [0, 1.24, -0.34, 0.05]]), twin(path([[0.08, 0.7, -0.1, 0.15], [0.28, 1.04, -0.24, 0.05]]))], 0.05), [0, 0.92, -0.12], [0.45, 0.5, 0.42]);
+        } else if (kind === 7) { // puppy with floppy ears
+          sk = ell([0, 0, 0], [0.98, 0.92, 0.94]); P.skin(sk); m = ell([0, -0.28, 0.76], [0.44, 0.34, 0.4]); P.eyes(sk, 0.4, 0.16, 0.19);
+          add('ears', A, twin(any([put(ell([0, 0, 0], [0.24, 0.52, 0.34]), [0.98, 0.02, -0.04], 14), ball([0.72, 0.46, -0.02], 0.27)], 0.12)), [0, 0.1, -0.05], [1.32, 0.78, 0.5]);
+          add('patches', A, where(grow(sk, 0.035), function (x, y, z) { return z < 0 ? 1 : put(ell([0, 0, 0], [0.3, 0.36, 9]), [0.42, 0.16, 0], -20)(x, y, 0); }), [0.42, 0.16, 0.5], [0.5, 0.5, 0.6]);
+          add('muzzle', B, m, [0, -0.28, 0.76], [0.52, 0.42, 0.48]); add('nose', C.onyx, ell([0, -0.12, 1.1], [0.17, 0.12, 0.13]), [0, -0.12, 1.1], [0.22, 0.18, 0.2]); add('tongue', C.red, where(grow(m, 0.05), function (x, y, z) { return rod2([0, -0.46], [0, -0.56], 0.11, 0.1)(x, y); }), [0, -0.5, 0.95], [0.2, 0.2, 0.35]); P.cheeks(sk, 0.68, -0.14, 0.14);
+        } else if (kind === 8) { // friendly ghost
+          sk = any([ell([0, 0, 0], [0.96, 0.94, 0.92]), path([[0, 0.7, 0, 0.3], [0.1, 1.06, 0, 0.16], [0.3, 1.14, 0, 0.06]])], 0.12); P.skin(sk, [1.05, 1.3, 1]); P.eyes(sk, 0.34, 0.12, 0.23, 4); P.cheeks(sk, 0.62, -0.16, 0.16);
+          add('mouth', A, where(grow(sk, 0.03), function (x, y, z) { return z < 0 ? 1 : ell2([0, -0.26], [0.13, 0.16])(x, y); }), [0, -0.26, 0.8], [0.2, 0.24, 0.3]);
+        } else {
+          sk = any([ell([0, 0, 0], [0.9, 0.78, 0.86]), ell([0, -0.22, 0.42], [0.74, 0.44, 0.62])], 0.2); P.skin(sk, [1.02, 0.95, 1.18]); P.eyes(sk, 0.46, 0.26, 0.21, 22); P.cheeks(sk, 0.62, -0.14, 0.14); nostrils(0.12, -0.02, 0.98);
+          add('tongue', A, where(grow(sk, 0.07), function (x, y, z) { return z < 0 ? 1 : Math.min(rod2([0, -0.2], [0, -0.46], 0.085, 0.085)(x, y), rod2([0, -0.46], [0.13, -0.64], 0.07, 0.045)(Math.abs(x), y)); }), [0, -0.42, 0.7], [0.3, 0.34, 0.6]);
+          add('head_spots', own[3], where(grow(sk, 0.04), any([put(slab(poly2([[0, 0.34], [0.22, 0], [0, -0.34], [-0.22, 0]]), 2, 0), [0, 0, 0], 0, 1, 90), twin(ball([0.62, 0.36, -0.5], 0.2)), ball([0, 0.3, -0.85], 0.22)])), [0, 0.35, -0.2], [0.95, 0.65, 0.95]);
+        }
+        return l;
+      }
+
+      var ZOO = CRITTERS.concat(['Giraffe', 'Zebra', 'Llama', 'Long-neck dino', 'Dragon', 'Flamingo', 'Snake', 'Puppy', 'Ghost']);
+      //  skin, second (muzzle, belly), accent, coat colour, second ring colour, base
+      var ZOO_OWN = CRITTER_OWN.map(function (o) { return [o[0], o[1], o[2], o[2] === o[0] ? o[1] : o[2], o[1] === o[0] ? o[2] : o[1], C.moss]; }).concat(WILD_OWN);
+      function headParts(kind, own) { return kind < 14 ? critterParts(kind, own) : wildHead(kind - 14, own); }
       function critter(kind, R, o) { // o: { own: colours, cell }
         o = o || {};
-        var own = o.own || CRITTER_OWN[kind], c = (o.cell || clamp(R * 0.045, 0.32, 0.7)) / R;
-        return critterParts(kind, own).map(function (q) {
-          return { name: q[0], color: hex(q[1]), tris: keep(['critter', kind, q[0], R.toFixed(2), c.toFixed(4)].join(), function () { return shift(sculpt(q[2], [0, 1, 2].map(function (i) { return q[3][i] - q[4][i]; }), [0, 1, 2].map(function (i) { return q[3][i] + q[4][i]; }), /eyes|glints|nostrils|nose/.test(q[0]) ? c * 0.7 : c), [0, 0, 0], 0, 0, 0, R); }) };
+        var own = o.own || ZOO_OWN[kind], c = (o.cell || clamp(R * 0.045, 0.32, 0.7)) / R;
+        return headParts(kind, own).map(function (q) {
+          return { name: q[0], color: hex(q[1]), tris: keep(['critter', mood, kind, q[0], R.toFixed(2), c.toFixed(4)].join(), function () { return shift(sculpt(q[2], [0, 1, 2].map(function (i) { return q[3][i] - q[4][i]; }), [0, 1, 2].map(function (i) { return q[3][i] + q[4][i]; }), /eyes|glints|nostrils|nose/.test(q[0]) ? c * 0.7 : c), [0, 0, 0], 0, 0, 0, R); }) };
         });
       }
       // Hats for a head of radius R, standing on its crown. The brim or band is rooted in the head.
@@ -1008,15 +1063,15 @@
       // A whole little animal sitting on y = 0, R: radius of its head. About 3 R tall and 1.8 R wide. Same colours as critter().
       function buddy(kind, R, o) {
         o = o || {};
-        var own = o.own || CRITTER_OWN[kind], u = clamp(0.045, 0.32 / R, 0.7 / R), l = [], egg = ell([0, 0.62, -0.02], [0.84, 0.92, 0.76]), wings = kind === 0 || kind === 5 || kind === 12, flat = function (f) { return function (x, y, z) { return Math.max(f(x, y, z), -y); }; };
+        var own = o.own || ZOO_OWN[kind], u = clamp(0.045, 0.32 / R, 0.7 / R), l = [], egg = ell([0, 0.62, -0.02], [0.84, 0.92, 0.76]), wings = kind === 0 || kind === 5 || kind === 12 || kind === 19, flat = function (f) { return function (x, y, z) { return Math.max(f(x, y, z), -y); }; };
         function add(n, c, f, lo, hi) { l.push({ name: n, color: hex(c), tris: keep(['buddy', kind, n, R.toFixed(2)].join(), function () { return shift(sculpt(f, lo, hi, u), [0, 0, 0], 0, 0, 0, R); }) }); }
         add('body', own[0], flat(kind === 10 ? put(rounded3(0.68, 0.72, 0.56, 0.2), [0, 0.68, 0]) : egg), [-0.95, 0, -0.95], [0.95, 1.6, 0.95]);
         add('belly', kind === 3 || kind === 11 ? C.ivory : own[1], kind === 10 ? slab(at2(box2(0.4, 0.3, 0.1), 0, 0.78), 0.61, 0.05) : where(grow(egg, 0.04), function (x, y, z) { return z < 0 ? 1 : Math.max(ell2([0, 0.62], [0.52, 0.6])(x, y), 0.02 - y); }), [-0.6, 0, 0.1], [0.6, 1.3, 0.85]);
         add('arms', own[0], twin(any([put(ell([0, 0, 0], wings ? [0.17, 0.46, 0.3] : [0.2, 0.36, 0.22]), [0.8, 0.82, 0.12], wings ? 20 : 32, 1, -18), ball([0.55, 0.85, 0], 0.26)], 0.08)), [-1.25, 0.2, -0.4], [1.25, 1.45, 0.6]);
         add('feet', wings ? own[2] : own[0], flat(twin(ell([0.42, 0.1, 0.56], [0.3, 0.24, 0.42]))), [-0.8, 0, 0], [0.8, 0.4, 1.05]);
-        if (kind === 13 || kind === 8) add('tail', own[0], flat(path([[0, 0.3, -0.5, 0.36], [0, 0.22, -1.05, 0.22], [0, 0.34, -1.4, 0.08]])), [-0.4, 0, -1.55], [0.4, 0.75, -0.1]);
-        critter(kind, R, { own: own }).forEach(function (e) { l.push({ name: e.name, color: e.color, tris: keep(['buddyh', kind, e.name, R.toFixed(2)].join(), function () { return shift(e.tris, [0, 2.05 * R, 0.04 * R]); }) }); });
-        if (o.hat) hat(o.hat, R).forEach(function (e) { l.push({ name: e.name, color: e.color, tris: keep(['buddyt', o.hat, e.name, R.toFixed(2)].join(), function () { return shift(e.tris, [0, 2.05 * R, 0.04 * R]); }) }); });
+        if (kind === 13 || kind === 8 || kind === 17 || kind === 18 || kind === 20) add('tail', own[0], flat(path([[0, 0.3, -0.5, 0.36], [0, 0.22, -1.05, 0.22], [0, 0.34, -1.4, 0.08]])), [-0.4, 0, -1.55], [0.4, 0.75, -0.1]);
+        critter(kind, R, { own: own }).forEach(function (e) { l.push({ name: e.name, color: e.color, tris: keep(['buddyh', mood, kind, e.name, R.toFixed(2)].join(), function () { return shift(e.tris, [0, 2.05 * R, 0.04 * R]); }) }); });
+        if (o.hat) hat(o.hat, kind < 14 ? R : R * 0.88).forEach(function (e) { l.push({ name: e.name, color: e.color, tris: keep(['buddyt', o.hat, e.name, R.toFixed(2)].join(), function () { return shift(e.tris, [0, 2.05 * R, 0.04 * R]); }) }); });
         return l;
       }
       function vehicle(k, s) { // a small sailboat (10), rocket (11), race car (12) or whale (13): parts, about 22 mm long at s = 1, standing on 0, nose to the right
@@ -1057,6 +1112,40 @@
       function decor(kind, s) {
         if (kind === 'rocket' || kind === 'boat' || kind === 'whale') return vehicle({ boat: 10, rocket: 11, whale: 13 }[kind], s * 0.8);
         return keep(['decor', kind, s].join(), function () { return DECOR[kind]().map(function (q) { return { name: q[0], color: hex(q[1]), tris: shift(typeof q[2] === 'function' ? sculpt(q[2], q[3], q[4], 0.42 / s, q[5] === undefined ? {} : { prop: q[5] }) : q[2], [0, 0, 0], 0, 0, 0, s) }; }); });
+      }
+      // ---- Turned bodies and the patterns round them ----
+      var SEG = 96;
+      function revolve(loop) { // a closed outline [r, y] turned round the axis
+        return clean3(tubeOf(loop.map(function (q) { return atY(circle(q[0], SEG), q[1]); })));
+      }
+      function clean3(t) { // drops the empty triangles on the axis
+        var o = [], i, k; function eq(a, b) { return Math.abs(t[a] - t[b]) < 1e-6 && Math.abs(t[a + 1] - t[b + 1]) < 1e-6 && Math.abs(t[a + 2] - t[b + 2]) < 1e-6; }
+        for (i = 0; i < t.length; i += 9) if (!eq(i, i + 3) && !eq(i + 3, i + 6) && !eq(i, i + 6)) for (k = 0; k < 9; k++) o.push(t[i + k]);
+        return new Float32Array(o);
+      }
+      var WRAPS = ['None', 'Spiral stripes', 'Stars', 'Hearts', 'Diamonds', 'Dragon scales', 'Bolts', 'Flowers', 'Dots', 'Leather wrap', 'Bricks', 'Circuit'];
+      function wrap(k, h, R) { // a pattern on the grip: x along the wall, y from -h to h
+        var L = TAU * R, n = Math.max(5, Math.round(L / 13)), a = L / n, m = Math.max(1, Math.round(2 * h / 12)), b = 2 * h / m;
+        function tile(f, alt) { return function (x, y) { var j = clamp(Math.floor((y + h) / b), 0, m - 1), X = x / a + (alt && j & 1 ? 0.5 : 0), i = Math.round(X); return f((X - i) * a, y + h - (j + 0.5) * b, i, j); }; }
+        var r = Math.min(a, b) * 0.4;
+        switch (k) {
+          case 1: return function (x, y) { var X = x / L * 4 + y / 30, i = Math.round(X); return (Math.abs(X - i) - 0.25) * L / 4 * 0.75; };
+          case 2: return tile(star2(5, r * 1.1, r * 0.5), 1);
+          case 3: return tile(heart2(r), 1);
+          case 4: return tile(poly2([[0, r * 1.25], [r * 0.9, 0], [0, -r * 1.25], [-r * 0.9, 0]]), 1);
+          case 5: return (function () { var sa = L / Math.max(6, Math.round(L / 9)), sb = 6; return function (x, y) { var best = 9, j0 = Math.floor((y + h) / sb), j; for (j = j0; j <= j0 + 1; j++) { var X = x / sa + (j & 1) * 0.5, u = (X - Math.round(X)) * sa, v = y + h - j * sb; best = Math.min(best, Math.max(Math.hypot(u, v * 0.95 - sb * 0.2) - sa * 0.47, v - sb * 0.55 - Math.abs(u) * 0.2)); } return Math.abs(best + 0.6) - 0.55; }; })();
+          case 6: return tile(function (x, y) { return SIGNS.Bolt(x / r / 1.1, y / r / 1.1) * r; }, 1);
+          case 7: return tile(cut2(fan2(5, at2(disc2(r * 0.42), 0, r * 0.62)), disc2(r * 0.26)), 1);
+          case 8: return tile(disc2(r * 0.72), 1);
+          case 9: return function (x, y) { var u = x / L * 3 + y / 16, v = x / L * 3 - y / 16; return Math.min(Math.abs(u - Math.round(u)), Math.abs(v - Math.round(v))) * 11 - 1.1; };
+          case 10: return function (x, y) { var j = Math.floor((y + h) / 5.5), X = x / a + (j & 1) * 0.5, i = Math.round(X); return Math.max(Math.abs(X - i) * a - a / 2 + 0.75, Math.abs(y + h - (j + 0.5) * 5.5) - 2); };
+          case 11: return tile(function (x, y, i, j) { var q = (((i % n) + n) * 7 + j * 5) % 3; return q === 0 ? or2(at2(disc2(2), 0, b * 0.2), rod2([0, b * 0.2], [0, -b * 0.42], 0.75))(x, y) : q === 1 ? or2(at2(box2(a * 0.24, 2.2, 0.5), 0, 0))(x, y) : or2(rod2([-a * 0.36, 0], [a * 0.3, 0], 0.75), at2(disc2(1.7), a * 0.3, 0))(x, y); });
+        }
+        return function () { return 9; };
+      }
+      function wrapped(shapes, rad, y0, h, b) { // flat shapes laid round a turned body
+        if (!shapes.length) return new Float32Array(0);
+        return function (R) { return bend(slices(slices(upright(prism(shapes, -0.8, h, b), 0), 0, 2.4), 1, 4), function (x, v, z) { var a = x / R, r = rad(y0 + v) + z; return [r * Math.sin(a), y0 + v, r * Math.cos(a)]; }); };
       }
       // =======================================================================
       // Mangle Rack Walker (source: tools/toys-v2/mangle-walker.js): a crank gear drives a floating racetrack-shaped rack of teeth (Brown's 507

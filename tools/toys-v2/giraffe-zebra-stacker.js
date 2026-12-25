@@ -9,42 +9,9 @@
       var COATS = ['Spots', 'Stripes', 'Plain', 'Dots', 'Hearts', 'Stars', 'Flowers', 'Scales', 'Diamonds', 'Spiral'], COAT_WRAP = [0, 0, 0, 8, 3, 2, 7, 5, 4, 1];
       var RINGS = ['Barrel', 'Donut', 'Flower', 'Star', 'Cloud', 'Rounded square', 'Gem'], BODIES = ['Animal body', 'Meadow hill', 'Flower', 'Cloud', 'Star', 'Heart', 'Round plate'];
       var BACKS = ['None', 'Mane', 'Spikes', 'Plates'], COLLARS = ['None', 'Bow tie', 'Bell', 'Flower', 'Heart tag', 'Star tag'], MIXES = ['Animal colours', 'Two-tone', 'Rainbow', 'Pastel'];
-      //  skin, second (muzzle, belly), accent, coat colour, second ring colour, base
-      var OWN = [[C.sunny, C.ivory, C.walnut, C.walnut, C.gold, C.moss], [C.snow, C.grey, C.onyx, C.onyx, C.silver, C.moss], [C.ivory, C.sand, C.oak, C.rose, C.teal, C.moss], [C.mint, C.ivory, C.teal, C.teal, C.moss, C.forest], [C.red, C.sunny, C.gold, C.gold, C.ember, C.grey], [C.rose, C.ivory, C.onyx, C.snow, C.red, C.sky], [C.moss, C.sunny, C.red, C.forest, C.sunny, C.sand]];
-      CRITTER_OWN.forEach(function (o) { OWN.push([o[0], o[1], o[2], o[2] === o[0] ? o[1] : o[2], o[1] === o[0] ? o[2] : o[1], C.moss]); });
+      function zoo(i) { return i < 7 ? i + 14 : i - 7; } // the long-necked ones come first here
+      function OWN(i) { return ZOO_OWN[zoo(i)]; }
       var RAINBOWS = [[C.red, C.ember, C.sunny, C.moss, C.teal, C.blue, C.violet], [C.rose, C.sand, C.mint, C.sky, C.lilac]];
-
-      // ---- Seven more heads, in units of the head's radius ----
-      function wildHead(kind, own) {
-        var l = [], S = own[0], B = own[1], A = own[2], P = pen(l, S), add = P.add, f, sk, m;
-        function ears(at, r, tilt, lean) { var e = twin(put(ell([0, 0, 0], r), at, tilt, 1, lean || 0)); add('ears', S, any([e, twin(cap([0.4, 0.35, -0.1], [at[0] * 0.8, at[1] * 0.85, at[2]], 0.2, 0.14))], 0.05), [0, at[1], at[2]], [at[0] + 0.55, 0.62, 0.5]); add('inner_ears', C.rose, twin(put(ell([0, 0, 0], [r[0] * 0.6, r[1] * 0.68, 0.08]), [at[0], at[1], at[2] + r[2] * 0.82], tilt, 1, lean || 0)), [0, at[1], at[2] + 0.15], [at[0] + 0.45, 0.5, 0.3]); }
-        function nostrils(x, y, z) { add('nostrils', A === S ? C.onyx : A, twin(ball([x, y, z], 0.065)), [0, y, z], [x + 0.14, 0.13, 0.13]); }
-        if (kind < 3) {
-          sk = kind === 2 ? ell([0, 0, 0], [0.86, 0.92, 0.84]) : ell([0, 0.02, 0], [0.84, 0.92, 0.88]);
-          m = kind === 2 ? ell([0, -0.3, 0.66], [0.42, 0.34, 0.5]) : ell([0, -0.34, 0.72], [kind ? 0.52 : 0.54, 0.42, 0.6]);
-          f = any([sk, grow(m, -0.05)], 0.2); P.skin(f, [1, 1.05, 1.35]);
-          add('muzzle', B, where(grow(any([sk, m], 0.18), 0.035), function (x, y, z) { return (0.72 - z) * 0.9 + (y + 0.3) * 0.35; }), [0, -0.3, 0.9], [0.68, 0.6, 0.6]);
-          nostrils(0.2, -0.16, kind === 2 ? 1.12 : 1.25);
-          P.eyes(sk, 0.42, 0.2, 0.19, 18); P.cheeks(sk, 0.62, -0.1, 0.15);
-          if (kind === 0) { ears([0.95, 0.7, -0.1], [0.36, 0.2, 0.13], 50); add('horns', A, twin(any([cap([0.3, 0.6, -0.05], [0.38, 1.28, -0.08], 0.13, 0.1), ball([0.39, 1.36, -0.08], 0.19)], 0.04)), [0, 1.05, -0.05], [0.65, 0.58, 0.3]); add('head_spots', own[3], where(grow(sk, 0.04), any([ball([0, 0.85, 0.42], 0.17), twin(ball([0.62, 0.62, -0.38], 0.22)), twin(ball([0.86, -0.02, -0.22], 0.2)), ball([0.2, 0.5, -0.8], 0.24), ball([-0.4, 0.1, -0.85], 0.24), ball([0.34, -0.25, -0.85], 0.2)])), [0, 0.2, 0], [1, 1.1, 1.05]); }
-          if (kind === 1) { ears([0.62, 0.98, -0.12], [0.2, 0.4, 0.14], -22); add('head_stripes', own[3], where(grow(sk, 0.04), function (x, y, z) { var a = Math.abs(x); if (z > 0.35) return Math.max(Math.abs(a - 0.02 - (y - 0.45) * 0.36) - 0.055, 0.45 - y); return Math.max(Math.abs(((y * 2.3 + z * 0.9 + 10.1) % 1) - 0.5) * 0.43 - 0.1, z - 0.3, 0.16 - a); }), [0, 0.2, -0.05], [1, 0.95, 1.1]); }
-          if (kind === 2) { ears([0.5, 1.08, -0.1], [0.17, 0.44, 0.14], -12); add('wool', C.snow, any([ball([0, 0.88, 0.3], 0.34), ball([0.32, 0.82, 0.16], 0.3), ball([-0.32, 0.82, 0.16], 0.3), ball([0, 1.02, -0.1], 0.36), ball([0.3, 0.8, -0.35], 0.33), ball([-0.3, 0.8, -0.35], 0.33), ball([0, 0.6, -0.68], 0.32)], 0.05), [0, 0.8, -0.15], [0.75, 0.68, 0.95]); }
-        } else if (kind < 5) {
-          sk = any([ell([0, 0.08, -0.05], [0.84, 0.86, 0.84]), ell([0, -0.24, 0.62], [0.62, 0.42, 0.66])], 0.28); P.skin(sk, [1, 1.1, 1.42]); P.eyes(sk, 0.46, 0.34, 0.2, 24); P.cheeks(sk, 0.62, -0.1, 0.14); nostrils(0.2, -0.02, 1.16);
-          add('smile', A === S ? C.onyx : A, where(grow(sk, 0.03), function (x, y, z) { return z < 0.2 ? 1 : Math.max(Math.abs(y + 0.36 - 0.22 * x * x) - 0.04, Math.abs(x) - 0.46); }), [0, -0.3, 0.8], [0.6, 0.2, 0.62]);
-          if (kind === 3) add('head_spots', own[3], where(grow(sk, 0.04), any([ball([0, 0.92, 0.1], 0.2), twin(ball([0.5, 0.72, -0.3], 0.2)), twin(ball([0.82, 0.1, -0.3], 0.18)), ball([0, 0.5, -0.8], 0.26)])), [0, 0.4, -0.2], [1, 0.9, 0.95]);
-          else { add('horns', A, twin(path([[0.42, 0.62, -0.25, 0.2], [0.58, 1.08, -0.42, 0.14], [0.6, 1.42, -0.42, 0.05]])), [0, 0.98, -0.35], [0.8, 0.62, 0.4]); add('fins', B, twin(path([[0.7, 0.2, -0.3, 0.2], [1.12, 0.42, -0.42, 0.05]])), [0, 0.3, -0.35], [1.3, 0.45, 0.35]); add('crest', A, any([ball([0, 0.92, 0.12], 0.17), ball([0, 0.98, -0.22], 0.2), ball([0, 0.8, -0.58], 0.2)], 0.03), [0, 0.88, -0.2], [0.3, 0.4, 0.75]); }
-        } else if (kind === 5) {
-          sk = ell([0, 0, 0], [0.82, 0.86, 0.84]); P.skin(sk, [0.95, 1, 0.98]); P.eyes(sk, 0.4, 0.2, 0.19, 14); P.cheeks(sk, 0.58, -0.12, 0.15);
-          add('beak', B, path([[0, -0.08, 0.5, 0.4], [0, -0.12, 0.86, 0.3], [0, -0.36, 1.06, 0.24]]), [0, -0.2, 0.75], [0.45, 0.5, 0.65]); add('beak_tip', A, path([[0, -0.38, 1.06, 0.255], [0, -0.68, 1.1, 0.21], [0, -1, 1.02, 0.13]]), [0, -0.6, 1.05], [0.32, 0.5, 0.4]); // the tip reaches the bed, so the beak stands on it
-          add('tuft', own[4], any([path([[0, 0.7, 0, 0.18], [0, 1.12, -0.12, 0.13], [0, 1.24, -0.34, 0.05]]), twin(path([[0.08, 0.7, -0.1, 0.15], [0.28, 1.04, -0.24, 0.05]]))], 0.05), [0, 0.92, -0.12], [0.45, 0.5, 0.42]);
-        } else {
-          sk = any([ell([0, 0, 0], [0.9, 0.78, 0.86]), ell([0, -0.22, 0.42], [0.74, 0.44, 0.62])], 0.2); P.skin(sk, [1.02, 0.95, 1.18]); P.eyes(sk, 0.46, 0.26, 0.21, 22); P.cheeks(sk, 0.62, -0.14, 0.14); nostrils(0.12, -0.02, 0.98);
-          add('tongue', A, where(grow(sk, 0.07), function (x, y, z) { return z < 0 ? 1 : Math.min(rod2([0, -0.2], [0, -0.46], 0.085, 0.085)(x, y), rod2([0, -0.46], [0.13, -0.64], 0.07, 0.045)(Math.abs(x), y)); }), [0, -0.42, 0.7], [0.3, 0.34, 0.6]);
-          add('head_spots', own[3], where(grow(sk, 0.04), any([put(slab(poly2([[0, 0.34], [0.22, 0], [0, -0.34], [-0.22, 0]]), 2, 0), [0, 0, 0], 0, 1, 90), twin(ball([0.62, 0.36, -0.5], 0.2)), ball([0, 0.3, -0.85], 0.22)])), [0, 0.35, -0.2], [0.95, 0.65, 0.95]);
-        }
-        return l;
-      }
 
       // ---- Shapes that have to fit: made from exact outlines ----
       var EDGE_N = 96;
@@ -102,7 +69,7 @@
       function turned2(r1, r0, a, b) { return function (x, y, z) { var t = clamp((y - a) / (b - a), 0, 1); return Math.max((Math.hypot(x, z) - lerp(r0, r1, t)) * 0.95, a - y, y - b); }; }
 
       function buildStack(p) {
-        var M = new Model(), d = stackDims(p), an = Math.round(p.head), S = OWN[an], ct = Math.round(p.coat), B = Math.round(p.base), k = d.k, i, base = [p.size, p.rings, p.ringH, p.neckW, p.taper, p.fit, B].join();
+        var M = new Model(), d = stackDims(p), an = Math.round(p.head), S = OWN(an), ct = Math.round(p.coat), B = Math.round(p.base), k = d.k, i, base = [p.size, p.rings, p.ringH, p.neckW, p.taper, p.fit, B].join();
         function add(n, bone, col, key, make) { M.add(n, bone, col, keep(['gz', n, key].join(), make)); }
         // Body or base plate, with the rod
         var skin = tint(p.cSkin, S[0]), mark = tint(p.cCoat, S[3]);
@@ -129,7 +96,7 @@
         // Head on its round foot
         var R = d.R, y0 = 0.98, cr = clamp((d.rt + 0.9) / R, 0.66, 0.8), hole = d.rod + d.gap, up = [0, d.top + y0 * R, 0], cell = clamp(R * 0.045, 0.45, 0.75) / R, hk = [an, R.toFixed(2), d.top.toFixed(2), cr.toFixed(3), hole.toFixed(2), d.sd].join();
         var well = function (x, y, z) { var h = (y + y0) * R, r = Math.hypot(x, z) * R; return Math.max(r - hole - 1.1 + Math.max(0, h - d.sd) * 0.66, -9 - h) * 0.8 / R; };
-        (an < 7 ? wildHead(an, S) : critterParts(an - 7, CRITTER_OWN[an - 7])).forEach(function (q) {
+        headParts(zoo(an), S).forEach(function (q) {
           var f = q[2], lo = [0, 1, 2].map(function (j) { return q[3][j] - q[4][j]; }), hi = [0, 1, 2].map(function (j) { return q[3][j] + q[4][j]; }), main = q[0] === 'head';
           if (main) { f = any([f, turned2(cr, cr, -y0, -0.2)], 0.12); lo = [Math.min(lo[0], -cr - 0.05), -y0, Math.min(lo[2], -cr - 0.05)]; hi = [Math.max(hi[0], cr + 0.05), hi[1], Math.max(hi[2], cr + 0.05)]; }
           var h = less(both(f, function (x, y) { return -y0 - y; }), well); if (lo[1] < -0.45) lo[1] = -y0; // low parts reach down to the bed, so that nothing stops just above it
@@ -191,7 +158,7 @@
           { key: 'mix', label: 'Ring colours', items: MIXES, with: { coat: 2, ring: 1 }, only: /^ring/ }, { key: 'back', label: 'Down the back', items: BACKS, only: /^(ring|back)[123]$/, view: [120, 14] }, { key: 'collar', label: 'Collar', items: COLLARS, only: /^(h_|socket|collar)/, view: [16, 4] }, { key: 'hat', label: 'Hat', items: HATS, only: /^(h_|socket|hat)/ }
         ],
         paints: [['Skin', 'cSkin'], ['Pattern', 'cCoat'], ['Every other ring', 'cRing2'], ['Mane or spikes', 'cBack'], ['Toes and tail tip', 'cAccent'], ['Rod', 'cRod'], ['Base plate', 'cBase'], ['Collar', 'cCollar']],
-        own: function (p, k) { var o = OWN[Math.round(p.head)]; return { cSkin: o[0], cCoat: p.mix > 1 ? C.snow : o[3], cRing2: o[4], cBack: p.head === 1 ? C.onyx : o[2], cAccent: o[2], cRod: o[1], cBase: o[5], cCollar: [0, C.red, C.gold, C.rose, C.red, C.sunny][Math.round(p.collar)] }[k]; },
+        own: function (p, k) { var o = OWN(Math.round(p.head)); return { cSkin: o[0], cCoat: p.mix > 1 ? C.snow : o[3], cRing2: o[4], cBack: p.head === 1 ? C.onyx : o[2], cAccent: o[2], cRod: o[1], cBase: o[5], cCollar: [0, C.red, C.gold, C.rose, C.red, C.sunny][Math.round(p.collar)] }[k]; },
         react: { head: ['hop', /head/, ['heart'], 0], hat: ['hop', /head/, ['star'], 0], collar: ['hop', /head/, ['spark'], 0], base: ['swell', /base/, ['leaf']], coat: ['swell', /ring/, ['star']], ring: ['hop', /ring/, ['star']], back: ['swell', /ring/, null] },
         tap: tapStack, tick: playStack, surprise: function () { return { size: 100, fit: 0.4 }; }, extra: {}
       });

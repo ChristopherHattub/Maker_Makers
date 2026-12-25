@@ -15,7 +15,8 @@ const PAGES = [ // page, code, title
   ['gravity-walker', 'MM-122', 'Gravity Walker'],
   ['giraffe-zebra-stacker', 'MM-130', 'Giraffe & Zebra Stackers'],
   ['mangle-walker', 'MM-137', 'Mangle Rack Walker'],
-  ['cryptex-puzzle-box', 'MM-151', 'Cryptex Puzzle Box']
+  ['cryptex-puzzle-box', 'MM-151', 'Cryptex Puzzle Box'],
+  ['audio-box-figure', 'MM-160', 'Audio Box Figure']
 ];
 const read = (f) => readFileSync(join(tools, f), 'utf8').trimEnd();
 for (const [name, code, title] of PAGES) {
