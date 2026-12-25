@@ -4,9 +4,8 @@
       // its top (hole = next radius + c); the collar is wider than the hole by e, so it cannot pull out. The hilt is tube 0. Every downward face is a 45 degree
       // cone, so nothing needs supports.
       // =======================================================================
-      var SEG = 96, BED = 4, MAX_SLOPE = 0.9; // points round a tube, solid hilt under the tubes, how fast the hilt may widen (42 degrees)
+      var BED = 4, MAX_SLOPE = 0.9; // solid hilt under the tubes, how fast the hilt may widen (42 degrees)
       var HILTS = ['Pillar', 'Spindle', 'Tiered', 'Orbit', 'Hourglass', 'Barrel'], TIPS = ['Rounded', 'Bullet', 'Flat', 'Star', 'Heart', 'Crystal', 'Moon', 'Flower'];
-      var WRAPS = ['None', 'Spiral stripes', 'Stars', 'Hearts', 'Diamonds', 'Dragon scales', 'Bolts', 'Flowers', 'Dots', 'Leather wrap', 'Bricks', 'Circuit'];
       var GUARDS = ['None', 'Ring', 'Crown', 'Petals', 'Castle', 'Flames', 'Cloud', 'Wings', 'Cross guard', 'Heart guard', 'Dragon horns'];
       var CHARMS = ['None', 'Gem', 'Star', 'Heart', 'Button', 'Paw', 'Moon', 'Shield'].concat(CRITTERS);
       var BLADES = ['Ice blue', 'Leaf green', 'Ruby', 'Violet', 'Sunset', 'Rainbow', 'Candy', 'Gold', 'Ocean', 'Moonlight'];
@@ -28,14 +27,6 @@
         loop.push([0, yT - 1], [b, yT - 1 - b]);
         return loop;
       }
-      function revolve(loop) { // a closed outline [r, y] turned round the axis
-        return clean3(tubeOf(loop.map(function (q) { return atY(circle(q[0], SEG), q[1]); })));
-      }
-      function clean3(t) { // drops the empty triangles on the axis
-        var o = [], i, k; function eq(a, b) { return Math.abs(t[a] - t[b]) < 1e-6 && Math.abs(t[a + 1] - t[b + 1]) < 1e-6 && Math.abs(t[a + 2] - t[b + 2]) < 1e-6; }
-        for (i = 0; i < t.length; i += 9) if (!eq(i, i + 3) && !eq(i + 3, i + 6) && !eq(i, i + 6)) for (k = 0; k < 9; k++) o.push(t[i + k]);
-        return new Float32Array(o);
-      }
       function hiltOutline(L, p) { // the hilt's radius from bottom to top, never widening faster than it can print
         var H = L.hiltH, rmin = L.b0 + 2.2, R = Math.max(p.gripD / 2, rmin), k = Math.round(p.hilt), out = [], prev = rmin - 1.5, y, i;
         for (i = 0; i <= Math.ceil(H); i++) {
@@ -49,29 +40,6 @@
       function bandLoop(L, o, ya, yb, up) { // a raised ring with 45 degree edges
         var ra = rAt(o, ya), rb = rAt(o, yb), R = Math.min(Math.max(ra, rb) + up, (yb - ya + ra + rb) / 2), q = Math.max(L.b0 + 0.8, Math.min(ra, rb) - 1.2);
         return [[q, ya], [ra, ya], [R, ya + (R - ra)], [R, yb - (R - rb)], [rb, yb], [q, yb]];
-      }
-      function wrap(k, h, R) { // a pattern on the grip: x along the wall, y from -h to h
-        var L = TAU * R, n = Math.max(5, Math.round(L / 13)), a = L / n, m = Math.max(1, Math.round(2 * h / 12)), b = 2 * h / m;
-        function tile(f, alt) { return function (x, y) { var j = clamp(Math.floor((y + h) / b), 0, m - 1), X = x / a + (alt && j & 1 ? 0.5 : 0), i = Math.round(X); return f((X - i) * a, y + h - (j + 0.5) * b, i, j); }; }
-        var r = Math.min(a, b) * 0.4;
-        switch (k) {
-          case 1: return function (x, y) { var X = x / L * 4 + y / 30, i = Math.round(X); return (Math.abs(X - i) - 0.25) * L / 4 * 0.75; };
-          case 2: return tile(star2(5, r * 1.1, r * 0.5), 1);
-          case 3: return tile(heart2(r), 1);
-          case 4: return tile(poly2([[0, r * 1.25], [r * 0.9, 0], [0, -r * 1.25], [-r * 0.9, 0]]), 1);
-          case 5: return (function () { var sa = L / Math.max(6, Math.round(L / 9)), sb = 6; return function (x, y) { var best = 9, j0 = Math.floor((y + h) / sb), j; for (j = j0; j <= j0 + 1; j++) { var X = x / sa + (j & 1) * 0.5, u = (X - Math.round(X)) * sa, v = y + h - j * sb; best = Math.min(best, Math.max(Math.hypot(u, v * 0.95 - sb * 0.2) - sa * 0.47, v - sb * 0.55 - Math.abs(u) * 0.2)); } return Math.abs(best + 0.6) - 0.55; }; })();
-          case 6: return tile(function (x, y) { return SIGNS.Bolt(x / r / 1.1, y / r / 1.1) * r; }, 1);
-          case 7: return tile(cut2(fan2(5, at2(disc2(r * 0.42), 0, r * 0.62)), disc2(r * 0.26)), 1);
-          case 8: return tile(disc2(r * 0.72), 1);
-          case 9: return function (x, y) { var u = x / L * 3 + y / 16, v = x / L * 3 - y / 16; return Math.min(Math.abs(u - Math.round(u)), Math.abs(v - Math.round(v))) * 11 - 1.1; };
-          case 10: return function (x, y) { var j = Math.floor((y + h) / 5.5), X = x / a + (j & 1) * 0.5, i = Math.round(X); return Math.max(Math.abs(X - i) * a - a / 2 + 0.75, Math.abs(y + h - (j + 0.5) * 5.5) - 2); };
-          case 11: return tile(function (x, y, i, j) { var q = (((i % n) + n) * 7 + j * 5) % 3; return q === 0 ? or2(at2(disc2(2), 0, b * 0.2), rod2([0, b * 0.2], [0, -b * 0.42], 0.75))(x, y) : q === 1 ? or2(at2(box2(a * 0.24, 2.2, 0.5), 0, 0))(x, y) : or2(rod2([-a * 0.36, 0], [a * 0.3, 0], 0.75), at2(disc2(1.7), a * 0.3, 0))(x, y); });
-        }
-        return function () { return 9; };
-      }
-      function wrapped(shapes, rad, y0, h, b) { // flat shapes laid round a turned body
-        if (!shapes.length) return new Float32Array(0);
-        return function (R) { return bend(slices(slices(upright(prism(shapes, -0.8, h, b), 0), 0, 2.4), 1, 4), function (x, v, z) { var a = x / R, r = rad(y0 + v) + z; return [r * Math.sin(a), y0 + v, r * Math.cos(a)]; }); };
       }
       function guardOf(k, L, o) { // around or beside the mouth of the hilt; the blade slides through the middle
         var H = L.hiltH, y0 = H - 12, r0 = rAt(o, y0), R = Math.max(rAt(o, H), r0), W = TAU * R, t = [], n, h, f;
@@ -101,8 +69,8 @@
         var R = 7.4, z = Math.min(rAt(o, y - R), rAt(o, y), rAt(o, y + R)), f = [null, null, star2(5, 8.6, 4.2), heart2(7.4), null, function (x, y) { return SIGNS.Paw(x / 8, y / 8) * 8; }, function (x, y) { return SIGNS.Moon(x / 8, y / 8) * 8; }, function (x, y) { return SIGNS.Shield(x / 8.6, y / 8.6) * 8.6; }][k], list = [];
         function solid(name, c, g, lo, hi, prop) { list.push([name, c, sculpt(g, [lo[0], y + lo[1], z + lo[2]], [hi[0], y + hi[1], z + hi[2]], 0.42, { prop: 0.8 })]); }
         function plate(g, th) { return put(slab(g, th, 0.7), [0, y, z + th - 2.6]); }
-        solid('setting', 1, plate(or2(disc2(R + 2.6), poly2([[-7.05, -7.05], [7.05, -7.05], [0, -14.1]])), 1.9), [-11, -16, -2.4], [11, 11, 3]);
-        if (k === 1) list.push(['charm', 4, shift(upright(shift(lathe([[5.8, 0], [5.8, 1.6], [3.6, 4.4]], 8), [0, 0, 0], 0, 22.5)), [0, y, z + 0.8])]);
+        solid('setting', 1, plate(or2(disc2(R + 2.6), poly2([[-8.2, -5.7], [8.2, -5.7], [0, -17.4]])), 1.9), [-11, -19, -2.4], [11, 11, 3]);
+        if (k === 1) list.push(['charm', 4, shift(upright(shift(lathe([[7.2, 0], [5.6, 1.8], [3.6, 4]], 8), [0, 0, 0], 0, 22.5)), [0, y, z + 0.8])]);
         else if (k === 4) { list.push(['charm', 4, bend(lathe([[5.6, 0], [5.6, 1.6], [4.6, 2.6]], 40), function (a, b, c) { return [a, y - c, z + 0.8 + b]; })]); }
         else solid('charm', 4, put(slab(f, 2.4, 0.7), [0, y, z + 0.9]), [-10, -14, 0.2], [10, 10, 4]);
         return list;

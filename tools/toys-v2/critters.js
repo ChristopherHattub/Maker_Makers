@@ -181,3 +181,37 @@
         if (kind === 'rocket' || kind === 'boat' || kind === 'whale') return vehicle({ boat: 10, rocket: 11, whale: 13 }[kind], s * 0.8);
         return keep(['decor', kind, s].join(), function () { return DECOR[kind]().map(function (q) { return { name: q[0], color: hex(q[1]), tris: shift(typeof q[2] === 'function' ? sculpt(q[2], q[3], q[4], 0.42 / s, q[5] === undefined ? {} : { prop: q[5] }) : q[2], [0, 0, 0], 0, 0, 0, s) }; }); });
       }
+      // ---- Turned bodies and the patterns round them ----
+      var SEG = 96;
+      function revolve(loop) { // a closed outline [r, y] turned round the axis
+        return clean3(tubeOf(loop.map(function (q) { return atY(circle(q[0], SEG), q[1]); })));
+      }
+      function clean3(t) { // drops the empty triangles on the axis
+        var o = [], i, k; function eq(a, b) { return Math.abs(t[a] - t[b]) < 1e-6 && Math.abs(t[a + 1] - t[b + 1]) < 1e-6 && Math.abs(t[a + 2] - t[b + 2]) < 1e-6; }
+        for (i = 0; i < t.length; i += 9) if (!eq(i, i + 3) && !eq(i + 3, i + 6) && !eq(i, i + 6)) for (k = 0; k < 9; k++) o.push(t[i + k]);
+        return new Float32Array(o);
+      }
+      var WRAPS = ['None', 'Spiral stripes', 'Stars', 'Hearts', 'Diamonds', 'Dragon scales', 'Bolts', 'Flowers', 'Dots', 'Leather wrap', 'Bricks', 'Circuit'];
+      function wrap(k, h, R) { // a pattern on the grip: x along the wall, y from -h to h
+        var L = TAU * R, n = Math.max(5, Math.round(L / 13)), a = L / n, m = Math.max(1, Math.round(2 * h / 12)), b = 2 * h / m;
+        function tile(f, alt) { return function (x, y) { var j = clamp(Math.floor((y + h) / b), 0, m - 1), X = x / a + (alt && j & 1 ? 0.5 : 0), i = Math.round(X); return f((X - i) * a, y + h - (j + 0.5) * b, i, j); }; }
+        var r = Math.min(a, b) * 0.4;
+        switch (k) {
+          case 1: return function (x, y) { var X = x / L * 4 + y / 30, i = Math.round(X); return (Math.abs(X - i) - 0.25) * L / 4 * 0.75; };
+          case 2: return tile(star2(5, r * 1.1, r * 0.5), 1);
+          case 3: return tile(heart2(r), 1);
+          case 4: return tile(poly2([[0, r * 1.25], [r * 0.9, 0], [0, -r * 1.25], [-r * 0.9, 0]]), 1);
+          case 5: return (function () { var sa = L / Math.max(6, Math.round(L / 9)), sb = 6; return function (x, y) { var best = 9, j0 = Math.floor((y + h) / sb), j; for (j = j0; j <= j0 + 1; j++) { var X = x / sa + (j & 1) * 0.5, u = (X - Math.round(X)) * sa, v = y + h - j * sb; best = Math.min(best, Math.max(Math.hypot(u, v * 0.95 - sb * 0.2) - sa * 0.47, v - sb * 0.55 - Math.abs(u) * 0.2)); } return Math.abs(best + 0.6) - 0.55; }; })();
+          case 6: return tile(function (x, y) { return SIGNS.Bolt(x / r / 1.1, y / r / 1.1) * r; }, 1);
+          case 7: return tile(cut2(fan2(5, at2(disc2(r * 0.42), 0, r * 0.62)), disc2(r * 0.26)), 1);
+          case 8: return tile(disc2(r * 0.72), 1);
+          case 9: return function (x, y) { var u = x / L * 3 + y / 16, v = x / L * 3 - y / 16; return Math.min(Math.abs(u - Math.round(u)), Math.abs(v - Math.round(v))) * 11 - 1.1; };
+          case 10: return function (x, y) { var j = Math.floor((y + h) / 5.5), X = x / a + (j & 1) * 0.5, i = Math.round(X); return Math.max(Math.abs(X - i) * a - a / 2 + 0.75, Math.abs(y + h - (j + 0.5) * 5.5) - 2); };
+          case 11: return tile(function (x, y, i, j) { var q = (((i % n) + n) * 7 + j * 5) % 3; return q === 0 ? or2(at2(disc2(2), 0, b * 0.2), rod2([0, b * 0.2], [0, -b * 0.42], 0.75))(x, y) : q === 1 ? or2(at2(box2(a * 0.24, 2.2, 0.5), 0, 0))(x, y) : or2(rod2([-a * 0.36, 0], [a * 0.3, 0], 0.75), at2(disc2(1.7), a * 0.3, 0))(x, y); });
+        }
+        return function () { return 9; };
+      }
+      function wrapped(shapes, rad, y0, h, b) { // flat shapes laid round a turned body
+        if (!shapes.length) return new Float32Array(0);
+        return function (R) { return bend(slices(slices(upright(prism(shapes, -0.8, h, b), 0), 0, 2.4), 1, 4), function (x, v, z) { var a = x / R, r = rad(y0 + v) + z; return [r * Math.sin(a), y0 + v, r * Math.cos(a)]; }); };
+      }
