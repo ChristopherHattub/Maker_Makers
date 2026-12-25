@@ -2516,5 +2516,22 @@
     "Decorate it yourself": [
       "overhang"
     ]
+  },
+  "racetrack-builder": {
+    "Loop drum": [
+      "overhang"
+    ],
+    "Climbing hairpin left, low": [
+      "overhang"
+    ],
+    "Climbing hairpin right, low": [
+      "overhang"
+    ],
+    "Star": [
+      "overhang"
+    ],
+    "Giant duck": [
+      "overhang"
+    ]
   }
 }

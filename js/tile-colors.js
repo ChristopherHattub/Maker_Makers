@@ -140,6 +140,7 @@ const TILE_COLORS = {
   'pottery-wheel': '#4a2a5a',
   'pumpkin-pie-slice': '#6b1f2a',
   'pumpkin-plotter': '#4a1d12',
+  'racetrack-builder': '#3a1a6b',
   'rattle-ball': '#1c1f5c',
   'remote-caddy': '#0f3a4a',
   'scarecrow-stacker': '#3f2f0e',

@@ -683,6 +683,15 @@ const GENERATORS = [
     description: 'One generator for detailed rolling toy vehicles: sedan, sport sedan, hatchback, SUV, pickup and van, each modelled in Blender with panel lines, lamps and trim, plus four custom builds. Pick a ride in the Garage, then swap nine rims, five tires, bumpers, grille, fender flares, side steps, hood, spoilers and wings, roof gear, pickup bed, mirrors, exhaust and light shapes, tune the sizes with sliders, and tap the car to place any of 62 add-on parts. The four tires are fully round and print in place on hidden axle pins, so the car rolls. A thin grey shim holds the car at ride height; snap it off after printing. Wings and other fine details may need slicer supports, and the wheel tolerance is untested on a real printer. Paint parts in the Color tool and export .STL.'
   },
   {
+    slot: 202,
+    title: 'Racetrack Builder',
+    bundle: 'toys',
+    category: 'TOYS // RACETRACKS',
+    thumbnailUrl: 'assets/thumbnails/racetrack-builder.svg',
+    programUrl: 'programs/racetrack-builder.html',
+    description: 'Build a racetrack for toy cars from pieces that click together: straights, curves, banked turns, crossings, hills, a loop, a jump and a shark pool. Drag pieces onto the table or tap them onto the glowing end, climb up to six levels on ramps and spirals with towers under every joint, and let Close the loop find the way back to the start. Ten ready-made circuits get you going. Choose 1 to 4 lanes, the rails, the lines and the bridge legs. Dress it up with ramps, boost pads, gates, grandstands and more, then press Try it out! and race your own track against rivals, on a computer or a phone. The Print tab lists every part, how many you need, and saves them one by one or as a kit in .STL or colored .OBJ. Parts print without supports, with 1 or 2 lanes on a 180 mm bed; the click fit and the slopes are untested on a real printer.'
+  },
+  {
     slot: 119,
     title: 'Headphone & Controller Stand',
     bundle: 'organization',

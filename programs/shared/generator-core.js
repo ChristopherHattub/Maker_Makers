@@ -763,6 +763,7 @@
     refreshColors();
     renderPartList();
     toast('Paint cleared');
+    if (typeof cfg.onClearPaint === 'function') cfg.onClearPaint(api); // a generator that keeps the colours itself (see onPaint)
     postEmbedModel();
   }
 
@@ -2227,6 +2228,7 @@
     toast: toast,
     centerCamera: centerCamera,
     print: openPrint, // the PRINT popup (cfg.printButton)
+    confirmDownload: confirmDownload, // (label, proceed): the consent gate, for a page's own download such as a kit of parts
     lockModel: function (on) { dom.tabModel.disabled = !!on; dom.tabModel.title = on ? cfg.modelLockedHint || '' : ''; }, // the Parametric tab waits until there is something to edit
     sculpt: SC ? SC.state : { tool: 'select', edits: {}, strokes: [], undo: [], redo: [], sel: null, shift: null, draft: false },   // no sculpt.js: generators still read an empty state
     // Moves the Parametric controls (presets, groups, View) out of the hidden Parametric tab, for a generator tab's own menu.

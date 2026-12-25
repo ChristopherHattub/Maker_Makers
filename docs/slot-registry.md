@@ -50,6 +50,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 172 | Built: Articulated Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Articulated Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 200 | Built: Food Tower (stacking game, [food-tower.md](food-tower.md)). |
+| 202 | Built: Racetrack Builder ([racetrack-builder.md](racetrack-builder.md)). |
 | 201 | Built: Monster Mixer (catching game, [monster-mixer.md](monster-mixer.md)). |
 | 184 | Built: Articulated Whale (dress-up articulated with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
 | 179 | Built: Articulated Crow & Raven (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
@@ -75,13 +76,13 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 125 | Built: Frog & Toad (v2, solid dress-up animal). |
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 170 generators in 23 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
 | 141-150 | Built: the ten Play Food generators, rebuilt 2026-12-25 ([food-v2.md](food-v2.md)). |
 | 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
-Total built: 170 generators in 23 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -212,6 +213,7 @@ Total built: 170 generators in 23 groups (the `BUNDLES` list in `js/programs.js`
 | 162 | Shoe Faceplate Maker | jewelry | `shoe-faceplate-maker.html` (21 faces with loose eyes, hats and a name ribbon, held on by two snap buttons; built from `tools/shoe-v2/`; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
+| 202 | Racetrack Builder | toys | `racetrack-builder.html` (modular track pieces, 1 to 4 lanes, up to six levels, props and a driving game on the built track; built from `tools/racetrack/`; unprinted) |
 | 201 | Monster Mixer | games | `monster-mixer.html` (catch falling parts to build a monster; the monster is the printed model; built from `tools/monster-mixer/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
