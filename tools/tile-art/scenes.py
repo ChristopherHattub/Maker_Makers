@@ -321,8 +321,10 @@ T('fancy-ring', '#1c2350', ('#1b2a6b', '#5a4bc0', 'rays', '#24388a'), ('#2c2f7a'
   lambda: (box(0, 0, 0, 1.6, 1.2, .32, '#b02a5f', .1), heart(-1.45, 1.2, 2.3, .28, '#ff5b8f', -15), crystal(1.6, .6, 0, .6, '#b7a6ff'), crystal(-1.55, .4, 0, .5, '#8be9ff'), stars(10, '#ffffff')))
 T('pin-maker', '#7a2a4f', ('#4f7bd9', '#bcd4ff', 'denim', '#4570cc'), None, dict(k=1, yaw=0, pitch=80, roll=6, fit=(2.9, 2.6), pos=(0, 0, .3)),
   lambda: (pin_badge(-1.35, .5, 3.0, .42, '#ffd23f', 'star'), pin_badge(1.45, .5, 3.05, .4, '#4cd97b', 'heart'), pin_badge(-1.5, .5, .1, .4, '#8a5bff', 'heart'), pin_badge(1.5, .5, .2, .42, '#ff8a3d', 'star'), stitches()))
-T('crocs-faceplate', '#2a1a5a', ('#ff9f43', '#ffe0a0', 'plain'), ('#5fd06b', 'plain'), dict(k=2, yaw=0, pitch=70, fit=(2.7, 2.5), pos=(0, -.1, .3)),
-  lambda: (clog(0, 1.0), flower(-1.65, .6, 0, .6, '#ff7fb0'), flower(1.7, .7, 0, .65, '#fff'), sun(-1.3, 4, 3.2, .5, '#fff0a0')))
+T('shoe-faceplate-maker', '#2a1a5a', ('#ff9f43', '#ffe0a0', 'plain'), ('#7a6be0', 'plain'), dict(k=0, yaw=14, fit=(2.7, 2.5), pos=(0, 0, .12), hide=('button 1', 'button 2')),
+  lambda: (shoebox(-1.5, 1.3, 0, 1.0, '#ff6f91', 14), shoebox(-1.5, 1.3, .48, .85, '#4ad0c0', -8), flower(1.6, .7, 0, .65, '#fff'), sun(1.2, 4, 3.2, .5, '#fff0a0')))
+T('shoe-charm-maker', '#0f4a52', ('#3fb8c4', '#c8f4e6', 'dots', '#55c4cd'), ('#ff9fb8', 'plain'), dict(k=0, yaw=14, fit=(2.1, 1.9), pos=(0, 0, .3), hide=('button',)),
+  lambda: (podium(1.15, .3, '#fff6ea', '#ffd24d'), [subject('shoe-charm-maker', k, 14, fit=(.85, .85), pos=(x, .9, z), hide=('button',)) for k, x, z in ((1, -1.45, 1.6), (2, 1.48, 1.7))], stars(8, '#ffffff')))
 # ---------------- Tabletop ----------------
 T('dice-tower', '#33204a', ('#5b2a86', '#ff9e5e', 'halo', '#ffd08a'), ('#7a5234', 'planks', '#8a5f3e'), dict(k=0, yaw=30, fit=(2.4, 2.95)),
   lambda: (dice(-1.35, -.5, 0, .5, '#e4475b', '#fff', 30), dice(1.5, -.3, 0, .42, '#4aa8ff', '#fff', -20), candle(-1.6, .9, 0, .75), tower(1.7, 3.4, 0, .9, 1.7, '#7d6aa8', '#e4475b', '#ffd23f'), tower(-1.8, 3.8, 0, .8, 1.5, '#7d6aa8', '#e4475b')))

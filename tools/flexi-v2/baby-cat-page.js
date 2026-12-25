@@ -88,8 +88,8 @@
       }, WORN, legParts({ toes: 'toes', marks: 'leg markings', pin: 'joint pin' }), tailParts(9));
       window.MM_GENERATOR = {
         code: 'MM-172',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Cat',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Cat',
         fileName: 'flexi-cat',
         customStage: true,
         minFrame: 160,

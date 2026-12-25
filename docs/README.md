@@ -20,9 +20,9 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [slot-registry.md](slot-registry.md) | Every built slot, reserved ranges and groups |
 | [generator-styling.md](generator-styling.md) | The shared generator engine: layout, config fields, build() output, Parametric / Sculpt / Color / Print tabs, print check, exports, and the visual rules |
 | [animals-v2.md](animals-v2.md) | The sixteen solid dress-up animals (slots 76-79, 82-90, 124, 129, 132): kit, build script, checks, pictures |
-| [animals.md](animals.md) | The first animal kit, now only behind the archived Articulated Snake (80) and Flexi Fish (81) |
+| [animals.md](animals.md) | The first animal kit, now only behind the archived Articulated Snake (80) and Articulated Fish (81) |
 | [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124) |
-| [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Flexi Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
+| [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Articulated Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
 | [fox-wolf.md](fox-wolf.md) | Fox & Wolf (slot 127), v2: animals, poses, the leaning howl |
 | [food-v2.md](food-v2.md) | The ten Play Food generators (slots 141-150): files, shared faces, hats and plates, printing rules and checks |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
@@ -42,7 +42,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [spirograph-plate.md](spirograph-plate.md) | The Spirograph Art Plate (slot 134): gear ratios, nested lines, outlines, hanging hole, the manifold rules for the curve ribbons. |
 | [peacock-flamingo.md](peacock-flamingo.md) | The Peacock & Flamingo (slot 133), v2: the fan plate, eye spots, flamingo legs and beak |
 | [frog-toad.md](frog-toad.md) | The Frog & Toad (slot 125), v2: kinds, poses, stands, the fly and the long tongue |
-| [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker, Crocs Faceplate and Sunglasses Maker |
+| [wearables-v2.md](wearables-v2.md) | Shared files, rules and checks of the Pin Maker and Sunglasses Maker |
 | [cosmic-gem-gauntlet-2.md](cosmic-gem-gauntlet-2.md) | The Cosmic Gem Gauntlet 2.0 (slot 140): wearable gauntlet with 11 print-in-place hinges, two styles, option buttons, cuff, gems, print heights, support-free rules, check results. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
@@ -60,7 +60,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [trophy-maker.md](trophy-maker.md) | The Trophy Maker (slot 165): building table, Blender parts, strength check, ready-made trophies, how to rebuild it |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): twelve clickers on an MX-style switch, CAD mechanism, drag-and-drop fidget pieces, arcade menu, how to rebuild it |
 | [modular-shelf.md](modular-shelf.md) | The Modular Wall Shelf (slot 164): 1x1 piece grid, drag-and-drop Sections tab, zoom decorating, colours, print orientation |
-| [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
+| [flexi-v2.md](flexi-v2.md) | Dress-up articulated animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
 | [home-v2.md](home-v2.md) | The seven Home & Decor generators: source files in `tools/home-v2/`, rules, checks and pictures |
 | [craft-v2.md](craft-v2.md) | The six Art & Craft generators (pottery, planter, spirograph, mandala, lithophane, cookie cutter): source files in `tools/craft-v2/`, rules, checks and what is unproven |
 | [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |
@@ -86,7 +86,9 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |
 | [printability-ci.md](printability-ci.md) | The GitHub Actions printability check: per-generator jobs, when they run, the known-errors baseline |
-| [crocs-faceplate.md](crocs-faceplate.md) | The Crocs Faceplate (slot 162): characters whose eyes are the snap pins, unverified dimensions |
+| [shoe-faceplate-maker.md](shoe-faceplate-maker.md) | The Shoe Faceplate Maker (slot 162): faces with loose eyes on snap buttons |
+| [shoe-charm-maker.md](shoe-charm-maker.md) | The Shoe Charm Maker (slot 189): charms, badges and letters on a snap button |
+| [shoe-v2.md](shoe-v2.md) | The kit behind both shoe pages: Blender models, sockets, snap button, sizes and their sources, checks |
 | [deployment.md](deployment.md) | Publishing to GitHub Pages |
 | [contributing.md](contributing.md) | Conventions and checklists for changes |
 

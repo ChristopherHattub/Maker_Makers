@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MM-176 Flexi Monkey // Maker Makers</title>
+  <title>MM-176 Articulated Monkey // Maker Makers</title>
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
   <style>
-    /* Pet shop theme: sky-blue panels and stage for the dress-up flexi animals. */
+    /* Pet shop theme: sky-blue panels and stage for the dress-up articulated animals. */
     @font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
     body.mm-soft.petshop {
       --s-bg: #e2f0ff; --s-panel: #fafdff; --s-panel-a: rgba(250, 253, 255, 0.97); --s-accent: #1c62c2; --s-accent-dim: rgba(60, 130, 220, 0.4);
@@ -29,7 +29,7 @@
 </head>
 <body class="mm-gen mm-soft petshop">
   <script>
-    // Flexi Monkey: a print-in-place flexi animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
+    // Articulated Monkey: a print-in-place articulated animal with a wardrobe. Generated from tools/flexi-v2 (kit.js, wardrobe.js, mesher.js, stage.js, dress-tab.js, page-kit.js,
     // baby-monkey.js, baby-monkey-page.js): edit those and run node tools/flexi-v2/build.mjs. See docs/flexi-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -38,7 +38,7 @@
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
       // =======================================================================
-      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Articulated v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up articulated animal.
       // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
       // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
       // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.
@@ -1188,7 +1188,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // Flexi Monkey: a sitting baby monkey that prints sitting up, in one piece and without supports. One pear-shaped torso; the big round head turns on a ball
+      // Articulated Monkey: a sitting baby monkey that prints sitting up, in one piece and without supports. One pear-shaped torso; the big round head turns on a ball
       // in a dish on top of it. The arms hang from axles, each piece standing on a ball in the one below, hands flat on the bed; legs and tail lie on the bed.
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, Object.assign({}, RACK.paws, { label: 'Hands & feet' }), RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1), [['Banana', 'Butter', 'Cocoa']]) }];
@@ -1549,7 +1549,7 @@
 
       //#end
       // =======================================================================
-      // Flexi v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
+      // Articulated v2 stage (source: tools/flexi-v2/stage.js): the pastel set, the idle life and the reactions to every edit.
       // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
       // =======================================================================
       var Pet = (function () {
@@ -2255,8 +2255,8 @@
       }, WORN, legParts({ _0: 'forearm or thigh', _1: 'hand or shin', _2: 'foot' }), tailParts(10));
       window.MM_GENERATOR = {
         code: 'MM-176',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Monkey',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Monkey',
         fileName: 'flexi-monkey',
         customStage: true,
         minFrame: 160,

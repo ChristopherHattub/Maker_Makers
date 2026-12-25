@@ -78,8 +78,8 @@
       }, WORN, linkParts(54, { belly: 'Belly plate', mark: 'Marking', gemA: 'Spots', knob: 'Knob', knobBase: 'Knob ring' }));
       window.MM_GENERATOR = {
         code: 'MM-177',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Seahorse',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Seahorse',
         fileName: 'flexi-seahorse',
         customStage: true,
         minFrame: 150,

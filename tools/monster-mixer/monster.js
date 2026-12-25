@@ -212,7 +212,7 @@
       function brick(x0, x1, y0, y1, z0, z1) { return Array.from(skinRings([[[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]], [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]]])); }
       function plaque(text, R, kind) {
         if (!text.trim()) return [];
-        var cols = text.length * 6 - 1, px = clamp((R * 1.5) / cols, 0.8, 1.05), w = cols * px, W = w / 2 + 3, front = (kind === 2 ? R * 1.085 : kind === 3 ? R + 2.6 : R) + 1.4, deep = 0.8, y0 = 1.2, T = y0 * 2 + 7 * px, block = [], ink = [], r, c;
+        var cols = text.length * 6 - 1, px = clamp((R * 1.4) / cols, 0.74, 0.84), w = cols * px, W = w / 2 + 3, front = (kind === 2 ? R * 1.085 : kind === 3 ? R + 2.6 : R) + 1.4, deep = 0.8, y0 = 0.9, T = y0 * 2 + 7 * px, block = [], ink = [], r, c;
         function bar(x0, x1, ya, yb, e) { return brick(x0 - e, x1 + e, ya - e, yb + e, front - deep, front); }
         function lit(r, c) { var g = FONT[text[Math.floor(c / 6)]]; return !!g && c % 6 < 5 && !!(parseInt(g.substr(r * 2, 2), 16) >> (4 - c % 6) & 1); }
         block = block.concat(brick(-W, W, 0, T, Math.sqrt(Math.max(R * R - W * W, 100)) - 4, front - deep + 0.2), bar(-W, W, 0, y0, 0), bar(-W, W, y0 + 7 * px, T, 0));
@@ -226,7 +226,7 @@
       }
 
       // ---- Names and scores ----
-      function monsterName(M) { var r = rng(M.seed * 3 + M.body.s), a = oneOf(r, ['Glo', 'Mu', 'Zog', 'Bli', 'Gru', 'Wob', 'Sno', 'Fiz', 'Kra', 'Bor', 'Squi', 'Twi', 'Nub', 'Ooz', 'Drog', 'Pip', 'Yak', 'Chom', 'Bub', 'Grim']), b = oneOf(r, ['rp', 'zz', 'bble', 'nk', 'gus', 'dle', 'ster', 'mo', 'bert', 'ky', 'lump', 'zilla', 'x', 'fang', 'noodle', 'boo', 'snort', 'ton']); return (a + b).slice(0, 10); }
+      function monsterName(M) { var r = rng(M.seed * 3 + M.body.s), a = oneOf(r, ['Glo', 'Mu', 'Zog', 'Bli', 'Gru', 'Wob', 'Sno', 'Fiz', 'Kra', 'Bor', 'Squi', 'Twi', 'Nub', 'Ooz', 'Drog', 'Pip', 'Yak', 'Chom', 'Bub', 'Grim']), b = oneOf(r, ['rp', 'zz', 'bble', 'nk', 'gus', 'dle', 'ster', 'mo', 'bert', 'ky', 'lump', 'zilla', 'x', 'fang', 'noodle', 'boo', 'snort', 'ton']); return (a + b).replace(/(.)\1\1/, '$1$1').slice(0, 10); }
       function monsterTitle(M) { // "the three-headed squid with a jetpack"
         var n = M.heads.length, arms = M.arms.L.length + M.arms.R.length, r = rng(M.seed + 11), what = [], b = BODIES[M.body.k].name.toLowerCase();
         what.push(!n ? 'headless' : n === 2 ? 'two-headed' : n === 3 ? 'three-headed' : oneOf(r, ['grumpy', 'giggling', 'sneaky', 'sleepy', 'stompy', 'fearless', 'curious', 'very hungry']));

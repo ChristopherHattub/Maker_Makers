@@ -2,11 +2,11 @@
 # Animal generators (slots 76-90, plus Frog & Toad, slot 125)
 Slot 125 ([frog-toad.md](frog-toad.md)) is built by the same kit and `build.mjs`; it sets `S.reach = 1.0` and adds its lily pad as a separate shell.
 
-> **Only the archived Articulated Snake (80) and Flexi Fish (81) still use this kit; neither is on the live site.** The other animals were replaced by the dress-up version on 2026-12-24, see [animals-v2.md](animals-v2.md). Their old sources stay in `tools/animals/` for reference and are not built; the notes below about them are history.
+> **Only the archived Articulated Snake (80) and Articulated Fish (81) still use this kit; neither is on the live site.** The other animals were replaced by the dress-up version on 2026-12-24, see [animals-v2.md](animals-v2.md). Their old sources stay in `tools/animals/` for reference and are not built; the notes below about them are history.
 
 Slot 124, the Bear Builder, is also built with this kit: see [bear-builder.md](bear-builder.md).
 
-Fifteen generators in the `animals` group (slots 76-90; the Bunny & Hare Sitter, slot 126, joins them: [bunny-sitter.md](bunny-sitter.md)): Dino Builder, Dragon Maker, Cat Sculptor, Dog Builder, Articulated Snake, Flexi Fish, Turtle & Tortoise, Owl Stacker, Penguin Pals, Octopus & Squid, Mushroom Critters, Shark Fin Trophy, Elephant Builder, Alien & Monster Maker, Horse Builder.
+Fifteen generators in the `animals` group (slots 76-90; the Bunny & Hare Sitter, slot 126, joins them: [bunny-sitter.md](bunny-sitter.md)): Dino Builder, Dragon Maker, Cat Sculptor, Dog Builder, Articulated Snake, Articulated Fish, Turtle & Tortoise, Owl Stacker, Penguin Pals, Octopus & Squid, Mushroom Critters, Shark Fin Trophy, Elephant Builder, Alien & Monster Maker, Horse Builder.
 
 The Crab & Lobster (slot 132, [crab-lobster.md](crab-lobster.md)) joins the `animals` group and is built with the same `build.mjs` from `tools/animals/crab-lobster.js`, but from plain shells rather than `Sculpt` forms.
 
@@ -52,6 +52,6 @@ Other rules the animals follow:
 
 ## Print check status
 
-Defaults and presets report no print-check errors, except Flexi Fish. The Snake is clean on every preset and slider extreme (its mouth-line groove is a thin 0.3 mm cut and the eyes sit at 0.98 of the head radius; a lower eye or a wider groove put small overhangs back). Cat Sculptor: the Loaf tail width follows the Body slider, the eyes sit at 0.3 of the head radius so large eyes do not overhang, and the Sleeping curl tail starts closer to the body. Sleeping curl still has one 2 mm² warning at the closed-eye line. Its remaining overhangs are the small bridges at its ball joints, the same kind the flexi creatures carry, and they are recorded in `ci/printability-baseline.json`. Run `node tools/flexi/check-flexi.mjs` on the snake and fish for joint clearance.
+Defaults and presets report no print-check errors, except Articulated Fish. The Snake is clean on every preset and slider extreme (its mouth-line groove is a thin 0.3 mm cut and the eyes sit at 0.98 of the head radius; a lower eye or a wider groove put small overhangs back). Cat Sculptor: the Loaf tail width follows the Body slider, the eyes sit at 0.3 of the head radius so large eyes do not overhang, and the Sleeping curl tail starts closer to the body. Sleeping curl still has one 2 mm² warning at the closed-eye line. Its remaining overhangs are the small bridges at its ball joints, the same kind the articulated creatures carry, and they are recorded in `ci/printability-baseline.json`. Run `node tools/flexi/check-flexi.mjs` on the snake and fish for joint clearance.
 
 Some slider extremes can still raise a warning or a small overhang, and nothing here has been physically printed.

@@ -8,7 +8,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | --- | --- |
 | 1-75 | Built, except **slots 4, 9, 14, 39 and 62, which are unused** (gaps; the homepage only shows slots with a `programUrl`; 4 was the Snowman Stacker and 9 the Holiday Gift Box, both retired on 2026-12-09; 39 was the Balloon Twister, removed; 62 was the Floating Shelf Bracket, removed 2026-12-24). 70 generators. |
 | 76-90 | Built: the animals. 80 and 81 are archived ([animals.md](animals.md)), the rest are solid dress-up animals ([animals-v2.md](animals-v2.md)). |
-| 91-100 | Retired: the first ten flexi creatures, removed 2026-12-23 in favour of the dress-up flexis (166-173). Don't reuse. |
+| 91-100 | Retired: the first ten articulated creatures, removed 2026-12-23 in favour of the dress-up articulated animals (166-173). Don't reuse. |
 | 101 | Built: Text Generator. |
 | 102 | Built: Fancy Ring. |
 | 103 | Built: Pin Maker (second version, [wearables-v2.md](wearables-v2.md)). |
@@ -38,28 +38,28 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 138 | Built: Character Creator (big-headed tabletop hero, [toys-v2.md](toys-v2.md)). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (23 characters with outfits on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
-| 162 | Built: Crocs Faceplate (second version: the eyes are the snap pins; unprinted). |
+| 162 | Built: Shoe Faceplate Maker (third version: loose eyes click onto snap buttons; unprinted). |
 | 164 | Built: Modular Wall Shelf (1x1 piece grid, drag-and-drop, zoom decorating, colours; [modular-shelf.md](modular-shelf.md); unprinted). |
 | 165 | Built: Trophy Maker (build on an empty table with 65 Blender parts, [trophy-maker.md](trophy-maker.md); unprinted). |
-| 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 167 | Built: Flexi Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 168 | Built: Flexi Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 169 | Built: Flexi Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 170 | Built: Flexi Scorpion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 171 | Built: Flexi Snake (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 172 | Built: Flexi Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 173 | Built: Flexi Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 166 | Built: Articulated Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 167 | Built: Articulated Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 168 | Built: Articulated Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 169 | Built: Articulated Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 170 | Built: Articulated Scorpion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 171 | Built: Articulated Snake (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 172 | Built: Articulated Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 173 | Built: Articulated Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 200 | Built: Food Tower (stacking game, [food-tower.md](food-tower.md)). |
 | 201 | Built: Monster Mixer (catching game, [monster-mixer.md](monster-mixer.md)). |
-| 184 | Built: Flexi Whale (dress-up flexi with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
-| 179 | Built: Flexi Crow & Raven (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
-| 180 | Built: Flexi Seagull (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
-| 181 | Built: Flexi Chicken (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
-| 182 | Built: Flexi Falcon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
-| 183 | Built: Flexi Pigeon (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
-| 176 | Built: Flexi Monkey (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
-| 174 | Built: Flexi Dog (dress-up flexi with breed presets, [flexi-v2.md](flexi-v2.md)). |
-| 175 | Built: Flexi Lion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 184 | Built: Articulated Whale (dress-up articulated with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
+| 179 | Built: Articulated Crow & Raven (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
+| 180 | Built: Articulated Seagull (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
+| 181 | Built: Articulated Chicken (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
+| 182 | Built: Articulated Falcon (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
+| 183 | Built: Articulated Pigeon (dress-up articulated bird, [flexi-v2.md](flexi-v2.md)). |
+| 176 | Built: Articulated Monkey (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
+| 174 | Built: Articulated Dog (dress-up articulated with breed presets, [flexi-v2.md](flexi-v2.md)). |
+| 175 | Built: Articulated Lion (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 151 | Built: Cryptex Puzzle Box (lettered rings, print-in-place lock, no supports). |
 | 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
 | 153 | Built: Cookie Cutter Maker (38 pictures or your own; cutter, handle, stamp; no supports). |
@@ -75,13 +75,13 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 125 | Built: Frog & Toad (v2, solid dress-up animal). |
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 168 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 170 generators in 23 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
 | 141-150 | Built: the ten Play Food generators, rebuilt 2026-12-25 ([food-v2.md](food-v2.md)). |
 | 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
-Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 170 generators in 23 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -163,7 +163,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 78 | Cat Sculptor | animals | `cat-sculptor.html` |
 | 79 | Dog Builder | animals | `dog-builder.html` |
 | 80 | *(archived)* | | Articulated Snake, taken off the live site 2026-12-25; entry kept in `data/archived-generators.txt`; slot reserved |
-| 81 | *(archived)* | | Flexi Fish, first version, taken off the live site 2026-12-25; replaced by the nine-species Flexi Fish (178); entry kept in `data/archived-generators.txt`; slot reserved |
+| 81 | *(archived)* | | Articulated Fish, first version, taken off the live site 2026-12-25; replaced by the nine-species Articulated Fish (178); entry kept in `data/archived-generators.txt`; slot reserved |
 | 82 | Turtle & Tortoise | animals | `turtle-tortoise.html` |
 | 83 | Owl Stacker | animals | `owl-stacker.html` |
 | 84 | Penguin Pals | animals | `penguin-pals.html` |
@@ -209,35 +209,36 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (knob reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
-| 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (characters held on by split snap pins that are their eyes, shoe sizes; unprinted) |
+| 162 | Shoe Faceplate Maker | jewelry | `shoe-faceplate-maker.html` (21 faces with loose eyes, hats and a name ribbon, held on by two snap buttons; built from `tools/shoe-v2/`; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
 | 201 | Monster Mixer | games | `monster-mixer.html` (catch falling parts to build a monster; the monster is the printed model; built from `tools/monster-mixer/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
-| 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
-| 167 | Flexi Octopus | flexi | `flexi-baby-octopus.html` (dress-up flexi octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |
-| 168 | Flexi Penguin | flexi | `flexi-baby-penguin.html` (dress-up flexi penguin: 38 wearables, banded body, click-in head and feet; built from `tools/flexi-v2`; unprinted) |
-| 169 | Flexi Dragon | flexi | `flexi-baby-dragon.html` (dress-up flexi dragon: horns, ears, wings, spikes and tail options, click-in head and wings; built from `tools/flexi-v2`; unprinted) |
-| 170 | Flexi Scorpion | flexi | `flexi-baby-scorpion.html` (dress-up flexi scorpion: head, body bands, tail, eight four-link legs and two arms with pincers. Prints flat in one piece. On screen the tail curls up, which the loose print may not hold; built from `tools/flexi-v2`; unprinted) |
-| 171 | Flexi Snake | flexi | `flexi-baby-snake.html` (dress-up flexi snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
-| 172 | Flexi Cat | flexi | `flexi-baby-cat.html` (dress-up flexi cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
-| 173 | Flexi Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up flexi crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
-| 184 | Flexi Whale | flexi | `flexi-whale.html` (dress-up flexi whale in three species, humpback, orca and beluga: chain of linked bands, two turning flippers, flat fluke, dorsal fin options; prints flat in one piece; built from `tools/flexi-v2`; unprinted) |
-| 178 | Flexi Fish | flexi | `flexi-fish-v2.html` (dress-up flexi fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead, swordfish; 3 to 5 body pieces that wiggle side to side on cone pins, ribbed fins, manta with jointed wings, prints in one go; built from `tools/flexi-v2`; unprinted. The older `flexi-fish.html` is slot 81) |
-| 177 | Flexi Seahorse | flexi | `flexi-baby-seahorse.html` (dress-up flexi seahorse: a standing ringed torso, a head with a long snout that turns, and a coiling tail of 20 links by default; prints standing in one piece, small supports under the jaw; built from `tools/flexi-v2`; unprinted) |
-| 185 | Flexi Grasshopper | flexi | `flexi-grasshopper.html` (dress-up flexi grasshopper: neck shield, long veined wings, striped abdomen, big hind legs; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
-| 186 | Flexi Beetle | flexi | `flexi-beetle.html` (dress-up flexi beetle: painted dome shell in slices, optional rhino horn or stag jaws; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
-| 187 | Flexi Caterpillar | flexi | `flexi-caterpillar.html` (dress-up flexi caterpillar: upright head and chest with hinged arms, round rings with a pair of hinged legs each, tail with a face; prints in a straight line in place; built from `tools/flexi-v2`; unprinted) |
-| 188 | Flexi Ant | flexi | `flexi-ant.html` (dress-up flexi ant: big head, bent antennae, thin hinged waist, round striped abdomen; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
-| 179 | Flexi Crow & Raven | flexi | `flexi-crow.html` (dress-up flexi bird, styles: crow, raven, jackdaw, magpie, blue jay; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
-| 180 | Flexi Seagull | flexi | `flexi-seagull.html` (dress-up flexi bird, styles: herring gull, black-headed gull, Arctic tern, puffin; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
-| 181 | Flexi Chicken | flexi | `flexi-chicken.html` (dress-up flexi bird, styles: hen, rooster, silkie, speckled hen; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
-| 182 | Flexi Falcon | flexi | `flexi-falcon.html` (dress-up flexi bird, styles: falcon, kestrel, bald eagle, owl; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
-| 183 | Flexi Pigeon | flexi | `flexi-pigeon.html` (dress-up flexi bird, styles: pigeon, street pigeon, white dove, fantail, pouter; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
-| 176 | Flexi Monkey | flexi | `flexi-baby-monkey.html` (dress-up flexi monkey: a sitting baby monkey with round ears, face patch, hair tuft, banana to hold; prints sitting up in one piece with the head, arms, legs and tail jointed in place; built from `tools/flexi-v2`; unprinted) |
-| 174 | Flexi Dog | flexi | `flexi-baby-dog.html` (dress-up flexi dog with breed presets, 1-4 waist rings, turning legs and head, five tails; prints standing in one piece with small supports; built from `tools/flexi-v2`; unprinted) |
-| 175 | Flexi Lion | flexi | `flexi-baby-lion.html` (dress-up flexi lion: a lion cub lying down with six mane styles, one of them jointed, a beard, jointed legs and a tufted jointed tail; prints in one piece, head included; built from `tools/flexi-v2`; unprinted) |
+| 166 | Articulated Chick | flexi | `flexi-baby-chick.html` (dress-up articulated chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
+| 167 | Articulated Octopus | flexi | `flexi-baby-octopus.html` (dress-up articulated octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |
+| 168 | Articulated Penguin | flexi | `flexi-baby-penguin.html` (dress-up articulated penguin: 38 wearables, banded body, click-in head and feet; built from `tools/flexi-v2`; unprinted) |
+| 169 | Articulated Dragon | flexi | `flexi-baby-dragon.html` (dress-up articulated dragon: horns, ears, wings, spikes and tail options, click-in head and wings; built from `tools/flexi-v2`; unprinted) |
+| 170 | Articulated Scorpion | flexi | `flexi-baby-scorpion.html` (dress-up articulated scorpion: head, body bands, tail, eight four-link legs and two arms with pincers. Prints flat in one piece. On screen the tail curls up, which the loose print may not hold; built from `tools/flexi-v2`; unprinted) |
+| 171 | Articulated Snake | flexi | `flexi-baby-snake.html` (dress-up articulated snake: 46 links by default (18 to 54). Prints as a flat spiral. The raised head on screen is a pose only; built from `tools/flexi-v2`; unprinted) |
+| 172 | Articulated Cat | flexi | `flexi-baby-cat.html` (dress-up articulated cat: a sitting kitten; chest, waist, rump, four turning legs and the tail print in place, the head clicks on; built from `tools/flexi-v2`; unprinted) |
+| 173 | Articulated Crocodile | flexi | `flexi-baby-crocodile.html` (dress-up articulated crocodile: jointed body and tail with four turning legs, prints in place; built from `tools/flexi-v2`; unprinted) |
+| 184 | Articulated Whale | flexi | `flexi-whale.html` (dress-up articulated whale in three species, humpback, orca and beluga: chain of linked bands, two turning flippers, flat fluke, dorsal fin options; prints flat in one piece; built from `tools/flexi-v2`; unprinted) |
+| 178 | Articulated Fish | flexi | `flexi-fish-v2.html` (dress-up articulated fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead, swordfish; 3 to 5 body pieces that wiggle side to side on cone pins, ribbed fins, manta with jointed wings, prints in one go; built from `tools/flexi-v2`; unprinted. The older `flexi-fish.html` is slot 81) |
+| 177 | Articulated Seahorse | flexi | `flexi-baby-seahorse.html` (dress-up articulated seahorse: a standing ringed torso, a head with a long snout that turns, and a coiling tail of 20 links by default; prints standing in one piece, small supports under the jaw; built from `tools/flexi-v2`; unprinted) |
+| 185 | Articulated Grasshopper | flexi | `flexi-grasshopper.html` (dress-up articulated grasshopper: neck shield, long veined wings, striped abdomen, big hind legs; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 186 | Articulated Beetle | flexi | `flexi-beetle.html` (dress-up articulated beetle: painted dome shell in slices, optional rhino horn or stag jaws; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 187 | Articulated Caterpillar | flexi | `flexi-caterpillar.html` (dress-up articulated caterpillar: upright head and chest with hinged arms, round rings with a pair of hinged legs each, tail with a face; prints in a straight line in place; built from `tools/flexi-v2`; unprinted) |
+| 188 | Articulated Ant | flexi | `flexi-ant.html` (dress-up articulated ant: big head, bent antennae, thin hinged waist, round striped abdomen; hinged legs it can stand on; prints flat in place; built from `tools/flexi-v2`; unprinted) |
+| 189 | Shoe Charm Maker | jewelry | `shoe-charm-maker.html` (53 charms with moods, hats, borders and badges, or balloon letters, held on by a snap button; built from `tools/shoe-v2/`; unprinted) |
+| 179 | Articulated Crow & Raven | flexi | `flexi-crow.html` (dress-up articulated bird, styles: crow, raven, jackdaw, magpie, blue jay; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 180 | Articulated Seagull | flexi | `flexi-seagull.html` (dress-up articulated bird, styles: herring gull, black-headed gull, Arctic tern, puffin; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 181 | Articulated Chicken | flexi | `flexi-chicken.html` (dress-up articulated bird, styles: hen, rooster, silkie, speckled hen; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 182 | Articulated Falcon | flexi | `flexi-falcon.html` (dress-up articulated bird, styles: falcon, kestrel, bald eagle, owl; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 183 | Articulated Pigeon | flexi | `flexi-pigeon.html` (dress-up articulated bird, styles: pigeon, street pigeon, white dove, fantail, pouter; prints standing in one piece; shared bird body `tools/flexi-v2/bird.js`; unprinted) |
+| 176 | Articulated Monkey | flexi | `flexi-baby-monkey.html` (dress-up articulated monkey: a sitting baby monkey with round ears, face patch, hair tuft, banana to hold; prints sitting up in one piece with the head, arms, legs and tail jointed in place; built from `tools/flexi-v2`; unprinted) |
+| 174 | Articulated Dog | flexi | `flexi-baby-dog.html` (dress-up articulated dog with breed presets, 1-4 waist rings, turning legs and head, five tails; prints standing in one piece with small supports; built from `tools/flexi-v2`; unprinted) |
+| 175 | Articulated Lion | flexi | `flexi-baby-lion.html` (dress-up articulated lion: a lion cub lying down with six mane styles, one of them jointed, a beard, jointed legs and a tufted jointed tail; prints in one piece, head included; built from `tools/flexi-v2`; unprinted) |
 | 151 | Cryptex Puzzle Box | toys | `cryptex-puzzle-box.html` (3 to 7 lettered rings around a core; cap slides out only when the secret word is spelled; unprinted) |
 | 152 | Lithophane Maker | decor | `lithophane-maker.html` (own photo or fifteen scenes as a glowing panel, lamp or lantern, with toppers and frames; built from `tools/craft-v2/`) |
 | 153 | Cookie Cutter Maker | decor | `cookie-cutter.html` (38 pictures, simple shapes or your own silhouette, with a matching stamp; built from `tools/craft-v2/`) |
@@ -285,7 +286,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | toys | Toys & Games | 3 |
 | toys | Toys & Games | 2 |
 | garden | Garden | planned (empty) |
-| flexi | Flexi Creatures | 23 |
+| flexi | Articulated Creatures | 23 |
 | animals | Animals & Creatures | 16 |
 | jewelry | Jewellery & Wearables | 3 |
 | tabletop | Tabletop & Gaming | 10 |

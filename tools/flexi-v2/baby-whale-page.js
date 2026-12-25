@@ -92,8 +92,8 @@
       }, WORN, { legFL: 'Left flipper', legFR: 'Right flipper', legFLTrim: 'Left flipper edge', legFRTrim: 'Right flipper edge', flukeTrim: 'Fluke edge' }, linkParts(15, { belly: 'Belly', fluke: 'Fluke', fin: 'Dorsal fin', finTrim: 'Dorsal fin edge', saddle: 'Saddle patch', marks: 'Markings' }));
       window.MM_GENERATOR = {
         code: 'MM-184',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Whale',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Whale',
         fileName: 'flexi-whale',
         supportAdvice: 'The whale prints flat as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
         customStage: true,

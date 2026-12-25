@@ -89,8 +89,8 @@
       }, WORN, linkParts(9, { mark: 'Marking', markB: 'Marking edge', dorsal: 'Dorsal fin', rim: 'Dorsal fin edge' }));
       window.MM_GENERATOR = {
         code: 'MM-178',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Fish',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Fish',
         fileName: 'flexi-fish',
         supportAdvice: 'The fish prints straight as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
         customStage: true,

@@ -1,6 +1,6 @@
-# Flexi v2: dress-up flexi animals
+# Articulated v2: dress-up articulated animals
 
-The second generation of flexi animals. Slots 166-173 are the **Chick**, **Octopus**, **Penguin**, **Dragon**, **Scorpion**, **Snake**, **Cat** and **Crocodile**; slots 174-188 are the **Dog**, **Lion**, **Monkey**, **Seahorse**, **Fish**, five birds, **Whale**, **Grasshopper**, **Beetle**, **Caterpillar** and **Ant**. The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten flexi creatures (slots 91-100) were removed on 2026-12-23. Pages 166-173, the dog, lion, monkey and seahorse are named `programs/flexi-baby-<name>.html`, the others `programs/flexi-<name>.html` (the fish is `flexi-fish-v2.html`); keep those names so nothing cached or linked breaks.
+The second generation of articulated animals. Slots 166-173 are the **Chick**, **Octopus**, **Penguin**, **Dragon**, **Scorpion**, **Snake**, **Cat** and **Crocodile**; slots 174-188 are the **Dog**, **Lion**, **Monkey**, **Seahorse**, **Fish**, five birds, **Whale**, **Grasshopper**, **Beetle**, **Caterpillar** and **Ant**. The pages play like a dress-up game: a **Dress Up** tab right after Parametric, and the animal reacts to every edit. The first ten articulated creatures (slots 91-100) were removed on 2026-12-23. Pages 166-173, the dog, lion, monkey and seahorse are named `programs/flexi-baby-<name>.html`, the others `programs/flexi-<name>.html` (the fish is `flexi-fish-v2.html`); keep those names so nothing cached or linked breaks.
 
 **Status:** all unprinted. The chick's shape follows Chris's reference photo (2026-12-23): bell-shaped head with a two-lobe comb, egg body in three pieces, scalloped breast, hinged wings, three tail feathers, three-toed feet. The octopus follows a second photo: round head leaning back, beaded topknot, skirt with eight sockets, arms of hooked links.
 
@@ -23,7 +23,7 @@ The second generation of flexi animals. Slots 166-173 are the **Chick**, **Octop
 | `baby-dog.js`, `baby-dog-page.js` | The same for the dog (slot 174). |
 | `baby-scorpion*.js`, `baby-snake*.js`, `baby-cat*.js`, `baby-crocodile*.js` | The same for these four. |
 | `baby-whale.js`, `baby-whale-page.js` | The same for the whale (humpback, orca, beluga). |
-| `baby-fish.js`, `baby-fish-page.js` | The Flexi Fish (slot 178, `programs/flexi-fish-v2.html`): nine species in one page, see below. |
+| `baby-fish.js`, `baby-fish-page.js` | The Articulated Fish (slot 178, `programs/flexi-fish-v2.html`): nine species in one page, see below. |
 | `baby-seahorse.js`, `baby-seahorse-page.js` | The seahorse (slot 177): a standing ringed torso, a head that turns on it and a coiling tail. |
 | `bug.js`, `bug-page.js`, `bug-<name>*.js`, `baby-caterpillar*.js` | The shared body and page of the beetle, ant and grasshopper, their species files, and the caterpillar. |
 | `bird.js`, `bird-page.js` | The shared bird body and page for slots 179-183 (see [How the birds print](#how-the-birds-print)). |
@@ -163,7 +163,7 @@ Run both on a new or changed animal; each needs only Node and the built page.
 
 ## How the dog prints
 
-Steward asked for one-piece dogs that match the five reference photos, with minimal supports (24 Dec 2026), so the dog is built differently from the other flexis: it stands on its own legs and prints like that.
+Steward asked for one-piece dogs that match the five reference photos, with minimal supports (24 Dec 2026), so the dog is built differently from the other articulated animals: it stands on its own legs and prints like that.
 
 - **Supports:** each body ring starts in mid-air and the chin overhangs, so it needs small tree supports under the belly and chin. They must be set to "on build plate only", or the slicer may fill the joints. The page says so (`supportAdvice`), the print check chip reads "Needs supports" on every preset, and the baseline records it.
 - **Waist:** `conePin()`: a double cone on an upright axis with a stem of diamond section, so every face inside the joint is 45 degrees or steeper. The pin sits in the piece behind. Rings need to be 14.8 mm long or more (Ring length starts at 90%), or the stem of one joint meets the socket of the next.
@@ -206,7 +206,7 @@ Rebuilt on 2026-12-24 to match the reference photo and to print in one piece.
 - **Rounded shapes left no lip around the socket.** A head, hip or slim link curves away before the gap plane. `cuff(J, r, g, wall, high)` adds a solid collar there: join it to any new head, stub or link that holds a ball. `buildLinks` adds it by itself when the next ball is under 3.1 mm.
 - **A socket open on top** (`openLink`, low links) holds about half as well as a roofed one. Give a link enough height for the roof if you can: 8.9 mm for a 2.8 mm ball.
 
-On the defaults every joint of the eight live flexis now holds by 0.2 mm or more. A wider clearance weakens the hold, because the ball gets more room to slip: at 0.5 mm the weakest is about 0.14 mm, and at 0.6 mm small balls come out, so the clearance slider stops at 0.5 mm on the cat, dragon, crocodile, scorpion and snake. None of this has been printed.
+On the defaults every joint of the eight live articulated animals now holds by 0.2 mm or more. A wider clearance weakens the hold, because the ball gets more room to slip: at 0.5 mm the weakest is about 0.14 mm, and at 0.6 mm small balls come out, so the clearance slider stops at 0.5 mm on the cat, dragon, crocodile, scorpion and snake. None of this has been printed.
 
 ## Checks (2026-12-23)
 

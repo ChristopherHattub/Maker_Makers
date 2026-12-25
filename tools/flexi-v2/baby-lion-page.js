@@ -99,8 +99,8 @@
       ['L', 'R'].forEach(function (s) { for (var i = 0; i < 3; i++) PARTS['mane' + s + '_' + i] = (s === 'L' ? 'Left' : 'Right') + ' mane segment ' + (i + 1); });
       window.MM_GENERATOR = {
         code: 'MM-175',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Lion',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Lion',
         fileName: 'flexi-lion',
         customStage: true,
         minFrame: 160,

@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // The flexi bug page: sliders, looks, reactions and poses. FACE, PRESETS, BUG_PAGE come from the species' own -page.js file.
+      // The articulated bug page: sliders, looks, reactions and poses. FACE, PRESETS, BUG_PAGE come from the species' own -page.js file.
       // -----------------------------------------------------------------------
 
       var LOOKS = [
@@ -86,7 +86,7 @@
       });
       window.MM_GENERATOR = {
         code: BUG_PAGE.code,
-        category: 'FLEXI // DRESS UP',
+        category: 'ARTICULATED // DRESS UP',
         title: BUG_PAGE.title,
         fileName: BUG_PAGE.file,
         supportAdvice: 'This bug prints flat as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',

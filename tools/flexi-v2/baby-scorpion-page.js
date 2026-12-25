@@ -104,8 +104,8 @@
       });
       window.MM_GENERATOR = {
         code: 'MM-170',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Scorpion',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Scorpion',
         fileName: 'flexi-scorpion',
         customStage: true,
         minFrame: 170,

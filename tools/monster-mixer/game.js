@@ -263,7 +263,7 @@
       }
       function frameModel() { // the finished figure on the Edit tab
         env.camera.clearViewOffset(); var T = env.T, b = new T.Box3().setFromObject(env.modelGroup); if (b.isEmpty()) return false; var m = b.getCenter(new T.Vector3()), v = b.getSize(new T.Vector3()), k = 2 * Math.tan(env.camera.fov * Math.PI / 360), w = env.container.clientWidth / Math.max(1, env.container.clientHeight), d = Math.max(v.y * 1.3, v.x * 1.25 / w) / k + v.z / 2;
-        env.camera.position.set(m.x + d * 0.3, m.y + d * 0.2, m.z + d * 0.93); env.controls.target.copy(m); env.controls.update(); return true;
+        env.camera.position.set(m.x + d * 0.3, m.y + d * 0.36, m.z + d * 0.88); env.controls.target.copy(m); env.controls.update(); return true;
       }
       function light(on) {
         var e = env; if (on === env.lit && !on) return;

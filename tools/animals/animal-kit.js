@@ -654,7 +654,7 @@
       };
       // Moves the surface in a box by fn(x, y, z) mm (positive = inward): grooves, scales, shell plates.
       Sculpt.prototype.relief = function (lo, hi, fn) { return this._op({ relief: true, lo: lo, hi: hi, k: 0, d: fn, name: this.names[0] }); };
-      // Keeps only x <= maxX (used by flexi heads, which must stay clear of the first joint).
+      // Keeps only x <= maxX (used by articulated heads, which must stay clear of the first joint).
       Sculpt.prototype.clipX = function (maxX) { this.maxX = maxX; return this; };
       Sculpt.prototype.run = function () {
         this._applyEdits();
