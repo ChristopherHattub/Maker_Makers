@@ -698,5 +698,9 @@
     "hue": 200,
     "sat": 70,
     "light": 78
+  },
+  "peacock-flamingo": {
+    "hue": 172,
+    "yaw0": 50
   }
 }
