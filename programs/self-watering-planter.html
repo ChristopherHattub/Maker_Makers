@@ -1130,6 +1130,7 @@
         // Outline of the pot: shape(t) is 0..1 around the foot width bw, t is height 0..1.
         function outlineAt(kind, t, bw) {
           var k = 1 - bw;
+          t = clamp(t, 0, 1); // rounding can put the top row just above 1, and the root of a negative number is NaN
           switch (kind) {
             case 0: return bw + k * t;
             case 1: return 1;

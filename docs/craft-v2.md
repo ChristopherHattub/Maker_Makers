@@ -33,6 +33,7 @@ The pages in `programs/` are generated. Don't edit them by hand.
 - A thin flat drawing that is wrapped around a wall must be cut finely first. Halving long edges (`refine`) stays watertight; cutting along a grid (`slices`) left needles.
 - A raised picture on a wall needs slanted sides, or its lower edge is a ledge.
 - A page with a drag of its own passes `hold` to `tabletopPage`: rough models while the drag lasts, the fine one after it.
+- Clamp a 0 to 1 height before taking a root of a sine: rounding just above 1 gave NaN and froze the planter at exactly 200 mm.
 - A heart-shaped hole in an upright handle always leaves a tip hanging in the air. It was dropped.
 
 ## Checks
