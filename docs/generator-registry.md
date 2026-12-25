@@ -10,7 +10,7 @@ The homepage shows generators as grouped, connected tiles. Generators are listed
   title: '',               // Tile label and viewer title
   category: '',            // Short label, e.g. "CHRISTMAS // GIFTS" (also searchable)
   bundle: 'christmas',     // Optional: group id (or array of ids); none = the automatic "More" region
-  thumbnailUrl: '',        // SVG for the details panel and the Workshop; its basename is the hologram tile id
+  thumbnailUrl: '',        // SVG for the details panel and the Workshop; its basename is the homepage tile id
   programUrl: '',          // Standalone generator HTML loaded in the viewer iframe
   description: ''          // Searched by the homepage search box
 }
@@ -37,7 +37,7 @@ The full list of built slots, reserved ranges and the next free slot is in [slot
 
 ## Active slots
 
-A slot is **active** when it has a `programUrl`, and only active slots get a homepage tile. Slots in use today: 1 to 123 and 137, except 14 and 39 (124 to 136 are in open pull requests) (see [slot-registry.md](slot-registry.md)). The homepage tile shows the generator's hologram (`assets/thumbnails/sprites/holo-<id>.webp`, see [hologram-tiles.md](hologram-tiles.md)); a tile with no hologram and no `thumbnailUrl` shows a plus sign. The viewer reads `programUrl` directly.
+A slot is **active** when it has a `programUrl`, and only active slots get a homepage tile. Slots in use today: 1 to 123 and 137, except 14 and 39 (124 to 136 are in open pull requests) (see [slot-registry.md](slot-registry.md)). The homepage tile shows the generator's Blender scene (`assets/thumbnails/tiles/<id>.webp`, see [homepage-tiles.md](homepage-tiles.md)); a tile with no hologram and no `thumbnailUrl` shows a plus sign. The viewer reads `programUrl` directly.
 
 ## The generator contract
 
@@ -70,8 +70,8 @@ Use relative paths only, such as `programs/ghost-builder.html`, never a path sta
 
    Fields you leave out stay blank.
 
-4. Render its hologram tile (see [hologram-tiles.md](hologram-tiles.md)) and commit `holo-<id>.webp` with `manifest-v2.json`.
-5. Run `npm run dev` and open the tile to check the hologram, the details panel, the viewer, Save STL and Send to Workshop. See [development.md](development.md).
+4. Make its homepage tile (see [homepage-tiles.md](homepage-tiles.md)).
+5. Run `npm run dev` and open the tile to check the tile, the details panel, the viewer, Save STL and Send to Workshop. See [development.md](development.md).
 
 The full step-by-step (printability checks, palette, thumbnail style) is in the generator skill, `.claude/skills/makermakers-generator/SKILL.md`.
 

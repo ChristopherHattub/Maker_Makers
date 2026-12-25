@@ -19,7 +19,7 @@ index.html
 Script load order at the bottom of `index.html`:
 
 1. `js/programs.js` defines `GENERATORS`, `BUNDLES` and the `PROGRAMS` array built from them (the slot registry).
-2. `js/worldmap.js` holds the homepage world map (layout, camera, hologram hover tiles, minimap, sort and rearrange).
+2. `js/worldmap.js` holds the homepage world map (layout, camera, tiles, minimap, sort and rearrange).
 3. `js/workshop.js` holds the Workshop editor. It loads three.js and the other `js/workshop-*.js` files itself the first time the Workshop opens ([workshop.md](workshop.md)).
 4. `js/guides.js` holds the printing guides list (`GUIDES`) and its search. `js/printer-map.js` holds the printer map, which loads its data when the screen is first opened. `js/app.js` holds the router and viewer. At the end of the file it runs `initSplash()`, then renders the current route.
 

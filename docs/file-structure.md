@@ -8,7 +8,7 @@
 │   └── workshop.css         Workshop editor and Workshop tile styles
 ├── js/
 │   ├── programs.js          GENERATORS list, BUNDLES (map regions) and the PROGRAMS slot array built from them
-│   ├── worldmap.js          Homepage world map: layout, camera, selection, hologram hover tiles, minimap, sort, rearrange
+│   ├── worldmap.js          Homepage world map: layout, camera, selection, tiles, minimap, sort, rearrange
 │   ├── workshop.js          Workshop 3D editor: layout, 3D view, picking, moving, edit panel, merge / cut, undo
 │   ├── workshop-shapes.js   Workshop shape catalog
 │   ├── workshop-tools.js    Workshop holes, colours, groups, lining up, sizes, repeat, print check
@@ -28,14 +28,11 @@
 │   ├── style-cards/         Picture sheets for the tabletop and organizer generators' Styles tab (tools/tabletop-v2/cards.mjs)
 │   └── thumbnails/          Slot thumbnails, one <id>.svg per generator
 │       ├── panel/           Full-colour side-panel previews, <id>.webp (640 x 480)
-│       ├── pro/             Optional PNG tile art, only seen on a homepage tile that has no hologram yet
-│       └── sprites/         Hologram hover tiles: poster-<id>.webp (still, loaded first), holo-<id>.webp (atlas,
-│                            loaded on hover / tap / idle), base-tile.webp, manifest-v2.json
-│                            (obj-*.webp, sheet-*.webp and manifest.json are the older Gemini frames)
+│       └── tiles/           Homepage tiles <id>.webp (256 px) and large/<id>.webp (512 px)
 ├── programs/                Generator pages, one per slot (ghost-builder.html, ...)
 │   └── shared/              Shared generator engine and styles (generator-core.js, export-utils.js, mesh-utils.js, sculpt.js, print-check.js, generator.css, plus fonts-text/ring/wall/pet.js: the big font outline tables that Text Generator, Stamp Maker, Spinner Ring, Wall Panel and Pet Bowl Housing load as plain scripts)
 ├── tools/
-│   ├── hologram.html        Renders a generator's real model as a 24-frame hologram atlas
+│   ├── tile-art/            Blender scenes for the homepage tiles (see homepage-tiles.md)
 │   ├── panel-thumbs.html    Renders the full-colour side-panel previews (assets/thumbnails/panel/)
 │   ├── animals/             Sources, shared kit, builder, thumbnails and print check for the animals (slots 76-90)
 │   ├── holiday/             Sources, Blender sculpts and build script of the 50 holiday generators (docs/holiday-kit.md)
@@ -47,14 +44,11 @@
 │   └── ring-fonts/          Trims the Text Generator's font outlines into the Spinner Ring page (build.mjs)
 ├── scripts/
 │   ├── dev-server.mjs       Zero-dependency static server with live reload
-│   ├── receive-render.mjs   Receives the atlases tools/hologram.html uploads (default port 5190)
-│   ├── build-holo.py        Turns those atlases into holo-<id>.webp and updates manifest-v2.json
-│   ├── hologram-config.json Per-generator hologram colour and framing
+│   ├── receive-render.mjs   Receives the pictures tools/panel-thumbs.html uploads (default port 5190)
+│   ├── build-tiles.py       Turns the tile renders into webp files and js/tile-colors.js
 │   ├── build-panel-thumbs.py, panel-thumbs-config.json
 │   │                        Turn tools/panel-thumbs.html renders into assets/thumbnails/panel/<id>.webp
 │   ├── ci/                  check-generator.mjs (one generator's printability job) and plan.mjs (which generators a push checks)
-│   ├── build-hover-sheets.py, build-sprite-sheets.py, sprite-tints.json
-│   │                        Older Gemini sprite pipeline (kept for the ?gemini frames and the base tile)
 ├── ci/
 │   └── printability-baseline.json  Known print-check errors per generator, the ratchet for CI (see printability-ci.md)
 ├── .github/workflows/printability.yml  Per-generator printability check on GitHub Actions
@@ -82,7 +76,7 @@
 | Rebuild the Text Generator font data | `tools/text-fonts/build.mjs` (downloads the OFL fonts, writes `programs/shared/fonts-text.js`; licences in `tools/text-fonts/licenses/`; see [text-generator.md](text-generator.md)) |
 | Rebuild the Spinner Ring font data | `node tools/ring-fonts/build.mjs` (copies the trimmed outlines from `programs/shared/fonts-text.js` into `programs/shared/fonts-ring.js`; see [spinner-ring.md](spinner-ring.md)) |
 | Change a Play Food generator | `tools/food-v2/<name>.js` (or the shared `pantry.js` and `kitchen.js` there), then `node tools/food-v2/build.mjs [name]` (see [food-v2.md](food-v2.md)) |
-| Re-render a hologram tile | `tools/hologram.html`, `scripts/build-holo.py`, `scripts/hologram-config.json` (see [hologram-tiles.md](hologram-tiles.md)) |
+| Redo a homepage tile | `tools/tile-art/`, `scripts/build-tiles.py` (see [homepage-tiles.md](homepage-tiles.md)) |
 | Change the homepage world map | `js/worldmap.js` |
 | Change the viewer or routing | `js/app.js` |
 | Change the Workshop | `js/workshop.js`, `js/workshop-*.js`, `css/workshop.css` ([workshop.md](workshop.md)) |
@@ -95,7 +89,7 @@
 
 ## Thumbnails and hover tiles
 
-Each generator has `assets/thumbnails/<id>.svg` (named like its page). The homepage tile shows the hologram `sprites/holo-<id>.webp` on the shared base tile, with the title as text (a tile with no hologram falls back to `pro/<id>.png`, then the SVG); the SVG also appears in the details panel and in the Workshop's Generators set. A slot without a `programUrl` gets no homepage tile.
+Each generator has `assets/thumbnails/<id>.svg` (named like its page). The homepage tile shows `tiles/<id>.webp` with the title on a name plate (a generator with no render yet shows its SVG).
 
 ## Files not to commit
 

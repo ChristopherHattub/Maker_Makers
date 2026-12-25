@@ -44,4 +44,4 @@ Known: lampshade pleat depth at 40 mm shows a small overhang (17 mm²), and stam
 
 ## Pictures
 
-Redraw after changing a look or default: `node tools/tabletop-v2/cards.mjs <name>` for the style cards, then the [hologram tile](hologram-tiles.md) and the [side-panel picture](homepage.md#side-panel-previews-full-colour). Render one generator per browser page. The SVG thumbnails still show the first versions; they are only the fallback.
+Redraw after changing a look or default: `node tools/tabletop-v2/cards.mjs <name>` for the style cards, then the [homepage tile](homepage-tiles.md) and the [side-panel picture](homepage.md#side-panel-previews-full-colour). Render one generator per browser page. The SVG thumbnails still show the first versions; they are only the fallback.

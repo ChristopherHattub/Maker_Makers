@@ -175,344 +175,35 @@ function worldViewGroups() {
   return groups;
 }
 
-// ---------- experimental view ----------
+// ---------- tile art ----------
 
-// Experimental view: tiles touch edge to edge and use artwork from assets/thumbnails/pro/. To add art for a
-// generator, drop a PNG there named like its normal thumbnail (assets/thumbnails/ghost-builder.svg ->
-// assets/thumbnails/pro/ghost-builder.png). Tiles without one keep their normal thumbnail.
+// Every tile is a little scene rendered in Blender round the generator's own model (tools/tile-art, docs/homepage-tiles.md):
+// assets/thumbnails/tiles/<id>.webp (256 px) and tiles/large/<id>.webp (512 px), <id> being the basename of thumbnailUrl.
+// The colour of its name plate is in js/tile-colors.js. A generator without a render shows its SVG thumbnail.
+const TILE_DIR = 'assets/thumbnails/tiles/';
+
+function tileId(url) { return url.replace(/^.*\/([^/]+)\.\w+$/, '$1'); }
+
+// Zoomed in (or on a sharp screen), the tiles in view swap to the large picture once it is decoded, so nothing flashes.
+function worldSharpen() {
+  if (worldState.cam.k * WORLD.TILE * (window.devicePixelRatio || 1) < 300) return;
+  const { x, y, k } = worldState.cam, { w, h } = worldState.size;
+  worldState.regions.forEach(r => r.group.members.forEach((p, i) => {
+    const c = cellRect(r, i % r.w, Math.floor(i / r.w));
+    if (c.x * k + x > w || (c.x + c.w) * k + x < 0 || c.y * k + y > h || (c.y + c.h) * k + y < 0) return;
+    const img = wEl.tileById.get(p.id)?.querySelector('.tile-art[data-large]');
+    if (!img) return;
+    const src = img.dataset.large, big = new Image();
+    img.removeAttribute('data-large');
+    big.src = src;
+    big.decode().then(() => { img.src = src; }, () => {});
+  }));
+}
+
 // Side panel preview: a full-colour render of the generator's real model (assets/thumbnails/panel/<id>.webp, made by
 // tools/panel-thumbs.html). Falls back to the normal SVG thumbnail when there is no render yet.
 function panelThumbUrl(url) {
   return url.replace(/^(.*\/)?([^/]+)\.\w+$/, 'assets/thumbnails/panel/$2.webp');
-}
-
-function proThumbUrl(url) {
-  return url.replace(/^(.*\/)?([^/]+)\.\w+$/, 'assets/thumbnails/pro/$2.png');
-}
-
-// Hover animation: assets/thumbnails/sprites/manifest.json maps a thumbnail's basename to a row of frames in a
-// sprite sheet (see docs/sprite-sheet-skill.md). In the experimental view those tiles show frame 0 and play the
-// frames while hovered or focused. Tiles missing from the manifest keep their still.
-let spriteManifest = null;
-const SPRITE_DIR = 'assets/thumbnails/sprites/';
-
-function spriteLoad() {
-  if (!spriteManifest) {
-    const get = f => fetch(SPRITE_DIR + f).then(r => (r.ok ? r.json() : null)).catch(() => null);
-    spriteManifest = Promise.all([get('manifest.json'), get('manifest-v2.json')]).then(([v1, v2]) => ({ v1, v2 }));
-  }
-  return spriteManifest;
-}
-
-function spriteShow(span, frame) {
-  const d = span._sprite, scale = span.clientWidth / d.m.tile;
-  const sheet = d.m.sheets[d.entry.sheet];
-  span.style.backgroundSize = `${sheet.width * scale}px ${sheet.height * scale}px`;
-  span.style.backgroundPosition = `${-(frame * d.m.cell + d.m.inset) * scale}px ${-(d.entry.row * d.m.cell + d.m.inset) * scale}px`;
-}
-
-function spriteStop(tile) {
-  const span = tile.querySelector('.tile-sprite');
-  if (!span || !span._sprite) return;
-  clearInterval(span._sprite.timer);
-  span._sprite.timer = null;
-  spriteShow(span, 0);
-}
-
-function spritePlay(tile) {
-  const span = tile.querySelector('.tile-sprite');
-  if (!span || !span._sprite || span._sprite.timer || worldReducedMotion()) return;
-  const d = span._sprite;
-  let frame = 0;
-  const tick = () => { frame = (frame + 1) % d.m.frames; spriteShow(span, frame); };
-  tick();
-  d.timer = setInterval(tick, 1000 / d.m.fps);
-}
-
-function spriteApply(ms) {
-  wEl.canvas.querySelectorAll('.tile').forEach(tile => {
-    const img = tile.querySelector('.tile-art img[data-std]');
-    const id = img && img.dataset.std.replace(/^.*\/([^/]+)\.\w+$/, '$1');
-    if (!id || tile.querySelector('.tile-sprite, .tile-obj')) return;
-    if (ms.v2 && ms.v2.tiles[id]) hoverApply(tile, ms.v2, id);
-    else if (ms.v1 && ms.v1.tiles[id]) spriteApplyV1(tile, ms.v1, ms.v1.tiles[id]);
-  });
-}
-
-function spriteApplyV1(tile, m, entry) {
-  const span = document.createElement('span');
-  span.className = 'tile-sprite';
-  span.setAttribute('aria-hidden', 'true');
-  span.style.backgroundImage = `url(${SPRITE_DIR}${m.sheets[entry.sheet].file})`;
-  span._sprite = { m, entry, timer: null };
-  tile.querySelector('.tile-art').appendChild(span);
-  tile.classList.add('has-sprite', 'has-pro');
-  spriteShow(span, 0);
-}
-
-// v2 hover: shared base tile + a 24-frame rotating hologram layer that pops out of the frame on hover.
-// The label and slot number are text; the hologram layer may overflow the tile (see .tile-obj in styles.css).
-function hoverApply(tile, m, id) {
-  let entry = m.tiles[id];
-  if (entry.gemini && /[?&]gemini\b/.test(location.search)) entry = { ...entry, ...entry.gemini };   // ?gemini shows the older Gemini-drawn frames
-  const section = tile.closest('.region')?.dataset.region;
-  const art = tile.querySelector('.tile-art');
-  const base = document.createElement('span');
-  base.className = 'tile-base';
-  base.setAttribute('aria-hidden', 'true');
-  base.style.backgroundImage = `url(${SPRITE_DIR}${m.rims[section] || m.base})`;
-  const slot = document.createElement('span');
-  slot.className = 'tile-slot';
-  slot.setAttribute('aria-hidden', 'true');
-  slot.textContent = String(entry.slot).padStart(2, '0');
-  const obj = document.createElement('span');
-  obj.className = 'tile-obj';
-  obj.setAttribute('aria-hidden', 'true');
-  const lay = { cols: entry.cols || m.cols, frames: entry.frames || m.frames, rows: entry.rowsPerBlock || m.rowsPerBlock,
-                block: entry.block || 0, mirror: Boolean(entry.mirror) };
-  const order = entry.order || [...Array(lay.frames).keys()];                  // frames to play, in turn order
-  lay.seq = order.slice();
-  if (lay.mirror) for (let i = order.length - 2; i > 0; i--) lay.seq.push(-order[i]);   // negative = mirrored frame
-  const size = m.cell * m.displayScale, sheet = entry.file ? entry : m.sheets[entry.sheet];
-  obj.style.width = obj.style.height = `${size}px`;
-  // The 24-frame atlas is big (~300 KB), so tiles start on a small still of frame 0 and fetch the atlas on demand.
-  const sheetCss = `${sheet.width * m.displayScale}px ${sheet.height * m.displayScale}px`;
-  obj._hover = { m, entry, lay, size, p: 0, dir: 0, frame: 0, acc: 0, pos: '', tf: '', glow: '', pre: null,
-                 ready: !entry.poster, loading: null, evict: holoCoarse, visible: false, sheetUrl: `${SPRITE_DIR}${sheet.file}`, sheetCss };
-  if (entry.poster) {
-    obj.style.backgroundImage = `url(${SPRITE_DIR}${entry.poster})`;
-    obj.style.backgroundSize = '100% 100%';
-    obj.style.backgroundPosition = '0 0';
-  } else {
-    obj.style.backgroundImage = `url(${obj._hover.sheetUrl})`;
-    obj.style.backgroundSize = sheetCss;
-  }
-  art.append(base, slot, obj);
-  tile.classList.add('has-3d', 'has-pro');
-  hoverDraw(obj);
-  hoverWatch(obj);
-}
-
-// A decoded atlas is about 8 MB, so only the hovered tile and the last few keep theirs on screen: every other tile
-// shows its small poster. Touch devices keep one and drop it once the tile has settled.
-const holoCoarse = window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches;
-const HOLO_KEEP = holoCoarse ? 1 : 3;    // atlases kept swapped in at once
-const HOLO_WARM = 6;                     // atlases fetched ahead of hover at once
-const HOLO_WARM_MAX = 24;                // ... and per page load
-const holoReady = [];                    // tiles showing their atlas, oldest first
-const holoActive = new Set();            // tiles popping out or turning, all driven by one rAF loop
-const holoWarm = new Set();              // tiles whose atlas is fetched but not yet shown
-const holoQueue = [];
-let holoBusy = false, holoObserver = null, holoRaf = 0, holoLast = 0, holoWarmed = 0;
-const holoDts = [];
-const entryHasPoster = h => Boolean(h.entry.poster);
-
-function hoverEvict(obj) {
-  const h = obj._hover, i = holoReady.indexOf(obj);
-  if (i >= 0) holoReady.splice(i, 1);
-  h.ready = false; h.loading = null; h.frame = 0; h.pos = '';
-  obj.style.backgroundImage = `url(${SPRITE_DIR}${h.entry.poster})`;
-  obj.style.backgroundSize = '100% 100%';
-  obj.style.backgroundPosition = '0 0';
-  hoverDraw(obj);
-}
-
-// Swap the atlas in once it is decoded (img.decode() does that off the main thread), so the first frame never stalls.
-function hoverLoad(obj) {
-  const h = obj._hover;
-  if (h.ready || h.loading) return h.loading;
-  const im = h.pre || (h.pre = holoFetch(h));
-  const loading = h.loading = (im.decode ? im.decode() : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })).then(() => {
-    if (h.loading !== loading) return;     // evicted meanwhile
-    h.ready = true; h.pos = '';
-    obj.style.backgroundImage = `url(${h.sheetUrl})`;
-    obj.style.backgroundSize = h.sheetCss;
-    holoWarm.delete(obj);
-    if (entryHasPoster(h)) {
-      holoReady.push(obj);
-      while (holoReady.length > HOLO_KEEP) {
-        const old = holoReady.find(o => o !== obj && !holoActive.has(o));
-        if (!old) break;
-        hoverEvict(old);
-      }
-    }
-    hoverDraw(obj);
-  }, () => { if (h.loading === loading) h.loading = null; h.pre = null; holoWarm.delete(obj); });
-  return loading;
-}
-
-function holoFetch(h) {
-  const im = new Image();
-  im.src = h.sheetUrl;
-  return im;
-}
-
-// Fetch the atlases of the few tiles nearest the middle of the view, one at a time while the browser is idle, so
-// most hovers start instantly. The bytes only warm the cache (nothing is decoded until hover). Skipped on Data Saver /
-// slow connections and with reduced motion, where the atlas is fetched on first hover or tap instead.
-function hoverWatch(obj) {
-  const c = navigator.connection;
-  if (obj._hover.ready || holoCoarse || worldReducedMotion() || !('IntersectionObserver' in window) || (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) return;
-  holoObserver = holoObserver || new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      const o = en.target, h = o._hover;
-      h.visible = en.isIntersecting;
-      if (en.isIntersecting) { if (!h.ready && !h.pre && !holoQueue.includes(o)) holoQueue.push(o); }
-      else if (!h.ready && !h.loading) { h.pre = null; holoWarm.delete(o); }     // left the view: let go of the warm copy
-    });
-    holoPump();
-  }, { rootMargin: '100px' });
-  holoObserver.observe(obj);
-}
-function holoPump() {
-  if (holoBusy || holoWarm.size >= HOLO_WARM || holoWarmed >= HOLO_WARM_MAX) return;
-  for (let i = holoQueue.length - 1; i >= 0; i--) {
-    const o = holoQueue[i], h = o._hover;
-    if (!o.isConnected || h.ready || h.pre || !h.visible) holoQueue.splice(i, 1);
-  }
-  const vr = wEl.vp.getBoundingClientRect(), cx = vr.left + vr.width / 2, cy = vr.top + vr.height / 2;
-  let obj = null, best = Infinity;
-  holoQueue.forEach(o => {
-    const r = o.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
-    if (d < best) { best = d; obj = o; }
-  });
-  if (!obj) return;
-  holoQueue.splice(holoQueue.indexOf(obj), 1);
-  holoBusy = true;
-  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 200));
-  const next = () => { holoBusy = false; holoPump(); };
-  idle(() => {
-    const h = obj._hover;
-    if (h.ready || h.pre || !h.visible || !obj.isConnected) return next();
-    holoWarmed++;
-    holoWarm.add(obj);
-    const im = h.pre = holoFetch(h);
-    im.onload = im.onerror = next;
-  });
-}
-
-const easeOutBack = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
-
-// Only writes what changed: the atlas offset on a frame step, the transform and glow while popping out or in.
-function hoverDraw(obj) {
-  const h = obj._hover, m = h.m;
-  const e = easeOutBack(Math.min(1, h.p));
-  const scale = m.restScale + (1 - m.restScale) * e;
-  const lay = h.lay, step = lay.seq[h.frame], f = Math.abs(step);
-  const col = f % lay.cols, row = lay.rows * lay.block + Math.floor(f / lay.cols);
-  if (h.ready) {
-    const pos = `${-col * m.cell * m.displayScale}px ${-row * m.cell * m.displayScale}px`;
-    if (pos !== h.pos) obj.style.backgroundPosition = h.pos = pos;
-  }
-  const tf = `translate(-50%, -50%) scale(${(Object.is(step, -0) || step < 0 ? -1 : 1) * scale}, ${scale})`;
-  if (tf !== h.tf) obj.style.transform = h.tf = tf;
-  const glow = `drop-shadow(0 0 ${3 + 9 * Math.min(1, h.p)}px rgba(60, 230, 255, ${0.35 + 0.4 * Math.min(1, h.p)}))`;
-  if (glow !== h.glow) obj.style.filter = h.glow = glow;
-}
-
-// One loop steps every active tile. Frames only change on display refreshes. Stepping every 41.7 ms (24 fps) on a
-// 60 Hz screen alternates 2 and 3 refreshes per frame, which reads as judder. So measure the refresh interval and
-// step a whole number of refreshes.
-function holoTick(now) {
-  holoRaf = 0;
-  const dt = Math.min(64, now - holoLast);
-  holoLast = now;
-  holoDts.push(dt);
-  if (holoDts.length > 12) holoDts.shift();
-  const r = holoDts.length >= 5 ? [...holoDts].sort((a, b) => a - b)[Math.floor(holoDts.length / 2)] : 16.7;
-  holoActive.forEach(obj => { if (obj.isConnected) hoverStep(obj, dt, r); else holoActive.delete(obj); });
-  if (holoActive.size) holoRaf = requestAnimationFrame(holoTick);
-}
-
-function hoverStep(obj, dt, r) {
-  const h = obj._hover, m = h.m;
-  const n = Math.max(1, Math.round(1000 / m.fps / r));
-  h.p = Math.max(0, Math.min(1, h.p + h.dir * dt / (h.dir > 0 ? 260 : 200)));
-  if (!h.ready) h.acc = 0;     // hold on the still until the atlas arrives
-  else h.acc += dt;
-  // After the pointer leaves, shrink back but keep turning (twice as fast) until the loop lands on frame 0, so the
-  // tile settles on the rest pose without a snap.
-  const step = r * (h.dir < 0 ? Math.max(1, Math.round(n / 2)) : n);
-  while (h.acc >= step - r * 0.4) {
-    h.acc -= step;
-    h.frame = (h.frame + 1) % h.lay.seq.length;
-    if (h.dir < 0 && h.p <= 0 && h.frame === 0) break;
-  }
-  if (h.acc < 0) h.acc = 0;
-  if (h.dir < 0 && h.p <= 0 && h.frame === 0) hoverRest(obj);
-  else hoverDraw(obj);
-}
-
-// Back at the rest pose: leave the loop, and on touch devices drop the atlas.
-function hoverRest(obj) {
-  const h = obj._hover;
-  h.p = 0; h.dir = 0; h.frame = 0; h.acc = 0;
-  holoActive.delete(obj);
-  obj.classList.remove('on');
-  if (h.evict && h.ready && entryHasPoster(h)) hoverEvict(obj); else hoverDraw(obj);
-}
-
-function hoverStart(tile, on) {
-  const obj = tile.querySelector('.tile-obj');
-  if (!obj || !obj._hover || worldReducedMotion()) return;
-  const h = obj._hover;
-  h.dir = on ? 1 : -1;
-  if (on) {
-    hoverLoad(obj);
-    for (let i = holoReady.length - 1; i >= 0; i--) if (!holoReady[i].isConnected) holoReady.splice(i, 1);    // tiles rebuilt by a re-layout
-    holoWarm.forEach(o => { if (!o.isConnected) holoWarm.delete(o); });
-    // A fast mouse can leave several tiles still turning back to rest; snap the oldest ones home.
-    holoActive.forEach(o => { if (o !== obj && o._hover.dir < 0 && holoActive.size > 3) hoverRest(o); });
-  }
-  holoActive.add(obj);
-  obj.classList.add('on');      // gets its own layer only while it moves
-  if (!holoRaf) { holoLast = performance.now(); holoRaf = requestAnimationFrame(holoTick); }
-}
-
-function spriteRemove() {
-  wEl.canvas.querySelectorAll('.tile.has-sprite, .tile.has-3d').forEach(tile => {
-    spriteStop(tile);
-    const obj = tile.querySelector('.tile-obj');
-    if (obj && obj._hover) {
-      holoActive.delete(obj);
-      holoWarm.delete(obj);
-      if (holoObserver) holoObserver.unobserve(obj);
-      const i = holoReady.indexOf(obj);
-      if (i >= 0) holoReady.splice(i, 1);
-    }
-    tile.querySelectorAll('.tile-sprite, .tile-base, .tile-slot, .tile-obj').forEach(n => n.remove());
-    tile.classList.remove('has-sprite', 'has-3d');
-  });
-}
-
-function worldSetExperimental(on) {
-  worldState.experimental = on;
-  WORLD.TILE = on ? WORLD.CELL : 112;
-  wEl.root.classList.toggle('exp', on);
-  const imgs = wEl.canvas.querySelectorAll('.tile-art img[data-std]');
-  const setImg = img => {
-    const tile = img.closest('.tile');
-    if (!on) { tile.classList.remove('has-pro'); img.src = img.dataset.std; return; }
-    img.onload = () => { if (img.src.includes('/pro/')) tile.classList.add('has-pro'); };
-    img.onerror = () => { img.onerror = null; tile.classList.remove('has-pro'); img.src = img.dataset.std; };
-    img.src = img.dataset.pro;
-  };
-  if (on) {
-    // Hologram tiles hide their <img>, so only fetch artwork for tiles the manifest doesn't cover.
-    spriteLoad().then(ms => {
-      if (!worldState.experimental) return;
-      imgs.forEach(img => {
-        const id = img.dataset.std.replace(/^.*\/([^/]+)\.\w+$/, '$1');
-        if (!(ms && ms.v2 && ms.v2.tiles[id])) setImg(img);
-      });
-      if (ms) spriteApply(ms);
-    });
-  } else {
-    imgs.forEach(setImg);
-    spriteRemove();
-  }
-  worldSelect(null);
-  worldRedraw();
 }
 
 // ---------- render ----------
@@ -523,17 +214,16 @@ function regionHTML(r) {
   const C = WORLD.CELL;
   const tiles = g.members.map((p, i) => {
     const col = i % r.w, row = Math.floor(i / r.w);
-    const thumb = p.thumbnailUrl
-      ? `<img data-std="${p.thumbnailUrl}" data-pro="${proThumbUrl(p.thumbnailUrl)}" alt="" loading="lazy" draggable="false">`
-      : '<span class="tile-empty">+</span>';
+    const id = p.thumbnailUrl ? tileId(p.thumbnailUrl) : '';
+    const cap = typeof TILE_COLORS !== 'undefined' && TILE_COLORS[id];
+    const art = !id ? '<span class="tile-empty">+</span>'
+      : cap ? `<img class="tile-art" src="${TILE_DIR}${id}.webp" data-large="${TILE_DIR}large/${id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`
+      : `<img class="tile-art" src="${p.thumbnailUrl}" alt="" loading="lazy" decoding="async" draggable="false">`;
     const search = escapeHTML(`${p.title} ${p.category} ${p.description} ${g.name}`.toLowerCase());
     return `
-      <button class="tile${col ? ' has-left' : ''}${row ? ' has-up' : ''}" type="button" data-id="${p.id}" data-search="${search}"
-              style="left:${col * C}px; top:${row * C}px" aria-label="${escapeHTML(p.title)}, ${escapeHTML(g.name)}">
-        <span class="tile-card">
-          <span class="tile-art">${thumb}</span>
-          <span class="tile-label">${escapeHTML(p.title)}</span>
-        </span>
+      <button class="tile" type="button" data-id="${p.id}" data-search="${search}"
+              style="left:${col * C}px; top:${row * C}px${cap ? `; --cap:${cap}` : ''}" aria-label="${escapeHTML(p.title)}, ${escapeHTML(g.name)}">
+        <span class="tile-card">${art}<span class="tile-label"><span>${escapeHTML(p.title)}</span></span></span>
       </button>`;
   }).join('');
 
@@ -559,16 +249,7 @@ function workshopTileHTML() {
   return `
     <button class="workshop-tile" type="button" style="left:${WORKSHOP.at[0] * C}px; top:${WORKSHOP.at[1] * C}px; width:${w}px; height:${h}px"
             aria-label="Workshop: a free-range 3D editor. Import STL files, add shapes, move, scale and rotate.">
-      <span class="ws-grid" aria-hidden="true"></span>
-      <svg class="ws-holo" viewBox="0 0 240 150" aria-hidden="true">
-        <defs><filter id="ws-glow" color-interpolation-filters="sRGB" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="0" stdDeviation="3.6" flood-color="#00e5ff" flood-opacity="0.42"/></filter></defs>
-        <g filter="url(#ws-glow)">
-          <path class="ws-f" d="M40 96 L70 80 L100 96 L100 128 L70 144 L40 128Z M40 96 L70 112 L100 96 M70 112 L70 144"/>
-          <circle class="ws-f" cx="170" cy="100" r="26"/><ellipse class="ws-f" cx="170" cy="100" rx="26" ry="8"/>
-          <path class="ws-f" d="M120 40 L150 82 L90 82Z M120 40 L120 82"/>
-          <path class="ws-f" d="M184 30 l12 -8 l12 8 v14 l-12 8 l-12 -8z"/>
-        </g>
-      </svg>
+      <img class="ws-art" src="${TILE_DIR}large/workshop.webp" alt="" decoding="async" draggable="false">
       <span class="ws-label"><strong>Workshop</strong><em>Import STLs &middot; add shapes &middot; move, scale, rotate</em></span>
     </button>`;
 }
@@ -586,17 +267,7 @@ function initWorldMap() {
   wEl.arrange = document.getElementById('world-arrange');
   wEl.reset = document.getElementById('world-reset');
 
-  const spriteTile = e => (worldState.experimental && !worldState.arranging ? e.target.closest?.('.tile.has-sprite, .tile.has-3d') : null);
-  const hoverOn = t => (t.classList.contains('has-3d') ? hoverStart(t, true) : spritePlay(t));
-  const hoverOff = t => (t.classList.contains('has-3d') ? hoverStart(t, false) : spriteStop(t));
-  wEl.canvas.addEventListener('mouseover', e => { const t = spriteTile(e); if (t) hoverOn(t); });
-  wEl.canvas.addEventListener('mouseout', e => {
-    const t = spriteTile(e);
-    if (t && !t.contains(e.relatedTarget)) hoverOff(t);
-  });
-  wEl.canvas.addEventListener('focusin', e => { const t = spriteTile(e); if (t) hoverOn(t); });
-  wEl.canvas.addEventListener('focusout', e => { const t = spriteTile(e); if (t) hoverOff(t); });
-  worldBuild();                 // the edge-to-edge hologram view is the only view
+  worldBuild();
   bindWorldInput();
   bindWorldArrange();
   new ResizeObserver(worldResized).observe(wEl.root);
@@ -614,6 +285,7 @@ function worldBuild() {
   wEl.canvas.innerHTML = worldState.regions.map(regionHTML).join('') + workshopTileHTML() + '<div class="cell-cursor" id="cell-cursor" hidden></div>';
   wEl.cursor = document.getElementById('cell-cursor');
   wEl.tiles = [...wEl.canvas.querySelectorAll('.tile')];
+  wEl.tileById = new Map(wEl.tiles.map(t => [t.dataset.id, t]));
   worldState.miniBase = null;
 
   const filled = groups.reduce((n, g) => n + g.members.length, 0);
@@ -621,7 +293,7 @@ function worldBuild() {
     `${filled} generators${worldState.mode.startsWith('flat') ? '' : ` · ${groups.filter(g => g.members.length).length} groups`}`;
   wEl.sort.value = worldState.mode;
   wEl.reset.hidden = !Object.keys(worldState.order).length;
-  worldSetExperimental(true);
+  worldRedraw();
   if (wEl.search.value) worldSearch(wEl.search.value, false);
 }
 
@@ -692,6 +364,7 @@ function worldSettled() {
   wEl.root.classList.remove('moving');
   const far = worldState.cam.k < (worldState.far ? FAR_OFF : FAR_ON);
   if (far !== worldState.far) { worldState.far = far; wEl.root.classList.toggle('far', far); }
+  worldSharpen();
 }
 
 function worldRedraw() { worldApply(); }
@@ -1178,48 +851,26 @@ function worldTilePositions() {
   return pos;
 }
 
-let sortToken = 0;
-const SORT_OUT_MS = 420, SORT_MOVE_MS = 760, SORT_JITTER_MS = 140, SORT_IN_MS = 520;
+const SORT_MOVE_MS = 760, SORT_JITTER_MS = 140;
 
-// Changing the sort: the holograms flicker off, the tiles glide to their new cells, then the holograms flicker back on.
+// Changing the sort: the tiles glide to their new cells.
 function worldSortTo(mode) {
-  const token = ++sortToken, root = wEl.root;
-  const apply = () => {
-    worldState.mode = mode;
-    worldSave();
-    worldArrangeUI();
-    worldBuild();
-    worldHome(false);
-  };
-  root.classList.remove('holo-out', 'holo-hidden', 'holo-in');
-  if (worldReducedMotion() || !wEl.tiles.length) { apply(); return; }
-  const jitter = () => wEl.canvas.querySelectorAll('.tile').forEach(t => t.style.setProperty('--fd', `${Math.round(Math.random() * 160)}ms`));
-
-  jitter();
-  root.classList.add('holo-out');
-  setTimeout(() => {
-    if (token !== sortToken) return;
-    const from = worldTilePositions();
-    root.classList.remove('holo-out');
-    root.classList.add('holo-hidden');
-    apply();
-    jitter();
-    const to = worldTilePositions();
-    wEl.tiles.forEach(tile => {
-      const a = from.get(tile.dataset.id), b = to.get(tile.dataset.id);
-      if (!a || !b || (a.x === b.x && a.y === b.y)) return;
-      tile.animate(
-        [{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` }, { transform: 'none' }],
-        { duration: SORT_MOVE_MS, delay: Math.random() * SORT_JITTER_MS, easing: 'cubic-bezier(0.3, 0.1, 0.2, 1)', fill: 'backwards' });
-    });
-    wEl.canvas.querySelectorAll('.region').forEach(r => r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }));
-    setTimeout(() => {
-      if (token !== sortToken) return;
-      root.classList.remove('holo-hidden');
-      root.classList.add('holo-in');
-      setTimeout(() => { if (token === sortToken) root.classList.remove('holo-in'); }, SORT_IN_MS + 180);
-    }, SORT_MOVE_MS + SORT_JITTER_MS + 40);
-  }, SORT_OUT_MS);
+  const from = worldTilePositions(), glide = !worldReducedMotion() && wEl.tiles.length;
+  worldState.mode = mode;
+  worldSave();
+  worldArrangeUI();
+  worldBuild();
+  worldHome(false);
+  if (!glide) return;
+  const to = worldTilePositions();
+  wEl.tiles.forEach(tile => {
+    const a = from.get(tile.dataset.id), b = to.get(tile.dataset.id);
+    if (!a || !b || (a.x === b.x && a.y === b.y)) return;
+    tile.animate(
+      [{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` }, { transform: 'none' }],
+      { duration: SORT_MOVE_MS, delay: Math.random() * SORT_JITTER_MS, easing: 'cubic-bezier(0.3, 0.1, 0.2, 1)', fill: 'backwards' });
+  });
+  wEl.canvas.querySelectorAll('.region').forEach(r => r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }));
 }
 
 function worldArrangeUI() {
