@@ -13,7 +13,7 @@ const PAGES = [ // page, code, title
   ['kalimba-maker', 'MM-120', 'Kalimba Maker'],
   ['zoetrope', 'MM-121', 'Zoetrope'],
   ['gravity-walker', 'MM-122', 'Gravity Walker'],
-  ['giraffe-zebra-stacker', 'MM-130', 'Giraffe & Zebra Stackers'],
+  ['giraffe-zebra-stacker', 'MM-130', 'Animal Ring Stackers'],
   ['mangle-walker', 'MM-137', 'Mangle Rack Walker'],
   ['character-creator', 'MM-138', 'Character Creator'],
   ['cryptex-puzzle-box', 'MM-151', 'Cryptex Puzzle Box'],

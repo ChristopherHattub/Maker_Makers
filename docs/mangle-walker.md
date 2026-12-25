@@ -1,5 +1,7 @@
 # Mangle Rack Walker (slot 137)
 
+> Rebuilt on 2026-12-25 from `tools/toys-v2/mangle-walker.js` ([toys-v2.md](toys-v2.md)). The mechanism described here is still the one in use; preset names, mesh names and looks below may be those of the first version.
+
 `programs/mangle-walker.html`, in the Toys & Games group. A crank turns one small gear that never changes direction, yet the racetrack-shaped rack around it runs one way along the top row, slides sideways while the gear rolls round the end, and returns along the bottom row. A duck, sailboat or flag on the rack's deck paddles back and forth and bobs at each end. It is the mangle wheel and rack from Brown's *Five Hundred and Seven Mechanical Movements*, printed in place on one plate with no supports.
 
 Nothing here has been physically printed. The gear mesh is checked in a simulation, not on a printer; the fit gaps, the bridge over each groove and the groove engagement are unproven.

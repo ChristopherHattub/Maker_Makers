@@ -635,7 +635,7 @@ const GENERATORS = [
     category: 'TOYS // ACTION',
     thumbnailUrl: 'assets/thumbnails/gravity-walker.svg',
     programUrl: 'programs/gravity-walker.html',
-    description: 'A toy that shuffles down a gentle ramp with no motor or batteries. The body has one fixed foot and two rear legs on print-in-place hinge pins that swing between stops, so it rocks from foot to foot; the ramp, with side rails at the slope you pick, prints in the same file. Choose a duck, robot or cat head, the leg length and the clearance. The legs and ramp print with no supports, but the round soles are shallow arcs, which a slicer lays down like any cylinder lying flat. The walk is checked in a simulation only and nothing has been printed: expect to tune the ramp slope (about 7 to 10 degrees). Paint parts in the Color tool and export .STL.'
+    description: 'An animal that shuffles down a gentle ramp with no motor or batteries. Pick one of many animals, a hat, neckwear, a shoe badge and a ramp from a grass hill to a candy lane, then tap it to watch it walk. The body has one foot, and two rear legs swing on hinge pins that are printed in place. The walk is checked in a simulation only and nothing has been printed: expect to tune the ramp slope (about 7 to 10 degrees). Export .STL or a colored .OBJ.'
   },
   {
     slot: 101,
@@ -707,7 +707,7 @@ const GENERATORS = [
     category: 'TOYS // KINETIC',
     thumbnailUrl: 'assets/thumbnails/marble-run.svg',
     programUrl: 'programs/marble-run.html',
-    description: 'A zigzag marble tower: balls roll down sloped tracks, drop through a gap onto the next track and collect in a ramp at the base. Set the marble size (steel or glass), the number of tracks, the width, the slope and the front lip, then open the Simulate tab to drop balls and watch the run work, or click a track to drop one there. Every track has a 45 degree underside, so the tower prints upright with no supports; the rolling is only simulated and untested on a real printer. Paint each track in the Color tool and export .STL.'
+    description: 'A zigzag marble tower in eight little worlds: treehouse, castle, candy land, outer space, ocean, circus, toy blocks and winter. Pick the rails, colors, pictures and an animal for the post, set the marble size, the number of tracks and the slope, then drop marbles in the Simulate tab. Every track has a 45 degree underside, so the tower prints standing with no supports; the rolling is only simulated. Export .STL or a colored .OBJ.'
   },
   {
     slot: 200,
@@ -716,7 +716,7 @@ const GENERATORS = [
     category: 'GAMES // STACKING',
     thumbnailUrl: 'assets/thumbnails/food-tower.svg',
     programUrl: 'programs/food-tower.html',
-    description: 'A stacking game that ends in a 3D print. A chef hat swings burgers, donuts, cake, sushi and two dozen more foods over a plate; let go within four seconds and pile them as high as you can. Real physics lets them lean and topple, and the size, toppings, colors and landing spot change every time, so every tower is different. When you are done, set its size, add a name plaque and press Print to download your own tower as a colored .OBJ. Every food is flat, sturdy and beveled underneath, so towers print with few or no supports.'
+    description: 'A stacking game that ends in a 3D print. A chef hat swings burgers, donuts, cake, sushi and two dozen more foods over a plate; let go within four seconds and pile them as high as you can. Every food has its own little face. Real physics lets them lean and topple, and the size, toppings, colors and landing spot change every time, so every tower is different. When you are done, set its size, add a name plaque and press Print to download your own tower as a colored .OBJ. Every food is flat, sturdy and beveled underneath, so towers print with few or no supports.'
   },
   {
     slot: 106,
@@ -725,7 +725,7 @@ const GENERATORS = [
     category: 'GAMING // CONSOLE COVERS',
     thumbnailUrl: 'assets/thumbnails/console-faceplate.svg',
     programUrl: 'programs/console-faceplate.html',
-    description: 'A decorative faceplate or cover panel at a fixed size: a small dock plate, a wide dock plate, a large side panel or a tall front plate (rough sizes of common game console covers, not affiliated with any console maker), with eight original designs for each: honeycomb, stripes, circuit traces, broken rings, pixel fade, mountains and sun, starburst, or a plain bezel. Set the plate thickness, rim, pattern size and height, and optionally cut vent slots. It prints flat with no supports. The console sizes are estimates, not measured, so test-print one before a long print; the PS5 panel and the Xbox front are larger than a small printer bed. Paint parts in the Color tool and export .STL.'
+    description: 'A decorative cover plate with one of 31 pictures in raised color layers, a rim, vent holes and your name on a banner. Four fixed sizes: a small dock plate, a wide dock plate, a large side panel and a tall front plate (rough sizes of common game console covers, not affiliated with any console maker). It prints flat with no supports. The sizes are estimates, not measured, so print a test first; the two larger plates do not fit a small printer bed. Export .STL or a colored .OBJ.'
   },
   {
     slot: 121,
@@ -734,7 +734,7 @@ const GENERATORS = [
     category: 'TOYS // OPTICAL',
     thumbnailUrl: 'assets/thumbnails/zoetrope.svg',
     programUrl: 'programs/zoetrope.html',
-    description: 'A spinning slotted drum that makes pictures move. The drum prints already sitting on its pin (a cone-headed pin, a small gap, no supports); flick it and look through the slots at the strip inside. Pick a running figure, flapping bird, bouncing ball or blooming flower, 6 to 16 frames, drum size, picture height and slot width, and print the picture strip flat in one to four pieces, or leave it off and draw your own. Prints with no supports; the gap under the drum is untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'A spinning slotted drum that makes pictures move. Choose one of 14 films, from a hopping bunny to a rocket launch, and one of ten drums such as a circus or a starry night. The drum prints already sitting on its pin and the picture strip prints flat beside it, all with no supports. Flick it and look through the slots. The gap under the drum is untested on a real printer. Export .STL or a colored .OBJ.'
   },
   {
     slot: 116,
@@ -779,7 +779,7 @@ const GENERATORS = [
     category: 'TOYS // COSPLAY',
     thumbnailUrl: 'assets/thumbnails/energy-saber.svg',
     programUrl: 'programs/energy-saber.html',
-    description: 'A collapsible toy saber that extends like a telescope. A hollow hilt (pillar, spindle, tiered or orbit style, with grip rings) holds two to five nested blade tubes that print in place, collapsed, with a slide clearance all round and a 45 degree catch that stops each tube pulling out. Set tube count and length, blade width and tip, grip width and the print fit; a preview slider shows it extended, and a Hilt parts tab lets you tap bands, flanges, ribs, fins, studs and gems onto the hilt. No supports; the clearances are untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'A toy saber that slides open like a telescope and prints collapsed in one go, with no supports. Mix the hilt shape, grip pattern, guard, charm, blade colors and tip: a unicorn wand, dragon fire or a classic. Set the number and length of the tubes, the grip width and the print fit, and tap it to slide it open. The clearances are untested on a real printer. Export .STL or a colored .OBJ.'
   },
   {
     slot: 113,
@@ -959,7 +959,7 @@ const GENERATORS = [
     category: 'MUSIC // INSTRUMENTS',
     thumbnailUrl: 'assets/thumbnails/kalimba-maker.svg',
     programUrl: 'programs/kalimba-maker.html',
-    description: 'A thumb piano that prints in place as one piece: the tines are cut into the playing board and each one is worked out from the beam formula so it rings at its note. Pick the key and scale (major, minor, pentatonic or chromatic), up to 21 tines, the order, and the tine width, slit and thickness, and engrave note names on the board. The resonator walls lean in at 42 degrees and close into a roof with an open sound hole, so it prints with no supports. Click the board to hear each note. Tines are unprinted: calibrate the pitch with the stiffness slider. Paint parts in the Color tool and export .STL.'
+    description: 'A thumb piano that prints in one piece, with a bear, cat, frog, unicorn, strawberry or one of ten other bodies. Each tine is worked out from the beam formula so it rings at its note: pick the key, the scale and up to 21 tines, then tap them to play. The walls lean in and close into a roof with an open sound hole, so it prints with no supports. Unprinted: calibrate the pitch with the stiffness slider. Export .STL or a colored .OBJ.'
   },
   {
     slot: 118,
@@ -1085,7 +1085,7 @@ const GENERATORS = [
     category: 'TOYS // AUDIO FIGURES',
     thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
     programUrl: 'programs/audio-box-figure.html',
-    description: 'A sculpted character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of twelve original characters (bear, bunny, cat, puppy, fox, owl, penguin, frog, unicorn, dino, robot, ghost), choose an expression, and add a party hat, crown, beanie, bow, headphones, scarf or bow tie. Each part comes in its own colour. The base plate has six outlines, a rim ring, stars, hearts, notes or dots, and your name curved along the front, plus pockets for one, two or four disc magnets and an NFC tag, open underneath or sealed inside with a print pause. Prints with no supports apart from the pocket roofs. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure.'
+    description: 'A character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of 23 original characters, its eyes, a hat, headphones, something round the neck and something to hold, then a base shape and your name. Tap it and it dances. The base hides pockets for magnets and an NFC tag, open underneath or sealed inside with a print pause. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure. Export .STL or a colored .OBJ.'
   },
   {
     slot: 163,
@@ -1328,7 +1328,7 @@ const GENERATORS = [
     category: 'PUZZLES // SECRET BOXES',
     thumbnailUrl: 'assets/thumbnails/cryptex-puzzle-box.svg',
     programUrl: 'programs/cryptex-puzzle-box.html',
-    description: 'A cryptex with 3 to 7 turning letter rings that you print in one piece, no supports. Type your secret word and turn the rings until it reads along the pointer: only then do the notches line up and the cap slides off, opening a hidden compartment inside. Choose letters, digits or both, ring size and height, letter size, a scrambled or solved start, and the fit gap. Paint the cap, core, rings and letters in the Color tool and export .STL.'
+    description: 'A secret box with 3 to 7 turning rings, printed in one piece with no supports. Type your secret word: only when the rings spell it does the cap slide out and open the hidden compartment. Pick one of 12 styles such as pirate, wizard or space, an animal for the top, a foot, and letters, digits or little pictures on the rings. Try the lock on screen first. The lock is checked in simulation only. Export .STL or a colored .OBJ.'
   },
   {
     slot: 152,
@@ -1359,12 +1359,12 @@ const GENERATORS = [
   },
   {
     slot: 130,
-    title: 'Giraffe & Zebra Stackers',
+    title: 'Animal Ring Stackers',
     bundle: 'toys',
     category: 'TOYS // ANIMALS',
     thumbnailUrl: 'assets/thumbnails/giraffe-zebra-stacker.svg',
     programUrl: 'programs/giraffe-zebra-stacker.html',
-    description: 'A ring-stacker toy: a base with a keyed rod, a neck of loose rings that slide down it (3 to 12, any height and taper), and a head that tops it off. Stamp spots or zebra stripes on every ring and the head, choose a giraffe, zebra or baby head, add horns, a mane or both, and pick a flat plate, savanna hill or small foot. Rings print flat and the head prints chin down, so there are no supports; set the fit gap for your printer. Unprinted. Paint each ring in the Color tool and export .STL.'
+    description: 'A ring-stacker toy with a long neck: giraffe, zebra, llama, dinosaur, dragon, flamingo and 15 more animals. Slide 3 to 12 rings onto the rod and put the head on top. Pick the ring shape, the pattern, rainbow or animal colors, a mane or spikes, a collar and a hat. Tap it to watch it stack. The body, rings and head print side by side with no supports. The ring fit is untested on a real printer. Export .STL or a colored .OBJ.'
   },
   {
     slot: 126,
@@ -1409,7 +1409,7 @@ const GENERATORS = [
     category: 'TOYS // MECHANISMS',
     thumbnailUrl: 'assets/thumbnails/mangle-walker.svg',
     programUrl: 'programs/mangle-walker.html',
-    description: 'A mangle wheel and rack from the old mechanical-movements books, printed in place. Turn the crank and one small gear that never changes direction drives a racetrack-shaped rack of teeth: the rack runs along the top row, slides sideways while the gear rolls round the end, and comes back along the bottom row, so the duck, sailboat or flag on its deck paddles back and forth and bobs at each end. Two pins under the rack ride in grooves in the base plate. Choose the gear and rack tooth counts (stroke length), tooth size, topper and deck, and the fit gaps. It prints flat with no supports, but the gaps, the grooves and the tooth play are untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'Turn the crank and an animal paddles back and forth in front of a little stage. One small gear that never changes direction drives a racetrack-shaped rack of teeth, a movement from the old mechanical-movements books. Pick the rider, its hat and the scene, and set the stroke, the tooth size and the fit gaps. It prints flat in one go with no supports; the gaps and the tooth play are untested on a real printer. Export .STL or a colored .OBJ.'
   },
   {
     slot: 138,
@@ -1418,7 +1418,7 @@ const GENERATORS = [
     category: 'TABLETOP // MINIATURES',
     thumbnailUrl: 'assets/thumbnails/character-creator.svg',
     programUrl: 'programs/character-creator.html',
-    description: 'Build a tabletop mini like a video-game character: name it (the name is raised on a plate on the base), pick a race (Human, Elf, Dwarf, Halfling, Orc, Drakeling) and a class (Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard), then a pose (six, all support-free), hair, beard, build, height, weapon hand and colours. Add a companion (wolf, cat, raven, baby dragon or slime, three poses each) on a round, square, hexagon or octagon base with optional cobblestone, rubble or grass ground. About 28 to 32 mm tall by default and scalable. Unprinted. Paint parts in the Color tool and export .STL or .OBJ.'
+    description: 'Build a big-headed tabletop hero piece by piece, like in a video game. Pick one of 11 races and 16 classes, then change the hair, headgear, outfit, both hands and what is on the back. Choose a pose, a companion from slime to baby dragon, a base and its ground, and roll a name. About 42 mm tall by default and scalable to 80 mm. Most heroes print without supports; a few outfits have small overhangs. Unprinted. Export .STL or a colored .OBJ.'
   },
   {
     slot: 141,

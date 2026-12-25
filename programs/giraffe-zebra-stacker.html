@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MM-130 Giraffe &amp; Zebra Stackers // Maker Makers</title>
+  <title>MM-130 Animal Ring Stackers // Maker Makers</title>
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
@@ -30,7 +30,7 @@
 </head>
 <body class="mm-gen mm-soft playroom">
   <script>
-    // Giraffe & Zebra Stackers. Generated from tools/toys-v2 (critters.js, playroom.js, giraffe-zebra-stacker.js), tools/home-v2/plates.js, tools/tabletop-v2 (solids.js, emblems.js,
+    // Animal Ring Stackers. Generated from tools/toys-v2 (critters.js, playroom.js, giraffe-zebra-stacker.js), tools/home-v2/plates.js, tools/tabletop-v2 (solids.js, emblems.js,
     // mesher.js, stage.js, style-tab.js, page-kit.js) and tools/flexi-v2/kit.js: edit those and run node tools/toys-v2/build.mjs. See docs/toys-v2.md.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js.
     (function () {
@@ -1920,7 +1920,7 @@
       function look(label, v) { return { label: label, values: Object.assign({}, BASE, v) }; }
       var parts = { body: 'Body or base', body_coat: 'Body pattern', rod: 'Rod', toes: 'Toes', tail: 'Tail', tail_tip: 'Tail tip', socket: 'Head socket', collar: 'Collar', h_head: 'Head' }; for (var q = 1; q < 13; q++) { parts['ring' + q] = 'Ring ' + q; parts['coat' + q] = 'Pattern ' + q; parts['back' + q] = 'Back ' + q; }
       window.MM_GENERATOR = tabletopPage({
-        build: buildStack, code: 'MM-130', category: 'TOYS // STACKERS', title: 'Giraffe & Zebra Stackers', fileName: 'Animal_Ring_Stacker', minFrame: 210, tilt: 12, view: [28, 12], table: 1.7, openGroups: ['Neck', 'Size'], hint: 'Tap a ring to make it hop, tap the head to unstack', idle: null, confetti: ['heart', 'star', 'leaf'], plate: true, partNames: parts,
+        build: buildStack, code: 'MM-130', category: 'TOYS // STACKERS', title: 'Animal Ring Stackers', fileName: 'Animal_Ring_Stacker', minFrame: 210, tilt: 12, view: [28, 12], table: 1.7, openGroups: ['Neck', 'Size'], hint: 'Tap a ring to make it hop, tap the head to unstack', idle: null, confetti: ['heart', 'star', 'leaf'], plate: true, partNames: parts,
         parameters: [
           choice('Look', 'head', 'Animal', ANIMALS), choice('Look', 'base', 'Stands on', BODIES), choice('Look', 'coat', 'Pattern', COATS), choice('Look', 'ring', 'Ring shape', RINGS), choice('Look', 'mix', 'Ring colours', MIXES), choice('Look', 'back', 'Down the back', BACKS), choice('Look', 'collar', 'Collar', COLLARS), choice('Look', 'hat', 'Hat', HATS),
           slider('Neck', 'rings', 'Neck rings', '', 3, 12, 1, 6), slider('Neck', 'ringH', 'Ring height', ' mm', 8, 16, 0.5, 11), slider('Neck', 'neckW', 'Neck width at the bottom', ' mm', 11, 18, 0.5, 15), slider('Neck', 'taper', 'Neck width at the top', '%', 55, 100, 1, 72), slider('Neck', 'relief', 'Pattern stands up', '×', 0.6, 1.2, 0.1, 1, { showIf: function (p) { return p.coat !== 2; } }),

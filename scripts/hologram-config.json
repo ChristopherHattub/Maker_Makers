@@ -462,7 +462,10 @@
   "giraffe-zebra-stacker": {
     "hue": 38,
     "sat": 70,
-    "light": 78
+    "light": 78,
+    "edge": 0.35,
+    "wire": 0.012,
+    "body": 0.05
   },
   "penguin-pals": {
     "hue": 210,
@@ -530,10 +533,9 @@
     "hue": 275,
     "sat": 75,
     "light": 76,
-    "hide": [
-      "strip",
-      "pictures"
-    ]
+    "edge": 0.35,
+    "wire": 0.012,
+    "body": 0.05
   },
   "bird-house": {
     "hue": 110,
@@ -682,7 +684,9 @@
     "hue": 38,
     "sat": 85,
     "light": 72,
-    "fill": 0.5
+    "edge": 0.35,
+    "wire": 0.012,
+    "body": 0.05
   },
   "lithophane-maker": {
     "hue": 38,
@@ -719,13 +723,19 @@
   "mangle-walker": {
     "hue": 190,
     "sat": 70,
-    "light": 74
+    "light": 74,
+    "edge": 0.35,
+    "wire": 0.012,
+    "body": 0.05
   },
   "character-creator": {
     "hue": 205,
     "sat": 70,
     "light": 72,
-    "stand": false
+    "stand": false,
+    "edge": 0.35,
+    "wire": 0.012,
+    "body": 0.05
   },
   "cosmic-gem-gauntlet-2": {
     "hue": 44,
@@ -792,7 +802,15 @@
     ]
   },
   "food-tower": {
-    "hue": 30
+    "hue": 30,
+    "edge": 0.35,
+    "wire": 0.012,
+    "body": 0.05
   },
-  "trophy-maker": {"query": "start=grand", "hue": 44, "sat": 92, "light": 60}
+  "trophy-maker": {"query": "start=grand", "hue": 44, "sat": 92, "light": 60},
+  "audio-box-figure": {
+    "edge": 0.35,
+    "wire": 0.012,
+    "body": 0.05
+  }
 }

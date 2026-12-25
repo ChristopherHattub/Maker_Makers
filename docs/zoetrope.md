@@ -1,5 +1,7 @@
 # Zoetrope (slot 121)
 
+> Rebuilt on 2026-12-25 from `tools/toys-v2/zoetrope.js` ([toys-v2.md](toys-v2.md)). The mechanism described here is still the one in use; preset names, mesh names and looks below may be those of the first version.
+
 `programs/zoetrope.html`, bundle `toys`. A slotted drum that spins on a pin, plus a strip of animation frames that curls into the drum. Spin the drum and look through the slots at the pictures on the far wall: they seem to move. **Nothing here has been physically printed.**
 
 ## What prints

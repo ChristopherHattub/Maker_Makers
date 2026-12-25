@@ -1,5 +1,7 @@
 # Gravity Walker (slot 122)
 
+> Rebuilt on 2026-12-25 from `tools/toys-v2/gravity-walker.js` ([toys-v2.md](toys-v2.md)). The mechanism described here is still the one in use; preset names, mesh names and looks below may be those of the first version.
+
 `programs/gravity-walker.html`, in the Toys & Games group. A toy that shuffles down a gentle ramp with no motor or batteries. The body has one fixed foot and two rear legs on print-in-place hinge pins; the rear legs swing between two stops, so the toy rocks from one foot onto the other. A printable ramp with side rails is part of the same generator (the **Print** choice in the Ramp group: Walker only (default), Ramp only, or both).
 
 **Nothing here has been physically printed.** The walk is checked only in a planar simulation ([tools/gravity-walker/walk-sim.mjs](../tools/gravity-walker/walk-sim.mjs)). The hinge clearance, the stops and the slope the real toy needs are unproven until a real print. Expect to tune the ramp slope (the simulation walks on about 7 to 10 degrees).

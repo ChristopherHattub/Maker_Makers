@@ -1,5 +1,7 @@
 # Audio Box Figure (slot 160)
 
+> Rebuilt on 2026-12-25 from `tools/toys-v2/audio-box-figure.js` ([toys-v2.md](toys-v2.md)). The mechanism described here is still the one in use; preset names, mesh names and looks below may be those of the first version.
+
 `programs/audio-box-figure.html`. A sculpted character on a base plate that holds a magnet and, optionally, an NFC tag, for use with a Toniebox. The page says "compatible with Toniebox" in text only; it carries no Tonies logos, names on the model, or characters, and all twelve figures are original. It is not affiliated with or endorsed by Tonies.
 
 It makes the **housing**. What the box plays comes from the NFC tag you put in and how that tag is set up with the box or a community tool; the generator does not touch any of that.
@@ -59,9 +61,3 @@ Print settings reported by those community models: PETG, 0.12 to 0.2 mm layers, 
 - Base down. No supports for any preset apart from the bridged pocket roofs (use the cone roof to avoid the magnet one).
 - Small face parts (eye shine, nostrils, cheek patches) are 0.4 to 1 mm proud of the body; use a 0.4 mm nozzle or smaller and 0.12 to 0.16 mm layers for them to show. Multi-colour printing (AMS or similar) uses the per-part colours from the OBJ export.
 - Nothing here has been printed. Unproven: the pocket clearances, the bridged roofs, the sealed-pocket pause height on a real slicer, thin details (antenna, crown points, bunny ear tips) and whether the box reads a tag at the base thickness you choose.
-
-## Files
-
-- `programs/audio-box-figure.html`: the whole generator. The geometry kit is copied from the Miniature Base, the lettering code and fonts (`shared/fonts-pet.js`) from the Pet Bowl Housing.
-- `assets/thumbnails/audio-box-figure.svg`, hologram atlas and poster, side-panel render (`scripts/panel-thumbs-config.json` keeps only the camera; colours come from the generator).
-- Printability baseline entry in `ci/printability-baseline.json` (the bridged pocket roofs).
