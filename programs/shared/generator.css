@@ -1014,3 +1014,26 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-plist-x { font-family: inherit; color: var(--bp-white); background: transparent; border: 1px solid var(--bp-cyan-dim); width: 1.6rem; height: 1.6rem; cursor: pointer; }
 .mm-plist-x:hover { border-color: #ff6b6b; color: #ff6b6b; }
 .mm-addons .mm-garage-rail { flex-wrap: wrap; overflow: visible; }
+
+/* Build-a-stack editors (Trophy Maker): a piece catalog, the stack list and the structural report */
+.mm-stack { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
+.mm-piece { border: 1px solid var(--bp-cyan-dim); border-radius: 8px; padding: 0.45rem 0.55rem; background: rgba(0, 229, 255, 0.04); }
+.mm-piece[data-state="err"] { border-color: #ff5d6c; }
+.mm-piece[data-state="warn"] { border-color: var(--bp-amber); }
+.mm-piece-head { display: flex; align-items: center; gap: 0.35rem; color: var(--bp-white); font-size: 0.78rem; }
+.mm-piece-head b { flex: 1; font-weight: 600; }
+.mm-piece-btns { display: flex; gap: 0.2rem; }
+.mm-piece-btns button { font: inherit; font-size: 0.8rem; min-width: 1.8rem; padding: 0.15rem 0.35rem; background: none; color: var(--bp-muted); border: 1px solid var(--bp-cyan-dim); border-radius: 4px; cursor: pointer; }
+.mm-piece-btns button:hover:not(:disabled) { color: var(--bp-white); border-color: var(--bp-cyan); }
+.mm-piece-btns button:disabled { opacity: 0.3; cursor: default; }
+.mm-piece-body { margin-top: 0.3rem; }
+.mm-piece-body .mm-slider { margin: 0.2rem 0; }
+.mm-msg { margin: 0.25rem 0 0; padding-left: 1.1rem; position: relative; font-size: 0.7rem; line-height: 1.3; color: var(--bp-muted); }
+.mm-msg::before { content: "i"; position: absolute; left: 0; top: 0; width: 0.85rem; text-align: center; font-weight: 700; color: var(--bp-cyan); }
+.mm-msg[data-s="ok"]::before { content: "\2713"; color: var(--bp-green); }
+.mm-msg[data-s="warn"] { color: var(--bp-amber); }
+.mm-msg[data-s="warn"]::before { content: "!"; color: var(--bp-amber); }
+.mm-msg[data-s="err"] { color: #ff8a95; }
+.mm-msg[data-s="err"]::before { content: "\00d7"; color: #ff5d6c; }
+.mm-summary { border: 1px solid var(--bp-cyan-dim); border-radius: 8px; padding: 0.45rem 0.6rem; margin: 0.4rem 0; }
+.mm-summary h4 { margin: 0 0 0.2rem; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bp-white); }
