@@ -1512,75 +1512,76 @@ const GENERATORS = [
   }
 ];
 
-// Group registry.. A group (BUNDLES) is a region of the homepage world map. Related groups sit next to
-// each other (Halloween beside Christmas), so the map reads like a heatmap of what exists.
-// Add a group by appending an entry; add a generator to it with the `bundle: '<group id>'` field
-// (a string, or an array for several groups) or the `generators` list.
-//   id / name / description: region header and search text
-//   accent: CSS hex colour of the region's tint, connectors and hover glow
-//   at / size: ignored. The homepage sizes each region to its tiles and packs regions in rings around the Workshop
-//       tile automatically (see docs/homepage.md), so a new group needs no coordinates.
-//   planned: true for a region with no generators yet. It shows as empty slots to be filled later.
+// Group registry. A group (BUNDLES) is a coloured region of the homepage world map.
+// Add a group by appending an entry and naming its id in WORLD_PLAN (js/worldmap.js), which says where it sits; add a
+// generator to it with the `bundle: '<group id>'` field (a string, or an array for several groups) or the `generators` list.
+//   id / name / description: the group's address, its big title on the map, and search text
+//   accent: CSS hex colour of the region, its cover and glow
+//   planned: true for a region with no generators yet
 //   generators: optional ordered list of ids ('SLOT-01') to control tile order
+// The size of a region follows from its number of generators (see docs/homepage.md).
 const BUNDLES = [
-  // Holidays
-  { id: 'hanukkah', name: 'Hanukkah', accent: '#4a7dff', at: [0, 0], size: [4, 2],
-    description: 'A dreidel, a menorah, gelt coin chains, a menorah gear toy and a dreidel fidget spinner.' },
-  { id: 'halloween', name: 'Halloween', accent: '#ff8a1f', at: [0, 0], size: [4, 2],
-    description: 'A ghost, a pumpkin, a spider, a witch hat and a skull.',
-    generators: ['SLOT-02', 'SLOT-03', 'SLOT-05', 'SLOT-07', 'SLOT-01'] },
-  { id: 'christmas', name: 'Christmas', accent: '#ff4d6d', at: [4, 0], size: [4, 2],
-    description: 'A snowman builder, snowflakes, a tiered tree, a gift box and a gingerbread house.',
-    generators: ['SLOT-13', 'SLOT-08', 'SLOT-16', 'SLOT-06', 'SLOT-113'] },
-  { id: 'easter', name: 'Easter & Spring', accent: '#c4f04a', at: [8, 0], size: [3, 2],
-    description: 'Decorate eggs, hatch a chick, build a bunny and plant flowers.',
-    generators: ['SLOT-30', 'SLOT-31', 'SLOT-32', 'SLOT-33', 'SLOT-34', 'SLOT-35'] },
-  { id: 'valentines', name: "Valentine's", accent: '#ff6ec7', at: [0, 3], size: [2, 1],
-    description: 'Candy hearts with love notes and a fold-up card.',
-    generators: ['SLOT-28', 'SLOT-29'] },
-  { id: 'thanksgiving', name: 'Thanksgiving & Fall', accent: '#d9822b', at: [2, 3], size: [7, 1],
-    description: 'Turkeys, harvest decor, fall leaves and place cards.',
-    generators: ['SLOT-17', 'SLOT-22', 'SLOT-18', 'SLOT-20', 'SLOT-19', 'SLOT-21', 'SLOT-23'] },
-  { id: 'newyear', name: 'New Year & Party', accent: '#ffd400', at: [9, 3], size: [4, 1],
+  // Holidays, in calendar order (they run clockwise round the Workshop)
+  { id: 'newyear', name: 'New Year & Party', accent: '#ffd400',
     description: 'A countdown clock, confetti cannon, party hats and a whistle to blow.',
     generators: ['SLOT-24', 'SLOT-25', 'SLOT-26', 'SLOT-27'] },
-  { id: 'birthday', name: 'Birthdays', accent: '#b388ff', at: [16, 3], size: [4, 2],
-    description: 'Cakes, cupcakes, candles, pinatas, balloons, banners, a popper spinner and a crown.',
-    generators: ['SLOT-36', 'SLOT-37', 'SLOT-42', 'SLOT-38', 'SLOT-39', 'SLOT-40', 'SLOT-41', 'SLOT-43'] },
-  { id: 'stpatricks', name: "St. Patrick's Day", accent: '#3ddc84', at: [20, 3], size: [4, 1],
+  { id: 'valentines', name: "Valentine's", accent: '#ff6ec7',
+    description: 'Candy hearts with love notes and a fold-up card.',
+    generators: ['SLOT-28', 'SLOT-29'] },
+  { id: 'stpatricks', name: "St. Patrick's Day", accent: '#3ddc84',
     description: 'A pot of gold, a leprechaun hat, a lucky horseshoe and a clover chain.',
     generators: ['SLOT-51', 'SLOT-52', 'SLOT-53', 'SLOT-54'] },
-  { id: 'july4', name: 'Fourth of July', accent: '#5b8cff', at: [20, 5], size: [3, 1],
+  { id: 'easter', name: 'Easter & Spring', accent: '#c4f04a',
+    description: 'Decorate eggs, hatch a chick, build a bunny and plant flowers.',
+    generators: ['SLOT-30', 'SLOT-31', 'SLOT-32', 'SLOT-33', 'SLOT-34', 'SLOT-35'] },
+  { id: 'july4', name: 'Fourth of July', accent: '#5b8cff',
     description: 'A firework burst and a star-spangled star.',
     generators: ['SLOT-55', 'SLOT-56'] },
-  // Fidgets & personal
-  { id: 'fidgets', name: 'Fidgets & Clickers', accent: '#00e5ff', at: [12, 0], size: [6, 2],
-    description: 'Print-in-place clickers, keycap pads, gears, sliders, spinners and rattles.',
-    generators: ['SLOT-10', 'SLOT-12'] },
-  { id: 'personal', name: 'Personalised', accent: '#ffae00', at: [13, 3], size: [3, 1],
-    description: 'Name plates, keychains and trophies.',
-    generators: ['SLOT-11'] },
-  // Home, craft & play
-  { id: 'pottery', name: 'Pottery', accent: '#00ff9d', at: [0, 5], size: [4, 2],
-    description: 'Throw and sculpt clay vessels.',
-    generators: ['SLOT-15'] },
-  { id: 'decor', name: 'Home & Decor', accent: '#4aa3ff', at: [4, 5], size: [4, 2],
-    description: 'Vases, lamps, frames and wall art.' },
-  { id: 'organization', name: 'Organisation', accent: '#38d6c4', at: [16, 6], size: [4, 2],
-    description: 'Trays, holders, stands and storage.' },
-  { id: 'toys', name: 'Toys & Games', accent: '#ff5252', at: [12, 5], size: [4, 2],
-    description: 'Puzzles, spinners and pieces to play with.' },
-  { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],
-    description: 'Planters, markers and plant stands.' },
+  { id: 'birthday', name: 'Birthdays', accent: '#b388ff',
+    description: 'Cakes, cupcakes, candles, pinatas, balloons, banners, a popper spinner and a crown.',
+    generators: ['SLOT-36', 'SLOT-37', 'SLOT-42', 'SLOT-38', 'SLOT-39', 'SLOT-40', 'SLOT-41', 'SLOT-43'] },
+  { id: 'halloween', name: 'Halloween', accent: '#ff8a1f',
+    description: 'A ghost, a pumpkin, a spider, a witch hat and a skull.',
+    generators: ['SLOT-02', 'SLOT-03', 'SLOT-05', 'SLOT-07', 'SLOT-01'] },
+  { id: 'thanksgiving', name: 'Thanksgiving & Fall', accent: '#d9822b',
+    description: 'Turkeys, harvest decor, fall leaves and place cards.',
+    generators: ['SLOT-17', 'SLOT-22', 'SLOT-18', 'SLOT-20', 'SLOT-19', 'SLOT-21', 'SLOT-23'] },
+  { id: 'hanukkah', name: 'Hanukkah', accent: '#4a7dff',
+    description: 'A dreidel, a menorah, gelt coin chains, a menorah gear toy and a dreidel fidget spinner.' },
+  { id: 'christmas', name: 'Christmas', accent: '#ff4d6d',
+    description: 'A snowman builder, snowflakes, a tiered tree, a gift box and a gingerbread house.',
+    generators: ['SLOT-13', 'SLOT-08', 'SLOT-16', 'SLOT-06', 'SLOT-113'] },
+  // Creatures and food
   { id: 'flexi', name: 'Flexi Creatures', accent: '#5eead4',
     description: 'Big-eyed print-in-place flexi animals to dress up: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, whale, birds and bugs.',
     generators: ['SLOT-166', 'SLOT-167', 'SLOT-168', 'SLOT-169', 'SLOT-170', 'SLOT-171', 'SLOT-172', 'SLOT-173', 'SLOT-174', 'SLOT-175', 'SLOT-176', 'SLOT-177', 'SLOT-178', 'SLOT-179', 'SLOT-180', 'SLOT-181', 'SLOT-182', 'SLOT-183', 'SLOT-184', 'SLOT-185', 'SLOT-186', 'SLOT-187', 'SLOT-188'] },
-  { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b', at: [4, 9], size: [4, 2],
+  { id: 'animals', name: 'Animals & Creatures', accent: '#ffb86b',
     description: 'Pets, wildlife, sea life and fantasy beasts.' },
-  { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff', at: [8, 9], size: [4, 2],
+  { id: 'food', name: 'Play Food', accent: '#ff9e6d',
+    description: 'Berries, donuts, pizza, sushi, burgers, ice cream, tacos, macarons, fruit and bread for a toy kitchen.' },
+  // Play
+  { id: 'toys', name: 'Toys & Games', accent: '#ff5252',
+    description: 'Puzzles, spinners and pieces to play with.' },
+  { id: 'tabletop', name: 'Tabletop & Gaming', accent: '#8f9bff',
+    description: 'Minis, terrain, dice and tokens.' },
+  { id: 'fidgets', name: 'Fidgets & Clickers', accent: '#00e5ff',
+    description: 'Print-in-place clickers, keycap pads, gears, sliders, spinners and rattles.',
+    generators: ['SLOT-10', 'SLOT-12'] },
+  // Personal and home
+  { id: 'personal', name: 'Personalised', accent: '#ffae00',
+    description: 'Name plates, keychains and trophies.',
+    generators: ['SLOT-11'] },
+  { id: 'jewelry', name: 'Jewellery & Wearables', accent: '#f08cff',
     description: 'Rings, pendants and charms.' },
-  { id: 'tabletop', name: 'Tabletop & Gaming', accent: '#8f9bff', at: [12, 9], size: [4, 2],
-    description: 'Minis, terrain, dice and tokens.' }
+  { id: 'decor', name: 'Home & Decor', accent: '#4aa3ff',
+    description: 'Vases, lamps, frames and wall art.' },
+  { id: 'organization', name: 'Organisation', accent: '#38d6c4',
+    description: 'Trays, holders, stands and storage.' },
+  { id: 'pottery', name: 'Pottery', accent: '#00ff9d',
+    description: 'Throw and sculpt clay vessels.',
+    generators: ['SLOT-15'] },
+  { id: 'garden', name: 'Garden', accent: '#7bd34a',
+    description: 'Planters, markers and plant stands.' }
 ];
 
 const highestSlot = GENERATORS.reduce((max, g) => Math.max(max, g.slot), 0);
@@ -1617,6 +1618,6 @@ BUNDLES.forEach(b => {
   const rest = PROGRAMS.filter(p => p.programUrl && !grouped.has(p.id));
   if (rest.length) {
     rest.forEach(p => { p.bundles = (p.bundles || []).concat('more'); });
-    BUNDLES.push({ id: 'more', name: 'More', description: 'Generators not in a group yet.', accent: '#7ab3ff', size: [4, 1], generators: [], members: rest });
+    BUNDLES.push({ id: 'more', name: 'More', description: 'Generators not in a group yet.', accent: '#7ab3ff', generators: [], members: rest });
   }
 })();

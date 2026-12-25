@@ -55,7 +55,7 @@ npm run serve -- --port 8080
 1. Put the generator page in `programs/`, for example `programs/honeycomb-hook.html`. It holds only its config and `build()`; the shared engine in `programs/shared/` supplies the UI and exports (see [docs/generator-styling.md](docs/generator-styling.md)).
 2. Put its thumbnail in `assets/thumbnails/`.
 3. In `js/programs.js`, add a `GENERATORS` entry with the next free `slot` and its `title`, `category`, `thumbnailUrl`, `programUrl` and `description`, using relative paths such as `programs/honeycomb-hook.html`. To group it with others, add `bundle: '<bundle id>'` (groups are registered in `BUNDLES` in the same file; each is a region on the homepage map).
-4. Make its homepage tile (see [docs/homepage-tiles.md](docs/homepage-tiles.md)) and its side-panel preview (see [docs/homepage.md](docs/homepage.md#side-panel-previews-full-colour)).
+4. Make its homepage tile (see [docs/homepage-tiles.md](docs/homepage-tiles.md)).
 5. Run the printability check: `node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html` (see [docs/printability-ci.md](docs/printability-ci.md)).
 
 The full checklist is in [docs/generator-registry.md](docs/generator-registry.md).

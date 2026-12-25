@@ -47,33 +47,24 @@
     <!-- ==================== 1. SPLASH SCREEN (ALL BLANK SLOTS) ==================== -->
     <section id="splash-screen">
       <div class="world" id="world">
-        <div class="world-viewport" id="world-viewport" tabindex="0" role="application" aria-label="Generator map. Drag to pan, use plus and minus to zoom, Tab to move between tiles.">
+        <div class="world-viewport" id="world-viewport" tabindex="0" role="application" aria-label="Generator map. Pick a group to zoom into it, then a generator to open it. Escape zooms back out.">
           <div class="world-canvas" id="world-canvas"></div>
         </div>
 
-        <div class="world-hud world-title">
-          <h2>Generator Map</h2>
-          <p id="world-stats"></p>
-          <button class="btn world-tools-toggle" type="button" id="world-tools-toggle" aria-expanded="false" aria-controls="world-tools">Search &amp; sort <span aria-hidden="true">&#9662;</span></button>
-          <div class="world-tools" id="world-tools" hidden>
-          <input type="search" id="world-search" class="bp-input" placeholder="Search generators..." aria-label="Search generators" autocomplete="off">
-          <div class="world-sort">
+        <div class="world-bar" id="world-bar">
+          <button class="btn world-back" type="button" id="world-back" hidden><span aria-hidden="true">&#8592;</span> All groups</button>
+          <div class="world-where">
+            <h2 id="world-heading">Generator Map</h2>
+            <p id="world-text"></p>
+          </div>
+          <button class="btn world-tools-toggle" type="button" id="world-tools-toggle" aria-expanded="false" aria-controls="world-tools">Search</button>
+          <div class="world-tools" id="world-tools">
+            <input type="search" id="world-search" class="bp-input" placeholder="Search generators..." aria-label="Search generators" autocomplete="off">
             <select id="world-sort" class="bp-input" aria-label="Sort generators"></select>
             <button class="btn" type="button" id="world-arrange" aria-pressed="false">Rearrange</button>
             <button class="btn" type="button" id="world-reset" hidden title="Forget my arrangement">Reset</button>
           </div>
-          </div>
         </div>
-
-        <div class="world-controls" aria-label="Map controls">
-          <button class="btn" type="button" id="world-zoom-in" aria-label="Zoom in">+</button>
-          <button class="btn" type="button" id="world-zoom-out" aria-label="Zoom out">&minus;</button>
-          <button class="btn" type="button" id="world-fit" aria-label="Show the whole map" title="Show the whole map">&#9638;</button>
-        </div>
-
-        <canvas class="world-minimap" id="world-minimap" width="180" height="120" aria-hidden="true"></canvas>
-        <div class="world-hint" id="world-hint">Drag to pan &middot; pinch or Ctrl+scroll to zoom &middot; select a tile, then select it again to open it</div>
-        <aside class="world-panel" id="world-panel" hidden aria-live="polite"></aside>
       </div>
     </section>
 
@@ -92,7 +83,7 @@
           <button class="btn btn-amber" id="btn-to-workshop" onclick="sendToWorkshop()" disabled>
             &#128295; Send to Workshop
           </button>
-          <button class="btn" onclick="showSplashScreen()">
+          <button class="btn" onclick="backToMap()">
             &#10006; Back to Generators
           </button>
         </div>

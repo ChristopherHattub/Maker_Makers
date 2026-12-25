@@ -17,7 +17,7 @@ GitHub Pages serves the repo root straight from `main` (no workflow, `.nojekyll`
 
 ## Architecture in one screen
 
-- `index.html` holds five screens shown one at a time: `#splash-screen` (homepage world map), `#viewer-screen` (generator iframe), `#workshop-screen`, `#map-screen` (printer map) and `#guides-screen` (searchable printing guides, replaced the old idea-submission button). URL hash: none = homepage, `#/generator/SLOT-NN`, `#/workshop`, `#/map`, `#/guides`. See [docs/architecture.md](docs/architecture.md).
+- `index.html` holds five screens shown one at a time: `#splash-screen` (homepage world map), `#viewer-screen` (generator iframe), `#workshop-screen`, `#map-screen` (printer map) and `#guides-screen` (searchable printing guides, replaced the old idea-submission button). URL hash: none = homepage, `#/group/<id>` = homepage zoomed into a group, `#/generator/SLOT-NN`, `#/workshop`, `#/map`, `#/guides`. See [docs/architecture.md](docs/architecture.md).
 - `js/programs.js` is the data: `GENERATORS` (slots) and `BUNDLES` (groups). Everything on the homepage is built from it. [docs/generator-registry.md](docs/generator-registry.md), [docs/slot-registry.md](docs/slot-registry.md).
 - `js/worldmap.js` lays out and renders the homepage; `js/workshop.js` plus the lazily loaded `js/workshop-*.js` files are the Workshop editor; `js/app.js` is navigation and viewer; `js/printer-map.js` is the printer map; `js/guides.js` is the printing guides page (a `GUIDES` link list plus search). [docs/homepage.md](docs/homepage.md), [docs/workshop.md](docs/workshop.md).
 - Each generator is one page in `programs/` holding only config + `build()`. The shared engine `programs/shared/generator-core.js` + `generator.css` supplies the UI, Color tool, exports and phone layout. **Never restyle a generator page or write per-generator mobile CSS**; fix it in the engine for everyone. [docs/generator-styling.md](docs/generator-styling.md).
@@ -47,8 +47,7 @@ Slots 1-75 are built (14 and 39 are unused gaps; 4, 9, 61 and 62 held the retire
 2. Thumbnail `assets/thumbnails/<name>.svg` from `thumbnail-template.svg`.
 3. `GENERATORS` entry in `js/programs.js` with the next free slot and a `bundle`.
 4. Homepage tile: a Blender scene in `tools/tile-art/scenes.py`, via [docs/homepage-tiles.md](docs/homepage-tiles.md).
-5. Side-panel preview render (full colour) via [docs/homepage.md](docs/homepage.md#side-panel-previews-full-colour).
-6. Verify live (desktop and 375x667 / 390x844), then update [docs/slot-registry.md](docs/slot-registry.md).
+5. Verify live (desktop and 375x667 / 390x844), then update [docs/slot-registry.md](docs/slot-registry.md).
 
 Defaults and presets should print with no supports. Say in a slider label which extremes bring supports back.
 

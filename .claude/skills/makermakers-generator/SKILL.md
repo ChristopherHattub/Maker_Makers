@@ -143,7 +143,7 @@ Every generator's **defaults and presets must print with no supports, or as few 
 - Use the next free slot; the `code` in the config (`MM-0NN`) matches the slot number. Add `bundle: '<bundle id>'` to put it in a map region (see Bundles below); without one it lands in the automatic "More" region. Record the slot in `docs/slot-registry.md`. the next free slot is 107.
 - Titles, categories and descriptions are plain text (the homepage escapes them; keep them free of markup).
 - A slot with `programUrl` gets a homepage tile and loads in the viewer; without `thumbnailUrl` the tile shows a plus sign.
-- **Thumbnail**: see the next section. File `assets/thumbnails/<kebab-name>.svg`, same name as the page. It is shown in the homepage details panel and the Workshop's Generators set, and its basename is the homepage tile id.
+- **Thumbnail**: see the next section. File `assets/thumbnails/<kebab-name>.svg`, same name as the page. It is shown in the Workshop's Generators set, and its basename is the homepage tile id.
 - **Homepage tile**: every generator gets a Blender scene of its own on the homepage: a `T(...)` entry in `tools/tile-art/scenes.py`, rendered and built as in `docs/homepage-tiles.md`. Until then the tile shows the SVG thumbnail.
 
 ## Thumbnail style
@@ -184,7 +184,7 @@ Blueprint look: deep navy, cyan lines/active states, green ("Find local printer"
 Start the dev server with the preview tool (`maker-makers`, port 5173, from `.claude/launch.json`; never run servers with Bash), then:
 
 - [ ] `programs/<name>.html` loads standalone: no console errors, model visible, header shows code/category/title.
-- [ ] Open from the homepage map: the tile shows its Blender scene, the details panel shows the thumbnail, the viewer iframe loads the generator, Save STL and Send to Workshop work, no placeholder "NO GENERATOR LOADED".
+- [ ] Open from the homepage map: the tile shows its Blender scene, the viewer iframe loads the generator, Save STL and Send to Workshop work, no placeholder "NO GENERATOR LOADED".
 - [ ] Every slider and preset rebuilds the model with no gaps, spikes or inside-out faces; try min and max of each. Triangle count stays reasonable.
 - [ ] `check-mesh.mjs` passes for defaults and each preset.
 - [ ] Color tab: palette shows 8 swatches, part list is sensible with readable names, painting by click and from the list works, paint survives a slider change, the Parametric tab shows the same colors and its Colors button toggles them off.

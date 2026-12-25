@@ -19,7 +19,7 @@ index.html
 Script load order at the bottom of `index.html`:
 
 1. `js/programs.js` defines `GENERATORS`, `BUNDLES` and the `PROGRAMS` array built from them (the slot registry).
-2. `js/worldmap.js` holds the homepage world map (layout, camera, tiles, minimap, sort and rearrange).
+2. `js/worldmap.js` holds the homepage world map (layout, group covers, zooming, tiles, sort and rearrange).
 3. `js/workshop.js` holds the Workshop editor. It loads three.js and the other `js/workshop-*.js` files itself the first time the Workshop opens ([workshop.md](workshop.md)).
 4. `js/guides.js` holds the printing guides list (`GUIDES`) and its search. `js/printer-map.js` holds the printer map, which loads its data when the screen is first opened. `js/app.js` holds the router and viewer. At the end of the file it runs `initSplash()`, then renders the current route.
 
@@ -51,7 +51,7 @@ The generator runs on the same origin, so the viewer can reach into the iframe. 
 Everything on the hub and viewer is generated from data at load time:
 
 - `initSplash()` calls `initWorldMap()` in `js/worldmap.js`, which lays out every group in `BUNDLES` as a region of tiles on the world map (see [homepage.md](homepage.md)).
-- Selecting a tile opens a details panel; selecting it again (or "Open generator") calls `openProgram('SLOT-NN')`.
+- Selecting a group zooms into it (`#/group/<id>`); one click on a tile there calls `openProgram('SLOT-NN')`.
 
 Markup is built with template strings and assigned with `innerHTML`. The homepage map escapes generator and group text with `escapeHTML()`. The printer map does the same, and only follows `http(s)` links.
 

@@ -1,125 +1,167 @@
-// Homepage world map: every group in BUNDLES is a region on one big 2D grid, with generators as tiles
-// inside it. The camera pans (drag, wheel, arrow keys) and zooms (pinch, Ctrl+wheel, +/-). Selecting a
-// tile snaps the camera to it and opens a details panel; selecting it again opens the generator.
-// Layout is automatic: each group is sized to its tiles and packed in rings around the Workshop tile (the `at` and
-// `size` fields in js/programs.js are ignored). See docs/homepage.md.
+// Homepage world map: every group in BUNDLES is a coloured region on one map, with its generators as tiles inside.
+// Two views: the overview (the whole map, every group under a translucent cover with its name in big letters) and one
+// group zoomed in (#/group/<id>), where one click on a tile opens the generator. Scrolling out, Esc, the Back button
+// and the browser's own Back all return to the overview.
+// Where each group sits comes from WORLD_PLAN below; its size follows from how many tiles it has. See docs/homepage.md.
 
-const WORLD = { CELL: 128, TILE: 128, PAD: 8, REGION_GAP: 16, MIN_K: 0.18, MAX_K: 2.4 };
-const FAR_ON = 0.5, FAR_OFF = 0.56;   // zoom levels that switch the "far" look on and off (a gap, so it never flickers)
+const WORLD = { TILE: 128, PAD: 10, GAP: 12, MAX_K: 3, MAX_TILE_PX: 300 };
 const SORT_MODES = {
-  default: 'Groups, biggest in the middle',
-  name: 'Groups, A to Z',
-  newest: 'Groups, newest first',
+  default: 'Groups',
+  name: 'Groups, tiles A to Z',
+  newest: 'Groups, newest tiles first',
   'flat-name': 'No groups, A to Z',
   'flat-newest': 'No groups, newest first'
 };
 const LAYOUT_KEY = 'mm-home-layout';   // the visitor's own sort and tile order, kept in this browser only
-const EMPTY_CELL_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Crect x='1.5' y='1.5' width='109' height='109' rx='14' fill='%23ffffff' fill-opacity='0.025' stroke='%23ffffff' stroke-opacity='0.16' stroke-width='1.5' stroke-dasharray='5 6'/%3E%3C/svg%3E\")";
+
+// The map as nested rows and columns of group ids. Every row or column is shared out by tile count, so a group keeps
+// its place and its neighbours however many generators it gets.
+// The year runs clockwise round the Workshop like the numbers on a clock, with New Year at 12. Birthdays have no date
+// and fill the gap between July 4 and Halloween. Outside that ring, related groups sit side by side.
+const YEAR_RING = { row: [
+  { col: ['christmas', 'hanukkah', 'thanksgiving', 'halloween'] },
+  { col: ['newyear', 'workshop', 'july4', 'birthday'] },
+  { col: ['valentines', 'stpatricks', 'easter'] }
+] };
+const WORLD_PLAN = {
+  landscape: { row: [
+    { col: [{ row: [{ col: ['garden', 'pottery'] }, 'organization'] }, 'decor', { row: ['jewelry', 'personal'] }, 'fidgets'] },
+    { col: [YEAR_RING, { row: ['tabletop', 'toys'] }] },
+    { col: ['flexi', 'animals', 'food'] }
+  ] },
+  portrait: { col: [
+    { row: ['flexi', 'animals', 'food'] },
+    YEAR_RING,
+    { row: ['toys', 'tabletop', 'fidgets'] },
+    { row: [{ col: ['personal', 'jewelry'] }, 'decor', { col: ['organization', { row: ['pottery', 'garden'] }] }] }
+  ] },
+  flat: { landscape: { row: ['workshop', 'all'] }, portrait: { col: ['workshop', 'all'] } }
+};
+const WORKSHOP_WEIGHT = 12;   // the Workshop tile's share of the map, in tiles
+const MIN_WEIGHT = 4;         // a group with fewer tiles still gets this much room, so its name can be read
 
 const worldState = {
   regions: [],
   bounds: { w: 1, h: 1 },
+  workshop: { x: 0, y: 0, w: 1, h: 1 },
+  aspect: 0,        // width / height the current layout was made for
   cam: { x: 0, y: 0, k: 1 },
-  sel: null,        // { type: 'tile'|'empty'|'group', region, prog?, col?, row? }
+  view: null,       // id of the group zoomed into, or null for the overview
   anim: null,
   size: { w: 1, h: 1 },
   ready: false,
+  shown: false,     // false until the camera has been placed once
   applyRaf: 0,      // pending frame that writes the camera transform
   settleT: 0,       // timer that fires when the camera has stopped moving
   moving: false,    // true while the camera is moving (see worldMotion)
-  far: false,       // zoomed far out: region names enlarge (see worldSettled)
   vpRect: null,     // cached viewport rectangle, so pointer moves never read layout
-  miniBase: null,   // cached minimap background (regions), redrawn only when the layout changes
-  miniOn: true,
+  wheelLock: false, // after a view change, the rest of the same scroll gesture is ignored
+  wheelT: 0,
   searchT: 0,
-  panelKey: '',
   mode: 'default',
-  groupOrder: [],   // group ids in the order they were packed when the visitor started rearranging
   order: {},        // custom tile order per group id, from drag and drop (see worldMoveTile)
   arranging: false
 };
-
-// The Workshop is a large tile in the middle of the map (not a generator). It occupies WORKSHOP.cols x WORKSHOP.rows cells
-// starting at cell WORKSHOP.at, and opens the free-range 3D editor at #/workshop. See docs/workshop.md.
-const WORKSHOP = { at: [0, 0], cols: 4, rows: 4 };
 
 const wEl = {};
 
 function worldClamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function worldReducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function worldFlat() { return worldState.mode.startsWith('flat'); }
+// Without groups, or while rearranging, there is nothing to zoom into: the map just pans and zooms freely.
+function worldFree() { return worldFlat() || worldState.arranging; }
 
 // ---------- layout ----------
 
-// Columns and rows for a group of n tiles: close to square (counting the header row), with few unused cells.
-function regionShape(n) {
-  if (!n) return { w: 2, h: 1 };
-  let best = null;
-  for (let w = 2; w <= 9; w++) {
-    const h = Math.ceil(n / w);
-    const score = (w * h - n) * 1.2 + Math.abs(Math.log(w / (h + 1))) * 4 + (w > n ? 3 : 0);
-    if (!best || score < best.score) best = { w, h, score };
+function planIds(node) {
+  return typeof node === 'string' ? [node] : (node.row || node.col).flatMap(planIds);
+}
+
+// Columns, rows and tile scale that show n tiles as large as possible in a w x h box.
+function regionGrid(n, w, h) {
+  let best = { cols: 1, rows: 1, s: Math.min(w, h) / WORLD.TILE };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols), s = Math.min(w / cols, h / rows) / WORLD.TILE;
+    if (cols === 1 || s > best.s) best = { cols, rows, s };
   }
   return best;
 }
 
-// Packs the regions (already in priority order) around the Workshop: each goes to the free spot that touches
-// something already placed and sits closest to the Workshop's centre, so the map grows outward in rings.
-function layoutWorld(groups) {
-  const C = WORLD.CELL, P = WORLD.PAD, G = WORLD.REGION_GAP;
-  const regions = groups.map(g => {
-    const { w, h } = regionShape(g.members.length);
-    return { group: g, w, h, pw: w * C + P * 2, ph: (h + 1) * C + P * 2 };
-  });
-  const ws = { x: WORKSHOP.at[0] * C, y: WORKSHOP.at[1] * C, w: WORKSHOP.cols * C, h: WORKSHOP.rows * C };
-  const placed = [ws];
-  const wcx = ws.x + ws.w / 2, wcy = ws.y + ws.h / 2;
-  const clash = (x, y, w, h) => placed.some(p => x < p.x + p.w + G && p.x < x + w + G && y < p.y + p.h + G && p.y < y + h + G);
-  regions.forEach(r => {
-    const xs = [], ys = [];
-    placed.forEach(p => {
-      xs.push(p.x + p.w + G, p.x - r.pw - G, p.x, p.x + p.w - r.pw);
-      ys.push(p.y + p.h + G, p.y - r.ph - G, p.y, p.y + p.h - r.ph);
-    });
-    let best = null;
-    for (const x of xs) for (const y of ys) {
-      if (clash(x, y, r.pw, r.ph)) continue;
-      const d = Math.hypot(x + r.pw / 2 - wcx, y + r.ph / 2 - wcy);
-      if (!best || d < best.d - 0.5) best = { x, y, d };
+// Shares out a rectangle with the window's proportions between the groups, following WORLD_PLAN.
+function layoutWorld(groups, aspect) {
+  const byId = new Map(groups.map(g => [g.id, g])), G = WORLD.GAP;
+  const shape = aspect >= 1 ? 'landscape' : 'portrait';
+  let plan = (worldFlat() ? WORLD_PLAN.flat : WORLD_PLAN)[shape];
+  const known = new Set(planIds(plan)), extra = groups.filter(g => !known.has(g.id)).map(g => g.id);
+  if (extra.length) plan = { [aspect >= 1 ? 'row' : 'col']: [plan, { [aspect >= 1 ? 'col' : 'row']: extra }] };   // groups the plan does not name yet
+
+  const weight = node => {
+    if (node === 'workshop') return WORKSHOP_WEIGHT;
+    if (typeof node === 'string') return byId.has(node) ? Math.max(MIN_WEIGHT, byId.get(node).members.length) : 0;
+    return (node.row || node.col).reduce((sum, c) => sum + weight(c), 0);
+  };
+  const area = weight(plan) * WORLD.TILE * WORLD.TILE * 1.35;   // room for gaps and borders, so tiles come out near full size
+  const W = Math.sqrt(area * aspect), H = W / aspect;
+
+  const regions = [];
+  const place = (node, x, y, w, h) => {
+    if (node === 'workshop') { worldState.workshop = { x, y, w, h }; return; }
+    if (typeof node === 'string') {
+      const group = byId.get(node), P = WORLD.PAD;
+      const grid = regionGrid(group.members.length, w - P * 2, h - P * 2), T = WORLD.TILE * grid.s;
+      regions.push({ group, px: x, py: y, pw: w, ph: h, w: grid.cols, h: grid.rows, s: grid.s,
+                     ox: (w - T * grid.cols) / 2, oy: (h - T * grid.rows) / 2 });
+      return;
     }
-    r.px = best.x; r.py = best.y;
-    placed.push({ x: r.px, y: r.py, w: r.pw, h: r.ph });
-  });
-  const minX = Math.min(...placed.map(p => p.x)), minY = Math.min(...placed.map(p => p.y));
-  const maxX = Math.max(...placed.map(p => p.x + p.w)), maxY = Math.max(...placed.map(p => p.y + p.h));
-  worldState.bounds = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    const kids = (node.row || node.col).filter(c => weight(c) > 0), total = kids.reduce((s, c) => s + weight(c), 0);
+    const room = (node.row ? w : h) - G * (kids.length - 1);
+    let at = node.row ? x : y;
+    kids.forEach(c => {
+      const len = room * weight(c) / total;
+      if (node.row) place(c, at, y, len, h); else place(c, x, at, w, len);
+      at += len + G;
+    });
+  };
+  place(plan, 0, 0, W, H);
+  worldState.bounds = { x: 0, y: 0, w: W, h: H };
+  worldState.aspect = aspect;
+  regions.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group));   // Tab order follows BUNDLES
   return regions;
 }
 
-// Pixel position of a tile cell in world space.
-function cellRect(region, col, row) {
-  const C = WORLD.CELL;
-  return { x: region.px + WORLD.PAD + col * C, y: region.py + WORLD.PAD + (row + 1) * C, w: WORLD.TILE, h: WORLD.TILE };
+// Position of the i-th tile of a region in world space.
+function cellRect(r, i) {
+  const T = WORLD.TILE * r.s;
+  return { x: r.px + r.ox + (i % r.w) * T, y: r.py + r.oy + Math.floor(i / r.w) * T, w: T, h: T };
 }
 
-// Outline of a region as a rounded path: a rectangle, with the empty end of a part-filled last row cut away.
-function regionPath(r) {
-  const C = WORLD.CELL, P = WORLD.PAD, n = r.group.members.length;
-  const last = n ? n - r.w * (r.h - 1) : r.w;
-  const pts = last === r.w
-    ? [[0, 0], [r.pw, 0], [r.pw, r.ph], [0, r.ph]]
-    : [[0, 0], [r.pw, 0], [r.pw, r.ph - C], [last * C + P * 2, r.ph - C], [last * C + P * 2, r.ph], [0, r.ph]];
-  const rad = 18;
-  let d = '';
-  pts.forEach((pt, i) => {
-    const prev = pts[(i + pts.length - 1) % pts.length], next = pts[(i + 1) % pts.length];
-    const toward = (a, b) => {
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.min(rad, len / 2) / len;
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    };
-    const p1 = toward(pt, prev), p2 = toward(pt, next);
-    d += `${i ? 'L' : 'M'}${p1[0]} ${p1[1]}Q${pt[0]} ${pt[1]} ${p2[0]} ${p2[1]}`;
+// ---------- group names ----------
+
+let nameCtx = null;
+const NAME_FONT = "600 100px 'Fredoka', ui-rounded, system-ui, sans-serif";
+
+// Breaks a name into the lines that let it be biggest in a w x h box: { lines, size } (on a tie, the narrower one).
+function fitName(name, w, h) {
+  nameCtx = nameCtx || document.createElement('canvas').getContext('2d');
+  nameCtx.font = NAME_FONT;
+  const words = name.toUpperCase().replace(/ & /g, ' &\u00a0').split(' ');
+  let best = null;
+  for (let bits = 0; bits < 1 << (words.length - 1); bits++) {
+    const lines = [words[0]];
+    words.slice(1).forEach((word, i) => { if (bits >> i & 1) lines.push(word); else lines[lines.length - 1] += ' ' + word; });
+    const widest = Math.max(...lines.map(l => nameCtx.measureText(l).width)) / 100 + 0.16;   // 0.16: the outline
+    const size = Math.min(w * 0.9 / widest, h * 0.8 / lines.length, 100);
+    if (!best || size > best.size + 0.01 || (size > best.size - 0.01 && widest < best.widest)) best = { lines, size, widest };
+  }
+  return best;
+}
+
+function worldFitNames() {
+  worldState.regions.forEach(r => {
+    const el = r.el.querySelector('.region-name'), fit = fitName(r.group.name, r.pw, r.ph);
+    el.style.fontSize = `${fit.size.toFixed(1)}px`;
+    el.innerHTML = fit.lines.map(escapeHTML).join('<br>');
   });
-  return d + 'Z';
 }
 
 // ---------- groups, sorting and the visitor's own arrangement ----------
@@ -129,12 +171,11 @@ function worldLoadSaved() {
     const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
     if (v.mode in SORT_MODES) worldState.mode = v.mode;
     if (v.order && typeof v.order === 'object') worldState.order = v.order;
-    if (Array.isArray(v.groupOrder)) worldState.groupOrder = v.groupOrder;
   } catch (e) { /* storage blocked or corrupt: use the defaults */ }
 }
 
 function worldSave() {
-  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ mode: worldState.mode, order: worldState.order, groupOrder: worldState.groupOrder })); } catch (e) { /* ignore */ }
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ mode: worldState.mode, order: worldState.order })); } catch (e) { /* ignore */ }
 }
 
 // The groups to show right now, as copies of BUNDLES entries with their own member lists.
@@ -143,36 +184,24 @@ function worldViewGroups() {
   const byTitle = (a, b) => a.title.localeCompare(b.title);
   const byNew = (a, b) => b.slot - a.slot;
 
-  if (mode.startsWith('flat')) {
+  if (worldFlat()) {
     const all = [...new Set(BUNDLES.flatMap(b => b.members))].sort(mode === 'flat-name' ? byTitle : byNew);
     return [{ id: 'all', name: 'All generators', accent: '#00e5ff', description: 'Every generator in one block.', members: all }];
   }
 
-  const saved = worldState.order, placed = {};
+  const saved = worldState.order, placed = {};   // generator id -> ids of the groups the visitor's arrangement has it in
   if (mode === 'default') {
-    Object.keys(saved).forEach(gid => (saved[gid] || []).forEach(id => { if (!placed[id]) placed[id] = gid; }));
+    BUNDLES.forEach(b => (saved[b.id] || []).forEach(id => { (placed[id] = placed[id] || []).push(b.id); }));   // ids of groups that no longer exist are ignored
   }
-  const groups = BUNDLES.filter(b => b.members.length || b.planned).map((b, i) => {
-    let members = b.members.filter(p => !placed[p.id] || placed[p.id] === b.id);
+  return BUNDLES.filter(b => b.members.length || b.planned).map(b => {
+    let members = b.members.filter(p => !placed[p.id] || placed[p.id].includes(b.id));
     if (mode === 'default' && saved[b.id]) {
-      const ordered = saved[b.id].map(id => PROGRAMS.find(p => p.id === id)).filter(p => p && p.programUrl && placed[p.id] === b.id);
+      const ordered = saved[b.id].map(id => PROGRAMS.find(p => p.id === id)).filter(p => p && p.programUrl);
       members = ordered.concat(members.filter(p => !ordered.includes(p)));
     } else if (mode === 'name') members = members.slice().sort(byTitle);
     else if (mode === 'newest') members = members.slice().sort(byNew);
-    return { ...b, members, _i: i };
+    return { ...b, members };
   });
-  const newest = g => g.members.reduce((m, p) => Math.max(m, p.slot), -1);
-  groups.sort((a, b) => {
-    if (!a.members.length !== !b.members.length) return a.members.length ? -1 : 1;   // empty groups last
-    if (mode === 'name') return a.name.localeCompare(b.name);
-    if (mode === 'newest') return newest(b) - newest(a);
-    if (mode === 'default' && worldState.groupOrder.length) {   // keep the map steady once the visitor has arranged it
-      const at = g => { const i = worldState.groupOrder.indexOf(g.id); return i < 0 ? 1e9 : i; };
-      if (at(a) !== at(b)) return at(a) - at(b);
-    }
-    return b.members.length - a.members.length || a._i - b._i;
-  });
-  return groups;
 }
 
 // ---------- tile art ----------
@@ -186,10 +215,10 @@ function tileId(url) { return url.replace(/^.*\/([^/]+)\.\w+$/, '$1'); }
 
 // Zoomed in (or on a sharp screen), the tiles in view swap to the large picture once it is decoded, so nothing flashes.
 function worldSharpen() {
-  if (worldState.cam.k * WORLD.TILE * (window.devicePixelRatio || 1) < 300) return;
   const { x, y, k } = worldState.cam, { w, h } = worldState.size;
   worldState.regions.forEach(r => r.group.members.forEach((p, i) => {
-    const c = cellRect(r, i % r.w, Math.floor(i / r.w));
+    const c = cellRect(r, i);
+    if (c.w * k * (window.devicePixelRatio || 1) < 300) return;
     if (c.x * k + x > w || (c.x + c.w) * k + x < 0 || c.y * k + y > h || (c.y + c.h) * k + y < 0) return;
     const img = wEl.tileById.get(p.id)?.querySelector('.tile-art[data-large]');
     if (!img) return;
@@ -200,20 +229,11 @@ function worldSharpen() {
   }));
 }
 
-// Side panel preview: a full-colour render of the generator's real model (assets/thumbnails/panel/<id>.webp, made by
-// tools/panel-thumbs.html). Falls back to the normal SVG thumbnail when there is no render yet.
-function panelThumbUrl(url) {
-  return url.replace(/^(.*\/)?([^/]+)\.\w+$/, 'assets/thumbnails/panel/$2.webp');
-}
-
 // ---------- render ----------
 
 function regionHTML(r) {
-  const g = r.group;
-  const filled = g.members.length;
-  const C = WORLD.CELL;
+  const g = r.group, T = WORLD.TILE, n = g.members.length;
   const tiles = g.members.map((p, i) => {
-    const col = i % r.w, row = Math.floor(i / r.w);
     const id = p.thumbnailUrl ? tileId(p.thumbnailUrl) : '';
     const cap = typeof TILE_COLORS !== 'undefined' && TILE_COLORS[id];
     const art = !id ? '<span class="tile-empty">+</span>'
@@ -222,32 +242,25 @@ function regionHTML(r) {
     const search = escapeHTML(`${p.title} ${p.category} ${p.description} ${g.name}`.toLowerCase());
     return `
       <button class="tile" type="button" data-id="${p.id}" data-search="${search}"
-              style="left:${col * C}px; top:${row * C}px${cap ? `; --cap:${cap}` : ''}" aria-label="${escapeHTML(p.title)}, ${escapeHTML(g.name)}">
+              style="left:${(i % r.w) * T}px; top:${Math.floor(i / r.w) * T}px${cap ? `; --cap:${cap}` : ''}" aria-label="${escapeHTML(p.title)}, ${escapeHTML(g.name)}">
         <span class="tile-card">${art}<span class="tile-label"><span>${escapeHTML(p.title)}</span></span></span>
       </button>`;
   }).join('');
 
   return `
-    <section class="region${g.planned ? ' planned' : ''}${filled ? '' : ' no-tiles'}" data-region="${g.id}"
+    <section class="region" data-region="${g.id}" aria-label="${escapeHTML(g.name)}"
              style="left:${r.px}px; top:${r.py}px; width:${r.pw}px; height:${r.ph}px; --accent:${g.accent || '#00e5ff'}">
-      <div class="region-heat" aria-hidden="true"></div>
-      <svg class="region-shape" width="${r.pw}" height="${r.ph}" aria-hidden="true"><path d="${regionPath(r)}"/></svg>
-      <div class="region-inner" style="left:${WORLD.PAD}px; top:${WORLD.PAD}px; width:${r.w * C}px; height:${(r.h + 1) * C}px">
-        <div class="region-head" data-act="group">
-          <h3>${escapeHTML(g.name)}</h3>
-          <span class="region-meta">${filled ? `${filled}` : 'COMING SOON'}</span>
-        </div>
-        <div class="region-slots" style="top:${C}px; width:${r.w * C}px; height:${r.h * C}px${filled ? '' : `; background-image:${EMPTY_CELL_SVG}; background-size:${C}px ${C}px`}">
-          ${tiles}
-        </div>
+      <div class="region-slots" style="left:${r.ox}px; top:${r.oy}px; width:${r.w * T}px; height:${r.h * T}px; transform:scale(${r.s})">
+        ${tiles}
       </div>
+      <button class="region-cover" type="button" aria-label="${escapeHTML(g.name)}: ${n ? `${n} generator${n === 1 ? '' : 's'}` : 'coming soon'}"><span class="region-name" aria-hidden="true"></span></button>
     </section>`;
 }
 
 function workshopTileHTML() {
-  const C = WORLD.CELL, w = WORKSHOP.cols * C, h = WORKSHOP.rows * C;
+  const { x, y, w, h } = worldState.workshop;
   return `
-    <button class="workshop-tile" type="button" style="left:${WORKSHOP.at[0] * C}px; top:${WORKSHOP.at[1] * C}px; width:${w}px; height:${h}px"
+    <button class="workshop-tile" type="button" style="left:${x}px; top:${y}px; width:${w}px; height:${h}px"
             aria-label="Workshop: a free-range 3D editor. Import STL files, add shapes, move, scale and rotate.">
       <img class="ws-art" src="${TILE_DIR}large/workshop.webp" alt="" decoding="async" draggable="false">
       <span class="ws-label"><strong>Workshop</strong><em>Import STLs &middot; add shapes &middot; move, scale, rotate</em></span>
@@ -256,45 +269,38 @@ function workshopTileHTML() {
 
 function initWorldMap() {
   worldLoadSaved();
+  ['back', 'heading', 'text', 'search', 'sort', 'arrange', 'reset', 'bar', 'viewport', 'canvas'].forEach(id => {
+    wEl[id] = document.getElementById(`world-${id}`);
+  });
   wEl.root = document.getElementById('world');
-  wEl.vp = document.getElementById('world-viewport');
-  wEl.canvas = document.getElementById('world-canvas');
-  wEl.panel = document.getElementById('world-panel');
-  wEl.mini = document.getElementById('world-minimap');
-  wEl.search = document.getElementById('world-search');
-  wEl.hint = document.getElementById('world-hint');
-  wEl.sort = document.getElementById('world-sort');
-  wEl.arrange = document.getElementById('world-arrange');
-  wEl.reset = document.getElementById('world-reset');
+  wEl.vp = wEl.viewport;
 
-  worldBuild();
   bindWorldInput();
   bindWorldArrange();
-  new ResizeObserver(worldResized).observe(wEl.root);
+  new ResizeObserver(() => worldMapShown()).observe(wEl.root);
+  if (document.fonts && document.fonts.load) document.fonts.load(NAME_FONT).then(() => { if (worldState.regions.length) worldFitNames(); }, () => {});
   worldState.ready = true;
-  worldState.needsHome = true;
-  worldMapShown();
 }
 
-// (Re)creates every region and tile from the current sort and arrangement. Tiles are plain DOM, so this is cheap
-// enough to run after each drop; the camera is left where it is.
+// (Re)creates every region and tile from the current sort, arrangement and window shape. Tiles are plain DOM, so this
+// is cheap enough to run after each drop.
 function worldBuild() {
-  worldSelect(null);
+  const area = worldArea();
   const groups = worldViewGroups();
-  worldState.regions = layoutWorld(groups);
+  worldState.regions = layoutWorld(groups, worldClamp(area.w / area.h, 0.5, 2.6));
   wEl.canvas.innerHTML = worldState.regions.map(regionHTML).join('') + workshopTileHTML() + '<div class="cell-cursor" id="cell-cursor" hidden></div>';
   wEl.cursor = document.getElementById('cell-cursor');
+  worldState.regions.forEach(r => { r.el = wEl.canvas.querySelector(`[data-region="${r.group.id}"]`); });
   wEl.tiles = [...wEl.canvas.querySelectorAll('.tile')];
   wEl.tileById = new Map(wEl.tiles.map(t => [t.dataset.id, t]));
-  worldState.miniBase = null;
+  worldState.total = new Set(groups.flatMap(g => g.members)).size;
+  worldFitNames();
 
-  const filled = groups.reduce((n, g) => n + g.members.length, 0);
-  document.getElementById('world-stats').textContent =
-    `${filled} generators${worldState.mode.startsWith('flat') ? '' : ` · ${groups.filter(g => g.members.length).length} groups`}`;
   wEl.sort.value = worldState.mode;
   wEl.reset.hidden = !Object.keys(worldState.order).length;
-  worldRedraw();
-  if (wEl.search.value) worldSearch(wEl.search.value, false);
+  if (worldState.view && !worldRegion(worldState.view)) worldState.view = null;
+  worldViewUI();
+  if (wEl.search.value) worldSearch(wEl.search.value);
 }
 
 // The map fills the window between the header and the footer, so the disclaimer stays visible.
@@ -306,26 +312,22 @@ function worldSizeToWindow() {
   if (wEl.root.style.height !== px) wEl.root.style.height = px;
 }
 
-function worldResized() {
+// Called by the router each time the home screen is shown or its address changes, and when the window changes size.
+function worldMapShown() {
+  if (!worldState.ready || !document.body.classList.contains('on-splash')) return;
+  worldSizeToWindow();
   const r = wEl.vp.getBoundingClientRect();
   if (!r.width) return;
   worldState.vpRect = r;
-  const miniOn = wEl.mini.offsetWidth > 0;   // hidden on phones: skip drawing it
-  if (r.width === worldState.size.w && r.height === worldState.size.h && miniOn === worldState.miniOn) return;
-  worldState.miniOn = miniOn;
-  worldState.size = { w: r.width, h: r.height };
-  worldRedraw();
-}
-
-// Called by the router each time the home screen is shown.
-function worldMapShown() {
-  if (!worldState.ready) return;
-  worldSizeToWindow();
-  worldResized();
-  if (worldState.needsHome && worldState.size.w > 1) {
-    worldState.needsHome = false;
-    worldHome(true);
+  const resized = r.width !== worldState.size.w || r.height !== worldState.size.h;
+  if (resized) {
+    worldState.size = { w: r.width, h: r.height };
+    const a = worldArea(), aspect = worldClamp(a.w / a.h, 0.5, 2.6);
+    if (!worldState.regions.length || Math.abs(aspect / worldState.aspect - 1) > 0.04) worldBuild();
   }
+  const m = location.hash.match(/^#\/group\/([\w-]+)$/);
+  worldSetView(m && !worldFlat() && worldRegion(m[1]) ? m[1] : null, resized || !worldState.shown);
+  worldState.shown = true;
 }
 
 // Resize events can fire many times per frame (and on phones as the address bar slides), so handle one per frame.
@@ -334,6 +336,67 @@ window.addEventListener('resize', () => {
   if (!wEl.root || worldResizeRaf) return;
   worldResizeRaf = requestAnimationFrame(() => { worldResizeRaf = 0; worldMapShown(); });
 });
+
+// ---------- views: the overview and one group ----------
+
+function worldRegion(id) { return worldState.regions.find(r => r.group.id === id); }
+
+// Goes to a group, or to the overview (id null). Every group has its own address, so the browser's Back button leaves
+// it and coming back from a generator returns to it. Stepping between groups, or back out, adds no history.
+function worldGo(id) {
+  if (id === worldState.view) { worldHome(); return; }
+  const fromMap = history.state && history.state.mmFromMap;
+  if (id && worldState.view) history.replaceState(history.state, '', `#/group/${id}`);
+  else if (id) history.pushState({ mmFromMap: true }, '', `#/group/${id}`);
+  worldSetView(id);
+  if (!id) {
+    if (fromMap) history.back();
+    else history.pushState(null, '', location.pathname + location.search);
+  }
+}
+
+function worldSetView(id, instant) {
+  const changed = id !== worldState.view;
+  if (!changed && !instant) return;
+  // Someone moving by keyboard is taken along: into the group's first tile, and back out to its cover.
+  const last = worldRegion(worldState.view), kbd = document.activeElement && wEl.root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+  worldState.view = id;
+  if (changed) {
+    worldViewUI();
+    const r = worldRegion(id), typing = document.activeElement === wEl.search;
+    if (kbd && !typing) (r ? r.el.querySelector('.tile') : last && last.el.querySelector('.region-cover'))?.focus({ preventScroll: true });
+  }
+  worldHome(instant);
+}
+
+// Classes, reachability and the bar for the current view.
+function worldViewUI() {
+  const { view, arranging } = worldState, flat = worldFlat();
+  wEl.root.classList.toggle('zoomed', Boolean(view));
+  wEl.root.classList.toggle('flat', flat);
+  worldState.regions.forEach(r => {
+    const open = flat || arranging || r.group.id === view;
+    r.el.classList.toggle('open', open);
+    r.el.querySelector('.region-slots').inert = !open;   // tiles under a cover take no clicks and no focus
+    r.el.querySelector('.region-cover').inert = open;
+  });
+  wEl.back.hidden = !view;
+  worldCaption(null);
+}
+
+// The line of text in the bar: what the pointer is on, or else where you are.
+function worldCaption(el) {
+  const tile = el && el.closest('.tile'), region = el && el.closest('.region');
+  const g = (region && worldRegion(region.dataset.region) || worldRegion(worldState.view) || {}).group;
+  const plural = n => `${n} generator${n === 1 ? '' : 's'}`;
+  let head = 'Generator Map', text = `Pick a group to zoom in. ${plural(worldState.total || 0)} in ${worldState.regions.length} groups.`;
+  if (worldState.arranging) { head = 'Rearrange'; text = 'Drag a tile to a new spot or into another group, then press Done.'; }
+  else if (tile) { const p = PROGRAMS.find(q => q.id === tile.dataset.id); head = p.title; text = p.description || ''; }
+  else if (worldFlat()) text = `${plural(worldState.total || 0)}. Scroll to zoom, drag to move.`;
+  else if (g) { head = g.name; text = `${plural(g.members.length)}. ${g.description || ''}`; }
+  if (wEl.heading.textContent !== head) wEl.heading.textContent = head;
+  if (wEl.text.textContent !== text) wEl.text.textContent = text;
+}
 
 // ---------- camera ----------
 
@@ -347,251 +410,115 @@ function worldFlush() {
   if (worldState.applyRaf) { cancelAnimationFrame(worldState.applyRaf); worldState.applyRaf = 0; }
   const { x, y, k } = worldState.cam;
   wEl.canvas.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
-  worldDrawMinimap();
   worldMotion();
 }
 
-// While the camera moves nothing but the transform changes: restyling the map mid-gesture (the "far" look, hover
-// effects) makes the browser repaint the whole layer, which shows up as a hitch. That waits until it settles.
+// While the camera moves nothing but the transform changes. The map gets its own layer only for that time, so it is
+// drawn again (sharp) at the new scale once it settles.
 function worldMotion() {
-  if (!worldState.moving) { worldState.moving = true; if (!worldState.arranging) wEl.root.classList.add('moving'); }
+  if (!worldState.moving) { worldState.moving = true; wEl.root.classList.add('moving'); }
   clearTimeout(worldState.settleT);
-  worldState.settleT = setTimeout(worldSettled, 140);
+  worldState.settleT = setTimeout(worldSettled, 160);
 }
 
 function worldSettled() {
   worldState.moving = false;
   wEl.root.classList.remove('moving');
-  const far = worldState.cam.k < (worldState.far ? FAR_OFF : FAR_ON);
-  if (far !== worldState.far) { worldState.far = far; wEl.root.classList.toggle('far', far); }
   worldSharpen();
+  // A small scroll that did not reach the next view springs back.
+  if (!worldFree() && !worldState.pressed) {
+    const { k } = worldState.cam, home = worldHomeCam().k;
+    if (worldState.view ? k < home * 0.99 : Math.abs(k / home - 1) > 0.01) worldHome();
+  }
 }
-
-function worldRedraw() { worldApply(); }
 
 function worldStopAnim() {
   if (worldState.anim) cancelAnimationFrame(worldState.anim);
   worldState.anim = null;
 }
 
-function worldCenterOf(cam) {
-  const { w, h } = worldState.size;
-  return { x: (w / 2 - cam.x) / cam.k, y: (h / 2 - cam.y) / cam.k };
-}
-
-function worldAnimateTo(target, ms = 650) {
+function worldAnimateTo(target, ms = 620) {
   worldStopAnim();
   const from = { ...worldState.cam };
-  if (worldReducedMotion() || ms === 0) { Object.assign(worldState.cam, target); worldApply(); return; }
-  const { w, h } = worldState.size;
-  const c0 = worldCenterOf(from), c1 = worldCenterOf(target);
+  if (worldReducedMotion() || ms === 0) { worldState.cam = target; worldFlush(); return; }
+  // Move in a straight line on screen between the two framings: x and y follow the scale, so the zoom has one fixed point.
   const t0 = performance.now();
   const step = now => {
-    let t = Math.min(1, (now - t0) / ms);
+    let t = worldClamp((now - t0) / ms, 0, 1);
     t = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const k = from.k * Math.pow(target.k / from.k, t);
-    const cx = c0.x + (c1.x - c0.x) * t, cy = c0.y + (c1.y - c0.y) * t;
-    worldState.cam = { k, x: w / 2 - cx * k, y: h / 2 - cy * k };
+    const f = Math.abs(target.k / from.k - 1) < 0.001 ? t : (k - from.k) / (target.k - from.k);
+    worldState.cam = { k, x: from.x + (target.x - from.x) * f, y: from.y + (target.y - from.y) * f };
     worldFlush();
     worldState.anim = t < 1 ? requestAnimationFrame(step) : null;
   };
   worldState.anim = requestAnimationFrame(step);
 }
 
-// The area of the viewport not covered by the details panel.
-function worldFreeArea() {
-  const { w, h } = worldState.size;
-  if (wEl.panel.hidden) return { w, h, cx: w / 2, cy: h / 2 };
-  if (w > 760) return { w: w - 372, h, cx: (w - 372) / 2, cy: h / 2 };
-  const free = h * 0.46;
-  return { w, h: free, cx: w / 2, cy: free / 2 };
+// The part of the map below the bar.
+function worldArea() {
+  const { w, h } = worldState.size, m = w < 760 ? 6 : 12, top = wEl.bar.offsetHeight + m;
+  return { x: m, y: top, w: w - m * 2, h: h - top - m };
 }
 
-function worldFocusRect(rect, k, animate = true) {
-  const area = worldFreeArea();
-  const target = {
-    k,
-    x: area.cx - (rect.x + rect.w / 2) * k,
-    y: area.cy - (rect.y + rect.h / 2) * k
+// The rectangle the current view is about (a group's tiles, not its whole region, so that a wide group with few tiles
+// still shows them large), and the camera that frames it.
+function worldViewRect() {
+  const r = worldRegion(worldState.view), P = WORLD.PAD;
+  if (!r) return worldState.bounds;
+  return { x: r.px + r.ox - P, y: r.py + r.oy - P, w: r.pw - r.ox * 2 + P * 2, h: r.ph - r.oy * 2 + P * 2 };
+}
+
+function worldHomeCam() {
+  const a = worldArea(), rect = worldViewRect(), r = worldRegion(worldState.view);
+  let k = Math.min(a.w / rect.w, a.h / rect.h);
+  if (r) k = Math.min(k * (a.w < 760 ? 0.96 : 0.88), WORLD.MAX_TILE_PX / (WORLD.TILE * r.s));   // leave the neighbours peeking in
+  return { k, x: a.x + a.w / 2 - (rect.x + rect.w / 2) * k, y: a.y + a.h / 2 - (rect.y + rect.h / 2) * k };
+}
+
+function worldHome(instant) { worldAnimateTo(worldHomeCam(), instant ? 0 : undefined); }
+
+// Keeps the current view on screen while it is dragged or zoomed.
+function worldLimit() {
+  const cam = worldState.cam, a = worldArea(), rect = worldViewRect();
+  const slack = worldState.view ? 0.25 : worldState.arranging ? 0.4 : 0;
+  const axis = (pos, start, len, from, size) => {
+    const lo = from + size - (start + len) * cam.k, hi = from - start * cam.k;   // far edge, near edge
+    return worldClamp(pos, Math.min(lo, hi) - size * slack, Math.max(lo, hi) + size * slack);
   };
-  if (animate) worldAnimateTo(target); else { worldStopAnim(); worldState.cam = target; worldApply(); }
+  cam.x = axis(cam.x, rect.x, rect.w, a.x, a.w);
+  cam.y = axis(cam.y, rect.y, rect.h, a.y, a.h);
 }
 
-function worldFitRect(rect, minK, maxK, animate) {
-  const { w, h } = worldState.size;
-  const k = worldClamp(Math.min((w - 80) / rect.w, (h - 120) / rect.h), minK, maxK);
-  worldFocusRect(rect, k, animate);
-}
-
-// The home view: centred on the Workshop tile, close enough to read the first ring of groups around it.
-function worldHome(instant) {
-  const C = WORLD.CELL, { w, h } = worldState.size;
-  // On a phone, start further out so the groups around the Workshop show too.
-  const k = w < 760 ? worldClamp(w / (13 * C), WORLD.MIN_K, 1)
-                    : worldClamp(Math.min(w / (9.5 * C), h / (7 * C)), 0.3, 1);
-  worldFocusRect({ x: WORKSHOP.at[0] * C, y: WORKSHOP.at[1] * C, w: WORKSHOP.cols * C, h: WORKSHOP.rows * C }, k, !instant);
-}
-
-function worldFitAll() {
-  worldFitRect(worldState.bounds, WORLD.MIN_K, 1, true);
-}
-
+// Zooms about a screen point. Zooming out past a group's framing leaves it; zooming in on the overview enters the group
+// under the pointer. Returns true when it changed the view.
 function worldZoomAt(sx, sy, newK) {
-  const cam = worldState.cam;
-  const k = worldClamp(newK, WORLD.MIN_K, WORLD.MAX_K);
-  const wx = (sx - cam.x) / cam.k, wy = (sy - cam.y) / cam.k;
+  const cam = worldState.cam, home = worldHomeCam().k, wx = (sx - cam.x) / cam.k, wy = (sy - cam.y) / cam.k;
+  if (!worldFree()) {
+    if (worldState.view && newK < home * 0.88) { worldGo(null); return true; }
+    if (!worldState.view && newK > home * 1.15) {
+      const r = worldState.regions.find(g => wx >= g.px && wx <= g.px + g.pw && wy >= g.py && wy <= g.py + g.ph);
+      if (r) { worldGo(r.group.id); return true; }
+    }
+  }
+  const lo = worldState.view ? home * 0.8 : home, hi = Math.max(WORLD.MAX_K, home);
+  const k = worldClamp(newK, lo, !worldFree() && !worldState.view ? home * 1.3 : hi);
   cam.x = sx - wx * k; cam.y = sy - wy * k; cam.k = k;
+  worldLimit();
   worldApply();
-}
-
-// ---------- selection ----------
-
-function worldRegion(id) { return worldState.regions.find(r => r.group.id === id); }
-
-function worldSelect(sel) {
-  worldState.sel = sel;
-  (worldState.selEls || []).forEach(el => el.classList.remove('selected'));
-  worldState.selEls = [];
-  if (wEl.cursor) wEl.cursor.hidden = true;
-  if (!sel) { wEl.panel.hidden = true; worldState.panelKey = ''; wEl.root.classList.remove('has-selection'); return; }
-
-  wEl.root.classList.add('has-selection');
-  sel.region.el = sel.region.el || wEl.canvas.querySelector(`[data-region="${sel.region.group.id}"]`);
-  sel.region.el.classList.add('selected');
-  worldState.selEls.push(sel.region.el);
-  let rect, k = Math.min(2, Math.max(worldState.cam.k, 1.3));
-
-  if (sel.type === 'tile') {
-    const i = sel.region.group.members.indexOf(sel.prog);
-    sel.col = i % sel.region.w; sel.row = Math.floor(i / sel.region.w);
-    const tileEl = wEl.canvas.querySelector(`.tile[data-id="${sel.prog.id}"]`);
-    tileEl.classList.add('selected');
-    worldState.selEls.push(tileEl);
-    rect = cellRect(sel.region, sel.col, sel.row);
-  } else if (sel.type === 'empty') {
-    rect = cellRect(sel.region, sel.col, sel.row);
-    const c = wEl.cursor;
-    c.style.left = `${rect.x}px`; c.style.top = `${rect.y}px`;
-    c.style.setProperty('--accent', sel.region.group.accent);
-    c.hidden = false;
-  } else {
-    const r = sel.region;
-    rect = { x: r.px, y: r.py, w: r.pw, h: r.ph };
-    k = null;
-  }
-
-  wEl.panel.hidden = false;
-  worldRenderPanel();
-  if (k === null) {
-    const area = worldFreeArea();
-    const kk = worldClamp(Math.min((area.w - 60) / rect.w, (area.h - 60) / rect.h), 0.4, 1.4);
-    worldFocusRect(rect, kk);
-  } else {
-    worldFocusRect(rect, k);
-  }
-  wEl.hint.classList.add('gone');
-}
-
-function worldTileTap(prog, region) {
-  const s = worldState.sel;
-  if (s && s.type === 'tile' && s.prog === prog) { openProgram(prog.id); return; }
-  worldSelect({ type: 'tile', region, prog });
-}
-
-function worldRenderPanel() {
-  const s = worldState.sel;
-  const g = s.region.group;
-  let detail = '';
-  if (s.type === 'tile') {
-    const p = s.prog;
-    detail = `
-      <div class="panel-tile">
-        <div class="panel-art">${p.thumbnailUrl ? `<img src="${panelThumbUrl(p.thumbnailUrl)}" alt="" onerror="this.onerror=null;this.src='${p.thumbnailUrl}'">` : ''}</div>
-        <span class="panel-kicker">${escapeHTML(p.category || 'GENERATOR')}</span>
-        <h4>${escapeHTML(p.title)}</h4>
-        <p>${escapeHTML(p.description || '')}</p>
-        <button type="button" class="btn btn-primary panel-open" data-act="open" data-id="${p.id}">Open generator &#9654;</button>
-        <span class="panel-note">Or select the tile again.</span>
-      </div>`;
-  } else if (s.type === 'empty') {
-    detail = `
-      <div class="panel-tile">
-        <span class="panel-kicker">OPEN SLOT // ${escapeHTML(g.name.toUpperCase())}</span>
-        <h4>Nothing here yet</h4>
-        <p>This spot is reserved for a future ${escapeHTML(g.name)} generator.</p>
-      </div>`;
-  }
-
-  // Stepping between tiles of the same group only swaps the detail and the highlighted member; the group part
-  // (and its thumbnails) is rebuilt only when the group changes.
-  const key = g.id + ':' + g.members.length;
-  if (worldState.panelKey !== key || !wEl.panel.firstElementChild) {
-    worldState.panelKey = key;
-    const open = g.members.length ? 0 : s.region.w * s.region.h;
-    const members = g.members.map(p => `
-    <button type="button" class="panel-member" data-act="pick" data-id="${p.id}" title="${escapeHTML(p.title)}">
-      ${p.thumbnailUrl ? `<img src="${panelThumbUrl(p.thumbnailUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${p.thumbnailUrl}'">` : ''}
-      <span>${escapeHTML(p.title)}</span>
-    </button>`).join('');
-    wEl.panel.style.setProperty('--accent', g.accent);
-    wEl.panel.innerHTML = `
-    <button type="button" class="panel-close" data-act="close" aria-label="Close details">&#10006;</button>
-    <div class="panel-group">
-      <span class="panel-kicker">GROUP</span>
-      <h3>${escapeHTML(g.name)}</h3>
-      <p>${escapeHTML(g.description || '')}</p>
-      <div class="panel-stats"><strong>${g.members.length}</strong> generator${g.members.length === 1 ? '' : 's'} ${open ? ` &middot; <strong>${open}</strong> open slot${open === 1 ? '' : 's'}` : ''}</div>
-      ${members ? `<div class="panel-members">${members}</div>` : '<div class="panel-soon">No generators in this group yet.</div>'}
-    </div>
-    <div class="panel-detail"></div>`;
-  }
-  wEl.panel.querySelectorAll('.panel-member.on').forEach(m => m.classList.remove('on'));
-  if (s.prog) wEl.panel.querySelector(`.panel-member[data-id="${s.prog.id}"]`)?.classList.add('on');
-  wEl.panel.querySelector('.panel-detail').innerHTML = detail;
-}
-
-function worldPanelClick(e) {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
-  const s = worldState.sel;
-  if (b.dataset.act === 'close') worldSelect(null);
-  else if (b.dataset.act === 'open') openProgram(b.dataset.id);
-  else if (b.dataset.act === 'pick') {
-    const prog = PROGRAMS.find(p => p.id === b.dataset.id);
-    worldTileTap(prog, s.region);
-  }
+  return false;
 }
 
 // ---------- input ----------
 
-function worldTap(e) {
+function worldTap(target) {
   if (worldState.arranging) return;   // taps do nothing while rearranging
-  if (e.target.closest('.workshop-tile')) { location.hash = '#/workshop'; return; }
-  const tile = e.target.closest('.tile');
-  if (tile) {
-    const prog = PROGRAMS.find(p => p.id === tile.dataset.id);
-    const region = worldRegion(tile.closest('.region').dataset.region);
-    worldTileTap(prog, region);
-    return;
-  }
-  const slots = e.target.closest('.region-slots');
-  if (slots) {
-    const region = worldRegion(slots.closest('.region').dataset.region);
-    const rect = slots.getBoundingClientRect();
-    const k = worldState.cam.k;
-    const col = Math.floor((e.clientX - rect.left) / (WORLD.CELL * k));
-    const row = Math.floor((e.clientY - rect.top) / (WORLD.CELL * k));
-    const inCell = ((e.clientX - rect.left) / k) % WORLD.CELL <= WORLD.TILE && ((e.clientY - rect.top) / k) % WORLD.CELL <= WORLD.TILE;
-    if (inCell && !region.group.members.length && col >= 0 && col < region.w && row >= 0 && row < region.h) {
-      const s = worldState.sel;
-      if (s && s.type === 'empty' && s.region === region && s.col === col && s.row === row) { worldSuggest(region.group); return; }
-      worldSelect({ type: 'empty', region, col, row });
-      return;
-    }
-  }
-  const region = e.target.closest('.region');
-  if (region) { worldSelect({ type: 'group', region: worldRegion(region.dataset.region) }); return; }
-  if (worldState.sel) worldSelect(null);
+  if (target.closest('.workshop-tile')) { location.hash = '#/workshop'; return; }
+  const tile = target.closest('.tile');
+  if (tile) { openProgram(tile.dataset.id); return; }
+  const region = target.closest('.region');
+  if (region) { if (!worldFlat() && region.dataset.region !== worldState.view) worldGo(region.dataset.region); return; }
+  if (worldState.view) worldGo(null);   // the empty space round the map
 }
 
 function bindWorldInput() {
@@ -607,16 +534,17 @@ function bindWorldInput() {
 
   vp.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    worldStopAnim();
-    if (worldState.moving) { worldState.moving = false; wEl.root.classList.remove('moving'); }   // a tap must hit the tile
     if (worldState.arranging && !pointers.size) {
       const tile = e.target.closest('.tile');
       if (tile) { tileDrag = { id: e.pointerId, tile, sx: e.clientX, sy: e.clientY, moved: false, raf: 0 }; return; }
     }
     pointers.set(e.pointerId, rel(e, true));
+    worldState.pressed = true;
+    // (A press while the map is still gliding, such as the second half of a double click, is not a tap: `early`.)
     if (pointers.size === 1) {
-      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: worldState.cam.x, cy: worldState.cam.y, moved: false };
+      drag = { id: e.pointerId, target: e.target, sx: e.clientX, sy: e.clientY, cx: 0, cy: 0, moved: false, early: worldState.moving };
     } else if (pointers.size === 2) {
+      worldStopAnim();
       if (drag) drag.moved = true;
       const [a, b] = [...pointers.values()];
       lastPinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
@@ -628,23 +556,27 @@ function bindWorldInput() {
     if (tileDrag && tileDrag.id === e.pointerId) { worldDragMove(tileDrag, e); return; }
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, rel(e));
-    if (pointers.size >= 2 && lastPinch) {
+    if (pointers.size >= 2) {
+      if (!lastPinch) return;            // this pinch already changed the view
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       worldState.cam.x += mx - lastPinch.mx; worldState.cam.y += my - lastPinch.my;
-      if (lastPinch.d > 0) worldZoomAt(mx, my, worldState.cam.k * d / lastPinch.d); else worldApply();
-      lastPinch = { d, mx, my };
+      const switched = lastPinch.d > 0 && worldZoomAt(mx, my, worldState.cam.k * d / lastPinch.d);
+      lastPinch = switched ? null : { d, mx, my };
       return;
     }
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!drag.moved && Math.hypot(dx, dy) > 6) {
       drag.moved = true;
+      worldStopAnim();
+      drag.cx = worldState.cam.x - dx; drag.cy = worldState.cam.y - dy;
       try { vp.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       vp.classList.add('panning');
     }
     if (drag.moved) {
       worldState.cam.x = drag.cx + dx; worldState.cam.y = drag.cy + dy;
+      worldLimit();
       worldApply();
     }
   });
@@ -658,78 +590,52 @@ function bindWorldInput() {
     }
     if (!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);
+    worldState.pressed = pointers.size > 0;
     if (drag && drag.id === e.pointerId) {
-      const tap = !drag.moved && e.type === 'pointerup';
+      const tap = !drag.moved && !drag.early && e.type === 'pointerup', target = drag.target;
       drag = null;
       vp.classList.remove('panning');
-      if (tap) worldTap(e);
-    }
+      if (tap) worldTap(target);
+    } else if (pointers.size < 2 && drag) drag = null;
     if (pointers.size < 2) lastPinch = null;
+    if (!pointers.size) worldMotion();   // springs back if the gesture ended between two views
   };
   vp.addEventListener('pointerup', end);
   vp.addEventListener('pointercancel', end);
 
-  // Keyboard activation of a focused tile (mouse and touch go through the pointer path above).
-  vp.addEventListener('click', e => { if (e.detail === 0 && !worldState.arranging) worldTap(e); });
+  // Keyboard activation of a focused tile or group (mouse and touch go through the pointer path above).
+  vp.addEventListener('click', e => { if (e.detail === 0) worldTap(e.target); });
 
   vp.addEventListener('wheel', e => {
     e.preventDefault();
-    worldStopAnim();
-    if (e.ctrlKey || e.metaKey) {
-      const p = rel(e, !worldState.moving);
-      worldZoomAt(p.x, p.y, worldState.cam.k * Math.exp(-e.deltaY * 0.01));
-    } else {
-      worldState.cam.x -= e.deltaX; worldState.cam.y -= e.deltaY;
-      worldApply();
-    }
+    // One scroll changes the view once: what is left of the gesture (and a trackpad's glide) is ignored until it pauses.
+    clearTimeout(worldState.wheelT);
+    worldState.wheelT = setTimeout(() => { worldState.wheelLock = false; }, 160);
+    if (worldState.wheelLock || worldState.anim) return;
+    const dy = worldClamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), -140, 140);
+    if (!dy) return;
+    const p = rel(e, !worldState.moving);
+    worldState.wheelLock = worldZoomAt(p.x, p.y, worldState.cam.k * Math.exp(-dy * (e.ctrlKey || e.metaKey ? 0.01 : 0.0018)));
   }, { passive: false });
 
   // Focus moves the browser's own scroll; keep the viewport pinned and let the camera do the moving.
   vp.addEventListener('scroll', () => { vp.scrollLeft = 0; vp.scrollTop = 0; });
-  vp.addEventListener('focusin', e => {
-    const tile = e.target.closest && e.target.closest('.tile');
-    if (!tile || !tile.matches(':focus-visible')) return;
-    const prog = PROGRAMS.find(p => p.id === tile.dataset.id);
-    const s = worldState.sel;
-    if (!(s && s.prog === prog)) worldSelect({ type: 'tile', region: worldRegion(tile.closest('.region').dataset.region), prog });
+
+  vp.addEventListener('mouseover', e => worldCaption(e.target));
+  vp.addEventListener('mouseleave', () => worldCaption(null));
+  vp.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) worldCaption(e.target); });
+
+  wEl.root.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !worldState.view || (e.target === wEl.search && wEl.search.value)) return;
+    e.preventDefault();
+    worldGo(null);
   });
-
-  vp.addEventListener('keydown', e => {
-    if (e.target.matches && e.target.matches('input')) return;
-    const step = 90;
-    const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
-    if (e.key === 'Escape') { worldSelect(null); return; }
-    if (e.target === vp && moves[e.key]) {
-      e.preventDefault(); worldStopAnim();
-      worldState.cam.x += moves[e.key][0]; worldState.cam.y += moves[e.key][1]; worldApply();
-    } else if (e.key === '+' || e.key === '=') worldZoomAt(worldState.size.w / 2, worldState.size.h / 2, worldState.cam.k * 1.25);
-    else if (e.key === '-') worldZoomAt(worldState.size.w / 2, worldState.size.h / 2, worldState.cam.k / 1.25);
-    else if (e.key === '0') worldFitAll();
-  });
-
-  wEl.panel.addEventListener('click', worldPanelClick);
-  // Keep panel gestures from panning the map underneath.
-  wEl.panel.addEventListener('wheel', e => e.stopPropagation());
-
-  const zoomBy = f => {
-    worldStopAnim();
-    const { w, h } = worldState.size;
-    const cam = worldState.cam;
-    const target = worldClamp(cam.k * f, WORLD.MIN_K, WORLD.MAX_K);
-    const area = worldFreeArea();
-    const c = { x: (area.cx - cam.x) / cam.k, y: (area.cy - cam.y) / cam.k };
-    worldAnimateTo({ k: target, x: area.cx - c.x * target, y: area.cy - c.y * target }, 250);
-  };
-  document.getElementById('world-zoom-in').addEventListener('click', () => zoomBy(1.4));
-  document.getElementById('world-zoom-out').addEventListener('click', () => zoomBy(1 / 1.4));
-  document.getElementById('world-fit').addEventListener('click', worldFitAll);
+  wEl.back.addEventListener('click', () => worldGo(null));
 
   const toolsBtn = document.getElementById('world-tools-toggle'), tools = document.getElementById('world-tools');
   toolsBtn.addEventListener('click', () => {
-    const open = tools.hidden;
-    tools.hidden = !open;
+    const open = tools.classList.toggle('open');
     toolsBtn.setAttribute('aria-expanded', String(open));
-    toolsBtn.classList.toggle('open', open);
     if (open) wEl.search.focus({ preventScroll: true });
   });
   // Each search restyles every tile, so wait for a pause in typing.
@@ -737,91 +643,24 @@ function bindWorldInput() {
     clearTimeout(worldState.searchT);
     worldState.searchT = setTimeout(() => worldSearch(wEl.search.value), 140);
   });
+  // Enter zooms into the group with the best matches: a hit in a generator's name beats any in its description.
   wEl.search.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     clearTimeout(worldState.searchT);
-    worldSearch(wEl.search.value, false);
-    const first = wEl.canvas.querySelector('.tile.match');
-    if (!first) return;
-    const prog = PROGRAMS.find(p => p.id === first.dataset.id);
-    worldSelect({ type: 'tile', region: worldRegion(first.closest('.region').dataset.region), prog });
+    worldSearch(wEl.search.value);
+    const q = wEl.search.value.trim().toLowerCase();
+    const hits = r => [...r.el.querySelectorAll('.tile.match')].reduce((n, t) => n + (t.textContent.toLowerCase().includes(q) ? 100 : 1), 0);
+    const best = worldState.regions.reduce((a, b) => (hits(b) > hits(a) ? b : a));
+    if (!worldFlat() && hits(best) && best.group.id !== worldState.view) worldGo(best.group.id);
   });
-
-  // Minimap: press or drag to jump the camera.
-  let miniDown = false, miniRect = null;
-  const miniJump = e => {
-    const m = worldMiniGeom();
-    const r = miniRect;
-    const wx = (e.clientX - r.left - m.ox) / m.s + worldState.bounds.x;
-    const wy = (e.clientY - r.top - m.oy) / m.s + worldState.bounds.y;
-    worldStopAnim();
-    const { w, h } = worldState.size, k = worldState.cam.k;
-    worldState.cam.x = w / 2 - wx * k; worldState.cam.y = h / 2 - wy * k;
-    worldApply();
-  };
-  wEl.mini.addEventListener('pointerdown', e => { miniDown = true; miniRect = wEl.mini.getBoundingClientRect(); wEl.mini.setPointerCapture(e.pointerId); miniJump(e); });
-  wEl.mini.addEventListener('pointermove', e => { if (miniDown) miniJump(e); });
-  wEl.mini.addEventListener('pointerup', () => { miniDown = false; });
 }
 
-function worldSearch(query, pan = true) {
+// Matching tiles light up, and the covers of their groups turn clear so they can be seen from the overview.
+function worldSearch(query) {
   const q = query.trim().toLowerCase();
   wEl.root.classList.toggle('searching', Boolean(q));
-  let first = null;
-  wEl.tiles.forEach(t => {
-    const hit = Boolean(q) && t.dataset.search.includes(q);
-    if (t.classList.contains('match') !== hit) t.classList.toggle('match', hit);
-    if (hit && !first) first = t;
-  });
-  if (first && pan) {
-    // Pan to the first match without opening details.
-    const prog = PROGRAMS.find(p => p.id === first.dataset.id);
-    const region = worldRegion(first.closest('.region').dataset.region);
-    const i = region.group.members.indexOf(prog);
-    worldFocusRect(cellRect(region, i % region.w, Math.floor(i / region.w)), Math.max(worldState.cam.k, 1));
-  }
-}
-
-// ---------- minimap ----------
-
-function worldMiniGeom() {
-  const W = wEl.mini.width, H = wEl.mini.height, b = worldState.bounds;
-  const s = Math.min((W - 8) / b.w, (H - 8) / b.h);
-  return { s, ox: (W - b.w * s) / 2, oy: (H - b.h * s) / 2 };
-}
-
-// The regions never move while the camera does, so they are painted once into a cached canvas; each frame only
-// copies that and strokes the viewport rectangle. Skipped entirely when the minimap is hidden (phones).
-function worldMiniBase() {
-  const c = document.createElement('canvas');
-  c.width = wEl.mini.width; c.height = wEl.mini.height;
-  const ctx = c.getContext('2d');
-  const { s, ox, oy } = worldMiniGeom();
-  const b = worldState.bounds;
-  worldState.regions.forEach(r => {
-    ctx.globalAlpha = r.group.members.length ? 0.85 : 0.28;
-    ctx.fillStyle = r.group.accent || '#00e5ff';
-    ctx.fillRect(ox + (r.px - b.x) * s, oy + (r.py - b.y) * s, r.pw * s, r.ph * s);
-  });
-  ctx.globalAlpha = 0.9;
-  ctx.fillStyle = '#00e5ff';
-  ctx.fillRect(ox + (WORKSHOP.at[0] * WORLD.CELL - b.x) * s, oy + (WORKSHOP.at[1] * WORLD.CELL - b.y) * s, WORKSHOP.cols * WORLD.CELL * s, WORKSHOP.rows * WORLD.CELL * s);
-  return c;
-}
-
-function worldDrawMinimap() {
-  if (!wEl.mini || !worldState.miniOn) return;
-  const ctx = wEl.mini.getContext('2d');
-  const { s, ox, oy } = worldMiniGeom();
-  const b = worldState.bounds;
-  if (!worldState.miniBase) worldState.miniBase = worldMiniBase();
-  ctx.clearRect(0, 0, wEl.mini.width, wEl.mini.height);
-  ctx.drawImage(worldState.miniBase, 0, 0);
-  const { cam, size } = worldState;
-  const vx = ox + (-cam.x / cam.k - b.x) * s, vy = oy + (-cam.y / cam.k - b.y) * s;
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#ffffff';
-  ctx.strokeRect(vx, vy, size.w / cam.k * s, size.h / cam.k * s);
+  wEl.tiles.forEach(t => t.classList.toggle('match', Boolean(q) && t.dataset.search.includes(q)));
+  worldState.regions.forEach(r => r.el.classList.toggle('has-match', Boolean(r.el.querySelector('.tile.match'))));
 }
 
 // ---------- sorting and rearranging ----------
@@ -831,15 +670,17 @@ function bindWorldArrange() {
   wEl.sort.value = worldState.mode;
   wEl.sort.addEventListener('change', () => worldSortTo(wEl.sort.value));
   wEl.arrange.addEventListener('click', () => {
+    if (worldState.view) worldGo(null);
     worldState.arranging = !worldState.arranging;
     worldArrangeUI();
-    worldSelect(null);
+    worldViewUI();
+    worldHome();
   });
   wEl.reset.addEventListener('click', () => {
     worldState.order = {};
-    worldState.groupOrder = [];
     worldSave();
     worldBuild();
+    worldHome(true);
   });
   worldArrangeUI();
 }
@@ -847,7 +688,7 @@ function bindWorldArrange() {
 // Where every tile sits in the world right now, by generator id.
 function worldTilePositions() {
   const pos = new Map();
-  worldState.regions.forEach(r => r.group.members.forEach((p, i) => pos.set(p.id, cellRect(r, i % r.w, Math.floor(i / r.w)))));
+  worldState.regions.forEach(r => r.group.members.forEach((p, i) => pos.set(p.id, { ...cellRect(r, i), s: r.s })));
   return pos;
 }
 
@@ -855,47 +696,43 @@ const SORT_MOVE_MS = 760, SORT_JITTER_MS = 140;
 
 // Changing the sort: the tiles glide to their new cells.
 function worldSortTo(mode) {
-  const from = worldTilePositions(), glide = !worldReducedMotion() && wEl.tiles.length;
+  const from = worldTilePositions();
   worldState.mode = mode;
+  if (worldFlat() && worldState.view) worldGo(null);
   worldSave();
   worldArrangeUI();
   worldBuild();
-  worldHome(false);
-  if (!glide) return;
+  worldHome(true);
+  if (worldReducedMotion()) return;
   const to = worldTilePositions();
   wEl.tiles.forEach(tile => {
     const a = from.get(tile.dataset.id), b = to.get(tile.dataset.id);
-    if (!a || !b || (a.x === b.x && a.y === b.y)) return;
+    if (!a || !b || (a.x === b.x && a.y === b.y && a.w === b.w)) return;
     tile.animate(
-      [{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` }, { transform: 'none' }],
+      [{ transformOrigin: '0 0', transform: `translate(${(a.x - b.x) / b.s}px, ${(a.y - b.y) / b.s}px) scale(${a.w / b.w})` }, { transformOrigin: '0 0', transform: 'none' }],
       { duration: SORT_MOVE_MS, delay: Math.random() * SORT_JITTER_MS, easing: 'cubic-bezier(0.3, 0.1, 0.2, 1)', fill: 'backwards' });
   });
-  wEl.canvas.querySelectorAll('.region').forEach(r => r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }));
 }
 
 function worldArrangeUI() {
-  const flat = worldState.mode.startsWith('flat');
+  const flat = worldFlat();
   if (flat) worldState.arranging = false;
   wEl.arrange.disabled = flat;
   wEl.arrange.title = flat ? 'Switch to a grouped sort to rearrange tiles' : 'Drag tiles to reorder them, or into another group';
   wEl.arrange.setAttribute('aria-pressed', String(worldState.arranging));
   wEl.arrange.textContent = worldState.arranging ? 'Done' : 'Rearrange';
   wEl.root.classList.toggle('arranging', worldState.arranging);
-  wEl.hint.textContent = worldState.arranging
-    ? 'Drag a tile to a new spot or into another group, then press Done'
-    : 'Drag to pan · pinch or Ctrl+scroll to zoom · select a tile, then select it again to open it';
-  wEl.hint.classList.toggle('gone', !worldState.arranging);
 }
 
 // Where a screen point would drop a tile: the region under it and the cell index in that region.
 function worldDropAt(clientX, clientY) {
   const r = wEl.vp.getBoundingClientRect(), { x, y, k } = worldState.cam;
   const wx = (clientX - r.left - x) / k, wy = (clientY - r.top - y) / k;
-  const C = WORLD.CELL, P = WORLD.PAD;
   const region = worldState.regions.find(g => wx >= g.px && wx <= g.px + g.pw && wy >= g.py && wy <= g.py + g.ph);
   if (!region) return null;
-  const col = worldClamp(Math.floor((wx - region.px - P) / C), 0, region.w - 1);
-  const row = worldClamp(Math.floor((wy - region.py - P) / C) - 1, 0, region.h - 1);
+  const T = WORLD.TILE * region.s;
+  const col = worldClamp(Math.floor((wx - region.px - region.ox) / T), 0, region.w - 1);
+  const row = worldClamp(Math.floor((wy - region.py - region.oy) / T), 0, region.h - 1);
   return { region, idx: row * region.w + col };
 }
 
@@ -905,24 +742,26 @@ function worldDragMove(t, e) {
   if (!t.moved) {
     if (Math.hypot(dx, dy) < 6) return;
     t.moved = true;
+    t.from = worldRegion(t.tile.closest('.region').dataset.region);
     try { wEl.vp.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     t.tile.classList.add('dragging');
+    t.from.el.classList.add('dragging-from');
     wEl.vp.classList.add('panning');
   }
   t.x = e.clientX; t.y = e.clientY;
   if (t.raf) return;
   t.raf = requestAnimationFrame(() => {
     t.raf = 0;
-    const k = worldState.cam.k;
+    const k = worldState.cam.k * t.from.s;
     t.tile.style.transform = `translate(${(t.x - t.sx) / k}px, ${(t.y - t.sy) / k}px) scale(1.08)`;
     t.drop = worldDropAt(t.x, t.y);
     const c = wEl.cursor;
     if (!t.drop) { c.hidden = true; return; }
-    const n = t.drop.region.group.members.length;
-    const idx = Math.min(t.drop.idx, Math.max(0, n - (t.drop.region.group.members.includes(PROGRAMS.find(p => p.id === t.tile.dataset.id)) ? 1 : 0)));
-    const rect = cellRect(t.drop.region, idx % t.drop.region.w, Math.floor(idx / t.drop.region.w));
+    const { region } = t.drop, n = region.group.members.length;
+    const rect = cellRect(region, Math.min(t.drop.idx, Math.max(0, region === t.from ? n - 1 : n)));
     c.style.left = `${rect.x}px`; c.style.top = `${rect.y}px`;
-    c.style.setProperty('--accent', t.drop.region.group.accent);
+    c.style.width = `${rect.w}px`; c.style.height = `${rect.h}px`;
+    c.style.setProperty('--accent', region.group.accent);
     c.hidden = false;
   });
 }
@@ -933,37 +772,21 @@ function worldDragEnd(t, committed) {
   t.tile.classList.remove('dragging');
   t.tile.style.transform = '';
   wEl.cursor.hidden = true;
+  if (t.from) t.from.el.classList.remove('dragging-from');
   if (!t.moved || !committed) return;
   const drop = worldDropAt(t.x, t.y);
-  if (!drop) return;
-  const prog = PROGRAMS.find(p => p.id === t.tile.dataset.id);
-  const from = worldRegion(t.tile.closest('.region').dataset.region);
-  worldMoveTile(prog, from, drop.region, drop.idx);
+  if (drop) worldMoveTile(PROGRAMS.find(p => p.id === t.tile.dataset.id), t.from, drop.region, drop.idx);
 }
 
 // Moves a tile to a cell (same group or another), remembers the whole arrangement in this browser, and redraws.
 function worldMoveTile(prog, from, to, idx) {
-  const wasDefault = worldState.mode === 'default';
   const lists = {};
   worldState.regions.forEach(r => { lists[r.group.id] = r.group.members.map(p => p.id); });
   lists[from.group.id] = lists[from.group.id].filter(id => id !== prog.id);
+  lists[to.group.id] = lists[to.group.id].filter(id => id !== prog.id);
   lists[to.group.id].splice(Math.min(idx, lists[to.group.id].length), 0, prog.id);
-  if (!worldState.groupOrder.length || !wasDefault) worldState.groupOrder = worldState.regions.map(r => r.group.id);
   worldState.order = lists;
   worldState.mode = 'default';
   worldSave();
-
-  if (wasDefault && from === to) {
-    // Same group: nothing changes size, so just slide the tiles to their new cells.
-    const C = WORLD.CELL;
-    from.group.members = lists[from.group.id].map(id => PROGRAMS.find(p => p.id === id));
-    from.group.members.forEach((p, i) => {
-      const el = wEl.canvas.querySelector(`.region[data-region="${from.group.id}"] .tile[data-id="${p.id}"]`);
-      el.style.left = `${(i % from.w) * C}px`; el.style.top = `${Math.floor(i / from.w) * C}px`;
-      el.classList.toggle('has-left', i % from.w > 0); el.classList.toggle('has-up', i >= from.w);
-    });
-    wEl.reset.hidden = false;
-    return;
-  }
   worldBuild();
 }

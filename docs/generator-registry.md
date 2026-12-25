@@ -10,7 +10,7 @@ The homepage shows generators as grouped, connected tiles. Generators are listed
   title: '',               // Tile label and viewer title
   category: '',            // Short label, e.g. "CHRISTMAS // GIFTS" (also searchable)
   bundle: 'christmas',     // Optional: group id (or array of ids); none = the automatic "More" region
-  thumbnailUrl: '',        // SVG for the details panel and the Workshop; its basename is the homepage tile id
+  thumbnailUrl: '',        // SVG for the Workshop; its basename is the homepage tile id
   programUrl: '',          // Standalone generator HTML loaded in the viewer iframe
   description: ''          // Searched by the homepage search box
 }
@@ -24,7 +24,7 @@ The homepage shows generators as grouped, connected tiles. Generators are listed
 {
   id: 'halloween',                    // Used by the generator `bundle` field
   name: 'Halloween',                  // Region heading
-  description: 'Plain text.',         // Shown under the heading and in the details panel
+  description: 'Plain text.',         // Shown in the homepage bar when the tile is hovered
   accent: '#ff8a1f',                  // Region tint, connectors and hover glow
   planned: false,                     // true = reserved placeholder region with no generators yet
   generators: ['SLOT-02', 'SLOT-03']  // Optional ordered member ids
@@ -71,7 +71,7 @@ Use relative paths only, such as `programs/ghost-builder.html`, never a path sta
    Fields you leave out stay blank.
 
 4. Make its homepage tile (see [homepage-tiles.md](homepage-tiles.md)).
-5. Run `npm run dev` and open the tile to check the tile, the details panel, the viewer, Save STL and Send to Workshop. See [development.md](development.md).
+5. Run `npm run dev` and open the tile to check the tile, the viewer, Save STL and Send to Workshop. See [development.md](development.md).
 
 The full step-by-step (printability checks, palette, thumbnail style) is in the generator skill, `.claude/skills/makermakers-generator/SKILL.md`.
 

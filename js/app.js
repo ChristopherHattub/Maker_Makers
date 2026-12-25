@@ -20,7 +20,7 @@ function hideAllScreens() {
 }
 
 // Navigation is driven by the URL hash so the browser Back and Forward buttons work:
-// '' = generators grid, '#/generator/SLOT-01' = viewer, '#/map' or '#/map/TX' = printer map (js/printer-map.js), '#/guides' = printing guides.
+// '' = homepage map, '#/group/halloween' = the map zoomed into a group, '#/generator/SLOT-01' = viewer, '#/map' or '#/map/TX' = printer map (js/printer-map.js), '#/guides' = printing guides.
 function goTo(hash) {
   if (location.hash === hash || (!hash && !location.hash)) {
     renderRoute();
@@ -46,6 +46,8 @@ function renderRoute() {
 }
 
 function showSplashScreen() { goTo(''); }
+// Leaves a generator for the map as it was: still zoomed into the group it was opened from.
+function backToMap() { goTo(worldState.view ? `#/group/${worldState.view}` : ''); }
 function openProgram(progId) { goTo(`#/generator/${encodeURIComponent(progId)}`); }
 function showPrinterMapScreen() { goTo('#/map'); }
 function showGuidesScreen() { goTo('#/guides'); }
@@ -61,6 +63,7 @@ function setFrameUrl(iframe, url) {
 }
 
 function renderSplash() {
+  if (document.body.classList.contains('on-splash')) { worldMapShown(); return; }   // only the map's own view changed
   hideAllScreens();
   document.getElementById('splash-screen').style.display = 'block';
   document.body.classList.add('on-splash');

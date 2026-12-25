@@ -8,7 +8,7 @@
 │   └── workshop.css         Workshop editor and Workshop tile styles
 ├── js/
 │   ├── programs.js          GENERATORS list, BUNDLES (map regions) and the PROGRAMS slot array built from them
-│   ├── worldmap.js          Homepage world map: layout, camera, selection, tiles, minimap, sort, rearrange
+│   ├── worldmap.js          Homepage world map: layout, group covers, zooming, tiles, search, sort, rearrange
 │   ├── workshop.js          Workshop 3D editor: layout, 3D view, picking, moving, edit panel, merge / cut, undo
 │   ├── workshop-shapes.js   Workshop shape catalog
 │   ├── workshop-tools.js    Workshop holes, colours, groups, lining up, sizes, repeat, print check
@@ -27,7 +27,7 @@
 │   ├── dress-cards/         Picture sheets for the flexi animals' Dress Up tab (tools/flexi-v2/cards.html)
 │   ├── style-cards/         Picture sheets for the tabletop and organizer generators' Styles tab (tools/tabletop-v2/cards.mjs)
 │   └── thumbnails/          Slot thumbnails, one <id>.svg per generator
-│       ├── panel/           Full-colour side-panel previews, <id>.webp (640 x 480)
+│       ├── panel/           Old side-panel previews, not shown any more
 │       └── tiles/           Homepage tiles <id>.webp (256 px) and large/<id>.webp (512 px)
 ├── programs/                Generator pages, one per slot (ghost-builder.html, ...)
 │   └── shared/              Shared generator engine and styles (generator-core.js, export-utils.js, mesh-utils.js, sculpt.js, print-check.js, generator.css, plus fonts-text/ring/wall/pet.js: the big font outline tables that Text Generator, Stamp Maker, Spinner Ring, Wall Panel and Pet Bowl Housing load as plain scripts)
