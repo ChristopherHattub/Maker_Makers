@@ -4,9 +4,9 @@
       var chosen = 'part:start', kitBox = null;
       // Triangles of a part as it is printed (three.js axes: y up, mm): [{ name: colour role, positions }].
       function layOut(kind, id) {
-        var D = (kind === 'part' ? PARTS : PROPS)[id], M = D.mesh;
+        var D = (kind === 'part' ? PARTS : PROPS)[id], M = meshOfShape(kind, id);
         return Object.keys(M).map(function (role) {
-          var m = unpack(M[role]), n = m.i.length, out = new Float32Array(n * 3), k, v = new Float32Array(m.v);
+          var m = M[role], n = m.i.length, out = new Float32Array(n * 3), k, v = new Float32Array(m.v);
           (D.lay || []).forEach(function (r) {
             var c = Math.round(Math.cos(r[1] * DEG) * 1e6) / 1e6, s = Math.round(Math.sin(r[1] * DEG) * 1e6) / 1e6, a = r[0] === 'x' ? 1 : r[0] === 'y' ? 2 : 0, b = r[0] === 'x' ? 2 : r[0] === 'y' ? 0 : 1, i, p, q;
             for (i = 0; i < v.length; i += 3) { p = v[i + a]; q = v[i + b]; v[i + a] = c * p - s * q; v[i + b] = s * p + c * q; }
@@ -51,15 +51,34 @@
         });
         return [{ name: name + '.obj', data: MMExport.utf8(L.join('\n') + '\n') }, { name: name + '.mtl', data: MMExport.utf8(M.join('\n')) }];
       }
+      function bedOf(list) { // the side of the print bed a part needs
+        var a = [Infinity, Infinity], b = [-Infinity, -Infinity];
+        list.forEach(function (e) { for (var i = 0; i < e.positions.length; i += 3) [0, 2].forEach(function (k, j) { a[j] = Math.min(a[j], e.positions[i + k]); b[j] = Math.max(b[j], e.positions[i + k]); }); });
+        return Math.max(b[0] - a[0], b[1] - a[1]);
+      }
+      function towerNotes() { // how the towers go together, the same ones counted
+        var N = {}, out = [];
+        towers(items).forEach(function (t) {
+          var S = [], posts = 0, k;
+          t.parts.forEach(function (p) { if (p[0] === 'post') { posts++; if (posts % 2) S.push('2 x ' + PARTS.post.name); } else if (p[0] !== 'foot') S.push(PARTS[p[0]].name); });
+          k = S.join(', then ') + (t.feet ? '; clip ' + (t.feet.length === 2 ? 'a ' + PARTS.foot.name + ' to both legs' : 'a ' + PARTS.foot.name + ' to the leg with room for it') : '');
+          if (!N[k]) { N[k] = 0; out.push(k); }
+          N[k]++;
+        });
+        return out.map(function (k) { return N[k] + ' x ' + k; });
+      }
       function saveKit(colors) {
         API.confirmDownload(colors ? '.OBJ' : '.STL', function () {
-          var K = kit(), files = [], txt = ['RACETRACK PARTS LIST', '', 'Print each file as many times as its name says. Every part fits a 180 mm bed.', ''];
+          var K = kit(), files = [], txt = ['RACETRACK PARTS LIST', '', 'Lanes: ' + opt.lanes + '. Print each file as many times as its name says.', ''], bed = 0, W = towerNotes();
           K.forEach(function (q) {
-            var f = fileOf(q), e = layOut(q.kind, q.id), pre = 'print-' + q.n + 'x-' + f;
-            txt.push(q.n + ' x ' + q.name + '  (' + pre + ')');
+            var f = fileOf(q), e = layOut(q.kind, q.id), pre = 'print-' + q.n + 'x-' + f, size = Math.ceil(bedOf(e));
+            bed = Math.max(bed, size);
+            txt.push(q.n + ' x ' + q.name + '  (' + pre + ')' + (size > 180 ? '  needs a ' + size + ' mm bed' : ''));
             if (colors) objFiles(q, e).forEach(function (o) { files.push({ name: pre + '/' + o.name, data: o.data }); }); else files.push({ name: pre + '.stl', data: stlBytes(e) });
           });
-          txt.push('', 'Plates click together like a puzzle: tab into socket, straight down.', 'Bridge towers go under the joints of raised plates.', 'Props slide down onto the clips on the side of the track. Ramps and other road props lie loose on the road.');
+          txt.splice(3, 0, bed > 180 ? 'Most parts fit a 180 mm bed; the marked ones need up to ' + bed + ' mm.' : 'Every part fits a 180 mm bed.');
+          if (W.length) txt.push('', 'TOWERS, from the table up. Storeys click onto each other.', W.join('\r\n'));
+          txt.push('', 'Plates click together like a puzzle: tab into socket, straight down.', 'Bridge towers go under the joints of raised plates and of ramps that start above the table.', 'Props slide down onto the clips on the side of the track. Ramps and other road props lie loose on the road.');
           files.unshift({ name: 'parts-list.txt', data: MMExport.utf8(txt.join('\r\n') + '\r\n') });
           MMExport.saveBlob(new Blob([MMExport.makeZip(files)], { type: 'application/zip' }), 'racetrack-kit' + (colors ? '-colors' : '') + '.zip');
           API.toast('Saved the kit: ' + K.length + ' files, ' + K.reduce(function (n, q) { return n + q.n; }, 0) + ' prints');
@@ -82,6 +101,8 @@
         kitBox.appendChild(grid);
         [['Whole kit .STL', false], ['Whole kit .OBJ (colors)', true]].forEach(function (a) { var b = el('button', 'mm-btn mm-btn--solid', a[0], function () { saveKit(a[1]); }); row.appendChild(b); });
         kitBox.appendChild(row);
+        n = K.filter(function (q) { return (bedOf(layOut(q.kind, q.id)) > 180); });
+        if (n.length) kitBox.appendChild(el('p', 'mm-note', 'Needs a print bed over 180 mm: ' + n.map(function (q) { return q.name; }).join(', ') + '.'));
         kitBox.appendChild(el('p', 'mm-note', 'The kit is a .zip with one file per part. Its name says how many to print.'));
         nameFile(now);
       }

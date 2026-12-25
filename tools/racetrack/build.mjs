@@ -20,13 +20,13 @@ ${src('page.css')}  </style>
   <script src="shared/models-racetrack.js"></script>
   <script>
     // Racetrack Builder: a toy racetrack from linkable pieces, and a race on it. Generated from tools/racetrack/src (models.js, track.js,
-    // drive.js, builder.js, game.js, print.js, config.js, page.css): edit those and run node tools/racetrack/build.mjs. See docs/racetrack-builder.md.
+    // drive.js, builder.js, drag.js, game.js, print.js, config.js, page.css): edit those and run node tools/racetrack/build.mjs. See docs/racetrack-builder.md.
     // The page layout, the viewport, the Color and Print tabs and the exports come from shared/generator-core.js.
     (function () {
       'use strict';
       var PI = Math.PI, TAU = PI * 2;
 
-${['models.js', 'track.js', 'drive.js', 'builder.js', 'game.js', 'print.js', 'config.js'].map(src).join('\n')}    })();
+${['models.js', 'track.js', 'drive.js', 'builder.js', 'drag.js', 'game.js', 'print.js', 'config.js'].map(src).join('\n')}    })();
   </script>
   <script src="shared/export-utils.js"></script>
   <script src="shared/mesh-utils.js"></script>

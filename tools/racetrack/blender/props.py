@@ -63,7 +63,7 @@ def r_kicker():
     side = lambda x: 15.0 * (x / 62.0) ** 1.5
     pts = [(x, side(x)) for x in np.linspace(3, 62, 16)]
     body = prism(Polygon([(0, 0), (62, 0), (62, side(62))] + pts[::-1][1:] + [(0, 0.8)]), 'y', -32.5, 32.5)
-    body = cut(body, at(prism(pointed(22, 8.5), 'x', 48, 80)))
+    body = cut(body, prism(Polygon([(-4.2, -1), (4.2, -1), (4.2, .2), (.3, 8.6), (-.3, 8.6), (-4.2, .2)]), 'x', 48, 80))
     P['orange'] = [at(body, x=-31)]
     for k in (0, 1, 2):
         x = 12 + 16 * k
@@ -161,7 +161,7 @@ def r_wall():
 
 
 def r_star():
-    P = {'yellow': [], 'blue': [lathe((7.5, 0), (7.5, 1.5), (6, 3), (3.4, 4.2)), rb(-1.8, 1.8, -2.2, 2.2, 3.8, 9, .8)]}
+    P = {'yellow': [], 'blue': [lathe((7.5, 0), (7.5, 1.5), (6, 3), (3.4, 4.2)), prism(Polygon([(-2.4, 3.8), (2.4, 3.8), (6, 9.2), (5, 10.4), (-5, 10.4), (-6, 9.2)]), 'x', -2.1, 2.1)]}
     s = star(9.5, .52).buffer(-.8).buffer(1.2, quad_segs=3)
     P['yellow'].append(at(bevel(prism(s, 'x', -2.2, 2.2), .7, 2, 40), z=15.6))
     return finish(P)
@@ -182,6 +182,11 @@ def slab(pg, role, P, x0=-6.0, x1=6.0, b=.8):
     P.setdefault(role, []).append(roll_x(o, x1, b) if b else o)
 
 
+def back(P, role, pg, other):
+    """Brings a second colour down to the bed where the first one is not in the way."""
+    P.setdefault(role, []).append(prism(pg.difference(other), 'x', -6.0, -5.0))
+
+
 def roll_x(o, x, w):
     o = move(o, ry=-90)       # x becomes z
     return move(roll_top(o, x, w), ry=90)
@@ -194,6 +199,7 @@ def o_gantry():
     inn = sbox(-46, -9, 46, 40).union(rrect(0, 44, 92, 28, 12))
     slab(out.difference(inn).intersection(sbox(-70, 0, 70, 90)), 'grey', P, -6, 5)
     slab(rrect(0, 70, 122, 20, 3), 'dark', P, -5.2, 7.5)
+    back(P, 'dark', rrect(0, 70, 122, 20, 3), out.difference(inn))
     for i in range(5):
         y = -26 + 13 * i
         P.setdefault('red', []).append(at(cyl(4.4, 7, 9.6, 24, 'x', 1), y=y, z=70))
@@ -219,6 +225,7 @@ def o_arch():
         pr = [(max(-6.0, 7.6 * math.cos(a)), 7.2 * math.sin(a)) for a in np.linspace(0, TAU, 21)[:-1]]
         P.setdefault('red' if i % 2 == 0 else 'white', []).append(sweep(fr, pr))
     slab(rrect(0, 66, 46, 16, 4), 'dark', P, -5.2, 9.5)
+    back(P, 'dark', rrect(0, 66, 46, 16, 4), LineString([(r * math.cos(rad(a)), 8 + (r + 6) * math.sin(rad(a))) for a in range(0, 181, 5)]).buffer(4.3))
     for i in range(8):
         for j in range(2):
             if (i + j) % 2 == 0:
@@ -328,7 +335,7 @@ def o_tunnel():
     for j in range(m):
         fs += [(q(0, j), q(0, j + 1), k + q(0, j + 1), k + q(0, j)), (q(n, j), k + q(n, j), k + q(n, j + 1), q(n, j + 1))]
     hill = mk(vs, fs)
-    op = Polygon([(-F, -1), (F, -1), (F, 16), (8, 16 + F - 8), (0, 16 + F - 5), (-8, 16 + F - 8), (-F, 16)])
+    op = Polygon([(-F, -1), (F, -1), (F, 16), (.1, 15.8 + F * 1.1), (-.1, 15.8 + F * 1.1), (-F, 16)])
     hill = cut(hill, prism(op.buffer(0.7, join_style=2), 'x', -60, 60))
     P['green'] = [hill]
     # stone portals
@@ -345,14 +352,14 @@ def o_tunnel():
         z = hgt(x, y) - 1.5
         P['green'].append(at(pine(1), x=x, y=y, z=z, s=r * .72))
         P.setdefault('brown', []).append(at(cyl(2.4, -2, 7, 12), x=x, y=y, z=z, s=r * .72))
-    P['yellow'] = [at(at(prism(star(4.4, .5), 'x', 37, 38.6), 0), z=16 + F + .5)]
+    P['yellow'] = [at(at(prism(star(4.4, .5), 'x', 37, 38.6), 0), z=20 + F + .5)]
     return finish(P)
 
 
 def pine(k=1):
     o = []
     for r, z0, h in ((9.4, 5, 12), (7.6, 12.5, 10.5), (5.6, 19.5, 10)):
-        o.append(lathe((r * .42, z0 - r * .30), (r, z0 + r * .28), (r * .93, z0 + r * .5), (r * .12, z0 + h), seg=14))
+        o.append(lathe((r * .25, z0 - r * .52), (r, z0 + r * .28), (r * .93, z0 + r * .5), (r * .12, z0 + h), seg=14))
     return join(*o)
 
 
@@ -381,12 +388,13 @@ def s_stand():
 def s_garage():
     P = {'grey': [base(66, 38, 3)], 'white': [], 'red': [], 'dark': [], 'yellow': []}
     P['white'].append(rb(-30, 30, 8, 36, 2, 26, 1))
+    P['white'].append(loft([[(-a, 8 - b, z), (a, 8 - b, z), (a, 35.9 + c, z), (-a, 35.9 + c, z)] for a, b, c, z in ((29.9, -.1, 0, 22.4), (32.5, 3, 1.6, 25.8))]))      # carries the eaves
     P['red'].append(prism(Polygon([(5, 25.6), (7, 25.6), (37.5, 25.6), (38.5, 26.6), (38.5, 30), (22, 38), (5, 30)]), 'x', -32.5, 32.5))
     for x in (-15.5, 15.5):
         P['dark'].append(rb(x - 11.5, x + 11.5, 7.2, 10, 3, 20, .4))
         for i in range(4):
-            P['grey'].append(rb(x - 10.8, x + 10.8, 6.6, 8.5, 4.2 + 4 * i, 7.2 + 4 * i, .4))
-        P['yellow'].append(rb(x - 12.6, x + 12.6, 7.0, 9, 20, 22.4, .5))
+            P['grey'].append(at(prism(Polygon([(8.5, 0), (7.3, 0), (6.6, .8), (6.6, 3), (8.5, 3)]), 'x', x - 10.8, x + 10.8), z=4.2 + 4 * i))
+        P['yellow'].append(prism(Polygon([(9, 19), (8.1, 19), (7, 20.3), (7, 22.4), (9, 22.4)]), 'x', x - 12.6, x + 12.6))
     w = star(5.5, .5)
     P['yellow'].append(at(at(roll_top(prism(w, 'z', 0, 1.7), 1.7, .5), rx=90 - 25.2), y=13.6, z=34.4))
     P['dark'].append(at(tyre(5, 4), x=25.5, y=3.0 + 2, z=2.8))
@@ -398,15 +406,11 @@ def s_light():
     P = {'support': [base(24, 22, 4)], 'grey': [], 'yellow': [], 'dark': []}
     P['grey'].append(at(lathe((5, 3), (3.4, 9), (2.6, 62), seg=16), y=11))
     P['dark'].append(prism(Polygon([(8.5, 53), (12.5, 53), (15.5, 60), (15.5, 82), (8.5, 82), (8.5, 60)]), 'x', -4, 4))
-    head = Polygon([(-5, 52), (5, 52), (19, 66), (19, 84), (-19, 84), (-19, 66)]).buffer(-1).buffer(1)
+    head = Polygon([(-2, 48.5), (2, 48.5), (19, 66), (19, 84), (-19, 84), (-19, 66)]).buffer(-1).buffer(1)
     P['dark'].append(at(prism(head, 'y', 7.5, 12.5), 0))
     for i in range(3):
         for j in range(2):
-            if j == 0 and i != 1:
-                x, z = -11.2 + 11.2 * i, 68.4
-            else:
-                x, z = -11.2 + 11.2 * i, 68.4 + 9.6 * j
-            P['yellow'].append(at(cyl(4.1, -9, -6.2, 20, 'y', .8), x=x, y=0, z=z))
+            P['yellow'].append(at(cyl(4.1, 6.7, 8.6, 20, 'y', .5), x=-11.2 + 11.2 * i, z=68.4 + 9.6 * j))
     return finish(P)
 
 
@@ -424,10 +428,11 @@ def s_billboard():
     P = {'support': [base(66, 18, 4)], 'dark': [], 'yellow': [], 'red': [], 'white': []}
     P['dark'].append(rb(-32, 32, 7.5, 13.5, 3, 42, 1))
     P['white'].append(at(roll_y(prism(rrect(0, 24, 58, 29, 3), 'y', 5.9, 8)), 0))
+    P['dark'].append(prism(Polygon([(7.7, 7.7), (5.95, 9.55), (5.95, 10), (7.7, 10)]), 'x', -26, 26))       # carries the picture's lower edge
     bolt = Polygon([(-3, 36), (7, 36), (2.5, 27), (9, 27), (-5, 12.5), (-1, 22.5), (-7.5, 22.5)])
-    P['yellow'].append(prism(bolt, 'y', 4.6, 7))
+    P['yellow'].append(prism(bolt, 'y', 5.2, 7))
     for s in (1, -1):
-        P['red'].append(at(prism(star(6.2, .5), 'y', 4.9, 7), x=s * 19.5, z=24))
+        P['red'].append(at(prism(star(6.2, .5), 'y', 5.3, 7), x=s * 19.5, z=24))
         P['dark'].append(at(lathe((2.4, 0), (2.4, 4), (1.6, 5), seg=14), x=s * 26, y=10.5, z=41))
         P['yellow'].append(at(ball(2.9, 14), x=s * 26, y=10.5, z=47.5))
     return finish(P)
@@ -454,11 +459,11 @@ def s_podium():
     P = {'support': [base(66, 28, 3)], 'white': [], 'yellow': [], 'red': [], 'blue': [], 'dark': []}
     for x, h, c in ((0, 22, 'yellow'), (-20.5, 16, 'red'), (20.5, 11.5, 'blue')):
         P['white'].append(rtop(x - 10, x + 10, 7, 26, 2, h, 1.2, .8))
-        P[c].append(rb(x - 10.5, x + 10.5, 6.5, 26.5, h - 4.6, h - 1.8, 1.4))
+        P[c].append(rb(x - 10.3, x + 10.3, 6.7, 26.3, h - 4.6, h - 1.8, 1.3))
     dig = {0: Polygon([(-2.6, 8), (-1.2, 10.8), (1.4, 10.8), (1.4, 3), (-1.4, 3), (-1.4, 8)])}
-    P['dark'].append(prism(dig[0], 'y', 5.9, 8))
-    P['dark'].append(at(prism(Polygon([(-2.8, 7.6), (-2.8, 9.4), (2.8, 9.4), (2.8, 5.4), (-.6, 5.4), (-.6, 4.6), (2.8, 4.6), (2.8, 3), (-2.8, 3), (-2.8, 7), (.8, 7), (.8, 7.6)]), 'y', 5.9, 8), x=-20.5))
-    P['dark'].append(at(prism(Polygon([(-2.4, 6.6), (-2.4, 3), (2.4, 3), (2.4, 9), (-2.4, 9), (-2.4, 7.5), (.7, 7.5), (.7, 6.6)]).difference(sbox(-2.6, 4.4, .6, 5.2)), 'y', 5.9, 8), x=20.5, z=-1.2))
+    P['dark'].append(prism(dig[0], 'y', 6.3, 8))
+    P['dark'].append(at(prism(Polygon([(-2.8, 7.6), (-2.8, 9.4), (2.8, 9.4), (2.8, 5.4), (-.6, 5.4), (-.6, 4.6), (2.8, 4.6), (2.8, 3), (-2.8, 3), (-2.8, 7), (.8, 7), (.8, 7.6)]), 'y', 6.3, 8), x=-20.5))
+    P['dark'].append(at(prism(Polygon([(-2.4, 6.6), (-2.4, 3), (2.4, 3), (2.4, 9), (-2.4, 9), (-2.4, 7.5), (.7, 7.5), (.7, 6.6)]).difference(sbox(-2.6, 4.4, .6, 5.2)), 'y', 6.3, 8), x=20.5, z=-1.2))
     # the cup
     cup = lathe((5, 21.6), (5, 23.4), (2.0, 25.5), (1.7, 28.4), (4.0, 31), (6.4, 35), (7.2, 42), (6.6, 42.4), (5.6, 40.4), seg=28)
     P['yellow'].append(at(cup, y=16.5))
@@ -534,7 +539,7 @@ def s_rocket():
     P['dark'].append(at(lathe((5.4, 3.6), (4.4, 8), (6.4, 11.4), seg=28), y=18))
     P['white'].append(at(lathe((6.2, 10.6), (9.4, 17), (10.4, 27), (9.4, 39), (7.6, 46), seg=36), y=18))
     P['red'].append(at(lathe((7.7, 45.6), (5.6, 52), (3.2, 57.4), (1.2, 61.6), seg=36), y=18))
-    P['red'].append(at(revolve([(8.4, 18.4), (10.6, 19.4), (10.9, 21), (8.6, 22)], 36), y=18))
+    P['red'].append(at(revolve([(8.4, 17), (10.6, 19.4), (10.9, 21), (8.6, 22)], 36), y=18))
     for k in range(3):
         f = prism(Polygon([(7, 14), (16.4, 3.4), (16.8, 9), (9, 27), (7, 27)]), 'y', -1.5, 1.5)
         P['red'].append(at(f, y=18, rz=30 + 120 * k))
@@ -554,12 +559,12 @@ def s_duck():
         body.append([(-dx + r * 1.12 * math.cos(a) - (3.8 * max(0, -math.cos(a)) ** 3 * (h / 14)), 17.5 + r * .82 * math.sin(a), h + (3.4 * max(0, -math.cos(a)) ** 4 * (h / 14))) for a in np.linspace(0, TAU, 37)[:-1]])
     P['yellow'].append(loft(body))
     P['yellow'].append(at(ball(9.2, 28), x=5.6, y=17.5, z=27))
-    P['orange'].append(at(ball(4, 18), x=14.4, y=17.5, z=25.6, s=(1.25, 1.15, .55)))
+    P['orange'].append(at(ball(4, 18), x=14.4, y=17.5, z=25.6, s=(1.25, 1.15, .8)))
     for s in (1, -1):
         P['dark'].append(at(ball(1.7, 14), x=11.6, y=17.5 + s * 6.0, z=29.4))
         P['white'].append(at(ball(.7, 10), x=13.0, y=17.5 + s * 6.0, z=30.2))
         P['yellow'].append(at(ball(7.6, 20), x=-3, y=17.5 + s * 9.6, z=13, s=(1.2, .42, .75), ry=-12))
-    P['red'] = [at(lathe((7.4, 34), (6.6, 36), (2, 41), (1, 42), seg=20), x=4.8, y=17.5, z=-.5)]
+    P['red'] = [at(lathe((5.8, 32.6), (7.4, 34.4), (6.6, 36), (2, 41), (1, 42), seg=20), x=4.8, y=17.5, z=-.5)]
     return finish(P)
 
 

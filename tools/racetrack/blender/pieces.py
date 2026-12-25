@@ -123,6 +123,14 @@ def build():
         P['up' + nm] = piece('Climb ' + nm, chain(k + '%d', 3, side=side), line_of(f), [3, 3 * side, side, 1], sock=sockets(f, P3, t.spiral_h), joints=WJ(side), solid=1, low=0)
     P['downleft'] = reverse(P['upright'], 'Descend left')
     P['downright'] = reverse(P['upleft'], 'Descend right')
+    c = line(U, 50, lambda s: t.ramp(s, U))
+    P['steepup'] = piece('Steep ramp up', [['steep', 0, 0, 0, 0]], line_of(c), [2, 0, 0, 1], sock=sockets(c, [75], lambda s: t.ramp(s, U)), solid=1, low=0)
+    P['steepdown'] = reverse(P['steepup'], 'Steep ramp down')
+    for side, k, nm in ((1, 'hul', 'left'), (-1, 'hur', 'right')):
+        f = arc(75, 180, 60, side, h=t.hair_h)
+        P['hairup' + nm] = piece('Spiral up ' + nm, chain(k + '%d', 2, r=75.0, deg=90, side=side), line_of(f), [0, 2 * side, 2, 1], sock=sockets(f, [t.HAIR / 4, t.HAIR * 3 / 4], t.hair_h), joints=[R([75, side * 75, side * 90])], solid=1, low=0)
+    P['hairdownleft'] = reverse(P['hairupright'], 'Spiral down left')
+    P['hairdownright'] = reverse(P['hairupleft'], 'Spiral down right')
     P['bankleft'] = piece('Banked left', chain('bank%d', 3), line_of(WIDE(1), t.bank_k), [3, 3, 1, 0], joints=WJ(1), solid=1, low=0)
     P['bankright'] = reverse(P['bankleft'], 'Banked right')
     h = line(U, 50, t.hump_h)
@@ -131,9 +139,10 @@ def build():
     a = line_of(j, step=5.0)
     P['jump'] = piece('Shark jump', [['jump1', 0, 0, 0, 0], ['jump2', U, 0, 0, 0], ['jump1', 3 * U, 0, 0, 180]],
                       a + [[U + 0.1, 0, T, 0, 0], [2 * U - 0.1, 0, T, 0, 0]] + [[3 * U - q[0], 0, q[2], 0, 0] for q in a[::-1]], [6, 0, 0, 0], gap=[U, 2 * U], joints=[[U, 0, 0], [2 * U, 0, 0]], solid=1, low=0)
-    P['loop'] = piece('Loop', [['loop1', 0, 0, 0, 0], ['loop2', U, 0, 0, 0], ['loop3', 225, 0, 0, 0], ['loop2', 2 * U, 0, 0, 180], ['loop1', 3 * U, 0, 0, 180]], [], [6, 0, 0, 0],
-                      frames=loop_frames(), joints=[[U, -40, 0], [2 * U, 40, 0]], extra=[['loopkey', 4]])
-    return P
+    if LANES < 3:
+        P['loop'] = piece('Loop', [['loop1', 0, 0, 0, 0], ['loop2', U, 0, 0, 0], ['loop3', 225, 0, 0, 0], ['loop2', 2 * U, 0, 0, 180], ['loop1', 3 * U, 0, 0, 180]], [], [6, 0, 0, 0],
+                          frames=loop_frames(), joints=[[U, -40, 0], [2 * U, 40, 0]], extra=[['loopkey', 4]])
+    return {k: v for k, v in P.items() if all(q[0] in t.PARTS for q in v['parts'])}
 
 
 if __name__ == '__main__':

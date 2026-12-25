@@ -18,10 +18,67 @@
         m.out = { v: v, i: idx };
         return m.out;
       }
+      // The points and triangles of each colour of a part or prop, with the choices of the Parametric tab worked in.
+      var shaped = {};
+      function meshOfShape(kind, id) {
+        var key = kind + ':' + id, D, M, out;
+        if (shaped[key]) return shaped[key];
+        D = (kind === 'part' ? PARTS : PROPS)[id]; M = D.mesh; out = shaped[key] = {};
+        Object.keys(M).forEach(function (role) {
+          var m = unpack(M[role]), f = null, tower = /^(tower|storey|braced|post|foot)$/.test(id), i, v;
+          if (kind === 'part' && role === 'line' && !opt.lines && id !== 'start') return;
+          if (kind === 'part') {
+            if (tower) { if (legK !== 1 || (opt.fit !== 1 && id !== 'foot' && id !== 'tower')) f = towerPoint(id); } else if (opt.fit !== 1 && (role === 'road' || role === 'support') && D.tabs.length) f = tabPoint(D.tabs);
+          } else if (opt.lanes !== 2) f = PROPS[id].kind === 'over' ? gatePoint : PROPS[id].kind === 'road' && !PROPS[id].half ? rampPoint : null;
+          if (M[role].b && opt.rails !== 1) {
+            var bits = atob(M[role].b), dz = opt.rails ? 6 : -4.4;
+            v = new Float32Array(m.v);
+            for (i = 0; i < v.length / 3; i++) if (bits.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1) v[i * 3 + 2] += dz;
+            m = { v: v, i: m.i };
+          }
+          if (f) { v = new Float32Array(m.v); for (i = 0; i < v.length; i += 3) f(v, i, D.stand ? 2 : 1.5); m = { v: v, i: m.i }; }
+          out[role] = m;
+        });
+        return out;
+      }
+      var FIT_BY = [0.08, 0, -0.1]; // the air round a puzzle tab is 0.22 mm; a snug tab grows by this much on each side, a loose one shrinks
+      function tabPoint(tabs) { // the tabs reach out past the end of the plate, on the right-hand side of the joint
+        var TABS = { 1: [9], 2: [17], 3: [17, 36], 4: [17, 52] }[opt.lanes], by = FIT_BY[opt.fit];
+        return function (v, i) {
+          tabs.forEach(function (t) {
+            var c = Math.cos(t[2] * DEG), s = Math.sin(t[2] * DEG), dx = v[i] - t[0], dy = v[i + 1] - t[1], out = c * dx + s * dy, w = c * dy - s * dx;
+            if (out < 0.3 || out > 9.5) return;
+            TABS.forEach(function (y) {
+              var d = w + y;
+              if (Math.abs(d) > 8) return;
+              var a = out > 6 ? by : 0, b = d > 0 ? by : -by;
+              v[i] += c * a - s * b; v[i + 1] += s * a + c * b;
+            });
+          });
+        };
+      }
+      function towerPoint(id) { // thinner or thicker legs, and the keys on top of a storey
+        var by = opt.fit === 1 || id === 'foot' || id === 'tower' ? 0 : FIT_BY[opt.fit];
+        return function (v, i) {
+          v[i] *= legK;
+          if (by && v[i + 2] > LEVEL + 0.4) { var y = v[i + 1], c = id === 'post' ? 0 : y > 0 ? LEG : -LEG; v[i + 1] = y + (y > c ? by : -by); if (v[i + 2] > LEVEL + 5) v[i + 2] += by; }
+        };
+      }
+      function gatePoint(v, i, most) { // a gate over another road width: the feet stay as they are, the rest between them grows or shrinks
+        var y = v[i + 1], a = Math.abs(y), k = (HW + 2) / 40;
+        v[i + 1] = a < 40 ? y * k : y + (y > 0 ? 1 : -1) * (HW - 38);
+        if (v[i + 2] > 14) v[i + 2] = 14 + (v[i + 2] - 14) * clamp(k, 0.8, most);
+      }
+      function rampPoint(v, i) { v[i + 1] *= (HW - 4.4) / 33.6; } // ramps and bumps go from rail to rail
+      function reshape() { // a choice changed: forget every shape made with the old one
+        shaped = {}; propSize = {};
+        Object.keys(shapes).forEach(function (k) { if (/^(part|prop):/.test(k)) { if (shapes[k].geo) shapes[k].geo.dispose(); delete shapes[k]; } });
+      }
+
       // Smooth shading that keeps edges sharper than 38 degrees: { pos, nor, idx }.
       function shade(m) {
         if (m.sh) return m.sh;
-        var P = unpack(m).v, I = unpack(m).i, nt = I.length / 3, nv = P.length / 3, fn = new Float32Array(I.length), un = new Float32Array(I.length), at = [], i, k, cos = Math.cos(38 * PI / 180);
+        var P = m.v, I = m.i, nt = I.length / 3, nv = P.length / 3, fn = new Float32Array(I.length), un = new Float32Array(I.length), at = [], i, k, cos = Math.cos(38 * PI / 180);
         for (i = 0; i < nv; i++) at.push([]);
         for (i = 0; i < nt; i++) {
           var a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
@@ -67,10 +124,16 @@
 
       // One drawable shape of a part, prop or car: all its colours in one geometry (range = where each colour starts).
       var shapes = {};
+      function meshesOf(kind, id) {
+        if (kind === 'part' || kind === 'prop') return meshOfShape(kind, id);
+        var M = kind === 'car' ? CARS[id].mesh : CARS[id].wheel, out = {};
+        Object.keys(M).forEach(function (r) { out[r] = unpack(M[r]); });
+        return out;
+      }
       function shapeOf(kind, id) {
         var key = kind + ':' + id, S = shapes[key];
         if (S) return S;
-        var src = kind === 'part' ? PARTS[id].mesh : kind === 'prop' ? PROPS[id].mesh : kind === 'car' ? CARS[id].mesh : CARS[id].wheel, pos = [], nor = [], idx = [], range = [];
+        var src = meshesOf(kind, id), pos = [], nor = [], idx = [], range = [];
         Object.keys(src).forEach(function (role) {
           var s = shade(src[role]), base = pos.length / 3, i;
           range.push([role, base, base + s.pos.length / 3]);

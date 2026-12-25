@@ -161,7 +161,7 @@
       }
 
       // ---- the race ----
-      function trackKey() { var s = items.map(function (i) { return [i.id, i.x, i.y, i.z, i.r].join(); }).sort().join(';'), h = 7, i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+      function trackKey() { var s = (opt.lanes === 2 ? '' : opt.lanes + ':') + items.map(function (i) { return [i.id, i.x, i.y, i.z, i.r].join(); }).sort().join(';'), h = 7, i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
       function bestOf(k, v) {
         try { var d = JSON.parse(localStorage.getItem(BEST) || '{}'); if (v === undefined) return d[k] || 0; if (!d[k] || v < d[k]) { delete d[k]; d[k] = v; var L = Object.keys(d); while (L.length > 40) delete d[L.shift()]; localStorage.setItem(BEST, JSON.stringify(d)); } return d[k]; } catch (e) { return v || 0; }
       }
@@ -196,7 +196,7 @@
         if (!dust) { var im = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: 0.85 }), 140), i; im.frustumCulled = false; dust = { m: im, list: [], next: 0 }; for (i = 0; i < 140; i++) { dust.list.push({}); im.setColorAt(i, new T.Color('#fff')); } }
         table.add(dust.m);
         if (!C.closed) { // a sprint gets its own finish line
-          var fl = sampleAt(C, C.finish, {}), tx = canvasTex(128, 32, function (g) { for (var a = 0; a < 16; a++) for (var b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff' : '#111'; g.fillRect(a * 8, b * 8, 8, 8); } }), fm = new T.Mesh(new T.PlaneGeometry(68, 17), new T.MeshBasicMaterial({ map: tx }));
+          var fl = sampleAt(C, C.finish, {}), tx = canvasTex(128, 32, function (g) { for (var a = 0; a < 16; a++) for (var b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff' : '#111'; g.fillRect(a * 8, b * 8, 8, 8); } }), fm = new T.Mesh(new T.PlaneGeometry(HW * 2 - 8, 17), new T.MeshBasicMaterial({ map: tx }));
           fm.position.set(fl.x, fl.y, fl.z + 0.9); fm.rotation.z = fl.a - PI / 2; table.add(fm); G.line = fm;
         }
         S3.controls.enabled = false; S3.camera.fov = 58; S3.camera.near = 6; S3.camera.updateProjectionMatrix();
@@ -210,13 +210,14 @@
         gm.map.innerHTML = '<svg viewBox="' + [x0 - w * 1.6, y0 - w * 1.6, x1 - x0 + w * 3.2, y1 - y0 + w * 3.2].join(' ') + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="' + w * 0.8 + '" stroke-linejoin="round"/></svg>';
         G.dots = []; G.dotR = w * 0.95;
       }
+      function gridLane(k) { return opt.lanes === 2 ? (k % 2 ? 14 : -14) : 33.6 * (k % opt.lanes - (opt.lanes - 1) / 2) * 0.8; }
       function grid() { // cars on their marks
         var C = G.C, n = C.closed ? rivals : Math.min(rivals, 1), others = Object.keys(CARS).filter(function (k) { return k !== car.id; }), cols = PAINTS.map(function (p) { return p[0]; }).filter(function (c) { return c !== car.color; }), i, svgBox = gm.map.firstChild;
         (G.cars || []).forEach(function (c) { table.remove(c.look.g); table.remove(c.look.blob); });
         G.dots.forEach(function (d) { svgBox.removeChild(d); });
         G.dots = []; G.cars = [];
         for (i = 0; i <= n; i++) {
-          var id = i ? others[(i - 1) % 2] : car.id, slot = i ? i - 1 : n, c = newCar(C, id, wrapS(C, (C.closed ? 62 : 74) - slot * 27), slot % 2 ? 14 : -14, 0);
+          var id = i ? others[(i - 1) % 2] : car.id, slot = i ? i - 1 : n, c = newCar(C, id, wrapS(C, (C.closed ? 62 : 74) - slot * 27), clamp(gridLane(slot), -EDGE, EDGE), 0);
           c.run = -slot * 27; c.mood = Math.random(); c.me = !i; c.look = makeCar(id, i ? cols[i * 2 % cols.length] : car.color); c.color = i ? cols[i * 2 % cols.length] : car.color;
           G.cars.push(c);
           var d = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); d.setAttribute('r', G.dotR * (i ? 0.85 : 1.25)); d.setAttribute('fill', c.color); d.setAttribute('stroke', i ? '#06152d' : '#fff'); d.setAttribute('stroke-width', G.dotR * 0.35); G.dots.push(d);
@@ -310,13 +311,13 @@
         var need = 0;
         for (var i = 0; i < C.n; i += 4) { // the road just driven may be a whole hill higher; anything else that high is a bridge to look under
           var x = me.pos.x - C.x[i], y = me.pos.y - C.y[i], t = (x * dx + y * dy) / back, h;
-          if (t < 0.14 || t > 1.2 || Math.abs(x * dy - y * dx) > 46 || C.loop[i]) continue;
-          h = C.z[i] - me.pos.z + 38 * Math.abs(C.k[i]) + 9;
+          if (t < 0.14 || t > 1.2 || Math.abs(x * dy - y * dx) > HW + 8 || C.loop[i]) continue;
+          h = C.z[i] - me.pos.z + HW * Math.abs(C.k[i]) + 9;
           if (h > 4 && (h < 56 || (h < 150 && wrapS(C, me.s - i * C.step) < 330))) need = Math.max(need, 8 + (h - 2) / t);
         }
         for (i = 0; need < 46 && i < G.gates.length; i++) { // under a gate: duck below its beam
           var q = G.gates[i]; x = me.pos.x - q.x; y = me.pos.y - q.y; t = (x * dx + y * dy) / back;
-          if (t > -0.3 && t < 1.25 && Math.abs(x * dy - y * dx) < 40 && Math.abs(q.z - me.pos.z) < 40) return 38;
+          if (t > -0.3 && t < 1.25 && Math.abs(x * dy - y * dx) < HW + 2 && Math.abs(q.z - me.pos.z) < 40) return 38;
         }
         return Math.min(Math.max(up, need), 160);
       }

@@ -12,12 +12,18 @@ sys.path.insert(1, os.path.join(HERE, '../../vehicle-maker/blender'))
 from kit import *  # noqa: E402,F401,F403
 
 U = 150.0        # grid cell
-W = 76.0         # full width of the road
+LANES = int(os.environ.get('RACETRACK_LANES', '2'))   # the page has a set of track parts for each road width
+LANE = 33.6      # width of one lane
+W = LANE * LANES + 8.8   # full width of the road, rails included (76 mm with two lanes)
 HW = W / 2
+EL = HW - 9      # where the edge lines run
+MID = [LANE * (i - LANES / 2) for i in range(1, LANES)]          # the lines between the lanes
+LANE_Y = [LANE * (i - (LANES - 1) / 2) for i in range(LANES)]    # the middle of each lane
 T = 3.6          # thickness of the road plate
 RAIL_W, RAIL_H = 4.4, 8.0
 LEVEL = 60.0     # height of one bridge level
-TAB_Y, TAB_L = 17.0, 8.5
+TABS, TAB_L = {1: (9.0,), 2: (17.0,), 3: (17.0, 36.0), 4: (17.0, 52.0)}[LANES], 8.5   # puzzle tabs at -y, their pockets at +y
+TAB_Y = TABS[0]
 FIT = 0.22       # air round a puzzle tab
 LUG_Y, LUG_OUT = HW, 7.0   # prop sockets stand 7 mm out from the road's edge
 LUG_FACE = HW + LUG_OUT
@@ -142,18 +148,35 @@ def place(ob, fr, out=1):
     return move(ob, x=fr.p[0], y=fr.p[1], z=fr.p[2], rz=a)
 
 
-def tab(fr, out, z=0.0):
-    return move(place(move(prism(tab_shape(), 'z', 0, T - 0.2), y=-TAB_Y), fr, out), z=z)
+JOINTS = []      # the ends of the part being made: [x, y, direction the tabs point]. The page grows or shrinks the tabs a little (Joint fit).
+FOOT = []        # points at the foot of the rails; the page moves all other rail points up or down (Rails)
 
 
-def socket(fr, out, z=0.0, roof=False, floor=-1.0):
-    sh = tab_shape(FIT).intersection(sbox(-20, -20, 20, 20))
-    ob = move(prism(sh, 'z', floor, T + (0.15 if roof else 1.0)), rz=180)     # points into the piece
-    if roof:                                                                # a 45 degree gable, so the pocket prints without supports
-        h = 7.6
-        g = prism(Polygon([(-h, T - 0.6), (h, T - 0.6), (h, T), (0, T + h), (-h, T)]), 'x', -TAB_L - FIT, 1)
-        ob = fuse(ob, g)
-    return move(place(move(ob, y=TAB_Y), fr, out), z=z)
+LINE_IN = 9.4 if LANES == 1 else 0.6    # the edge lines keep clear of the pockets
+
+
+def tab(fr, out, z=0.0, ys=TABS):
+    a = math.degrees(math.atan2(fr.r[1], fr.r[0])) - 90 + (0 if out > 0 else 180)
+    JOINTS.append([round(float(fr.p[0]), 3), round(float(fr.p[1]), 3), round((a + 180) % 360 - 180, 3)])
+    return move(place(join(*[move(prism(tab_shape(), 'z', 0, T - 0.2), y=-y) for y in ys]), fr, out), z=z)
+
+
+def foot(ob, idx=None):
+    """Remember the lowest points of a rail made by sweep() from the eight points of rail_prof (all points without idx)."""
+    FOOT.extend(tuple(ob.matrix_world @ v.co) for v in ob.data.vertices if idx is None or v.index % 8 in idx)
+    return ob
+
+
+def socket(fr, out, z=0.0, roof=False, floor=-1.0, ys=TABS):
+    def one():
+        sh = tab_shape(FIT).intersection(sbox(-20, -20, 20, 20))
+        ob = move(prism(sh, 'z', floor, T + (0.15 if roof else 1.0)), rz=180)     # points into the piece
+        if roof:                                                            # a 45 degree gable, so the pocket prints without supports
+            h = 7.6
+            g = prism(Polygon([(-h, T - 0.6), (h, T - 0.6), (h, T), (0, T + h), (-h, T)]), 'x', -TAB_L - FIT, 1)
+            ob = fuse(ob, g)
+        return ob
+    return move(place(join(*[move(one(), y=y) for y in ys]), fr, out), z=z)
 
 
 # ---------------------------------------------------------------- prop sockets

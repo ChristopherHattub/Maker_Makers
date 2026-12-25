@@ -10,7 +10,7 @@
   <script src="../vendor/three/OrbitControls.js"></script>
   <style>
     /* Builder overlay and race screen; the menu cards come from shared/generator.css (Garage). */
-    .rt-build .mm-view-buttons, .rt-build .mm-printcheck, .rt-build #mm-dims, .rt-build #mm-hint { display: none; }
+    .rt-build .mm-view-buttons, .rt-build .mm-printcheck, .rt-build #mm-dims, .rt-build #mm-hint, .rt-build #mm-colors-toggle { display: none; }
     .rt-over [hidden], .rt-over[hidden], .rt-game [hidden] { display: none !important; }
     .rt-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
     .rt-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-height: 52px; padding: 0.4rem 0.2rem; font: inherit; font-size: 0.62rem; line-height: 1.2; text-align: center; color: var(--bp-white); background: rgba(6, 21, 45, 0.8); border: 1px solid var(--bp-cyan-dim); cursor: pointer; }
@@ -31,6 +31,17 @@
     .rt-count { position: absolute; top: 4px; right: 4px; padding: 0.1rem 0.35rem; font-size: 0.72rem; font-weight: 700; color: #06152d; background: var(--bp-cyan); }
     .rt-over { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
     .rt-over button { pointer-events: auto; }
+    .rt-over.is-look .rt-corner .rt-tool:not(:last-child) { display: none; }
+    .rt-drop { position: absolute; left: 50%; top: 0.75rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.1rem; font-size: 0.85rem; color: #ffd9d4; background: rgba(72, 14, 22, 0.92); border: 2px dashed #ff7d6e; white-space: nowrap; }
+    .rt-drop svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .rt-drop.is-on { color: #fff; background: #c8322b; border-style: solid; }
+    .rt-chip { position: fixed; left: 0; top: 0; z-index: 60; width: 92px; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5)); }
+    .rt-chip[hidden] { display: none; }
+    .rt-chip img { display: block; width: 100%; }
+    .rt-dragging, .rt-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+    .rt-lift { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .rt-lift img { pointer-events: none; }
+    .racetrack #mm-body-model .mm-tile-pic svg { width: 100%; height: auto; }
     .rt-corner { position: absolute; left: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.35rem; }
     .rt-tool { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; color: var(--bp-cyan); background: rgba(6, 21, 45, 0.88); border: 1px solid var(--bp-cyan-dim); cursor: pointer; }
     .rt-tool:hover:not(:disabled) { border-color: var(--bp-cyan); }
@@ -106,7 +117,7 @@
   <script src="shared/models-racetrack.js"></script>
   <script>
     // Racetrack Builder: a toy racetrack from linkable pieces, and a race on it. Generated from tools/racetrack/src (models.js, track.js,
-    // drive.js, builder.js, game.js, print.js, config.js, page.css): edit those and run node tools/racetrack/build.mjs. See docs/racetrack-builder.md.
+    // drive.js, builder.js, drag.js, game.js, print.js, config.js, page.css): edit those and run node tools/racetrack/build.mjs. See docs/racetrack-builder.md.
     // The page layout, the viewport, the Color and Print tabs and the exports come from shared/generator-core.js.
     (function () {
       'use strict';
@@ -132,10 +143,67 @@
         m.out = { v: v, i: idx };
         return m.out;
       }
+      // The points and triangles of each colour of a part or prop, with the choices of the Parametric tab worked in.
+      var shaped = {};
+      function meshOfShape(kind, id) {
+        var key = kind + ':' + id, D, M, out;
+        if (shaped[key]) return shaped[key];
+        D = (kind === 'part' ? PARTS : PROPS)[id]; M = D.mesh; out = shaped[key] = {};
+        Object.keys(M).forEach(function (role) {
+          var m = unpack(M[role]), f = null, tower = /^(tower|storey|braced|post|foot)$/.test(id), i, v;
+          if (kind === 'part' && role === 'line' && !opt.lines && id !== 'start') return;
+          if (kind === 'part') {
+            if (tower) { if (legK !== 1 || (opt.fit !== 1 && id !== 'foot' && id !== 'tower')) f = towerPoint(id); } else if (opt.fit !== 1 && (role === 'road' || role === 'support') && D.tabs.length) f = tabPoint(D.tabs);
+          } else if (opt.lanes !== 2) f = PROPS[id].kind === 'over' ? gatePoint : PROPS[id].kind === 'road' && !PROPS[id].half ? rampPoint : null;
+          if (M[role].b && opt.rails !== 1) {
+            var bits = atob(M[role].b), dz = opt.rails ? 6 : -4.4;
+            v = new Float32Array(m.v);
+            for (i = 0; i < v.length / 3; i++) if (bits.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1) v[i * 3 + 2] += dz;
+            m = { v: v, i: m.i };
+          }
+          if (f) { v = new Float32Array(m.v); for (i = 0; i < v.length; i += 3) f(v, i, D.stand ? 2 : 1.5); m = { v: v, i: m.i }; }
+          out[role] = m;
+        });
+        return out;
+      }
+      var FIT_BY = [0.08, 0, -0.1]; // the air round a puzzle tab is 0.22 mm; a snug tab grows by this much on each side, a loose one shrinks
+      function tabPoint(tabs) { // the tabs reach out past the end of the plate, on the right-hand side of the joint
+        var TABS = { 1: [9], 2: [17], 3: [17, 36], 4: [17, 52] }[opt.lanes], by = FIT_BY[opt.fit];
+        return function (v, i) {
+          tabs.forEach(function (t) {
+            var c = Math.cos(t[2] * DEG), s = Math.sin(t[2] * DEG), dx = v[i] - t[0], dy = v[i + 1] - t[1], out = c * dx + s * dy, w = c * dy - s * dx;
+            if (out < 0.3 || out > 9.5) return;
+            TABS.forEach(function (y) {
+              var d = w + y;
+              if (Math.abs(d) > 8) return;
+              var a = out > 6 ? by : 0, b = d > 0 ? by : -by;
+              v[i] += c * a - s * b; v[i + 1] += s * a + c * b;
+            });
+          });
+        };
+      }
+      function towerPoint(id) { // thinner or thicker legs, and the keys on top of a storey
+        var by = opt.fit === 1 || id === 'foot' || id === 'tower' ? 0 : FIT_BY[opt.fit];
+        return function (v, i) {
+          v[i] *= legK;
+          if (by && v[i + 2] > LEVEL + 0.4) { var y = v[i + 1], c = id === 'post' ? 0 : y > 0 ? LEG : -LEG; v[i + 1] = y + (y > c ? by : -by); if (v[i + 2] > LEVEL + 5) v[i + 2] += by; }
+        };
+      }
+      function gatePoint(v, i, most) { // a gate over another road width: the feet stay as they are, the rest between them grows or shrinks
+        var y = v[i + 1], a = Math.abs(y), k = (HW + 2) / 40;
+        v[i + 1] = a < 40 ? y * k : y + (y > 0 ? 1 : -1) * (HW - 38);
+        if (v[i + 2] > 14) v[i + 2] = 14 + (v[i + 2] - 14) * clamp(k, 0.8, most);
+      }
+      function rampPoint(v, i) { v[i + 1] *= (HW - 4.4) / 33.6; } // ramps and bumps go from rail to rail
+      function reshape() { // a choice changed: forget every shape made with the old one
+        shaped = {}; propSize = {};
+        Object.keys(shapes).forEach(function (k) { if (/^(part|prop):/.test(k)) { if (shapes[k].geo) shapes[k].geo.dispose(); delete shapes[k]; } });
+      }
+
       // Smooth shading that keeps edges sharper than 38 degrees: { pos, nor, idx }.
       function shade(m) {
         if (m.sh) return m.sh;
-        var P = unpack(m).v, I = unpack(m).i, nt = I.length / 3, nv = P.length / 3, fn = new Float32Array(I.length), un = new Float32Array(I.length), at = [], i, k, cos = Math.cos(38 * PI / 180);
+        var P = m.v, I = m.i, nt = I.length / 3, nv = P.length / 3, fn = new Float32Array(I.length), un = new Float32Array(I.length), at = [], i, k, cos = Math.cos(38 * PI / 180);
         for (i = 0; i < nv; i++) at.push([]);
         for (i = 0; i < nt; i++) {
           var a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
@@ -181,10 +249,16 @@
 
       // One drawable shape of a part, prop or car: all its colours in one geometry (range = where each colour starts).
       var shapes = {};
+      function meshesOf(kind, id) {
+        if (kind === 'part' || kind === 'prop') return meshOfShape(kind, id);
+        var M = kind === 'car' ? CARS[id].mesh : CARS[id].wheel, out = {};
+        Object.keys(M).forEach(function (r) { out[r] = unpack(M[r]); });
+        return out;
+      }
       function shapeOf(kind, id) {
         var key = kind + ':' + id, S = shapes[key];
         if (S) return S;
-        var src = kind === 'part' ? PARTS[id].mesh : kind === 'prop' ? PROPS[id].mesh : kind === 'car' ? CARS[id].mesh : CARS[id].wheel, pos = [], nor = [], idx = [], range = [];
+        var src = meshesOf(kind, id), pos = [], nor = [], idx = [], range = [];
         Object.keys(src).forEach(function (role) {
           var s = shade(src[role]), base = pos.length / 3, i;
           range.push([role, base, base + s.pos.length / 3]);
@@ -216,14 +290,31 @@
       // ======================================================================================================
       // THE TRACK: which pieces lie where, what fits, bridge towers, props, the driving route and the loop closer.
       // Coordinates are the models' own: x and y on the table (y to the left of x), z up, in mm. A piece starts at a grid point
-      // (75 mm steps), heads one of four ways and stands on a level (60 mm each). See docs/racetrack-builder.md.
+      // (75 mm steps), heads one of four ways and stands on a level (60 mm each, up to six). See docs/racetrack-builder.md.
       // ======================================================================================================
-      var KIT = window.MM_RACETRACK, PIECES = KIT.pieces, PARTS = KIT.parts, PROPS = KIT.props, CARS = KIT.cars;
-      var HALF = KIT.U / 2, LEVEL = KIT.level, ROAD_T = KIT.T, FACE = KIT.face, TOP_LEVEL = 2, ROAD_R = 42, HEADROOM = 45;
+      var KIT = window.MM_RACETRACK, PIECES, PARTS, PROPS = KIT.props, CARS = KIT.cars;
+      var HALF = KIT.U / 2, LEVEL = KIT.level, ROAD_T = KIT.T, TOP_LEVEL = 6, HEADROOM = 45;
       var COS = [1, 0, -1, 0], SIN = [0, 1, 0, -1], DEG = PI / 180;
-      // Which pieces can take each other's place: same length, turn and climb.
-      Object.keys(PIECES).forEach(function (k) { PIECES[k].fits = PIECES[k].end.join(); });
+      // The Parametric tab: lanes 1 to 4; rails, fit and legs 0 to 2 (1 = normal); lines 0 or 1.
+      var opt = { lanes: 2, rails: 1, lines: 1, legs: 1, fit: 1 };
+      var HW, FACE, ROAD_R, LEG, EDGE, LANE_STEP, legK = 1; // half the road's width, the front of the clips, room beside the middle line, middle of a tower leg, how far a car can go sideways, steps between props side by side, thickness of the bridge legs
+      function kitOf(n) { return n === 2 ? KIT : (window.MM_RACETRACK_LANES || {})[n]; }
+      function useKit(n) { // the parts and pieces for n lanes; false when they are not loaded yet
+        var K = kitOf(n);
+        if (!K) return false;
+        PIECES = {}; PARTS = {};
+        Object.keys(KIT.pieces).forEach(function (k) { // fits: which pieces can take each other's place: same length, turn and climb
+          var p = PIECES[k] = Object.assign({}, KIT.pieces[k], K.pieces[k]);
+          p.fits = p.end.join(); p.no = K.pieces[k] ? 0 : p.parts.some(function (q) { return /^(tight|cross)/.test(q[0]); }) ? 3 : 2;
+        });
+        Object.keys(K.parts).forEach(function (k) { PARTS[k] = Object.assign({ pic: KIT.parts[k].pic }, K.parts[k]); });
+        HW = K.W / 2; FACE = K.face; ROAD_R = HW + 4; LEG = HW + 8.4; EDGE = HW - 18; LANE_STEP = 16.5;
+        roomCache = {}; propSize = {}; lengths = {}; items.forEach(function (i) { i.rk = i.bk = i.pk = ''; });
+        opt.lanes = n;
+        return true;
+      }
       var items = [], uid = 0, look = { theme: 'gp', colors: {} };
+      useKit(2);
 
       function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
       function turn(r, x, y) { return [COS[r] * x - SIN[r] * y, SIN[r] * x + COS[r] * y]; }
@@ -256,20 +347,21 @@
       }
 
       // ---- the room a piece needs: discs along its middle line, each with a lowest and highest point ----
-      var roomCache = {};
+      var roomCache;
       function roomOf(id) {
         if (roomCache[id]) return roomCache[id];
         var p = PIECES[id], out = [], i, last = null, low = isSolidLow(p);
         if (p.frames) {
           for (i = 25; i <= 425; i += 25) { var big = i >= 100 && i <= 350; out.push([i, 0, 0, big ? 190 : ROAD_T + HEADROOM, big ? 84 : ROAD_R]); }
         } else {
-          var A = p.path[0], Z = p.path[p.path.length - 1];
-          p.path.forEach(function (q) { // the discs reach past the ends of the plate, so the outer 30 mm are left out
-            if ((last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 14) || Math.hypot(q[0] - A[0], q[1] - A[1]) < 30 || Math.hypot(q[0] - Z[0], q[1] - Z[1]) < 30) return;
+          var A = p.path[0], Z = p.path[p.path.length - 1], cut = ROAD_R - 12;
+          p.path.forEach(function (q) { // the discs reach past the ends of the plate, so the outer ones are left out
+            if ((last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 14) || Math.hypot(q[0] - A[0], q[1] - A[1]) < cut || Math.hypot(q[0] - Z[0], q[1] - Z[1]) < cut) return;
             last = q;
             out.push([q[0], q[1], p.solid ? low : q[2] - ROAD_T, q[2] + HEADROOM, ROAD_R]);
           });
-          if (p.cross) for (i = -45; i <= 45; i += 15) out.push([75, i, 0, ROAD_T + HEADROOM, ROAD_R]);
+          if (p.gap) for (i = p.gap[0] + 14; i < p.gap[1]; i += 14) out.push([i, 0, 0, ROAD_T + HEADROOM, ROAD_R]);
+          if (p.cross) for (i = cut - 75; i <= 75 - cut + 0.01; i += (150 - 2 * cut) / 6) out.push([75, i, 0, ROAD_T + HEADROOM, ROAD_R]);
         }
         roomCache[id] = out;
         return out;
@@ -297,67 +389,137 @@
         ea.forEach(function (e) { eb.forEach(function (f) { if (e.x === f.x && e.y === f.y && e.z === f.z && (e.o + 2) % 4 === f.o) shared.push([e.x * HALF, e.y * HALF]); }); });
         for (i = 0; i < A.length; i++) {
           var p = A[i], near = false;
-          for (k = 0; k < shared.length; k++) if (Math.hypot(p[0] - shared[k][0], p[1] - shared[k][1]) < 84) near = true;
+          for (k = 0; k < shared.length; k++) if (Math.hypot(p[0] - shared[k][0], p[1] - shared[k][1]) < 2 * ROAD_R) near = true;
           if (near) continue;
           for (j = 0; j < B.length; j++) {
             var q = B[j], dx = p[0] - q[0], dy = p[1] - q[1], r = p[4] + q[4];
             if (dx * dx + dy * dy >= r * r || p[2] >= q[3] || q[2] >= p[3]) continue;
-            for (near = false, k = 0; k < shared.length; k++) if (Math.hypot(q[0] - shared[k][0], q[1] - shared[k][1]) < 84) near = true;
+            for (near = false, k = 0; k < shared.length; k++) if (Math.hypot(q[0] - shared[k][0], q[1] - shared[k][1]) < 2 * ROAD_R) near = true;
             if (!near) return true;
           }
         }
         return false;
       }
 
-      // ---- bridge towers: one under every joint of a raised piece, except where the top of a hill already carries the next plate ----
-      function towers(list) {
-        var T = {}, carried = {};
-        list.forEach(function (it) {
-          var p = PIECES[it.id], E = ends(it);
-          if (p.end[3] > 0) carried[E[1].x + ',' + E[1].y + ',' + E[1].z] = 1;
-          if (p.end[3] < 0) carried[E[0].x + ',' + E[0].y + ',' + E[0].z] = 1;
-        });
-        list.forEach(function (it) {
-          var p = PIECES[it.id], base = it.z + Math.min(0, p.end[3]);
-          ends(it).forEach(function (e) { if (e.z > 0 && !carried[e.x + ',' + e.y + ',' + e.z]) T[e.x * HALF + ',' + e.y * HALF + ',' + e.z] = { x: e.x * HALF, y: e.y * HALF, n: e.z, a: e.o % 2 * 90, u: it.u }; });
-          if (base > 0) (p.joints || []).forEach(function (j) { var w = toWorld(it, j[0], j[1], 0); T[w[0].toFixed(1) + ',' + w[1].toFixed(1) + ',' + base] = { x: w[0], y: w[1], n: base, a: j[2] + it.r * 90, u: it.u }; });
-        });
-        return Object.keys(T).map(function (k) { return T[k]; });
+      // ---- bridge towers: one under every joint of a raised piece. A tower is a stack of 60 mm storeys that click onto each other, so roads
+      // on several levels at the same spot share it. The road below may run through a storey, in line with the tower. The top end of a climb
+      // carries the next plate itself, but the climb stands on a tower of its own when it starts above the table. ----
+      function pathOf(it) { // the middle line on the table: [x, y, lowest, highest point of what is there]
+        var key = it.id + it.x + ',' + it.y + ',' + it.z + ',' + it.r;
+        if (it.pk !== key) {
+          var p = PIECES[it.id], L = (p.frames || p.path).map(function (q) { return [q[0], q[1], q[2]]; }), i;
+          if (p.cross) for (i = -75; i <= 75; i += 7.5) L.push([75, i, ROAD_T]);
+          if (p.gap) for (i = p.gap[0] + 8; i < p.gap[1]; i += 8) L.push([i, 0, ROAD_T]);
+          it.pk = key;
+          it.pv = L.map(function (q) { var w = toWorld(it, q[0], q[1], 0); return [w[0], w[1], w[2] + (p.frames ? 0 : p.solid ? isSolidLow(p) : q[2] - ROAD_T), w[2] + q[2] + HEADROOM]; });
+        }
+        return it.pv;
       }
-      function towersClash(list) { // a leg on somebody's road?
-        return towers(list).some(function (t) {
-          var c = Math.cos(t.a * DEG), s = Math.sin(t.a * DEG);
-          return [-46, 46].some(function (d) {
-            var x = t.x - s * d, y = t.y + c * d;
-            return list.some(function (it) {
-              var b = roomBox(it);
-              if (x < b[0] - 9 || x > b[2] + 9 || y < b[1] - 9 || y > b[3] + 9) return false;
-              return room(it).some(function (q) { return q[2] < t.n * LEVEL - 8 && Math.hypot(q[0] - x, q[1] - y) < q[4] + 7; });
-            });
+      function clipsOf(it) { return (PIECES[it.id].sock || []).map(function (s) { var a = placeOf(it, 'L0', s), b = placeOf(it, 'R0', s); return [[a.x, a.y], [b.x, b.y]]; }); }
+      // The parts of a piece as [part, x, y, z, turn]. Where two climbs meet at the top, both lose the ledge that carries a flat plate.
+      function partsOf(it, M) {
+        var p = PIECES[it.id], d = p.end[3], m, q;
+        if (!d) return p.parts;
+        m = (M || endMap(items))[endKey(ends(it)[d > 0 ? 1 : 0], true)]; q = m && get(m.u);
+        if (!q || !PIECES[q.id].end[3] || m.n !== (PIECES[q.id].end[3] > 0 ? 1 : 0)) return p.parts;
+        return p.parts.map(function (a) { return PARTS[a[0] + 'x'] ? [a[0] + 'x'].concat(a.slice(1)) : a; });
+      }
+      function towers(list) { // [{ x, y, a (degrees), n (storeys), u, parts: [[part, y in the tower's frame, z, turn]], bad }]
+        var S = {}, carried = {}, all = [];
+        function need(x, y, a, n, u) {
+          if (n <= 0) return;
+          a = ((Math.round(a * 100) / 100) % 180 + 180) % 180;
+          var k = Math.round(x * 5 + 0.03) + ',' + Math.round(y * 5 + 0.03) + ',' + Math.round(a), t = S[k];
+          if (!t) { t = S[k] = { x: x, y: y, a: a, n: 0, u: u, need: {}, parts: [] }; all.push(t); }
+          t.need[n] = 1; if (n > t.n) { t.n = n; t.u = u; }
+        }
+        list.forEach(function (it) {
+          var p = PIECES[it.id], E = ends(it), d = p.end[3];
+          if (d) { var e = E[d > 0 ? 1 : 0]; carried[e.x + ',' + e.y + ',' + e.z] = 1; }
+        });
+        list.forEach(function (it) {
+          var p = PIECES[it.id], d = p.end[3], base = it.z + Math.min(0, d);
+          ends(it).forEach(function (e, i) {
+            var top = d && i === (d > 0 ? 1 : 0);
+            if (top) need(e.x * HALF, e.y * HALF, e.o % 2 * 90, base, it.u); // under the high end of the climb itself
+            else if (!carried[e.x + ',' + e.y + ',' + e.z]) need(e.x * HALF, e.y * HALF, e.o % 2 * 90, e.z, it.u);
+          });
+          if (base > 0) (p.joints || []).forEach(function (j) { var w = toWorld(it, j[0], j[1], 0); need(w[0], w[1], j[2] + it.r * 90, base, it.u); });
+        });
+        all.forEach(function (t) {
+          var V = [], n, z;
+          list.forEach(function (it) {
+            var b = roomBox(it);
+            if (t.x < b[0] - 16 || t.x > b[2] + 16 || t.y < b[1] - 16 || t.y > b[3] + 16) return;
+            pathOf(it).forEach(function (q) { if (Math.hypot(q[0] - t.x, q[1] - t.y) < 13) V.push(q); });
+          });
+          var hits = function (lo, hi) { return V.some(function (q) { return q[2] < hi - 0.5 && q[3] > lo; }); };
+          for (n = 1; n <= t.n; n++) {
+            z = n * LEVEL;
+            if (hits(z - 9, z)) { // a climbing road is in the way of the beam
+              if (t.need[n]) t.bad = true;
+              t.parts.push(['post', LEG, z - LEVEL, 0], ['post', -LEG, z - LEVEL, 180]);
+            } else t.parts.push([n === t.n ? 'tower' : hits(z - LEVEL + 1, z - 9) ? 'storey' : 'braced', 0, z - LEVEL, 0]);
+          }
+        });
+        all.forEach(function (t, i) { // tall towers get wide feet where there is room
+          if (t.n < 2) return;
+          [1, -1].forEach(function (k) {
+            var pts = [[-31, LEG], [31, LEG], [-31, LEG + 7], [31, LEG + 7], [-31, LEG + 14], [31, LEG + 14], [-16, LEG + 12], [16, LEG + 12], [-28, LEG + 20], [28, LEG + 20], [0, LEG + 21], [-13, LEG - 5], [13, LEG - 5]].map(function (q) { return spot(t, q[0] * legK, k * q[1]); });
+            if (pts.some(function (q) { return onRoad(q, list, 20, 2) || all.some(function (o, j) { return (j !== i && inLeg(o, q, 2)) || (o.feet || []).some(function (f) { return (j !== i || f !== k) && inFoot(o, f, q); }); }); })) return;
+            (t.feet = t.feet || []).push(k);
+            t.parts.push(['foot', k * LEG, 0, k > 0 ? 0 : 180]);
           });
         });
+        return all;
       }
+      function spot(t, x, y) { var c = Math.cos(t.a * DEG), s = Math.sin(t.a * DEG); return [t.x + c * x - s * y, t.y + s * x + c * y]; }
+      function local(t, q) { var c = Math.cos(t.a * DEG), s = Math.sin(t.a * DEG), x = q[0] - t.x, y = q[1] - t.y; return [c * x + s * y, c * y - s * x]; }
+      function inLeg(t, q, g) { var p = local(t, q); return Math.abs(p[0]) < 8 * legK + g && Math.abs(Math.abs(p[1]) - LEG) < 6 + g; }
+      function inFoot(t, k, q) { var p = local(t, q); return Math.abs(p[0]) < 31 * legK + 1 && p[1] * k > LEG - 6 && p[1] * k < LEG + 22; }
+      function legPoints(t) { var L = []; [-LEG - 6, -LEG, -LEG + 6, LEG - 6, LEG, LEG + 6].forEach(function (y) { L.push(spot(t, -8 * legK, y), spot(t, 8 * legK, y)); }); return L; }
+      function onRoad(q, list, high, g) { // is there a road (or one of its clips) over this point, lower than high?
+        return list.some(function (it) {
+          var b = roomBox(it), r = HW + g;
+          if (q[0] < b[0] - 12 || q[0] > b[2] + 12 || q[1] < b[1] - 12 || q[1] > b[3] + 12) return false;
+          return pathOf(it).some(function (p) { return p[2] < high && Math.abs(p[0] - q[0]) < r && Math.hypot(p[0] - q[0], p[1] - q[1]) < r; }) || (it.z + Math.min(0, PIECES[it.id].end[3])) * LEVEL < high && clipsOf(it).some(function (c) { return c.some(function (f) { return Math.hypot(f[0] - q[0], f[1] - q[1]) < 12; }); });
+        });
+      }
+      function towersClash(list) { // a leg on somebody's road or in another leg, or a beam in the way of a climb?
+        var A = towers(list);
+        return A.some(function (t, i) { return t.bad || legPoints(t).some(function (q) { return onRoad(q, list, t.n * LEVEL + 8, 0.3) || A.some(function (o, j) { return j > i && inLeg(o, q, 0.3); }); }); });
+      }
+      function legsIn(A, q) { // is a tower leg inside the prop?
+        var P = PROPS[q.id], b, w;
+        if (P.kind === 'road') return false;
+        b = sizeOfProp(q.id); w = placeOf(q.it, q.slot);
+        return legHits(A, footprint(q)) || A.some(function (t) { return w.z < t.n * LEVEL + 8 && legPoints(t).some(function (p) { var l = local(w, p); return l[0] > b[0] - 3 && l[0] < b[3] + 3 && (P.kind === 'over' ? Math.abs(l[1]) > FACE - 3 && Math.abs(l[1]) < b[4] + 2 : l[1] > -1 && l[1] < b[4] + 3); }); });
+      }
+      function legHits(A, F) { return A.some(function (t) { return F.some(function (f) { return f[2] < t.n * LEVEL + 8 && (inLeg(t, f, 3) || (f[2] < 22 && (t.feet || []).some(function (k) { return inFoot(t, k, f); }))); }); }); }
 
       // Why a piece can not go there ('' when it can).
       function whyNot(it, skip) {
         var p = PIECES[it.id], z1 = it.z + p.end[3], others = items.filter(function (o) { return o.u !== skip && o.u !== it.u; });
-        if (z1 < 0) return 'Already on the table';
+        if (p.no) return 'Only with up to ' + p.no + ' lanes';
+        if (z1 < 0) return it.z ? 'It needs one more level below' : 'Already on the table';
         if (z1 > TOP_LEVEL || it.z > TOP_LEVEL) return 'That is as high as it goes';
         if ((it.id === 'loop' || it.id === 'jump') && it.z > 0) return 'Only on the table';
         if (it.id === 'start' && others.some(function (o) { return o.id === 'start'; })) return 'One start line is enough';
         if (others.some(function (o) { return roadsClash(it, o); })) return 'Another piece is in the way';
-        if (others.concat([it]).some(function (o) { return o.z + PIECES[o.id].end[3] > 0 || o.z > 0; }) && towersClash(others.concat([it]))) return 'A bridge leg would stand on the road';
+        var all = others.concat([it]), tall = all.some(function (o) { return o.z + PIECES[o.id].end[3] > 0 || o.z > 0; });
+        if (tall && towersClash(all)) return 'A bridge leg would stand on the road';
         if (others.some(function (o) { return propsOf(o).some(function (q) { return propHits(q, [it]); }); })) return 'A prop is in the way';
+        if (tall) { var A = towers(all); if (all.some(function (o) { return propsOf(o).some(function (q) { return legsIn(A, q); }); })) return 'A prop is in the way of a bridge leg'; }
         return '';
       }
       function pieceAt(id, e) { return { u: 0, id: id, x: e.x, y: e.y, z: e.z, r: e.o, props: {} }; }
 
       // ---- props: every clip-on spot (sock) of a piece has a road slot (r), one over the road (o) and one on each side (L, R) ----
-      var propSize = {};
+      var propSize;
       function sizeOfProp(id) { // [xmin, ymin, zmin, xmax, ymax, zmax] of the model
         if (!propSize[id]) {
-          var b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], M = PROPS[id].mesh;
-          Object.keys(M).forEach(function (r) { var v = unpack(M[r]).v; for (var i = 0; i < v.length; i++) { var k = i % 3; if (v[i] < b[k]) b[k] = v[i]; if (v[i] > b[k + 3]) b[k + 3] = v[i]; } });
+          var b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], M = meshOfShape('prop', id);
+          Object.keys(M).forEach(function (r) { var v = M[r].v; for (var i = 0; i < v.length; i++) { var k = i % 3; if (v[i] < b[k]) b[k] = v[i]; if (v[i] > b[k + 3]) b[k + 3] = v[i]; } });
           propSize[id] = b;
         }
         return propSize[id];
@@ -367,15 +529,19 @@
         var P = PROPS[id], p = PIECES[it.id], out = [];
         (p.sock || []).forEach(function (s, i) {
           var used = it.props, high = it.z * LEVEL + s[4];
+          if (opt.lanes === 1 && P.act === 'block') return; // nobody could pass
+          if (P.stand && (high >= 20 || p.solid)) return; // the tunnel stands on the table
+          if (P.deep > 10 && /^hair/.test(it.id)) return; // too deep for the tight, steep bend
           if (P.kind === 'road') { if (FLAT[it.id] === 2 || (FLAT[it.id] === 1 && P.half && P.len <= 34)) out.push('r' + i); } else if (P.kind === 'over') { if (!used['L' + i] && !used['R' + i]) out.push('o' + i); } else if (!used['o' + i] && (high < 20 || P.d <= 24)) out.push('L' + i, 'R' + i);
         });
         return out.filter(function (k) { return !it.props[k]; });
       }
       var driveDir = {}; // u -> 1 or -1: which way the race goes through a piece (ramps and arrows point along)
-      function placeOf(it, slot) { // where a prop stands: its zero point, its turn (degrees)
-        var s = PIECES[it.id].sock[+slot.slice(1)], k = slot[0], w = toWorld(it, s[1], s[2], s[4]), a = it.r * 90 + s[3], q = it.props[slot];
+      function lanesOut(q) { return clamp(q ? q.lane || 0 : 0, 1 - opt.lanes, opt.lanes - 1) * LANE_STEP; } // how far left of the middle a road prop stands
+      function placeOf(it, slot, sock) { // where a prop stands: its zero point, its turn (degrees)
+        var s = sock || PIECES[it.id].sock[+slot.slice(1)], k = slot[0], w = toWorld(it, s[1], s[2], s[4]), a = it.r * 90 + s[3], q = it.props[slot];
         if (k === 'r') {
-          var lane = q ? q.lane || 0 : 0, L = 19 * lane, back = driveDir[it.u] === -1;
+          var L = lanesOut(q), back = driveDir[it.u] === -1;
           return { x: w[0] - Math.sin(a * DEG) * L, y: w[1] + Math.cos(a * DEG) * L, z: w[2] + ROAD_T + 0.4, a: a + (back ? 180 : 0) };
         }
         if (k === 'o') return { x: w[0], y: w[1], z: w[2], a: a + (driveDir[it.u] === -1 ? 0 : 180) }; // its face looks at the cars that come
@@ -386,31 +552,34 @@
       function footprint(q) { // points on the table under the prop, with its lowest and highest point
         var P = PROPS[q.id], b = sizeOfProp(q.id), w = placeOf(q.it, q.slot), c = Math.cos(w.a * DEG), s = Math.sin(w.a * DEG), out = [], x, y;
         if (P.kind === 'road') return out;
-        for (x = b[0]; x <= b[3] + 0.01; x += Math.max(4, (b[3] - b[0]) / 5)) {
-          for (y = b[1]; y <= b[4] + 0.01; y += Math.max(4, (b[4] - b[1]) / 12)) {
+        var nx = Math.ceil(Math.min(8, (b[3] - b[0]) / 4)), ny = Math.ceil(Math.min(opt.lanes * 9, (b[4] - b[1]) / 4)), i, j;
+        for (i = 0; i <= nx; i++) {
+          for (j = 0; j <= ny; j++) {
+            x = b[0] + (b[3] - b[0]) * i / nx; y = b[1] + (b[4] - b[1]) * j / ny;
             if (P.kind === 'over' ? Math.abs(y) < FACE + 1 : y < 1) continue; // the clip itself reaches into the road's socket
             out.push([w.x + c * x - s * y, w.y + s * x + c * y, w.z, w.z + b[5]]);
           }
         }
-        if (P.kind === 'over') for (y = -30; y <= 30; y += 15) out.push([w.x - s * y, w.y + c * y, w.z + 40, w.z + b[5], 1]);
+        if (P.kind === 'over') for (y = 8 - HW; y <= HW - 7.9; y += (HW - 8) / 2) out.push([w.x - s * y, w.y + c * y, w.z + 40, w.z + b[5], 1]);
         return out;
       }
       function propHits(q, list) {
         var F = footprint(q);
         return list.some(function (it) {
-          var b = roomBox(it), R = room(it);
+          var b = roomBox(it), R = pathOf(it), r2 = HW + 1.2;
           return F.some(function (f) {
             if (f[4] && it === q.it) return false;
-            if (f[0] < b[0] || f[0] > b[2] || f[1] < b[1] || f[1] > b[3]) return false;
-            return R.some(function (r) { return Math.hypot(r[0] - f[0], r[1] - f[1]) < r[4] - 1 && r[2] < f[3] && f[2] < r[3] - (f[4] ? 12 : 0); });
+            if (f[0] < b[0] - 9 || f[0] > b[2] + 9 || f[1] < b[1] - 9 || f[1] > b[3] + 9) return false;
+            if (it !== q.it && f[2] < (it.z + 1) * LEVEL && f[3] > it.z * LEVEL && clipsOf(it).some(function (c) { return c.some(function (k) { return Math.hypot(k[0] - f[0], k[1] - f[1]) < 11.5; }); })) return true;
+            return R.some(function (r) { return Math.abs(r[0] - f[0]) < r2 && Math.hypot(r[0] - f[0], r[1] - f[1]) < r2 && r[2] < f[3] && f[2] < r[3] - (f[4] ? 12 : 0); });
           });
         });
       }
       function propOk(q) {
         if (PROPS[q.id].kind === 'road') return true;
         if (propHits(q, items)) return false;
-        var F = footprint(q), T = towers(items);
-        if (T.some(function (t) { var c = Math.cos(t.a * DEG), s = Math.sin(t.a * DEG); return [-46, 46].some(function (d) { return F.some(function (f) { return Math.hypot(t.x - s * d - f[0], t.y + c * d - f[1]) < 11 && f[2] < t.n * LEVEL; }); }); })) return false;
+        var F = footprint(q);
+        if (legsIn(towers(items), q)) return false;
         return !items.some(function (it) { return propsOf(it).some(function (o) { if ((o.it === q.it && o.slot === q.slot) || PROPS[o.id].kind === 'road') return false; var G = footprint(o); return F.some(function (f) { return G.some(function (g) { return Math.hypot(f[0] - g[0], f[1] - g[1]) < 7 && f[2] < g[3] && g[2] < f[3]; }); }); }); });
       }
 
@@ -437,7 +606,7 @@
         R.list.forEach(function (q) { if (driveDir[q.it.u] === undefined) driveDir[q.it.u] = q.from === 1 || q.from === 3 ? -1 : 1; });
         return R;
       }
-      var lengths = {};
+      var lengths;
       function lengthOf(id) {
         if (!lengths[id]) {
           var P = PIECES[id].frames || PIECES[id].path, L = 0;
@@ -471,7 +640,9 @@
       function connect(a, b, opt) {
         opt = opt || {};
         var goal = { x: b.x, y: b.y, z: b.z, o: (b.o + 2) % 4 }, SET = ['straight', 'wideleft', 'wideright', 'left', 'right', 'sl', 'sr'], open = [], seen = {}, tries = 0, limit = opt.limit || 9000;
-        if (a.z !== b.z || opt.hills) SET = SET.concat(['up', 'down', 'upleft', 'upright', 'downleft', 'downright']);
+        if (a.z !== b.z || opt.hills) SET = SET.concat(['up', 'down', 'upleft', 'upright', 'downleft', 'downright', 'steepup', 'steepdown']);
+        if (Math.abs(a.z - b.z) > 1) SET = SET.concat(['hairupleft', 'hairupright', 'hairdownleft', 'hairdownright']);
+        SET = SET.filter(function (k) { return !PIECES[k].no; });
         function guess(n) { return Math.hypot(n.x - goal.x, n.y - goal.y) * HALF + (n.o === goal.o ? 0 : 90) + Math.abs(n.z - goal.z) * 60; }
         function push(n) { // binary heap on f
           var i = open.push(n) - 1;
@@ -522,10 +693,18 @@
         { id: 'loop', name: 'Loop speedway', note: 'upside down', list: 'start:o0=gantry|straight:r0=boost,R0=stand|loop|wideleft:R1=tyres|wideleft|straight:r0=star,R0=garage|straight:o0=fire|straight:r0=kicker|straight:R0=podium|straight|wideleft:R1=rocket|wideleft' },
         { id: 'shark', name: 'Shark bay', note: 'mind the gap', list: 'start:o0=arch|straight:r0=boost,R0=stand|jump|bankleft|wideleft:R1=lighthouse|straight:r0=star,L0=duck|hump|straight:o0=dino|straight:r0=oil/1,R0=flags|straight|wideleft:R1=tyres|wideleft' },
         { id: 'mountain', name: 'Mountain pass', note: 'two levels up', list: 'start:o0=gantry|upleft|upleft|straight|straight:r0=star|downleft|downleft|straight:R0=pines' },
+        { id: 'cliff', name: 'Cliff climb', note: 'three levels up', list: 'start:o0=gantry|steepup|straight:r0=boost|wideleft:R1=flags|steepup|wideleft|steepup|straight:o0=arch|downleft|steepdown|steepdown|left' },
+        { id: 'spiral', name: 'Sky spiral', note: 'four levels up', list: 'start:o0=gantry|straight:r0=boost,R0=flags|hairupleft:R1=tyres|hairupleft|hairupleft|hairupleft|straight:o0=fire|wideleft|wideleft|steepdown|steepdown|downleft|steepdown|left:R0=rocket' },
+        { id: 'sky', name: 'Top of the world', note: 'six levels up', list: 'start:R0=rocket|hairupleft|hairupleft|hairupleft|hairupleft|hairupleft|hairupleft|straight:r0=star,o0=fire|steepdown|steepdown|wideright:L0=flags|steepdown|hairdownright|left|sr:r0=star|down|hairdownright' },
         { id: 'tile', hidden: true, list: 'loop' } // for the homepage picture, with a car on it (config.js)
       ];
       function setProps(it, txt) { // 'r0=star/1,R0=stand'
         txt.split(',').forEach(function (q) { var m = /^([roLR]\d)=(\w+)(?:\/(-?\d))?$/.exec(q.trim()); if (m && PROPS[m[2]] && slotsFor(it, m[2]).indexOf(m[1]) >= 0) { it.props[m[1]] = { id: m[2], lane: +m[3] || 0 }; } });
+      }
+      function canMake(id) { // some tracks need pieces that a wide road does not have, or lie too close together for it
+        var keep = items, u = uid, D = READY.filter(function (r) { return r.id === id; })[0], ok = !!D && D.list.split('|').every(function (t) { return !PIECES[t.split(':')[0]].no; }) && !!readyMade(id);
+        ok = ok && items.every(function (it) { return !whyNot(it); }); items = keep; uid = u; route();
+        return ok;
       }
       function readyMade(id) {
         var D = READY.filter(function (r) { return r.id === id; })[0], e = { x: 0, y: 0, z: 0, o: 0 }, later = [];
@@ -545,7 +724,7 @@
       // ---- surprise me: a random run of pieces, brought home by the loop closer, then dressed up ----
       function surprise(rnd) {
         rnd = rnd || Math.random;
-        var BAG = ['straight', 'straight', 'left', 'left', 'right', 'wideleft', 'wideleft', 'wideright', 'bankleft', 'bankright', 'sl', 'sr', 'hump', 'jump', 'loop', 'up', 'upleft', 'upright', 'down', 'down', 'downleft', 'downright'], keep = snapshot(), t, k, best = null;
+        var BAG = ['straight', 'straight', 'left', 'left', 'right', 'wideleft', 'wideleft', 'wideright', 'bankleft', 'bankright', 'sl', 'sr', 'hump', 'jump', 'loop', 'up', 'upleft', 'upright', 'steepup', 'hairupleft', 'hairupright', 'down', 'down', 'downleft', 'downright', 'steepdown', 'hairdownleft', 'hairdownright'], keep = snapshot(), t, k, best = null;
         for (t = 0; t < 24; t++) {
           newTrack();
           var e = ends(items[0])[1], n = 5 + Math.floor(rnd() * 6), used = {};
@@ -553,7 +732,7 @@
           for (k = 0; k < n; k++) {
             for (var j = 0; j < 12; j++) {
               var id = BAG[Math.floor(rnd() * BAG.length)], it = pieceAt(id, e);
-              if ((used[id] && /jump|loop|hump/.test(id)) || (e.z > 0 && k > n - 3 && !/^down/.test(id))) continue;
+              if ((used[id] && /jump|loop|hump/.test(id)) || (e.z > 0 && k > n - 3 && !/down/.test(id))) continue;
               if (Math.abs(ends(it)[1].x) > 10 || Math.abs(ends(it)[1].y) > 8 || whyNot(it)) continue;
               used[id] = 1; it.u = ++uid; items.push(it); e = ends(it)[1];
               break;
@@ -586,8 +765,9 @@
       function kit() {
         var N = {}, out = [];
         function add(kind, id, n) { var k = kind + ':' + id; if (!N[k]) { N[k] = { kind: kind, id: id, n: 0, name: (kind === 'part' ? PARTS : PROPS)[id].name }; out.push(N[k]); } N[k].n += n; }
-        items.forEach(function (it) { PIECES[it.id].parts.forEach(function (q) { add('part', q[0], 1); }); (PIECES[it.id].extra || []).forEach(function (q) { add('part', q[0], q[1]); }); });
-        towers(items).forEach(function (t) { add('part', 'tower' + t.n, 1); });
+        var E = endMap(items);
+        items.forEach(function (it) { partsOf(it, E).forEach(function (q) { add('part', q[0], 1); }); (PIECES[it.id].extra || []).forEach(function (q) { add('part', q[0], q[1]); }); });
+        towers(items).forEach(function (t) { t.parts.forEach(function (q) { add('part', q[0], 1); }); });
         items.forEach(function (it) { propsOf(it).forEach(function (q) { add('prop', q.id, 1); }); });
         return out;
       }
@@ -595,9 +775,9 @@
       // ======================================================================================================
       // DRIVING: the course as one long line and the cars on it. A car has a place along the line (s), a place across it
       // (d, left is plus) and a height, so it can slide into the rails, jump off ramps and drive round the loop. No drawing here:
-      // tools/racetrack/sweep.mjs races whole tracks without a screen.
+      // tools/racetrack/sweep.mjs races whole tracks without a screen. EDGE (track.js) is how far a car can go to the side: 20 mm with two lanes.
       // ======================================================================================================
-      var STEP = 5, GRAV = 760, EDGE = 20, LINE_S = 88, PACE = 0.76; // PACE: the race runs a little slower than real time, or a toy track would be over in a blink
+      var STEP = 5, GRAV = 760, LINE_S = 88, PACE = 0.76; // PACE: the race runs a little slower than real time, or a toy track would be over in a blink
       var CAR_STATS = { comet: { top: 505, acc: 330, grip: 1060, steer: 3.4 }, bolt: { top: 480, acc: 400, grip: 940, steer: 3.1 }, dune: { top: 455, acc: 450, grip: 1160, steer: 3.3 } };
 
       function buildCourse(R) {
@@ -625,7 +805,7 @@
           if (p.gap) C.gaps.push({ a: s0 + (back ? len - p.gap[1] : p.gap[0]), b: s0 + (back ? len - p.gap[0] : p.gap[1]), z: it.z * LEVEL });
           (p.sock || []).forEach(function (k, i) {
             var o = q.from < 2 && it.props['r' + i], f = o && PROPS[o.id];
-            if (f) C.props.push({ s: s0 + (back ? len - k[0] : k[0]), d: 19 * (o.lane || 0) * (back ? -1 : 1), id: o.id, act: f.act, len: f.len, half: f.half || 34, h: f.h, u: it.u, slot: 'r' + i, off: 0 });
+            if (f) C.props.push({ s: s0 + (back ? len - k[0] : k[0]), d: lanesOut(o) * (back ? -1 : 1), id: o.id, act: f.act, len: f.len, half: f.half || HW - 4, h: f.h, u: it.u, slot: 'r' + i, off: 0 });
           });
         });
         // even steps
@@ -722,7 +902,8 @@
           if (P.off > 0 || Math.abs(x) > P.len / 2 + 22) continue;
           if (P.act === 'boost') { if (Math.abs(x) < 26 && !c.air) { if (c.boost < 0.5) c.ev.push('boost'); c.boost = 1; c.v = Math.max(c.v, S.top * 0.9); } } else if (P.act === 'bumps') { if (Math.abs(x) < P.len / 2 && !c.air) c.v -= Math.max(0, c.v - 260) * 1.3 * dt; } else if (P.act === 'oil') { if (Math.abs(x) < P.len / 2 + 8 && Math.abs(side2) < P.half + 6 && c.spin <= 0 && !c.air && c.oil !== P) { c.spin = 0.75; c.oil = P; c.ev.push('oil'); } } else if (P.act === 'star') { if (Math.abs(side2) < P.half + 14) { P.off = 5; c.nitro = 1; c.stars++; c.ev.push('star'); } } else if (P.act === 'knock') { if (Math.abs(side2) < P.half + 11) { P.off = 7; P.hit = { v: c.v, side: Math.sign(-side2) || 1 }; c.v *= 0.86; c.ev.push('knock'); } } else if (P.act === 'block') {
             if (Math.abs(side2) < P.half + 8) {
-              var dir = Math.abs(P.d) > 6 ? -Math.sign(P.d) : side2 >= 0 ? 1 : -1;
+              var dir = side2 >= 0 ? 1 : -1;
+              if (Math.abs(P.d + dir * (P.half + 8)) > EDGE) dir = -dir; // no room between it and the rail
               if (x < 0 && c.v > 150) { c.ev.push('crash'); c.v *= 0.3; }
               c.d += dir * 120 * dt; c.v = Math.min(c.v, 190); c.psi *= 0.8;
             }
@@ -752,6 +933,11 @@
           c.lap++; c.lapT = 0; c.ev.push('lap');
         }
       }
+      function beside(d, room, c) { // a line past something at d: the nearer side with enough road, or as far off as the road allows
+        var a = d - room, b = d + room, okA = a >= -EDGE, okB = b <= EDGE;
+        if (okA && okB) return Math.abs(c.d - a) < Math.abs(c.d - b) ? a : b;
+        return okA ? a : okB ? b : (d > 1 || (d >= -1 && c.mood > 0.5) ? -0.9 : 0.9) * EDGE;
+      }
       // The other drivers: slow down for bends, keep off the oil and the barrels, fetch stars.
       function think(C, c, field, dt, pace) {
         var v2 = 1e9, i, d, k, want = c.lane === undefined ? (c.lane = c.d) : c.lane, w = { gas: true, brake: false, steer: 0, nitro: false };
@@ -765,19 +951,20 @@
         for (i = 0; i < C.props.length; i++) {
           var P = C.props[i], x2 = gapS(C, P.s, wrapS(C, c.s));
           if (P.off > 0 || x2 < 0 || x2 > 240) continue;
-          if (P.act === 'star') want = P.d; else if (P.act === 'oil' || P.act === 'knock' || P.act === 'block') { if (Math.abs(want - P.d) < P.half + 14) want = P.d > 0 ? -16 : P.d < 0 ? 16 : c.mood > 0.5 ? 18 : -18; }
+          if (P.act === 'star') want = P.d; else if (P.act === 'oil' || P.act === 'knock' || P.act === 'block') { if (Math.abs(want - P.d) < P.half + 14) want = beside(P.d, P.half + 16, c); }
         }
-        field.forEach(function (o) { var x = gapS(C, o.s, wrapS(C, c.s)); if (o !== c && x > 0 && x < 90 && Math.abs(o.d - want) < 20) want = o.d > 0 ? -15 : 15; });
+        field.forEach(function (o) { var x = gapS(C, o.s, wrapS(C, c.s)); if (o !== c && x > 0 && x < 90 && Math.abs(o.d - want) < 20) want = beside(o.d, 28, c); });
         c.aim = c.aim === undefined ? c.d : c.aim + (want - c.aim) * Math.min(1, dt * 3);
         var bend = sampleAt(C, c.s + 12, tmpA).c;
         w.steer = clamp((c.aim - c.d) * 0.055 - c.psi * 1.6 + bend * c.v * 0.36 / c.st.steer, -1, 1);
-        if (Math.random() < dt * 0.12) c.lane = Math.random() * 30 - 15;
+        if (Math.random() < dt * 0.12) c.lane = (Math.random() * 1.5 - 0.75) * EDGE;
         if (c.nitro > 0.9 && v2 > 520 && Math.random() < dt * 0.6) c.push = 0.8;
         if (c.push > 0) { c.push -= dt; w.nitro = true; }
         c.skill = pace;
         return w;
       }
       function bumpCars(C, field, dt) {
+        if (opt.lanes === 1) return; // no room to pass: the cars drive through each other
         for (var i = 0; i < field.length; i++) for (var j = i + 1; j < field.length; j++) {
           var a = field[i], b = field[j], x = gapS(C, a.s, b.s), y = a.d - b.d;
           if (a.sink > 0 || b.sink > 0 || Math.abs(x) > 44 || Math.abs(y) > 23 || Math.abs(a.y - b.y) > 16) continue;
@@ -798,11 +985,11 @@
       function svg(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
       var ICON = {
         undo: '<path d="M8 5 3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-4"/>', redo: '<path d="m16 5 4.500 4.500L16 14M20 9.500H10a5.500 5.500 0 0 0 0 11h4"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-        left: '<path d="M14 6l-6 6 6 6"/>', right: '<path d="m10 6 6 6-6 6"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', flag: '<path d="M6 21V4M6 5h13l-3 4 3 4H6"/>', dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>', fresh: '<path d="M12 5v14M5 12h14"/>', link: '<path d="M9 15 15 9M8 11l-2 2a4 4 0 0 0 5.700 5.700l2-2M16 13l2-2a4 4 0 0 0-5.700-5.700l-2 2"/>', wand: '<path d="m5 19 9-9M15 4v4M13 6h4M19 10v3M17.500 11.500h3M8 5v2M7 6h2"/>'
+        left: '<path d="M14 6l-6 6 6 6"/>', right: '<path d="m10 6 6 6-6 6"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', flag: '<path d="M6 21V4M6 5h13l-3 4 3 4H6"/>', dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>', fresh: '<path d="M12 5v14M5 12h14"/>', link: '<path d="M9 15 15 9M8 11l-2 2a4 4 0 0 0 5.700 5.700l2-2M16 13l2-2a4 4 0 0 0-5.700-5.700l-2 2"/>', turn: '<path d="M19 12a7 7 0 1 1-2.200-5.100M19.500 3v5h-5"/>', wand: '<path d="m5 19 9-9M15 4v4M13 6h4M19 10v3M17.500 11.500h3M8 5v2M7 6h2"/>'
       };
       var MENU = [
         { id: 'track', label: 'Track', cards: ['straight', 'left', 'right', 'wideleft', 'wideright', 'cross', 'sl', 'sr'] },
-        { id: 'hills', label: 'Hills', cards: ['up', 'upleft', 'upright', 'down', 'downleft', 'downright', 'hump', 'bankleft', 'bankright'] },
+        { id: 'hills', label: 'Ramps', cards: ['steepup', 'hairupleft', 'hairupright', 'up', 'upleft', 'upright', 'steepdown', 'hairdownleft', 'hairdownright', 'down', 'downleft', 'downright', 'hump', 'bankleft', 'bankright'], heads: { steepup: 'Build up', steepdown: 'Come down', hump: 'Humps and banks' } },
         { id: 'stunts', label: 'Stunts', cards: ['jump', 'loop'] },
         { id: 'props', label: 'Props' }, { id: 'ready', label: 'Ready-made' }, { id: 'style', label: 'Style' }
       ];
@@ -812,7 +999,7 @@
         if (!mats[kind]) {
           var m = mats[kind] = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0 });
           if (kind === 'sel') { m.emissive = new T.Color('#00b8d9'); m.emissiveIntensity = 0.42; }
-          if (kind === 'ghost' || kind === 'bad') { m.transparent = true; m.opacity = 0.55; m.depthWrite = false; m.emissive = new T.Color(kind === 'bad' ? '#ff2a2a' : '#00e5ff'); m.emissiveIntensity = kind === 'bad' ? 0.8 : 0.35; }
+          if (kind === 'ghost' || kind === 'bad') { m.transparent = true; m.opacity = 0.82; m.emissive = new T.Color(kind === 'bad' ? '#ff2a2a' : '#00e5ff'); m.emissiveIntensity = kind === 'bad' ? 0.8 : 0.35; }
         }
         return mats[kind];
       }
@@ -821,22 +1008,26 @@
         m.position.set(x, y, z); m.rotation.z = a * DEG; m.castShadow = m.receiveShadow = true;
         return m;
       }
-      function pieceGroup(id, mat) {
+      function pieceGroup(id, mat, parts) {
         var g = new T.Group();
-        PIECES[id].parts.forEach(function (q) { g.add(meshOf('part', q[0], q[1], q[2], q[3], q[4], mat)); });
+        (parts || PIECES[id].parts).forEach(function (q) { g.add(meshOf('part', q[0], q[1], q[2], q[3], q[4], mat)); });
         return g;
       }
 
       // ---- keep the 3D table in step with the track ----
       function sync(drop) { // drop: new pieces fall into place one after the other
-        var seen = {}, wait = 0;
+        var seen = {}, wait = 0, M = endMap(items);
         items.forEach(function (it) {
-          var v = views[it.u], key = it.id + '/' + it.r;
+          var P = partsOf(it, M), v = views[it.u], key = it.id + '/' + it.r, look2 = P[P.length - 1][0] + P[0][0];
           seen[it.u] = 1;
           if (v && v.key !== key) { table.remove(v.g); v = null; }
+          if (v && v.look !== look2) { table.remove(v.g); v.g = null; }
           if (!v) {
-            v = views[it.u] = { g: pieceGroup(it.id), key: key, props: {}, h: drop && !calm ? 70 : 0, vz: 0, wait: drop ? wait : 0 };
+            v = views[it.u] = { g: null, key: key, props: {}, h: drop && !calm ? 70 : 0, vz: 0, wait: drop ? wait : 0 };
             wait += 0.07;
+          }
+          if (!v.g) {
+            v.g = pieceGroup(it.id, '', P); v.look = look2;
             v.g.rotation.z = it.r * PI / 2;
             v.g.children.forEach(function (m) { m.userData = { u: it.u }; });
             table.add(v.g);
@@ -855,7 +1046,8 @@
         });
         Object.keys(views).forEach(function (u) { if (!seen[u]) { table.remove(views[u].g); Object.keys(views[u].props).forEach(function (k) { table.remove(views[u].props[k].m); }); delete views[u]; } });
         legs.forEach(function (m) { table.remove(m); });
-        legs = towers(items).map(function (t) { var m = meshOf('part', 'tower' + t.n, t.x, t.y, 0, t.a); m.userData = { u: t.u }; table.add(m); return m; });
+        legs = [];
+        towers(items).forEach(function (t) { t.parts.forEach(function (q) { var w = spot(t, 0, q[1]), m = meshOf('part', q[0], w[0], w[1], q[2], t.a + q[3]); m.userData = { u: t.u, leg: 1 }; table.add(m); legs.push(m); }); });
         highlight();
         touch(1200);
       }
@@ -889,11 +1081,23 @@
         g.add(d, p, r, h); g.userData = { disc: d, ring: r, hit: h };
         return g;
       }
+      function spotMark(w, k) { // a green spot for a prop
+        var g = plusMark(false), y = k[0] === 'r' || k[0] === 'o' ? 0 : 17, a = w.a * DEG;
+        g.position.set(w.x - Math.sin(a) * y, w.y + Math.cos(a) * y, w.z + (k[0] === 'r' ? 4 : k[0] === 'o' ? 10 : 3));
+        g.userData.disc.material = mats.go; g.userData.ring.material = mats.glowGo;
+        g.userData.hit.userData = { mark: marks.length };
+        table.add(g);
+        return g;
+      }
+      function editOn() { var b = document.getElementById('mm-body-model'); return !b || b.hidden; } // the Parametric tab shows the track, but only the Build tab changes pieces
       function marksNow() {
+        var it;
         marks.forEach(function (m) { table.remove(m.g); });
         marks = [];
-        if (racing || embedded) return;
-        if (armed) {
+        if (racing || embedded || !editOn()) return;
+        if (drag && drag.kind === 'prop') { // where it can go
+          drag.spots.forEach(function (q) { it = q.it; var old = it.props[q.slot], g; it.props[q.slot] = { id: drag.id, lane: 0 }; g = spotMark(placeOf(it, q.slot), q.slot); if (old) it.props[q.slot] = old; else delete it.props[q.slot]; marks.push({ g: g, slot: q }); });
+        } else if (armed) {
           items.forEach(function (it) {
             slotsFor(it, armed).forEach(function (k) {
               var q = { it: it, slot: k, id: armed }, w, g;
@@ -901,20 +1105,19 @@
               var ok = propOk(q); w = placeOf(it, k);
               delete it.props[k];
               if (!ok) return;
-              g = plusMark(false);
-              var y = k[0] === 'r' || k[0] === 'o' ? 0 : 17, a = w.a * DEG;
-              g.position.set(w.x - Math.sin(a) * y, w.y + Math.cos(a) * y, w.z + (k[0] === 'r' ? 4 : k[0] === 'o' ? 10 : 3));
-              g.userData.disc.material = mats.go; g.userData.ring.material = mats.glowGo;
-              g.userData.hit.userData = { mark: marks.length };
-              marks.push({ g: g, slot: q }); table.add(g);
+              g = spotMark(w, k);
+              marks.push({ g: g, slot: q });
             });
           });
         } else {
-          openEnds().forEach(function (e) {
-            var g = plusMark(true), on = active && endKey(active) === endKey(e);
+          var all = items;
+          if (drag) items = items.filter(function (i) { return i.u !== drag.u; }); // the ends as they are without the lifted piece
+          var E = openEnds(); items = all;
+          E.forEach(function (e) {
+            var g = plusMark(true), on = drag || (active && endKey(active) === endKey(e));
             g.position.set(e.x * HALF + COS[e.o] * 42, e.y * HALF + SIN[e.o] * 42, e.z * LEVEL + 4);
             g.userData.disc.material = on ? mats.on : mats.off; g.userData.ring.visible = !!on;
-            if (!on) g.scale.setScalar(0.72);
+            if (!on || drag) g.scale.setScalar(0.72);
             g.userData.hit.userData = { mark: marks.length };
             marks.push({ g: g, end: e, on: on }); table.add(g);
           });
@@ -956,7 +1159,7 @@
         clearTimeout(saveT); saveT = setTimeout(save, 400);
       }
       function flush() { clearTimeout(buildT); if (dirty && API) { dirty = 0; API.rebuild(); } }
-      function save() { try { localStorage.setItem(STORE, JSON.stringify({ items: JSON.parse(snapshot()), look: look, car: car, rivals: rivals })); } catch (e) { /* storage blocked: the track just is not kept */ } }
+      function save() { try { localStorage.setItem(STORE, JSON.stringify({ items: JSON.parse(snapshot()), look: look, car: car, rivals: rivals, opt: opt })); } catch (e) { /* storage blocked: the track just is not kept */ } }
       function load() {
         try {
           var d = JSON.parse(localStorage.getItem(STORE) || 'null');
@@ -964,6 +1167,7 @@
           restore(d.items);
           if (d.look && THEMES.some(function (t) { return t.id === d.look.theme; })) look = { theme: d.look.theme, colors: d.look.colors || {} };
           if (d.car && CARS[d.car.id]) car = d.car;
+          savedOpt = cleanOpt(d.opt);
           if (typeof d.rivals === 'number') rivals = d.rivals;
           return items.some(function (i) { return i.id === 'start'; });
         } catch (e) { return false; }
@@ -997,6 +1201,7 @@
         if (!sel) return;
         var it = get(sel.u), s = sel;
         if (!s.slot && it.id === 'start') { say('Every track keeps its start line'); return; }
+        if (!s.slot && !towersClash(items) && towersClash(items.filter(function (q) { return q.u !== s.u; }))) { say('This piece holds up the road above it. Take that off first'); return; }
         change(function () {
           if (s.slot) { delete it.props[s.slot]; return; }
           var back = ends(it)[0];
@@ -1033,12 +1238,12 @@
 
       // ---- pointer ----
       var caster, ndc, press = null;
-      function pick(x, y) {
+      function pick(x, y, pieces) { // pieces: look past the marks
         var r = S3.renderer.domElement.getBoundingClientRect(), L = [], h;
         ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); caster.setFromCamera(ndc, S3.camera);
-        h = caster.intersectObjects(marks.map(function (m) { return m.g.userData.hit; }), false)[0];
+        h = !pieces && caster.intersectObjects(marks.map(function (m) { return m.g.userData.hit; }), false)[0];
         if (h) return { mark: marks[h.object.userData.mark] };
-        Object.keys(views).forEach(function (u) { L = L.concat(views[u].g.children); Object.keys(views[u].props).forEach(function (k) { L.push(views[u].props[k].m); }); });
+        Object.keys(views).forEach(function (u) { if (views[u].g.visible) L = L.concat(views[u].g.children); Object.keys(views[u].props).forEach(function (k) { L.push(views[u].props[k].m); }); });
         h = caster.intersectObjects(L.concat(legs), false)[0];
         return h ? h.object.userData : null;
       }
@@ -1067,8 +1272,9 @@
         bar.hidden = false;
         var P = sel.slot ? PROPS[it.props[sel.slot].id] : PIECES[it.id], add = function (icon, label, fn) { var b = el('button', 'rt-tool', '', fn); b.innerHTML = svg(ICON[icon]); b.title = label; b.setAttribute('aria-label', label); bar.appendChild(b); return b; };
         bar.appendChild(el('span', 'rt-toolname', P.name));
-        if (sel.slot && sel.slot[0] === 'r' && P.half) {
-          var step2 = function (d) { return function () { var q = it.props[sel.slot], n = clamp((q.lane || 0) + d, -1, 1); if (n !== q.lane) change(function () { q.lane = n; }, false); }; };
+        if (!sel.slot) add('turn', 'Turn', turnPiece);
+        if (sel.slot && sel.slot[0] === 'r' && P.half && opt.lanes > 1) {
+          var step2 = function (d) { return function () { var q = it.props[sel.slot], n = clamp((q.lane || 0) + d, 1 - opt.lanes, opt.lanes - 1); if (n !== q.lane) change(function () { q.lane = n; }, false); }; };
           add('left', 'Other lane, left', step2(1)); add('right', 'Other lane, right', step2(-1));
         }
         if (sel.slot || it.id !== 'start') add('bin', 'Remove', removeSel);
@@ -1085,6 +1291,40 @@
       var sayT = 0;
       function say(t, kind) { ui.toast.textContent = t; ui.toast.className = 'rt-say is-on' + (kind ? ' is-' + kind : ''); clearTimeout(sayT); sayT = setTimeout(function () { ui.toast.className = 'rt-say'; }, 3600); }
 
+      // ---- the Parametric tab: the whole track in another make ----
+      var savedOpt = null, loading = 0, before = null; // before: the track as it was before a wider road pushed props off it
+      function cleanOpt(o) { o = o || {}; var n = function (k, a, b, d) { return clamp(Math.round(typeof o[k] === 'number' ? o[k] : d), a, b); }; return { lanes: n('lanes', 1, 4, 2), rails: n('rails', 0, 2, 1), lines: n('lines', 0, 1, 1), legs: n('legs', 0, 2, 1), fit: n('fit', 0, 2, 1) }; }
+      function useSaved() { if (savedOpt && JSON.stringify(savedOpt) !== JSON.stringify(cleanOpt(opt))) { API.setParams(savedOpt); } else savedOpt = null; }
+      function getKit(n) { // the parts for another road width are a file of their own
+        if (loading === n) return;
+        loading = n; say('Fetching the ' + (n === 1 ? 'one' : n) + '-lane parts');
+        var s = document.createElement('script');
+        s.src = 'shared/models-racetrack-' + n + '.js';
+        s.onload = function () { loading = 0; ui.toast.className = 'rt-say'; API.rebuild(); };
+        s.onerror = function () { loading = 0; s.remove(); savedOpt = null; API.setParams({ lanes: opt.lanes }); say('The parts for this road width did not load. Check your connection and try again'); };
+        document.head.appendChild(s);
+      }
+      function takeOptions(params) { // called with every build: has something in the Parametric tab changed?
+        var want = cleanOpt(params), was = cleanOpt(opt), trust = !!savedOpt, off = 0, bad = '', now;
+        if (JSON.stringify(want) === JSON.stringify(was)) return;
+        if (!kitOf(want.lanes)) { getKit(want.lanes); return; }
+        now = snapshot();
+        if (before && before.after === now) restore(before.items); else before = null; // back to the full track first
+        var full = snapshot(), set = function (o) { if (o.lanes !== opt.lanes) useKit(o.lanes); Object.assign(opt, o); legK = [0.75, 1, 1.5][opt.legs]; reshape(); };
+        set(want);
+        if (!trust && (want.lanes !== was.lanes || want.legs !== was.legs)) {
+          items.some(function (it) { var pr = it.props, w; it.props = {}; w = PIECES[it.id].no ? PIECES[it.id].name + ' only works with up to ' + PIECES[it.id].no + ' lanes' : ''; it.props = pr; bad = w; return w; });
+          if (!bad) { var P = items.map(function (it) { var q = it.props; it.props = {}; return q; }); items.some(function (it) { bad = whyNot(it); return bad; }); items.forEach(function (it, i) { it.props = P[i]; }); if (bad) bad = 'The track is too tight for that: ' + bad.charAt(0).toLowerCase() + bad.slice(1); }
+          if (bad) { set(was); restore(now); API.setParams(was); say(bad); return; }
+          items.forEach(function (it) { off += tidyProps(it); });
+        }
+        savedOpt = null;
+        before = off ? { items: full, after: snapshot() } : null;
+        if (off) { undoL.push(now); redoL = []; say(off === 1 ? 'One prop had no room and came off' : off + ' props had no room and came off'); }
+        Object.keys(views).forEach(function (u) { table.remove(views[u].g); Object.keys(views[u].props).forEach(function (k) { table.remove(views[u].props[k].m); }); }); views = {};
+        after(false); dirty = 0; clearTimeout(buildT);
+      }
+
       // ---- the Build tab ----
       function card(label, img, on) {
         var b = el('button', 'mm-gcard rt-card', '', on), p = el('span', 'mm-gcard-ico');
@@ -1097,12 +1337,13 @@
         ui.page = id;
         MENU.forEach(function (m) { ui.pages[m.id].hidden = m.id !== id; ui.rail[m.id].setAttribute('aria-selected', String(m.id === id)); });
         if (id !== 'props' && armed) arm('');
+        if (id === 'ready') readyCards();
       }
       function mount(box, api) {
         API = api;
         var root = el('div', 'mm-garage rt'), head = el('div', 'mm-garage-head'), rail = el('div', 'mm-garage-rail'), acts = el('div', 'rt-acts');
         ui.title = el('div', 'mm-garage-title', 'RACETRACK'); head.appendChild(ui.title); ui.stat = {};
-        [['pieces', 'Pieces'], ['length', 'Length'], ['size', 'Table']].forEach(function (s) {
+        [['pieces', 'Pieces'], ['length', 'Length'], ['size', 'Table'], ['high', 'Height']].forEach(function (s) {
           var r = el('div', 'mm-stat'), b = el('span', 'mm-stat-bar'), f = el('i'), v = el('b');
           b.appendChild(f); r.appendChild(el('span', '', s[1])); r.appendChild(b); r.appendChild(v); head.appendChild(r); ui.stat[s[0]] = [f, v];
         });
@@ -1117,21 +1358,24 @@
           b.setAttribute('role', 'tab'); rail.appendChild(b);
           var grid = function (cls) { var g = el('div', 'mm-gcards' + (cls || '')); p.appendChild(g); return g; }, g;
           if (m.cards) {
-            g = grid();
+            g = m.heads ? null : grid();
             m.cards.forEach(function (id) {
+              if (m.heads && m.heads[id]) { p.appendChild(el('h3', 'mm-garage-sec', m.heads[id])); g = grid(); }
               var c = ui.cards[id] = card(PIECES[id].name, PIECES[id].pic, function () { if (c.dataset.why && !swapFor(id)) { say(c.dataset.why); return; } addPiece(id); });
               c.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showGhost(id); });
-              c.addEventListener('pointerleave', function () { showGhost(''); });
+              c.addEventListener('pointerleave', function () { if (!drag) showGhost(''); });
+              cardDrag(c, 'piece', id);
               g.appendChild(c);
             });
           } else if (m.id === 'props') {
             [['road', 'On the road'], ['over', 'Over the road'], ['side', 'Beside the road']].forEach(function (k) {
               p.appendChild(el('h3', 'mm-garage-sec', k[1])); g = grid();
-              Object.keys(PROPS).forEach(function (id) { if (PROPS[id].kind === k[0]) { ui.props[id] = card(PROPS[id].name, PROPS[id].pic, function () { arm(id); }); g.appendChild(ui.props[id]); } });
+              Object.keys(PROPS).forEach(function (id) { if (PROPS[id].kind === k[0]) { ui.props[id] = card(PROPS[id].name, PROPS[id].pic, function () { arm(id); }); cardDrag(ui.props[id], 'prop', id); g.appendChild(ui.props[id]); } });
             });
           } else if (m.id === 'ready') {
             g = grid(' rt-two');
-            READY.forEach(function (r) { if (r.hidden) return; var c = card(r.name, plan(r.id), function () { change(function () { readyMade(r.id); active = null; sel = null; }); frame(true); }); c.appendChild(el('span', 'rt-note', r.note)); g.appendChild(c); });
+            ui.ready = {};
+            READY.forEach(function (r) { if (r.hidden) return; var c = ui.ready[r.id] = card(r.name, plan(r.id), function () { if (c.classList.contains('is-off')) { say('This one does not work with ' + opt.lanes + ' lanes'); return; } change(function () { readyMade(r.id); active = null; sel = null; }); frame(true); }); c.appendChild(el('span', 'rt-note', r.note)); g.appendChild(c); });
           } else {
             g = grid(' rt-two');
             THEMES.forEach(function (t) {
@@ -1146,6 +1390,11 @@
         root.insertBefore(rail, root.firstChild); root.insertBefore(acts, rail); root.insertBefore(head, acts);
         box.appendChild(root);
         showPage('track');
+      }
+      function readyCards() { // which ready-made tracks work with this number of lanes
+        if (ui.readyFor === opt.lanes + '/' + opt.legs) return;
+        ui.readyFor = opt.lanes + '/' + opt.legs;
+        Object.keys(ui.ready).forEach(function (id) { ui.ready[id].classList.toggle('is-off', !canMake(id)); });
       }
       function plan(id) { // a ready-made track from above, as a line drawing
         var keep = snapshot(), u = uid, d = '', b, R, over = '';
@@ -1167,8 +1416,9 @@
         ui.stat.pieces[0].style.width = clamp(items.length / 40, 0.03, 1) * 100 + '%'; ui.stat.pieces[1].textContent = items.length;
         ui.stat.length[0].style.width = clamp(R.length / 6000, 0.03, 1) * 100 + '%'; ui.stat.length[1].textContent = (R.length / 1000).toFixed(1) + ' m';
         ui.stat.size[0].style.width = clamp(Math.max(sx, sy) / 200, 0.03, 1) * 100 + '%'; ui.stat.size[1].textContent = Math.round(sx) + 'x' + Math.round(sy) + ' cm';
+        ui.stat.high[0].style.width = clamp(b.h / 400, 0.03, 1) * 100 + '%'; ui.stat.high[1].textContent = Math.round(b.h / 10) + ' cm';
         ui.title.textContent = R.closed ? 'CIRCUIT' : 'RACETRACK';
-        ui.hint.textContent = armed ? 'Tap a green spot to place it' : chosen && chosen.id !== 'start' ? 'Pick a lit card to swap this piece' : R.closed && !open ? 'The circuit is closed. Try it out, or add props' : items.length < 2 ? 'Pick your first piece. It clicks onto the glowing end' : 'Keep going from the glowing end, or close the loop';
+        ui.hint.textContent = armed ? 'Tap a green spot to place it' : chosen && chosen.id !== 'start' ? 'Pick a lit card to swap this piece, or drag it somewhere else' : R.closed && !open ? 'The circuit is closed. Try it out, or add props' : items.length < 2 ? 'Tap a piece to click it onto the glowing end, or drag it onto the table' : active && active.z ? 'You are on level ' + active.z + ' of ' + TOP_LEVEL + '. The towers stand themselves under the road' : 'Keep going from the glowing end, or close the loop';
         ui.close.disabled = !chainEnds() || items.length < 2;
         Object.keys(ui.cards).forEach(function (id) {
           var c = ui.cards[id], sw = swapFor(id), why = sw ? whyNot(sw, sel.u) : active ? whyNot(pieceAt(id, active)) : 'The circuit is closed. Tap a piece to swap or remove it';
@@ -1187,7 +1437,7 @@
         var b = bounds(), cam = S3.camera, c = S3.controls, e = active;
         if (e) { b.x0 = Math.min(b.x0, e.x * HALF + COS[e.o] * 110); b.x1 = Math.max(b.x1, e.x * HALF + COS[e.o] * 110); b.y0 = Math.min(b.y0, e.y * HALF + SIN[e.o] * 110); b.y1 = Math.max(b.y1, e.y * HALF + SIN[e.o] * 110); }
         var pts = [], i;
-        for (i = 0; i < 8; i++) pts.push(new T.Vector3(i & 1 ? b.x1 : b.x0, i & 4 ? Math.min(b.h, 60) : 0, -(i & 2 ? b.y1 : b.y0)));
+        for (i = 0; i < 8; i++) pts.push(new T.Vector3(i & 1 ? b.x1 : b.x0, i & 4 ? b.h : 0, -(i & 2 ? b.y1 : b.y0)));
         var low = S3.container.clientHeight < 430 ? -0.62 : -0.95;
         if (!all && pts.every(function (p) { var q = p.clone().project(cam); return Math.abs(q.x) < 0.97 && q.y < 0.95 && q.y > low && q.z < 1; })) return;
         var mid = new T.Vector3((b.x0 + b.x1) / 2, 0, -(b.y0 + b.y1) / 2), back = cam.position.clone().sub(c.target).normalize(), right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), back).normalize(), up = new T.Vector3().crossVectors(back, right), small = S3.container.clientHeight < 430, t = Math.tan(cam.fov * DEG / 2) * (small ? 0.72 : 0.86), a = cam.aspect, need = 470;
@@ -1243,21 +1493,24 @@
         [['undo', 'Undo', function () { travel(undoL, redoL); }], ['redo', 'Redo', function () { travel(redoL, undoL); }], ['fit', 'See the whole track', function () { frame(true); }]].forEach(function (a) { var b = ui[a[0]] = el('button', 'rt-tool', '', a[2]); b.innerHTML = svg(ICON[a[0]]); b.title = a[1]; b.setAttribute('aria-label', a[1]); ui.corner.appendChild(b); });
         ui.go = el('button', 'rt-go', '', function () { startGame(); });
         ui.go.innerHTML = svg(ICON.flag) + '<span>Try it out!</span>';
-        [ui.bar, ui.toast, ui.corner, ui.go].forEach(function (n) { ui.over.appendChild(n); });
+        ui.drop = el('div', 'rt-drop'); ui.drop.innerHTML = svg(ICON.bin) + '<span>Drop here to remove</span>'; ui.drop.hidden = true;
+        [ui.bar, ui.drop, ui.toast, ui.corner, ui.go].forEach(function (n) { ui.over.appendChild(n); });
         c.appendChild(ui.over);
-        c.addEventListener('pointerdown', function (e) { if (e.target !== dom || !tabOn || racing) return; press = press ? { off: 1 } : { x: e.clientX, y: e.clientY, id: e.pointerId, t: performance.now() }; camWant = null; }, true);
-        window.addEventListener('pointerup', function (e) { var p = press; press = null; if (p && !p.off && tabOn && !racing && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) < (e.pointerType === 'touch' ? 11 : 6)) tap(e.clientX, e.clientY); });
+        c.addEventListener('pointerdown', function (e) { if (e.target !== dom || !tabOn || racing) return; if (press) { press = { off: 1 }; if (grab || drag) { grab = null; endDrag(false); S3.controls.enabled = true; } } else press = { x: e.clientX, y: e.clientY, id: e.pointerId }; camWant = null; if (editOn()) tableDown(e); }, true);
+        window.addEventListener('pointerup', function (e) { var p = press; press = null; if (p && !p.off && tabOn && !racing && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) < (e.pointerType === 'touch' ? 11 : 6) && editOn()) tap(e.clientX, e.clientY); });
+        dragEvents();
         window.addEventListener('pointercancel', function () { press = null; });
-        dom.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !e.buttons && tabOn && !racing) { var h = pick(e.clientX, e.clientY); dom.style.cursor = h && !(armed && !h.mark) ? 'pointer' : 'grab'; } });
+        dom.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !e.buttons && tabOn && !racing && editOn()) { var h = pick(e.clientX, e.clientY); dom.style.cursor = !h || (armed && !h.mark) ? 'default' : h.mark || h.leg ? 'pointer' : 'grab'; } });
         dom.addEventListener('wheel', function () { camWant = null; }, { passive: true });
         ['mm-tab-color', 'mm-tab-print'].forEach(function (i) { var n = document.getElementById(i); if (n) n.addEventListener('click', flush, true); });
         window.addEventListener('keydown', keys);
         buildGame(c);
-        setTimeout(function () { S3.camera.position.set(-260, 620, 520); S3.controls.target.set(150, 0, 0); after(false); undoL = []; redoL = []; refresh(); frame(true); }, 0);
+        setTimeout(function () { useSaved(); S3.camera.position.set(-260, 620, 520); S3.controls.target.set(150, 0, 0); after(false); undoL = []; redoL = []; refresh(); frame(true); }, 0);
       }
       function keys(e) {
-        if (!tabOn || racing || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || document.getElementById('mm-consent')) return;
-        if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); if (/y/i.test(e.key) || e.shiftKey) travel(redoL, undoL); else travel(undoL, redoL); } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); removeSel(); } else if (e.key === 'Escape') { if (armed) arm(''); else if (sel) { sel = null; highlight(); tools(); refresh(); } }
+        if (drag) { if (e.key === 'Escape') { e.preventDefault(); endDrag(false); } else if (/^r$/i.test(e.key) && drag.kind === 'piece') { e.preventDefault(); turnDrag(); } return; }
+        if (!tabOn || racing || !editOn() || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || document.getElementById('mm-consent')) return;
+        if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); if (/y/i.test(e.key) || e.shiftKey) travel(redoL, undoL); else travel(undoL, redoL); } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); removeSel(); } else if (/^r$/i.test(e.key) && sel && !sel.slot && !e.ctrlKey && !e.metaKey) { e.preventDefault(); turnPiece(); } else if (e.key === 'Escape') { if (armed) arm(''); else if (sel) { sel = null; highlight(); tools(); refresh(); } }
       }
       function light(x, z, half) { // sun over the point (x, z) of the table, with shadows for half mm around
         var K = S3.key, s = K.shadow, size = racing && S3.container.clientWidth < 700 ? 1024 : 2048;
@@ -1273,12 +1526,16 @@
       var lastT = 0, stowed = [];
       function onFrame() {
         if (!S3 || !ui.over) return true;
-        var now = performance.now(), dt = Math.min(0.04, (now - (lastT || now)) / 1000), body = document.getElementById('mm-body-build'), on = (!body || !body.hidden) && !embedded;
+        var now = performance.now(), dt = Math.min(0.04, (now - (lastT || now)) / 1000), body = document.getElementById('mm-body-build'), pm = document.getElementById('mm-body-model'), on = (!body || !body.hidden || (!!pm && !pm.hidden)) && !embedded, edit = editOn();
         lastT = now;
         if (on !== tabOn) {
           tabOn = on; table.visible = on; ui.over.hidden = !on;
           document.body.classList.toggle('rt-build', on);
           if (!on) { var pr = document.getElementById('mm-body-print'); stowed.forEach(function (o) { o.visible = !(o === S3.modelGroup && pr && !pr.hidden); }); /* the Print tab shows single parts */ stowed = []; sel = null; if (armed) arm(''); S3.key.position.copy(S3.keyHome); S3.key.target.position.set(0, 0, 0); S3.key.target.updateMatrixWorld(); S3.key.shadow.half = 0; S3.camera.far = 6000; S3.camera.updateProjectionMatrix(); S3.controls.maxDistance = 5000; } else { S3.controls.maxDistance = 6000; S3.camera.near = 4; S3.camera.far = 14000; S3.camera.updateProjectionMatrix(); if (ui.route) { highlight(); tools(); marksNow(); refresh(); S3.camera.position.set(-260, 620, 520); S3.controls.target.set(150, 0, 0); frame(true); } }
+        }
+        if (on && edit !== ui.edit) { // Build and Parametric both show the table
+          ui.edit = edit; ui.over.classList.toggle('is-look', !edit); sel = null; if (armed) armed = '';
+          if (ui.route) { highlight(); tools(); marksNow(); refresh(); }
         }
         if (!on) return false;
         S3.scene.children.forEach(function (o) { if (o.visible && o !== table && !o.isLight && !o.isCamera && o !== S3.key.target) { o.visible = false; stowed.push(o); } }); // the engine's own model, plate and print marks
@@ -1298,6 +1555,221 @@
         busy = moveCamera(dt) || busy;
         placeBar();
         return busy;
+      }
+
+      // ======================================================================================================
+      // DRAG AND DROP: lift a card or a piece or prop that lies on the table, and put it down somewhere else. The ghost snaps to the
+      // nearest open end (either way round) or to the grid of the table; red means it can not go there.
+      // With a finger, a card is lifted by holding it for a moment, so that the menu still scrolls.
+      // ======================================================================================================
+      var drag = null, grab = null, noClick = false, HOLD = 190;
+
+      function rayPlane(x, y, z) { // the point of the table's space under the pointer, at height z
+        var r = S3.renderer.domElement.getBoundingClientRect();
+        ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); caster.setFromCamera(ndc, S3.camera);
+        var o = caster.ray.origin, d = caster.ray.direction, t = (z - o.y) / d.y;
+        return t > 0 && t < 9000 ? [o.x + d.x * t, -(o.z + d.z * t)] : null;
+      }
+      function onScreen(p) { // [x, y, z] of the table -> window pixels, and how many pixels 100 mm are there
+        var r = S3.renderer.domElement.getBoundingClientRect(), v = new T.Vector3(p[0], p[2], -p[1]), d = v.distanceTo(S3.camera.position), q = v.project(S3.camera);
+        return [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height, 100 / d * r.height / 2 / Math.tan(S3.camera.fov * DEG / 2)];
+      }
+      function middle(id) { var P = PIECES[id].path.length ? PIECES[id].path : PIECES[id].frames, q = P[P.length >> 1]; return [q[0], q[1], q[2]]; }
+      function overView(x, y) { var r = S3.renderer.domElement.getBoundingClientRect(), n = document.elementFromPoint(x, y); return x > r.left && x < r.right && y > r.top && y < r.bottom && !!n && (n === S3.renderer.domElement || ui.over.contains(n)); }
+
+      // Every way to click the piece onto an open end: driving in at its start, or the other way round.
+      function placesFor(id, u) {
+        var keep = items, L = [], seen = {}, p = PIECES[id];
+        items = items.filter(function (i) { return i.u !== u; });
+        openEnds().forEach(function (e) {
+          var r = (e.o + 2 - p.end[2] + 8) % 4, t = turn(r, p.end[0], p.end[1]);
+          [pieceAt(id, e), { u: 0, id: id, x: e.x - t[0], y: e.y - t[1], z: e.z - p.end[3], r: r, props: {} }].forEach(function (it) {
+            var k = [it.x, it.y, it.z, it.r].join();
+            if (seen[k] || it.z < 0 || it.z + p.end[3] < 0) return;
+            seen[k] = 1; it.u = u || 0;
+            var m = middle(id);
+            it.at = onScreen(toWorld(it, m[0], m[1], m[2])); L.push(it);
+          });
+        });
+        items = keep;
+        return L;
+      }
+      function lift(x, y) { // the pointer has moved far enough (or held long enough): take the thing up
+        var g = grab, it;
+        if (armed) arm('');
+        camWant = null; sel = null; active = active || openEnds()[0] || null;
+        drag = { kind: g.kind, id: g.id, u: g.u || 0, slot: g.slot, r: 0, touch: g.touch, pid: g.pid, target: null };
+        grab = null;
+        if (drag.kind === 'piece') {
+          it = drag.u && get(drag.u);
+          drag.r = it ? it.r : active ? active.o : 0;
+          drag.spots = placesFor(drag.id, drag.u);
+          if (it) seen(it.u, false);
+        } else {
+          it = drag.u && get(drag.u);
+          if (it) { drag.was = it.props[drag.slot]; views[it.u].props[drag.slot].m.visible = false; }
+          drag.spots = propSpots(drag.id, it, drag.slot);
+          if (!drag.spots.length) say('No free spot for this one');
+        }
+        drag.chip = el('div', 'rt-chip'); var i = el('img'); i.src = (drag.kind === 'piece' ? PIECES : PROPS)[drag.id].pic; i.alt = ''; drag.chip.appendChild(i); document.body.appendChild(drag.chip);
+        document.body.classList.add('rt-dragging');
+        ui.drop.hidden = !drag.u || (drag.kind === 'piece' && drag.id === 'start');
+        S3.controls.enabled = false;
+        highlight(); tools(); marksNow(); refresh();
+        moveDrag(x, y);
+      }
+      function seen(u, on) { var v = views[u]; if (!v) return; v.g.visible = on; Object.keys(v.props).forEach(function (k) { v.props[k].m.visible = on; }); }
+      function propSpots(id, from, slot) {
+        var L = [], old = from && from.props[slot];
+        if (old) delete from.props[slot];
+        items.forEach(function (it) {
+          slotsFor(it, id).forEach(function (k) {
+            it.props[k] = { id: id, lane: 0 };
+            if (propOk({ it: it, slot: k, id: id })) { var w = placeOf(it, k), b = sizeOfProp(id); L.push({ it: it, slot: k, at: onScreen([w.x - Math.sin(w.a * DEG) * (b[1] + b[4]) / 2, w.y + Math.cos(w.a * DEG) * (b[1] + b[4]) / 2, w.z + b[5] / 3]), z: w.z }); }
+            delete it.props[k];
+          });
+        });
+        if (old) from.props[slot] = old;
+        return L;
+      }
+      function nearest(x, y, L, reach) {
+        var best = null, bd = 1e9;
+        L.forEach(function (q) { var d = Math.hypot(q.at[0] - x, q.at[1] - y) / Math.max(48, q.at[2] * reach); if (d < bd) { bd = d; best = q; } });
+        return bd < 1 ? best : null;
+      }
+      function moveDrag(x, y) {
+        var D = drag, lift2 = D.touch ? 34 : 0, over = overView(x, y), t = null, key; // with a finger the piece floats a little above it
+        D.x = x; D.y = y;
+        var bin = !ui.drop.hidden && over && (function () { var r = ui.drop.getBoundingClientRect(); return x > r.left - 6 && x < r.right + 6 && y > r.top - 6 && y < r.bottom + 6; })();
+        ui.drop.classList.toggle('is-on', !!bin); D.bin = bin;
+        if (over && !bin) t = D.kind === 'piece' ? pieceTarget(x, y - lift2) : propTarget(x, y - lift2);
+        D.target = t;
+        D.chip.style.transform = 'translate(' + (x - 46) + 'px,' + (y - lift2 - 34) + 'px)'; D.chip.hidden = !!t;
+        key = t ? [t.x, t.y, t.z, t.r, t.swap, t.it && t.it.u, t.slot, t.lane].join() : '';
+        if (key !== D.key) { D.key = key; drawDrag(); }
+      }
+      function pieceTarget(x, y) {
+        var D = drag, p = PIECES[D.id], h, it, m, q, z, c, best;
+        if (!D.u) { // over a piece of the same shape: swap it
+          h = pick(x, y, true); it = h && h.u && !h.slot && get(h.u);
+          if (it && it.id !== 'start' && it.id !== D.id && PIECES[it.id].fits === p.fits) return { swap: it.u, u: it.u, id: D.id, x: it.x, y: it.y, z: it.z, r: it.r, props: it.props };
+        }
+        best = nearest(x, y, D.spots.filter(function (s) { if (s.why === undefined) s.why = whyNot(s, D.u); return !s.why; }), 0.95) || nearest(x, y, D.spots, 0.5);
+        if (best) return best;
+        z = p.end[3] < 0 ? -p.end[3] : 0; m = middle(D.id); q = rayPlane(x, y, z * LEVEL + m[2]);
+        if (!q) return null;
+        c = turn(D.r, m[0], m[1]);
+        return { u: D.u, id: D.id, x: Math.round((q[0] - c[0]) / HALF), y: Math.round((q[1] - c[1]) / HALF), z: z, r: D.r, props: {}, free: true };
+      }
+      function propTarget(x, y) {
+        var s = nearest(x, y, drag.spots, 1.1), P = PROPS[drag.id], q, t;
+        if (!s) return null;
+        t = { it: s.it, slot: s.slot, lane: 0 };
+        if (P.half && s.slot[0] === 'r' && opt.lanes > 1 && (q = rayPlane(x, y, s.z))) { // left or right on the road, where the pointer is
+          var k = PIECES[s.it.id].sock[+s.slot.slice(1)], w = toWorld(s.it, k[1], k[2], 0), a = (s.it.r * 90 + k[3]) * DEG;
+          t.lane = clamp(Math.round(((q[1] - w[1]) * Math.cos(a) - (q[0] - w[0]) * Math.sin(a)) / LANE_STEP), 1 - opt.lanes, opt.lanes - 1);
+        }
+        return t;
+      }
+      function drawDrag() {
+        var t = drag.target, m;
+        if (ghost) { table.remove(ghost); ghost = null; }
+        if (t && drag.kind === 'piece') {
+          if (t.why === undefined) t.why = whyNot(t, t.swap || drag.u);
+          ghost = pieceGroup(drag.id, t.why ? 'bad' : 'ghost');
+          ghost.position.set(t.x * HALF, t.y * HALF, t.z * LEVEL + 1.2); ghost.rotation.z = t.r * PI / 2;
+        } else if (t) {
+          var old = t.it.props[t.slot]; t.it.props[t.slot] = { id: drag.id, lane: t.lane };
+          var w = placeOf(t.it, t.slot);
+          if (old) t.it.props[t.slot] = old; else delete t.it.props[t.slot];
+          ghost = new T.Group(); m = meshOf('prop', drag.id, w.x, w.y, w.z + 0.6, w.a, 'ghost'); ghost.add(m);
+        }
+        if (ghost) { ghost.children.forEach(function (c) { c.castShadow = false; }); table.add(ghost); }
+        var E = t && drag.kind === 'piece' ? ends(t) : [];
+        marks.forEach(function (k) { k.g.visible = !(t && (k.slot ? k.slot.it === t.it && k.slot.slot === t.slot : E.some(function (e) { return e.x === k.end.x && e.y === k.end.y && e.z === k.end.z; }))); });
+        ui.hint.textContent = !t ? 'Drop it on the table' : t.why ? t.why : t.swap ? 'Drop to swap this piece' : t.free ? 'Drop it here' + (drag.touch ? ', turn it with the button' : '. R turns it') : 'Drop to click it on';
+        touch();
+      }
+      function turnDrag() { drag.r = (drag.r + 1) % 4; drag.key = 0; moveDrag(drag.x, drag.y); }
+      function endDrag(ok) {
+        var D = drag, t = D && D.target, it, was;
+        if (!D) return;
+        drag = null; D.chip.remove(); document.body.classList.remove('rt-dragging'); ui.drop.hidden = true; S3.controls.enabled = true;
+        noClick = true; setTimeout(function () { noClick = false; }, 60);
+        if (ghost) { table.remove(ghost); ghost = null; }
+        if (D.u) { if (D.kind === 'piece') seen(D.u, true); else if (views[D.u].props[D.slot]) views[D.u].props[D.slot].m.visible = true; }
+        if (ok && D.bin) { sel = { u: D.u, slot: D.slot }; removeSel(); marksNow(); refresh(); return; }
+        if (ok && t && t.why) { say(t.why); ok = false; }
+        if (!ok || !t) { highlight(); marksNow(); refresh(); return; }
+        was = ui.route.closed;
+        if (D.kind === 'piece') {
+          change(function () {
+            it = get(t.swap || D.u);
+            if (!it) { it = pieceAt(D.id, { x: 0, y: 0, z: 0, o: 0 }); it.u = ++uid; items.push(it); }
+            it.id = D.id; it.x = t.x; it.y = t.y; it.z = t.z; it.r = t.r;
+            tidyProps(it);
+            var M = endMap(items), open = ends(it).slice(0, 2).filter(function (e) { return !M[endKey(e, true)]; });
+            active = open[open.length - 1] || active;
+            if (t.free) sel = { u: it.u }; // its buttons can turn it
+          }, !D.u);
+        } else {
+          change(function () {
+            if (D.u) delete get(D.u).props[D.slot];
+            t.it.props[t.slot] = { id: D.id, lane: t.lane };
+          }, !D.u);
+        }
+        if (ui.route.closed && !was && !openEnds().length) cheer();
+      }
+      function tidyProps(it) { // props that have no room any more come off
+        var n = 0;
+        propsOf(it).forEach(function (q) { var o = it.props[q.slot]; delete it.props[q.slot]; if (slotsFor(it, q.id).indexOf(q.slot) >= 0) { it.props[q.slot] = o; if (propOk(q)) return; delete it.props[q.slot]; } n++; });
+        return n;
+      }
+      function turnPiece() { // the chosen piece, a quarter turn about its middle
+        var it = get(sel.u), m = middle(it.id), a = turn(it.r, m[0], m[1]), k, r, b, n, why = '';
+        for (k = 1; k < 4; k++) {
+          r = (it.r + k) % 4; b = turn(r, m[0], m[1]);
+          n = { u: it.u, id: it.id, x: Math.round(it.x + (a[0] - b[0]) / HALF), y: Math.round(it.y + (a[1] - b[1]) / HALF), z: it.z, r: r, props: it.props };
+          why = whyNot(n, it.u);
+          if (why) continue;
+          change(function () { it.x = n.x; it.y = n.y; it.r = n.r; tidyProps(it); }, false);
+          return;
+        }
+        say(why);
+      }
+
+      // ---- the pointer: from a card, or from the table ----
+      function cardDrag(c, kind, id) {
+        c.classList.add('rt-lift');
+        c.addEventListener('pointerdown', function (e) {
+          if (e.button || drag || (kind === 'piece' && PIECES[id].no)) return;
+          var g = grab = { kind: kind, id: id, x: e.clientX, y: e.clientY, pid: e.pointerId, touch: e.pointerType === 'touch' };
+          if (g.touch) setTimeout(function () { if (grab === g) { lift(g.x, g.y); if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) { /* not allowed */ } } }, HOLD);
+        });
+        c.addEventListener('touchmove', function (e) { if (drag && e.cancelable) e.preventDefault(); }, { passive: false }); // no scrolling while a card is up
+        c.addEventListener('contextmenu', function (e) { if (drag || grab) e.preventDefault(); });
+        c.addEventListener('click', function (e) { if (noClick) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+      }
+      function tableDown(e) { // true when a piece or prop was hit, so that the camera stays still
+        if (armed || e.button || !press || press.off || drag) return false;
+        var h = pick(e.clientX, e.clientY), it = h && !h.mark && h.u && get(h.u);
+        if (!it || h.leg) return false;
+        grab = { kind: h.slot ? 'prop' : 'piece', id: h.slot ? it.props[h.slot].id : it.id, u: it.u, slot: h.slot, x: e.clientX, y: e.clientY, pid: e.pointerId, touch: e.pointerType === 'touch', table: true };
+        S3.controls.enabled = false;
+        return true;
+      }
+      function dragEvents() {
+        window.addEventListener('pointermove', function (e) {
+          if (drag) { if (e.pointerId === drag.pid) { if (e.pointerType === 'mouse' && !e.buttons) endDrag(false); else moveDrag(e.clientX, e.clientY); } return; }
+          if (!grab || grab.pid !== e.pointerId) return;
+          var d = Math.hypot(e.clientX - grab.x, e.clientY - grab.y), g = grab;
+          if (g.touch && !g.table) { if (d > 9) grab = null; return; } // scrolling the menu
+          if (d > (g.touch ? 11 : 6)) { if (press) press.off = 1; lift(e.clientX, e.clientY); drag.pid = e.pointerId; }
+        });
+        window.addEventListener('pointerup', function (e) { var g = grab; grab = null; if (g && g.table) S3.controls.enabled = !racing; if (drag && drag.pid === e.pointerId) { moveDrag(e.clientX, e.clientY); endDrag(true); } });
+        window.addEventListener('pointercancel', function () { if (grab && grab.table) S3.controls.enabled = !racing; grab = null; endDrag(false); });
+        window.addEventListener('blur', function () { if (grab && grab.table) S3.controls.enabled = !racing; grab = null; endDrag(false); });
+        window.addEventListener('contextmenu', function (e) { if (drag) { e.preventDefault(); if (drag.kind === 'piece') turnDrag(); } });
       }
 
       // ======================================================================================================
@@ -1463,7 +1935,7 @@
       }
 
       // ---- the race ----
-      function trackKey() { var s = items.map(function (i) { return [i.id, i.x, i.y, i.z, i.r].join(); }).sort().join(';'), h = 7, i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+      function trackKey() { var s = (opt.lanes === 2 ? '' : opt.lanes + ':') + items.map(function (i) { return [i.id, i.x, i.y, i.z, i.r].join(); }).sort().join(';'), h = 7, i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
       function bestOf(k, v) {
         try { var d = JSON.parse(localStorage.getItem(BEST) || '{}'); if (v === undefined) return d[k] || 0; if (!d[k] || v < d[k]) { delete d[k]; d[k] = v; var L = Object.keys(d); while (L.length > 40) delete d[L.shift()]; localStorage.setItem(BEST, JSON.stringify(d)); } return d[k]; } catch (e) { return v || 0; }
       }
@@ -1498,7 +1970,7 @@
         if (!dust) { var im = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: 0.85 }), 140), i; im.frustumCulled = false; dust = { m: im, list: [], next: 0 }; for (i = 0; i < 140; i++) { dust.list.push({}); im.setColorAt(i, new T.Color('#fff')); } }
         table.add(dust.m);
         if (!C.closed) { // a sprint gets its own finish line
-          var fl = sampleAt(C, C.finish, {}), tx = canvasTex(128, 32, function (g) { for (var a = 0; a < 16; a++) for (var b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff' : '#111'; g.fillRect(a * 8, b * 8, 8, 8); } }), fm = new T.Mesh(new T.PlaneGeometry(68, 17), new T.MeshBasicMaterial({ map: tx }));
+          var fl = sampleAt(C, C.finish, {}), tx = canvasTex(128, 32, function (g) { for (var a = 0; a < 16; a++) for (var b = 0; b < 4; b++) { g.fillStyle = (a + b) % 2 ? '#fff' : '#111'; g.fillRect(a * 8, b * 8, 8, 8); } }), fm = new T.Mesh(new T.PlaneGeometry(HW * 2 - 8, 17), new T.MeshBasicMaterial({ map: tx }));
           fm.position.set(fl.x, fl.y, fl.z + 0.9); fm.rotation.z = fl.a - PI / 2; table.add(fm); G.line = fm;
         }
         S3.controls.enabled = false; S3.camera.fov = 58; S3.camera.near = 6; S3.camera.updateProjectionMatrix();
@@ -1512,13 +1984,14 @@
         gm.map.innerHTML = '<svg viewBox="' + [x0 - w * 1.6, y0 - w * 1.6, x1 - x0 + w * 3.2, y1 - y0 + w * 3.2].join(' ') + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="' + w * 0.8 + '" stroke-linejoin="round"/></svg>';
         G.dots = []; G.dotR = w * 0.95;
       }
+      function gridLane(k) { return opt.lanes === 2 ? (k % 2 ? 14 : -14) : 33.6 * (k % opt.lanes - (opt.lanes - 1) / 2) * 0.8; }
       function grid() { // cars on their marks
         var C = G.C, n = C.closed ? rivals : Math.min(rivals, 1), others = Object.keys(CARS).filter(function (k) { return k !== car.id; }), cols = PAINTS.map(function (p) { return p[0]; }).filter(function (c) { return c !== car.color; }), i, svgBox = gm.map.firstChild;
         (G.cars || []).forEach(function (c) { table.remove(c.look.g); table.remove(c.look.blob); });
         G.dots.forEach(function (d) { svgBox.removeChild(d); });
         G.dots = []; G.cars = [];
         for (i = 0; i <= n; i++) {
-          var id = i ? others[(i - 1) % 2] : car.id, slot = i ? i - 1 : n, c = newCar(C, id, wrapS(C, (C.closed ? 62 : 74) - slot * 27), slot % 2 ? 14 : -14, 0);
+          var id = i ? others[(i - 1) % 2] : car.id, slot = i ? i - 1 : n, c = newCar(C, id, wrapS(C, (C.closed ? 62 : 74) - slot * 27), clamp(gridLane(slot), -EDGE, EDGE), 0);
           c.run = -slot * 27; c.mood = Math.random(); c.me = !i; c.look = makeCar(id, i ? cols[i * 2 % cols.length] : car.color); c.color = i ? cols[i * 2 % cols.length] : car.color;
           G.cars.push(c);
           var d = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); d.setAttribute('r', G.dotR * (i ? 0.85 : 1.25)); d.setAttribute('fill', c.color); d.setAttribute('stroke', i ? '#06152d' : '#fff'); d.setAttribute('stroke-width', G.dotR * 0.35); G.dots.push(d);
@@ -1612,13 +2085,13 @@
         var need = 0;
         for (var i = 0; i < C.n; i += 4) { // the road just driven may be a whole hill higher; anything else that high is a bridge to look under
           var x = me.pos.x - C.x[i], y = me.pos.y - C.y[i], t = (x * dx + y * dy) / back, h;
-          if (t < 0.14 || t > 1.2 || Math.abs(x * dy - y * dx) > 46 || C.loop[i]) continue;
-          h = C.z[i] - me.pos.z + 38 * Math.abs(C.k[i]) + 9;
+          if (t < 0.14 || t > 1.2 || Math.abs(x * dy - y * dx) > HW + 8 || C.loop[i]) continue;
+          h = C.z[i] - me.pos.z + HW * Math.abs(C.k[i]) + 9;
           if (h > 4 && (h < 56 || (h < 150 && wrapS(C, me.s - i * C.step) < 330))) need = Math.max(need, 8 + (h - 2) / t);
         }
         for (i = 0; need < 46 && i < G.gates.length; i++) { // under a gate: duck below its beam
           var q = G.gates[i]; x = me.pos.x - q.x; y = me.pos.y - q.y; t = (x * dx + y * dy) / back;
-          if (t > -0.3 && t < 1.25 && Math.abs(x * dy - y * dx) < 40 && Math.abs(q.z - me.pos.z) < 40) return 38;
+          if (t > -0.3 && t < 1.25 && Math.abs(x * dy - y * dx) < HW + 2 && Math.abs(q.z - me.pos.z) < 40) return 38;
         }
         return Math.min(Math.max(up, need), 160);
       }
@@ -1724,9 +2197,9 @@
       var chosen = 'part:start', kitBox = null;
       // Triangles of a part as it is printed (three.js axes: y up, mm): [{ name: colour role, positions }].
       function layOut(kind, id) {
-        var D = (kind === 'part' ? PARTS : PROPS)[id], M = D.mesh;
+        var D = (kind === 'part' ? PARTS : PROPS)[id], M = meshOfShape(kind, id);
         return Object.keys(M).map(function (role) {
-          var m = unpack(M[role]), n = m.i.length, out = new Float32Array(n * 3), k, v = new Float32Array(m.v);
+          var m = M[role], n = m.i.length, out = new Float32Array(n * 3), k, v = new Float32Array(m.v);
           (D.lay || []).forEach(function (r) {
             var c = Math.round(Math.cos(r[1] * DEG) * 1e6) / 1e6, s = Math.round(Math.sin(r[1] * DEG) * 1e6) / 1e6, a = r[0] === 'x' ? 1 : r[0] === 'y' ? 2 : 0, b = r[0] === 'x' ? 2 : r[0] === 'y' ? 0 : 1, i, p, q;
             for (i = 0; i < v.length; i += 3) { p = v[i + a]; q = v[i + b]; v[i + a] = c * p - s * q; v[i + b] = s * p + c * q; }
@@ -1771,15 +2244,34 @@
         });
         return [{ name: name + '.obj', data: MMExport.utf8(L.join('\n') + '\n') }, { name: name + '.mtl', data: MMExport.utf8(M.join('\n')) }];
       }
+      function bedOf(list) { // the side of the print bed a part needs
+        var a = [Infinity, Infinity], b = [-Infinity, -Infinity];
+        list.forEach(function (e) { for (var i = 0; i < e.positions.length; i += 3) [0, 2].forEach(function (k, j) { a[j] = Math.min(a[j], e.positions[i + k]); b[j] = Math.max(b[j], e.positions[i + k]); }); });
+        return Math.max(b[0] - a[0], b[1] - a[1]);
+      }
+      function towerNotes() { // how the towers go together, the same ones counted
+        var N = {}, out = [];
+        towers(items).forEach(function (t) {
+          var S = [], posts = 0, k;
+          t.parts.forEach(function (p) { if (p[0] === 'post') { posts++; if (posts % 2) S.push('2 x ' + PARTS.post.name); } else if (p[0] !== 'foot') S.push(PARTS[p[0]].name); });
+          k = S.join(', then ') + (t.feet ? '; clip ' + (t.feet.length === 2 ? 'a ' + PARTS.foot.name + ' to both legs' : 'a ' + PARTS.foot.name + ' to the leg with room for it') : '');
+          if (!N[k]) { N[k] = 0; out.push(k); }
+          N[k]++;
+        });
+        return out.map(function (k) { return N[k] + ' x ' + k; });
+      }
       function saveKit(colors) {
         API.confirmDownload(colors ? '.OBJ' : '.STL', function () {
-          var K = kit(), files = [], txt = ['RACETRACK PARTS LIST', '', 'Print each file as many times as its name says. Every part fits a 180 mm bed.', ''];
+          var K = kit(), files = [], txt = ['RACETRACK PARTS LIST', '', 'Lanes: ' + opt.lanes + '. Print each file as many times as its name says.', ''], bed = 0, W = towerNotes();
           K.forEach(function (q) {
-            var f = fileOf(q), e = layOut(q.kind, q.id), pre = 'print-' + q.n + 'x-' + f;
-            txt.push(q.n + ' x ' + q.name + '  (' + pre + ')');
+            var f = fileOf(q), e = layOut(q.kind, q.id), pre = 'print-' + q.n + 'x-' + f, size = Math.ceil(bedOf(e));
+            bed = Math.max(bed, size);
+            txt.push(q.n + ' x ' + q.name + '  (' + pre + ')' + (size > 180 ? '  needs a ' + size + ' mm bed' : ''));
             if (colors) objFiles(q, e).forEach(function (o) { files.push({ name: pre + '/' + o.name, data: o.data }); }); else files.push({ name: pre + '.stl', data: stlBytes(e) });
           });
-          txt.push('', 'Plates click together like a puzzle: tab into socket, straight down.', 'Bridge towers go under the joints of raised plates.', 'Props slide down onto the clips on the side of the track. Ramps and other road props lie loose on the road.');
+          txt.splice(3, 0, bed > 180 ? 'Most parts fit a 180 mm bed; the marked ones need up to ' + bed + ' mm.' : 'Every part fits a 180 mm bed.');
+          if (W.length) txt.push('', 'TOWERS, from the table up. Storeys click onto each other.', W.join('\r\n'));
+          txt.push('', 'Plates click together like a puzzle: tab into socket, straight down.', 'Bridge towers go under the joints of raised plates and of ramps that start above the table.', 'Props slide down onto the clips on the side of the track. Ramps and other road props lie loose on the road.');
           files.unshift({ name: 'parts-list.txt', data: MMExport.utf8(txt.join('\r\n') + '\r\n') });
           MMExport.saveBlob(new Blob([MMExport.makeZip(files)], { type: 'application/zip' }), 'racetrack-kit' + (colors ? '-colors' : '') + '.zip');
           API.toast('Saved the kit: ' + K.length + ' files, ' + K.reduce(function (n, q) { return n + q.n; }, 0) + ' prints');
@@ -1802,6 +2294,8 @@
         kitBox.appendChild(grid);
         [['Whole kit .STL', false], ['Whole kit .OBJ (colors)', true]].forEach(function (a) { var b = el('button', 'mm-btn mm-btn--solid', a[0], function () { saveKit(a[1]); }); row.appendChild(b); });
         kitBox.appendChild(row);
+        n = K.filter(function (q) { return (bedOf(layOut(q.kind, q.id)) > 180); });
+        if (n.length) kitBox.appendChild(el('p', 'mm-note', 'Needs a print bed over 180 mm: ' + n.map(function (q) { return q.name; }).join(', ') + '.'));
         kitBox.appendChild(el('p', 'mm-note', 'The kit is a .zip with one file per part. Its name says how many to print.'));
         nameFile(now);
       }
@@ -1809,10 +2303,19 @@
 
       // The whole track in the engine's axes, one mesh per colour (Color tool, Workshop).
       function scaled(S, k) { return k ? { pos: Float32Array.from(S.pos, function (v, i) { return v * k[i % 3]; }), nor: S.nor, idx: S.idx } : S; }
+      function layout() { // every part and prop where it lies on the table: [kind, id, x, y, z, turn]
+        var L = [], M = endMap(items);
+        items.forEach(function (it) {
+          partsOf(it, M).forEach(function (q) { var w = toWorld(it, q[1], q[2], q[3]); L.push(['part', q[0], w[0], w[1], w[2], q[4] + it.r * 90]); });
+          propsOf(it).forEach(function (q) { var w = placeOf(it, q.slot); L.push(['prop', q.id, w.x, w.y, w.z, w.a]); });
+        });
+        towers(items).forEach(function (t) { t.parts.forEach(function (q) { var w = spot(t, 0, q[1]); L.push(['part', q[0], w[0], w[1], q[2], t.a + q[3]]); }); });
+        return L;
+      }
       function assembled() {
         var M = {}, order = [], normal = {}, idx = {};
         function add(kind, id, x, y, z, a, src, k) {
-          src = src || (kind === 'part' ? PARTS : PROPS)[id].mesh; var c = Math.cos(a * DEG), s = Math.sin(a * DEG);
+          src = src || meshesOf(kind, id); var c = Math.cos(a * DEG), s = Math.sin(a * DEG);
           Object.keys(src).forEach(function (role) {
             var S = scaled(shade(src[role]), k), base, i, p, n;
             if (!M[role]) { M[role] = []; normal[role] = []; idx[role] = []; order.push(role); }
@@ -1821,17 +2324,13 @@
             for (i = 0; i < S.idx.length; i++) idx[role].push(S.idx[i] + base);
           });
         }
-        items.forEach(function (it) {
-          PIECES[it.id].parts.forEach(function (q) { var w = toWorld(it, q[1], q[2], q[3]); add('part', q[0], w[0], w[1], w[2], q[4] + it.r * 90); });
-          propsOf(it).forEach(function (q) { var w = placeOf(it, q.slot); add('prop', q.id, w.x, w.y, w.z, w.a); });
-        });
+        layout().forEach(function (q) { add.apply(null, q); });
         if (tileCar) { // the homepage picture only: a racer, drawn large, on its way into the loop
-          var K = CARS.comet, car = { red: K.mesh.body };
-          Object.keys(K.mesh).forEach(function (r) { if (r !== 'body') car[r] = K.mesh[r]; });
+          var K = CARS.comet, body = meshesOf('car', 'comet'), wheel = meshesOf('wheel', 'comet'), car = { red: body.body };
+          Object.keys(body).forEach(function (r) { if (r !== 'body') car[r] = body[r]; });
           add('', '', 48, 0, 4.4, 0, car, [1.45, 1.45, 1.45]);
-          K.wheels.forEach(function (w) { [1, -1].forEach(function (s) { add('', '', 48 + w[0] * 1.45, w[1] * 1.45 * s, 4.4 + w[2] * 1.45, s < 0 ? 180 : 0, K.wheel, [w[2] * 1.45, w[3] * 1.45, w[2] * 1.45]); }); });
+          K.wheels.forEach(function (w) { [1, -1].forEach(function (s) { add('', '', 48 + w[0] * 1.45, w[1] * 1.45 * s, 4.4 + w[2] * 1.45, s < 0 ? 180 : 0, wheel, [w[2] * 1.45, w[3] * 1.45, w[2] * 1.45]); }); });
         }
-        towers(items).forEach(function (t) { add('part', 'tower' + t.n, t.x, t.y, 0, t.a); });
         return order.map(function (role) {
           var P = new Float32Array(M[role]), I = new Uint32Array(idx[role]), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], i, tri = null;
           for (i = 0; i < P.length; i++) { lo[i % 3] = Math.min(lo[i % 3], P[i]); hi[i % 3] = Math.max(hi[i % 3], P[i]); }
@@ -1851,7 +2350,14 @@
         tileCar = id === 'tile';
       })();
       // every printable part, for the checks (check-mesh.mjs, scripts/ci)
+      var laid = ''; // the part on the print bed
+      function checkOptions(id) { return { bedGap: /^bank/.test(id) ? 11 : id !== 'tunnel' && PROPS[id] && PROPS[id].kind === 'over' ? 2 : 0 }; }
       var PRINTS = Object.keys(PARTS).map(function (k) { return ['part', k]; }).concat(Object.keys(PROPS).map(function (k) { return ['prop', k]; }));
+
+      // little drawings for the Parametric tab (80 x 80)
+      function laneArt(n) { var w = 14 * n + 8, x = 40 - w / 2, s = '<rect x="' + x + '" y="8" width="' + w + '" height="64" rx="2" fill="#3b4460"/><path d="M' + (x + 2) + ' 8v64M' + (x + w - 2) + ' 8v64" stroke="#ff6b2c" stroke-width="4" stroke-dasharray="11 11"/><path d="M' + (x + 2) + ' 19v53M' + (x + w - 2) + ' 19v53" stroke="#fff4e2" stroke-width="4" stroke-dasharray="11 11"/>', i; for (i = 1; i < n; i++) s += '<path d="M' + (x + 4 + 14 * i) + ' 12v58" stroke="#f4f7ff" stroke-width="1.600" stroke-dasharray="8 7"/>'; return s; }
+      function railArt(h) { return '<rect x="8" y="50" width="64" height="7" fill="#3b4460"/><rect x="8" y="' + (51 - h) + '" width="7" height="' + h + '" rx="2" fill="#ff6b2c"/><rect x="65" y="' + (51 - h) + '" width="7" height="' + h + '" rx="2" fill="#ff6b2c"/><path d="M8 62h64" stroke="#19a7c9" stroke-width="3"/>'; }
+      function legArt(w) { return '<rect x="6" y="18" width="68" height="7" fill="#3b4460"/><path d="M8 16h64" stroke="#ff6b2c" stroke-width="4"/><rect x="' + (22 - w / 2) + '" y="25" width="' + w + '" height="42" fill="#19a7c9"/><rect x="' + (58 - w / 2) + '" y="25" width="' + w + '" height="42" fill="#19a7c9"/><path d="M' + (20 - w / 2) + ' 67h' + (w + 4) + 'M' + (56 - w / 2) + ' 67h' + (w + 4) + '" stroke="#0e7f9b" stroke-width="4"/>'; }
 
       window.MM_GENERATOR = {
         code: 'MM-202',
@@ -1861,25 +2367,36 @@
         sculpt: false,
         customStage: true,
         easyDraw: true,
-        hideModelTab: true,
+        tabsFirst: true,
+        modelTitle: 'Track options',
+        openGroups: ['Road', 'Bridges and joints'],
         hidePresets: true,
         minFrame: 200,
         palette: [['Asphalt', '#3b4460'], ['Race Orange', '#ff6b2c'], ['Cream', '#fff4e2'], ['Teal', '#19a7c9'], ['Cherry Red', '#e23b3b'], ['Sunny Yellow', '#ffc53a'], ['Grass Green', '#3fae5a'], ['Midnight', '#23283a']].map(function (p) { return { name: p[0], color: p[1] }; }),
         partNames: ROLE_NAMES,
-        parameters: [],
+        parameters: [
+          { group: 'Road', key: 'lanes', label: 'Lanes', min: 1, max: 4, step: 1, value: 2, tiles: true, cols: 4, choices: [1, 2, 3, 4].map(function (n) { return { label: n === 1 ? '1 lane' : n + ' lanes', value: n, svg: laneArt(n) }; }) },
+          { group: 'Road', key: 'rails', label: 'Side rails', min: 0, max: 2, step: 1, value: 1, tiles: true, cols: 3, choices: [['Low', 4], ['Normal', 9], ['High', 17]].map(function (r) { return { label: r[0], svg: railArt(r[1]) }; }) },
+          { group: 'Road', key: 'lines', label: 'Road lines', min: 0, max: 1, step: 1, value: 1, options: ['Off', 'On'] },
+          { group: 'Bridges and joints', key: 'legs', label: 'Bridge legs', min: 0, max: 2, step: 1, value: 1, tiles: true, cols: 3, choices: [['Slim', 6], ['Normal', 9], ['Strong', 15]].map(function (r) { return { label: r[0], svg: legArt(r[1]) }; }) },
+          { group: 'Bridges and joints', key: 'fit', label: 'Joint fit', min: 0, max: 2, step: 1, value: 1, options: ['Snug', 'Normal', 'Loose'] }
+        ],
         presets: PRINTS.map(function (p, i) { return { label: (p[0] === 'part' ? PARTS : PROPS)[p[1]].name, values: { part: i } }; }), // for the checks only
         tabs: [{ id: 'build', label: 'Build', hint: '', mount: mount }],
         onStage: onStage,
         onFrame: onFrame,
         onPaint: function (part, color) { look.colors[part.kind] = color; recolor(); save(); return true; },
         onClearPaint: function () { look.colors = {}; recolor(); save(); API.rebuild(); },
-        printMeshes: function () { var q = pickedPart(); return layOut(q.kind, q.id); },
+        printMeshes: function (params) { var q = pickedPart(), p = !T && PRINTS[Math.round(params.part || 0)] || [q.kind, q.id]; laid = p[1]; return layOut(p[0], p[1]); }, // (the checks look at every part)
+        // small pockets just above the bed, held on every side: the puzzle pockets of a banked curve, and the slot beside a gate's foot
+        get printCheckOptions() { return checkOptions(laid); },
         printPanel: printPanel,
         onTab: function (tab) { if (tab === 'print') fillKit(); },
-        embedState: { get: function () { return { items: JSON.parse(snapshot()), look: look, part: chosen }; }, set: function (v) { if (!v || !v.items) return; restore(v.items); if (v.part) chosen = v.part; if (v.look) look = v.look; repaintKey(); if (S3 && ui.over) after(false); } },
-        testApi: { READY: READY, PIECES: PIECES, PARTS: PARTS, PROPS: PROPS, readyMade: readyMade, surprise: surprise, decorate: decorate, connect: connect, whyNot: whyNot, propOk: propOk, propsOf: propsOf, ends: ends, openEnds: openEnds, walk: walk, endMap: endMap, pieceAt: pieceAt, put: put, route: route, towers: towers, kit: kit, layOut: layOut, buildCourse: buildCourse, newCar: newCar, think: think, drive: drive, wrapS: wrapS, sampleAt: sampleAt, STATS: CAR_STATS, PRINTS: PRINTS, newTrack: newTrack, snapshot: snapshot, restore: restore, items: function () { return items; }, step: function (dt) { gameFrame(dt); }, state: function () { return { racing: racing, game: G, active: active, sel: sel, armed: armed, marks: marks, input: input, S3: S3, route: ui.route }; } },
+        embedState: { get: function () { return { items: JSON.parse(snapshot()), look: look, part: chosen, opt: cleanOpt(opt) }; }, set: function (v) { if (!v || !v.items) return; restore(v.items); if (v.part) chosen = v.part; if (v.look) look = v.look; if (v.opt && API) { savedOpt = cleanOpt(v.opt); useSaved(); } repaintKey(); if (S3 && ui.over) after(false); } },
+        testApi: { checkOptions: checkOptions, READY: READY, PIECES: function () { return PIECES; }, PARTS: function () { return PARTS; }, PROPS: PROPS, opt: opt, useKit: useKit, edge: function () { return EDGE; }, canMake: canMake, meshOfShape: meshOfShape, layout: layout, setOptions: function (o) { Object.assign(opt, o); legK = [0.75, 1, 1.5][opt.legs]; reshape(); }, readyMade: readyMade, surprise: surprise, decorate: decorate, connect: connect, whyNot: whyNot, propOk: propOk, propsOf: propsOf, slotsFor: slotsFor, ends: ends, openEnds: openEnds, walk: walk, endMap: endMap, pieceAt: pieceAt, put: put, route: route, towers: towers, kit: kit, layOut: layOut, buildCourse: buildCourse, newCar: newCar, think: think, drive: drive, wrapS: wrapS, sampleAt: sampleAt, STATS: CAR_STATS, PRINTS: PRINTS, newTrack: newTrack, snapshot: snapshot, restore: restore, items: function () { return items; }, step: function (dt) { gameFrame(dt); }, state: function () { return { racing: racing, game: G, active: active, sel: sel, armed: armed, marks: marks, input: input, S3: S3, route: ui.route }; } },
         build: function (params) {
           if (!T) { var p = PRINTS[Math.round(params.part || 0)]; return layOut(p[0], p[1]); } // the checks look at the printed parts
+          takeOptions(params);
           return assembled();
         }
       };

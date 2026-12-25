@@ -8,11 +8,11 @@
       function svg(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
       var ICON = {
         undo: '<path d="M8 5 3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-4"/>', redo: '<path d="m16 5 4.500 4.500L16 14M20 9.500H10a5.500 5.500 0 0 0 0 11h4"/>', fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-        left: '<path d="M14 6l-6 6 6 6"/>', right: '<path d="m10 6 6 6-6 6"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', flag: '<path d="M6 21V4M6 5h13l-3 4 3 4H6"/>', dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>', fresh: '<path d="M12 5v14M5 12h14"/>', link: '<path d="M9 15 15 9M8 11l-2 2a4 4 0 0 0 5.700 5.700l2-2M16 13l2-2a4 4 0 0 0-5.700-5.700l-2 2"/>', wand: '<path d="m5 19 9-9M15 4v4M13 6h4M19 10v3M17.500 11.500h3M8 5v2M7 6h2"/>'
+        left: '<path d="M14 6l-6 6 6 6"/>', right: '<path d="m10 6 6 6-6 6"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', flag: '<path d="M6 21V4M6 5h13l-3 4 3 4H6"/>', dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>', fresh: '<path d="M12 5v14M5 12h14"/>', link: '<path d="M9 15 15 9M8 11l-2 2a4 4 0 0 0 5.700 5.700l2-2M16 13l2-2a4 4 0 0 0-5.700-5.700l-2 2"/>', turn: '<path d="M19 12a7 7 0 1 1-2.200-5.100M19.500 3v5h-5"/>', wand: '<path d="m5 19 9-9M15 4v4M13 6h4M19 10v3M17.500 11.500h3M8 5v2M7 6h2"/>'
       };
       var MENU = [
         { id: 'track', label: 'Track', cards: ['straight', 'left', 'right', 'wideleft', 'wideright', 'cross', 'sl', 'sr'] },
-        { id: 'hills', label: 'Hills', cards: ['up', 'upleft', 'upright', 'down', 'downleft', 'downright', 'hump', 'bankleft', 'bankright'] },
+        { id: 'hills', label: 'Ramps', cards: ['steepup', 'hairupleft', 'hairupright', 'up', 'upleft', 'upright', 'steepdown', 'hairdownleft', 'hairdownright', 'down', 'downleft', 'downright', 'hump', 'bankleft', 'bankright'], heads: { steepup: 'Build up', steepdown: 'Come down', hump: 'Humps and banks' } },
         { id: 'stunts', label: 'Stunts', cards: ['jump', 'loop'] },
         { id: 'props', label: 'Props' }, { id: 'ready', label: 'Ready-made' }, { id: 'style', label: 'Style' }
       ];
@@ -22,7 +22,7 @@
         if (!mats[kind]) {
           var m = mats[kind] = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0 });
           if (kind === 'sel') { m.emissive = new T.Color('#00b8d9'); m.emissiveIntensity = 0.42; }
-          if (kind === 'ghost' || kind === 'bad') { m.transparent = true; m.opacity = 0.55; m.depthWrite = false; m.emissive = new T.Color(kind === 'bad' ? '#ff2a2a' : '#00e5ff'); m.emissiveIntensity = kind === 'bad' ? 0.8 : 0.35; }
+          if (kind === 'ghost' || kind === 'bad') { m.transparent = true; m.opacity = 0.82; m.emissive = new T.Color(kind === 'bad' ? '#ff2a2a' : '#00e5ff'); m.emissiveIntensity = kind === 'bad' ? 0.8 : 0.35; }
         }
         return mats[kind];
       }
@@ -31,22 +31,26 @@
         m.position.set(x, y, z); m.rotation.z = a * DEG; m.castShadow = m.receiveShadow = true;
         return m;
       }
-      function pieceGroup(id, mat) {
+      function pieceGroup(id, mat, parts) {
         var g = new T.Group();
-        PIECES[id].parts.forEach(function (q) { g.add(meshOf('part', q[0], q[1], q[2], q[3], q[4], mat)); });
+        (parts || PIECES[id].parts).forEach(function (q) { g.add(meshOf('part', q[0], q[1], q[2], q[3], q[4], mat)); });
         return g;
       }
 
       // ---- keep the 3D table in step with the track ----
       function sync(drop) { // drop: new pieces fall into place one after the other
-        var seen = {}, wait = 0;
+        var seen = {}, wait = 0, M = endMap(items);
         items.forEach(function (it) {
-          var v = views[it.u], key = it.id + '/' + it.r;
+          var P = partsOf(it, M), v = views[it.u], key = it.id + '/' + it.r, look2 = P[P.length - 1][0] + P[0][0];
           seen[it.u] = 1;
           if (v && v.key !== key) { table.remove(v.g); v = null; }
+          if (v && v.look !== look2) { table.remove(v.g); v.g = null; }
           if (!v) {
-            v = views[it.u] = { g: pieceGroup(it.id), key: key, props: {}, h: drop && !calm ? 70 : 0, vz: 0, wait: drop ? wait : 0 };
+            v = views[it.u] = { g: null, key: key, props: {}, h: drop && !calm ? 70 : 0, vz: 0, wait: drop ? wait : 0 };
             wait += 0.07;
+          }
+          if (!v.g) {
+            v.g = pieceGroup(it.id, '', P); v.look = look2;
             v.g.rotation.z = it.r * PI / 2;
             v.g.children.forEach(function (m) { m.userData = { u: it.u }; });
             table.add(v.g);
@@ -65,7 +69,8 @@
         });
         Object.keys(views).forEach(function (u) { if (!seen[u]) { table.remove(views[u].g); Object.keys(views[u].props).forEach(function (k) { table.remove(views[u].props[k].m); }); delete views[u]; } });
         legs.forEach(function (m) { table.remove(m); });
-        legs = towers(items).map(function (t) { var m = meshOf('part', 'tower' + t.n, t.x, t.y, 0, t.a); m.userData = { u: t.u }; table.add(m); return m; });
+        legs = [];
+        towers(items).forEach(function (t) { t.parts.forEach(function (q) { var w = spot(t, 0, q[1]), m = meshOf('part', q[0], w[0], w[1], q[2], t.a + q[3]); m.userData = { u: t.u, leg: 1 }; table.add(m); legs.push(m); }); });
         highlight();
         touch(1200);
       }
@@ -99,11 +104,23 @@
         g.add(d, p, r, h); g.userData = { disc: d, ring: r, hit: h };
         return g;
       }
+      function spotMark(w, k) { // a green spot for a prop
+        var g = plusMark(false), y = k[0] === 'r' || k[0] === 'o' ? 0 : 17, a = w.a * DEG;
+        g.position.set(w.x - Math.sin(a) * y, w.y + Math.cos(a) * y, w.z + (k[0] === 'r' ? 4 : k[0] === 'o' ? 10 : 3));
+        g.userData.disc.material = mats.go; g.userData.ring.material = mats.glowGo;
+        g.userData.hit.userData = { mark: marks.length };
+        table.add(g);
+        return g;
+      }
+      function editOn() { var b = document.getElementById('mm-body-model'); return !b || b.hidden; } // the Parametric tab shows the track, but only the Build tab changes pieces
       function marksNow() {
+        var it;
         marks.forEach(function (m) { table.remove(m.g); });
         marks = [];
-        if (racing || embedded) return;
-        if (armed) {
+        if (racing || embedded || !editOn()) return;
+        if (drag && drag.kind === 'prop') { // where it can go
+          drag.spots.forEach(function (q) { it = q.it; var old = it.props[q.slot], g; it.props[q.slot] = { id: drag.id, lane: 0 }; g = spotMark(placeOf(it, q.slot), q.slot); if (old) it.props[q.slot] = old; else delete it.props[q.slot]; marks.push({ g: g, slot: q }); });
+        } else if (armed) {
           items.forEach(function (it) {
             slotsFor(it, armed).forEach(function (k) {
               var q = { it: it, slot: k, id: armed }, w, g;
@@ -111,20 +128,19 @@
               var ok = propOk(q); w = placeOf(it, k);
               delete it.props[k];
               if (!ok) return;
-              g = plusMark(false);
-              var y = k[0] === 'r' || k[0] === 'o' ? 0 : 17, a = w.a * DEG;
-              g.position.set(w.x - Math.sin(a) * y, w.y + Math.cos(a) * y, w.z + (k[0] === 'r' ? 4 : k[0] === 'o' ? 10 : 3));
-              g.userData.disc.material = mats.go; g.userData.ring.material = mats.glowGo;
-              g.userData.hit.userData = { mark: marks.length };
-              marks.push({ g: g, slot: q }); table.add(g);
+              g = spotMark(w, k);
+              marks.push({ g: g, slot: q });
             });
           });
         } else {
-          openEnds().forEach(function (e) {
-            var g = plusMark(true), on = active && endKey(active) === endKey(e);
+          var all = items;
+          if (drag) items = items.filter(function (i) { return i.u !== drag.u; }); // the ends as they are without the lifted piece
+          var E = openEnds(); items = all;
+          E.forEach(function (e) {
+            var g = plusMark(true), on = drag || (active && endKey(active) === endKey(e));
             g.position.set(e.x * HALF + COS[e.o] * 42, e.y * HALF + SIN[e.o] * 42, e.z * LEVEL + 4);
             g.userData.disc.material = on ? mats.on : mats.off; g.userData.ring.visible = !!on;
-            if (!on) g.scale.setScalar(0.72);
+            if (!on || drag) g.scale.setScalar(0.72);
             g.userData.hit.userData = { mark: marks.length };
             marks.push({ g: g, end: e, on: on }); table.add(g);
           });
@@ -166,7 +182,7 @@
         clearTimeout(saveT); saveT = setTimeout(save, 400);
       }
       function flush() { clearTimeout(buildT); if (dirty && API) { dirty = 0; API.rebuild(); } }
-      function save() { try { localStorage.setItem(STORE, JSON.stringify({ items: JSON.parse(snapshot()), look: look, car: car, rivals: rivals })); } catch (e) { /* storage blocked: the track just is not kept */ } }
+      function save() { try { localStorage.setItem(STORE, JSON.stringify({ items: JSON.parse(snapshot()), look: look, car: car, rivals: rivals, opt: opt })); } catch (e) { /* storage blocked: the track just is not kept */ } }
       function load() {
         try {
           var d = JSON.parse(localStorage.getItem(STORE) || 'null');
@@ -174,6 +190,7 @@
           restore(d.items);
           if (d.look && THEMES.some(function (t) { return t.id === d.look.theme; })) look = { theme: d.look.theme, colors: d.look.colors || {} };
           if (d.car && CARS[d.car.id]) car = d.car;
+          savedOpt = cleanOpt(d.opt);
           if (typeof d.rivals === 'number') rivals = d.rivals;
           return items.some(function (i) { return i.id === 'start'; });
         } catch (e) { return false; }
@@ -207,6 +224,7 @@
         if (!sel) return;
         var it = get(sel.u), s = sel;
         if (!s.slot && it.id === 'start') { say('Every track keeps its start line'); return; }
+        if (!s.slot && !towersClash(items) && towersClash(items.filter(function (q) { return q.u !== s.u; }))) { say('This piece holds up the road above it. Take that off first'); return; }
         change(function () {
           if (s.slot) { delete it.props[s.slot]; return; }
           var back = ends(it)[0];
@@ -243,12 +261,12 @@
 
       // ---- pointer ----
       var caster, ndc, press = null;
-      function pick(x, y) {
+      function pick(x, y, pieces) { // pieces: look past the marks
         var r = S3.renderer.domElement.getBoundingClientRect(), L = [], h;
         ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); caster.setFromCamera(ndc, S3.camera);
-        h = caster.intersectObjects(marks.map(function (m) { return m.g.userData.hit; }), false)[0];
+        h = !pieces && caster.intersectObjects(marks.map(function (m) { return m.g.userData.hit; }), false)[0];
         if (h) return { mark: marks[h.object.userData.mark] };
-        Object.keys(views).forEach(function (u) { L = L.concat(views[u].g.children); Object.keys(views[u].props).forEach(function (k) { L.push(views[u].props[k].m); }); });
+        Object.keys(views).forEach(function (u) { if (views[u].g.visible) L = L.concat(views[u].g.children); Object.keys(views[u].props).forEach(function (k) { L.push(views[u].props[k].m); }); });
         h = caster.intersectObjects(L.concat(legs), false)[0];
         return h ? h.object.userData : null;
       }
@@ -277,8 +295,9 @@
         bar.hidden = false;
         var P = sel.slot ? PROPS[it.props[sel.slot].id] : PIECES[it.id], add = function (icon, label, fn) { var b = el('button', 'rt-tool', '', fn); b.innerHTML = svg(ICON[icon]); b.title = label; b.setAttribute('aria-label', label); bar.appendChild(b); return b; };
         bar.appendChild(el('span', 'rt-toolname', P.name));
-        if (sel.slot && sel.slot[0] === 'r' && P.half) {
-          var step2 = function (d) { return function () { var q = it.props[sel.slot], n = clamp((q.lane || 0) + d, -1, 1); if (n !== q.lane) change(function () { q.lane = n; }, false); }; };
+        if (!sel.slot) add('turn', 'Turn', turnPiece);
+        if (sel.slot && sel.slot[0] === 'r' && P.half && opt.lanes > 1) {
+          var step2 = function (d) { return function () { var q = it.props[sel.slot], n = clamp((q.lane || 0) + d, 1 - opt.lanes, opt.lanes - 1); if (n !== q.lane) change(function () { q.lane = n; }, false); }; };
           add('left', 'Other lane, left', step2(1)); add('right', 'Other lane, right', step2(-1));
         }
         if (sel.slot || it.id !== 'start') add('bin', 'Remove', removeSel);
@@ -295,6 +314,40 @@
       var sayT = 0;
       function say(t, kind) { ui.toast.textContent = t; ui.toast.className = 'rt-say is-on' + (kind ? ' is-' + kind : ''); clearTimeout(sayT); sayT = setTimeout(function () { ui.toast.className = 'rt-say'; }, 3600); }
 
+      // ---- the Parametric tab: the whole track in another make ----
+      var savedOpt = null, loading = 0, before = null; // before: the track as it was before a wider road pushed props off it
+      function cleanOpt(o) { o = o || {}; var n = function (k, a, b, d) { return clamp(Math.round(typeof o[k] === 'number' ? o[k] : d), a, b); }; return { lanes: n('lanes', 1, 4, 2), rails: n('rails', 0, 2, 1), lines: n('lines', 0, 1, 1), legs: n('legs', 0, 2, 1), fit: n('fit', 0, 2, 1) }; }
+      function useSaved() { if (savedOpt && JSON.stringify(savedOpt) !== JSON.stringify(cleanOpt(opt))) { API.setParams(savedOpt); } else savedOpt = null; }
+      function getKit(n) { // the parts for another road width are a file of their own
+        if (loading === n) return;
+        loading = n; say('Fetching the ' + (n === 1 ? 'one' : n) + '-lane parts');
+        var s = document.createElement('script');
+        s.src = 'shared/models-racetrack-' + n + '.js';
+        s.onload = function () { loading = 0; ui.toast.className = 'rt-say'; API.rebuild(); };
+        s.onerror = function () { loading = 0; s.remove(); savedOpt = null; API.setParams({ lanes: opt.lanes }); say('The parts for this road width did not load. Check your connection and try again'); };
+        document.head.appendChild(s);
+      }
+      function takeOptions(params) { // called with every build: has something in the Parametric tab changed?
+        var want = cleanOpt(params), was = cleanOpt(opt), trust = !!savedOpt, off = 0, bad = '', now;
+        if (JSON.stringify(want) === JSON.stringify(was)) return;
+        if (!kitOf(want.lanes)) { getKit(want.lanes); return; }
+        now = snapshot();
+        if (before && before.after === now) restore(before.items); else before = null; // back to the full track first
+        var full = snapshot(), set = function (o) { if (o.lanes !== opt.lanes) useKit(o.lanes); Object.assign(opt, o); legK = [0.75, 1, 1.5][opt.legs]; reshape(); };
+        set(want);
+        if (!trust && (want.lanes !== was.lanes || want.legs !== was.legs)) {
+          items.some(function (it) { var pr = it.props, w; it.props = {}; w = PIECES[it.id].no ? PIECES[it.id].name + ' only works with up to ' + PIECES[it.id].no + ' lanes' : ''; it.props = pr; bad = w; return w; });
+          if (!bad) { var P = items.map(function (it) { var q = it.props; it.props = {}; return q; }); items.some(function (it) { bad = whyNot(it); return bad; }); items.forEach(function (it, i) { it.props = P[i]; }); if (bad) bad = 'The track is too tight for that: ' + bad.charAt(0).toLowerCase() + bad.slice(1); }
+          if (bad) { set(was); restore(now); API.setParams(was); say(bad); return; }
+          items.forEach(function (it) { off += tidyProps(it); });
+        }
+        savedOpt = null;
+        before = off ? { items: full, after: snapshot() } : null;
+        if (off) { undoL.push(now); redoL = []; say(off === 1 ? 'One prop had no room and came off' : off + ' props had no room and came off'); }
+        Object.keys(views).forEach(function (u) { table.remove(views[u].g); Object.keys(views[u].props).forEach(function (k) { table.remove(views[u].props[k].m); }); }); views = {};
+        after(false); dirty = 0; clearTimeout(buildT);
+      }
+
       // ---- the Build tab ----
       function card(label, img, on) {
         var b = el('button', 'mm-gcard rt-card', '', on), p = el('span', 'mm-gcard-ico');
@@ -307,12 +360,13 @@
         ui.page = id;
         MENU.forEach(function (m) { ui.pages[m.id].hidden = m.id !== id; ui.rail[m.id].setAttribute('aria-selected', String(m.id === id)); });
         if (id !== 'props' && armed) arm('');
+        if (id === 'ready') readyCards();
       }
       function mount(box, api) {
         API = api;
         var root = el('div', 'mm-garage rt'), head = el('div', 'mm-garage-head'), rail = el('div', 'mm-garage-rail'), acts = el('div', 'rt-acts');
         ui.title = el('div', 'mm-garage-title', 'RACETRACK'); head.appendChild(ui.title); ui.stat = {};
-        [['pieces', 'Pieces'], ['length', 'Length'], ['size', 'Table']].forEach(function (s) {
+        [['pieces', 'Pieces'], ['length', 'Length'], ['size', 'Table'], ['high', 'Height']].forEach(function (s) {
           var r = el('div', 'mm-stat'), b = el('span', 'mm-stat-bar'), f = el('i'), v = el('b');
           b.appendChild(f); r.appendChild(el('span', '', s[1])); r.appendChild(b); r.appendChild(v); head.appendChild(r); ui.stat[s[0]] = [f, v];
         });
@@ -327,21 +381,24 @@
           b.setAttribute('role', 'tab'); rail.appendChild(b);
           var grid = function (cls) { var g = el('div', 'mm-gcards' + (cls || '')); p.appendChild(g); return g; }, g;
           if (m.cards) {
-            g = grid();
+            g = m.heads ? null : grid();
             m.cards.forEach(function (id) {
+              if (m.heads && m.heads[id]) { p.appendChild(el('h3', 'mm-garage-sec', m.heads[id])); g = grid(); }
               var c = ui.cards[id] = card(PIECES[id].name, PIECES[id].pic, function () { if (c.dataset.why && !swapFor(id)) { say(c.dataset.why); return; } addPiece(id); });
               c.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showGhost(id); });
-              c.addEventListener('pointerleave', function () { showGhost(''); });
+              c.addEventListener('pointerleave', function () { if (!drag) showGhost(''); });
+              cardDrag(c, 'piece', id);
               g.appendChild(c);
             });
           } else if (m.id === 'props') {
             [['road', 'On the road'], ['over', 'Over the road'], ['side', 'Beside the road']].forEach(function (k) {
               p.appendChild(el('h3', 'mm-garage-sec', k[1])); g = grid();
-              Object.keys(PROPS).forEach(function (id) { if (PROPS[id].kind === k[0]) { ui.props[id] = card(PROPS[id].name, PROPS[id].pic, function () { arm(id); }); g.appendChild(ui.props[id]); } });
+              Object.keys(PROPS).forEach(function (id) { if (PROPS[id].kind === k[0]) { ui.props[id] = card(PROPS[id].name, PROPS[id].pic, function () { arm(id); }); cardDrag(ui.props[id], 'prop', id); g.appendChild(ui.props[id]); } });
             });
           } else if (m.id === 'ready') {
             g = grid(' rt-two');
-            READY.forEach(function (r) { if (r.hidden) return; var c = card(r.name, plan(r.id), function () { change(function () { readyMade(r.id); active = null; sel = null; }); frame(true); }); c.appendChild(el('span', 'rt-note', r.note)); g.appendChild(c); });
+            ui.ready = {};
+            READY.forEach(function (r) { if (r.hidden) return; var c = ui.ready[r.id] = card(r.name, plan(r.id), function () { if (c.classList.contains('is-off')) { say('This one does not work with ' + opt.lanes + ' lanes'); return; } change(function () { readyMade(r.id); active = null; sel = null; }); frame(true); }); c.appendChild(el('span', 'rt-note', r.note)); g.appendChild(c); });
           } else {
             g = grid(' rt-two');
             THEMES.forEach(function (t) {
@@ -356,6 +413,11 @@
         root.insertBefore(rail, root.firstChild); root.insertBefore(acts, rail); root.insertBefore(head, acts);
         box.appendChild(root);
         showPage('track');
+      }
+      function readyCards() { // which ready-made tracks work with this number of lanes
+        if (ui.readyFor === opt.lanes + '/' + opt.legs) return;
+        ui.readyFor = opt.lanes + '/' + opt.legs;
+        Object.keys(ui.ready).forEach(function (id) { ui.ready[id].classList.toggle('is-off', !canMake(id)); });
       }
       function plan(id) { // a ready-made track from above, as a line drawing
         var keep = snapshot(), u = uid, d = '', b, R, over = '';
@@ -377,8 +439,9 @@
         ui.stat.pieces[0].style.width = clamp(items.length / 40, 0.03, 1) * 100 + '%'; ui.stat.pieces[1].textContent = items.length;
         ui.stat.length[0].style.width = clamp(R.length / 6000, 0.03, 1) * 100 + '%'; ui.stat.length[1].textContent = (R.length / 1000).toFixed(1) + ' m';
         ui.stat.size[0].style.width = clamp(Math.max(sx, sy) / 200, 0.03, 1) * 100 + '%'; ui.stat.size[1].textContent = Math.round(sx) + 'x' + Math.round(sy) + ' cm';
+        ui.stat.high[0].style.width = clamp(b.h / 400, 0.03, 1) * 100 + '%'; ui.stat.high[1].textContent = Math.round(b.h / 10) + ' cm';
         ui.title.textContent = R.closed ? 'CIRCUIT' : 'RACETRACK';
-        ui.hint.textContent = armed ? 'Tap a green spot to place it' : chosen && chosen.id !== 'start' ? 'Pick a lit card to swap this piece' : R.closed && !open ? 'The circuit is closed. Try it out, or add props' : items.length < 2 ? 'Pick your first piece. It clicks onto the glowing end' : 'Keep going from the glowing end, or close the loop';
+        ui.hint.textContent = armed ? 'Tap a green spot to place it' : chosen && chosen.id !== 'start' ? 'Pick a lit card to swap this piece, or drag it somewhere else' : R.closed && !open ? 'The circuit is closed. Try it out, or add props' : items.length < 2 ? 'Tap a piece to click it onto the glowing end, or drag it onto the table' : active && active.z ? 'You are on level ' + active.z + ' of ' + TOP_LEVEL + '. The towers stand themselves under the road' : 'Keep going from the glowing end, or close the loop';
         ui.close.disabled = !chainEnds() || items.length < 2;
         Object.keys(ui.cards).forEach(function (id) {
           var c = ui.cards[id], sw = swapFor(id), why = sw ? whyNot(sw, sel.u) : active ? whyNot(pieceAt(id, active)) : 'The circuit is closed. Tap a piece to swap or remove it';
@@ -397,7 +460,7 @@
         var b = bounds(), cam = S3.camera, c = S3.controls, e = active;
         if (e) { b.x0 = Math.min(b.x0, e.x * HALF + COS[e.o] * 110); b.x1 = Math.max(b.x1, e.x * HALF + COS[e.o] * 110); b.y0 = Math.min(b.y0, e.y * HALF + SIN[e.o] * 110); b.y1 = Math.max(b.y1, e.y * HALF + SIN[e.o] * 110); }
         var pts = [], i;
-        for (i = 0; i < 8; i++) pts.push(new T.Vector3(i & 1 ? b.x1 : b.x0, i & 4 ? Math.min(b.h, 60) : 0, -(i & 2 ? b.y1 : b.y0)));
+        for (i = 0; i < 8; i++) pts.push(new T.Vector3(i & 1 ? b.x1 : b.x0, i & 4 ? b.h : 0, -(i & 2 ? b.y1 : b.y0)));
         var low = S3.container.clientHeight < 430 ? -0.62 : -0.95;
         if (!all && pts.every(function (p) { var q = p.clone().project(cam); return Math.abs(q.x) < 0.97 && q.y < 0.95 && q.y > low && q.z < 1; })) return;
         var mid = new T.Vector3((b.x0 + b.x1) / 2, 0, -(b.y0 + b.y1) / 2), back = cam.position.clone().sub(c.target).normalize(), right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), back).normalize(), up = new T.Vector3().crossVectors(back, right), small = S3.container.clientHeight < 430, t = Math.tan(cam.fov * DEG / 2) * (small ? 0.72 : 0.86), a = cam.aspect, need = 470;
@@ -453,21 +516,24 @@
         [['undo', 'Undo', function () { travel(undoL, redoL); }], ['redo', 'Redo', function () { travel(redoL, undoL); }], ['fit', 'See the whole track', function () { frame(true); }]].forEach(function (a) { var b = ui[a[0]] = el('button', 'rt-tool', '', a[2]); b.innerHTML = svg(ICON[a[0]]); b.title = a[1]; b.setAttribute('aria-label', a[1]); ui.corner.appendChild(b); });
         ui.go = el('button', 'rt-go', '', function () { startGame(); });
         ui.go.innerHTML = svg(ICON.flag) + '<span>Try it out!</span>';
-        [ui.bar, ui.toast, ui.corner, ui.go].forEach(function (n) { ui.over.appendChild(n); });
+        ui.drop = el('div', 'rt-drop'); ui.drop.innerHTML = svg(ICON.bin) + '<span>Drop here to remove</span>'; ui.drop.hidden = true;
+        [ui.bar, ui.drop, ui.toast, ui.corner, ui.go].forEach(function (n) { ui.over.appendChild(n); });
         c.appendChild(ui.over);
-        c.addEventListener('pointerdown', function (e) { if (e.target !== dom || !tabOn || racing) return; press = press ? { off: 1 } : { x: e.clientX, y: e.clientY, id: e.pointerId, t: performance.now() }; camWant = null; }, true);
-        window.addEventListener('pointerup', function (e) { var p = press; press = null; if (p && !p.off && tabOn && !racing && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) < (e.pointerType === 'touch' ? 11 : 6)) tap(e.clientX, e.clientY); });
+        c.addEventListener('pointerdown', function (e) { if (e.target !== dom || !tabOn || racing) return; if (press) { press = { off: 1 }; if (grab || drag) { grab = null; endDrag(false); S3.controls.enabled = true; } } else press = { x: e.clientX, y: e.clientY, id: e.pointerId }; camWant = null; if (editOn()) tableDown(e); }, true);
+        window.addEventListener('pointerup', function (e) { var p = press; press = null; if (p && !p.off && tabOn && !racing && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) < (e.pointerType === 'touch' ? 11 : 6) && editOn()) tap(e.clientX, e.clientY); });
+        dragEvents();
         window.addEventListener('pointercancel', function () { press = null; });
-        dom.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !e.buttons && tabOn && !racing) { var h = pick(e.clientX, e.clientY); dom.style.cursor = h && !(armed && !h.mark) ? 'pointer' : 'grab'; } });
+        dom.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !e.buttons && tabOn && !racing && editOn()) { var h = pick(e.clientX, e.clientY); dom.style.cursor = !h || (armed && !h.mark) ? 'default' : h.mark || h.leg ? 'pointer' : 'grab'; } });
         dom.addEventListener('wheel', function () { camWant = null; }, { passive: true });
         ['mm-tab-color', 'mm-tab-print'].forEach(function (i) { var n = document.getElementById(i); if (n) n.addEventListener('click', flush, true); });
         window.addEventListener('keydown', keys);
         buildGame(c);
-        setTimeout(function () { S3.camera.position.set(-260, 620, 520); S3.controls.target.set(150, 0, 0); after(false); undoL = []; redoL = []; refresh(); frame(true); }, 0);
+        setTimeout(function () { useSaved(); S3.camera.position.set(-260, 620, 520); S3.controls.target.set(150, 0, 0); after(false); undoL = []; redoL = []; refresh(); frame(true); }, 0);
       }
       function keys(e) {
-        if (!tabOn || racing || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || document.getElementById('mm-consent')) return;
-        if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); if (/y/i.test(e.key) || e.shiftKey) travel(redoL, undoL); else travel(undoL, redoL); } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); removeSel(); } else if (e.key === 'Escape') { if (armed) arm(''); else if (sel) { sel = null; highlight(); tools(); refresh(); } }
+        if (drag) { if (e.key === 'Escape') { e.preventDefault(); endDrag(false); } else if (/^r$/i.test(e.key) && drag.kind === 'piece') { e.preventDefault(); turnDrag(); } return; }
+        if (!tabOn || racing || !editOn() || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || document.getElementById('mm-consent')) return;
+        if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); if (/y/i.test(e.key) || e.shiftKey) travel(redoL, undoL); else travel(undoL, redoL); } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); removeSel(); } else if (/^r$/i.test(e.key) && sel && !sel.slot && !e.ctrlKey && !e.metaKey) { e.preventDefault(); turnPiece(); } else if (e.key === 'Escape') { if (armed) arm(''); else if (sel) { sel = null; highlight(); tools(); refresh(); } }
       }
       function light(x, z, half) { // sun over the point (x, z) of the table, with shadows for half mm around
         var K = S3.key, s = K.shadow, size = racing && S3.container.clientWidth < 700 ? 1024 : 2048;
@@ -483,12 +549,16 @@
       var lastT = 0, stowed = [];
       function onFrame() {
         if (!S3 || !ui.over) return true;
-        var now = performance.now(), dt = Math.min(0.04, (now - (lastT || now)) / 1000), body = document.getElementById('mm-body-build'), on = (!body || !body.hidden) && !embedded;
+        var now = performance.now(), dt = Math.min(0.04, (now - (lastT || now)) / 1000), body = document.getElementById('mm-body-build'), pm = document.getElementById('mm-body-model'), on = (!body || !body.hidden || (!!pm && !pm.hidden)) && !embedded, edit = editOn();
         lastT = now;
         if (on !== tabOn) {
           tabOn = on; table.visible = on; ui.over.hidden = !on;
           document.body.classList.toggle('rt-build', on);
           if (!on) { var pr = document.getElementById('mm-body-print'); stowed.forEach(function (o) { o.visible = !(o === S3.modelGroup && pr && !pr.hidden); }); /* the Print tab shows single parts */ stowed = []; sel = null; if (armed) arm(''); S3.key.position.copy(S3.keyHome); S3.key.target.position.set(0, 0, 0); S3.key.target.updateMatrixWorld(); S3.key.shadow.half = 0; S3.camera.far = 6000; S3.camera.updateProjectionMatrix(); S3.controls.maxDistance = 5000; } else { S3.controls.maxDistance = 6000; S3.camera.near = 4; S3.camera.far = 14000; S3.camera.updateProjectionMatrix(); if (ui.route) { highlight(); tools(); marksNow(); refresh(); S3.camera.position.set(-260, 620, 520); S3.controls.target.set(150, 0, 0); frame(true); } }
+        }
+        if (on && edit !== ui.edit) { // Build and Parametric both show the table
+          ui.edit = edit; ui.over.classList.toggle('is-look', !edit); sel = null; if (armed) armed = '';
+          if (ui.route) { highlight(); tools(); marksNow(); refresh(); }
         }
         if (!on) return false;
         S3.scene.children.forEach(function (o) { if (o.visible && o !== table && !o.isLight && !o.isCamera && o !== S3.key.target) { o.visible = false; stowed.push(o); } }); // the engine's own model, plate and print marks

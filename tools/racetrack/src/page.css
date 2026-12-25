@@ -1,5 +1,5 @@
     /* Builder overlay and race screen; the menu cards come from shared/generator.css (Garage). */
-    .rt-build .mm-view-buttons, .rt-build .mm-printcheck, .rt-build #mm-dims, .rt-build #mm-hint { display: none; }
+    .rt-build .mm-view-buttons, .rt-build .mm-printcheck, .rt-build #mm-dims, .rt-build #mm-hint, .rt-build #mm-colors-toggle { display: none; }
     .rt-over [hidden], .rt-over[hidden], .rt-game [hidden] { display: none !important; }
     .rt-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
     .rt-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-height: 52px; padding: 0.4rem 0.2rem; font: inherit; font-size: 0.62rem; line-height: 1.2; text-align: center; color: var(--bp-white); background: rgba(6, 21, 45, 0.8); border: 1px solid var(--bp-cyan-dim); cursor: pointer; }
@@ -20,6 +20,17 @@
     .rt-count { position: absolute; top: 4px; right: 4px; padding: 0.1rem 0.35rem; font-size: 0.72rem; font-weight: 700; color: #06152d; background: var(--bp-cyan); }
     .rt-over { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
     .rt-over button { pointer-events: auto; }
+    .rt-over.is-look .rt-corner .rt-tool:not(:last-child) { display: none; }
+    .rt-drop { position: absolute; left: 50%; top: 0.75rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.1rem; font-size: 0.85rem; color: #ffd9d4; background: rgba(72, 14, 22, 0.92); border: 2px dashed #ff7d6e; white-space: nowrap; }
+    .rt-drop svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .rt-drop.is-on { color: #fff; background: #c8322b; border-style: solid; }
+    .rt-chip { position: fixed; left: 0; top: 0; z-index: 60; width: 92px; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5)); }
+    .rt-chip[hidden] { display: none; }
+    .rt-chip img { display: block; width: 100%; }
+    .rt-dragging, .rt-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+    .rt-lift { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .rt-lift img { pointer-events: none; }
+    .racetrack #mm-body-model .mm-tile-pic svg { width: 100%; height: auto; }
     .rt-corner { position: absolute; left: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.35rem; }
     .rt-tool { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; color: var(--bp-cyan); background: rgba(6, 21, 45, 0.88); border: 1px solid var(--bp-cyan-dim); cursor: pointer; }
     .rt-tool:hover:not(:disabled) { border-color: var(--bp-cyan); }

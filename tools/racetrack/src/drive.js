@@ -1,9 +1,9 @@
       // ======================================================================================================
       // DRIVING: the course as one long line and the cars on it. A car has a place along the line (s), a place across it
       // (d, left is plus) and a height, so it can slide into the rails, jump off ramps and drive round the loop. No drawing here:
-      // tools/racetrack/sweep.mjs races whole tracks without a screen.
+      // tools/racetrack/sweep.mjs races whole tracks without a screen. EDGE (track.js) is how far a car can go to the side: 20 mm with two lanes.
       // ======================================================================================================
-      var STEP = 5, GRAV = 760, EDGE = 20, LINE_S = 88, PACE = 0.76; // PACE: the race runs a little slower than real time, or a toy track would be over in a blink
+      var STEP = 5, GRAV = 760, LINE_S = 88, PACE = 0.76; // PACE: the race runs a little slower than real time, or a toy track would be over in a blink
       var CAR_STATS = { comet: { top: 505, acc: 330, grip: 1060, steer: 3.4 }, bolt: { top: 480, acc: 400, grip: 940, steer: 3.1 }, dune: { top: 455, acc: 450, grip: 1160, steer: 3.3 } };
 
       function buildCourse(R) {
@@ -31,7 +31,7 @@
           if (p.gap) C.gaps.push({ a: s0 + (back ? len - p.gap[1] : p.gap[0]), b: s0 + (back ? len - p.gap[0] : p.gap[1]), z: it.z * LEVEL });
           (p.sock || []).forEach(function (k, i) {
             var o = q.from < 2 && it.props['r' + i], f = o && PROPS[o.id];
-            if (f) C.props.push({ s: s0 + (back ? len - k[0] : k[0]), d: 19 * (o.lane || 0) * (back ? -1 : 1), id: o.id, act: f.act, len: f.len, half: f.half || 34, h: f.h, u: it.u, slot: 'r' + i, off: 0 });
+            if (f) C.props.push({ s: s0 + (back ? len - k[0] : k[0]), d: lanesOut(o) * (back ? -1 : 1), id: o.id, act: f.act, len: f.len, half: f.half || HW - 4, h: f.h, u: it.u, slot: 'r' + i, off: 0 });
           });
         });
         // even steps
@@ -128,7 +128,8 @@
           if (P.off > 0 || Math.abs(x) > P.len / 2 + 22) continue;
           if (P.act === 'boost') { if (Math.abs(x) < 26 && !c.air) { if (c.boost < 0.5) c.ev.push('boost'); c.boost = 1; c.v = Math.max(c.v, S.top * 0.9); } } else if (P.act === 'bumps') { if (Math.abs(x) < P.len / 2 && !c.air) c.v -= Math.max(0, c.v - 260) * 1.3 * dt; } else if (P.act === 'oil') { if (Math.abs(x) < P.len / 2 + 8 && Math.abs(side2) < P.half + 6 && c.spin <= 0 && !c.air && c.oil !== P) { c.spin = 0.75; c.oil = P; c.ev.push('oil'); } } else if (P.act === 'star') { if (Math.abs(side2) < P.half + 14) { P.off = 5; c.nitro = 1; c.stars++; c.ev.push('star'); } } else if (P.act === 'knock') { if (Math.abs(side2) < P.half + 11) { P.off = 7; P.hit = { v: c.v, side: Math.sign(-side2) || 1 }; c.v *= 0.86; c.ev.push('knock'); } } else if (P.act === 'block') {
             if (Math.abs(side2) < P.half + 8) {
-              var dir = Math.abs(P.d) > 6 ? -Math.sign(P.d) : side2 >= 0 ? 1 : -1;
+              var dir = side2 >= 0 ? 1 : -1;
+              if (Math.abs(P.d + dir * (P.half + 8)) > EDGE) dir = -dir; // no room between it and the rail
               if (x < 0 && c.v > 150) { c.ev.push('crash'); c.v *= 0.3; }
               c.d += dir * 120 * dt; c.v = Math.min(c.v, 190); c.psi *= 0.8;
             }
@@ -158,6 +159,11 @@
           c.lap++; c.lapT = 0; c.ev.push('lap');
         }
       }
+      function beside(d, room, c) { // a line past something at d: the nearer side with enough road, or as far off as the road allows
+        var a = d - room, b = d + room, okA = a >= -EDGE, okB = b <= EDGE;
+        if (okA && okB) return Math.abs(c.d - a) < Math.abs(c.d - b) ? a : b;
+        return okA ? a : okB ? b : (d > 1 || (d >= -1 && c.mood > 0.5) ? -0.9 : 0.9) * EDGE;
+      }
       // The other drivers: slow down for bends, keep off the oil and the barrels, fetch stars.
       function think(C, c, field, dt, pace) {
         var v2 = 1e9, i, d, k, want = c.lane === undefined ? (c.lane = c.d) : c.lane, w = { gas: true, brake: false, steer: 0, nitro: false };
@@ -171,19 +177,20 @@
         for (i = 0; i < C.props.length; i++) {
           var P = C.props[i], x2 = gapS(C, P.s, wrapS(C, c.s));
           if (P.off > 0 || x2 < 0 || x2 > 240) continue;
-          if (P.act === 'star') want = P.d; else if (P.act === 'oil' || P.act === 'knock' || P.act === 'block') { if (Math.abs(want - P.d) < P.half + 14) want = P.d > 0 ? -16 : P.d < 0 ? 16 : c.mood > 0.5 ? 18 : -18; }
+          if (P.act === 'star') want = P.d; else if (P.act === 'oil' || P.act === 'knock' || P.act === 'block') { if (Math.abs(want - P.d) < P.half + 14) want = beside(P.d, P.half + 16, c); }
         }
-        field.forEach(function (o) { var x = gapS(C, o.s, wrapS(C, c.s)); if (o !== c && x > 0 && x < 90 && Math.abs(o.d - want) < 20) want = o.d > 0 ? -15 : 15; });
+        field.forEach(function (o) { var x = gapS(C, o.s, wrapS(C, c.s)); if (o !== c && x > 0 && x < 90 && Math.abs(o.d - want) < 20) want = beside(o.d, 28, c); });
         c.aim = c.aim === undefined ? c.d : c.aim + (want - c.aim) * Math.min(1, dt * 3);
         var bend = sampleAt(C, c.s + 12, tmpA).c;
         w.steer = clamp((c.aim - c.d) * 0.055 - c.psi * 1.6 + bend * c.v * 0.36 / c.st.steer, -1, 1);
-        if (Math.random() < dt * 0.12) c.lane = Math.random() * 30 - 15;
+        if (Math.random() < dt * 0.12) c.lane = (Math.random() * 1.5 - 0.75) * EDGE;
         if (c.nitro > 0.9 && v2 > 520 && Math.random() < dt * 0.6) c.push = 0.8;
         if (c.push > 0) { c.push -= dt; w.nitro = true; }
         c.skill = pace;
         return w;
       }
       function bumpCars(C, field, dt) {
+        if (opt.lanes === 1) return; // no room to pass: the cars drive through each other
         for (var i = 0; i < field.length; i++) for (var j = i + 1; j < field.length; j++) {
           var a = field[i], b = field[j], x = gapS(C, a.s, b.s), y = a.d - b.d;
           if (a.sink > 0 || b.sink > 0 || Math.abs(x) > 44 || Math.abs(y) > 23 || Math.abs(a.y - b.y) > 16) continue;
