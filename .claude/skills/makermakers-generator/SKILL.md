@@ -18,7 +18,7 @@ Sources of truth (read them before changing anything, they may have moved on sin
 4. **Check printability** with the script: `node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html ["Preset label"]`. Run it for the defaults and for every preset, plus slider extremes (temporarily edit values).
 5. **Register the slot and thumbnail** (below).
 6. **Verify live** with the checklist at the end. Do not report done without opening it in the preview.
-7. **Homepage tile**: write its Blender scene and render it per `docs/homepage-tiles.md`.
+7. **Homepage tile**: write its Blender scene and render it per `docs/homepage-tiles.md` and `docs/tile-style-guide.md`.
 8. **Docs**: update `docs/slot-registry.md` (and `docs/file-structure.md` if needed). Commit only your own files (other work may be in the tree: stage by path, never `git add -A`).
 
 ## Mobile layout is mandatory and engine-owned

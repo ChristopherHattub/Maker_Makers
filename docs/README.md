@@ -80,6 +80,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [text-generator.md](text-generator.md) | The Text Generator (slot 101): packed OFL fonts, build styles, triangulation, offsets and the checks |
 | [dice-tower.md](dice-tower.md) | The Dice Tower (slot 66): dice path, twelve themes, picture tiles, stamps |
 | [homepage-tiles.md](homepage-tiles.md) | Homepage tiles: Blender scenes round the real models, how to add or redo one |
+| [tile-style-guide.md](tile-style-guide.md) | Style guide for the homepage tiles: composition, colour, mood by group, checklist for new ones |
 | [homepage.md](homepage.md) | The pannable world map of grouped generator tiles, sorting, and the full-colour side-panel previews |
 | [printer-map.md](printer-map.md) | The printer radar: data, search, and how to add a printer |
 | [development.md](development.md) | Running the site locally and the live-reload dev server |

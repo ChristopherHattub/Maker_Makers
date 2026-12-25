@@ -2,6 +2,8 @@
 
 Every homepage tile is a small diorama rendered in Blender (Cycles): the generator's own model, standing in a scene made for it (its own backdrop, floor, props and colours). There is one scene per generator, and one for the Workshop tile. The tiles are still pictures; the spinning holograms they replaced (2026-12-25) are gone.
 
+How a tile should look is in the [style guide](tile-style-guide.md). Read it before you write a scene.
+
 | File | What it is |
 | --- | --- |
 | `tools/tile-art/scenes.py` | One `T(...)` entry per generator, in groups: name plate colour, backdrop, floor, how the model stands, props |
