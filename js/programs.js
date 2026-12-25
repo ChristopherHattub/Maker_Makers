@@ -1376,6 +1376,15 @@ const GENERATORS = [
     description: 'A squat, big-eyed frog sculpted in one piece. Pick a slim tree frog with orange toe pads, a heavy bullfrog with eardrums and back ridges, or a warty toad, then set eye size and spacing, body and back-leg size, and a closed smile or an open mouth. Turn on the tongue and a fly rides the tip, with the lift, length and fly size adjustable. A lily pad base is optional. Everything prints with no supports: the open mouth is a pointed arch and the tongue climbs steeply. Unprinted, so expect to tune the thin tongue and toes. Paint parts in the Color tool and export .STL.'
   },
   {
+    slot: 137,
+    title: 'Mangle Rack Walker',
+    bundle: 'toys',
+    category: 'TOYS // MECHANISMS',
+    thumbnailUrl: 'assets/thumbnails/mangle-walker.svg',
+    programUrl: 'programs/mangle-walker.html',
+    description: 'A mangle wheel and rack from the old mechanical-movements books, printed in place. Turn the crank and one small gear that never changes direction drives a racetrack-shaped rack of teeth: the rack runs along the top row, slides sideways while the gear rolls round the end, and comes back along the bottom row, so the duck, sailboat or flag on its deck paddles back and forth and bobs at each end. Two pins under the rack ride in grooves in the base plate. Choose the gear and rack tooth counts (stroke length), tooth size, topper and deck, and the fit gaps. It prints flat with no supports, but the gaps, the grooves and the tooth play are untested on a real printer. Paint parts in the Color tool and export .STL.'
+  },
+  {
     slot: 154,
     title: 'Sunglasses Maker',
     bundle: 'personal',

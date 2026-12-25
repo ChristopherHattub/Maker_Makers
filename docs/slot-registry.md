@@ -69,6 +69,10 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
 Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+| 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
+| 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
+| 138+ | Free (check open PRs first). Any number works. |
+Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -230,6 +234,7 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 134 | Spirograph Art Plate | decor | `spirograph-plate.html` (nested spirograph curves on a circle, hexagon or star plaque; hanging hole) |
 | 133 | Peacock & Flamingo | animals | `peacock-flamingo.html` (peacock with a fanned tail and eye patterns, or a flamingo on one or two legs; round, hexagon or square pedestal; [peacock-flamingo.md](peacock-flamingo.md)) |
 | 125 | Frog & Toad | animals | `frog-toad.html` (sculpted tree frog, bullfrog or toad; open mouth, tongue and fly, lily pad; unprinted) |
+| 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |
 
 ## Groups (BUNDLES)
 

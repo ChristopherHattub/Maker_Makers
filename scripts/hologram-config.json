@@ -710,5 +710,10 @@
     "hide": [
       "pad"
     ]
+  },
+  "mangle-walker": {
+    "hue": 190,
+    "sat": 70,
+    "light": 74
   }
 }
