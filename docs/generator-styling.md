@@ -94,6 +94,7 @@ These are read by the engine but only a few generators use them. Reach for them 
 | `embedState` | `{ get(), set(state) }` for state that lives outside `parameters`; sent to and restored from the Workshop ([Workshop embed](#workshop-embed)). |
 | `sculpt` | `false` opts out of the Sculpt tab; an object customises its pieces ([Sculpt tab](#sculpt-tab-experimental-cfgsculpt)). Ignored when `printMeshes` is set or in the Workshop embed. |
 | `printCheck`, `printCheckOptions` | `printCheck: false` hides the print-check chip; `printCheckOptions` is `{ minWall, cell, bridgeGap }` (`bridgeGap` in mm: a solid that far straight below still counts as support, for deliberate print-in-place gaps; default 0). |
+| `supportAdvice` | Text for the print check's list when a model is meant to print with supports: where they go and how to set them. Used by the Flexi Dog. |
 | parameter `cards` | On a parameter: `cards: [{ value, label }]` shows picture cards instead of a slider, dropdown or toggle. `cardPic(node, card)` draws the picture (set a background image on the node), `fine: true` keeps the slider under the cards, `onCard(card)` takes over what a tap does. Used by Bird House. |
 | `hidePresets` | Leaves out the Presets chips when the page shows its presets another way. `check-mesh.mjs --all` still checks them. |
 | `customStage` | Makes the renderer transparent (no navy background, no plate or grid) so the generator draws its own backdrop with `onStage`. Used by Gift Box, Snowman Builder (`ornament-stacker.html`), Gingerbread House and Pottery Wheel. |

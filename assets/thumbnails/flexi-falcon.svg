@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#14407f"/><stop offset="0.6" stop-color="#0d2b59"/><stop offset="1" stop-color="#06152d"/></radialGradient>
+    <radialGradient id="plate" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#1b4c92"/><stop offset="1" stop-color="#081c3b"/></radialGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mat" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#e3ecf9"/><stop offset="0.7" stop-color="#a9bcdc"/><stop offset="1" stop-color="#667fa8"/></radialGradient>
+    <radialGradient id="warm" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffe9cc"/><stop offset="0.3" stop-color="#fdba74"/><stop offset="0.7" stop-color="#e08a33"/><stop offset="1" stop-color="#9c5412"/></radialGradient>
+    <radialGradient id="green" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#e6ffef"/><stop offset="0.3" stop-color="#bbf7d0"/><stop offset="0.7" stop-color="#6fd39a"/><stop offset="1" stop-color="#2f8a5c"/></radialGradient>
+    <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#00e5ff" stroke-opacity="0.05"/></pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#00e5ff" stroke-opacity="0.12"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#gridMinor)"/>
+  <rect width="400" height="300" fill="url(#gridMajor)"/>
+  <ellipse cx="200" cy="248" rx="128" ry="19" fill="url(#plate)" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <ellipse cx="200" cy="248" rx="104" ry="14" fill="none" stroke="#00e5ff" stroke-opacity="0.18"/>
+  <ellipse cx="200" cy="249" rx="82" ry="11" fill="url(#shadow)"/>
+  <g stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M262 190l30 -6 l-10 14z" fill="#6f87ad"/><path d="M262 190l34 4 l-10 14z" fill="#6f87ad"/><path d="M262 190l38 14 l-10 14z" fill="#6f87ad"/><path d="M174 232v14" stroke="#f0701e" stroke-width="7" fill="none"/><path d="M174 246l-16 6M174 246l0 8M174 246l16 6" stroke="#f0701e" stroke-width="6" fill="none"/><path d="M226 232v14" stroke="#f0701e" stroke-width="7" fill="none"/><path d="M226 246l-16 6M226 246l0 8M226 246l16 6" stroke="#f0701e" stroke-width="6" fill="none"/><ellipse cx="200" cy="196" rx="62" ry="54" fill="#ffd84d"/><ellipse cx="200" cy="212" rx="40" ry="36" fill="#ffd84d" stroke="none"/><path d="M142 168 q-18 20 -6 58 q6 12 -8 -4 q-14 -30 4 -54z" fill="#6f87ad"/><path d="M258 168 q18 20 6 58 q-6 12 -8 -4 q-14 -30 -4 -54z" fill="#6f87ad"/><ellipse cx="200" cy="104" rx="52" ry="50" fill="#6f87ad"/><ellipse cx="156" cy="122" rx="9" ry="14" fill="#f0701e"/><ellipse cx="244" cy="122" rx="9" ry="14" fill="#f0701e"/><path d="M186 112 Q200 106 214 112 Q216 132 204 150 Q202 138 196 136 Q184 130 186 112z" fill="#4a4d57"/><path d="M186 110 Q200 104 214 110 L212 118 Q200 114 188 118z" fill="#f0701e"/></g>
+<g fill="#24222c"><ellipse cx="176" cy="98" rx="10" ry="11.5"/><ellipse cx="224" cy="98" rx="10" ry="11.5"/></g><g fill="#fff"><circle cx="179" cy="94" r="3.4"/><circle cx="227" cy="94" r="3.4"/></g>
+<g></g>
+  <g fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="square">
+    <path d="M16 36V16H36M364 16H384V36M16 264V284H36M384 264V284H364"/>
+  </g>
+  <rect x="30" y="26" width="52" height="16" rx="3" fill="#06152d" fill-opacity="0.7" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <text x="56" y="38" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#00e5ff" letter-spacing="1.5">MM-182</text>
+  <text x="200" y="285" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#eef7ff" fill-opacity="0.9" letter-spacing="3">FLEXI FALCON</text>
+</svg>
