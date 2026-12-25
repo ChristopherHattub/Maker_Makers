@@ -13,6 +13,10 @@ The page is generated. Edit `tools/food-tower/` and run `node tools/food-tower/b
 | `game.js` | The stage, input, score, cards and the generator config. |
 | `play.mjs` | Plays without a browser: `node tools/food-tower/play.mjs [count] [seed] [level] [aim mm] [tag]`. |
 
+## Faces
+
+Every food has a small face on its front (`face()` in `foods.js`): eyes, cheeks and a mouth in the food colours, half sunk into the skin and at most 0.9 mm proud. The seed picks one of four moods. The parts are marked soft, so the physics and the slope of the next food ignore them. `nextFood` turns foods at most about 30 degrees, which keeps the faces to the front; the Turn button still turns them further.
+
 ## The game
 
 - The game fills the view: `body.mm-game-full` hides the side panel, which only opens for **Edit tower**. The start card holds the choices as square pictures (difficulty and menu, kept in `OPT`), rendered once from the real foods by `pictures()`. **Play again** returns to that card.

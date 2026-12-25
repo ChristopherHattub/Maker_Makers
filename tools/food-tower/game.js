@@ -144,7 +144,7 @@
         R.setSize(176, 176, false); R.outputEncoding = env.renderer.outputEncoding;
         Object.keys(PICS).forEach(function (id) {
           var sc = new T.Scene(), y = 0, sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(3, 6, 5); sc.add(sun); sc.add(new T.HemisphereLight(0xffffff, 0xffd9b8, 0.62));
-          PICS[id].forEach(function (f, i) { var it = makeItem(f[0], 11 + i), m = new T.Mesh(shaded(it.shells), env.mat); m.position.set(f[1], y + it.half[1], 0); m.rotation.set(0, 0.5, f[2]); y += it.half[1] * 2 + Math.abs(f[2]) * 14; sc.add(m); });
+          PICS[id].forEach(function (f, i) { var it = makeItem(f[0], 11 + i), m = new T.Mesh(shaded(it.shells), env.mat); m.position.set(f[1], y + it.half[1], 0); m.rotation.set(0, 0.12, f[2]); y += it.half[1] * 2 + Math.abs(f[2]) * 14; sc.add(m); });
           var cam = new T.PerspectiveCamera(24, 1, 1, 900), d = Math.max(y, 46) * 3.1; cam.position.set(0, y / 2 + d * 0.32, d * 0.95); cam.lookAt(0, y / 2, 0); R.render(sc, cam);
           env.hud.root.querySelector('[data-pic="' + id + '"] .mm-pick-pic').style.backgroundImage = 'url(' + R.domElement.toDataURL() + ')';
           sc.children.forEach(function (o) { if (o.geometry) o.geometry.dispose(); });
