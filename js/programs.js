@@ -1085,7 +1085,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/item-clicker.svg',
     programUrl: 'programs/item-clicker.html',
-    description: 'A keyboard-switch clicker shaped like an item: ice cream cone, soft serve, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom or fried egg. A base holds one MX-style switch (fixed MX dimensions) and the item-shaped cap presses onto the stem through a cross socket. Each item has its own design sliders (toppings, shapes, counts and sizes), an assembled preview, and paintable parts. Defaults print flat with no supports. Unprinted: the switch fit is estimated.'
+    description: 'A pocket clicker built around a real keyboard switch. Pick one of twelve (avocado, burger, donut, cupcake, ice cream, soft serve, egg toast, maki roll, strawberry, pizza slice, mushroom or cat paw), choose a skin and a face, then drag fidget pieces onto it: dials, gears, spinners, a roller, a slider, a nut and bolt, a key loop and more. They snap into sockets in the body and stay clear of the button. Press it on screen to hear it click. Every starter set prints without supports. You add one MX-style switch. Unprinted: the switch and snap fits are checked in simulation only.'
   },
   {
     slot: 166,

@@ -1,0 +1,18 @@
+partdown 3
+part "Mini spinner" {
+  material "PLA"
+  color "#4cc9f0"
+  made by print(walls: 4, infill: 40)
+  // prints with its face on the bed and the peg up
+  sketch hub_plan on xy { hub = circle(d: 9 mm) }
+  hub = extrude(hub_plan, 0.8 mm)
+  // three heavy lobes keep it turning
+  sketch lobes_plan on xy(0.6 mm) {
+    lobe = slot(from: [0, 0], to: [5.7 mm, 0], width: 5.4 mm, end_width: 6.6 mm)
+    lobes = round(spin(lobe, count: 3), 0.9 mm) - spin(circle(d: 3 mm, center: [5.9 mm, 0]), count: 3)
+  }
+  spinner = extrude(lobes_plan, 4.2 mm)
+  soft_edge = chamfer(edges(spinner.end), 0.5 mm)
+  peg = import("peg.part")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

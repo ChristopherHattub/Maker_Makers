@@ -1,0 +1,13 @@
+partdown 3
+part "Slider pad" {
+  material "PLA"
+  color "#ffe66d"
+  made by print(walls: 4, infill: 100)
+  // same section as the lane, 0.4 mm smaller all round, flush with the frame's face
+  sketch pad_plan on yz { pad = polygon([[2.7 mm, 9.6 mm], [2.7 mm, 7.8 mm], [4.1 mm, 6.4 mm], [4.1 mm, 6 mm], [0.45 mm, 2.35 mm], [-0.45 mm, 2.35 mm], [-4.1 mm, 6 mm], [-4.1 mm, 6.4 mm], [-2.7 mm, 7.8 mm], [-2.7 mm, 9.6 mm]]) }
+  pad = extrude(pad_plan, 9.8 mm, both: true)
+  // ridges for the thumb
+  sketch ridge_plan on xz { ridges = repeat(polygon([[-0.6 mm, 9.8 mm], [0, 9 mm], [0.6 mm, 9.8 mm]]), at: row(from: [-3 mm, 0], to: [3 mm, 0], count: 5)) }
+  ridges = cut(ridge_plan, depth: 20 mm, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

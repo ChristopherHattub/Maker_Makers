@@ -59,11 +59,9 @@
   }
  },
  "item-clicker": {
-  "colors": {
-   "base_cone": "#e0a458",
-   "cap_scoop": "#ffb3d1",
-   "cap_cherry": "#d62839"
-  }
+  "colors": {},
+  "elev": 50,
+  "yaw": -18
  },
  "key-clicker": {
   "colors": {

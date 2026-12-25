@@ -1,0 +1,12 @@
+partdown 3
+part "Fidget socket" {
+  material "PLA"
+  color "#3f7d3a"
+  made by print(walls: 3, infill: 30)
+  param mouth = 6.2 mm in 5.9..6.4 mm "Mouth"
+  sketch half on xz {
+    outline = polygon([[4.8 mm, 0], [4.8 mm, -8.2 mm], [3.45 mm, -8.2 mm], [3.45 mm, -4.4 mm], [mouth / 2, -4 mm], [mouth / 2, -0.5 mm], [mouth / 2 + 0.5 mm, 0]])
+  }
+  tube = revolve(half, axis: y)
+  frame mouth_top = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

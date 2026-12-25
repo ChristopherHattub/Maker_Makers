@@ -1,0 +1,18 @@
+partdown 3
+part "Slider frame" {
+  material "PLA"
+  color "#7b5cff"
+  made by print(walls: 4, infill: 40)
+  // prints with its face on the bed and the peg up
+  sketch hub_plan on xy { hub = circle(d: 9 mm) }
+  hub = extrude(hub_plan, 0.8 mm)
+  // prints face down; the thumb pad prints in place inside and slides 7 mm
+  sketch frame_plan on xy(0.3 mm) { outline = slot(from: [-6.5 mm, 0], to: [6.5 mm, 0], width: 12.4 mm) }
+  case = extrude(frame_plan, 9.3 mm)
+  soft_edge = chamfer(edges(case.end), 0.8 mm)
+  // a T channel with 45 degree shoulders and a gabled roof
+  sketch lane_plan on yz { lane = polygon([[3.1 mm, 10.8 mm], [3.1 mm, 8 mm], [4.5 mm, 6.6 mm], [4.5 mm, 5.8 mm], [0.6 mm, 1.9 mm], [-0.6 mm, 1.9 mm], [-4.5 mm, 5.8 mm], [-4.5 mm, 6.6 mm], [-3.1 mm, 8 mm], [-3.1 mm, 10.8 mm]]) }
+  lane = cut(lane_plan, depth: 17.6 mm, both: true)
+  peg = import("peg.part")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
