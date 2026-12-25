@@ -701,7 +701,7 @@
   function renderColorPanel() {
     dom.colorBody.innerHTML = '';
     dom.colorBody.appendChild(el('h2', { class: 'mm-section-title', text: 'Color tool' }));
-    dom.colorBody.appendChild(el('p', { class: 'mm-note', text: 'Pick a color, then click a part of the model. The whole connected part is painted. Parts are found from connected surfaces and sharp creases.' }));
+    dom.colorBody.appendChild(el('p', { class: 'mm-note', text: typeof cfg.paintWholeMesh === 'function' ? 'Pick a color, then click a piece to paint all of it (decor items paint one at a time). Use the buttons below to paint everything or go back to the default colors.' : 'Pick a color, then click a part of the model. The whole connected part is painted. Parts are found from connected surfaces and sharp creases.' }));
 
     var swatches = PALETTE.map(function (swatch) {
       return el('button', {
@@ -720,7 +720,10 @@
 
     dom.colorBody.appendChild(el('h3', { class: 'mm-group-title', text: 'Parts' }));
     dom.colorBody.appendChild(el('ul', { class: 'mm-part-list', id: 'mm-part-list' }));
-    dom.colorBody.appendChild(el('button', { class: 'mm-btn mm-btn--block', type: 'button', id: 'mm-clear-paint', text: 'Clear all paint', onclick: clearPaint }));
+    if (typeof cfg.paintWholeMesh === 'function') {
+      dom.colorBody.appendChild(el('button', { class: 'mm-btn mm-btn--block', type: 'button', id: 'mm-fill-paint', text: 'Paint everything this color', onclick: fillPaint }));
+    }
+    dom.colorBody.appendChild(el('button', { class: 'mm-btn mm-btn--block', type: 'button', id: 'mm-clear-paint', text: typeof cfg.paintWholeMesh === 'function' ? 'Back to the default colors' : 'Clear all paint', onclick: clearPaint }));
   }
 
   function selectColor(color) {
@@ -736,13 +739,15 @@
     if (!list) return;
     list.innerHTML = '';
     if (!parts) return;
+    var seenWhole = {};
     parts.forEach(function (part) {
+      if (wholeMesh(part)) { if (seenWhole[part.mesh]) return; seenWhole[part.mesh] = true; }
       list.appendChild(el('li', {}, [
         el('button', {
           class: 'mm-part', type: 'button',
           onclick: function () { paintPart(part, selectedColor); }
         }, [
-          el('span', {}, [document.createTextNode(part.label)]),
+          el('span', {}, [document.createTextNode(wholeMesh(part) ? (cfg.partNames && cfg.partNames[part.kind] ? cfg.partNames[part.kind] : part.kind) : part.label)]),
           el('span', { class: 'mm-part-chip', style: 'background:' + (part.color || part.def || DEFAULT_COLOR) })
         ])
       ]));
@@ -773,8 +778,25 @@
     return best;
   }
 
+  // cfg.paintWholeMesh(meshName): true when a click paints every part of that mesh (a whole piece), not just the connected part.
+  function wholeMesh(part) { return typeof cfg.paintWholeMesh === 'function' && !!cfg.paintWholeMesh(part.kind); }
+  function fillPaint() {
+    if (!parts) return;
+    parts.forEach(function (p) { paintPartQuiet(p, selectedColor); });
+    refreshColors(); renderPartList(); toast('Painted everything');
+  }
+  function paintPartQuiet(part, color) {
+    paints = paints.filter(function (p) { return nearestPart(p.kind, p.centroid) !== part; });
+    paints.push({ kind: part.kind, centroid: part.centroid.slice(), color: color });
+    part.color = color;
+  }
   // Paints are stored by part centroid, so they survive slider rebuilds.
   function paintPart(part, color) {
+    if (wholeMesh(part)) {
+      parts.forEach(function (p) { if (p.mesh === part.mesh) paintPartQuiet(p, color); });
+      refreshColors(); renderPartList(); toast('Painted ' + (cfg.partNames && cfg.partNames[part.kind] ? cfg.partNames[part.kind] : part.kind));
+      return;
+    }
     paints = paints.filter(function (p) {
       return nearestPart(p.kind, p.centroid) !== part;
     });
@@ -1968,7 +1990,11 @@
   renderer.domElement.addEventListener('pointerup', function (e) {
     if (dragged || e.button !== 0) return;
     var hit = pickAt(e.clientX, e.clientY);
-    if (!hit) return;
+    if (!hit) {
+      var pe = tabHandlers();
+      if (activeTab !== 'color' && pe && typeof pe.onPickEmpty === 'function') pe.onPickEmpty(api);
+      return;
+    }
     if (activeTab === 'color') {
       if (hit.part) paintPart(hit.part, selectedColor);
       else toast('Click a part of the model to paint it');

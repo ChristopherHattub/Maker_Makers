@@ -58,6 +58,11 @@
    "knot": "#f2b705"
   }
  },
+ "modular-shelf": {
+  "colors": {},
+  "elev": 50,
+  "yaw": -18
+ },
  "item-clicker": {
   "colors": {},
   "elev": 50,

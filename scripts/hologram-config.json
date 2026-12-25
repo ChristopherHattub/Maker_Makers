@@ -56,6 +56,11 @@
     "sat": 90,
     "light": 62
   },
+  "modular-shelf": {
+    "hue": 28,
+    "sat": 80,
+    "light": 72
+  },
   "item-clicker": {
     "fill": 1.0,
     "hue": 82,

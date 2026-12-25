@@ -39,8 +39,9 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
 | 162 | Built: Crocs Faceplate (clog faceplate with snap pegs; flat by default; unprinted). |
+| 164 | Built: Modular Wall Shelf (1x1 piece grid, drag-and-drop, zoom decorating, colours; [modular-shelf.md](modular-shelf.md); unprinted). |
 | 165 | Built: Trophy Maker (build on an empty table with 65 Blender parts, [trophy-maker.md](trophy-maker.md); unprinted). |
-| 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf is built but not merged). |
+| 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 167 | Built: Flexi Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 168 | Built: Flexi Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 169 | Built: Flexi Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
@@ -73,7 +74,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 125 | Built: Frog & Toad (tree frog, bullfrog, toad; open mouth, tongue and fly, lily pad). |
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 170 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 171 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
