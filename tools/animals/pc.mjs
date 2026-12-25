@@ -24,4 +24,6 @@ console.log('y range', lo.toFixed(2), hi.toFixed(2), 'entries', entries.map((e) 
 (r.issues || []).forEach((i) => console.log(i.severity, i.kind, i.message, (i.spots || []).slice(0, 6).map((s) => JSON.stringify(s)).join(' ')));
 (r.issues || []).forEach((i) => console.log(i.severity, i.kind, i.message, (i.spots || []).slice(0, 8).map((s) => JSON.stringify(s)).join(' ')));
 (r.spots || []).forEach((q) => console.log('spot x', q.x.toFixed(1), 'y', q.y.toFixed(1), 'z', q.z.toFixed(1), 'area', q.area.toFixed(1)));
+(r.issues || []).forEach((i) => console.log(i.severity, i.kind, i.message));
+if (process.env.SPOTS) (r.spots || []).slice(0, 8).forEach((s) => console.log('spot', ['x','y','z','area','extent'].map((k) => k + '=' + s[k].toFixed(1)).join(' ')));
 if (!(r.issues || []).length) console.log('no supports needed');

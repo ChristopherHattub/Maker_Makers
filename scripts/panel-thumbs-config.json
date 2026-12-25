@@ -853,5 +853,45 @@
  "cosmic-gem-gauntlet-2": {
   "yaw": 24,
   "elev": 12
+ },
+ "berry-patch": {
+  "yaw": 30,
+  "elev": 30
+ },
+ "donut-shop": {
+  "yaw": 20,
+  "elev": 38
+ },
+ "pizza-party": {
+  "yaw": 10,
+  "elev": 42
+ },
+ "sushi-bar": {
+  "yaw": 25,
+  "elev": 32
+ },
+ "burger-stacker": {
+  "yaw": 20,
+  "elev": 24
+ },
+ "ice-cream-parlor": {
+  "yaw": 20,
+  "elev": 18
+ },
+ "taco-builder": {
+  "yaw": 25,
+  "elev": 26
+ },
+ "cookie-jar": {
+  "yaw": 20,
+  "elev": 32
+ },
+ "fruit-slices": {
+  "yaw": 15,
+  "elev": 44
+ },
+ "bakery-bread": {
+  "yaw": 20,
+  "elev": 34
  }
 }

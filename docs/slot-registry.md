@@ -75,6 +75,9 @@ Total built: 146 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
 Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+| 141-150 | Built: the ten Play Food generators ([food.md](food.md)). |
+| 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
+Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -239,6 +242,16 @@ Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 125 | Frog & Toad | animals | `frog-toad.html` (sculpted tree frog, bullfrog or toad; open mouth, tongue and fly, lily pad; unprinted) |
 | 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |
 | 140 | Cosmic Gem Gauntlet 2.0 | jewelry | `cosmic-gem-gauntlet-2.html` (wearable armoured gauntlet: 11 print-in-place hinges, Sovereign or Voidclaw style, option buttons only, slide-on cuff, press-in gems; unprinted) |
+| 141 | Strawberry & Berries | food | `berry-patch.html` (strawberry lying or standing with seeds and calyx, raspberry, blackberry, blueberry cluster, cherry pair; bite; built from `tools/food/berry-patch.js`; unprinted) |
+| 142 | Donut Shop | food | `donut-shop.html` (ring, filled, French cruller, long john; glaze, drips, sprinkles, drizzle, bite; unprinted) |
+| 143 | Pizza Party | food | `pizza-party.html` (whole pizza, slices that fit together or one slice; crust, sauce, cheese, six toppings; flat layered shells; unprinted) |
+| 144 | Sushi Bar | food | `sushi-bar.html` (maki, inside-out roll, nigiri, onigiri, platter on a board; unprinted) |
+| 145 | Burger Stacker | food | `burger-stacker.html` (sesame bun, 1-3 patties, melted cheese, tomato, lettuce, onion, pickles; unprinted) |
+| 146 | Ice Cream Parlor | food | `ice-cream-parlor.html` (waffle, sugar or cake cone or a cup, 1-4 scoops, sauce, sprinkles, cherry, wafer; unprinted) |
+| 147 | Taco Builder | food | `taco-builder.html` (1-3 crunchy or soft tacos with fillings; unprinted) |
+| 148 | Macarons & Cookies | food | `cookie-jar.html` (macaron, chocolate chip, cream sandwich, iced sugar cookie in five shapes; unprinted) |
+| 149 | Fruit Slices | food | `fruit-slices.html` (citrus wheels, kiwi, watermelon and apple slices; whole, half, quarter or wedge; glass-rim slot; flat layered shells; unprinted) |
+| 150 | Bakery Bread | food | `bakery-bread.html` (croissant, soft pretzel, baguette, round loaf, cinnamon roll, pull-apart rolls; scores, flour, toppings; unprinted) |
 
 ## Groups (BUNDLES)
 
@@ -268,6 +281,7 @@ Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | animals | Animals & Creatures | 16 |
 | jewelry | Jewellery & Wearables | 3 |
 | tabletop | Tabletop & Gaming | 10 |
+| food | Play Food | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.
 
 ## Regenerating this table

@@ -38,6 +38,7 @@
 │   ├── holiday/             Sources and build script of 25 holiday generators (docs/holiday-kit.md)
 │   ├── flexi/               Shape and joint kit used by tools/animals, and the clearance check
 │   ├── gauntlet2/           sweep.mjs: print check over every option of the Cosmic Gem Gauntlet 2.0 (slot 140)
+│   ├── food/                Sources, food kit and builder for the Play Food generators (slots 141-150; see food.md)
 │   ├── gravity-walker/      walk-sim.mjs: the ramp-walking simulation for the Gravity Walker (slot 122)
 │   ├── text-fonts/          Builds the packed OFL font data for the Text Generator (slot 101)
 │   └── ring-fonts/          Trims the Text Generator's font outlines into the Spinner Ring page (build.mjs)
@@ -77,6 +78,7 @@
 | Add or update a generator slot | `js/programs.js`, plus files in `programs/` and `assets/thumbnails/` (see the generator skill) |
 | Rebuild the Text Generator font data | `tools/text-fonts/build.mjs` (downloads the OFL fonts, writes `programs/shared/fonts-text.js`; licences in `tools/text-fonts/licenses/`; see [text-generator.md](text-generator.md)) |
 | Rebuild the Spinner Ring font data | `node tools/ring-fonts/build.mjs` (copies the trimmed outlines from `programs/shared/fonts-text.js` into `programs/shared/fonts-ring.js`; see [spinner-ring.md](spinner-ring.md)) |
+| Change a Play Food generator | `tools/food/<name>.js` (or the shared `tools/food/food-kit.js`), then `node tools/food/build.mjs` (see [food.md](food.md)) |
 | Re-render a hologram tile | `tools/hologram.html`, `scripts/build-holo.py`, `scripts/hologram-config.json` (see [hologram-tiles.md](hologram-tiles.md)) |
 | Change the homepage world map | `js/worldmap.js` |
 | Change the viewer or routing | `js/app.js` |
