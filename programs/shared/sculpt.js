@@ -136,10 +136,18 @@
     if (v.length) for (i = 0, j = 0, n = this.nt; i < n; i++, j += 3) if (mark[T[j]] || mark[T[j + 1]] || mark[T[j + 2]]) t.push(i);
     return { v: v, t: t };
   };
+  // Every point that only these entries (their names) use, and the triangles round them.
+  Skin.prototype.wholeOf = function (names) {
+    var T = this.T, mark = this.mark, mine = this.names.map(function (n) { return names.indexOf(n) >= 0; }), v = [], t = [], i, k, n = this.nt;
+    for (i = 0; i < n; i++) for (k = 0; k < 3; k++) mark[T[i * 3 + k]] |= mine[this.E[i]] ? 1 : 2;
+    for (i = 0; i < this.nv; i++) if (mark[i] === 1) v.push(i); else mark[i] = 0;
+    for (i = 0; i < n; i++) if (mark[T[i * 3]] || mark[T[i * 3 + 1]] || mark[T[i * 3 + 2]]) t.push(i);
+    return { v: v, t: t };
+  };
   Skin.prototype.clear = function (near) { for (var i = 0; i < near.v.length; i++) this.mark[near.v[i]] = 0; };
   // Halves every edge longer than e that starts inside the ball, until none is left. An edge is judged by its two ends alone, so the triangles on both sides agree.
-  Skin.prototype.refine = function (c, r, e) {
-    var near = this.reach(c, r), self = this, ee = e * e * 1.8, pass, dirty = near.t.slice();
+  Skin.prototype.refine = function (c, r, e, names) {
+    var near = names ? this.wholeOf(names) : this.reach(c, r), self = this, ee = e * e * 1.8, pass, dirty = near.t.slice();
     for (pass = 0; pass < 5 && this.nt < MOST; pass++) {
       var mids = new Map(), list = near.t, count = list.length, more = [], did = 0, P = this.P, T;
       var mid = function (a, b) {
@@ -164,7 +172,7 @@
       }
       if (!did) break;
       P = this.P; var rr = r * r;
-      mids.forEach(function (m) { var q = m * 3, u = P[q] - c[0], v = P[q + 1] - c[1], w = P[q + 2] - c[2]; if (u * u + v * v + w * w < rr) { self.mark[m] = 1; near.v.push(m); } });
+      mids.forEach(function (m) { var q = m * 3, u = P[q] - c[0], v = P[q + 1] - c[1], w = P[q + 2] - c[2]; if (names || u * u + v * v + w * w < rr) { self.mark[m] = 1; near.v.push(m); } });
       dirty = dirty.concat(more);
       near.t = list.concat(more).filter(function (t) { return self.mark[self.T[t * 3]] || self.mark[self.T[t * 3 + 1]] || self.mark[self.T[t * 3 + 2]]; });
     }
@@ -198,25 +206,29 @@
   // Heights 0 to 1 of the texture brush at a point, for cells 1 unit wide.
   function pattern(kind, x, y, z) {
     if (kind === 'wrinkles') { var w = Math.sin(y * 3.1 + 1.1 * Math.sin(x * 1.3) + 0.9 * Math.sin(z * 1.7 + 1)); return 1 - Math.pow(Math.abs(w), 0.6); }
-    var a = Math.floor(x), b = Math.floor(y), c = Math.floor(z), f1 = 9, f2 = 9;
+    var a = Math.floor(x), b = Math.floor(y), c = Math.floor(z), f1 = 9, f2 = 9, lean = 0;
     for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) for (var k = -1; k < 2; k++) {
       var h = hash(a + i, b + j, c + k), u = a + i + 0.15 + (h & 1023) / 1462 - x, v = b + j + 0.15 + (h >> 10 & 1023) / 1462 - y, q = c + k + 0.15 + (h >> 20 & 1023) / 1462 - z, d = u * u + v * v + q * q;
-      if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
+      if (d < f1) { f2 = f1; f1 = d; lean = v + q; } else if (d < f2) f2 = d;
     }
     f1 = Math.sqrt(f1); f2 = Math.sqrt(f2);
     if (kind === 'bumps') return Math.max(0, 1 - f1 * f1 * 3.4);
-    var e = Math.min(1, (f2 - f1) / 0.26); // scales: domes with a groove between them
-    return e * (2 - e) * (1 - 0.45 * f1);
+    var e = Math.min(1, (f2 - f1) / 0.22); // scales: domes with a groove between them, each lifted at its lower back edge like a roof tile
+    return e * (2 - e) * Math.max(0.2, 0.72 - 0.35 * f1 + 0.42 * lean);
   }
-  // One dab. st: { t: brush, c: middle, r: radius, a: strength 0..1, e: edge length wanted (0 = leave), n: 1 to turn it round, d: drag, col: entry, pat, ps: pattern size, m: matrix for the pattern }.
+  // One dab. st: { t: brush, c: middle, r: radius, a: strength 0..1, on: names of the entries to cover whole, e: edge length wanted (0 = leave), n: 1 to turn it round, d: drag, col: entry, pat, ps: pattern size, m: matrix for the pattern }.
   // Returns the triangles that changed.
   Skin.prototype.dab = function (st) {
     // a pull and its mirror image are one dab, so that they add up the same on both sides
     var two = st.c2 && Math.hypot(st.c[0] - st.c2[0], st.c[1] - st.c2[1], st.c[2] - st.c2[2]), mid = two ? st.c.map(function (v, k) { return (v + st.c2[k]) / 2; }) : st.c, R = st.r + (two || 0) / 2;
-    var near = st.e ? this.refine(mid, R, st.e) : this.reach(mid, R), V = near.v, L = near.t, P = this.P, N = this.N, T = this.T, i, j, k, w, self = this, extra = near.dirty || [];
+    var near = st.on && st.t === 'paint' ? { v: [], t: [] } : st.e ? this.refine(mid, R, st.e, st.on) : st.on ? this.wholeOf(st.on) : this.reach(mid, R), V = near.v, L = near.t, P = this.P, N = this.N, T = this.T, i, j, k, w, self = this, extra = near.dirty || [];
+    var to = this.names.indexOf(st.col), out = [];
+    if (st.on && st.t === 'paint') { // a whole colour part at once
+      if (to >= 0) for (i = 0; i < this.nt; i++) if (this.E[i] !== to && st.on.indexOf(this.names[this.E[i]]) >= 0) out.push(this.recolor(i, to), i);
+      return out;
+    }
     if (!V.length) { this.clear(near); return extra; }
     if (st.t === 'paint') {
-      var to = this.names.indexOf(st.col), out = [];
       if (to >= 0) L.forEach(function (t) {
         var a = T[t * 3] * 3, b = T[t * 3 + 1] * 3, c = T[t * 3 + 2] * 3;
         if (self.E[t] === to || Math.hypot((P[a] + P[b] + P[c]) / 3 - st.c[0], (P[a + 1] + P[b + 1] + P[c + 1]) / 3 - st.c[1], (P[a + 2] + P[b + 2] + P[c + 2]) / 3 - st.c[2]) > st.r * 0.92) return;
@@ -227,7 +239,7 @@
     }
     var c = st.c, r = st.r, s = st.a, sg = st.n ? -1 : 1, W = new Float32Array(V.length), sum = 0, m = [0, 0, 0], g = [0, 0, 0];
     for (i = 0; i < V.length; i++) {
-      j = V[i] * 3; W[i] = w = fall(Math.hypot(P[j] - c[0], P[j + 1] - c[1], P[j + 2] - c[2]), r); sum += w;
+      j = V[i] * 3; W[i] = w = st.on ? 1 : fall(Math.hypot(P[j] - c[0], P[j + 1] - c[1], P[j + 2] - c[2]), r); sum += w;
       for (k = 0; k < 3; k++) { m[k] += P[j + k] * w; g[k] += N[j + k] * w; }
     }
     sum = sum || 1; for (k = 0; k < 3; k++) m[k] /= sum;
@@ -304,7 +316,7 @@
   // added: shapes put on the model, [{ id, kind, label, on: piece, place: matrix, twin, of }]. strokes: dabs in the frame of the piece they were made on,
   // so they follow it when it moves; every build plays them again.
   // ---------------------------------------------------------------------------
-  var sc8 = { tool: 'select', mode: 'move', brush: 'draw', mirror: true, strength: 40, detail: 3, invert: false, pat: 'scales', patSize: 3, paint: '#ef4444', plain: false, props: false, sel: null, edits: {}, added: [], strokes: [], undo: [], redo: [], radius: 6, shift: null, draft: false, placing: null };
+  var sc8 = { tool: 'select', mode: 'move', brush: 'draw', mirror: true, strength: 40, detail: 3, invert: false, whole: false, pat: 'scales', patSize: 3, paint: '#ef4444', plain: false, props: false, sel: null, edits: {}, added: [], strokes: [], undo: [], redo: [], radius: 6, shift: null, draft: false, placing: null };
   var sc8Drag = null, sc8Box = null, sc8Brush = null, sc8Ui = null, sc8Mark = null, skin = null, skinOf = null, saves = [], live = null, count = 0;
   var sc8MarkMat = new T.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.24, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   var clay = null; // what the page's clay build says: { pieces, kinds, k: size, off: where the drawing's 0 stands }
@@ -393,7 +405,12 @@
       var up = p.up && all.filter(function (q) { return q.id === p.up; })[0];
       if (!e || e.apart || !p.melts || !up || gone(up, all)) return;
       var h = hang(p, all), a = at(h, p.p), b = at(m, p.p), d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-      if (d > 1) r.links.push([p.id, round(a), round(b), Math.max(1.6, p.r * 0.82 * sizeOf(h)), Math.max(1.6, p.r * 0.82 * sizeOf(m))]);
+      if (d <= 1) return;
+      // the neck leaves the body the way the piece used to grow, and arrives the way the piece points now
+      function way(m, from, to) { var v = along(m, [to[0] - from[0], to[1] - from[1], to[2] - from[2]]), l = Math.hypot(v[0], v[1], v[2]) || 1, t = ((b[0] - a[0]) * v[0] + (b[1] - a[1]) * v[1] + (b[2] - a[2]) * v[2]) / l / d, k = 0.6 * d * Math.max(0, Math.min(1, 0.6 + t)) / l; return v.map(function (q) { return q * k; }); }
+      function middleOf(q) { return [0, 1, 2].map(function (i) { return (q.lo[i] + q.hi[i]) / 2; }); }
+      var va = way(h, middleOf(up), p.p), vb = way(m, p.p, middleOf(p));
+      r.links.push([p.id, round(a), round(b), Math.max(1.6, p.r * 0.82 * sizeOf(h)), Math.max(1.6, p.r * 0.82 * sizeOf(m)), round(a.map(function (v, i) { return v + va[i]; })), round(b.map(function (v, i) { return v - vb[i]; }))]);
     });
     return r;
   }
@@ -402,14 +419,14 @@
   // Strokes on the mesh
   // ---------------------------------------------------------------------------
   function played(st) { // a stored dab, in the coordinates of the mesh
-    var f = frame(), m = frameOf(st.id), c = at(m, st.c), g = sizeOf(m) * f.k, o = { t: st.t, c: [c[0] * f.k + f.off[0], c[1] * f.k + f.off[1], c[2] * f.k + f.off[2]], r: st.r * g, a: st.a, e: st.e * g, n: st.n, col: st.col, pat: st.pat, ps: st.ps * g };
+    var f = frame(), m = frameOf(st.id), c = at(m, st.c), g = sizeOf(m) * f.k, o = { t: st.t, c: [c[0] * f.k + f.off[0], c[1] * f.k + f.off[1], c[2] * f.k + f.off[2]], r: st.r * g, a: st.a, e: st.e * g, n: st.n, col: st.col, pat: st.pat, ps: st.ps * g, on: st.on };
     if (st.d) o.d = along(m, st.d).map(function (v) { return v * f.k; });
     if (st.tw) { var tw = played(st.tw); o.c2 = tw.c; o.d2 = tw.d; }
     if (st.pat) { var i = inverse(m); i = mul(i, [1 / f.k, 0, 0, -f.off[0] / f.k, 0, 1 / f.k, 0, -f.off[1] / f.k, 0, 0, 1 / f.k, -f.off[2] / f.k]); o.m = i.map(function (v) { return v * g; }); }
     return o;
   }
   function stored(o, id) { // the other way
-    var f = frame(), m = frameOf(id), i = inverse(m), g = sizeOf(m) * f.k, st = { t: o.t, id: id, c: at(i, [(o.c[0] - f.off[0]) / f.k, (o.c[1] - f.off[1]) / f.k, (o.c[2] - f.off[2]) / f.k]), r: o.r / g, a: o.a, e: (o.e || 0) / g, n: o.n, col: o.col, pat: o.pat, ps: (o.ps || 0) / g };
+    var f = frame(), m = frameOf(id), i = inverse(m), g = sizeOf(m) * f.k, st = { t: o.t, id: id, c: at(i, [(o.c[0] - f.off[0]) / f.k, (o.c[1] - f.off[1]) / f.k, (o.c[2] - f.off[2]) / f.k]), r: o.r / g, a: o.a, e: (o.e || 0) / g, n: o.n, col: o.col, pat: o.pat, ps: (o.ps || 0) / g, on: o.on };
     if (o.d) st.d = along(i, o.d.map(function (v) { return v / f.k; }));
     return st;
   }
@@ -420,8 +437,9 @@
   function applyStrokes(entries) { // on every build: plays the strokes on the fresh model
     skin = null; saves = [];
     if (!sc8.strokes.length || (sc8.draft && sc8.strokes.length > 60)) return;
+    var given = entries, fresh;
     entries = entries.filter(function (e) { return !e.noSculpt; });
-    sc8.strokes.forEach(function (st) { if (st.t === 'paint') paintEntry(entries, st.col); });
+    sc8.strokes.forEach(function (st) { if (st.t === 'paint' && (fresh = paintEntry(entries, st.col))) given.push(fresh); });
     skin = new Skin(entries, pieceOf(entries)); skinOf = null;
     saves.push({ n: 0, s: skin.clone() });
     sc8.strokes.forEach(function (st) { skin.dab(played(st)); });
@@ -514,7 +532,7 @@
   }
   function dabAt(o, id) { // paints one dab and its mirror image
     var list = [stored(o, id)];
-    if (sc8.mirror) {
+    if (sc8.mirror && !o.on) {
       var f = frame(), x = middle(), c = [2 * x - o.c[0], o.c[1], o.c[2]], q = Object.assign({}, o, { c: c });
       if (mirrorAxis() === 2) q.c = [o.c[0], o.c[1], 2 * x - o.c[2]];
       if (o.d) q.d = mirrorAxis() === 2 ? [o.d[0], o.d[1], -o.d[2]] : [-o.d[0], o.d[1], o.d[2]];
@@ -523,10 +541,12 @@
     }
     return list;
   }
+  var COVER = ['texture', 'paint', 'smooth', 'inflate']; // brushes that can do a whole colour with one tap
   function brushNow() {
     var b = sc8.held || sc8.brush, k = [0, 0.5, 0.32, 0.2, 0.14, 0.1][sc8.detail], e = k ? Math.max(sc8.radius * k, 0.22) : 0, s = sc8.strength / 100;
     if (b === 'texture') e = sc8.detail ? Math.max(sc8.patSize / (3 + sc8.detail), 0.2) : 0;
     if (b === 'paint') e = Math.max(sc8.radius / 7, 0.3);
+    if (b === 'inflate' && wholeNow()) e = 0;
     if (b === 'smooth' || b === 'flatten' || b === 'pinch') e = 0;
     return { t: b, r: sc8.radius, a: s, e: e, n: sc8.invert !== !!sc8.flip ? 1 : 0, col: b === 'paint' ? 'Paint ' + sc8.paint : undefined, pat: b === 'texture' ? sc8.pat : undefined, ps: b === 'texture' ? sc8.patSize : 0 };
   }
@@ -767,6 +787,11 @@
     }
     sc8Drag = drag;
   }
+  function wholeNow() { return sc8.whole && COVER.indexOf(sc8.held || sc8.brush) >= 0; }
+  function alike(hit) { // the names of all parts in the colour that was tapped
+    var tint = ctx.modelData[hit.meshIndex].color;
+    return usable().map(function (i) { return ctx.modelData[i]; }).filter(function (e) { return e.color === tint; }).map(function (e) { return e.name || 'body'; });
+  }
   function startStroke(drag, hit, e) {
     var b = brushNow();
     if (b.t === 'paint') { var list = usable().map(function (i) { return ctx.modelData[i]; }); if (!list.some(function (q) { return q.name === b.col; })) { var fresh = paintEntry(list, b.col); ctx.addEntry(fresh); if (skin && skinOf === ctx.modelData) { skin.at.push(ctx.modelData.length - 1); skin.names.push(b.col); skin.slots.push({ t: new Int32Array(8), n: 0 }); live = null; } } }
@@ -775,6 +800,7 @@
     drag.type = 'stroke'; drag.moved = true; drag.id = hit.id; drag.last = hit.p; drag.x = e.clientX; drag.y = e.clientY; drag.queue = [];
     if (b.t === 'grab') { drag.grab = Object.assign(b, { c: hit.p, d: [0, 0, 0] }); drag.clean = skin.clone(); }
     else if (b.t === 'pull') drag.tip = hit.p;
+    else if (wholeNow()) { drag.type = 'cover'; dab(Object.assign(b, { c: hit.p, on: alike(hit) }), hit.id); }
     else dab(Object.assign(b, { c: hit.p }), hit.id);
     sculptBrushAt(hit.p);
     if ($('mm-sculpt-flag')) $('mm-sculpt-flag').hidden = false;
@@ -832,7 +858,7 @@
       return;
     }
     var drag = sc8Drag;
-    if (drag.type === 'none' || drag.type === 'done') return;
+    if (drag.type === 'none' || drag.type === 'done' || drag.type === 'cover') return;
     e.preventDefault();
     if (drag.type === 'stroke') {
       drag.ex = e.clientX; drag.ey = e.clientY;
@@ -882,7 +908,8 @@
     var kind = sc8.placing, f = frame(), all = sculptPieces(), on = all.filter(function (p) { return p.id === hit.id; })[0] || all[0], n = hit.n;
     while (on && !on.melts) on = all.filter(function (p) { return p.id === on.up; })[0]; // put on an eye: it belongs to the head
     if (skin && saves[0] && saves[0].n === 0 && sc8.strokes.length) hit = beforeStrokes(hit); n = hit.n;
-    var c = [(hit.p[0] - f.off[0]) / f.k, (hit.p[1] - f.off[1]) / f.k, (hit.p[2] - f.off[2]) / f.k], mid = sc8.mirror && Math.abs(c[0]) < 1.8;
+    var c = [(hit.p[0] - f.off[0]) / f.k, (hit.p[1] - f.off[1]) / f.k, (hit.p[2] - f.off[2]) / f.k], flat = Math.hypot(n[1], n[2]), mid = sc8.mirror && Math.abs(c[0]) < 1.8 && flat > 0.3; // on the side of a thin plate it grows sideways, as a pair
+    if (Math.hypot(n[0], flat) < 0.5) n = [0, 1, 0]; // a triangle too thin to face anywhere
     if (mid) { c[0] = 0; n = [0, n[1], n[2]]; }
     // y points outward, z as far to the front as it can
     var l = Math.hypot(n[0], n[1], n[2]) || 1, y = n.map(function (v) { return v / l; }), z = Math.abs(y[2]) > 0.92 ? [0, 1, 0] : [0, 0, 1], d = z[0] * y[0] + z[1] * y[1] + z[2] * y[2];
@@ -1157,7 +1184,8 @@
         var dS = slider('Detail', 0, 5, 1, function () { return sc8.detail; }, function (v) { sc8.detail = v; }, function (v) { return ['Off', 'Rough', 'Low', 'Medium', 'Fine', 'Finest'][v]; });
         sculptBox.appendChild(rS.node); sculptBox.appendChild(sS.node); sculptBox.appendChild(dS.node);
         var invBtn = chip('Turn round', function () { sc8.invert = !sc8.invert; sc8Ui(); }, 'Press in instead of out. Or hold Alt.');
-        sculptBox.appendChild(row([mirrorChip(), invBtn]));
+        var wholeBtn = chip('Whole colour', function () { sc8.whole = !sc8.whole; sc8Ui(); }, 'One tap covers everything in the colour you tap');
+        sculptBox.appendChild(row([mirrorChip(), invBtn, wholeBtn]));
 
         // ---- both ----
         var undoBtn = el('button', { class: 'mm-btn', type: 'button', text: 'Undo', title: 'Ctrl+Z', onclick: sculptUndo });
@@ -1179,7 +1207,7 @@
           selectBox.hidden = sc8.tool !== 'select'; sculptBox.hidden = sc8.tool !== 'sculpt';
           note.textContent = sc8.placing ? 'Tap the model where the ' + LABELS[sc8.placing].toLowerCase() + ' should grow.' : sc8.tool === 'select' ? 'Tap a piece, then drag it or its handles.' : 'Pick a brush, then work on the model.';
           mirrorBtns.forEach(function (b) { press(b, sc8.mirror); });
-          press(plainBtn, sc8.plain); press(invBtn, sc8.invert); press(propBtn, sc8.props);
+          press(plainBtn, sc8.plain); press(invBtn, sc8.invert); press(wholeBtn, sc8.whole); hide(wholeBtn, COVER.indexOf(sc8.brush) < 0); press(propBtn, sc8.props);
           addBox.hidden = !kit(); hide(propRow, !kit());
           Object.keys(adds).forEach(function (k) { press(adds[k], sc8.placing === k); });
           Object.keys(modes).forEach(function (k) { press(modes[k], sc8.mode === k); });
