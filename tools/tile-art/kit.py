@@ -452,7 +452,7 @@ def _normals(P, size):
     T = P.reshape(-1, 3, 3); fn = np.repeat(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), 3, 0)
     N = np.stack([np.bincount(inv.ravel(), fn[:, i]) for i in range(3)], 1)
     return (N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12))[inv.ravel()].astype(np.float32)
-def subject(id_, k=0, yaw=30, pitch=0, roll=0, fit=(2.7, 2.5), pos=(0, 0, 0), colors=None, hide=(), rough=.42, metal=0, center=False, move=None):   # move = {part: (dx, dy, dz)} in the generator's own mm
+def subject(id_, k=0, yaw=30, pitch=0, roll=0, fit=(2.7, 2.5), pos=(0, 0, 0), colors=None, hide=(), rough=.42, metal=0, center=False, move=None, backlit=None):   # backlit = (part, thinnest z, thickest z): lit from behind, thin plastic glows; move = {part: (dx, dy, dz)} in the generator's own mm
     f = f'{GEO}/{id_}.{k}'
     info = json.load(open(f + '.json'))
     P = np.fromfile(f + '.pos', np.float32).reshape(-1, 3); C = np.fromfile(f + '.col', np.uint8).reshape(-1, 3).astype(np.float32) / 255
@@ -467,6 +467,9 @@ def subject(id_, k=0, yaw=30, pitch=0, roll=0, fit=(2.7, 2.5), pos=(0, 0, 0), co
         h = (colors or {}).get(name) or (colors or {}).get('*')
         if h:
             v = C[a:b].max(1, keepdims=True); C[a:b] = np.array(rgb(h)) * (.75 + .25 * v / max(v.max(), .01))
+        if backlit and name == backlit[0]:
+            t = np.clip((P[a:b, 2:3] - backlit[1]) / (backlit[2] - backlit[1]), 0, 1) ** 1.6
+            C[a:b] = np.array(rgb('#ffe9a0')) * (1 - t) + np.array(rgb('#8a3f14')) * t
     P, C = P[keep], C[keep]
     P = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)
     span = (P.max(0) - P.min(0)).max()
@@ -489,6 +492,7 @@ def subject(id_, k=0, yaw=30, pitch=0, roll=0, fit=(2.7, 2.5), pos=(0, 0, 0), co
     m = bpy.data.materials.new('subject'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
     v = nt.nodes.new('ShaderNodeVertexColor'); v.layer_name = 'Col'; nt.links.new(v.outputs[0], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
+    if backlit: nt.links.new(v.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .8
     return _add(me, m)
 
 
