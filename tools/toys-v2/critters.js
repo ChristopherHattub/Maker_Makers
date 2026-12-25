@@ -13,8 +13,7 @@
       function rounded3(w, h, d, e) { return function (x, y, z) { var a = Math.abs(x) - w + e, b = Math.abs(y) - h + e, c = Math.abs(z) - d + e; return Math.min(Math.max(a, b, c), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) - e; }; }
       function cone3(a, b, ra, rb) { return cap(a, b, ra, rb); }
       function where(f, g) { return function (x, y, z) { var d = f(x, y, z); return d > 1 ? d : Math.max(d, g(x, y, z)); }; } // f only where g is negative
-      function critterParts(kind, own) { // [name, colour, distance function, middle, half size] in units of the head's radius
-        var S = own[0], B = own[1], A = own[2], l = [], base = ell([0, 0, 0], [1, 0.93, 0.95]);
+      function pen(l, S) { // draws the parts of a head into the list l; S: skin colour
         function add(n, c, f, m, h) { l.push([n, c, f, m, h]); }
         function skin(f, h) { add('head', S, f, [0, 0, 0], h || [1.12, 1.05, 1.1]); }
         function eyes(f, x, y, r, tilt) {
@@ -24,6 +23,11 @@
           add('glints', C.snow, g, [0, y + r * 0.3, z + r * 0.2], [x + r, r * 0.6, r * 0.7]);
         }
         function cheeks(f, x, y, r) { var c = grow(f, 0.03); add('cheeks', C.rose, where(c, function (X, Y, Z) { return Z < 0 ? 1 : Math.hypot(Math.abs(X) - x, Y - y) - r; }), [0, y, 0.5], [x + r * 1.1, r * 1.1, 0.62]); }
+        return { add: add, skin: skin, eyes: eyes, cheeks: cheeks };
+      }
+      function critterParts(kind, own) { // [name, colour, distance function, middle, half size] in units of the head's radius
+        var S = own[0], B = own[1], A = own[2], l = [], base = ell([0, 0, 0], [1, 0.93, 0.95]);
+        var P = pen(l, S), add = P.add, skin = P.skin, eyes = P.eyes, cheeks = P.cheeks;
         var f, m, z;
         if (kind === 0) {
           f = any([base, path([[0, 0.7, 0], [0, 1.1, -0.1, 0.1], [0, 1.26, -0.32, 0.07]].map(function (q) { return [q[0], q[1], q[2], q[3] || 0.2]; }))], 0.12); skin(f, [1.1, 1.45, 1.05]); eyes(base, 0.4, 0.18, 0.2); cheeks(base, 0.62, -0.14, 0.17);

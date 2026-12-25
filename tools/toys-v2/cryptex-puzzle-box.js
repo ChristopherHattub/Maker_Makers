@@ -14,7 +14,7 @@
       //  cap, crown, ring 1, ring 2, letters, trim, crown pattern
       var THEME_OWN = [[C.copper, C.copper, C.walnut, C.oak, C.gold, C.gold, 11], [C.walnut, C.red, C.sand, C.oak, C.onyx, C.gold, 9], [C.grey, C.grey, C.silver, C.sand, C.wine, C.red, 10], [C.rose, C.rose, C.snow, C.mint, C.violet, C.snow, 1], [C.midnight, C.midnight, C.violet, C.blue, C.sunny, C.teal, 2], [C.violet, C.violet, C.midnight, C.lilac, C.gold, C.gold, 2], [C.walnut, C.forest, C.moss, C.mint, C.walnut, C.sunny, 7], [C.sand, C.blue, C.teal, C.sky, C.snow, C.ember, 5], [C.gold, C.gold, C.sand, C.teal, C.midnight, C.red, 4], [C.sky, C.sky, -1, -1, C.snow, C.snow, 3], [C.gold, C.red, C.ivory, C.wine, C.gold, C.gold, 4], [C.blue, C.silver, C.sky, C.snow, C.midnight, C.ember, 11]];
       var RAINBOW = [C.red, C.ember, C.gold, C.moss, C.teal, C.blue, C.violet];
-      function secret(p) { var set = SETS[Math.round(p.alpha)], w = String(p.word || 'MAKER').toUpperCase().split('').filter(function (c) { return /[A-Z0-9]/.test(c); }).map(function (c) { return set.indexOf(c) >= 0 ? c : set.charAt(c.charCodeAt(0) % set.length); }).join('').slice(0, 7); while (w.length < 3) w += set.charAt(0); return w; }
+      function secret(p) { var set = SETS[Math.round(p.alpha)], w = String(p.word || 'MAGIC').toUpperCase().split('').filter(function (c) { return /[A-Z0-9]/.test(c); }).map(function (c) { return set.indexOf(c) >= 0 ? c : set.charAt(c.charCodeAt(0) % set.length); }).join('').slice(0, 7); while (w.length < 3) w += set.charAt(0); return w; }
       function tri(m, a, b, c) {
         if ((a[0] === b[0] && a[1] === b[1] && a[2] === b[2]) || (b[0] === c[0] && b[1] === c[1] && b[2] === c[2]) ||
             (a[0] === c[0] && a[1] === c[1] && a[2] === c[2])) return;
@@ -244,9 +244,9 @@
         var L = rig.L, T = Stage.env().THREE, o = rig.off, i, busy = false; if (!L.n) return false;
         if (lock.key !== L.key) { lock.key = L.key; lock.shown = L.disp.slice(); lock.want = L.disp.slice(); lock.open = 0; } lock.L = L;
         for (i = 0; i < L.n; i++) { var e = lock.want[i] - lock.shown[i]; if (Math.abs(e) > 0.002) { busy = true; lock.shown[i] += e * Math.min(1, dt * 9); if (Math.abs(lock.want[i] - lock.shown[i]) <= 0.002) { lock.shown[i] = lock.want[i]; if (unlocked() && lock.shown.every(function (s, j) { return Math.abs(s - lock.want[j]) < 0.01; }) && !lock.open) { lock.open = 1; Stage.burst(['star', 'heart', 'spark'], 'core', 18); Stage.knock([523, 659, 784, 1047]); } } } }
-        var g = lock.open - lock.x; if (Math.abs(g) > 0.001) { busy = true; lock.x += g * Math.min(1, dt * 2.6); } else lock.x = lock.open;
-        var up = Math.max(0, lock.x) * L.pull, jig = lock.x < 0 ? lock.x * 30 : 0;
-        for (var k in B) { var m = /^ring(\d)/.exec(k), yaw = m ? -(lock.shown[+m[1]] - L.disp[+m[1]]) * TAU / L.set.length : 0; B[k].copy(Stage.turn(new T.Matrix4(), [o[0], o[1], o[2]], { y: k === 'cap' ? 0 : up + (jig ? 0.8 * Math.sin(t * 60) * -jig / 1.5 : 0), yaw: yaw })); }
+        var g = lock.open - lock.x; if (Math.abs(g) > 0.001) { busy = true; lock.x += g * Math.min(1, dt * 2); } else lock.x = lock.open;
+        var x = Math.max(0, lock.x), side = smooth(0.55, 1, x) * 66, up = smooth(0, 0.55, x) * L.pull * (1 - smooth(0.6, 1, x)), jig = lock.x < 0 ? lock.x * 30 : 0;
+        for (var k in B) { var m = /^ring(\d)/.exec(k), yaw = m ? -(lock.shown[+m[1]] - L.disp[+m[1]]) * TAU / L.set.length : 0; B[k].copy(Stage.turn(new T.Matrix4(), [o[0], o[1], o[2]], { x: k === 'cap' ? 0 : side, y: k === 'cap' ? 0 : up + (jig ? 0.8 * Math.sin(t * 60) * -jig / 1.5 : 0), yaw: yaw })); }
         return busy;
       }
       var BASE = { theme: 5, topper: 21, base: 1, alpha: 0, start: 0, seed: 4, outerR: 19, ringH: 10, ringW: 5.2, capT: 4, letterH: 5.5, raise: 0.8, plugLen: 10, crownA: 50, fit: 0.4, word: 'MAGIC', cCap: -1, cFoot: -1, cCrown: -1, cRing: -1, cRing2: -1, cLetters: -1, cTrim: -1, cPointer: -1 };
