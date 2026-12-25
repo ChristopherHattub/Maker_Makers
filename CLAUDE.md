@@ -35,7 +35,7 @@ GitHub Pages serves the repo root straight from `main` (no workflow, `.nojekyll`
 - The Pin Maker, Crocs Faceplate and Sunglasses Maker (slots 103, 162, 154) share `programs/shared/parts-cute.js` and `parts-critters.js`; run `tools/wearables-v2/sweep.mjs` after a change. [docs/wearables-v2.md](docs/wearables-v2.md).
 - Play Food generators (slots 141-150) come from `tools/food-v2/` (`node tools/food-v2/build.mjs [name]`) on the tabletop page kit; never edit their pages by hand, and run its `check.mjs` after changing a shape. [docs/food-v2.md](docs/food-v2.md).
 - All 50 holiday and birthday generators (Halloween, Christmas, Hanukkah, New Year, Valentine's, Easter, St. Patrick's, July 4, Thanksgiving, birthdays) are built from `tools/holiday/` with `node tools/holiday/build.mjs [names]`; edit the sources and the Blender sculpts (`tools/holiday/blender/`), not their pages, and run `check.mjs` after a shape change. [docs/holiday-kit.md](docs/holiday-kit.md).
-- Homepage tiles are Blender scenes built round the real models (`tools/tile-art/`, one `T(...)` entry per generator, `scripts/build-tiles.py`). A new generator needs a scene and a render. [docs/homepage-tiles.md](docs/homepage-tiles.md).
+- Homepage tiles are Blender scenes built round the real models (`tools/tile-art/`, one `T(...)` entry per generator, `scripts/build-tiles.py`). A new generator needs a scene and a render, in the style of [docs/tile-style-guide.md](docs/tile-style-guide.md). [docs/homepage-tiles.md](docs/homepage-tiles.md).
 
 ## Slots
 
