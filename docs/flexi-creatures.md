@@ -1,8 +1,8 @@
-# Flexi joint kit
+# Articulated joint kit
 
-The kit behind the first ten flexi creatures (slots 91-100). Those were removed on 2026-12-23 and replaced by the
-dress-up flexis ([flexi-v2.md](flexi-v2.md)); their pages and sources are in git history before that date. The kit stays
-because every generator in `tools/animals/` is built on it, and Articulated Snake (80) and Flexi Fish (81) use its joints.
+The kit behind the first ten articulated creatures (slots 91-100). Those were removed on 2026-12-23 and replaced by the
+dress-up articulated animals ([flexi-v2.md](flexi-v2.md)); their pages and sources are in git history before that date. The kit stays
+because every generator in `tools/animals/` is built on it, and Articulated Snake (80) and Articulated Fish (81) use its joints.
 
 ## How the joints work
 

@@ -108,8 +108,8 @@
       function has(key) { return { showIf: function (p) { return p[key] > 0; } }; }
       window.MM_GENERATOR = {
         code: 'MM-169',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Dragon',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Dragon',
         fileName: 'flexi-dragon',
         customStage: true,
         minFrame: 178,

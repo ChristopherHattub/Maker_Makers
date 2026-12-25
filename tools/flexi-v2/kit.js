@@ -1,5 +1,5 @@
       // =======================================================================
-      // Flexi v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up flexi animal.
+      // Articulated v2 kit (source: tools/flexi-v2/kit.js), shared by every dress-up articulated animal.
       // Shapes are signed distance functions f(x, y, z) in mm, negative inside. Axes: x right, y up, z out of the face. The animal
       // prints standing up, like it is shown. Every moving piece is a "bone" that rests on the bed at its own height `bed`; `Rig`
       // samples each paintable entry on a grid, props it up from below, cuts the joints and meshes it.

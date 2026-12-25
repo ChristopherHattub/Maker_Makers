@@ -17,7 +17,7 @@
       'use strict';
 
       // =======================================================================
-      // Flexi kit (shared by every flexi creature; source: tools/flexi/flexi-lib.js)
+      // Articulated kit (shared by every articulated creature; source: tools/flexi/flexi-lib.js)
       // Print-in-place ball joints: each segment is one closed lathe shell with a ball on its
       // front and a socket on its rear. The socket cavity is a sphere larger than the ball by
       // the clearance gap, and its opening is narrower than the ball, so a segment cannot come out.
@@ -328,7 +328,7 @@
         });
       };
 
-      // Standard clearance and segment parameters shared by every flexi generator
+      // Standard clearance and segment parameters shared by every articulated generator
       function gapParam(group) {
         return { group: group || 'Print-in-place', key: 'gap', label: 'Joint clearance (loose ↔ tight)', unit: ' mm', min: 0.3, max: 0.7, step: 0.05, value: 0.45 };
       }
@@ -1090,7 +1090,7 @@
       };
       // Moves the surface in a box by fn(x, y, z) mm (positive = inward): grooves, scales, shell plates.
       Sculpt.prototype.relief = function (lo, hi, fn) { return this._op({ relief: true, lo: lo, hi: hi, k: 0, d: fn, name: this.names[0] }); };
-      // Keeps only x <= maxX (used by flexi heads, which must stay clear of the first joint).
+      // Keeps only x <= maxX (used by articulated heads, which must stay clear of the first joint).
       Sculpt.prototype.clipX = function (maxX) { this.maxX = maxX; return this; };
       Sculpt.prototype.run = function () {
         this._applyEdits();
@@ -1449,7 +1449,7 @@
 
       window.MM_GENERATOR = {
         code: 'MM-080',
-        category: 'ANIMALS // FLEXI',
+        category: 'ANIMALS // ARTICULATED',
         title: 'Articulated Snake',
         fileName: 'Flexi_Snake',
         defaultColor: '#4ade80',

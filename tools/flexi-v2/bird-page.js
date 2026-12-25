@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // The page for the flexi birds: sliders, looks, reactions and the print layout. The species' own data is SPECIES_PAGE (bird-<name>-page.js).
+      // The page for the articulated birds: sliders, looks, reactions and the print layout. The species' own data is SPECIES_PAGE (bird-<name>-page.js).
       // -----------------------------------------------------------------------
       var wear = looksFor(WARDROBE);
       var KIND_NAMES = SPECIES.kinds.map(function (k) { return k.name; });
@@ -60,7 +60,7 @@
       var P = SPECIES_PAGE;
       window.MM_GENERATOR = {
         code: P.code,
-        category: 'FLEXI // DRESS UP',
+        category: 'ARTICULATED // DRESS UP',
         title: P.title,
         fileName: P.fileName,
         customStage: true,

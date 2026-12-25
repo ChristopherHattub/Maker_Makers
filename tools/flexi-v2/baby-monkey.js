@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Monkey: a sitting baby monkey that prints sitting up, in one piece and without supports. One pear-shaped torso; the big round head turns on a ball
+      // Articulated Monkey: a sitting baby monkey that prints sitting up, in one piece and without supports. One pear-shaped torso; the big round head turns on a ball
       // in a dish on top of it. The arms hang from axles, each piece standing on a ball in the one below, hands flat on the bed; legs and tail lie on the bed.
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, Object.assign({}, RACK.paws, { label: 'Hands & feet' }), RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1), [['Banana', 'Butter', 'Cocoa']]) }];

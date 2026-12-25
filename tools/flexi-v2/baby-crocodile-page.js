@@ -91,8 +91,8 @@
       }, WORN, legParts({ claws: 'claws', scales: 'leg scales' }), linkParts(18, { belly: 'Belly plate', spike: 'Spikes', ridges: 'Ridges', gemA: 'Upper spots', gemB: 'Lower spots', marks: 'Markings' }));
       window.MM_GENERATOR = {
         code: 'MM-173',
-        category: 'FLEXI // DRESS UP',
-        title: 'Flexi Crocodile',
+        category: 'ARTICULATED // DRESS UP',
+        title: 'Articulated Crocodile',
         fileName: 'flexi-crocodile',
         customStage: true,
         minFrame: 170,

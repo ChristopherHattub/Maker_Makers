@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Falcon: four birds of prey from one body (falcon, kestrel, bald eagle, owl)
+      // Articulated Falcon: four birds of prey from one body (falcon, kestrel, bald eagle, owl)
       // -----------------------------------------------------------------------
       var WARDROBE = birdWardrobe();
       var SPECIES = {

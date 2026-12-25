@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Whale: one smooth whale outline sliced into links behind a big head, with two turning flippers and a flat fluke, printed in place in one go.
+      // Articulated Whale: one smooth whale outline sliced into links behind a big head, with two turning flippers and a flat fluke, printed in place in one go.
       // Three species share the build: humpback, orca and beluga.
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, LONG_BACK, RACK.tailwear, { id: 'hold', label: 'Tail holds', items: [['Nothing']].concat(RACK.hold.items.slice(1)) }];

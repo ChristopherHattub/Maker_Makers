@@ -11,7 +11,7 @@ import { PAGES } from './pages.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), read = (f) => readFileSync(join(here, f), 'utf8').trimEnd();
 const want = process.argv.slice(2);
-// From the flexi kit only the shapes, the grid and the rig are needed, not the joints and chains.
+// From the articulated kit only the shapes, the grid and the rig are needed, not the joints and chains.
 const kit = read('../flexi-v2/kit.js').replace(/ {6}\/\/ ---- Print-in-place ball joint[\s\S]*?(?= {6}\/\/ ---- Rig: bones)/, '').replace(/ {6}\/\/ ---- Chains of links[\s\S]*$/, '');
 for (const [name, { theme, flat, file = name, libs = [], fonts, joints }] of Object.entries(PAGES)) {
   if ((want.length && !want.includes(name)) || !existsSync(join(here, name + '.js'))) continue;

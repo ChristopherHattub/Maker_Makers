@@ -58,7 +58,7 @@ ${[read('tabletop-v2/stage.js'), read('home-v2/room.js'), read('tabletop-v2/styl
   writeFileSync(join(tools, '..', 'programs', name + '.html'), html);
   console.log('wrote programs/' + name + '.html (' + Math.round(html.length / 1024) + ' KB)');
 }
-function kit() { // the distance functions, marching cubes and Grid of the flexi kit, without its print-in-place joints and rig
+function kit() { // the distance functions, marching cubes and Grid of the articulated kit, without its print-in-place joints and rig
   const t = read('flexi-v2/kit.js'), end = t.indexOf('      // ---- Print-in-place ball joint');
   if (end < 0) throw new Error('tools/flexi-v2/kit.js changed: joint section not found');
   return t.slice(0, end).trimEnd();

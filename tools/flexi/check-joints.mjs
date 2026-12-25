@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Do the joints of a dress-up flexi move, and do they hold? For every two pieces that print joined together this
+// Do the joints of a dress-up articulated move, and do they hold? For every two pieces that print joined together this
 //   turns one against the other about the joint until they touch (yaw, pitch, roll), and
 //   pulls one away from the other in 26 directions, starting with the line between them. If it can leave in a straight line without being blocked, the joint falls apart.
 // It works on the pieces' own sampled solids, so it sees what is really printed, not what the code meant to print.

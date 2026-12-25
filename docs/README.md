@@ -20,9 +20,9 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [slot-registry.md](slot-registry.md) | Every built slot, reserved ranges and groups |
 | [generator-styling.md](generator-styling.md) | The shared generator engine: layout, config fields, build() output, Parametric / Sculpt / Color / Print tabs, print check, exports, and the visual rules |
 | [animals-v2.md](animals-v2.md) | The sixteen solid dress-up animals (slots 76-79, 82-90, 124, 129, 132): kit, build script, checks, pictures |
-| [animals.md](animals.md) | The first animal kit, now only behind the archived Articulated Snake (80) and Flexi Fish (81) |
+| [animals.md](animals.md) | The first animal kit, now only behind the archived Articulated Snake (80) and Articulated Fish (81) |
 | [bear-builder.md](bear-builder.md) | The Bear Builder (slot 124) |
-| [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Flexi Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
+| [flexi-creatures.md](flexi-creatures.md) | The ball-joint kit under Articulated Snake and Articulated Fish: clearance rules and the check script (the ten creatures it was made for, slots 91-100, are removed) |
 | [fox-wolf.md](fox-wolf.md) | Fox & Wolf (slot 127), v2: animals, poses, the leaning howl |
 | [food-v2.md](food-v2.md) | The ten Play Food generators (slots 141-150): files, shared faces, hats and plates, printing rules and checks |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
@@ -59,7 +59,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [trophy-maker.md](trophy-maker.md) | The Trophy Maker (slot 165): building table, Blender parts, strength check, ready-made trophies, how to rebuild it |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): twelve clickers on an MX-style switch, CAD mechanism, drag-and-drop fidget pieces, arcade menu, how to rebuild it |
 | [modular-shelf.md](modular-shelf.md) | The Modular Wall Shelf (slot 164): 1x1 piece grid, drag-and-drop Sections tab, zoom decorating, colours, print orientation |
-| [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
+| [flexi-v2.md](flexi-v2.md) | Dress-up articulated animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
 | [home-v2.md](home-v2.md) | The seven Home & Decor generators: source files in `tools/home-v2/`, rules, checks and pictures |
 | [craft-v2.md](craft-v2.md) | The six Art & Craft generators (pottery, planter, spirograph, mandala, lithophane, cookie cutter): source files in `tools/craft-v2/`, rules, checks and what is unproven |
 | [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |

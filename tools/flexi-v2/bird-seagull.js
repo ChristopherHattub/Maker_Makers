@@ -1,5 +1,5 @@
       // -----------------------------------------------------------------------
-      // Flexi Seagull: four webbed-footed shore birds from one body (herring gull, black-headed gull, tern, puffin)
+      // Articulated Seagull: four webbed-footed shore birds from one body (herring gull, black-headed gull, tern, puffin)
       // -----------------------------------------------------------------------
       var WARDROBE = birdWardrobe();
       var SPECIES = {
