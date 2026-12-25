@@ -5,7 +5,7 @@
 //   --all   check the defaults and then every preset (one process, one result)
 //   --json  print one JSON object instead of the text report (used by scripts/ci/check-generator.mjs)
 //   --set=key=value,key=value  override parameters on top of the defaults or the preset
-// Generators that call api.THREE (bookend-builder, image-clicker, key-clicker, remote-caddy, shelf-bracket,
+// Generators that call api.THREE (bookend-builder, image-clicker, key-clicker, remote-caddy,
 // tealight-lantern, tray-maker, wall-hook-rack) need three.js r128: it is loaded from $THREE_PATH or
 // node_modules/three/build/three.min.js (CI runs `npm install --no-save three@0.128.0`).
 import { readFileSync, existsSync } from 'node:fs';
@@ -38,8 +38,8 @@ const seededMath = Object.assign(Object.create(Math), {
   random() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 });
 const win = {};
-// Pages may load shared font outlines or ready-made models (shared/fonts-*.js, shared/parts-*.js, shared/models-*.js) in a plain <script src> before the config script.
-const pre = [...html.matchAll(/<script src="(shared\/(?:fonts|parts|models)-[\w-]+\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
+// Pages may load shared font outlines or ready-made models (shared/fonts-*.js, shared/parts-*.js, shared/models-*.js, shared/style-cards.js) in a plain <script src> before the config script.
+const pre = [...html.matchAll(/<script src="(shared\/(?:(?:fonts|parts|models)-[\w-]+|style-cards)\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
 // A plain function with these names as arguments: a new vm context looks every `Math` up through its sandbox, which is about ten times slower.
 new Function('window', 'document', 'Math', 'THREE', pre + '\n' + m[1])(win, {}, seededMath, THREE);
 const cfg = win.MM_GENERATOR;

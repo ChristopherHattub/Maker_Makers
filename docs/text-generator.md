@@ -1,6 +1,6 @@
 # Text Generator (slot 101)
 
-`programs/text-generator.html`, bundle `personal`. Type up to 5 lines of text and print it as one of six build styles. Everything is flat on the bed (no supports). The Text tab opens first (`tabsFirst`). Sliders show only for the chosen build style (`showIf` reads the style), and the shape and hanging-hole fields hide for loose letters. The viewer uses `creaseShading: 35` so flat tops and straight walls keep crisp edges while curved outlines stay smooth.
+`programs/text-generator.html`, bundle `personal`. Type up to 5 lines of text and print it as one of six build styles. Everything is flat on the bed (no supports). The Styles tab opens first (`tabsFirst`): your text, then picture cards for every choice ([style-cards.md](style-cards.md)). Sliders show only for the chosen build style (`showIf` reads the style), and the shape and hanging-hole fields hide for loose letters. The viewer uses `creaseShading: 35` so flat tops and straight walls keep crisp edges while curved outlines stay smooth.
 
 ## Build styles
 

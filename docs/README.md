@@ -43,7 +43,9 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [hanukkah.md](hanukkah.md) | The six Hanukkah generators (slots 155-159 and 161): dreidel, menorah, gelt chain, gear toy, fidget spinner, infinity cube |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): twelve clickers on an MX-style switch, CAD mechanism, drag-and-drop fidget pieces, arcade menu, how to rebuild it |
 | [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
+| [home-v2.md](home-v2.md) | The seven Home & Decor generators: source files in `tools/home-v2/`, rules, checks and pictures |
 | [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |
+| [style-cards.md](style-cards.md) | The picture-card Styles tab of the Name Keychain, Text Generator and Stamp Maker |
 | [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |
 | [zoetrope.md](zoetrope.md) | The Zoetrope (slot 121): slotted drum on a print-in-place pin, picture strip pieces, the four picture sets, how to add one |
 | [wall-panel.md](wall-panel.md) | The Wall Panel Maker (slot 116): text panel with a drag-and-drop Elements tab, print-in-place checkboxes, sliders, progress bars and dials |
