@@ -30,6 +30,11 @@
         var wall = p.wall, inner = p.inside ? function (x, y, z) { return body(x, y, z) + wall; } : null, fy = G[3] * h, g = p.face ? FACES[p.face - 1] : null, fs = p.faceSize / 100, own = carved(p, p.inside ? 14 : p.deep);
         // Hollow: the roof of the hole climbs at 45 degrees, so the lid's rim needs no supports. The lid lifts off for an LED tea light.
         var lidY = H * (p.shape === 4 ? 0.8 : 0.76), lidR = 13.5 * w;
+        if (g) { // keep the whole face on the pumpkin: a floor of 4 mm under the chin, and clear of the lid
+          var lo = 0, hi = 0, room = (p.inside ? lidY - 3 : H * 0.9) - 4;
+          for (var gy = -34; gy <= 34; gy += 0.5) for (var gx = -28; gx <= 28; gx += 1) if (g(gx, gy) < 0) { lo = Math.min(lo, gy); hi = Math.max(hi, gy); }
+          fs = Math.min(fs, room / (hi - lo)); fy = clamp(fy, 4 - lo * fs, 4 + room - hi * fs);
+        }
         function face(x, y) { return g(x / fs, (y - fy) / fs) * fs; }
         function hole(x, y, z) { // what the face and the visitor's own shapes cut away
           var d = g && z > 0 ? face(x, y) : BIG;
@@ -56,21 +61,23 @@
         F.on('lid');
         if (p.inside) { F.add('lid', function (x, y, z) { var d = body(x, y, z); return d > 6 ? d : Math.max(d, cone(x, y, z) + 0.35, lidY - 1.4 - y, Math.hypot(x, z) - lidR - 9); }, C[0], { free: true, drop: 0, box: [-30, 30, lidY - 3, H + 4, -30, 30] }); }
         var k = p.stemSize / 100 * 1.15;
-        F.add('stem', model(STEMS[p.stem], [0, ty - 1, 0], k, 0, 0, -p.stemTurn), C[2], { fine: 0.42, floor: p.inside ? lidY - 1.4 : undefined });
-        if (p.leaf) { F.add('leaf', put(model('pumpkin-leaf', [0, 0, 0], 0.95 * k), [3 * k, ty + 2.4 * k, 7], -58, 1, -52), C[3], { fine: 0.4 }); var vine = []; for (var i = 0; i <= 22; i++) { var t = i / 22; vine.push([-5 * k - 15 * t * k, ty + 3.4 * k - 3 * t + Math.sin(t * TAU * 2) * 2.2 * t, 7 + 6 * t + Math.cos(t * TAU * 2) * 2.6 * t, lerp(1.2, 0.8, t)]); } F.add('vine', path(vine), C[3], { fine: 0.4 }); }
+        var bare = !(p.inside && (p.hat === 1 || p.hat === 2)); // the lid's smaller hat sits where the stem would be
+        if (bare) F.add('stem', model(STEMS[p.stem], [0, ty - 1, 0], k, 0, 0, -p.stemTurn), C[2], { fine: 0.42, floor: p.inside ? lidY - 1.4 : undefined });
+        var low = p.inside ? lidY - 1.4 : undefined; // nothing on the lid hangs lower than the lid, so it prints flat
+        if (p.leaf && bare) { F.add('leaf', put(model('pumpkin-leaf', [0, 0, 0], 0.95 * k), [3 * k, ty + 2.4 * k, 7], -58, 1, -52), C[3], { fine: 0.4, floor: low }); var vine = []; for (var i = 0; i <= 22; i++) { var t = i / 22; vine.push([-5 * k - 15 * t * k, ty + 3.4 * k - 3 * t + Math.sin(t * TAU * 2) * 2.2 * t, 7 + 6 * t + Math.cos(t * TAU * 2) * 2.6 * t, lerp(1.2, 0.8, t)]); } F.add('vine', path(vine), C[3], { fine: 0.4, floor: low }); }
         // Hats
         F.on('hat');
-        var hk = w * 1.5, hy = H * 0.93;
+        var hk = w * (p.inside ? 1.02 : 1.5), hy = H * 0.93;
         function hat(f) { return put(f, [0, hy, -1], -6, hk); }
-        if (p.hat === 1) { F.add('hat', hat(model('hat-floppy', [0, 0, 0])), '#33264f', { reach: 0.85 }); F.add('hatBrim', hat(model('brim-wavy', [0, 0, 0], 0.88)), '#33264f', { reach: 0.85 }); F.add('hatBand', hat(lathe([[0, 0.6], [11.2, 0.6], [10.8, 4], [0, 4]])), '#8fe06a'); }
-        if (p.hat === 2) { F.add('hat', hat(lathe([[0, -2], [15.4, -0.6], [15.4, 0.8], [9.6, 0.9], [10.4, 15], [0, 15]])), '#20242e', { reach: 0.85 }); F.add('hatBand', hat(lathe([[0, 0.8], [10.5, 0.8], [10.7, 4.2], [0, 4.2]])), '#d7263d'); }
-        if (p.hat === 3) F.add('bow', put(any2([both2(cap([2, 0, 0], [9, 1, 0], 2.2, 5)), ball([0, 0, 1], 3.2)]), [11 * w, H * 0.93, 12 * w], -22, w), '#ff5d8f', { fine: 0.45 });
+        if (p.hat === 1) { F.add('hat', hat(model('hat-floppy', [0, 0, 0])), '#33264f', { reach: 0.85, floor: low }); F.add('hatBrim', hat(model('brim-wavy', [0, 0, 0], 0.88)), '#33264f', { reach: 0.85, floor: low }); F.add('hatBand', hat(lathe([[0, 0.6], [11.2, 0.6], [10.8, 4], [0, 4]])), '#8fe06a', { floor: low }); }
+        if (p.hat === 2) { F.add('hat', hat(lathe([[0, -2], [15.4, -0.6], [15.4, 0.8], [9.6, 0.9], [10.4, 15], [0, 15]])), '#20242e', { reach: 0.85, floor: low }); F.add('hatBand', hat(lathe([[0, 0.8], [10.5, 0.8], [10.7, 4.2], [0, 4.2]])), '#d7263d', { floor: low }); }
+        if (p.hat === 3) F.add('bow', put(any2([both2(cap([2, 0, 0], [9, 1, 0], 2.2, 5)), ball([0, 0, 1], 3.2)]), [11 * w, H * 0.93, 12 * w], -22, w), '#ff5d8f', { fine: 0.45, floor: low });
         F.on('friend');
         if (p.friend === 1) { var cx = -30 * w - 9; F.add('cat', model('black-cat', [cx, 0, 16], [-1.05, 1.05, 1.05].map(Math.abs)), '#2b2e3a', { fine: 0.45 }); F.add('catEyes', any3(cx, 1.05), '#ffd23f', { fine: 0.28 }); }
         if (p.friend === 2) { [[33, 14, 0.42, 0], [27, 33, 0.3, 1]].forEach(function (b, i) { F.add('small' + i, model(i ? 'pumpkin-squat' : 'pumpkin-round', [b[0] * w + 4, 0, b[1]], b[2]), i ? '#f6ead0' : C[1], { fine: 0.45 }); F.add('smallStem' + i, model('stem-stump', [b[0] * w + 4, i ? 7.6 : 17.8, b[1]], 0.42), C[2], { fine: 0.4 }); }); }
         if (p.friend) F.add('ground', function (x, y, z) { return Math.max(cap([p.friend === 1 ? -30 * w - 9 : 0, 0, 14], [p.friend === 2 ? 31 * w + 4 : 0, 0, p.friend === 2 ? 22 : 8], p.friend === 2 ? 20 : 13, p.friend === 2 ? 17 : 22)(x, 0, z), -y, y - 1.6); }, '#6f9b4a');
         var made = F.done();
-        if (p.inside) { var beside = [[30 * w + 24, 1.4 - lidY, -8]]; made.L.print = { lid: beside, hat: beside }; } // the lid prints next to the pumpkin
+        if (p.inside) { var beside = [[(p.friend === 2 ? -1 : 1) * (30 * w + 24), 1.4 - lidY, -8]]; made.L.print = { lid: beside, hat: beside }; } // the lid prints next to the pumpkin
         return made;
         function any2(l) { return function (x, y, z) { return Math.min(l[0](x, y, z), l[1](x, y, z)); }; }
         function any3(cx, k) { return function (x, y, z) { return ell([2.5 * k, 18.4 * k, 16 + 6.4 * k], [1.5, 1.8, 1.2])(Math.abs(x - cx), y, z); }; }
