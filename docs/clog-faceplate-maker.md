@@ -1,6 +1,6 @@
-# Clog Charm Maker (slot 162)
+# Clog Faceplate Maker (slot 162)
 
-`programs/clog-charm-maker.html`. Second version, see [wearables-v2.md](wearables-v2.md) for the shared files and checks. Not made or endorsed by any shoe brand.
+`programs/clog-faceplate-maker.html`. Second version, see [wearables-v2.md](wearables-v2.md) for the shared files and checks. Not made or endorsed by any shoe brand.
 
 **Status:** unprinted and unmeasured. Hole size, hole spacing and plate sizes are estimates.
 

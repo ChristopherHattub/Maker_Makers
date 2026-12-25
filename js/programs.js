@@ -1053,11 +1053,11 @@ const GENERATORS = [
   },
   {
     slot: 162,
-    title: 'Clog Charm Maker',
+    title: 'Clog Faceplate Maker',
     bundle: 'jewelry',
     category: 'WEARABLES // SHOE CHARMS',
-    thumbnailUrl: 'assets/thumbnails/clog-charm-maker.svg',
-    programUrl: 'programs/clog-charm-maker.html',
+    thumbnailUrl: 'assets/thumbnails/clog-faceplate-maker.svg',
+    programUrl: 'programs/clog-faceplate-maker.html',
     description: 'A character for the front of your clogs, held on by its own eyes: the eyes are snap pins that go through the plate into the holes of the shoe. Choose a frog, kitty, panda, dino, robot and more, swap the eyes for stars, hearts, flowers or screws, and add a hat, a pattern or a name. Shoe sizes set the hole spacing. Prints flat with no supports. Paint parts in the Color tool and export .STL. Not made or endorsed by any shoe brand.'
   },
   {

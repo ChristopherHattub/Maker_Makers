@@ -504,7 +504,7 @@
   "yaw": 20,
   "elev": 34
  },
- "clog-charm-maker": { "elev": 58, "yaw": 14 },
+ "clog-faceplate-maker": { "elev": 58, "yaw": 14 },
  "food-tower": {
   "yaw": 24,
   "elev": 10
