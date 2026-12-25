@@ -47,6 +47,7 @@
         }
       }
       //#page
+      function full(p) { return p.inside === 0; }
       holidayPage({
         code: 'MM-033', category: 'SPRING // GARDEN', title: 'Flower Pot Planter', fileName: 'Flower_Pot', minFrame: 105,
         partNames: { pot: 'Pot', trim: 'Rim stripe', eyes: 'Eyes', shine: 'Eye sparkle', mouth: 'Smile', blush: 'Cheeks', hearts: 'Hearts', spots: 'Spots', soil: 'Soil', stems: 'Stems', leaves: 'Leaves', bloom1: 'Flower 1', bloom2: 'Flower 2', bloom3: 'Flower 3', bloom4: 'Flower 4', bloom5: 'Flower 5', hearts1: 'Middle 1', hearts2: 'Middle 2', hearts3: 'Middle 3', hearts4: 'Middle 4', hearts5: 'Middle 5', inner1: 'Inner petals 1', inner2: 'Inner petals 2', inner3: 'Inner petals 3', inner4: 'Inner petals 4', inner5: 'Inner petals 5', cactus1: 'Cactus', cactus2: 'Cactus 2', cactus3: 'Cactus 3', cactus4: 'Cactus 4', cactus5: 'Cactus 5' },
@@ -56,4 +57,3 @@
         ],
         presets: [['Happy bunch', {}], ['Tulip time', { kind: 1, count: 5, shape: 1, scheme: 2, deco: 0, colors: 0 }], ['Sunny sunflower', { kind: 2, count: 1, stem: 120, size: 130, deco: 1, eyes: 3 }], ['Prickly pal', { kind: 4, shape: 1, scheme: 4, count: 3 }], ['Cherry blossoms', { kind: 3, count: 5, shape: 2, scheme: 3, deco: 0, colors: 5 }], ['Daisy love', { kind: 0, count: 3, scheme: 1, deco: 2, colors: 4 }], ['Real little pot', { inside: 1, shape: 0, deco: 1, potW: 120, potH: 130 }], ['Woven pencil pot', { inside: 1, shape: 3, scheme: 3, deco: 0, potH: 170, potW: 130, drain: 0 }]]
       }, buildPot);
-      function full(p) { return p.inside === 0; }
