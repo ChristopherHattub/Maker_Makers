@@ -69,10 +69,10 @@
             var rings = hole(y0).concat([Q.push(y0, -0.5)], wallRings(Q, y0 + 0.5, y1 - 0.5, draft ? 1.4 : 0.7, function (j, y) { return deep * rodSkin(p.rod, Q.S[j], y - y0, Q.L, len) * smooth(0, 1.2, y - y0 - 0.5) * smooth(0, 1.6, y1 - 0.5 - y); }), [Q.push(y1, -0.5)], stud(y1, y1));
             M.add(i % 2 && p.twoTone ? 'rod2' : 'rod', bone, i % 2 && p.twoTone ? inner : trim, loft(rings)); bones.push(bone);
             if (i) M.L.hold.push([bone, 'rod' + (i - 1), [0, 2, 0]]);
-          })(Y + i * len, Y + (i + 1) * len, 'rod' + i);
+          })(Y + i * len + i * 0.02, Y + (i + 1) * len + i * 0.02, 'rod' + i); // the pieces stand a hair apart, so their ends do not share edges
         }
         // ---- The top ---- never wider than the core, so the roll slips over it
-        var yt = Y + L, tr = hole(yt).concat([Q.push(yt, -0.5), Q.push(yt + 0.5, 0)]);
+        var yt = Y + L + n * 0.02, tr = hole(yt).concat([Q.push(yt, -0.5), Q.push(yt + 0.5, 0)]);
         if (p.top < 8) {
           curve(topShape(p.top, R0, top), draft ? 1.6 : 0.8).forEach(function (q) {
             tr.push(Q.push(p.top === 7 ? function (u, v, i) { return yt + q[1] - (q[1] > 33 ? 7 * Math.pow(Math.abs(Math.sin(1.5 * Math.atan2(v, u))), 1.5) * smooth(33, 42, q[1]) : 0); } : yt + q[1], function (i) {
@@ -119,7 +119,7 @@
           look('Wall arm', 0, { kind: 1, top: 0, eye: 0 }), look('Sweetheart arm', 4, { kind: 1, top: 8, rod: 1, eye: 1 }), look('Toilet roll tower', 9, { rollD: 112, rollH: 290, core: 42, across: 140, top: 11, shape: 2 }), look('Toilet roll arm', 5, { kind: 1, rollD: 112, rollH: 100, core: 42, top: 0, plateH: 56, rod: 0 })
         ],
         cats: [
-          { key: 'kind', label: 'Holder', items: KINDS, with: { rollH: 110, top: 0 }, view: [30, 20] }, { key: 'shape', label: 'Base shape', items: SHAPES, with: { rollH: 90, top: 0 }, view: [0, 58], show: isStand }, { key: 'rod', label: 'Rod surface', items: RODS, with: { rollH: 90, across: 120, hgt: 16, kind: 0, rodDeep: 1.8 }, view: [10, 8] }, { key: 'top', label: 'Top', items: TOPS, with: { rollH: 90, across: 120, hgt: 16, kind: 0 }, view: [16, 8] },
+          { key: 'kind', label: 'Holder', items: KINDS, with: { rollH: 110, top: 0 }, view: [30, 20] }, { key: 'shape', label: 'Base shape', items: SHAPES, with: { rollH: 90, top: 0 }, view: [0, 58], show: isStand }, { key: 'heavy', label: 'Weight', items: WEIGHTS, with: { rollH: 90, top: 0, kind: 0 }, view: [20, 30], show: isStand }, { key: 'foot', label: 'Foot ring', items: ['None', 'Coloured'], with: { rollH: 90, top: 0, kind: 0 }, view: [20, 8], show: isStand }, { key: 'screws', label: 'Screws', items: ['Two', 'Three', 'Four'], with: { kind: 1, rollH: 90, top: 0 }, view: [40, 14], show: isArm }, { key: 'eye', label: 'Cut-out', items: ['None', 'Heart', 'Circle', 'Diamond'], with: { kind: 1, rollH: 90, top: 0 }, view: [150, 14], show: isArm }, { key: 'twoTone', label: 'Second colour', items: ['One colour', 'Every other piece'], with: { kind: 0, piece: 90, rollH: 260, across: 120 }, view: [10, 6] }, { key: 'rod', label: 'Rod surface', items: RODS, with: { rollH: 90, across: 120, hgt: 16, kind: 0, rodDeep: 1.8 }, view: [10, 8] }, { key: 'top', label: 'Top', items: TOPS, with: { rollH: 90, across: 120, hgt: 16, kind: 0 }, view: [16, 8] },
           { key: 'heavy', label: 'Weight', items: WEIGHTS, with: { rollH: 90, top: 0 }, view: [20, 46], show: isStand }, { key: 'eye', label: 'Cut-out', items: ['None', 'Heart', 'Circle', 'Diamond'], with: { rollH: 90 }, view: [0, 60], show: isArm }
         ],
         flat: { kind: 0, rollH: 90, top: 0, across: 130, hgt: 40, shape: 0 }, signOn: { hgt: 44, signH: 16 }

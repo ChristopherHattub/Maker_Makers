@@ -74,7 +74,7 @@
 //#page
       function rowOnly(p) { return p.holder < 2; }
       window.MM_GENERATOR = organizePage({
-        build: buildCaddy, code: 'MM-064', category: 'HOME // DESK and COUCH', title: 'Remote & Desk Caddy', fileName: 'Remote_Caddy', minFrame: 230, tilt: 14, view: [28, 24], table: 1.35, name: 'REMOTES', start: { skin: 2, deep: 0.8, base: 1 }, hint: 'Tap the caddy to make it hop',
+        build: buildCaddy, code: 'MM-064', category: 'HOME // DESK and COUCH', title: 'Remote & Desk Caddy', fileName: 'Remote_Caddy', minFrame: 285, tilt: 14, view: [28, 24], table: 1.35, name: 'REMOTES', start: { skin: 2, deep: 0.8, base: 1 }, hint: 'Tap the caddy to make it hop',
         partNames: { caddy: 'Caddy', inside: 'Pocket floors', rim: 'Rim', base: 'Base', phone: 'Phone stand', comb: 'Cable comb', plate: 'Name plate', text: 'Name' },
         parameters: [
           choice('Caddy', 'holder', 'Layout', HOLDERS, 0), choice('Caddy', 'extra', 'In front', FRONTS, 1, { showIf: rowOnly }), choice('Caddy', 'base', 'Base', FEET, 0), choice('Cables', 'comb', 'Cable comb', COMBS, 1),

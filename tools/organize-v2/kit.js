@@ -257,7 +257,7 @@
       function untwist(l, b) { // a bevel makes the outline cross itself in tight corners: pull each little loop together to the crossing
         if (!b) return l;
         var n = l.length;
-        for (var pass = 0; pass < 3; pass++) for (var i = 0; i < n; i++) for (var s = Math.min(8, n - 3); s > 1; s--) {
+        for (var pass = 0; pass < 3; pass++) for (var i = 0; i < n; i++) for (var s = Math.min(16, Math.ceil(n / 2) - 1); s > 1; s--) {
           var a = l[i], q = l[(i + 1) % n], c = l[(i + s) % n], d = l[(i + s + 1) % n], ux = q[0] - a[0], uy = q[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], w = ux * vy - uy * vx;
           if (Math.abs(w) < 1e-12) continue;
           var t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / w, k = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / w;

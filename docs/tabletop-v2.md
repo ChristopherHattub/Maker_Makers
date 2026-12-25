@@ -45,6 +45,8 @@ node tools/tabletop-v2/check.mjs custom-dice --shard 1/4 # a quarter of them, ru
 node tools/tabletop-v2/check.mjs game-pawn style=8       # one variant
 ```
 
+`--on "key=value ..."` starts every variant from other settings. The [organizers](organize-v2.md) use this kit too: `stage.js` calls `STAGE_SET` in place of its game table when a page defines it, and a bone whose `L.print` entry is `null` is left out of the print.
+
 Known print-check errors: magnet and weight pocket roofs (short bridges), Candy swirl and Emerald d8 dice (small patches, up to 22 mm² in total), dice with Edge rounding near 90, and chess with Head size near 125 or King height near 110 (under the knight's chin). Presets among these are in `ci/printability-baseline.json`.
 
 ## Pictures

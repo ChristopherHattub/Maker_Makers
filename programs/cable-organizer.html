@@ -843,7 +843,7 @@
       function untwist(l, b) { // a bevel makes the outline cross itself in tight corners: pull each little loop together to the crossing
         if (!b) return l;
         var n = l.length;
-        for (var pass = 0; pass < 3; pass++) for (var i = 0; i < n; i++) for (var s = Math.min(8, n - 3); s > 1; s--) {
+        for (var pass = 0; pass < 3; pass++) for (var i = 0; i < n; i++) for (var s = Math.min(16, Math.ceil(n / 2) - 1); s > 1; s--) {
           var a = l[i], q = l[(i + 1) % n], c = l[(i + s) % n], d = l[(i + s + 1) % n], ux = q[0] - a[0], uy = q[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], w = ux * vy - uy * vx;
           if (Math.abs(w) < 1e-12) continue;
           var t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / w, k = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / w;
@@ -1823,7 +1823,7 @@
         if (o.tick) Stage.onTick(o.tick);
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
-          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, hidePresets: true,
+          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,
           defaultColor: o.defaultColor || COLORS[0][1], palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }), partNames: o.partNames, parameters: params, creaseShading: 38,
           presets: [{ label: 'Default', values: defaults }].concat(o.presets || [], o.looks.map(function (l) { return { label: l.label, values: l.values }; })),
           tabs: [style.tab], build: build, buildLater: buildLater, onStage: Stage.start, onFrame: Stage.frame, onPick: tap,
@@ -1925,10 +1925,10 @@
           look('Clip strip', 0, { type: 3, slots: 5 }), look('Flower clips', 4, { type: 4, foot: 3, slots: 6, cable: 4 }), look('Dog bone winders', 1, { type: 5, winder: 0, slots: 3, cable: 3.5 }), look('Fish winders', 11, { type: 5, winder: 6, slots: 4, cable: 3.5 })
         ],
         cats: [
-          { key: 'type', label: 'Organizer', items: TYPES, with: { slots: 3, pal: 2 }, view: [28, 30] }, { key: 'pal', label: 'Shape', items: PALS, with: { slots: 3 }, view: [14, 12], show: types(0, 1) }, { key: 'grid', label: 'Cut-outs', items: GRIDS, with: { trayL: 110 }, view: [20, 40], show: types(2) }, { key: 'ends', label: 'Ends', items: ENDS, with: { trayL: 110 }, view: [60, 30], show: types(2) },
-          { key: 'mount', label: 'Fixing', items: MOUNTS, with: { slots: 2 }, view: [16, 40], show: types(3) }, { key: 'foot', label: 'Foot', items: FEET, with: { slots: 1 }, view: [0, 60], show: types(4) }, { key: 'winder', label: 'Winder', items: WINDERS, with: { slots: 1 }, view: [0, 70], show: types(5) }
+          { key: 'type', label: 'Organizer', items: TYPES, with: { slots: 3, pal: 2 }, view: [28, 30] }, { key: 'pal', label: 'Shape', items: PALS, with: { slots: 3 }, view: [14, 12], show: types(0, 1) }, { key: 'grid', label: 'Cut-outs', items: GRIDS, with: { type: 2, trayL: 110 }, view: [20, 40], show: types(2) }, { key: 'ends', label: 'Ends', items: ENDS, with: { type: 2, trayL: 110 }, view: [60, 30], show: types(2) },
+          { key: 'mount', label: 'Fixing', items: MOUNTS, with: { type: 3, slots: 2 }, view: [16, 40], show: types(3) }, { key: 'foot', label: 'Foot', items: FEET, with: { type: 4, slots: 1 }, view: [0, 60], show: types(4) }, { key: 'winder', label: 'Winder', items: WINDERS, with: { type: 5, slots: 1 }, view: [0, 70], show: types(5) }
         ],
-        flat: { type: 0, pal: 0, slots: 2, hgt: 40, cable: 3 }
+        flat: { type: 0, pal: 0, slots: 4, hgt: 34, cable: 3 }, signOn: { signH: 14 }
       });
     })();
   </script>

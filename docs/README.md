@@ -26,13 +26,11 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
 | [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
 | [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
-| [paper-towel-holder.md](paper-towel-holder.md) | The Paper Towel Holder (slot 104): three mounts, base shapes, rod styles, stamps, split rod |
 | [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132) |
 | [audio-box-figure.md](audio-box-figure.md) | The Audio Box Figure (slot 160): how the sculpted characters stay support-free, accessories, base and pockets (open or sealed), community-sourced dimensions (unverified), print notes. |
 | [accordion-lampshade.md](accordion-lampshade.md) | The Accordion Lampshade (slot 139): vase-mode pleated shade, spider peg fit, finials, print plates and slicer settings, print-test notes. |
 | [bird-feeder.md](bird-feeder.md) | The Bird Feeder (slot 123): tray, posts, hopper with arched ports and cone roof kit, hanging, print layout, check notes. |
 | [bee-beetle-bugs.md](bee-beetle-bugs.md) | The Bee & Beetle Bugs (slot 129): lofted body with a 40 degree belly chamfer, wing styles, antennae, legs, patterns, check results. |
-| [cable-organizer.md](cable-organizer.md) | The Cable Organizer (slot 117): desk edge clip, under-desk tray and clip strip, slot sizing, snap-in lips |
 | [marble-run.md](marble-run.md) | The Marble Run (slot 109): zigzag tower layout, support-free track profile, the ball simulation |
 | [nutcracker.md](nutcracker.md) | The Nutcracker (slot 108): print-in-place jaw (quarter disc in a concentric bowl on diamond pins), hats, tolerance, how it was checked. |
 | [stamp-maker.md](stamp-maker.md) | The Stamp Maker (slot 115): mirrored relief text and icons on a plate with a one-piece tapered grip, layouts, icon list |
@@ -44,18 +42,16 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): eleven item-shaped clickers on an MX-style switch, loft geometry, estimated switch dimensions |
 | [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slot 166 Flexi Chick, slot 167 Flexi Octopus, slot 168 Flexi Penguin, slot 169 Flexi Dragon, slot 170 Scorpion, slot 171 Snake, slot 172 Cat, slot 173 Crocodile): the shape kit, joints, wardrobe, reactions and checks |
 | [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |
+| [organize-v2.md](organize-v2.md) | The seven organizers (tray, caddy, cable organizer, paper towel holder, headphone stand, battery dispenser, pet bowl): source files in `tools/organize-v2/`, the function test, rules |
 | [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |
 | [zoetrope.md](zoetrope.md) | The Zoetrope (slot 121): slotted drum on a print-in-place pin, picture strip pieces, the four picture sets, how to add one |
 | [wall-panel.md](wall-panel.md) | The Wall Panel Maker (slot 116): text panel with a drag-and-drop Elements tab, print-in-place checkboxes, sliders, progress bars and dials |
-| [battery-dispenser.md](battery-dispenser.md) | The Battery Dispenser (slot 111): AA and AAA gravity stacks, ramp and lip, arched front windows, the dispense checks |
 | [holiday-tree-topper.md](holiday-tree-topper.md) | The Holiday Tree Topper (slot 107): faceted star on a print-in-place spinning cone, socket geometry, clearances, print-check alignment |
 | [energy-saber.md](energy-saber.md) | The Energy Saber (slot 110): telescoping print-in-place blade tubes, catch and clearance geometry, hilt styles, how it is tested |
 | [holiday-kit.md](holiday-kit.md) | The holiday kit (`tools/holiday`): how 25 holiday and birthday generators are built from shared shapes, flat plates and lettering, and which ones |
 | [gift-box.md](gift-box.md) | The Gift Box (slot 16): stickers and the text stamp |
 | [snowman-builder.md](snowman-builder.md) | Snowman Builder: pieces, mittens, and how they follow the body sliders |
 | [gingerbread-house.md](gingerbread-house.md) | The Gingerbread House (slot 113): one-piece hollow house, Decorate tab with 38 decorations, no supports |
-| [pet-bowl-housing.md](pet-bowl-housing.md) | The Pet Bowl Housing (slot 112): a holder with a pocket for your own bowl, single or double, outlines, profiles, wall patterns, base, tray, link bar and platform |
-| [headphone-controller-stand.md](headphone-controller-stand.md) | The Headphone & Controller Stand (slot 119): desk and wall headphone stands, controller rack and shelf, Console Faceplate designs |
 | [holiday-tree.md](holiday-tree.md) | The Holiday Tree (slot 8): tiered tree and its decorating options |
 | [fancy-ring.md](fancy-ring.md) | The Fancy Ring (slot 102): real jewellery options, the studio render and how it prints in parts |
 | [text-generator.md](text-generator.md) | The Text Generator (slot 101): packed OFL fonts, build styles, triangulation, offsets and the checks |

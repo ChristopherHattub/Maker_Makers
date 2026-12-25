@@ -503,15 +503,6 @@ const GENERATORS = [
     description: 'A picture frame sized to your photo, with a pocket in the back for the photo and glass. Choose square, rounded, oval or cut corners, five edge styles (flat, bevel, bead, stepped, cove), border width and depth, and a hang loop or a separate easel leg. Prints face up with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
-    slot: 61,
-    title: 'Wall Hook Rack',
-    bundle: 'organization',
-    category: 'HOME // HOOKS and SHELVES',
-    thumbnailUrl: 'assets/thumbnails/wall-hook-rack.svg',
-    programUrl: 'programs/wall-hook-rack.html',
-    description: 'A wall rack with 1 to 8 pegs in four styles (straight, tip bend, ball knob, wide cap), counterbored screw holes, and optional shelf with plain or gusseted support. Set length, height, peg length and width, tilt and shelf depth. Prints on its back with no supports unless the tip bend is strong. Paint parts in the Color tool and export .STL.'
-  },
-  {
     slot: 62,
     title: 'Floating Shelf Bracket',
     bundle: 'decor',
@@ -531,12 +522,12 @@ const GENERATORS = [
   },
   {
     slot: 64,
-    title: 'Cable and Remote Caddy',
+    title: 'Remote & Desk Caddy',
     bundle: 'organization',
     category: 'HOME // DESK and COUCH',
     thumbnailUrl: 'assets/thumbnails/remote-caddy.svg',
     programUrl: 'programs/remote-caddy.html',
-    description: 'A caddy with 1 to 6 upright pockets for remotes or controllers, a low front wall, floor holes for cables, a wider foot for stability and an optional side comb that holds 2 to 8 cables. Set the pocket size to fit your remote. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A caddy for remotes, phones, pens and glasses in twelve styles, with pockets sized to what you own, a front tray, a phone shelf, cable notches, 14 surfaces, rims and a name plate. Example remotes and phones show the fit on screen. Prints upright with no supports. Unprinted so far.'
   },
   {
     slot: 117,
@@ -545,7 +536,7 @@ const GENERATORS = [
     category: 'HOME // CABLE MANAGEMENT',
     thumbnailUrl: 'assets/thumbnails/cable-organizer.svg',
     programUrl: 'programs/cable-organizer.html',
-    description: 'Three cable holders sized from a slot count and a cable thickness: a clamp that grips the desk edge with a snap-in cable comb, a shallow under-desk tray with snap-in notches in both long walls and screw holes in the floor, or a flat strip of C-shaped cable clips to screw under the desk. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Six kinds of cable tidies in sixteen styles: a desk pal that holds plugs, a clamp for the desk edge, an under-desk tray, a clip strip, single clips and cable winders. Set the cable thickness and the desk edge; each snap slot was tested with a cable of that size. Prints with no supports. Unprinted so far.'
   },
   {
     slot: 65,
@@ -554,7 +545,7 @@ const GENERATORS = [
     category: 'HOME // TRAYS',
     thumbnailUrl: 'assets/thumbnails/tray-maker.svg',
     programUrl: 'programs/tray-maker.html',
-    description: 'A tray in a rectangle with a grid of compartments, or a round tray with 1 to 8 pie sections and a centre post. Set size, wall and divider height, corner roundness and optional ear handles with finger holes. Prints flat with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Fourteen ready styles of trays and drawer bins: 13 cell layouts, 8 outlines, 14 surfaces, rims, handles, feet that stack and a name plate. Pick a look, then set the size to the drawer or desk. Every layout was tested by placing example items in it and lifting them out again. Prints flat with no supports. Unprinted so far.'
   },
   {
     slot: 66,
@@ -689,7 +680,7 @@ const GENERATORS = [
     category: 'HOME // KITCHEN',
     thumbnailUrl: 'assets/thumbnails/paper-towel-holder.svg',
     programUrl: 'programs/paper-towel-holder.html',
-    description: 'A paper towel holder as a countertop stand, wall mount or under-cabinet arm. Pick six base shapes (round, rounded square, hexagon, oval, flower, octagon) with square, chamfered or rounded edges, the rod width and length, smooth, ribbed, fluted or twisted rod styles, a hollow rod, tip shape, wall tilt and counterbored screw holes, then add hearts, stars, flowers, leaves or paws as raised stamps. Prints with no supports; a full 280 mm roll needs a tall printer or a shorter rod. Paint parts in the Color tool and export .STL.'
+    description: 'A counter stand with a base you can fill with sand, a rod that screws together from short pieces so it fits a small printer, and twelve toppers from a cactus to a crown, or an arm for the wall or under a cabinet. Sixteen styles, and the roll is shown at its real size. Prints with no supports. Unprinted so far.'
   },
   {
     slot: 105,
@@ -704,10 +695,10 @@ const GENERATORS = [
     slot: 119,
     title: 'Headphone & Controller Stand',
     bundle: 'organization',
-    category: 'GAMING // STANDS & MOUNTS',
+    category: 'GAMING // STANDS and MOUNTS',
     thumbnailUrl: 'assets/thumbnails/headphone-controller-stand.svg',
     programUrl: 'programs/headphone-controller-stand.html',
-    description: 'A desk headphone stand, a wall headphone hook, a desk controller rack or a wall controller shelf, with the same eight designs as the Console Faceplate (honeycomb, circuit traces, mountains and more) so a stand can match a faceplate. Set the headband width, stand height and cradle, one or two hooks, one to five controller slots with slot width and divider height, a front lip, screw holes and the pattern. Desk stands print upright on a flat base and wall mounts print on their back plate, every overhang is chamfered to 45 degrees, so there are no supports. Unprinted: test the fit with your own headphones and controllers. Paint parts in the Color tool and export .STL.'
+    description: 'A stand for headphones, one or two controllers, or both, with twelve figures from an arch to a skull, plus hooks for the wall and under the desk. The figures print lying on their side, so the layers run along the load, and plug into a patterned base. Every style was tested with example headphones and controllers. Prints with no supports. Unprinted so far.'
   },
   {
     slot: 114,
@@ -770,7 +761,7 @@ const GENERATORS = [
     category: 'HOME // ORGANISERS',
     thumbnailUrl: 'assets/thumbnails/battery-dispenser.svg',
     programUrl: 'programs/battery-dispenser.html',
-    description: 'A battery-shaped storage block with two slots on top, one for AA and one for AAA. Each slot feeds a gravity stack lying on its side; the bottom battery rolls down a ramp and rests against a small lip, half out of the front. Lift it over the lip and pull, and the stack drops the next one into place. Set the stack height, fit clearance, lip height, wall, divider, sleeve band and terminal nub. The front windows are arches, so it prints as one part with no supports and no moving pieces; battery clearances are untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'One to four lanes for AA, AAA, C, D, CR123A or 18650 batteries. They roll down one at a time and wait in the pocket at the front. Twelve styles with crests from cat ears to a castle, lane labels, a name plate, and a foot or screw holes for the wall. The stack and the way each battery leaves are checked for every size. Prints in one piece with no supports. Unprinted so far.'
   },
   {
     slot: 107,
@@ -806,7 +797,7 @@ const GENERATORS = [
     category: 'HOME // PET CARE',
     thumbnailUrl: 'assets/thumbnails/pet-bowl-housing.svg',
     programUrl: 'programs/pet-bowl-housing.html',
-    description: 'A housing that holds your own pet bowl, single or double. Enter the bowl rim, body, bottom and height and it makes a snug pocket with a rim seat. Pick the outline (round, rounded square, hexagon, octagon, oval, flower, heart), four side profiles, smooth, fluted, twisted, ringed or quilted walls, an outer lip, and a flat, anti-tip flange or raised pedestal base. Put the pet\'s name front and centre on a sloped name ramp in front or a board behind, in five fonts and six plate shapes. Double sets can have different sizes and join with a link bar, a spill tray or a raised platform. Prints with no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A holder for the bowl you already have, one or two of them: type in its size and it drops in. Choose a low holder or a raised stand that can lean towards the pet, in eleven shapes such as a cat head, a bone, a fish or a paw, with the name on the front, emblems and a rim that catches spills. Sixteen styles. Prints with no supports. Unprinted so far.'
   },
   {
     slot: 76,
@@ -1216,7 +1207,7 @@ const BUNDLES = [
   { id: 'decor', name: 'Home & Decor', accent: '#4aa3ff', at: [4, 5], size: [4, 2],
     description: 'Vases, lamps, frames and wall art.' },
   { id: 'organization', name: 'Organisation', accent: '#38d6c4', at: [16, 6], size: [4, 2],
-    description: 'Hooks, trays, holders and storage.' },
+    description: 'Trays, holders, stands and storage.' },
   { id: 'toys', name: 'Toys & Games', accent: '#ff5252', at: [12, 5], size: [4, 2],
     description: 'Puzzles, spinners and pieces to play with.' },
   { id: 'garden', name: 'Garden', accent: '#7bd34a', at: [0, 9], size: [4, 2],

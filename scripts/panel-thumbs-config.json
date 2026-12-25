@@ -271,13 +271,6 @@
    "hanger": "#cbd5e1"
   }
  },
- "wall-hook-rack": {
-  "colors": {
-   "plate": "#7a4b26",
-   "pegs": "#cbd5e1",
-   "shelf": "#a56a28"
-  }
- },
  "shelf-bracket": {
   "colors": {
    "plate": "#2f3a52",
@@ -291,22 +284,16 @@
   }
  },
  "cable-organizer": {
-  "colors": {
-   "body": "#2f3a52",
-   "slots": "#3b82f6"
-  }
+  "yaw": 24,
+  "elev": 22
  },
  "remote-caddy": {
-  "colors": {
-   "caddy": "#2f3a52",
-   "comb": "#3b82f6"
-  }
+  "yaw": 30,
+  "elev": 24
  },
  "tray-maker": {
-  "colors": {
-   "tray": "#2ec4b6",
-   "handles": "#1b8a80"
-  }
+  "yaw": 28,
+  "elev": 40
  },
  "dice-tower": {
   "colors": {
@@ -440,13 +427,8 @@
   "elev": 52
  },
  "paper-towel-holder": {
-  "colors": {
-   "base": "#e8d8c4",
-   "plate": "#e8d8c4",
-   "rod": "#a7c4a0",
-   "post": "#a7c4a0",
-   "stamps": "#e8a07a"
-  }
+  "yaw": 25,
+  "elev": 14
  },
  "sedan-maker": {
   "colors": {
@@ -462,14 +444,8 @@
   "elev": 22
  },
  "battery-dispenser": {
-  "colors": {
-   "body": "#7bd88f",
-   "sleeve": "#f1f5f9",
-   "terminal": "#fdba74",
-   "label": "#334155"
-  },
-  "yaw": 35,
-  "elev": 22
+  "yaw": 26,
+  "elev": 16
  },
  "gingerbread-house": {
   "colors": {
@@ -585,14 +561,8 @@
   }
  },
  "headphone-controller-stand": {
-  "colors": {
-   "base": "#2b2f3a",
-   "post": "#3b4150",
-   "rim": "#e8e8ee",
-   "pattern": "#4fc3f7"
-  },
-  "yaw": 25,
-  "elev": 22
+  "yaw": 32,
+  "elev": 16
  },
  "holiday-tree-topper": {
   "colors": {
@@ -604,17 +574,8 @@
   "elev": 18
  },
  "pet-bowl-housing": {
-  "colors": {
-   "out": "#e8a07a",
-   "rim": "#f6d8c0",
-   "in": "#6d4c3a",
-   "plate": "#f6d8c0",
-   "plborder": "#c8372d",
-   "name": "#3b3f4a",
-   "plink": "#3b3f4a"
-  },
-  "yaw": 30,
-  "elev": 28
+  "yaw": 24,
+  "elev": 30
  },
  "nutcracker": {
   "colors": {

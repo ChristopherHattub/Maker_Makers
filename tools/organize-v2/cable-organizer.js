@@ -170,8 +170,8 @@
           look('Clip strip', 0, { type: 3, slots: 5 }), look('Flower clips', 4, { type: 4, foot: 3, slots: 6, cable: 4 }), look('Dog bone winders', 1, { type: 5, winder: 0, slots: 3, cable: 3.5 }), look('Fish winders', 11, { type: 5, winder: 6, slots: 4, cable: 3.5 })
         ],
         cats: [
-          { key: 'type', label: 'Organizer', items: TYPES, with: { slots: 3, pal: 2 }, view: [28, 30] }, { key: 'pal', label: 'Shape', items: PALS, with: { slots: 3 }, view: [14, 12], show: types(0, 1) }, { key: 'grid', label: 'Cut-outs', items: GRIDS, with: { trayL: 110 }, view: [20, 40], show: types(2) }, { key: 'ends', label: 'Ends', items: ENDS, with: { trayL: 110 }, view: [60, 30], show: types(2) },
-          { key: 'mount', label: 'Fixing', items: MOUNTS, with: { slots: 2 }, view: [16, 40], show: types(3) }, { key: 'foot', label: 'Foot', items: FEET, with: { slots: 1 }, view: [0, 60], show: types(4) }, { key: 'winder', label: 'Winder', items: WINDERS, with: { slots: 1 }, view: [0, 70], show: types(5) }
+          { key: 'type', label: 'Organizer', items: TYPES, with: { slots: 3, pal: 2 }, view: [28, 30] }, { key: 'pal', label: 'Shape', items: PALS, with: { slots: 3 }, view: [14, 12], show: types(0, 1) }, { key: 'grid', label: 'Cut-outs', items: GRIDS, with: { type: 2, trayL: 110 }, view: [20, 40], show: types(2) }, { key: 'ends', label: 'Ends', items: ENDS, with: { type: 2, trayL: 110 }, view: [60, 30], show: types(2) },
+          { key: 'mount', label: 'Fixing', items: MOUNTS, with: { type: 3, slots: 2 }, view: [16, 40], show: types(3) }, { key: 'foot', label: 'Foot', items: FEET, with: { type: 4, slots: 1 }, view: [0, 60], show: types(4) }, { key: 'winder', label: 'Winder', items: WINDERS, with: { type: 5, slots: 1 }, view: [0, 70], show: types(5) }
         ],
-        flat: { type: 0, pal: 0, slots: 2, hgt: 40, cable: 3 }
+        flat: { type: 0, pal: 0, slots: 4, hgt: 34, cable: 3 }, signOn: { signH: 14 }
       });

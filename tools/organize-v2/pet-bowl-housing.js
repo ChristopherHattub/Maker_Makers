@@ -6,7 +6,7 @@
       var PET_SHAPES = SHAPES.slice(0, 6).concat(['Cat head', 'Bear head', 'Bone', 'Fish', 'Paw']), FEET = ['None', 'Coloured', 'Wide, hard to tip'];
       var TOP = 5; // table top of the raised stand
       function bone2(a, r) { return function (u, v) { u = Math.abs(u); v = Math.abs(v); return Math.min(Math.hypot(u - a, v - r * 0.72) - r, box2(a, r * 0.72, 0.1)(u, v)); }; } // a: half the way between the knobs, r: their radius
-      function emblemOf(k) { return k === 2 ? bone2(0.62, 0.34) : k === 3 ? or2(at2(ell2([0, 0], [0.62, 0.42]), -0.28, 0), poly2([[0.2, 0], [0.92, 0.5], [0.74, 0], [0.92, -0.5]].reverse())) : SIGNS[EMBLEMS[k]]; }
+      function emblemOf(k) { return k === 2 ? bone2(0.62, 0.34) : k === 3 ? or2(at2(ell2([0, 0], [0.62, 0.42]), -0.28, 0), poly2([[0.2, 0], [0.92, 0.5], [0.74, 0], [0.92, -0.5]].reverse())) : k === 6 ? or2(poly2([[-0.8, -0.6], [0.8, -0.6], [0.95, 0.45], [0.45, 0], [0, 0.72], [-0.45, 0], [-0.95, 0.45]]), at2(disc2(0.2), 0, 0.74), sym2(at2(disc2(0.18), 0.88, 0.46))) : SIGNS[EMBLEMS[k]]; }
       function mirrored(o) { // front and back swapped, for what is built upside down
         return finish({ P: o.P.map(function (p) { return [p[0], -p[1]]; }).reverse(), N: o.N.map(function (n) { return [n[0], -n[1]]; }).reverse(), side: o.side, t: o.t, lens: o.lens, r: o.r }, function (d) { return mirrored(o.inset(d)); });
       }
@@ -189,5 +189,5 @@
           { key: 'kind', label: 'Holder', items: HOLDERS, with: { count: 1, sign: 0 }, view: [26, 16] }, { key: 'shape', label: 'Shape', items: PET_SHAPES, with: { kind: 0, count: 1, sign: 0 }, view: [0, 74] }, { key: 'hold', label: 'How the bowl sits', items: HOLDS, with: { kind: 0, count: 1, sign: 0 }, view: [20, 26], show: only(0) },
           { key: 'legs', label: 'Openings', items: LEGS, with: { kind: 1, count: 1, sign: 0, open: 80 }, view: [26, 8], show: only(1) }, { key: 'join', label: 'Two bowls as', items: ['One piece', 'Two linked by a bone'], with: { count: 2, sign: 0, kind: 0 }, view: [0, 60], show: both() }, { key: 'emblem', label: 'Emblem', items: EMBLEMS, with: { kind: 0, count: 1, sign: 0, signH: 22, lift: 10 }, view: [0, 8] }, { key: 'foot', label: 'Foot', items: FEET, with: { kind: 0, count: 1, sign: 0 }, view: [24, 14], show: only(0) }
         ],
-        flat: { kind: 0, count: 1, sign: 0, rimW: 90, under: 80, bottom: 66, high: 45, shape: 0, edge: 6 }, signOn: { rimW: 110, under: 100, bottom: 80, signH: 20 }
+        flat: { kind: 0, count: 1, sign: 0, rimW: 90, under: 80, bottom: 66, high: 45, shape: 0, edge: 6 }, signOn: { sign: 5, rimW: 110, under: 100, bottom: 80, signH: 20 }
       });
