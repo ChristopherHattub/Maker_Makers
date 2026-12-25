@@ -9,7 +9,7 @@ This page covers the file layout, the generator contract, the Color tool, export
 | File | Role |
 | --- | --- |
 | `programs/shared/generator.css` | Layout and styling for every generator. Uses the same colors and fonts as the site. |
-| `programs/shared/generator-core.js` | The engine: page shell, 3D viewport, Parametric and Color tabs, picking, parts, exports, standalone download. |
+| `programs/shared/generator-core.js` | The engine: page shell, 3D viewport, Parametric and Color tabs, picking, parts, exports. |
 | `programs/shared/export-utils.js` | Pure helpers split out of the engine: `escapeXml`, `utf8`, `saveBlob`, `makeZip` (global `MMExport`). Loaded before the engine. |
 | `programs/shared/sculpt.js` | The Sculpt tab (pieces, brushes, undo, part-edit mini window; global `MMSculpt`). The engine calls `MMSculpt.create(ctx)` with a context object (config, scene objects as getters, a few callbacks, documented at the top of the file). Loaded after `mesh-utils.js`, before the engine; a page without it has no Sculpt tab. |
 | `programs/shared/mesh-utils.js` | Pure mesh helpers: `faceNormalAt`, `weldIds`, `weldCount` (global `MMMesh`). Loaded before the engine. |
@@ -45,11 +45,11 @@ Rules for these lines:
 
 - The `<body>` must have `class="mm-gen"`. The engine builds everything inside it.
 - The stylesheet link must be exactly `<link rel="stylesheet" href="shared/generator.css">`.
-- The four engine script tags (`export-utils.js`, `mesh-utils.js`, `sculpt.js`, `generator-core.js`) must be exactly as in the template, in that order, directly after the config script: the checkers and the standalone download match them. The Sculpt tab lives in `sculpt.js` and reaches the engine only through its context object.
+- The four engine script tags (`export-utils.js`, `mesh-utils.js`, `sculpt.js`, `generator-core.js`) must be exactly as in the template, in that order, directly after the config script: the checkers match them. The Sculpt tab lives in `sculpt.js` and reaches the engine only through its context object.
 - The config script comes **before** the engine script.
 - Use three.js r128 with OrbitControls (the versions the site already uses). Do not add other libraries.
 
-The standalone download depends on those exact tags (see [Standalone download](#standalone-download)).
+Keep those exact tags; the generator pages and tools rely on them.
 
 ## The config (`window.MM_GENERATOR`)
 
@@ -57,13 +57,14 @@ The standalone download depends on those exact tags (see [Standalone download](#
 | --- | --- | --- |
 | `code` | yes | Id shown in the header, for example `MM-001`. |
 | `category` | yes | Short label after the id, for example `SPOOKY // FIGURES`. |
-| `title` | yes | Name shown big in the header and used for the standalone file name. |
+| `title` | yes | Name shown big in the header. |
 | `fileName` | yes | Default export file name, without extension. Spaces and symbols are removed. |
 | `printerLink` | no | Target of "Find local printer for this STL". Defaults to `../index.html#map-screen`. |
 | `defaultColor` | no | Paint color used for parts with no paint. Defaults to the first palette entry. |
 | `palette` | yes | `[{ name, color }]`. Shown as swatches in the Color tool. Eight entries lay out as two rows. |
 | `partNames` | no | Maps a mesh name to a label, for example `{ body: 'Ghost body', detail: 'Stamp' }`. |
 | `printMeshes(params, api, built)` | no | Returns the meshes that are really printed, when they differ from the display pose (see [Display pose and print plate](#display-pose-and-print-plate)). |
+| `printReady()` | no | Returns false while the generator is still making the mesh that is really printed (for example a fine mesh made in a background worker). The live print check waits and retries every 300 ms instead of calling `printMeshes` early. |
 | `coloredTabs` | no | Array of generator tab ids that show the part colors (mesh `color` fields and Color-tab paint) instead of the neutral Parametric grey. Holiday Tree's Decorate tab uses it. |
 | `hideModelTab` | no | Hides the Parametric tab. Move its controls into a generator tab with `api.takeParams()` (Holiday Tree does). |
 | `showcase` | no | Jewellery render for one tab (see [Showcase render](#showcase-render)). |
@@ -76,7 +77,7 @@ The standalone download depends on those exact tags (see [Standalone download](#
 | `onStage(info)` / `onFrame()` | no | `onStage` gets `{ THREE, scene, camera, renderer, controls, container, modelGroup, ... }` once; `onFrame` runs every animation frame. The Spinner Ring uses them for its Print tab demo (it moves the meshes in `modelGroup`, never the exported geometry; the caption uses `.mm-anim-caption`). Reset anything you move when the tab is left. |
 | `buildLater(params, api, done)` | no | For slow models built in a worker. Return false to have `build()` called at once, or true and later call `done(entries, finished)`, with a rough model first if you like. The old model stays up meanwhile, the print check waits, and exports and Send to Workshop call `build()` if the finished model is not there yet. An entry may carry `mesh` (`{ position, normal, index, lo, hi, mid }`, one paintable part) so the engine draws it as is, with `positions` as a getter; `entries.standing = true` skips the placing on the plate. See [flexi-v2.md](flexi-v2.md#speed). |
 | `easyDraw` | no | `true` lowers the resolution in steps when frames are slow and skips drawing while nothing changes. `onFrame()` must then return `false` when nothing it animates is moving. |
-| `onPaint(part, color)` | no | Called after a part is painted in the Color tab, so a generator can react (Flexi Chick does a happy wiggle). |
+| `onPaint(part, color)` | no | Called after a part is painted in the Color tab, so a generator can react (Flexi Chick does a happy wiggle). Return `true` if the generator stored the colour itself (Bird House does): the engine then drops its own paint and rebuilds. |
 | `onHover(hit, api)` | no | Called on pointer move with the hit under the cursor, or `null`. |
 | `creaseShading` | no | Degrees. Shade a vertex only from faces within this angle of each other, so flat tops and straight walls keep crisp edges (Text Generator: 35). Default is fully smooth. |
 | `onPick(hit, api)` | no | Called on a click in the Parametric tab. The hit has the same shape as for `onHover`. |
@@ -91,9 +92,14 @@ These are read by the engine but only a few generators use them. Reach for them 
 | `hideModelTab` | Hides the Parametric tab entirely; the first entry of `tabs` opens first. The generator can pull the Parametric controls into its own tab with `api.takeParams()`. |
 | `openGroups` | Accordion groups that start open (default: the first). |
 | `extrasTitle` | Heading of the accordion section that holds the `mount()` extras (default "Stamps & tools"). |
+| `optionButtons` | `true` renders every categorical parameter as a row of buttons instead of a dropdown ([Choice controls](#choice-controls-engine-owned)). For generators that are all choices and no sliders (Cosmic Gem Gauntlet 2.0). |
+| `onTab(tab, api)` | Called after the visitor switches tab, with the tab id (`'model'`, `'color'`, `'print'`, `'sculpt'` or a custom id). |
 | `embedState` | `{ get(), set(state) }` for state that lives outside `parameters`; sent to and restored from the Workshop ([Workshop embed](#workshop-embed)). |
 | `sculpt` | `false` opts out of the Sculpt tab; an object customises its pieces ([Sculpt tab](#sculpt-tab-experimental-cfgsculpt)). Ignored when `printMeshes` is set or in the Workshop embed. |
 | `printCheck`, `printCheckOptions` | `printCheck: false` hides the print-check chip; `printCheckOptions` is `{ minWall, cell, bridgeGap }` (`bridgeGap` in mm: a solid that far straight below still counts as support, for deliberate print-in-place gaps; default 0). |
+| `supportAdvice` | Text for the print check's list when a model is meant to print with supports: where they go and how to set them. Used by the Flexi Dog. |
+| parameter `cards` | On a parameter: `cards: [{ value, label }]` shows picture cards instead of a slider, dropdown or toggle. `cardPic(node, card)` draws the picture (set a background image on the node), `fine: true` keeps the slider under the cards, `onCard(card)` takes over what a tap does. Used by Bird House. |
+| `hidePresets` | Leaves out the Presets chips when the page shows its presets another way. `check-mesh.mjs --all` still checks them. |
 | `customStage` | Makes the renderer transparent (no navy background, no plate or grid) so the generator draws its own backdrop with `onStage`. Used by Gift Box, Snowman Builder (`ornament-stacker.html`), Gingerbread House and Pottery Wheel. |
 | `onStage(env)` | Called once after the scene exists. `env` has `THREE`, `scene`, `camera`, `renderer`, `controls`, `hemi`, `key`, `rim`, `plateMesh`, `grid`, `container` and `modelGroup`. |
 | `onFrame()` | Called every animation frame before the render, for turntables and other live effects. |
@@ -162,8 +168,11 @@ Use `api.THREE` for three.js helpers (geometry, matrices). A common pattern for 
 Parameters are sliders only when they are real quantities. Categorical parameters are rendered by the engine as:
 
 - **Two options**: two buttons side by side, both always visible, the selected one highlighted (`.mm-toggle`). This covers every on/off switch.
-- **Three or more options**: a dropdown (`<select>`).
+- **Three or more options**: a dropdown (`<select>`), or a wrapping row of buttons (`.mm-toggle--many`, two per row, three per row for three, six or more than four options) when the parameter sets `buttons: true` or the generator sets `cfg.optionButtons: true`. `buttons: false` on a parameter keeps its dropdown.
 - **Picture pickers** (`choices: [{ label, svg }]`, see Key Clicker's body shape) stay as icon buttons, with any number of options.
+- **Picture tiles** (`choices` with `tiles: true`, see the Dice Tower): rounded square pictures with the name underneath and a green border on the selected one, `cols` per row (default 3; use 2 for a pair). A choice has a `label` and either `svg` (drawn in an 80 x 80 box) or `img` (an address, a data URI, or a function of the parameters that returns one). Optional: `value` (default: its position), for choices that stand for a size, and `note`, a small second line. Keep `min`, `max` and `step` on the parameter for the checks.
+
+A slider can also have `icon: function (value) { return '<svg …>'; }`, a small drawing beside its title that follows the value, and `warn: function (value) { return 'text' or ''; }`, a message that shows under the slider for six seconds when it is moved to a value that needs one.
 
 A generator does not build these. Declare a plain integer parameter (`step: 1`, 2 to 8 values) and either give it `options: ['Off', 'On']` (value = `min` + index), or give it a `format` that returns names with no digits (`['None', 'Ball', 'Sparkle'][v]`, `v >= 1 ? 'On' : 'Off'`), which the engine detects automatically. Set `slider: true` on the parameter to opt out. A format that contains digits (`v + ' mm'`) keeps the slider.
 
@@ -199,9 +208,8 @@ Paint resets when the page reloads. The engine does not save it.
 | --- | --- |
 | Export .STL | Binary STL, one solid, Z-up, on the bed. No color (STL cannot carry color). |
 | Export .OBJ (colors) | `<name>-obj.zip` with `<name>.obj` and `<name>.mtl`, one material per Color-tab color (see [Print tab](#print-tab)). |
-| Download standalone .html generator | A single HTML file that contains the generator, the shared styles and the engine. |
 
-Every export and the standalone download go through the engine's consent modal (`confirmDownload`); the download button stays disabled until the box is ticked.
+Every export goes through the engine's consent modal (`confirmDownload`); the download button stays disabled until the box is ticked.
 
 The file name is the `File name` field in the Export block at the bottom of the Print tab, which starts from `fileName`.
 
@@ -231,9 +239,11 @@ Generators must not set lights, shadows or materials themselves (`onStage` tweak
 
 `cfg.showcase = { tab, materials, look(params) }` shows the model as jewellery while `tab` is open: polished metal, faceted stones (a shader that reflects off virtual pavilion facets, with colored fire) on a dark stage with a slow turntable. `materials` maps a mesh name to `'metal'` or `'gem'`. `look` returns `{ metal: '#hex', roughness, gem: '#hex' }`. `api.setSpin(on)` starts or stops the turntable. It is a preview only; exports never change, and the page's own panels keep the site style. Set `tabsFirst: true` to open the page on that tab.
 
+Three options turn it into an everyday look for the editor tabs (Cosmic Gem Gauntlet 2.0 uses all three): `tab` may be a list (`['model', 'color']`); `stage: false` keeps the usual plate, background, lights and camera (no pedestal, no turntable), and steps aside when the visitor picks the Flat + outlines lighting; `vertexColors: true` tints the metal and the stones with each part's own colour (its default or a Color-tool paint) instead of `look()`'s colours, so `look` only needs to return `{ roughness }`.
+
 ### Print check (live warning chip)
 
-Every generator page gets a small chip at the bottom left of the 3D view, run by `programs/shared/print-check.js` (loaded by the engine next to `generator-core.js`, and inlined into the standalone download). About half a second after the sliders stop moving, the finished model is voxelised the way a slicer sees it (union of all shells, nonzero winding, 0.4 mm cells) and three things are looked for:
+Every generator page gets a small chip at the bottom left of the 3D view, run by `programs/shared/print-check.js` (loaded by the engine next to `generator-core.js`). About half a second after the sliders stop moving, the finished model is voxelised the way a slicer sees it (union of all shells, nonzero winding, 0.4 mm cells) and three things are looked for (if the print meshes carry a `piece` name, each piece is checked by itself, so a plate of many pieces keeps the fine cells):
 
 | Kind | Meaning |
 | --- | --- |
@@ -260,27 +270,19 @@ Without any setup, each separate closed shell of the model becomes a piece, name
 
 Set `partEdit: true` (and leave `sculpt` unset) to fold the Sculpt tab's select-and-move into the Parametric tab. The Sculpt tab stays but has only the brushes (no Select/Move tool); the engine switches `sc8.tool` with the tab. On the Parametric tab a tap picks a piece (highlighted as in Sculpt), dragging a picked piece moves it, and empty space orbits. A mini window (`#mm-pe`, `.mm-pe` in `generator.css`) opens over the 3D view with only that piece's sliders; they are the same controls as the left panel and stay in sync with it. The window also has Undo and Reset position. Delete and Backspace are off in this mode, and moving a piece shows the usual "Sculpted models may have print errors" flag.
 
-A parameter belongs to a piece through `part`: a piece label or a list of labels, matched against the piece's `sculptLink` label (or `partNames`). Parameters without `part` show only in the left panel. Pieces come from `sculptGeneric`, so use `sculptLink` to join the overlapping shells of one part. Only the Battery Dispenser uses it so far ([battery-dispenser.md](battery-dispenser.md)).
+A parameter belongs to a piece through `part`: a piece label or a list of labels, matched against the piece's `sculptLink` label (or `partNames`). Parameters without `part` show only in the left panel. Pieces come from `sculptGeneric`, so use `sculptLink` to join the overlapping shells of one part. The first Battery Dispenser used it; no page does at the moment.
 
-## Standalone download
+## No standalone download
 
-The standalone button fetches the generator's own HTML, then inlines `shared/generator.css`, the three engine scripts, `print-check.js` and the vendored three.js and OrbitControls, so the result runs with no server and no network.
-
-The download needs the page served over `http(s)`, so it works on the dev server and on GitHub Pages. Opening the file directly from disk (`file://`) shows "Open the generator through the site to download it".
-
-Keep these rules so the bundling stays correct:
-
-- Never write a literal `</script>` inside the engine or the config. Write `<\/script>`. The inlined text would otherwise close the script early.
-- Keep the two tags exactly as shown above, so the replacement matches.
-- Keep helper code inside the config or the engine. Do not add extra `src` script or stylesheet tags to a generator page.
+Generators cannot be downloaded as a file from the site (removed 19 Nov 2026). Only .STL and .OBJ exports exist. Still keep the engine script tags exactly as in the template and never write a literal `</script>` inside the engine or a config.
 
 ## Visual conventions
 
 The engine applies these. A generator should not restyle the page.
 
-- **Header.** The id and category on top, the title below it. Three buttons on the right: *Find local printer for this STL* (green), *Download program (.html)* (amber), and *Back to grid*.
+- **Header.** The id and category on top, the title below it. Two buttons on the right: *Find local printer for this STL* (green) and *Back to grid*.
 - **Inside the site viewer.** The viewer's own top bar shows the id and title with *Save STL*, *Send to Workshop* and *Back to Generators*, so a generator loaded in the viewer hides its header and fills the frame. The viewer reaches into the frame through `window.MM_STAGE` (set by the engine), so keep the engine's button ids (`mm-export-stl`) as they are. The engine adds `mm-framed` to `<body>` when the page is in an iframe. The viewer hides its empty placeholder panel for any slot that has a `programUrl` (the `has-program` class in `css/styles.css`). Opened on its own, the generator keeps its header.
-- **Panel.** Left column, 380 px wide on desktop. Tabs at the top (Parametric, Color tool, Print). There is no footer: the Export block (triangle count, file name, Export .STL, standalone download, disclaimer) sits at the bottom of the Print tab so the other tabs show more settings. Button text wraps, so long labels never overflow.
+- **Panel.** Left column, 380 px wide on desktop. Tabs at the top (Parametric, Color tool, Print). There is no footer: the Export block (triangle count, file name, Export .STL and .OBJ, disclaimer) sits at the bottom of the Print tab so the other tabs show more settings. Button text wraps, so long labels never overflow.
 - **Viewport.** Right column. Orbit by dragging. The top-left hint and the top-right size readout (`X x Y x Z MM`) are fixed. *Front* and *Iso* sit at the bottom right.
 - **Colors and fonts.** Blueprint palette from `css/styles.css`: deep navy background, cyan for lines and active states, green and amber for the two secondary actions. Monospace font throughout.
 - **Build plate.** A square plate sized to the smallest common bed the model fits on: 184 mm (A1 mini), then 256 mm (X1 / P1 / A1), then 350 mm, then the next 50 mm step. The plate is centred on the origin, so build models centred in x and z. The engine also enforces this: after every `build()` (and `printMeshes()`) it moves the model so its bounding box is centred in x and z and rests on y = 0, so an off-centre generator still sits on the plate and gets the right bed size. Picks and hovers passed to `onPick` / `onHover` and `api.setPreview` geometry stay in the generator's own `build()` coordinates (the engine converts). Still build centred where you can; once a model is sculpted its placement is frozen until the next unedited rebuild. The size readout names the bed (`… MM // 184 MM BED`). `PLATE_SIZES` in `generator-core.js` holds the steps.
@@ -317,16 +319,16 @@ Use these in `mount()` so extra controls look like the rest of the panel:
 6. Add `mount`, `onHover` and `onPick` only if the user needs to place things on the model.
 7. Add a slot entry in `js/programs.js`, pointing `programUrl` at the page (see [generator-registry.md](generator-registry.md)).
 8. Do nothing for the footer disclaimer: the engine adds it.
-9. Open the page in the preview. Check that the Color tool lists sensible parts, that paint survives a slider change, that the STL opens, and that the standalone download runs.
+9. Open the page in the preview. Check that the Color tool lists sensible parts, that paint survives a slider change, that the STL opens.
 10. Render its hologram tile for the homepage (see [hologram-tiles.md](hologram-tiles.md)).
 
 ## Workshop embed
 
-Loaded with `?embed=workshop`, the engine shows only the Parametric controls and posts the built model to the parent after every rebuild (`mm-model`); the parent can send `mm-set-params`. A generator whose state lives outside its parameters (placed stamps, carves) should define `embedState: { get(), set(v) }` so that state survives the trip. Nothing else is needed per generator. See [workshop.md](workshop.md).
+Loaded with `?embed=workshop`, the engine hides its header, 3D view and Print tab, and posts the model to the parent after every rebuild or paint change (`mm-model`: `params`, `state`, `paints`, and `parts` with `positions`, `color` and, once painted, `pal` plus a `tint` index per triangle). The parent can send `mm-set-params` (`params`, `state`, `paints`) and `mm-pick`, a click on the model in the Workshop's own view, which paints on the Color tab and otherwise goes to the active tab's `onPick`. A generator whose state lives outside its parameters (placed stamps, carves) should define `embedState: { get(), set(v) }` so that state survives the trip. Nothing else is needed per generator. See [workshop.md](workshop.md).
 
 ## Disclaimer
 
-The engine adds the "Disclaimer" block at the bottom of the Print tab's Export block in every generator (and so in the standalone download, which has no external links). A generator page must not add or remove it. The text lives in `DISCLAIMER_SHORT` / `DISCLAIMER_ITEMS` in `generator-core.js`, and is mirrored in `index.html` (`#site-disclaimer`) and in [`DISCLAIMER.md`](../DISCLAIMER.md). Edit all three together. It is a best-effort draft and not legal advice (the visible text does not say so); a lawyer should review it for the owner's jurisdiction. Styles are `.mm-disclaimer*` in `shared/generator.css`.
+The engine adds the "Disclaimer" block at the bottom of the Print tab's Export block in every generator. A generator page must not add or remove it. The text lives in `DISCLAIMER_SHORT` / `DISCLAIMER_ITEMS` in `generator-core.js`, and is mirrored in `index.html` (`#site-disclaimer`) and in [`DISCLAIMER.md`](../DISCLAIMER.md). Edit all three together. It is a best-effort draft and not legal advice (the visible text does not say so); a lawyer should review it for the owner's jurisdiction. Styles are `.mm-disclaimer*` in `shared/generator.css`.
 
 ## Limits
 

@@ -3,7 +3,7 @@
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, LONG_BACK, { id: 'paws', label: 'Feet', items: [['Bare feet']].concat(RACK.paws.items.slice(1)) }, RACK.tailwear, { id: 'hold', label: 'Holding', items: [['Empty claws']].concat(RACK.hold.items.slice(1)) }];
       var MARKS = ['Plain', 'Stripes', 'Spots', 'Hearts', 'Diamonds', 'Flowers'], TAILS = ['Round bulb', 'Heart', 'Star', 'Flower'], PINCERS = ['Bumpy', 'Smooth', 'Mittens'], MOUTHS = ['Mandibles', 'Smile', 'Both', 'Little o'], FEET = ['Split toes', 'Round toes'];
-      var LEG_AT = [74, 87, 100, 112], ARM_AT = 38; // headings of the legs and arms, in degrees from straight ahead
+      var LEG_AT = [74, 87, 97, 104], ARM_AT = 38; // headings of the legs and arms, in degrees from straight ahead
 
       function headed(f, x0, z0, a, r) { var q = around(f, a, r); return function (x, y, z) { return q(x - x0, y, z - z0); }; } // a function along +z, turned to heading a and moved r mm out from (x0, z0)
 
@@ -12,7 +12,7 @@
         var g = p.gap / (p.size / 100), hk = p.headSize / 100, ck = p.chub / 100, tk = p.tailSize / 100, ak = p.clawSize / 100, lk = p.legLength / 100, L = { g: g, chin: 0, links: [] }, i, l = L.links;
         L.hr = [17 * hk, 10 * hk, 17 * hk]; L.hc = [0, 8.8 * hk, 0]; L.top = L.hc[1] + L.hr[1]; L.hk = 0.8 * hk; L.wreath = true;
         L.bands = Math.round(p.bands); var n = Math.round(p.links);
-        for (i = 0; i < L.bands; i++) { var u = i / (L.bands - 1); l.push({ r: 3.2, w: lerp(17, 11.6, u * u) * ck, h: lerp(18, 14, u * u), wall: 4, slope: 0.12, legs: i < 3 ? i + 1 : 0 }); }
+        for (i = 0; i < L.bands; i++) { var u = i / (L.bands - 1); l.push({ r: 3.2, w: lerp(17, 11.6, u * u) * ck, h: lerp(18, 14, u * u), wall: i === 2 ? 8 : 4, slope: 0.12, legs: i < 3 ? i + 1 : 0 }); }
         for (i = 0; i < n; i++) l.push({ r: 2.9 * Math.sqrt(tk), w: lerp(7.8, 6.6, i / n) * tk, h: lerp(12.8, 11.6, i / n) * tk, wall: 4.2, slope: 0.36, lift: 0.44, tail: 1, round: 1 });
         l.push({ r: 2.8 * Math.sqrt(tk), w: 8 * tk, h: 15 * tk, slope: 0.36, lift: 0.44, len: 25 * tk, tail: 1 });
         sizeLinks(l, g);
@@ -20,7 +20,7 @@
         L.chain = runLinks(l, 0, -L.r0, Math.PI, function (i) { return i < L.bands ? 0 : -0.24; });
 
         // legs: the first pair hangs from the head, the others from the first three bands
-        L.leg = sizeLinks([{ r: 2.3, w: 3.7, h: 7.4, wall: 5.4 * lk, slope: 0.3, lift: 0.4 }, { r: 2.3, w: 3.7, h: 7.4, wall: 5.4 * lk, slope: 0.3 }, { r: 2.3, w: 3.5, h: 7.2, wall: 4 * lk, slope: 0.3 }, { r: 2.2, w: 3.6, h: 6.6, slope: 0.3, len: 10.5 }], g);
+        L.leg = sizeLinks([{ r: 2.8, w: 4.8, h: 8.9, wall: 4.8 * lk, slope: 0.3, lift: 0.4 }, { r: 2.8, w: 4.8, h: 8.9, wall: 4.8 * lk, slope: 0.3 }, { r: 2.8, w: 4.7, h: 8.7, wall: 3.6 * lk, slope: 0.3 }, { r: 2.7, w: 4.1, h: 7.2, slope: 0.3, len: 10.5 }], g);
         L.legJoint = hitch(L.leg[0].from, L.leg[0].r, g, 0); L.legs = [];
         [0, 1, 2, 3].forEach(function (k) {
           var a = k ? l[k - 1] : null, z = k ? L.chain[k - 1].z - lerp(a.from, a.to, 0.5) : -7.6 * hk, r = k ? a.w - 0.6 : 15.6 * hk;
@@ -46,7 +46,7 @@
         var base = [p.size, p.gap, p.chub, draft ? 1 : 0].join(','), hide = paint('skin'), hot = paint('accent'), marks = Math.round(p.marks), back = Math.round(p.saddle), feet = Math.round(p.paws), last = L.links.length - 1, tipKind = Math.round(p.tailTip), seatLink = 2;
         function key() { R.key = [base, p.headSize].concat(Array.prototype.slice.call(arguments).map(function (k) { return p[k]; })).join(','); }
         // A hip: a stub with a socket for a limb. J: the joint, b: the limb's first link, (x0, z0), a, r: where it points from.
-        function hip(b, x0, z0, a, r, w) { return headed(cap([0, 4, -3], [0, 4, b.from - 1.6], w), x0, z0, a, r); }
+        function hip(b, x0, z0, a, r, w) { return headed(any([cap([0, 4, -3], [0, 4, b.from - 1.6], w), cuff(hitch(b.from, b.r, g, 0), b.r, g, 1.8)], 1), x0, z0, a, r); }
         function hipCuts(J, b, x0, z0, a, r) { var sock = socket(J, b.r, g, true), wall = b.from - g / 2; return [[headed(sock, x0, z0, a, r), 0.3], [headed(function (x, y, z) { return Math.min(z - wall, 9 - Math.abs(x), 12 - y); }, x0, z0, a, r), 0]]; }
 
         // ---- bands and tail ----
@@ -102,7 +102,7 @@
         buildLinks(S, L.leg, {
           g: g, id: 'leg', first: false, fine: fine, color: function (i) { return i === 3 ? hot : hide; }, key: function (i) { return [legKey, i === 3 ? [foot, p.pawSize] : 0].join(','); },
           shape: function (a, i, tip) {
-            if (!tip) return linkBody(a, false, 0.24);
+            if (!tip) return linkBody(a, false, 0.12);
             var c = a.from, l = [cap([0, 2.8, c + 1], [0, 2.4, c + 3], 2.9)];
             [-1, 1].forEach(function (s) { l.push(foot ? ell([s * 1.7 * fk, 2.1, c + 6], [2.5 * fk, 2.4, 3.6 * fk]) : cap([s * 0.9, 2.3, c + 3], [s * 2.7 * fk, 1.6, c + 3 + 5.8 * fk], 2.3, 1.5)); });
             return any(l, 0.6);
@@ -166,7 +166,7 @@
         L.arms.forEach(function (q) { hips.push(hip(L.arm[0], 0, 0, q.a, L.armR, 5.4)); cuts = cuts.concat(hipCuts(L.armJoint, L.arm[0], 0, 0, q.a, L.armR)); });
         R.bone('head', 0, cuts);
         key('cheeks');
-        var body = any([headF].concat(hips), 1.6);
+        var body = any([headF, around(cuff(L.joint0, L.links[0].r, g), Math.PI, L.r0)].concat(hips), 1.6);
         R.add('head', 'head', function (x, y, z) { return smax(body(x, y, z), -z - wall + 0.1, 1.4); }, hide, { box: [[-W, 0, -L.end - 2], [W, 24 * hk, 25 * hk]] });
         var at = R.bones.head.at, thin = { box: [[-W, 0, -L.end], [W, 24 * hk, 27 * hk]], cell: draft ? 0.8 : 0.45, reach: 1.4 }, mouth = Math.round(p.mouth);
         if (mouth === 0 || mouth === 2) {

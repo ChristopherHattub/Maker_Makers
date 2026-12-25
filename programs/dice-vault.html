@@ -870,7 +870,7 @@
       // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
       // =======================================================================
       var Stage = (function () {
-        var env = null, T = null, rig = null, acts = [], bits = [], table = null, tex = {}, lively = true, sound = false, audio = null, last = 0, M = null, idleAt = 6, wide = 0, still = false, tick = null, extras = null;
+        var env = null, T = null, rig = null, acts = [], bits = [], table = null, tex = {}, lively = true, sound = false, audio = null, last = 0, M = null, idleAt = 6, editAt = -99, quiet = null, wide = 0, still = false, tick = null, extras = null;
         if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) lively = false;
         function now() { return performance.now() / 1000; }
         function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -896,6 +896,12 @@
           flip: [0.9, function (o, t) { o.pitch += TAU * ease(t); o.y += 0.5 * hump(t); }],
           party: [1.3, function (o, t) { o.yaw += TAU * ease(t * 1.2); o.y += 0.22 * Math.abs(Math.sin(t * TAU)); }]
         };
+        // Nothing moves while settings are being changed: an edit stops what is playing, and what the edit earned (fn) plays once it has been quiet for a moment.
+        function editing(fn) {
+          editAt = now(); acts = [];
+          bits.forEach(function (b) { b.life = Math.min(b.life, (editAt - b.t) + 0.15); });
+          clearTimeout(quiet); quiet = setTimeout(function () { quiet = null; if (fn) fn(); }, 1300);
+        }
         function play(move, bones, gap) { // bones: a list, one after the other gap seconds apart
           if (!lively || !rig || !MOVES[move]) return;
           bones.forEach(function (b, i) {
@@ -977,7 +983,7 @@
           table.scale.setScalar(wide / 60);
           for (i = acts.length - 1; i >= 0; i--) if (t - acts[i].t > MOVES[acts[i].move][0]) acts.splice(i, 1);
           var busy = acts.length > 0 || Math.abs(rig.table - wide) > 0.05;
-          if (lively && !still && !picked('mm-tab-color') && t > idleAt && !busy) { idleAt = t + 5 + Math.random() * 6; var l = Object.keys(rig.box); if (rig.idle && l.length) play(rig.idle[Math.floor(Math.random() * rig.idle.length)], [l[Math.floor(Math.random() * l.length)]]); }
+          if (lively && !still && !picked('mm-tab-color') && t > idleAt && t - editAt > 3 && !busy) { idleAt = t + 5 + Math.random() * 6; var l = Object.keys(rig.box); if (rig.idle && l.length) play(rig.idle[Math.floor(Math.random() * rig.idle.length)], [l[Math.floor(Math.random() * l.length)]]); }
           var going = pose(t, dt);
           for (i = bits.length - 1; i >= 0; i--) {
             var b = bits[i], q = (t - b.t) / b.life;
@@ -1027,7 +1033,7 @@
           e.scene.add(table);
         }
         return {
-          start: start, frame: frame, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
+          start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
           setRig: function (r) { if (rig && env) refit(r); rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
           props: function () { if (!extras && env) { extras = new T.Group(); env.scene.add(extras); } return extras; }, // things that are only there for show
           lively: function (v) { if (v !== undefined) { lively = v; acts = []; } return lively; },
@@ -1041,7 +1047,7 @@
       // o: { looks: [{ label, values }], cats: [{ key, label, items, show(params), only: RegExp of the pieces to draw, with: extra params, view }],
       //      paints: [[label, param key]], own(params, key): colour index of the style itself, base(): params, picture(params, got), sheet: url, surprise() }
       function styleTab(o) {
-        var api = null, open = 'looks', nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
+        var api = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
         var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
         function el(tag, cls, text, on) {
           var n = document.createElement(tag);
@@ -1129,28 +1135,35 @@
         }
         function each(root, fn) { Array.prototype.forEach.call(root.querySelectorAll('button'), fn); }
         function shown(c) { return !c.show || c.show(api.params); }
+        function row(title, cat) { // a heading and one scrolling row of cards, about three and a half in view
+          var sec = el('section', 'mm-dress-sec'), strip = el('div', 'mm-dress-row');
+          sec.appendChild(el('span', 'mm-dress-label', title)); sec.appendChild(strip); sec.cat = cat; nodes.secs.push(sec); nodes.box.appendChild(sec);
+          return strip;
+        }
         function drawBox() {
-          var box = nodes.box, w = o.cats.filter(function (x) { return x.key === open; })[0], grid = el('div', 'mm-dress-grid');
-          queue = []; waiting = []; box.innerHTML = '';
-          if (open === 'looks') {
-            grid.className += ' mm-dress-grid--big';
-            o.looks.forEach(function (l) {
-              grid.appendChild(card(l.label, 'look-' + l.label, function () { api.setParams(l.values); }, function () { return Object.keys(l.values).every(function (k) { return api.params[k] === l.values[k]; }); }));
-            });
-            box.appendChild(grid);
-          } else if (w) {
-            w.items.forEach(function (it, i) { grid.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
-            box.appendChild(grid);
-          } else {
-            box.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
-            var sp = el('div'); sp.style.height = '0.8rem'; box.appendChild(sp);
-            o.paints.forEach(function (c) { box.appendChild(dots(c[0], c[1])); });
+          var box = nodes.box;
+          queue = []; waiting = []; nodes.secs = []; box.innerHTML = '';
+          var strip = row('Looks', null);
+          o.looks.forEach(function (l) {
+            strip.appendChild(card(l.label, 'look-' + l.label, function () { api.setParams(l.values); }, function () { return Object.keys(l.values).every(function (k) { return api.params[k] === l.values[k]; }); }));
+          });
+          o.cats.forEach(function (w) {
+            var s = row(w.label, w);
+            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
+          });
+          if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
+            var col = el('section', 'mm-dress-sec');
+            col.appendChild(el('span', 'mm-dress-label', 'Colours'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
+            o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
+            box.appendChild(col);
           }
           sync();
         }
         function sync() {
           if (!nodes.box) return;
-          each(nodes.pills, function (b) { b.setAttribute('aria-pressed', String(b.name === open)); if (b.cat) b.hidden = !shown(b.cat); });
+          (nodes.secs || []).forEach(function (s) { s.hidden = !!s.cat && !shown(s.cat); });
           each(nodes.box, function (b) { if (b.sync) b.sync(); });
         }
         return {
@@ -1160,11 +1173,6 @@
               var top = el('div', 'mm-dress-actions');
               top.appendChild(el('button', 'mm-btn mm-btn--solid', 'Surprise me!', function () { api.setParams(o.surprise()); }));
               container.appendChild(top);
-              nodes.pills = el('div', 'mm-dress-pills');
-              [{ key: 'looks', label: 'Looks' }].concat(o.cats, [{ key: 'colours', label: 'Colours' }]).forEach(function (c) {
-                var b = el('button', 'mm-dress-pill', c.label, function () { open = c.key; drawBox(); }); b.name = c.key; b.cat = c; nodes.pills.appendChild(b);
-              });
-              container.appendChild(nodes.pills);
               nodes.box = el('div', 'mm-dress-box'); container.appendChild(nodes.box);
               var foot = el('div', 'mm-dress-actions');
               function toggle(label, f) {
@@ -1172,10 +1180,10 @@
                 function show() { b.textContent = label + (f() ? ': on' : ': off'); b.setAttribute('aria-pressed', String(f())); }
                 show(); foot.appendChild(b);
               }
-              toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; });
-              container.appendChild(foot);
-              var btn = document.getElementById('mm-tab-styles'), first = true; // the pictures wait until the tab is first opened
-              if (btn) btn.addEventListener('click', function () { if (first) { first = false; drawBox(); } });
+              if (typeof Stage !== 'undefined') { toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; }); container.appendChild(foot); } // pages without the game stage have no toggles
+              var btn = document.getElementById('mm-tab-styles'), first = true; 
+              function open1() { if (first) { first = false; drawBox(); } }
+              setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
               sync();
             } },
           sync: sync, cards: cards
@@ -1192,22 +1200,34 @@
       //   react: { setting: [move, bones (RegExp or function(params)), sprites, order] }, idle: moves, tap(bone, api, view), tick: Stage.onTick handler,
       //   plate: true when the print layout differs (L.print from build), surprise(): values, table: size factor, tilt: degrees the front view looks down, extra: more config fields }
       function tabletopPage(o) {
-        var state = null, view = null, cache = null, defaults = {}, style, started = null, dragging = false;
-        var params = o.parameters.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
+        var state = null, pending = [], view = null, cache = null, defaults = {}, style, started = null, dragging = false;
+        // Every option list gets picture cards in the Styles tab (the ones without a hand-made entry in o.cats are added here) and leaves the Parametric tab, which keeps only the sliders.
+        var cats = o.cats.slice(), carded = {};
+        cats.forEach(function (c) { carded[c.key] = true; });
+        o.parameters.forEach(function (p) { if (p.options && !carded[p.key]) { carded[p.key] = true; cats.push({ key: p.key, label: p.label, items: p.options, show: p.showIf }); } });
+        var shaped = o.parameters.map(function (p) { if (!carded[p.key]) return p; return Object.assign({}, p, { showIf: never }); });
+        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
         params.forEach(function (p) { defaults[p.key] = p.value; });
         function bonesOf(which) { var l = Object.keys(view.box); if (typeof which === 'function') which = which(state); return which ? l.filter(function (b) { return which.test(b); }) : l; }
-        function react(p) {
+        function react(p) { // edits never move the model: the reactions wait until the visitor has stopped editing
           var old = state;
           state = Object.assign({}, p);
           if (!old || !Stage.live()) return;
           var changed = Object.keys(state).filter(function (k) { return state[k] !== old[k]; });
           if (!changed.length) return;
-          if (changed.length > 2) { Stage.play('party', bonesOf(), 0.05); Stage.burst(o.confetti || ['star', 'd20', 'spark'], bonesOf()[0], 16); Stage.knock([520, 620, 780]); return; }
-          changed.forEach(function (k) {
+          changed.forEach(function (k) { if (pending.indexOf(k) < 0) pending.push(k); });
+          Stage.editing(settled);
+        }
+        function settled() {
+          var keys = pending; pending = [];
+          if (dragging) { pending = keys; Stage.editing(settled); return; }
+          if (!keys.length || !view) return;
+          if (keys.length > 2) { Stage.play('party', bonesOf(), 0.05); Stage.burst(o.confetti || ['star', 'd20', 'spark'], bonesOf()[0], 16); Stage.knock([520, 620, 780]); return; }
+          keys.forEach(function (k) {
             var r = o.react[k] || (/^c[A-Z]/.test(k) ? ['swell', null, ['spark']] : ['hop']), b = bonesOf(r[1]);
             if (!b.length) b = bonesOf();
             Stage.play(r[0], b, r[3]);
-            if (r[2] && !dragging) Stage.burst(r[2], b[0], 7);
+            if (r[2]) Stage.burst(r[2], b[0], 7);
             Stage.knock([420 + Math.random() * 120]);
           });
         }
@@ -1260,7 +1280,7 @@
         }
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         style = styleTab({
-          looks: o.looks, cats: o.cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
+          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
           base: function () { return Object.assign({}, defaults); },
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft)); r.entries.forEach(function (e) { e.mesh = placedMesh(e.tris, r.off); }); return r; };
@@ -1271,7 +1291,7 @@
           },
           surprise: function () {
             var v = {};
-            o.cats.forEach(function (c) { v[c.key] = Math.floor(Math.random() * c.items.length); });
+            cats.forEach(function (c) { v[c.key] = Math.floor(Math.random() * c.items.length); });
             o.paints.forEach(function (c) { v[c[1]] = Math.random() < 0.5 ? -1 : Math.floor(Math.random() * COLORS.length); });
             return Object.assign(v, o.surprise ? o.surprise(v) : {});
           }
@@ -1286,13 +1306,16 @@
         if (o.tick) Stage.onTick(o.tick);
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
-          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'],
+          code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,
           defaultColor: o.defaultColor || COLORS[0][1], palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }), partNames: o.partNames, parameters: params, creaseShading: 38,
           presets: [{ label: 'Default', values: defaults }].concat(o.presets || [], o.looks.map(function (l) { return { label: l.label, values: l.values }; })),
           tabs: [style.tab], build: build, buildLater: buildLater, onStage: Stage.start, onFrame: Stage.frame, onPick: tap,
-          onPaint: function (part) { var b = view && view.bone[part.kind]; if (b) { Stage.play('swell', [b]); Stage.burst(['spark'], b, 6); Stage.knock([600]); } }
+          onPaint: function (part) { var b = view && view.bone[part.kind]; if (b) { pending.push('c'); Stage.editing(function () { pending = []; Stage.play('swell', [b]); Stage.burst(['spark'], b, 6); Stage.knock([600]); }); } }
         };
-        if (o.openGroups) cfg.openGroups = o.openGroups;
+        var groups = [];
+        params.forEach(function (p) { if (!p.tab && p.showIf !== never && groups.indexOf(p.group) < 0) groups.push(p.group); });
+        cfg.openGroups = (o.openGroups || []).filter(function (g) { return groups.indexOf(g) >= 0; });
+        if (!cfg.openGroups.length) cfg.openGroups = groups.slice(0, 1);
         if (o.plate) cfg.printMeshes = function (p, api, built) { // every piece the way it lies on the bed
           var list = cache || built, to = view.L.print, off = view.off;
           return list.map(function (e) {

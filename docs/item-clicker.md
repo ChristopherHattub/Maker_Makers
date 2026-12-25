@@ -1,44 +1,49 @@
 # Item Clicker (slot 163)
 
-`programs/item-clicker.html`, bundle `fidgets`. A keyboard-switch clicker shaped like an item. Eleven items: ice cream cone, soft serve, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom, fried egg. **Nothing has been printed, and the switch dimensions are estimates from MX-style datasheets and are not measured.**
+`programs/item-clicker.html`, bundle `fidgets`. Twelve pocket clickers around one MX-style keyboard switch: avocado, burger, donut, cupcake, ice cream, soft serve, egg toast, maki roll, strawberry, pizza slice, mushroom, cat paw. Fidget pieces are dragged onto the body. **Nothing has been printed**; every fit below was checked in CAD simulation or by script only.
 
-## Parts
+The page is generated. Edit `tools/item-clicker/`, never the page.
 
-Each item is two printed parts, both lying flat on the bed (Print layout):
+| File | What it is |
+| --- | --- |
+| `cad/*.part`, `cad/*.asm` | CAD sources of everything that has to fit: switch seat, stem socket, fidget sockets, snap peg, all pieces, plus stand-ins for the switch and the movement tests |
+| `parts.js` | those parts as meshes, packed by `bake.mjs <folder of STL files>` (only after a CAD change) |
+| `shapes.js` | the twelve bodies and buttons as distance functions, placement rules, `build()` |
+| `loadout.js`, `stage.js`, `page.js`, `theme.css` | starter sets, the arcade stage and sounds, the menu with drag and drop, colours |
+| `build.mjs` | writes the page (also uses `tools/flexi-v2/kit.js` and `tools/tabletop-v2/mesher.js`) |
+| `cards.mjs` | draws the menu pictures into `assets/style-cards/item-clicker.webp`; run it after changing a shape, skin or piece |
+| `check.mjs` | the click, wall and placement checks in numbers |
 
-- **Base**: the lower part of the item (cone cup, burger stack, avocado skin and flesh, ...), built from colour layers. It holds one MX-style switch from the top: a pocket for the switch housing, a plate hole, and room under the plate.
-- **Cap**: the upper part of the item (scoop, top bun, pit, ...). Its flat underside has a cross socket that presses onto the switch stem. Decorations (cherry, seeds, sprinkles, spots) are separate colour parts.
+## The mechanism
 
-The Assembled preview layout shows the cap above the base (Cap up) or at the bottom of its travel (Cap pressed). It is a preview only; the print check flags the floating cap there.
+Heights are above the top of the plate. The first version could not click on a real switch: its button was flat underneath and stayed 4.4 mm above the housing, but an MX stem stands only about 3.6 mm out of it. The button now has a round post that follows the stem into the switch.
 
-## Design sliders
+| Measure | Value |
+| --- | --- |
+| Plate hole, thickness | 14.15 mm square, 1.5 mm |
+| Room under the plate | 15.1 mm square with a flat 0.5 mm ledge for the clips, 7.1 mm deep, closed floor |
+| Housing top, stem top at rest | 6.6 mm, 10.2 mm |
+| Button foot at rest, pressed | 6.5 mm, 2.5 mm (4 mm of travel) |
+| Stem socket | 4.2 x 1.35 mm cross, 4 mm deep, in a 5.5 mm post (Snug 4.1 x 1.25, Loose 4.3 x 1.45) |
+| Gap round the button | 0.6 mm |
 
-The Item picker, Item size and Cap height are always shown. Below them one "<item> design" section appears for the selected item (`showIf` on each slider), for example Ice cream design (scoop width, skirt ruffle, cherry), Burger design (bun height, sesame seeds, cheese, lettuce), Donut design (frosting thickness, drips, sprinkle count) or Soft serve design (coil count, coil height, shrink, wobble, curl tip, cone width). Presets only set the item; each item keeps its own slider values. Soft serve is a stack of shrinking wobbly coils on a waffle cone with a curled tip.
+The sizes come from published MX figures (14 x 14 mm cutout, 1.5 mm plate, 4 mm travel); the switch opening is an estimate drawn on the tight side. The button's hollow closes at 45 degrees, so button and body both print face up with no supports. The Size slider stretches the outline only, so it never touches the mechanism.
 
-## Switch module dimensions (fixed, not sliders)
+## Fidget pieces
 
-These match the Key Clicker (key-clicker.md, once that change is on main) so both generators fit the same switch. The numbers are duplicated in each page, not shared code: a shared script would change the page tag set the standalone bundler and `check-mesh.mjs` depend on. If you change one, change the other.
+Dial, gear, spinner, flower, joystick, roller, slider and nut and bolt share one split snap peg and print face down with the peg up. The slider's pad prints inside its frame. The roller needs a 10 mm piece of 1.75 mm filament as its axle. Dimple, ridges, bubble dots and key loop are part of the body.
 
-| Setting | Default | Notes |
-| --- | --- | --- |
-| Switch hole in the plate | 14.15 mm | 14.0 nominal + 0.15 print tolerance |
-| Plate thickness | 1.5 mm | standard plate; the switch clips hook under it |
-| Room under the plate | 7.2 mm | 15.0 mm square at the bottom, narrowing to the hole in 45 degree steps under the plate (no flat ledge); open at the bottom so the pins pass |
-| Housing pocket | 15.9 mm wide, 6.6 mm deep | housing is 15.6 mm square and 6.6 mm high, so it sits flush with the base top (the Key Clicker pocket is 4.0 mm deep) |
-| Socket cross | 4.2 x 1.4 mm | MX stem is 4.0 x 1.3; roof closes in 45 degree steps (no bridge) |
-| Socket depth | 4.0 mm | usable depth, plus 0.6 mm of tapered roof |
-| Gap under cap | 4.4 mm | 6.6 + 4.4 = 11.0 mm cap rest height above the plate, same as the Key Clicker |
+Simulated in PLA the peg takes about 12 N to push in and 16 N to pull out on a usual printer (tight printer 22 / 31 N, loose about 1 N), hence the Fidget peg fit slider. PETG lasts longer. A socket on a side wall is `sleeve_side.part`, whose bore is peaked so it closes without supports.
 
-These are constants in the page (`SW`), no longer sliders, so no setting can break the fit. All unproven until a printed cap and base are tried with a real switch.
-
-## Geometry
-
-Built by lofts (`loft()` in the page): an outline of 96 points swept through slices with a per-slice scale and inset, with optional stepped holes (ledges and roofs are triangulated with `THREE.ShapeUtils`). Domes are quarter-circle slice sets. Base layers use 45 degree bottom chamfers instead of round edges so nothing overhangs. Item size scales the footprints (85 to 130 percent); below 85 percent the housing pocket would break through the walls.
+Placement (`seat()` and `fits()` in `shapes.js`): a piece stands upright on the face or level on a side, on a small collar. It is refused when any part of it comes within 1.2 mm of the button's well above the plate, when its socket would meet the well, the switch room or the outside, when it would hit the table, or when it meets another piece. While dragging, a refused piece jumps to a free place close by on the screen, except over the button. After a size change, pieces that no longer fit are left out and marked in the loadout. Each clicker keeps its own set; sets travel with the model to the Workshop (`embedState`).
 
 ## Checks
 
-`check-mesh.mjs --all` is watertight with no print-check findings for the defaults and every preset;.
+- `node tools/item-clicker/check.mjs`: the button against the well and the housing over the whole travel at every slider end, wall over the switch room (at least 0.8 mm), and thousands of tried placements.
+- `check-mesh.mjs --all`: all twelve starter sets are watertight with no print-check errors.
+- Known small overhangs: Size 130% and Neck length 40 on the avocado.
+- In CAD: `no_collisions()` for the press, the slider and the nut on its thread, and the peg turning in its socket.
 
 ## Open items
 
-Unprinted. The switch fit (plate hole, clip room, housing pocket depth, stem socket and the 4 mm gap) is unproven. The standard key clicker generator is being brought to the same module dimensions in a separate change; reuse its constants if they differ. Hologram tile and side-panel render still to be rendered.
+Print one and try it with a real switch: seat, stem socket, snap pegs, slider (0.4 mm gaps) and nut (0.35 mm) are unproven. The page has no Sculpt tab, because the printed layout differs from the model on screen.

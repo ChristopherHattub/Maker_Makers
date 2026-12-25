@@ -3,7 +3,7 @@
       // Only the meshes on screen move. The exported geometry comes from build() and printMeshes() and never changes here.
       // =======================================================================
       var Stage = (function () {
-        var env = null, T = null, rig = null, acts = [], bits = [], table = null, tex = {}, lively = true, sound = false, audio = null, last = 0, M = null, idleAt = 6, wide = 0, still = false, tick = null, extras = null;
+        var env = null, T = null, rig = null, acts = [], bits = [], table = null, tex = {}, lively = true, sound = false, audio = null, last = 0, M = null, idleAt = 6, editAt = -99, quiet = null, wide = 0, still = false, tick = null, extras = null;
         if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) lively = false;
         function now() { return performance.now() / 1000; }
         function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -29,6 +29,12 @@
           flip: [0.9, function (o, t) { o.pitch += TAU * ease(t); o.y += 0.5 * hump(t); }],
           party: [1.3, function (o, t) { o.yaw += TAU * ease(t * 1.2); o.y += 0.22 * Math.abs(Math.sin(t * TAU)); }]
         };
+        // Nothing moves while settings are being changed: an edit stops what is playing, and what the edit earned (fn) plays once it has been quiet for a moment.
+        function editing(fn) {
+          editAt = now(); acts = [];
+          bits.forEach(function (b) { b.life = Math.min(b.life, (editAt - b.t) + 0.15); });
+          clearTimeout(quiet); quiet = setTimeout(function () { quiet = null; if (fn) fn(); }, 1300);
+        }
         function play(move, bones, gap) { // bones: a list, one after the other gap seconds apart
           if (!lively || !rig || !MOVES[move]) return;
           bones.forEach(function (b, i) {
@@ -86,14 +92,17 @@
           } catch (e) { sound = false; }
         }
         function picked(id) { var b = document.getElementById(id); return b && b.getAttribute('aria-selected') === 'true'; }
+        var framedSpan = 0; // the size the camera was last set for: several small steps in a row must add up to a refit
         function refit(r) { // one die or a whole set: keep about the same amount of room around it
-          var k = r.span / rig.span, c = env.camera.position, o = env.controls.target, m = [(r.all[0] + r.all[3]) / 2, (r.all[1] + r.all[4]) / 2, (r.all[2] + r.all[5]) / 2];
-          if ((k < 1.4 && k > 0.6) || picked('mm-tab-print')) return;
+          var k = r.span / (framedSpan || rig.span), c = env.camera.position, o = env.controls.target, m = [(r.all[0] + r.all[3]) / 2, (r.all[1] + r.all[4]) / 2, (r.all[2] + r.all[5]) / 2];
+          if ((k < 1.25 && k > 0.8) || picked('mm-tab-print')) { framedSpan = framedSpan || rig.span; return; }
+          framedSpan = r.span;
           c.set(m[0] + (c.x - o.x) * k, m[1] + (c.y - o.y) * k, m[2] + (c.z - o.z) * k); o.set(m[0], m[1], m[2]); env.controls.update();
         }
         function raise() { // flat things are better seen from above: the front view opens tilted by rig.tilt degrees
           var c = env.camera.position, o = env.controls.target, z = c.z - o.z, y = c.y - o.y;
           if (!rig.tilt || Math.abs(c.x - o.x) > 1e-6 || Math.abs(y - 0.2 * z) > z * 1e-5) return;
+          framedSpan = rig.span;
           var d = Math.hypot(y, z), a = rig.tilt / 360 * TAU;
           c.set(o.x, o.y + d * Math.sin(a), o.z + d * Math.cos(a)); env.controls.update();
         }
@@ -110,7 +119,7 @@
           table.scale.setScalar(wide / 60);
           for (i = acts.length - 1; i >= 0; i--) if (t - acts[i].t > MOVES[acts[i].move][0]) acts.splice(i, 1);
           var busy = acts.length > 0 || Math.abs(rig.table - wide) > 0.05;
-          if (lively && !still && !picked('mm-tab-color') && t > idleAt && !busy) { idleAt = t + 5 + Math.random() * 6; var l = Object.keys(rig.box); if (rig.idle && l.length) play(rig.idle[Math.floor(Math.random() * rig.idle.length)], [l[Math.floor(Math.random() * l.length)]]); }
+          if (lively && !still && !picked('mm-tab-color') && t > idleAt && t - editAt > 3 && !busy) { idleAt = t + 5 + Math.random() * 6; var l = Object.keys(rig.box); if (rig.idle && l.length) play(rig.idle[Math.floor(Math.random() * rig.idle.length)], [l[Math.floor(Math.random() * l.length)]]); }
           var going = pose(t, dt);
           for (i = bits.length - 1; i >= 0; i--) {
             var b = bits[i], q = (t - b.t) / b.life;
@@ -151,16 +160,17 @@
           M = { a: new T.Matrix4(), b: new T.Matrix4(), e: new T.Euler() };
           e.plateMesh.material.color.set('#5a4a3a');
           table = new T.Group();
+          e.scene.add(table);
+          if (typeof STAGE_SET === 'function') { STAGE_SET(table, T); return; } // a page with a room of its own (tools/organize-v2)
           function mat(c) { return new T.MeshStandardMaterial({ color: c, roughness: 0.95 }); }
           function disc(r0, r1, h, y, c) { var m = new T.Mesh(new T.CylinderGeometry(r0, r1, h, 96), mat(c)); m.position.y = y; table.add(m); }
           disc(60, 60, 2, -1.05, '#2f7d5b'); disc(71, 69, 6, -4.2, '#8a5a3a'); disc(66, 58, 5, -9.2, '#6d442b');
           function ring(R, r, c, y, flat) { var m = new T.Mesh(new T.TorusGeometry(R, r, 14, 120), mat(c)); m.rotation.x = Math.PI / 2; m.position.y = y; m.scale.z = flat || 1; table.add(m); }
           ring(65, 5.4, '#a56c43', -1, 0.62); ring(55, 0.35, '#e9c766', -0.05, 0.3); ring(52.6, 0.16, '#e9c766', -0.05, 0.3);
           for (var i = 0; i < 24; i++) { var s = new T.Mesh(new T.SphereGeometry(1.15, 14, 10), mat('#f0b93a')); s.position.set(65 * Math.sin(i / 24 * TAU), 2, 65 * Math.cos(i / 24 * TAU)); s.scale.y = 0.6; table.add(s); }
-          e.scene.add(table);
         }
         return {
-          start: start, frame: frame, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
+          start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
           setRig: function (r) { if (rig && env) refit(r); rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
           props: function () { if (!extras && env) { extras = new T.Group(); env.scene.add(extras); } return extras; }, // things that are only there for show
           lively: function (v) { if (v !== undefined) { lively = v; acts = []; } return lively; },

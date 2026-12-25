@@ -182,6 +182,9 @@ body.mm-gen.mm-framed .mm-main { margin: 0; }
 .mm-toggle-btn:hover { background: rgba(0, 229, 255, 0.1); }
 .mm-toggle-btn[aria-pressed="true"] { background: rgba(0, 229, 255, 0.2); border-color: var(--bp-cyan); }
 .mm-toggle-btn:focus-visible { outline: 2px solid var(--bp-cyan); outline-offset: 2px; }
+/* Three or more options as buttons (parameter buttons: true, or cfg.optionButtons): rows of two, or of three. */
+.mm-toggle--three { grid-template-columns: 1fr 1fr 1fr; }
+.mm-toggle--many .mm-toggle-btn { font-size: 0.76rem; padding: 0.45rem 0.25rem; overflow-wrap: anywhere; }
 
 .mm-section-title {
   margin: 0 0 0.9rem;
@@ -571,6 +574,7 @@ body.mm-gen.mm-framed .mm-main { margin: 0; }
 
   .mm-stats { font-size: 0.68rem; }
   .mm-toggle-btn { padding: 0.7rem 0.4rem; font-size: 0.9rem; }
+  .mm-toggle--many .mm-toggle-btn { padding: 0.7rem 0.25rem; font-size: 0.8rem; }
   .mm-slider select { padding: 0.6rem 0.5rem; font-size: 0.9rem; }
   .mm-disclaimer-body { max-height: none; }
 
@@ -782,6 +786,33 @@ body.mm-gen.mm-framed .mm-main { margin: 0; }
 .mm-choice[aria-pressed="true"] { background: rgba(0, 229, 255, 0.2); border-color: var(--bp-cyan); color: var(--bp-white); }
 .mm-choice:focus-visible { outline: 2px solid var(--bp-cyan); outline-offset: 2px; }
 
+/* Picture tiles (choices with `tiles: true`): rounded squares, a green border marks the selected one */
+.mm-tiles { display: grid; grid-template-columns: repeat(var(--mm-cols, 3), minmax(0, 1fr)); gap: 0.5rem; max-width: calc(var(--mm-cols, 3) * 7.5rem); }
+.mm-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0; min-width: 0;
+  background: none; border: 0; color: var(--bp-muted); font: inherit; font-size: 0.7rem; line-height: 1.2; text-align: center; cursor: pointer;
+}
+.mm-tile-pic {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border: 3px solid var(--bp-cyan-dim); border-radius: 14px;
+  background: linear-gradient(160deg, #1b3c6e, #0a1c3a); transition: border-color 0.12s, box-shadow 0.12s;
+}
+.mm-tile-pic svg, .mm-tile-pic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.mm-tile:hover .mm-tile-pic { border-color: var(--bp-cyan); }
+.mm-tile[aria-pressed="true"] { color: var(--bp-white); }
+.mm-tile[aria-pressed="true"] .mm-tile-pic { border-color: var(--bp-green); box-shadow: 0 0 0 1px var(--bp-green), 0 0 12px rgba(0, 255, 157, 0.35); }
+.mm-tile:focus-visible { outline: none; }
+.mm-tile:focus-visible .mm-tile-pic { outline: 2px solid var(--bp-white); outline-offset: 2px; }
+.mm-tile-note { color: var(--bp-muted); font-size: 0.64rem; }
+
+/* A small drawing beside a slider's title, and a warning that pops up while the slider is moved */
+.mm-slider-icon { flex: none; width: 1.7rem; height: 1.9rem; margin: -0.5rem auto -0.3rem 0; }
+.mm-slider-icon svg { display: block; width: 100%; height: 100%; }
+.mm-slider-alert {
+  margin: 0.35rem 0 0; padding: 0.4rem 0.6rem; border: 1px solid var(--bp-amber); border-radius: 8px;
+  background: rgba(255, 174, 0, 0.12); color: var(--bp-amber); font-size: 0.75rem; line-height: 1.35;
+}
+.mm-slider-alert[hidden] { display: none; }
+
 /* Soft themes: a generator page adds body.mm-soft and sets the --s-* tokens to restyle the whole page (snow, studio, ...). */
 body.mm-soft {
   --bp-bg-deep: var(--s-bg); --bp-bg-panel: var(--s-panel); --bp-cyan: var(--s-accent); --bp-cyan-dim: var(--s-accent-dim);
@@ -809,7 +840,6 @@ body.mm-soft {
 body.mm-gen.mm-embed .mm-gen-header,
 body.mm-gen.mm-embed .mm-viewport,
 body.mm-gen.mm-embed .mm-sheet-handle,
-body.mm-gen.mm-embed #mm-tab-color,
 body.mm-gen.mm-embed #mm-tab-print { display: none !important; }
 body.mm-gen.mm-embed { height: 100vh; overflow: hidden; }
 body.mm-gen.mm-embed .mm-main { display: block !important; margin: 0 !important; height: 100vh; }
@@ -861,8 +891,18 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
   background: transparent; color: var(--bp-white); font: inherit; font-size: 0.85rem; cursor: pointer;
 }
 .mm-dress-pill[aria-pressed="true"] { background: var(--bp-cyan); border-color: var(--bp-cyan); color: var(--bp-bg-panel); }
+.mm-dress-box, .mm-dress-sec { min-width: 0; max-width: 100%; }
+.mm-panel { min-width: 0; } /* a scrolling card row must not stretch the page */
+.mm-dress-sec { margin-bottom: 0.9rem; }
+.mm-dress-sec[hidden] { display: none; }
+.mm-dress-row { --gap: 0.55rem; display: flex; gap: var(--gap); overflow-x: auto; padding: 0.1rem 0.1rem 0.5rem; scroll-snap-type: x proximity; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.mm-dress-row > .mm-dress-card { flex: 0 0 calc((100% - 3 * var(--gap)) / 3.5); min-width: 0; scroll-snap-align: start; }
 .mm-dress-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.55rem; margin-bottom: 0.9rem; }
 .mm-dress-grid--big { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+/* Picture cards for a parameter (cards: [...]) */
+.mm-card-row { grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); margin-bottom: 0.5rem; }
+.mm-cards .mm-slider-head { margin-bottom: 0.4rem; }
+.mm-cards > .mm-slider { margin: 0 0 0.4rem; }
 .mm-dress-card {
   display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.3rem 0.3rem 0.45rem; overflow: hidden;
   border: 2px solid var(--bp-cyan-dim); border-radius: 16px; background: var(--s-card, rgba(6, 21, 45, 0.7)); color: var(--bp-white);
@@ -877,10 +917,15 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-dress-dot { width: 32px; height: 32px; border: 2px solid rgba(0, 0, 0, 0.14); border-radius: 50%; padding: 0; cursor: pointer; transition: transform 0.16s; }
 .mm-dress-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bp-bg-panel), 0 0 0 4px var(--bp-cyan); }
 .mm-dress-card:focus-visible, .mm-dress-pill:focus-visible, .mm-dress-dot:focus-visible { outline: 3px solid var(--bp-cyan); outline-offset: 2px; }
+/* A tray of cards to drag onto the model: scrolling keeps the direction that does not lead to the 3D view (beside it on a desktop, above it on a phone). */
+.mm-drag-card { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mm-drag-card > * { pointer-events: none; }
 @media (max-width: 860px) {
   .mm-dress-grid { grid-template-columns: repeat(4, 1fr); }
   .mm-dress-grid--big { grid-template-columns: repeat(3, 1fr); }
   .mm-dress-dot { width: 38px; height: 38px; }
+  .mm-drag-tray { display: flex; width: 0; min-width: 100%; overflow-x: auto; padding: 0.2rem 0.1rem 0.6rem; overscroll-behavior-x: contain; }
+  .mm-drag-tray > .mm-drag-card { flex: 0 0 5.6rem; touch-action: pan-x; }
 }
 @media (prefers-reduced-motion: reduce) { .mm-dress-card, .mm-dress-dot { transition: none; } }
 

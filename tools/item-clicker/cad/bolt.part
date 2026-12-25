@@ -1,0 +1,21 @@
+partdown 3
+part "Twist bolt" {
+  material "PLA"
+  color "#9aa5b1"
+  made by print(walls: 4, infill: 40)
+  // prints with its face on the bed and the peg up
+  sketch hub_plan on xy { hub = circle(d: 9 mm) }
+  hub = extrude(hub_plan, 0.8 mm)
+  sketch flange_plan on xy(0.3 mm) { flange = circle(d: 12 mm) }
+  flange = extrude(flange_plan, 1.6 mm)
+  sketch rod_plan on flange.top { rod = circle(d: 9 mm) }
+  rod = extrude(rod_plan, 11 mm)
+  // a 45 degree shoulder holds the flange up when it prints upside down
+  sketch shoulder_plan on xz { shoulder = polygon([[0, 1.9 mm], [6 mm, 1.9 mm], [4.4 mm, 3.5 mm], [0, 3.5 mm]]) }
+  shoulder = revolve(shoulder_plan, axis: y)
+  tip = chamfer(edges(rod.top), 1.4 mm)
+  // a coarse 45 degree thread, easy to print and quick to spin
+  turns = thread(rod.sides, pitch: 2.5 mm, from: rod.top, length: 8.6 mm, depth: 1.05 mm, angle: 90 deg, root: 0.2 mm)
+  peg = import("peg.part")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

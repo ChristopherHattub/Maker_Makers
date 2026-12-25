@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#14407f"/><stop offset="0.6" stop-color="#0d2b59"/><stop offset="1" stop-color="#06152d"/></radialGradient>
+    <radialGradient id="plate" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#1b4c92"/><stop offset="1" stop-color="#081c3b"/></radialGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mat" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#e3ecf9"/><stop offset="0.7" stop-color="#a9bcdc"/><stop offset="1" stop-color="#667fa8"/></radialGradient>
+    <radialGradient id="warm" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffe9cc"/><stop offset="0.3" stop-color="#fdba74"/><stop offset="0.7" stop-color="#e08a33"/><stop offset="1" stop-color="#9c5412"/></radialGradient>
+    <radialGradient id="green" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#e6ffef"/><stop offset="0.3" stop-color="#bbf7d0"/><stop offset="0.7" stop-color="#6fd39a"/><stop offset="1" stop-color="#2f8a5c"/></radialGradient>
+    <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#00e5ff" stroke-opacity="0.05"/></pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#00e5ff" stroke-opacity="0.12"/></pattern>
+    <linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d77a1"/><stop offset="0.28" stop-color="#e9f1fb"/><stop offset="0.55" stop-color="#b3c6e2"/><stop offset="1" stop-color="#4d6690"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5c13"/><stop offset="0.28" stop-color="#ffe3a1"/><stop offset="0.55" stop-color="#e0a93c"/><stop offset="1" stop-color="#7a4f0f"/></linearGradient>
+    <linearGradient id="litsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd8a0"/><stop offset="0.55" stop-color="#fff3d6"/><stop offset="1" stop-color="#fffaf0"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset="0.5" stop-color="#cdd8ea"/><stop offset="1" stop-color="#8fa3c4"/></linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4a66"/><stop offset="0.55" stop-color="#1c2740"/><stop offset="1" stop-color="#0d1426"/></linearGradient>
+    <linearGradient id="frameDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5878"/><stop offset="0.5" stop-color="#2b3340"/><stop offset="1" stop-color="#171d29"/></linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#gridMinor)"/>
+  <rect width="400" height="300" fill="url(#gridMajor)"/>
+  <ellipse cx="200" cy="252" rx="140" ry="17" fill="url(#plate)" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <ellipse cx="200" cy="252" rx="112" ry="12" fill="none" stroke="#00e5ff" stroke-opacity="0.18"/>
+  <ellipse cx="200" cy="250" rx="100" ry="11" fill="url(#shadow)"/>
+  <g transform="translate(0 4)">
+    <!-- arms -->
+    <path d="M62 104 L38 160 L52 164 L76 112 Z" fill="#171d29" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M338 104 L362 160 L348 164 L324 112 Z" fill="#171d29" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- lenses and rims -->
+    <path d="M70 108 C70 100 76 96 84 96 L172 98 C184 98 190 104 188 114 C184 150 172 190 140 190 C104 190 78 170 72 132 Z" fill="#2b3340" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M330 108 C330 100 324 96 316 96 L228 98 C216 98 210 104 212 114 C216 150 228 190 260 190 C296 190 322 170 328 132 Z" fill="#2b3340" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M82 112 C82 108 85 106 90 106 L168 108 C175 108 177 112 176 118 C173 146 164 176 140 178 C112 178 90 162 85 134 Z" fill="url(#lens)" stroke="#00e5ff" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M318 112 C318 108 315 106 310 106 L232 108 C225 108 223 112 224 118 C227 146 236 176 260 178 C288 178 310 162 315 134 Z" fill="url(#lens)" stroke="#00e5ff" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M96 116 L150 118 L110 156 C100 148 96 136 96 126 Z" fill="url(#gloss)" opacity="0.45"/>
+    <path d="M334 116 L280 118 L322 156 C332 148 336 136 336 126 Z" fill="url(#gloss)" opacity="0.0"/>
+    <path d="M250 116 L304 118 L264 156 C254 148 250 136 250 126 Z" fill="url(#gloss)" opacity="0.45"/>
+    <!-- brow bar -->
+    <rect x="62" y="88" width="276" height="16" rx="5" fill="url(#frameDark)" stroke="#00e5ff" stroke-width="2"/>
+    <rect x="70" y="91" width="260" height="3" rx="1.5" fill="#fff" opacity="0.25"/>
+    <!-- hinge pins -->
+    <circle cx="74" cy="96" r="4.5" fill="#0d1426" stroke="#00e5ff" stroke-width="1.5"/>
+    <circle cx="326" cy="96" r="4.5" fill="#0d1426" stroke="#00e5ff" stroke-width="1.5"/>
+  </g>
+  <g fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="square">
+    <path d="M16 36V16H36M364 16H384V36M16 264V284H36M384 264V284H364"/>
+  </g>
+  <rect x="30" y="26" width="52" height="16" rx="3" fill="#06152d" fill-opacity="0.7" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <text x="56" y="38" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#00e5ff" letter-spacing="1.5">MM-154</text>
+  <text x="200" y="285" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#eef7ff" fill-opacity="0.9" letter-spacing="3">SUNGLASSES MAKER</text>
+</svg>

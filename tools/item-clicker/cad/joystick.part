@@ -1,0 +1,19 @@
+partdown 3
+part "Joystick" {
+  material "PLA"
+  color "#ef476f"
+  made by print(walls: 4, infill: 40)
+  // prints with its face on the bed and the peg up
+  sketch hub_plan on xy { hub = circle(d: 9 mm) }
+  hub = extrude(hub_plan, 0.8 mm)
+  // a neck that widens at 45 degrees into a ringed thumb pad
+  sketch side on xz { half = polygon([[0, 0.4 mm], [4 mm, 0.4 mm], [4 mm, 2.4 mm], [7 mm, 5.4 mm], [7 mm, 7.4 mm], [6.2 mm, 8.2 mm], [0, 8.2 mm]]) }
+  stick = revolve(side, axis: y)
+  sketch grip_plan on xy(8.2 mm) { grip = spin(circle(d: 1.1 mm, center: [7.2 mm, 0]), count: 16) }
+  grip = cut(grip_plan, depth: 2 mm)
+  // rings under the thumb, narrow enough to print face down
+  sketch rings_plan on xy(8.2 mm) { rings = (circle(d: 9.6 mm) - circle(d: 7.4 mm)) + (circle(d: 5.2 mm) - circle(d: 3 mm)) }
+  rings = cut(rings_plan, depth: 0.8 mm)
+  peg = import("peg.part")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

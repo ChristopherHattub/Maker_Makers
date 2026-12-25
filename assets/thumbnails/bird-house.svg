@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#14407f"/><stop offset="0.6" stop-color="#0d2b59"/><stop offset="1" stop-color="#06152d"/></radialGradient>
+    <radialGradient id="plate" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#1b4c92"/><stop offset="1" stop-color="#081c3b"/></radialGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mat" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#e3ecf9"/><stop offset="0.7" stop-color="#a9bcdc"/><stop offset="1" stop-color="#667fa8"/></radialGradient>
+    <radialGradient id="warm" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#ffe9cc"/><stop offset="0.3" stop-color="#fdba74"/><stop offset="0.7" stop-color="#e08a33"/><stop offset="1" stop-color="#9c5412"/></radialGradient>
+    <radialGradient id="green" cx="0.36" cy="0.28" r="0.9"><stop offset="0" stop-color="#e6ffef"/><stop offset="0.3" stop-color="#bbf7d0"/><stop offset="0.7" stop-color="#6fd39a"/><stop offset="1" stop-color="#2f8a5c"/></radialGradient>
+    <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#00e5ff" stroke-opacity="0.05"/></pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#00e5ff" stroke-opacity="0.12"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#gridMinor)"/>
+  <rect width="400" height="300" fill="url(#gridMajor)"/>
+  <ellipse cx="200" cy="248" rx="128" ry="19" fill="url(#plate)" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <ellipse cx="200" cy="248" rx="104" ry="14" fill="none" stroke="#00e5ff" stroke-opacity="0.18"/>
+  <ellipse cx="200" cy="249" rx="82" ry="11" fill="url(#shadow)"/>
+  <g stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- garden plate -->
+    <path d="M84 226 L84 236 A116 18 0 0 0 316 236 L316 226 Z" fill="url(#green)"/>
+    <ellipse cx="200" cy="226" rx="116" ry="18" fill="url(#green)"/>
+    <!-- tower -->
+    <path d="M228 110 L228 224 A32 8 0 0 0 292 224 L292 110 Z" fill="url(#mat)"/>
+    <path d="M216 112 L260 34 L304 112 A44 10 0 0 1 216 112 Z" fill="url(#warm)"/>
+    <path d="M224 98 A37 8 0 0 0 296 98 M236 78 A25 6 0 0 0 284 78" fill="none" stroke-width="1.4"/>
+    <path d="M260 34 L260 20 M260 20 L278 25 L260 31" fill="url(#green)" stroke-width="1.6"/>
+    <circle cx="260" cy="146" r="11" fill="#0a2246"/>
+    <!-- room -->
+    <path d="M112 144 L112 226 L232 226 L232 144 Z" fill="url(#mat)"/>
+    <path d="M112 164 H232 M112 184 H232 M112 204 H232" fill="none" stroke-width="1" stroke-opacity="0.55"/>
+    <path d="M94 150 L126 88 L218 88 L250 150 Z" fill="url(#warm)"/>
+    <path d="M115 109 H229 M104 130 H240" fill="none" stroke-width="1.2"/>
+    <!-- heart-framed bird door, perch, window -->
+    <path d="M150 216 C120 194 124 168 139 168 C146 168 150 174 150 178 C150 174 154 168 161 168 C176 168 180 194 150 216 Z" fill="url(#mat)"/>
+    <circle cx="150" cy="188" r="11" fill="#0a2246"/>
+    <rect x="190" y="168" width="26" height="28" rx="12" fill="#0a2246"/>
+    <path d="M203 168 V196 M190 183 H216" fill="none" stroke-width="1.4"/>
+    <rect x="186" y="196" width="34" height="8" rx="2" fill="url(#warm)" stroke-width="1.4"/>
+    <!-- bird -->
+    <path d="M150 88 C140 70 152 58 164 62 C172 64 174 72 190 70 C184 86 168 92 150 88 Z" fill="url(#green)" stroke-width="1.6"/>
+    <path d="M152 68 L143 70 L151 73 Z" fill="url(#warm)" stroke-width="1.2"/>
+  </g>
+  <circle cx="158" cy="68" r="1.8" fill="#0a2246"/>
+  <path d="M108 142 L134 94" fill="none" stroke="url(#gloss)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M228 98 L254 52" fill="none" stroke="url(#gloss)" stroke-width="5" stroke-linecap="round"/>
+  <g fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity="0.7" stroke-linecap="square">
+    <path d="M16 36V16H36M364 16H384V36M16 264V284H36M384 264V284H364"/>
+  </g>
+  <rect x="30" y="26" width="52" height="16" rx="3" fill="#06152d" fill-opacity="0.7" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <text x="56" y="38" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#00e5ff" letter-spacing="1.5">MM-123</text>
+  <text x="200" y="285" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#eef7ff" fill-opacity="0.9" letter-spacing="3">BIRD HOUSE</text>
+</svg>

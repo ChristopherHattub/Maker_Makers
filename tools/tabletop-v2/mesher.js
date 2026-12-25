@@ -10,7 +10,7 @@
         while (size < n * 1.6) size *= 2;
         var table = new Int32Array(size).fill(-1), id = new Int32Array(n), rep = [], count = 0;
         for (i = 0; i < n; i++) { // corners at the same place, to 0.001 mm
-          var x = Math.round(t[i * 3] * 1000), y = Math.round(t[i * 3 + 1] * 1000), z = Math.round(t[i * 3 + 2] * 1000), h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0;
+          var x = Math.round(t[i * 3] * 1000), y = Math.round(t[i * 3 + 1] * 1000), z = Math.round(t[i * 3 + 2] * 1000), h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 13;
           for (h &= size - 1; ; h = (h + 1) & (size - 1)) {
             j = table[h];
             if (j < 0) { table[h] = i; rep.push(i); id[i] = count++; break; }

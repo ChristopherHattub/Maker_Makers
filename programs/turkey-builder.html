@@ -7,14 +7,32 @@
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
+  <style>
+    /* Harvest theme: warm cream panels, maple red and pumpkin for the Thanksgiving generators. */
+    @font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+    body.mm-soft.harvest {
+      --s-bg: #f6e6c8; --s-panel: #fff8ea; --s-panel-a: rgba(255, 248, 234, 0.97); --s-accent: #b4411f; --s-accent-dim: rgba(180, 65, 31, 0.38);
+      --s-text: #442a18; --s-muted: #7d5d43; --s-amber: #94540a; --s-green: #4d6b25; --s-edge: #e3c795;
+      --s-card: #fbeed4; --s-card-a: rgba(255, 248, 234, 0.92);
+      --s-stage: radial-gradient(circle at 12% 18%, rgba(224, 102, 42, 0.38) 0 3%, transparent 8%), radial-gradient(circle at 88% 14%, rgba(201, 138, 69, 0.4) 0 2.6%, transparent 7%), radial-gradient(circle at 80% 82%, rgba(180, 65, 31, 0.3) 0 2%, transparent 6%),
+        radial-gradient(ellipse at 50% 34%, #fbe3b0 0%, #e8b26a 42%, #b5683a 80%, #7a3f26 100%);
+      --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+      --s-bg-img: linear-gradient(45deg, #f0dab2 25%, transparent 25% 75%, #f0dab2 75%), linear-gradient(45deg, #f0dab2 25%, transparent 25% 75%, #f0dab2 75%);
+      background-size: 48px 48px; background-position: 0 0, 24px 24px;
+    }
+    .harvest .mm-tab, .harvest .mm-btn, .harvest .mm-acc-title, .harvest .mm-gen-title { letter-spacing: 0.02em; }
+    .harvest .mm-tab[aria-selected="true"] { background: #b4411f; color: #fff; }
+    .harvest .mm-swatch { background: #fbeed4; border-radius: 12px; }
+    .harvest .mm-printchip, .harvest .mm-printlist, .harvest .mm-toast, .harvest .mm-viewport .mm-btn { background: rgba(255, 248, 234, 0.94); color: #442a18; }
+  </style>
 </head>
-<body class="mm-gen">
+<body class="mm-gen mm-soft harvest">
   <script>
     // Turkey Builder. Generated from tools/holiday/turkey-builder.js and the holiday kit: edit those and run node tools/holiday/build.mjs turkey-builder.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js. See docs/holiday-kit.md.
     (function () {
       'use strict';
-      var SOURCE = document.currentScript && document.currentScript.text;
+      var SOURCE = document.currentScript && document.currentScript.text, PAGE = 'turkey-builder';
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
       // =======================================================================
@@ -680,6 +698,7 @@
         cfg.palette = cfg.palette || HOLIDAY_COLORS.map(function (c) { return { name: c[0], color: c[1] }; });
         cfg.presets = looks(cfg.parameters, cfg.presets);
         cfg.easyDraw = true;
+        if (cfg.styles) holidayStyles(cfg, build, false);
         function show(r) {
           var out = r.entries.map(function (e) { var n = { name: e.name, color: e.color, singlePart: true }; if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); } return n; });
           out.standing = true;
@@ -717,6 +736,7 @@
         var texts = cfg.texts || [], boxes = {}, last = texts.length ? texts[0].key : '';
         cfg.presets.forEach(function (q) { texts.forEach(function (t) { if (q.values[t.key] === undefined) q.values[t.key] = t.value; }); });
         cfg.creaseShading = 40; // flat faces stay flat
+        if (cfg.styles) holidayStyles(cfg, build, true, texts);
         cfg.onStage = function (s) { // start looking down on the plate, so the words can be read
           var t = s.controls.target, d = s.camera.position.distanceTo(t) * 0.96;
           s.camera.position.set(t.x + d * 0.1, t.y + d * 0.84, t.z + d * 0.53);
@@ -754,9 +774,207 @@
         window.MM_GENERATOR = cfg;
       }
       function fontParam(v, showIf) { return opt('Text', 'font', 'Font', FONT_NAMES, v || 0, showIf); }
+      // =======================================================================
+      // Styles tab (source: tools/tabletop-v2/style-tab.js): looks, a page of picture cards for every choice, and colours.
+      // Everything it changes is a normal parameter, so presets, the Workshop and the print check all see it.
+      // =======================================================================
+      // o: { looks: [{ label, values }], cats: [{ key, label, items, show(params), only: RegExp of the pieces to draw, with: extra params, view }],
+      //      paints: [[label, param key]], own(params, key): colour index of the style itself, base(): params, picture(params, got), sheet: url, surprise() }
+      function styleTab(o) {
+        var api = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
+        var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
+        function el(tag, cls, text, on) {
+          var n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text) n.textContent = text;
+          if (tag === 'button') n.type = 'button';
+          if (on) n.addEventListener('click', on);
+          return n;
+        }
+        function every() { // [key, params, category] in the order of the sheet
+          if (list) return list;
+          list = o.looks.map(function (l) { return ['look-' + l.label, Object.assign(o.base(), l.values), { only: o.lookOnly }]; });
+          o.cats.forEach(function (w) { w.items.forEach(function (it, i) { var v = Object.assign(o.base(), typeof w.with === 'function' ? w.with(i) : w.with); v[w.key] = i; list.push([w.key + i, v, w]); }); });
+          return list;
+        }
+        function shoot(r, cat, T) { // r: a packed model
+          if (!shooter) { shooter = { r: new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), c: new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000) }; shooter.r.setSize(SIDE, SIDE); }
+          var s = new T.Scene(), l = new T.DirectionalLight(0xffffff, 0.5), v = cat.view || o.view || [30, 26], a = v[0] * TAU / 360, b = v[1] * TAU / 360, d = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)], c = shooter.c;
+          l.position.set(-40, 80, 70); s.add(l); s.add(new T.HemisphereLight(0xffffff, 0xe6d6ba, 0.72));
+          c.position.set(d[0] * 1500, d[1] * 1500, d[2] * 1500); c.lookAt(0, 0, 0); c.updateMatrixWorld();
+          var lo = [1e9, 1e9], hi = [-1e9, -1e9], inv = c.matrixWorldInverse, q = new T.Vector3();
+          r.entries.forEach(function (e) {
+            if (cat.only && !cat.only.test(e.name)) return;
+            var g = new T.BufferGeometry(), p = e.mesh.position, i;
+            g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(e.mesh.normal, 3)); g.setIndex(new T.BufferAttribute(e.mesh.index, 1));
+            s.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
+            for (i = 0; i < p.length; i += 9) { q.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(inv); lo[0] = Math.min(lo[0], q.x); hi[0] = Math.max(hi[0], q.x); lo[1] = Math.min(lo[1], q.y); hi[1] = Math.max(hi[1], q.y); }
+          });
+          var h = Math.max(hi[0] - lo[0], hi[1] - lo[1], 1) * 0.54, x = (lo[0] + hi[0]) / 2, y = (lo[1] + hi[1]) / 2;
+          c.left = x - h; c.right = x + h; c.top = y + h; c.bottom = y - h; c.updateProjectionMatrix();
+          shooter.r.render(s, c);
+          s.traverse(function (m) { if (m.geometry) { m.geometry.dispose(); m.material.dispose(); } });
+          return shooter.r.domElement;
+        }
+        function cards(T) { // the whole sheet, for tools/tabletop-v2/cards.mjs
+          var all = every(), n = document.createElement('canvas'), x = n.getContext('2d');
+          n.width = COLS * SIDE; n.height = Math.ceil(all.length / COLS) * SIDE;
+          all.forEach(function (q, i) { x.drawImage(shoot(o.picture(q[1]), q[2], T), i % COLS * SIDE, Math.floor(i / COLS) * SIDE, SIDE, SIDE); });
+          return n;
+        }
+        function paint(c) {
+          var i = every().map(function (q) { return q[0]; }).indexOf(c.key), rows = Math.ceil(every().length / COLS);
+          if (pics[c.key]) c.pic.style.backgroundImage = 'url(' + pics[c.key] + ')';
+          else if (sheet && sheet.src) {
+            c.pic.style.backgroundImage = 'url("' + sheet.src + '")'; c.pic.style.backgroundSize = COLS * 100 + '% ' + rows * 100 + '%';
+            c.pic.style.backgroundPosition = i % COLS / (COLS - 1) * 100 + '% ' + (rows > 1 ? Math.floor(i / COLS) / (rows - 1) * 100 : 0) + '%';
+          } else if (sheet === false) { queue.push({ key: c.key, pic: c.pic, params: every()[i][1], cat: every()[i][2] }); if (queue.length === 1) setTimeout(work, 60); }
+          else waiting.push(c);
+        }
+        function want(key, pic) {
+          if (sheet === null) {
+            var img = new Image(), done = function (ok) { sheet = ok ? img : false; waiting.splice(0).forEach(paint); };
+            sheet = 'wait';
+            img.onload = function () { done(img.naturalWidth === COLS * SIDE && img.naturalHeight === Math.ceil(every().length / COLS) * SIDE); }; // another size: an old sheet
+            img.onerror = function () { done(false); };
+            img.src = o.sheet;
+          }
+          paint({ key: key, pic: pic });
+        }
+        function work() { // no sheet, as in the standalone download: draw the pictures from the real pieces, one at a time
+          var q = queue[0];
+          if (!q) return;
+          function next() { q.pic.style.backgroundImage = 'url(' + pics[q.key] + ')'; if (queue[0] !== q) return; queue.shift(); if (queue.length) setTimeout(work, 12); }
+          if (pics[q.key]) { next(); return; }
+          o.picture(q.params, function (r) { try { pics[q.key] = shoot(r, q.cat, api.THREE).toDataURL('image/png'); } catch (e) { pics[q.key] = 'data:,'; } next(); });
+        }
+        function card(label, key, on, pressed) {
+          var b = el('button', 'mm-dress-card', '', on), pic = el('i', 'mm-dress-pic');
+          b.appendChild(pic); b.appendChild(el('span', '', label));
+          b.sync = function () { b.setAttribute('aria-pressed', String(pressed())); };
+          want(key, pic);
+          return b;
+        }
+        function dots(title, key) {
+          var w = el('div', 'mm-dress-colors'), row = el('div', 'mm-dress-dots');
+          w.appendChild(el('span', 'mm-dress-label', title));
+          COLORS.forEach(function (c, i) {
+            var b = el('button', 'mm-dress-dot', '', function () { var v = {}; v[key] = i; api.setParams(v); });
+            b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', title + ': ' + c[0]);
+            b.sync = function () { var v = api.params[key]; b.setAttribute('aria-pressed', String((v < 0 ? o.own(api.params, key) : v) === i)); };
+            row.appendChild(b);
+          });
+          w.appendChild(row);
+          return w;
+        }
+        function each(root, fn) { Array.prototype.forEach.call(root.querySelectorAll('button'), fn); }
+        function shown(c) { return !c.show || c.show(api.params); }
+        function row(title, cat) { // a heading and one scrolling row of cards, about three and a half in view
+          var sec = el('section', 'mm-dress-sec'), strip = el('div', 'mm-dress-row');
+          sec.appendChild(el('span', 'mm-dress-label', title)); sec.appendChild(strip); sec.cat = cat; nodes.secs.push(sec); nodes.box.appendChild(sec);
+          return strip;
+        }
+        function drawBox() {
+          var box = nodes.box;
+          queue = []; waiting = []; nodes.secs = []; box.innerHTML = '';
+          var strip = row('Looks', null);
+          o.looks.forEach(function (l) {
+            strip.appendChild(card(l.label, 'look-' + l.label, function () { api.setParams(l.values); }, function () { return Object.keys(l.values).every(function (k) { return api.params[k] === l.values[k]; }); }));
+          });
+          o.cats.forEach(function (w) {
+            var s = row(w.label, w);
+            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
+          });
+          if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
+            var col = el('section', 'mm-dress-sec');
+            col.appendChild(el('span', 'mm-dress-label', 'Colours'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
+            o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
+            box.appendChild(col);
+          }
+          sync();
+        }
+        function sync() {
+          if (!nodes.box) return;
+          (nodes.secs || []).forEach(function (s) { s.hidden = !!s.cat && !shown(s.cat); });
+          each(nodes.box, function (b) { if (b.sync) b.sync(); });
+        }
+        return {
+          tab: { id: 'styles', label: 'Styles', hint: o.hint || 'Tap the model to play with it',
+            mount: function (container, a) {
+              api = a;
+              var top = el('div', 'mm-dress-actions');
+              top.appendChild(el('button', 'mm-btn mm-btn--solid', 'Surprise me!', function () { api.setParams(o.surprise()); }));
+              container.appendChild(top);
+              nodes.box = el('div', 'mm-dress-box'); container.appendChild(nodes.box);
+              var foot = el('div', 'mm-dress-actions');
+              function toggle(label, f) {
+                var b = el('button', 'mm-btn', '', function () { f(!f()); show(); });
+                function show() { b.textContent = label + (f() ? ': on' : ': off'); b.setAttribute('aria-pressed', String(f())); }
+                show(); foot.appendChild(b);
+              }
+              if (typeof Stage !== 'undefined') { toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; }); container.appendChild(foot); } // pages without the game stage have no toggles
+              var btn = document.getElementById('mm-tab-styles'), first = true; 
+              function open1() { if (first) { first = false; drawBox(); } }
+              setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
+              sync();
+            } },
+          sync: sync, cards: cards
+        };
+      }
+      // =======================================================================
+      // Holiday kit, Styles tab (source: tools/holiday/styles.js): the first tab, a page of picture cards for every look and every choice.
+      // It uses the Styles tab of the tabletop kit (tools/tabletop-v2/style-tab.js); everything it changes is a normal parameter,
+      // so presets, the Workshop and the print check see it. Pictures come from assets/style-cards/<page>.webp (tools/holiday/cards.mjs).
+      // cfg.styles = { cats: [{ key: parameter with options, label, view: [turn, tilt], only: RegExp of the pieces to show }], view, hint }
+      // =======================================================================
+      var COLORS = HOLIDAY_COLORS;
+      function mesh3(positions) { // plain triangles of a flat model as a mesh with flat normals
+        var n = positions.length, nor = new Float32Array(n), idx = new Uint32Array(n / 3), i;
+        for (i = 0; i < n; i += 9) {
+          var ux = positions[i + 3] - positions[i], uy = positions[i + 4] - positions[i + 1], uz = positions[i + 5] - positions[i + 2], wx = positions[i + 6] - positions[i], wy = positions[i + 7] - positions[i + 1], wz = positions[i + 8] - positions[i + 2];
+          var x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = Math.hypot(x, y, z) || 1;
+          for (var c = 0; c < 3; c++) { nor[i + c * 3] = x / l; nor[i + c * 3 + 1] = y / l; nor[i + c * 3 + 2] = z / l; }
+        }
+        for (i = 0; i < idx.length; i++) idx[i] = i;
+        return { position: positions, normal: nor, index: idx };
+      }
+      function holidayStyles(cfg, build, flat, texts) {
+        var S = cfg.styles, params = cfg.parameters, defaults = {}, byKey = {};
+        params.forEach(function (q) { defaults[q.key] = q.value; byKey[q.key] = q; });
+        (texts || []).forEach(function (t) { defaults[t.key] = t.value; });
+        var cats = S.cats.map(function (c) {
+          var q = byKey[c.key];
+          return { key: c.key, label: c.label || q.label, items: q.options, view: c.view, only: c.only, show: q.showIf };
+        });
+        var style = styleTab({
+          looks: cfg.presets, cats: cats, paints: [], hint: S.hint || 'Pick a look, then fine-tune it in Parametric', view: S.view || (flat ? [0, 58] : [28, 22]), sheet: '../assets/style-cards/' + PAGE + '.webp',
+          base: function () { return Object.assign({}, defaults); },
+          picture: function (p, got) {
+            var here = function () {
+              var q = Object.assign({}, p), made;
+              if (flat) { var F = new Flat(THREE); build(q, F); made = F.done(); return { entries: made.map(function (e) { return { name: e.name, color: e.color, mesh: mesh3(e.positions) }; }) }; }
+              made = pack(build(q, true), q, true);
+              made.entries.forEach(function (e) { e.mesh = weldedMesh(e.tris, made.k, made.off); });
+              return made;
+            };
+            if (!got) return here();
+            setTimeout(function () { got(here()); }, 0);
+          },
+          surprise: function () {
+            var v = {};
+            cats.forEach(function (c) { v[c.key] = Math.floor(Math.random() * c.items.length); });
+            return v;
+          }
+        });
+        cfg.tabs = [style.tab]; cfg.tabsFirst = true; cfg.coloredTabs = ['styles'];
+        window.MM_STYLE_CARDS = style.cards; // for tools/holiday/cards.mjs
+      }
       holidayPage({
         code: 'MM-017', category: 'FALL // FIGURES', title: 'Turkey Builder', fileName: 'Turkey_Builder', minFrame: 100,
         partNames: { body: 'Body', fanRoot: 'Tail root', belly: 'Belly feathers', head: 'Head', feathers: 'Tail feathers', featherMid: 'Middle feather row', featherInner: 'Inner feather row', wings: 'Wings', feet: 'Feet', beak: 'Beak', snood: 'Wattle', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Cheeks', hat: 'Hat', hatBand: 'Hat trim', buckle: 'Hat buckle', leafCrown: 'Leaf crown', scarf: 'Scarf', bow: 'Bow' },
+        styles: { cats: [{ key: 'scheme', label: 'Colors' }, { key: 'hat', label: 'Hats', view: [14, 12] }, { key: 'neckwear', label: 'Neckwear', view: [14, 12] }, { key: 'eyes', label: 'Eyes', view: [8, 6] }] },
         parameters: [
           opt('Style', 'scheme', 'Colors', ['Harvest', 'Teal and plum', 'Candy', 'Wild turkey', 'Red, white and blue'], 0), opt('Style', 'hat', 'Hat', ['None', 'Pilgrim hat', 'Knit beanie', 'Leaf crown'], 1), opt('Style', 'neckwear', 'Neckwear', ['None', 'Scarf', 'Bow tie'], 0), sizeParam(),
           num('Body', 'plump', 'Plumpness', 85, 120, 100), opt('Body', 'belly', 'Belly feathers', ['Off', 'On'], 1), num('Body', 'head', 'Head size', 80, 140, 115), num('Body', 'neck', 'Neck length', 0, 14, 4, ' mm'), opt('Body', 'eyes', 'Eyes', EYE_STYLES, 0),

@@ -5,10 +5,18 @@
   },
   "vehicle-maker": {
     "hue": 28,
-    "hide": ["shim"]
+    "hide": [
+      "shim"
+    ]
   },
   "pumpkin-plotter": {
     "hue": 28
+  },
+  "bat-builder": {
+    "hue": 275,
+    "sat": 70,
+    "light": 72,
+    "fill": 1.05
   },
   "spider": {
     "hue": 275,
@@ -50,9 +58,18 @@
   },
   "item-clicker": {
     "fill": 1.0,
-    "hue": 330,
+    "hue": 82,
     "sat": 85,
-    "light": 72
+    "light": 62,
+    "stand": true,
+    "hide": [
+      "seat",
+      "socket",
+      "hole1",
+      "hole2",
+      "hole3",
+      "hole4"
+    ]
   },
   "key-clicker": {
     "hue": 185,
@@ -137,6 +154,7 @@
   },
   "conversation-hearts": {
     "hue": 335,
+    "yaw0": 50,
     "sat": 90,
     "light": 72
   },
@@ -290,20 +308,15 @@
     "sat": 75,
     "light": 62
   },
+  "mandala-coaster": {
+    "hue": 300,
+    "sat": 70,
+    "light": 74
+  },
   "photo-frame": {
     "hue": 38,
     "sat": 80,
     "light": 62
-  },
-  "wall-hook-rack": {
-    "hue": 28,
-    "sat": 75,
-    "light": 60
-  },
-  "shelf-bracket": {
-    "hue": 210,
-    "sat": 80,
-    "light": 65
   },
   "bookend-builder": {
     "hue": 150,
@@ -315,6 +328,26 @@
     "sat": 85,
     "light": 62
   },
+  "cable-organizer": {
+    "hue": 330,
+    "sat": 70,
+    "light": 68
+  },
+  "paper-towel-holder": {
+    "hue": 35,
+    "sat": 70,
+    "light": 66
+  },
+  "headphone-controller-stand": {
+    "hue": 265,
+    "sat": 70,
+    "light": 70
+  },
+  "pet-bowl-housing": {
+    "hue": 20,
+    "sat": 80,
+    "light": 66
+  },
   "tray-maker": {
     "hue": 18,
     "sat": 75,
@@ -323,7 +356,10 @@
   "dice-tower": {
     "hue": 28,
     "sat": 60,
-    "light": 62
+    "light": 62,
+    "edge": 0.12,
+    "wire": 0.001,
+    "body": 0.04
   },
   "dice-vault": {
     "hue": 268,
@@ -384,6 +420,11 @@
     "sat": 85,
     "light": 68
   },
+  "fox-wolf": {
+    "hue": 28,
+    "sat": 85,
+    "light": 66
+  },
   "dog-builder": {
     "hue": 30,
     "sat": 60,
@@ -413,6 +454,11 @@
     "sat": 50,
     "light": 62
   },
+  "giraffe-zebra-stacker": {
+    "hue": 38,
+    "sat": 70,
+    "light": 78
+  },
   "penguin-pals": {
     "hue": 210,
     "sat": 40,
@@ -440,6 +486,12 @@
   "horse-builder": {
     "hue": 28,
     "yaw0": 48
+  },
+  "bunny-sitter": {
+    "hue": 335,
+    "yaw0": 50,
+    "sat": 60,
+    "light": 80
   },
   "pin-maker": {
     "hue": 320,
@@ -478,10 +530,10 @@
       "pictures"
     ]
   },
-  "bird-feeder": {
+  "bird-house": {
     "hue": 110,
-    "sat": 65,
-    "light": 78
+    "sat": 80,
+    "light": 52
   },
   "kalimba-maker": {
     "hue": 30,
@@ -524,8 +576,205 @@
   "flexi-baby-cat": {
     "hue": 36
   },
+  "flexi-baby-monkey": {
+    "hue": 28,
+    "fill": 0.95
+  },
   "flexi-baby-crocodile": {
     "hue": 135,
     "stand": true
+  },
+  "flexi-baby-seahorse": {
+    "hue": 42,
+    "yaw0": 60
+  },
+  "flexi-baby-dog": {
+    "hue": 36,
+    "yaw0": 30
+  },
+  "flexi-baby-lion": {
+    "hue": 40,
+    "fill": 0.98,
+    "yaw0": 30
+  },
+  "flexi-crow": {
+    "hue": 222,
+    "yaw0": 50
+  },
+  "flexi-seagull": {
+    "hue": 200,
+    "sat": 45,
+    "light": 78,
+    "yaw0": 50
+  },
+  "flexi-chicken": {
+    "hue": 20,
+    "yaw0": 50
+  },
+  "flexi-falcon": {
+    "hue": 32,
+    "yaw0": 50
+  },
+  "flexi-pigeon": {
+    "hue": 262,
+    "yaw0": 50
+  },
+  "flexi-fish-v2": {
+    "hue": 22,
+    "yaw0": 65,
+    "fill": 0.9
+  },
+  "flexi-whale": {
+    "hue": 212,
+    "yaw0": 60,
+    "fill": 0.95
+  },
+  "flexi-ant": {
+    "hue": 18,
+    "yaw0": 25,
+    "fill": 0.92
+  },
+  "flexi-beetle": {
+    "hue": 268,
+    "yaw0": 35,
+    "light": 55,
+    "fill": 0.95,
+    "hide": [
+      "mark1",
+      "mark2",
+      "spot2",
+      "mark3",
+      "spot3",
+      "mark4",
+      "spot4"
+    ]
+  },
+  "flexi-caterpillar": {
+    "hue": 50,
+    "yaw0": 50,
+    "fill": 0.95
+  },
+  "flexi-grasshopper": {
+    "hue": 98,
+    "yaw0": 50,
+    "light": 52,
+    "fill": 0.95,
+    "hide": [
+      "mark1",
+      "vein2",
+      "vein3",
+      "vein4",
+      "vein5",
+      "vein6",
+      "wing2",
+      "wing3",
+      "wing4",
+      "wing5",
+      "wing6"
+    ]
+  },
+  "cryptex-puzzle-box": {
+    "hue": 38,
+    "sat": 85,
+    "light": 72,
+    "fill": 0.5
+  },
+  "lithophane-maker": {
+    "hue": 38,
+    "sat": 85,
+    "light": 72
+  },
+  "cookie-cutter": {
+    "hue": 355,
+    "sat": 80,
+    "light": 72
+  },
+  "sunglasses-maker": {
+    "hue": 200,
+    "sat": 85,
+    "light": 70
+  },
+  "spirograph-plate": {
+    "hue": 200,
+    "sat": 70,
+    "light": 78
+  },
+  "peacock-flamingo": {
+    "hue": 172,
+    "yaw0": 50
+  },
+  "frog-toad": {
+    "hue": 105,
+    "sat": 70,
+    "light": 68,
+    "hide": [
+      "pad"
+    ]
+  },
+  "mangle-walker": {
+    "hue": 190,
+    "sat": 70,
+    "light": 74
+  },
+  "character-creator": {
+    "hue": 205,
+    "sat": 70,
+    "light": 72,
+    "stand": false
+  },
+  "cosmic-gem-gauntlet-2": {
+    "hue": 44,
+    "sat": 90,
+    "light": 70
+  },
+  "berry-patch": {
+    "hue": 352,
+    "sat": 80,
+    "light": 62
+  },
+  "donut-shop": {
+    "hue": 330,
+    "sat": 80,
+    "light": 70
+  },
+  "pizza-party": {
+    "hue": 28,
+    "sat": 85,
+    "light": 62
+  },
+  "sushi-bar": {
+    "hue": 12,
+    "sat": 80,
+    "light": 66
+  },
+  "burger-stacker": {
+    "hue": 26,
+    "sat": 80,
+    "light": 58
+  },
+  "ice-cream-parlor": {
+    "hue": 322,
+    "sat": 75,
+    "light": 72
+  },
+  "taco-builder": {
+    "hue": 40,
+    "sat": 85,
+    "light": 62
+  },
+  "cookie-jar": {
+    "hue": 300,
+    "sat": 65,
+    "light": 72
+  },
+  "fruit-slices": {
+    "hue": 30,
+    "sat": 90,
+    "light": 62
+  },
+  "bakery-bread": {
+    "hue": 32,
+    "sat": 80,
+    "light": 60
   }
 }

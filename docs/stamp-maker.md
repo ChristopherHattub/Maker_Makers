@@ -1,6 +1,6 @@
 # Stamp Maker (slot 115)
 
-`programs/stamp-maker.html`, bundle `personal`. A hand stamp: raised, **mirrored** text and an icon on a plate, with a tapered grip underneath. The Design tab opens first (`tabsFirst`). `sculpt: false`.
+`programs/stamp-maker.html`, bundle `personal`. A hand stamp: raised, **mirrored** text and an icon on a plate, with a tapered grip underneath. The Styles tab opens first (`tabsFirst`): your text, then picture cards for looks, layouts, icons, fonts, shapes and handle ([style-cards.md](style-cards.md)). `sculpt: false`.
 
 ## Print orientation (why it has no supports)
 
