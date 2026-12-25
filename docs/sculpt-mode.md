@@ -11,7 +11,7 @@ There are two kinds of model:
 
 - Tap a piece, or pick it from the list, then drag it. **Move**, **Turn** and **Stretch** change the handles; the sliders below set the same values.
 - **Both sides** repeats an edit on the piece's twin (left leg, right leg). A shape put on the middle line stays single.
-- **Add a shape** (clay only): Ball, Limb, Horn, Spike, Plate, Fin, Claw, Wing. Pick one and tap the model where it should grow. The wing is a bat's wing with an arm, four fingers and a thin skin in a second, darker colour.
+- **Add a shape** (clay only): Ball, Limb, Horn, Spike, Plate, Fin, Claw, Wing, Eye, Dragon head. Pick one and tap the model where it should grow. The wing is a bat's wing with an arm, four fingers and a thin skin in a second, darker colour. The eye has lids, an iris, a pupil and a sparkle. The dragon head has an open jaw with teeth and a tongue, brow spikes and slit eyes; tap the front of a head or the end of a neck to put it there. These two always stand upright.
 - **Delete** removes the piece and what is attached to it; it stays in the list, struck through, and can be restored. **Copy** and **Reset** work on the selected piece.
 - **Smooth join**: how softly the piece melts into its neighbours. **Keep joined**: a neck of clay grows when a piece is pulled away. It bends: it leaves the way the piece used to grow and arrives the way it points now. **Fill overhangs**: grows material under moved and added pieces so that they need fewer supports, off by default.
 
@@ -24,7 +24,7 @@ Keys: Shift smooths, Alt turns the brush round, `[` and `]` change its size, Ctr
 ## How it works
 
 - An edit is `{ m, r, s }` (move, turn, stretch) per piece, turned into a 3 x 4 matrix down the chain of pieces. Strokes are stored in the frame of the piece they were made on, so they follow it when it moves, and they are played again on every build.
-- For a clay model the page builds with `p.clay` (`{ off, props, xf, del, soft, add, links }`). `tools/animals-v2/clay.js` samples every piece on one shared grid, melts them together, makes one mesh and cuts the colours into it. A neighbour of a cut triangle gets the same new points, so the skin has no cracks.
+- For a clay model the page builds with `p.clay` (`{ off, props, xf, del, soft, add, links }`). `tools/animals-v2/clay.js` samples every piece on one shared grid, melts them together, makes one mesh and cuts the colours into it. A neighbour of a cut triangle gets the same new points, so the skin has no cracks. The small parts of an eye or a dragon head (`CLAY_KINDS`, sixth element) are fine meshes of their own that sit in the skin, like the eyes of the animals.
 - While a piece is dragged only a rough model is built; the fine one follows on release.
 - A sculpted model that hovers over the plate is set down on it on every tab but Sculpt.
 - `cfg.sculpt = { kit: 'clay', start(s) }` marks a clay page (`figure-page.js` does this).

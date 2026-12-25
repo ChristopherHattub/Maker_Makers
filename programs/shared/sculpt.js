@@ -896,7 +896,7 @@
   // ---------------------------------------------------------------------------
   // Adding, copying and deleting pieces
   // ---------------------------------------------------------------------------
-  var LABELS = { ball: 'Ball', limb: 'Limb', horn: 'Horn', spike: 'Spike', plate: 'Plate', fin: 'Fin', claw: 'Claw', wing: 'Wing' };
+  var LABELS = { ball: 'Ball', limb: 'Limb', horn: 'Horn', spike: 'Spike', plate: 'Plate', fin: 'Fin', claw: 'Claw', wing: 'Wing', eye: 'Eye', head: 'Dragon head' };
   function newId(kind) { for (var n = 1; ; n++) if (!addedOne(kind + '~' + n)) return kind + '~' + n; }
   // Strokes are played after the shapes have melted in, and carry them along. So a shape is put where the surface was before the strokes.
   function beforeStrokes(hit) {
@@ -911,8 +911,8 @@
     var c = [(hit.p[0] - f.off[0]) / f.k, (hit.p[1] - f.off[1]) / f.k, (hit.p[2] - f.off[2]) / f.k], flat = Math.hypot(n[1], n[2]), mid = sc8.mirror && Math.abs(c[0]) < 1.8 && flat > 0.3; // on the side of a thin plate it grows sideways, as a pair
     if (Math.hypot(n[0], flat) < 0.5) n = [0, 1, 0]; // a triangle too thin to face anywhere
     if (mid) { c[0] = 0; n = [0, n[1], n[2]]; }
-    // y points outward, z as far to the front as it can
-    var l = Math.hypot(n[0], n[1], n[2]) || 1, y = n.map(function (v) { return v / l; }), z = Math.abs(y[2]) > 0.92 ? [0, 1, 0] : [0, 0, 1], d = z[0] * y[0] + z[1] * y[1] + z[2] * y[2];
+    // y points outward, z as far to the front as it can; an eye and a head have z up, so that they stand the right way round
+    var l = Math.hypot(n[0], n[1], n[2]) || 1, y = n.map(function (v) { return v / l; }), upright = kind === 'eye' || kind === 'head', z = Math.abs(y[2]) > 0.92 || (upright && Math.abs(y[1]) < 0.92) ? [0, 1, 0] : [0, 0, 1], d = z[0] * y[0] + z[1] * y[1] + z[2] * y[2];
     z = z.map(function (v, i) { return v - d * y[i]; }); l = Math.hypot(z[0], z[1], z[2]); z = z.map(function (v) { return v / l; });
     var x = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]], place = [x[0], y[0], z[0], c[0], x[1], y[1], z[1], c[1], x[2], y[2], z[2], c[2]];
     sculptSnapshot();

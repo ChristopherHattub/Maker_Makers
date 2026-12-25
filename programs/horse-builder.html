@@ -1682,7 +1682,8 @@
         var n = xfInverse(m), s = Math.min(Math.hypot(m[0], m[4], m[8]), Math.hypot(m[1], m[5], m[9]), Math.hypot(m[2], m[6], m[10]));
         return function (x, y, z) { return f(n[0] * x + n[1] * y + n[2] * z + n[3], n[4] * x + n[5] * y + n[6] * z + n[7], n[8] * x + n[9] * y + n[10] * z + n[11]) * s; };
       }
-      // The shapes that can be added: drawn standing on the skin at 0 with y pointing outward, the same on both sides of x. [shape, box, colour key or null, melt, where a second, darker colour goes]
+      // The shapes that can be added: drawn standing on the skin at 0 with y pointing outward, the same on both sides of x. [shape, box, colour key or null, melt,
+      // where a second, darker colour goes, small parts of their own colour that sit on it: [name, shape, box, colour or colour key]]
       var CLAY_KINDS = {
         ball: [ball([0, 2, 0], 6), [[-7, -5, -7], [7, 9, 7]], null, 3],
         limb: [rope([[0, -3, 0, 5], [0, 8, 0, 4.4], [0, 17, 0, 3.8]]), [[-6, -9, -6], [6, 22, 6]], null, 4],
@@ -1710,6 +1711,59 @@
         }()
       };
       CLAY_KINDS.fin = [function (g) { return function (x, y, z) { return g(z, y, x); }; }(slab(grow2(poly2([[5, -3], [3.4, 5], [-1, 12], [-3.4, 8.4], [-8, 10], [-8, 5.4], [-12, 4], [-8, -3]]), 0.7), 1.3, 1)), [[-3, -5, -14], [3, 14, 7]], 'plate', 1.4];
+      // An eye that looks along d from c, r big: [white, iris, slit pupil, sparkle] as small parts of their own.
+      function clayEye(c, r, d, slit, iris) {
+        var l = Math.hypot(d[0], d[1], d[2]), up = [0, 0, 1], a, b, box = [c.map(function (v) { return v - r - 1.4; }), c.map(function (v) { return v + r + 1.4; })];
+        d = d.map(function (v) { return v / l; }); l = d[2];
+        a = up.map(function (v, i) { return v - l * d[i]; }); l = Math.hypot(a[0], a[1], a[2]); a = a.map(function (v) { return v / l; }); // up, across the eye
+        b = [d[1] * a[2] - d[2] * a[1], d[2] * a[0] - d[0] * a[2], d[0] * a[1] - d[1] * a[0]]; if (b[1] < 0) b = b.map(function (v) { return -v; });
+        function disc(g, t) { // the flat outline g (across, up) wrapped on the eyeball, t proud
+          return function (x, y, z) {
+            x -= c[0]; y -= c[1]; z -= c[2];
+            var q = Math.sqrt(x * x + y * y + z * z), w = x * d[0] + y * d[1] + z * d[2];
+            return Math.max(q - r - t, r * 0.72 - q, -w, g(x * b[0] + y * b[1] + z * b[2], x * a[0] + y * a[1] + z * a[2]) * 0.9);
+          };
+        }
+        return [['eye', ball(c, r), box, '#fff6dc'], ['iris', disc(ell2([0, 0], [r * 0.68, r * 0.74]), 0.22), box, iris], ['pupil', disc(slit ? ell2([0, 0], [r * 0.2, r * 0.62]) : ell2([0, 0], [r * 0.42, r * 0.46]), 0.4), box, '#17131f'], ['sparkle', disc(ell2([r * 0.24, r * 0.34], [r * 0.15, r * 0.17]), 0.62), box, '#ffffff']];
+      }
+      function mirrored(l) { // a list of small parts, on both sides
+        return l.map(function (q) { var f = q[1], w = Math.max(-q[2][0][0], q[2][1][0]); return [q[0], function (x, y, z) { return f(Math.abs(x), y, z); }, [[-w, q[2][0][1], q[2][0][2]], [w, q[2][1][1], q[2][1][2]]], q[3]]; });
+      }
+      CLAY_KINDS.eye = [any([ball([0, 1.4, 0], 5.2), rope(curve([[-5.2, 2, 2.2, 1], [-3.2, 4.8, 4.4, 1.5], [0, 5.8, 5.2, 1.7], [3.2, 4.8, 4.4, 1.5], [5.2, 2, 2.2, 1]], 4)), rope(curve([[-5, 2, -1.8, 0.8], [0, 5, -5, 1.1], [5, 2, -1.8, 0.8]], 4))], 1), [[-8, -5, -8], [8, 9, 8]], null, 1.6, null, clayEye([0, 2.6, 0], 5, [0, 1, 0], false, '#3f8fe0')];
+      CLAY_KINDS.head = function () { // a dragon's: skull, long snout, open jaw. Drawn with y toward the nose and z up
+        var hinge = [0, 7, -4.4], ca = Math.cos(0.4), sa = Math.sin(0.4);
+        function jawed(f) { return function (x, y, z) { y -= hinge[1]; z -= hinge[2]; return f(x, y * ca - z * sa, y * sa + z * ca); }; } // the lower jaw's own frame, y along it, z = 0 its top
+        function lipAt(y) { return -2.8 + 1.5 * Math.sin((y - 14) / 27 * Math.PI) * (y > 14 ? 1 : 0.4) - (y > 38 ? (y - 38) * 0.34 : 0); } // the edge of the upper lip: it waves and hooks down at the nose
+        var skull = any([ell([0, 5, 3], [10.4, 11, 9.4]), ell([0, 20, 1], [8.6, 14, 6.6]), ell([0, 32, 0.4], [6.9, 11, 5]), ell([0, 39.6, 1], [6.2, 5.6, 4.6]), cap([0, 12, 8], [0, 34, 3.6], 3.2, 2.2)], 4);
+        var ridges = any([twin(ball([3.5, 40.6, 4.6], 2.5)), twin(rope(curve([[2.6, 29, 4.6, 1.1], [4.6, 23.6, 7.6, 2], [8.4, 18, 10.4, 2.7], [11.6, 10.4, 12, 2.4], [13.4, 2, 13.8, 1.6], [14.6, -5, 16, 0.6]], 4))), twin(rope(curve([[7.2, 25, 0, 0.9], [9.8, 18, 0.2, 1.7], [11.4, 10, 1.6, 2.4], [13, 1, 2.8, 1.7], [15, -6, 4.4, 0.6]], 4))), twin(ell([8.4, 6, -2.6], [3.2, 7, 5.4])), twin(rope(curve([[8.6, 7, -6, 2.4], [11, 0, -8, 1.7], [13, -6.4, -8.4, 0.6]], 4))), rope(curve([[0, 39, 5, 1.4], [0, 40, 8, 1.2], [0, 38.4, 11.4, 0.5]], 4)), ball([0, 31, 5.2], 1.5), ball([0, 25, 7], 1.6), ball([0, 19, 9.2], 1.8), ball([0, 12, 11.4], 2)], 1.4);
+        function upper(x, y, z) { return smin(skull(x, y, z), ridges(x, y, z), 1.6); }
+        var jaw = any([ell([0, 13, -2], [7, 16, 3.8]), ell([0, 26, -1.8], [5.2, 8, 3]), twin(ell([6.6, 2, 0.6], [3.4, 6, 4.4])), rope(curve([[0, 29, -2.4, 2.4], [0, 32, -5, 1.7], [0, 32.6, -9.4, 0.5]], 4)), twin(rope([[5, 17, -4, 1.4], [6.2, 14, -7.6, 0.5]])), twin(rope([[4.4, 23.4, -3.6, 1.2], [5.2, 21.4, -6.8, 0.5]]))], 2.4);
+        function lower(x, y, z) { return smax(jaw(x, y, z), z - (y > 26 ? (y - 26) * 0.16 : 0) - Math.max(0, 5 - y) * 0.7, 0.9); }
+        var low = jawed(lower), jawIn = jawed(jaw), top = jawed(function (x, y, z) { return z; });
+        function roof(x, y, z) { return lipAt(y) - z; } // positive below the upper lip
+        var hole = twin(ell([4.7, 43.6, 4.4], [1.3, 2.2, 1.2])), socket = twin(ball([9.6, 17, 6.2], 4.4));
+        var lid = ball([8.4, 16.5, 6.2], 6), lids = twin(function (x, y, z) { // lids that half close the eye, the upper one slanting down to the nose
+          var a = z - 8.6 + (y - 16.6) * 0.4 + (x - 8.6) * 0.1, b = 3 - z + (y - 16.6) * 0.1;
+          return smax(lid(x, y, z), -Math.max(a, b), 0.8) * 0.9;
+        });
+        function shape(x, y, z) {
+          var u = y > 9 ? smax(upper(x, y, z), roof(x, y, z), 0.9) : upper(x, y, z);
+          u = smax(smax(u, -hole(x, y, z), 0.7), -socket(x, y, z), 0.6);
+          return smin(smin(u, low(x, y, z), 1.3), lids(x, y, z), 1.6);
+        }
+        function inside(x, y, z) { // the lining of the mouth
+          var a = Math.max(upper(x, y, z) + 1.5, roof(x, y, z) < 0 ? -roof(x, y, z) - 0.7 : -1), b = Math.max(jawIn(x, y, z) + 1.6, Math.abs(top(x, y, z)) - 1.1 - Math.max(0, y - 30) * 0.2);
+          return Math.max(Math.min(a, b), 10 - y, Math.abs(x) - (y < 16 ? 4.6 : 7));
+        }
+        function edge(f, y, z, d) { var x = 14; while (x > 0.4 && f(x, y, z) > -d) x -= 0.1; return x; } // where a tooth stands, d inside the lip
+        var up = [], down = [], i, y, k, x;
+        for (i = 0; i < 8; i++) { y = 17 + i * 3.15; k = [0.75, 0.95, 1.15, 1, 1.05, 1.5, 1.2, 0.8][i]; x = edge(upper, y, lipAt(y) + 0.6, 1.1); up.push(rope([[x, y, lipAt(y) + 1.2, 1.15 * Math.sqrt(k)], [x + 0.2, y - 0.1, lipAt(y) - 1.7 * k, 0.85 * Math.sqrt(k)], [x - 0.1, y - 0.7, lipAt(y) - 3.6 * k, 0.28]])); }
+        for (i = 0; i < 7; i++) { y = 10 + i * 3.3; k = [0.6, 0.8, 0.9, 0.85, 1, 1.45, 0.8][i]; x = edge(jaw, y, -0.8, 1.2); down.push(rope([[x, y, -1, 1.05 * Math.sqrt(k)], [x, y - 0.1, 1.5 * k, 0.8 * Math.sqrt(k)], [x - 0.2, y - 0.7, 3.3 * k, 0.28]])); }
+        [[1.3, 44.2, 0.8], [3.4, 42.8, 1]].forEach(function (q) { var h = -6; while (h < 3 && shape(q[0], q[1] - 1, h) > -0.4) h += 0.1; up.push(rope([[q[0], q[1] - 1, h + 1.4, 1], [q[0], q[1] - 0.8, h - 1.4 * q[2], 0.8], [q[0], q[1] - 1.4, h - 3 * q[2], 0.28]])); });
+        var tongue = jawed(any([rope(curve([[0, 4, -0.4, 2.6], [0, 13, 1.1, 2.8], [0, 21, 1.4, 2.4], [0, 27, 3, 1.7]], 4)), twin(rope([[0, 26, 2.8, 1.6], [1.6, 30.4, 4.2, 0.7]]))], 1));
+        var box = [[-16, 4, -26], [16, 48, 6]];
+        return [shape, [[-17, -9, -31], [17, 49, 18]], null, 3.4, inside, [['teeth', any([twin(any(up)), jawed(twin(any(down)))]), box, 'bone'], ['tongue', tongue, box, '#e8505f']].concat(mirrored(clayEye([8.6, 16.6, 6.2], 4.5, [0.8, 0.6, 0], true, '#ffb400')))];
+      }();
       // Where a piece grows out of another: the point deepest inside both, and how deep that is.
       function rootOf2(f, g, box) {
         var best = BIG, at = [0, 0, 0], s = 3, i;
@@ -1726,6 +1780,11 @@
         clayMemo.set(key, v);
         if (clayMemo.size > 160) clayMemo.delete(clayMemo.keys().next().value);
         return v;
+      }
+      function clayPart(f, box, c) { // a small part on a grid of its own
+        var y0 = box[0][1] - 2 * c, g = new Grid([box[0][0], -box[1][2], 0], [box[1][0], -box[0][2], box[1][1] - y0], c), t = g.sample(function (x, y, z) { return f(x, z + y0, -y); }).close().mesh(), i, q;
+        for (i = 0; i < t.length; i += 3) { q = t[i + 1]; t[i + 1] = t[i + 2] + y0; t[i + 2] = -q; }
+        return t;
       }
       // One shape sampled on the lattice all clay shares: { a: first node, n: nodes, v }.
       function clayField(it, c) {
@@ -1812,7 +1871,7 @@
         (clay.add || []).forEach(function (a) {
           var m = xf[a.id], src = a.kind === 'copy' ? byId[a.of] : null, K = src ? [src.f, sizeUp(src), null, src.k || 2] : CLAY_KINDS[a.kind];
           if (!K || del[a.id]) return;
-          items.push({ id: a.id, f: xfShape(K[0], m), m: m || xf0, box: K[1], k: soft[a.id] || K[3], color: a.color || (K[2] && tint(K[2])) || (src || body).color, name: a.id, two: K[4], key: (src ? R.shape + '|' + a.of : '#' + a.kind) + '|' + m });
+          items.push({ id: a.id, f: xfShape(K[0], m), m: m || xf0, box: K[1], k: soft[a.id] || K[3], color: a.color || (K[2] && tint(K[2])) || (src || body).color, name: a.id, two: K[4], more: K[5], kind: a.kind, key: (src ? R.shape + '|' + a.of : '#' + a.kind) + '|' + m });
         });
         (clay.links || []).forEach(function (l) { // the neck that grows when a piece is pulled away
           var host = items.filter(function (q) { return q.id === l[0]; })[0], m = Math.max(l[3], l[4]) + 1, way = [], n = 9, i;
@@ -1877,6 +1936,16 @@
           f.forEach(function (t) { for (var k = 0; k < 3; k++, q++) { var v = M.i[t * 3 + k], s = seen.get(v); if (s === undefined) seen.set(v, s = seen.size); ix[q] = s; tr[q * 3] = P[v * 3]; tr[q * 3 + 1] = P[v * 3 + 1]; tr[q * 3 + 2] = P[v * 3 + 2]; } });
           tr.idx = ix;
           list.push({ bone: byId[labels[id].id] ? labels[id].id : 'body', name: labels[id].name, tris: tr, color: labels[id].color, piece: labels[id].id, skin: true });
+        });
+        items.forEach(function (it) { // the small parts of an added shape: eyes, teeth, a tongue
+          if (!it.more) return;
+          var m = it.m, flip = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]) < 0;
+          it.more.forEach(function (q) {
+            var s = remember('s|' + it.kind + '|' + q[0] + '|' + !!R.draft, function () { return clayPart(q[1], q[2], R.draft ? 0.8 : 0.42); }), r = new Float32Array(s.length), x = Uint32Array.from(s.idx);
+            for (i = 0; i < s.length; i += 3) { var w = xfAt(m, s[i], s[i + 1], s[i + 2]); k = flip && i % 9 ? 3 * (i % 9 === 3 ? 1 : -1) : 0; r[i + k] = w[0]; r[i + k + 1] = Math.max(w[1], 0); r[i + k + 2] = w[2]; if (k) x[(i + k) / 3] = s.idx[i / 3]; }
+            r.idx = x;
+            list.push({ bone: 'body', name: it.id + ' ' + q[0], tris: r, color: q[3].charAt(0) === '#' ? q[3] : tint(q[3]) || '#fff4df', piece: it.id });
+          });
         });
         // eyes, plates, horns, clothes: moved as they are
         function carried(e, id, m, name, bone) {
