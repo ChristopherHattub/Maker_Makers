@@ -41,6 +41,7 @@ body.mm-soft.fest {
   background-size: 48px 48px;
 }
 .fest .mm-tab, .fest .mm-btn, .fest .mm-acc-title, .fest .mm-gen-title { letter-spacing: 0.02em; }
+.fest .mm-tab { font-size: 0.7rem; letter-spacing: 0; padding-left: 0.15rem; padding-right: 0.15rem; }
 .fest .mm-tab[aria-selected="true"], .fest .mm-btn--solid, .fest .mm-btn--solid:hover:not(:disabled) { background: ${t.accent} !important; color: #fff !important; }
 .fest .mm-stage canvas { cursor: pointer !important; }
 .fest .mm-swatch { background: ${t.card}; border-radius: 12px; }

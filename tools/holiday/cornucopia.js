@@ -1,6 +1,8 @@
       var HORNS = ['#c98a45', '#8a5a2e', '#f3dfb0', '#b5472a'];
+      var PAINTS = { cHorn: /^(horn|rim)$/, cBow: /^bow$/, cPumpkin: /^pumpkin$/ };
+      //#sculpts pumpkin-squat pumpkin-round stem-curly apple pear grapes corn-cob corn-husk gourd bread wheat bow leaf-maple leaf-oak leaf-plain sunflower daisy rose crow robin
       function buildCornucopia(p, draft) {
-        var F = new Fig(p, draft, [-66, 62, 0, 82, -34, 40], 0.55), R = 21 * p.mouth / 100, L = 58 * p.len / 100, col = HORNS[p.scheme], ty = p.curl / 100;
+        var F = new Fig(p, draft, [-70, 74, 0, 90, -40, 46], 0.55), R = 21 * p.mouth / 100, L = 58 * p.len / 100, col = HORNS[p.scheme], ty = p.curl / 100;
         // The middle line of the horn, from the mouth (right) to the tail, which rises and curls over
         var ctl = [[L * 0.42, R * 0.82, R], [L * 0.1, R * 0.8, R * 0.93], [-L * 0.26, R * 0.74, R * 0.74], [-L * 0.56, R * 0.86, R * 0.5], [-L * 0.76, R * 1.2, R * 0.32], [-L * 0.82, R * (1.2 + 0.62 * ty), R * 0.21], [-L * (0.82 - 0.09 * ty), R * (1.2 + 1.1 * ty), R * 0.13], [-L * (0.82 - 0.2 * ty), R * (1.2 + 1.2 * ty), R * 0.085]];
         var line = curve(ctl, 6), len = [0], i;
@@ -21,36 +23,41 @@
         F.on('horn').add('horn', solid, col, { reach: 0.95 });
         // Braided rim
         F.add('rim', function (x, y, z) { var a = Math.atan2(z, y - ctl[0][1]), r = Math.hypot(y - ctl[0][1], z) - R - 0.2, u = x - mx; return Math.min(Math.hypot(r - 1.1 * Math.cos(a * 9), u - 1.3 * Math.sin(a * 9)), Math.hypot(r + 1.1 * Math.cos(a * 9), u + 1.3 * Math.sin(a * 9))) * 0.8 - 2; }, mix(col, '#ffffff', 0.18));
-        if (p.bow) F.add('bow', any([both2(function () { return 9; })].concat([-1, 1].map(function (s) { return put(ell([0, 0, 0], [6.8, 4.4, 2.8]), [mx - 6 + s * 5.4, R * 1.8, R * 0.62], s * 24, 1, -20); }), [ball([mx - 6, R * 1.8 - 0.6, R * 0.66], 2.9), cap([mx - 6, R * 1.75, R * 0.68], [mx - 10, R * 1.2, R * 1.03], 1.6, 2.2), cap([mx - 6, R * 1.75, R * 0.68], [mx - 1.5, R * 1.25, R * 1.0], 1.6, 2.2)]), 0.6), '#d7263d', { fine: 0.4 });
+        if (p.bow) F.on('bow').add('bow', model('bow', [mx - 7, R * 1.74, R * 0.6], 1.25, 0, -30), ['', '#d7263d', '#f2a02b', '#6b8f3f'][p.bow], { fine: 0.42, reach: 0.8, drop: 7 });
+        if (p.guest === 1) crowAt(F, [mx - 27, R * 1.6, 1], 1.15, 25);
+        if (p.guest === 2) robinAt(F, [mx - 27, R * 1.62, 1], 1.2, 30);
         // The harvest: every piece stands on the bed or on its neighbours
         var s = p.fruit / 100, x0 = mx - 5;
-        function pumpkin(c, r, name, color) { var e = ell(c, [r, r * 0.82, r]); F.on(name).add(name, function (x, y, z) { var d = e(x, y, z); return d > 3 ? d : d + r * 0.11 * Math.pow(Math.abs(Math.cos(Math.atan2(x - c[0], z - c[2]) * 4)), 5) - 0.2; }, color); F.add('stems', cap([c[0], c[1] + r * 0.6, c[2]], [c[0] + r * 0.18, c[1] + r * 1.12, c[2]], r * 0.17, r * 0.12), '#4f7a35', { fine: 0.4 }); }
-        function apple(c, r, color, name) { F.on(name).add(name, function (x, y, z) { var a = Math.hypot(x - c[0], z - c[2]); return Math.hypot(a, (y - c[1]) * (1 + 0.012 * a)) - r + 1.5 * Math.exp(-a * a / (r * 0.9)) * (y > c[1] ? 1 : 0); }, color); F.add('stems', cap([c[0], c[1] + r * 0.6, c[2]], [c[0] + 1, c[1] + r * 1.25, c[2]], 0.9, 0.8), '#4f7a35', { fine: 0.35 }); F.add('leaves', put(ell([3.6, 0, 0], [3.6, 0.9, 1.9]), [c[0] + 0.6, c[1] + r * 1.02, c[2]], 28), '#5fae4a', { fine: 0.35 }); }
-        function pear(c, r) { F.on('pear').add('pear', any([ball(c, r), ball([c[0], c[1] + r * 1.05, c[2]], r * 0.58)], r * 0.7), '#b9cf4a'); F.add('stems', cap([c[0], c[1] + r * 1.5, c[2]], [c[0] + 0.8, c[1] + r * 1.95, c[2]], 0.9, 0.8), '#4f7a35', { fine: 0.35 }); }
-        function grapes(c, r) { var l = []; [[0, 0, 0], [1.6, 0, 0.3], [0.7, 0, 1.5], [-0.8, 0, 1.2], [2.3, 0, 1.7], [1.5, 0, 2.8], [0.1, 0, 2.7], [0.7, 1.2, 0.6], [1.5, 1.2, 1.5], [0, 1.15, 1.5], [0.8, 1.15, 2.3], [0.8, 2.1, 1.4]].forEach(function (q) { l.push(ball([c[0] + q[0] * r, c[1] + q[1] * r, c[2] + q[2] * r], r)); }); F.on('grapes').add('grapes', any(l), '#7b3fa0', { fine: 0.42 }); F.add('stems', cap([c[0] + 0.8 * r, c[1] + 2.6 * r, c[2] + 1.4 * r], [c[0] + 0.4 * r, c[1] + 4 * r, c[2] + 1 * r], 0.9, 0.8), '#4f7a35', { fine: 0.35 }); }
-        function corn(c, r, turn) { var f = put(function (x, y, z) { var a = Math.atan2(y, x), q = Math.hypot(x, y), e = Math.sqrt(Math.max(1 - Math.pow(clamp(z / 17, -1, 1), 4), 0.02)); return Math.max(q - r * e - 0.55 * Math.abs(Math.cos(a * 6)) * Math.abs(Math.cos(z * 1.35)), Math.abs(z) - 17) * 0.8; }, c, 0, 1, 0, turn); F.on('corn').add('corn', f, '#ffd23f', { fine: 0.42 }); F.add('husk', put(any([ell([-r * 0.6, 0, 9], [r * 0.8, r * 0.95, 11]), ell([r * 0.6, 0, 9], [r * 0.8, r * 0.95, 11]), cap([0, 0, 14], [0, 0, 21], r * 0.6, 1.6)]), c, 0, 1, 0, turn), '#8fbf5a', { fine: 0.45 }); }
-        var n = p.fruits;
-        if (n > 0) pumpkin([x0 + 6, 9 * s, 4], 11.5 * s, 'pumpkin', '#f28c28');
-        if (n > 1) apple([x0 + 19 * s + 3, 6.4 * s, -5 * s], 7.2 * s, '#d7263d', 'apple');
-        if (n > 2) grapes([x0 + 15 * s + 3, 3 * s, 9 * s], 3.6 * s);
-        if (n > 3) corn([x0 - 4 * s, 4.4 * s, 23 * s + (R - 21) * 0.7], 4.9 * s, 68);
-        if (n > 4) pear([x0 + 5, 7 * s, -11.5 * s], 7.4 * s);
-        if (n > 5) apple([x0 + 4, 9 * s + 14.4 * s, -1], 6.2 * s, '#8fbf3f', 'greenApple');
-        if (n > 6) pumpkin([x0 + 30 * s, 5.4 * s, 4 * s], 6.8 * s, 'miniPumpkin', '#fdf1d6');
+        function stem(c, h, col) { F.add('stems', cap([c[0], c[1] + h * 0.8, c[2]], [c[0] + 1, c[1] + h + 4 * s, c[2]], 1, 0.9), col || '#6b4226', { fine: 0.35 }); }
+        function fruit(name, sculpt, at, k, color, h, leaf, turn) { var c = [at[0], Math.max(at[1], 0), at[2]]; F.on(name).add(name, model(sculpt, c, k, 0, 0, turn || 0), color, { foot: c[1] < 1 ? 1 : 0, reach: 0.8, fine: 0.48 }); if (h) stem(c, h * k); if (leaf) F.add('leaves', model('leaf-plain', [c[0] + 0.6, c[1] + h * k + 1.4, c[2]], 0.34 * s, -62, 0, 20), '#5fae4a', { fine: 0.35, drop: 4 }); }
+        function bloom(name, sculpt, at, k, color, heart) { var lie = function (f) { return put(f, at, 0, k, -62, 14); }; F.on(name).add(name, lie(blend(sculpt)), color, { fine: 0.42, reach: 0.8, drop: 12 }); if (heart) F.add('hearts', lie(ell([0, 0, 1.6], [4.4, 4.4, 2.6])), heart, { fine: 0.4 }); }
+        var n = p.fruits, baker = p.fill === 1, garden = p.fill === 2, front = [x0 + 30 * s, 0, 4 * s];
+        if (n > 0) pumpkinAt(F, 'pumpkin', [x0 + 6, 0, 3], 13.6 * s, '#f28c28');
+        if (n > 1) { if (garden) bloom('sunflower', 'sunflower', [x0 + 19 * s + 3, 8 * s, -7 * s], 0.78 * s, '#ffc93c', '#6b4226'); else if (baker) fruit('bread', 'bread', [x0 + 20 * s + 3, 0, -8 * s], 0.95 * s, '#d99a4e'); else fruit('apple', 'apple', [x0 + 19 * s + 3, 0, -6 * s], 0.98 * s, '#d7263d', 11, true); }
+        if (n > 2) { F.on('grapes').add('grapes', model('grapes', [x0 + 18 * s + 3, 0, 12 * s], 0.98 * s), p.fill ? '#8fbf3f' : '#7b3fa0', { fine: 0.45, foot: 1.4, reach: 0.8 }); F.add('stems', cap([x0 + 18 * s + 3, 12 * s, 12 * s], [x0 + 19 * s + 3, 18 * s, 12 * s], 1, 0.9), '#6b4226', { fine: 0.35 }); }
+        if (n > 3) { if (baker) F.on('wheat').add('wheat', any([-1, 0, 1].map(function (i) { return model('wheat', [x0 - 6 * s, 1.2, 25 * s + (R - 21) * 0.7], [1.25, 1.1, 1.6], -78 + i * 13, 0); }).map(function (f) { return f; })), '#e8b84a', { fine: 0.42 }); else cornAt(F, [x0 - 4 * s, 5.4 * s, 24 * s + (R - 21) * 0.7], 1.02 * s, 0, 246); }
+        if (n > 4) { if (garden) bloom('daisy', 'daisy', [x0 + 7, 8 * s, -15 * s], 0.8 * s, '#ffffff', '#ffc93c'); else fruit('pear', 'pear', [x0 + 6, 0, -14 * s], 0.95 * s, baker ? '#e0902a' : '#b9cf4a', 20, !baker); }
+        if (n > 5) { if (garden) bloom('rose', 'rose', [x0 + 14 * s, 15 * s, 3], 0.95 * s, '#e2556a'); else fruit(baker ? 'gourd' : 'greenApple', baker ? 'gourd' : 'apple', [x0 + 17 * s, 11.4 * s, 3 * s], 0.8 * s, baker ? '#f2c14e' : '#8fbf3f', baker ? 0 : 11, false, -40); }
+        if (n > 6) pumpkinAt(F, 'miniPumpkin', [front[0] + 3, 0, front[2]], 8.6 * s, '#fdf1d6');
+        if (p.face && n > 6) { F.on('miniPumpkin'); faceOn(F, p.face, front[0] + 3, 5.2 * s, 9 * s); }
         // Autumn leaves flat on the bed
-        if (p.leaves) { var lf = baked(leafShape(), -14, -14, 14, 14, 0.25); [[x0 + 24 * s, 17 * s, 20, '#c8452b'], [x0 + 8 * s, -23 * s, 130, '#e0902a'], [x0 + 32 * s, -9 * s, 250, '#c8452b']].forEach(function (q, i) { var c = Math.cos(q[2] * TAU / 360), t = Math.sin(q[2] * TAU / 360); F.on('leaf' + i).add(i === 1 ? 'goldLeaf' : 'redLeaves', function (x, y, z) { var a = x - q[0], b = z - q[1], d = lf(c * a + t * b, c * b - t * a); return Math.max(d, y - 1.7 + 0.5 * clamp(1 + d, 0, 1)); }, q[3], { fine: 0.4 }); }); }
+        if (p.leaves) [[x0 + 38 * s, 13 * s, -100, '#c8452b', 'leaf-maple', 'redLeaves'], [x0 + 10 * s, -20 * s, 170, '#e0902a', 'leaf-oak', 'goldLeaf'], [x0 + 34 * s, -9 * s, 110, '#c8452b', 'leaf-maple', 'redLeaves']].forEach(function (q, i) { F.on('leaf' + i).add(q[5], put(model(q[4], [0, 0, 0], [0.95, 0.95, 0.7], q[2]), [q[0], 0.7, q[1]], 0, 1, -90), q[3], { fine: 0.4 }); });
+        F.on('horn'); stickOn(F, p, solid);
         return F.done();
       }
-      function leafShape() { var h = [[0, 11], [1.6, 7], [4, 8], [3.6, 4.6], [9.4, 6], [8, 3], [10.8, 1], [5.6, -1.8], [6, -4], [1, -3.4], [0.7, -10.5]]; return poly2(h.concat(h.slice(1).reverse().map(function (q) { return [-q[0], q[1]]; }))); }
       //#page
       holidayPage({
         code: 'MM-018', category: 'FALL // HARVEST', title: 'Cornucopia', fileName: 'Cornucopia', minFrame: 110,
-        partNames: { horn: 'Horn', rim: 'Braided rim', bow: 'Bow', pumpkin: 'Pumpkin', miniPumpkin: 'Little pumpkin', apple: 'Red apple', greenApple: 'Green apple', pear: 'Pear', grapes: 'Grapes', corn: 'Corn', husk: 'Corn husk', stems: 'Stems', leaves: 'Fruit leaves', redLeaves: 'Red leaves', goldLeaf: 'Gold leaf' },
-        styles: { cats: [{ key: 'pattern', label: 'Texture' }, { key: 'scheme', label: 'Horn color' }, { key: 'bow', label: 'Bow' }, { key: 'leaves', label: 'Leaves' }] },
+        partNames: { horn: 'Horn', rim: 'Braided rim', bow: 'Bow', bread: 'Bread', wheat: 'Wheat', gourd: 'Gourd', sunflower: 'Sunflower', daisy: 'Daisy', rose: 'Rose', hearts: 'Flower middles', crow: 'Crow', crowBeak: 'Crow beak', crowEyes: 'Crow eyes', crowPupils: 'Crow pupils', robin: 'Robin', robinBelly: 'Robin belly', robinEyes: 'Robin eyes', robinBeak: 'Robin beak', eyes: 'Eyes', shine: 'Eye sparkle', mouth: 'Smile', blush: 'Cheeks', pumpkin: 'Pumpkin', miniPumpkin: 'Little pumpkin', apple: 'Red apple', greenApple: 'Green apple', pear: 'Pear', grapes: 'Grapes', corn: 'Corn', husk: 'Corn husk', stems: 'Stems', leaves: 'Fruit leaves', redLeaves: 'Red leaves', goldLeaf: 'Gold leaf' },
+        styles: { view: [20, 14], hint: 'Pick the horn, what spills out and a guest', cats: [{ key: 'fill', label: 'Harvest' }, { key: 'guest', label: 'Guest on the horn' }, { key: 'face', label: 'Little pumpkin face' }, { key: 'pattern', label: 'Texture' }, { key: 'scheme', label: 'Horn color' }, { key: 'bow', label: 'Bow' }, { key: 'leaves', label: 'Leaves' }] },
+        paints: [['Horn', 'cHorn'], ['Bow', 'cBow'], ['Pumpkin', 'cPumpkin']],
+        stickers: { on: /^(horn|pumpkin)$/, sizes: [4, 20, 9], shapes: [['heart', 'Heart'], ['star', 'Star'], ['flower', 'Flower'], ['dot', 'Dot']] },
+        tap: function () { Stage.knock([392, 523, 440, 587]); Stage.burst(['leaf', 'heart'], undefined, 9); return false; },
         parameters: [
-          opt('Style', 'pattern', 'Horn texture', ['Basket weave', 'Rope coils', 'Ribbed', 'Smooth'], 0), opt('Style', 'scheme', 'Horn color', ['Wicker', 'Dark wood', 'Straw', 'Terracotta'], 0), opt('Style', 'bow', 'Ribbon bow', ['Off', 'On'], 1), sizeParam(),
+          opt('Style', 'fill', 'Harvest', ['Fruit and corn', 'Bread and wheat', 'Garden flowers'], 0), opt('Style', 'guest', 'Guest on the horn', ['Nobody', 'Crow', 'Robin'], 0), opt('Style', 'face', 'Little pumpkin face', ['None', 'Sparkly eyes', 'Happy eyes', 'Sleepy eyes'], 1, function (p) { return p.fruits > 6; }),
+          opt('Style', 'pattern', 'Horn texture', ['Basket weave', 'Rope coils', 'Ribbed', 'Smooth'], 0), opt('Style', 'scheme', 'Horn color', ['Wicker', 'Dark wood', 'Straw', 'Terracotta'], 0), opt('Style', 'bow', 'Ribbon bow', ['None', 'Red', 'Gold', 'Olive'], 1), sizeParam(),
           num('Horn', 'len', 'Horn length', 80, 130, 100), num('Horn', 'mouth', 'Mouth size', 85, 125, 100), num('Horn', 'curl', 'Tail curl', 50, 160, 110), num('Horn', 'weave', 'Texture depth', 30, 140, 100, '%', 5, function (p) { return p.pattern < 3; }),
           num('Harvest', 'fruits', 'Fruit and vegetables', 0, 7, 7, ''), num('Harvest', 'fruit', 'Fruit size', 80, 115, 100), opt('Harvest', 'leaves', 'Autumn leaves', ['Off', 'On'], 1)
         ],
-        presets: [['Full harvest', {}], ['Rope horn', { pattern: 1, scheme: 2, bow: 0 }], ['Long and curly', { len: 125, curl: 155, pattern: 2, scheme: 1, fruits: 5 }], ['Small favor', { size: 60, fruits: 3, leaves: 0, bow: 0 }], ['Terracotta', { scheme: 3, pattern: 3, fruits: 6 }], ['Empty horn', { fruits: 0, leaves: 0 }]]
+        presets: [['Full harvest', {}], ['Rope horn', { pattern: 1, scheme: 2, bow: 0 }], ['Long and curly', { len: 125, curl: 155, pattern: 2, scheme: 1, fruits: 5 }], ['Small favor', { size: 60, fruits: 3, leaves: 0, bow: 0 }], ['Terracotta', { scheme: 3, pattern: 3, fruits: 6 }], ['Bread basket', { fill: 1, bow: 2, pattern: 1 }], ['Garden horn', { fill: 2, scheme: 2, bow: 3, guest: 2 }], ['Crow on watch', { guest: 1, scheme: 1, face: 3, bow: 0 }], ['Empty horn', { fruits: 0, leaves: 0 }]]
       }, buildCornucopia);

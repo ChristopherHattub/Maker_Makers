@@ -7,7 +7,11 @@
       function hatOn(F, kind, lay, c) {
         c = c || [];
         var r = { reach: 0.75, drop: 9 }, fine = { fine: 0.42, reach: 0.65, drop: 6 }, crisp = { fine: 0.36 };
-        function add(n, f, color, o) { F.add(n, lay(f), color, o || r); }
+        // c.under: a brim that grows out of the head at 45 degrees, for a hat high above everything else
+        function add(n, f, color, o) {
+          if (c.under && (n === 'hatBrim' || n === 'hat' && kind !== 'witch') && /straw|cowboy|witch|top|boater|pilgrim/.test(kind)) { var bare = f, lo = c.under; f = function (x, y, z) { var q = Math.hypot(x, z), slope = ((q - 10) * 0.95 + lo - y) * 0.72; return Math.max(Math.min(bare(x, y, z), Math.max(q - 17, y - 0.4)), slope); }; }
+          F.add(n, lay(f), color, o || r);
+        }
         if (kind === 'witch') { add('hat', model('hat-crooked', [0, 0.6, 0]), c[0] || '#33264f'); add('hatBrim', model('brim-wavy', [0, 0.6, 0], [c.brim || 0.82, 0.8, c.brim || 0.82]), c[0] || '#33264f'); add('hatBand', band10(1.4, 4.6, 10.9, 10.4), c[1] || '#f28c28'); }
         if (kind === 'party') { // a paper cone with a swirl and a pompom
           add('hat', lathe([[0, -3], [9, -1], [9, 0.6], [0.8, 23], [0, 23.4]]), c[0] || '#ff8fc0');
