@@ -17,6 +17,10 @@ Layout (starting set of elements), width, height, thickness, corner roundness, b
 - **Edit**: the selected element has its own sliders (text, font, size, slide distance, scale marks, rotate in 15 degree steps, move left/right and up/down), Duplicate and Delete (the Delete key works too). Undo, Reset to layout and Remove all are at the bottom. **Look from above** (also done the first time the tab opens) puts the camera over the panel.
 - The tab shows a warning when elements overlap (they would print as one lump and the moving parts would jam), when text strokes are thinner than about 0.9 mm, or when an element reaches past the panel edge.
 
+## Sliding the checks on screen
+
+Outside the Elements tab, a tap on a check slides it to the other end of its rail, and a tap on a slider or progress bar slides the chip there (`slideTap` and `slideFrame`). This is only shown: the saved model keeps every chip at the start end.
+
 ## How the print-in-place parts work
 
 All of them are the same trick as the Vehicle Generator (v1 Sedan Maker) axles: a **mushroom-section post** on the panel (a neck that flares out at about 50 degrees from flat and closes to a narrow flat top, so no face is steeper than 40 degrees from vertical) and a **chip or knob** whose cavity is that same shape pushed out by the clearance. The chip's bottom lips sit under the flare, so it cannot lift off, and nothing needs support: the flare undersides are gentle slopes and the cavity roof is a bridge only about 1.3 mm wide.

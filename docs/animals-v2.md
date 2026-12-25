@@ -35,6 +35,7 @@ The first-version Articulated Snake (80) and Articulated Fish (81) are archived 
 | File in `tools/animals-v2/` | Role |
 | --- | --- |
 | `figure.js` | The kit on top of `tools/flexi-v2/kit.js` and `wardrobe.js`: `Fig`, poses (`quad`), faces, ears, wings, patches and the code that fits the wardrobe. |
+| `clay.js` | The figure as one skin for the Sculpt tab: pieces moved by matrices, melted together, coloured by cutting ([sculpt-mode.md](sculpt-mode.md)). |
 | `figure-page.js` | `figurePage()` turns an animal's description into its page: sliders, presets, looks, reactions, stage motion. |
 | `<name>.js` | The animal: `WARDROBE`, `PAINTS` and its shape. |
 | `<name>-page.js` | Its settings, presets, colour sets for Surprise me, part names and card framing. |

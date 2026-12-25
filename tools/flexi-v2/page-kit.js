@@ -23,7 +23,7 @@
           var old = state, slots = 0;
           state = Object.assign({}, p);
           if (!old || !Pet.live()) return;
-          var changed = Object.keys(state).filter(function (k) { return state[k] !== old[k]; });
+          var changed = Object.keys(state).filter(function (k) { return k !== 'clay' && state[k] !== old[k]; });
           if (!changed.length) return;
           o.wardrobe.forEach(function (w) {
             if (changed.indexOf(w.id) < 0) return;
@@ -54,6 +54,7 @@
           function note(key, q) { var b = box[key] || (box[key] = [BIG, BIG, BIG, -BIG, -BIG, -BIG]); for (var a = 0; a < 3; a++) { if (q[a] < b[a]) b[a] = q[a]; if (q[a + 3] > b[a + 3]) b[a + 3] = q[a + 3]; } }
           var out = r.entries.map(function (e) {
             var slot = o.slotOf(e.name), n = { name: e.name, color: e.color, singlePart: true, bone: e.bone };
+            if (e.piece) { n.sculptPiece = e.piece; if (e.smoothGroup) n.smoothGroup = e.smoothGroup; }
             note('b' + e.bone, e.box); if (slot) note('s' + slot + (e.bone === 'footL' ? 'L' : ''), e.box);
             parts[e.name] = { bone: e.bone, slot: slot };
             if (e.positions) n.positions = e.positions; else { n.mesh = e.mesh; lazyPositions(n); }
@@ -64,6 +65,7 @@
           function piv(j) { return [j.c[0] * r.k + r.off[0], j.c[1] * r.k + r.off[1], j.c[2] * r.k + r.off[2]]; }
           view = Object.assign({ off: r.off, k: r.k, parts: parts, mid: mid, slotMid: slotMid, eyeY: L.eye[1] * r.k + r.off[1] }, o.skeleton(L, piv, r.p));
           react(r.p);
+          if (o.clay) o.clay.arrived(L.clay || null, r.k, r.off);
           Pet.setRig(view);
           return cache = out;
         }
@@ -86,17 +88,21 @@
         function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
         // The engine's cfg.buildLater: true when the model for p will arrive through done(entries, finished), false to call build() at once.
         var started = null;
+        // What the Sculpt tab wants done to the figure travels with the settings, so the background builders and their memory need nothing else.
+        function clayed(p) { var c = o.clay && o.clay.spec(); return c ? Object.assign({}, p, { clay: c }) : p; }
         function buildLater(p, api, done) {
           if (!started) { started = api; watchSliders(api); fine = builder(o.build, got, failed); rough = fine && builder(o.build, got, failed); }
           later = done;
+          p = clayed(p);
           var key = JSON.stringify(p), old = state;
           if (!fine || !rough || (key === shown.key && !shown.draft)) return false;
           var q = { seq: ++seq, p: JSON.parse(key), draft: false }, live = Pet.live() && old;
           if (live) { dress.sync(); Pet.bump(1); }
           // Clothes and colours take a moment. For anything that changes the body a rough model comes first.
-          var body = !old || Object.keys(q.p).some(function (k) { return q.p[k] !== old[k] && !o.wear[k.replace(/(Color|Trim)$/, '')] && o.paints.indexOf(k) < 0; });
-          if (!dragging) fine.ask(q);
-          if (dragging || body) rough.ask(Object.assign({}, q, { draft: true }));
+          var body = !old || Object.keys(q.p).some(function (k) { return (k === 'clay' ? JSON.stringify(q.p[k]) !== JSON.stringify(old[k]) : q.p[k] !== old[k]) && !o.wear[k.replace(/(Color|Trim)$/, '')] && o.paints.indexOf(k) < 0; });
+          var quick = dragging || (o.clay && o.clay.moving());
+          if (!quick) fine.ask(q);
+          if (quick || body) rough.ask(Object.assign({}, q, { draft: true }));
           return true;
         }
 
@@ -152,6 +158,7 @@
             dial(o.face, 'Fit', 'holdSize', 'Held item size', 80, 125, { tab: 'dress', showIf: function (p) { return p.hold > 0; } })],
           buildLater: buildLater,
           build: function (p) {
+            p = clayed(p);
             var key = JSON.stringify(p), draft = dragging && !fine && Pet.live();
             if (cache && !draft && key === shown.key && !shown.draft) return cache;
             shown = { seq: ++seq, key: key, draft: draft }; // answers still on their way are out of date

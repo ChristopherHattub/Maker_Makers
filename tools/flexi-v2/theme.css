@@ -1,4 +1,4 @@
-/* Pet shop theme: sky-blue panels and stage for the dress-up flexi animals. */
+/* Pet shop theme: sky-blue panels and stage for the dress-up articulated animals. */
 @font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
 body.mm-soft.petshop {
   --s-bg: #e2f0ff; --s-panel: #fafdff; --s-panel-a: rgba(250, 253, 255, 0.97); --s-accent: #1c62c2; --s-accent-dim: rgba(60, 130, 220, 0.4);

@@ -98,7 +98,8 @@
           podium.scale.setScalar(rig.podium || 1);
           env.hemi.groundColor.set(printing ? '#1e293b' : '#c3d8ee');
           var lit = document.getElementById('mm-light-modes'), disp = document.getElementById('mm-view-modes');
-          still = printing || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
+          var sculpting = document.getElementById('mm-tab-sculpt') && document.getElementById('mm-tab-sculpt').getAttribute('aria-selected') === 'true'; // the brushes need a figure that stands still
+          still = printing || sculpting || (lit && lit.value === 'flat') || (disp && disp.value !== 'solid'); // outlines are drawn for the resting pose
           if (still && rig.chain) env.modelGroup.position.set(0, 0, 0); // a chain is only curled up while it plays
           else env.modelGroup.position.set(-rig.off[0], 0, -rig.stand - (printing ? 0 : 5)); // feet on the middle of the cake
           sqV += (-170 * sq - 11 * sqV) * dt; sq = clamp(sq + sqV * dt, -0.2, 0.2);
@@ -128,7 +129,7 @@
           var B = {}, kids = env.modelGroup.children, x0 = rig.off[0], z0 = rig.stand;
           if (o) {
             var root = new T.Matrix4(), sy = 1 + sq + o.puff * 0.4, sx = 1 - sq * 0.55 + o.puff * 0.6;
-            root.makeTranslation(0, o.y, 0);
+            root.makeTranslation(0, rig.grounded ? 0 : o.y, 0); // a snake doesn't jump
             about(root, [x0, 0, z0], 0, o.yaw + (rig.turn || 0), o.roll);
             M.b.makeTranslation(x0, 0, z0); root.multiply(M.b); M.b.makeScale(sx, sy, sx); root.multiply(M.b); M.b.makeTranslation(-x0, 0, -z0); root.multiply(M.b);
             B = rig.pose(o, root, about, t);

@@ -1235,6 +1235,58 @@
             e.preventDefault(); deleteSel(apiRef);
           });
         }
+        // ---- tap a check or a chip in the 3D view and it slides along its rail, as it will on the wall. On screen only: the model that is saved keeps its chips at the start. ----
+        var slides = {}, slidOf = null, slidGroups = [], slidAt = 0;
+        function slideTap(point, api) {
+          apiRef = apiRef || api;
+          var p = apiRef && apiRef.params, i;
+          if (!p || tabActive()) return false;
+          for (i = items.length - 1; i >= 0; i--) {
+            var it = items[i];
+            if (!/checkbox|slider|progress/.test(it.type) || !hitItem(it, point.x, -point.z, p, 1)) continue;
+            var s = slides[it.id] || (slides[it.id] = { u: 0, to: 0 });
+            if (it.type === 'checkbox') s.to = s.to ? 0 : 1;
+            else { var q = localPoint(it, point.x, -point.z)[0] / it.len + 0.5; s.to = Math.abs(q - s.to) < 0.12 ? 0 : Math.max(0, Math.min(1, q)); }
+            return true;
+          }
+          return false;
+        }
+        function slideFrame() { // true while something slides
+          var group = stageCtx && stageCtx.modelGroup, now = performance.now(), dt = Math.min(0.05, (now - slidAt) / 1000), moving = false;
+          slidAt = now;
+          if (!group || !Object.keys(slides).length) return false;
+          var chips = group.children.filter(function (m) { return m.name === 'chips'; })[0], fresh = chips && chips.geometry !== slidOf;
+          if (!chips) return false;
+          if (fresh) { // a new model: find the points of every chip
+            slidOf = chips.geometry; slidGroups = [];
+            group.children.forEach(function (m) {
+              if (m.name !== 'chips' && m.name !== 'marks') return;
+              var T = stageCtx.THREE, at = m.geometry.getAttribute('position'), rest = new Float32Array(at.array), of = {};
+              m.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(rest), 3)); // the model itself keeps its own points
+              items.forEach(function (it) {
+                if (!/checkbox|slider|progress/.test(it.type)) return;
+                var cd = chipDims(it), l = of[it.id] = [];
+                for (var i = 0; i < rest.length; i += 3) { var q = localPoint(it, rest[i], -rest[i + 2]); if (Math.abs(q[0] + it.len / 2) < cd.L / 2 + 0.05 && Math.abs(q[1]) < cd.W / 2 + 0.6) l.push(i); }
+              });
+              slidGroups.push({ mesh: m, rest: rest, of: of });
+            });
+          }
+          items.forEach(function (it) {
+            var s = slides[it.id];
+            if (!s || !s.u && !s.to) return;
+            var go = Math.abs(s.to - s.u) > 0.002;
+            if (go) { s.u += (s.to - s.u) * Math.min(1, dt * 9); moving = true; } else if (s.u !== s.to) { s.u = s.to; go = true; }
+            if (!go && !fresh) return;
+            var a = it.angle * DEG, dx = Math.cos(a) * it.len * s.u, dz = -Math.sin(a) * it.len * s.u;
+            slidGroups.forEach(function (g) {
+              var at = g.mesh.geometry.getAttribute('position'), l = g.of[it.id];
+              if (!l || !l.length) return;
+              l.forEach(function (i) { at.array[i] = g.rest[i] + dx; at.array[i + 2] = g.rest[i + 2] + dz; });
+              at.needsUpdate = true;
+            });
+          });
+          return moving;
+        }
         // Camera straight above the panel, the view for placing things. Done once when the Elements tab first opens, and by its button.
         var topShown = false;
         function topView() {
@@ -1281,7 +1333,7 @@
         }
 
         return {
-          LAYOUTS: LAYOUTS, build: build, picture: picture, attach: attachStage, frame: onFrame, active: tabActive, sections: { rail: railSection, chip: chipSection, pin: pinProfile, knob: knobProfile, chipTopY: chipTopY },
+          LAYOUTS: LAYOUTS, build: build, picture: picture, attach: attachStage, frame: onFrame, slideTap: slideTap, slide: slideFrame, active: tabActive, sections: { rail: railSection, chip: chipSection, pin: pinProfile, knob: knobProfile, chipTopY: chipTopY },
           mount: function (container, api) { apiRef = api; tabBody = container; mountTab(container, api); }, know: function (api) { apiRef = apiRef || api; },
           reset: function () { lastLayout = -1; }, testSetup: function (params) { lastLayout = -1; ensureLayout(params); sampler(params); },
           state: { get: function () { return { items: items, nextId: nextId, layout: lastLayout }; }, set: function (v) {
@@ -1312,12 +1364,13 @@
         return Object.assign(p, { 3: { width: 150, height: 160 }, 5: { height: 180 }, 7: { width: 180, height: 110 }, 8: { height: 180 } }[p.layout]);
       }
       var style = styleTab({
-        looks: LOOKS, paints: PAINTS, own: function (p, k) { return OWN[k]; }, hint: 'Drag the pieces around in the Elements tab', view: [0, 62], sheet: '../assets/style-cards/' + PAGE + '.webp',
+        looks: LOOKS, paints: PAINTS, own: function (p, k) { return OWN[k]; }, hint: 'Tap a check to slide it. Move the pieces in the Elements tab', view: [0, 62], sheet: '../assets/style-cards/' + PAGE + '.webp',
         cats: [{ key: 'layout', label: 'Layout', items: Wall.LAYOUTS }, { key: 'hang', label: 'Hanging', items: HANGS, only: /plate|rim/, with: { height: 120, holeD: 8, cPanel: C.sage } }],
         base: function () { return Object.assign({}, BASE); },
         picture: function (p, got) { var r = { entries: Wall.picture(sized(Object.assign({}, p))).map(function (e) { return { name: e.name, color: paintOf(p, e.name), mesh: placedMesh(e.positions, [0, 0, 0]) }; }) }; if (got) got(r); return r; },
         surprise: function () { var l = LOOKS[Math.floor(Math.random() * LOOKS.length)].values, v = {}; Object.keys(OWN).forEach(function (k) { v[k] = l[k]; }); return Object.assign(v, sized({ width: 140, height: 170, layout: Math.floor(Math.random() * Wall.LAYOUTS.length) }), { corner: Math.floor(Math.random() * 30), hang: 1 + Math.floor(Math.random() * 2) }); }
       });
+      style.tab.onPick = function (hit, api) { if (hit && hit.point && Wall.slideTap(hit.point, api)) Stage.knock([520]); };
       window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
       function build(p) {
         var out = Wall.build(p), w = p.width / 2, h = p.height / 2, all = [-w, 0, -h, w, p.thick + 8, h], bone = {};
@@ -1342,7 +1395,7 @@
         presets: [{ label: 'Default (to-do list)', values: Object.assign({}, BASE) }].concat(LOOKS, [{ label: 'Loose fit', values: Object.assign({}, BASE, { clearance: 0.45, gap: 0.35 }) }]),
         tabs: [style.tab, { id: 'elements', label: 'Elements', hint: 'Drag elements to move them, or drag a tile in from the tab', mount: Wall.mount }],
         onStage: function (e) { Stage.start(e); Wall.attach(e); },
-        onFrame: function () { Wall.frame(); return Stage.frame(); },
+        onFrame: function () { Wall.frame(); var sliding = Wall.slide(), staged = Stage.frame(); return sliding || staged; },
         embedState: Wall.state, testSetup: Wall.testSetup, sections: Wall.sections, // sections: the print-in-place outlines, for the clearance test in docs/wall-panel.md
         build: build
       };

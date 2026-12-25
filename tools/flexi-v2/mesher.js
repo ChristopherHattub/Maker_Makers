@@ -7,9 +7,11 @@
       function pack(made, p, light) {
         var list = made.rig.entries, k = p.size / 100, lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG], i, c;
         list.forEach(function (e) { var t = e.tris; for (i = 0; i < t.length; i++) { c = i % 3; if (t[i] < lo[c]) lo[c] = t[i]; if (t[i] > hi[c]) hi[c] = t[i]; } });
-        var off = [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k];
+        // a figure being sculpted stays where it stood, so nothing jumps under the cursor
+        var off = p.clay && p.clay.off ? p.clay.off.map(function (v) { return v * k; }) : [-(lo[0] + hi[0]) / 2 * k, -lo[1] * k, -(lo[2] + hi[2]) / 2 * k];
         return { k: k, off: off, L: made.L, entries: list.map(function (e) {
           var t = e.tris, box = [BIG, BIG, BIG, -BIG, -BIG, -BIG], out = { name: e.name, bone: e.bone, color: e.color, box: box, tris: t };
+          if (e.piece) { out.piece = e.piece; if (e.skin) out.smoothGroup = 'clay'; }
           for (i = 0; i < t.length; i += 90) for (c = 0; c < 3; c++) { var q = t[i + c] * k + off[c]; if (q < box[c]) box[c] = q; if (q > box[c + 3]) box[c + 3] = q; }
           if (!light) {
             var s = out.positions = new Float32Array(t.length);

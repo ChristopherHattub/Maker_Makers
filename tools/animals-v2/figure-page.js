@@ -5,6 +5,7 @@
       //   cards: true for picture cards instead of menus in the Parametric tab, cardShots: { setting: frame }, cardBase: { setting: values the picture needs },
       //   looks: [[label, wardrobe values], ...], parts: extra part names, shots: { slot: frame }, surprise(), often }
       function figurePage(o) {
+        var SCULPT = null; // the Sculpt tab, handed over by the engine
         var W = o.wardrobe, wear = looksFor(W), F = Object.assign({ size: 100, headSize: 100, chub: 100, eyes: 0, eyeSize: 100, eyeGap: 100, brows: 1, mouth: 1, blush: 1 }, o.face), paints = Object.keys(o.paints);
         paints.forEach(function (k) { F[k] = -1; });
         o.params.forEach(function (q) { if (o.paints[q.key] || o.wardrobe.some(function (w) { return w.id === q.key; })) throw new Error('setting and colour share the name ' + q.key); if (F[q.key] === undefined) F[q.key] = q.value; else q.value = F[q.key]; });
@@ -28,6 +29,7 @@
             stand: piv({ c: [0, 0, L.mid || 0] })[2], turn: L.turn === undefined ? -0.42 : L.turn, podium: Math.max(0.8, (L.wide || 46) * L.size / 52),
             pose: function (o, root, about, t) {
               var B = { body: root }, live = Pet.dancing() ? 1 : 0;
+              if (L.clay) return B; // sculpted: one skin, which moves as a whole
               J.forEach(function (j) {
                 var m = (B[j.on] || root).clone(), k = j.k, a = clamp(o.waist, -0.2, 0.2);
                 if (j.kind === 'head') about(m, j.p, clamp(o.nod, -0.2, 0.2) * 0.4 * k, clamp(o.yawHead, -0.4, 0.4) * 0.45 * k, clamp(o.head, -0.25, 0.25) * 0.36 * k);
@@ -53,6 +55,7 @@
           q.cardPic = function (node, c) { page.picture('opt-' + q.key + c.value, node); };
         });
         var page = petPage({
+          clay: { spec: function () { return SCULPT && SCULPT.claySpec(); }, moving: function () { return !!SCULPT && SCULPT.state.draft; }, arrived: function (c, k, off) { if (SCULPT) SCULPT.clayArrived(c, k, off); } },
           options: options, pet: o.pet, wardrobe: W, wearLook: wear, looks: LOOKS, face: F, paints: paints, chest: 'body', build: o.build, slotOf: slotOf, inPlace: /^$/, skeleton: skeleton, react: REACT, wear: WEAR,
           extras: [{ id: 'colors', label: 'Colours', colors: paints.map(function (k) { return [o.paints[k][0], k, function (p) { return naturalHue(o.paints, k, p[o.kinds]); }]; }) }],
           shot: function (s) { return shots[s]; },
@@ -66,6 +69,7 @@
         }, WORN, legParts({ toes: 'toes' }), o.parts);
         ['FL', 'FR', 'HL', 'HR'].forEach(function (q) { parts['marksLeg' + q] = parts['leg' + q] + ' markings'; parts['toesLeg' + q] = parts['leg' + q] + ' toes'; });
         window.MM_GENERATOR = {
+          sculpt: { kit: 'clay', start: function (s) { SCULPT = s; } }, // pieces that can be moved and melt back together, see clay.js
           code: o.code, category: o.category + ' // DRESS UP', title: o.title, fileName: o.fileName, customStage: true, minFrame: 150, coloredTabs: ['dress'],
           defaultColor: COLORS[naturalHue(o.paints, paints[0], 0)][1], palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }), partNames: parts,
           parameters: o.params.filter(function (q) { return q.first; }).concat([dial(F, 'Body', 'size', 'Size', 60, 180), dial(F, 'Body', 'chub', 'Chubbiness', 88, 118), dial(F, 'Head', 'headSize', 'Head size', 85, 120)],
