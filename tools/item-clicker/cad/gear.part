@@ -1,0 +1,15 @@
+partdown 3
+part "Gear knob" {
+  material "PLA"
+  color "#f2b134"
+  made by print(walls: 4, infill: 40)
+  // prints with its face on the bed and the peg up
+  sketch hub_plan on xy { hub = circle(d: 9 mm) }
+  hub = extrude(hub_plan, 0.8 mm)
+  sketch gear_plan on xy(0.4 mm) { teeth = round(gear(12, module: 1.25 mm), 0.35 mm) }
+  gear = extrude(gear_plan, 4.8 mm)
+  sketch dish_plan on xy(5.2 mm) { dish = spin(circle(d: 2.6 mm, center: [4.2 mm, 0]), count: 6) }
+  windows = cut(dish_plan, depth: 1.4 mm)
+  peg = import("peg.part")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

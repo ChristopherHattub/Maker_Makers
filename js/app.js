@@ -89,7 +89,7 @@ function sendToWorkshop() {
   const stage = generatorStage();
   if (!stage || !stage.getEmbed) { alert('The generator is still loading. Try again in a moment.'); return; }
   const m = stage.getEmbed();
-  window.MM_WORKSHOP_INBOX = { gen: activeProgram.id, name: activeProgram.title, params: m.params, state: m.state, parts: m.parts };
+  window.MM_WORKSHOP_INBOX = { gen: activeProgram.id, name: activeProgram.title, params: m.params, state: m.state, paints: m.paints, parts: m.parts };
   goTo('#/workshop');
 }
 

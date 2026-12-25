@@ -1,0 +1,11 @@
+partdown 3
+part "Roller wheel" {
+  material "PLA"
+  color "#ffd166"
+  made by print(walls: 4, infill: 100)
+  sketch wheel_plan on xy { wheel = circle(d: 13.4 mm) - spin(circle(d: 1.1 mm, center: [6.9 mm, 0]), count: 24) }
+  wheel = extrude(wheel_plan, 6 mm)
+  bore = hole(wheel.top, at: [0, 0], d: 2.3 mm)
+  rims = chamfer(edges(wheel.top + wheel.bottom, bore), 0.4 mm)
+  frame center = place(origin: [0, 0, 3 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

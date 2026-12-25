@@ -1,0 +1,16 @@
+partdown 3
+part "Flower knob" {
+  material "PLA"
+  color "#ff7eb6"
+  made by print(walls: 4, infill: 40)
+  // prints with its face on the bed and the peg up
+  sketch hub_plan on xy { hub = circle(d: 9 mm) }
+  hub = extrude(hub_plan, 0.8 mm)
+  sketch petals_plan on xy(0.4 mm) { petals = round(circle(d: 9 mm) + spin(circle(d: 5.6 mm, center: [5 mm, 0]), count: 6), 0.6 mm) }
+  flower = extrude(petals_plan, 4.6 mm)
+  soft_edge = chamfer(edges(flower.end), 0.6 mm)
+  sketch eye_plan on xy(5 mm) { ring = circle(d: 6 mm) - circle(d: 4.8 mm) }
+  eye = cut(eye_plan, depth: 0.6 mm)
+  peg = import("peg.part")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

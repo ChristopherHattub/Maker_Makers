@@ -50,9 +50,11 @@
   },
   "item-clicker": {
     "fill": 1.0,
-    "hue": 330,
+    "hue": 82,
     "sat": 85,
-    "light": 72
+    "light": 62,
+    "stand": true,
+    "hide": ["seat", "socket", "hole1", "hole2", "hole3", "hole4"]
   },
   "key-clicker": {
     "hue": 185,
@@ -481,10 +483,10 @@
       "pictures"
     ]
   },
-  "bird-feeder": {
+  "bird-house": {
     "hue": 110,
-    "sat": 65,
-    "light": 78
+    "sat": 80,
+    "light": 52
   },
   "kalimba-maker": {
     "hue": 30,

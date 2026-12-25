@@ -13,7 +13,7 @@ export const FLAT = ['leaf-press', 'conversation-hearts', 'valentines-card', 'gr
 const want = process.argv.slice(2);
 for (const name of SOLID.concat(FLAT)) {
   if ((want.length && !want.includes(name)) || !existsSync(join(here, name + '.js'))) continue;
-  const flat = FLAT.includes(name), [shapes, page] = read(name + '.js').split(/^\s*\/\/#page.*\n/m);
+  const flat = FLAT.includes(name), [shapes, page] = read(name + '.js').split(/^\s*\/\/#page.*\n/m), styled = /styles: \{/.test(page); // styled: has a Styles tab and the harvest theme
   const code = page.match(/code: '([^']+)'/)[1], title = page.match(/title: (?:'([^']+)'|"([^"]+)")/).slice(1).find(Boolean);
   // From the flexi kit only the shapes, the grid and the rig are needed, not the joints and chains.
   const kit = read('../flexi-v2/kit.js').replace(/ {6}\/\/ ---- Print-in-place ball joint[\s\S]*?(?= {6}\/\/ ---- Rig: bones)/, '').replace(/ {6}\/\/ ---- Chains of links[\s\S]*$/, '');
@@ -26,14 +26,14 @@ for (const name of SOLID.concat(FLAT)) {
   <link rel="stylesheet" href="shared/generator.css">
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
-${flat ? '  <script src="shared/fonts-text.js"></script>\n' : ''}</head>
-<body class="mm-gen">
+${flat ? '  <script src="shared/fonts-text.js"></script>\n' : ''}${styled ? '  <style>\n' + read('theme.css').replace(/^(?=.)/gm, '    ') + '\n  </style>\n' : ''}</head>
+<body class="mm-gen${styled ? ' mm-soft harvest' : ''}">
   <script>
     // ${title}. Generated from tools/holiday/${name}.js and the holiday kit: edit those and run node tools/holiday/build.mjs ${name}.
     // The page layout, the viewport, the Color tool and the exports come from shared/generator-core.js. See docs/holiday-kit.md.
     (function () {
       'use strict';
-${flat ? '' : `      var SOURCE = document.currentScript && document.currentScript.text;
+${flat ? `      var PAGE = '${name}';\n` : ''}${flat ? '' : `      var SOURCE = document.currentScript && document.currentScript.text, PAGE = '${name}';
 
       //#shapes (from here to #end also runs in the background builders, see mesher.js: nothing in it may touch the page)
 `}${flat ? kit.replace(/ {6}\/\/ ---- Marching cubes[\s\S]*$/, '') : kit}
@@ -41,7 +41,7 @@ ${read('common.js')}
 ${flat ? read('flat.js') : read('solids.js')}
 ${shapes.trimEnd()}
 ${flat ? '' : read('../flexi-v2/mesher.js') + '\n      //#end\n'}${read('page.js')}
-${page.trimEnd()}
+${styled ? read('../tabletop-v2/style-tab.js') + '\n' + read('styles.js') + '\n' : ''}${page.trimEnd()}
     })();
   </script>
   <script src="shared/export-utils.js"></script>

@@ -59,11 +59,9 @@
   }
  },
  "item-clicker": {
-  "colors": {
-   "base_cone": "#e0a458",
-   "cap_scoop": "#ffb3d1",
-   "cap_cherry": "#d62839"
-  }
+  "colors": {},
+  "elev": 50,
+  "yaw": -18
  },
  "key-clicker": {
   "colors": {
@@ -560,15 +558,10 @@
   "elev": 30,
   "fill": 0.78
  },
- "bird-feeder": {
-  "colors": {
-   "tray": "#d9b38c",
-   "posts": "#d9b38c",
-   "hopper": "#8ecae6",
-   "roof": "#e8756f"
-  },
-  "yaw": 30,
-  "elev": 18
+ "bird-house": {
+  "yaw": 28,
+  "elev": 16,
+  "fill": 0.86
  },
  "kalimba-maker": {
   "colors": {

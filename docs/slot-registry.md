@@ -31,7 +31,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 120 | Built: Kalimba Maker. |
 | 121 | Built: Zoetrope. |
 | 122 | Built: Gravity Walker (print-in-place rear legs, with a ramp). |
-| 123 | Built: Bird Feeder (three-part kit, no supports). |
+| 123 | Built: Bird House (building game, [bird-house.md](bird-house.md); replaced the Bird Feeder). |
 | 124 | Built: Bear Builder (solid dress-up animal). |
 | 129 | Built: Bee & Beetle Bugs (solid dress-up animal). |
 | 132 | Built: Crab & Lobster (solid dress-up animal). |
@@ -170,7 +170,7 @@ Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 120 | Kalimba Maker | toys | `kalimba-maker.html` (tines cut into the board, tuned from beam theory; roof closes with no supports; click-to-hear) |
 | 121 | Zoetrope | toys | `zoetrope.html` (spinning slotted drum, print-in-place pin, printable picture strip) |
 | 122 | Gravity Walker | toys | `gravity-walker.html` (walks down a ramp: body foot plus two print-in-place rear legs, printable ramp; unprinted) |
-| 123 | Bird Feeder | garden | `bird-feeder.html` (hanging gazebo kit: tray with posts, seed hopper with arched ports, cone roof; prints as three flat parts) |
+| 123 | Bird House | garden | `bird-house.html` (drag-and-stamp house builder; prints as pieces that click together) |
 | 124 | Bear Builder | animals | `bear-builder.html` |
 | 129 | Bee & Beetle Bugs | animals | `bee-beetle-bugs.html` |
 | 132 | Crab & Lobster | animals | `crab-lobster.html` |
@@ -181,7 +181,7 @@ Total built: 144 generators in 20 groups (the `BUNDLES` list in `js/programs.js`
 | 157 | Gelt Coins & Chain | hanukkah | `gelt-chain.html` (coins and print-in-place hinged garland; unprinted) |
 | 158 | Menorah Gear Toy | hanukkah | `menorah-gear-toy.html` (crank reveals one flame per night; unprinted) |
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
-| 163 | Item Clicker | fidgets | `item-clicker.html` (eleven item-shaped clickers for an MX-style switch with per-item design sliders: base plus cap; unprinted) |
+| 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
 | 167 | Flexi Octopus | flexi | `flexi-baby-octopus.html` (dress-up flexi octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |

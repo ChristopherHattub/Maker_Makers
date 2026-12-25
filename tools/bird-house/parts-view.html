@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Contact sheet of every Bird House part, for a look after running parts.py. Open through the dev server. ?only=robin,owl  &back=1 -->
+<meta charset="utf-8"><title>Bird House parts</title>
+<style>body{margin:0;font:12px sans-serif;background:#dfeefb}canvas{display:block}#n span{position:absolute;color:#234}</style>
+<div id="n"></div><canvas id="c"></canvas>
+<script src="../../vendor/three/three.min.js"></script>
+<script src="../../programs/shared/parts-bird-house.js"></script>
+<script>
+var q = new URLSearchParams(location.search), only = q.get('only'), list = MM_BIRD_PARTS.parts.filter(function (p) { return !only || only.split(',').indexOf(p.id) >= 0; });
+var S = +q.get('s') || 170, cols = Math.floor(innerWidth / S), rows = Math.ceil(list.length / cols), T = THREE;
+var r = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }); r.setSize(cols * S, rows * S); r.setScissorTest(true); r.setClearColor(0xeef6fd);
+function b64(s, A) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); }
+list.forEach(function (p, i) {
+  var s = new T.Scene(), wall = p.on.indexOf('wall') >= 0; s.add(new T.HemisphereLight(0xffffff, 0xb9c6d6, 0.75)); var l = new T.DirectionalLight(0xffffff, 0.5); l.position.set(-30, 60, 80); s.add(l);
+  p.g.forEach(function (g) { var v = b64(g.v, Int16Array), geo = new T.BufferGeometry(), f = Float32Array.from(v, function (x) { return x / MM_BIRD_PARTS.q; }); geo.setAttribute('position', new T.BufferAttribute(f, 3)); geo.setIndex(new T.BufferAttribute(b64(g.i, Uint16Array), 1)); geo = geo.toNonIndexed(); geo.computeVertexNormals(); s.add(new T.Mesh(geo, new T.MeshStandardMaterial({ color: g.c, roughness: 0.8 }))); });
+  if (wall) { var w = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshStandardMaterial({ color: 0xe9dcc0 })); s.add(w); }
+  var c = [0, 1, 2].map(function (k) { return (p.lo[k] + p.hi[k]) / 2; }), h = Math.max(p.hi[1] - p.lo[1], p.hi[0] - p.lo[0], p.hi[2] - p.lo[2]) * 0.72, cam = new T.OrthographicCamera(-h, h, h, -h, -400, 400);
+  cam.position.set(c[0] + 30, c[1] + 26, c[2] + (q.get('back') ? -60 : 60)); cam.lookAt(c[0], c[1], c[2]);
+  var x = (i % cols) * S, y = Math.floor(i / cols) * S; r.setViewport(x, (rows - 1) * S - y, S - 3, S - 3); r.setScissor(x, (rows - 1) * S - y, S - 3, S - 3); r.render(s, cam);
+  var n = document.createElement('span'); n.textContent = p.name; n.style.left = x + 5 + 'px'; n.style.top = y + 3 + 'px'; document.getElementById('n').appendChild(n);
+});
+</script>

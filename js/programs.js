@@ -972,12 +972,12 @@ const GENERATORS = [
   },
   {
     slot: 123,
-    title: 'Bird Feeder',
+    title: 'Bird House',
     bundle: 'garden',
-    category: 'GARDEN // BIRDS',
-    thumbnailUrl: 'assets/thumbnails/bird-feeder.svg',
-    programUrl: 'programs/bird-feeder.html',
-    description: 'A hanging gazebo bird feeder that prints as a three-part kit with no supports: a tray with posts and drain holes, a seed hopper that lets seed slide out through arched feeding ports, and a cone roof with a finial that rests on the posts. Choose a round, hexagon, octagon or square outline, tray and hopper size, number and size of ports, roof pitch and overhang, or switch the hopper off for an open tray feeder. Hang it from a cord through the roof, hopper and tray. The fit tolerances are untested on a real printer. Paint parts in the Color tool and export .STL.'
+    category: 'GARDEN // BUILDER',
+    thumbnailUrl: 'assets/thumbnails/bird-house.svg',
+    programUrl: 'programs/bird-house.html',
+    description: 'A building game that ends in a real print. Drag rooms, towers, porches, gazebos and seed feeders onto a garden plot and stack them up to five floors high, hang balconies on the edges, pop on one of 14 roofs, cut bird doors, then stamp and drag 58 decorations: doors, windows, perches, plants, lanterns, signs, chimneys, flags and birds. Eight wall styles, six roof coverings, a paint bucket, undo, and a Surprise me button. Start from 11 houses (cottage, nest box, castle, toadstool, barn, hotel, feeder, pagoda, lighthouse, hobbit hole, tall street) or an empty garden. The house prints as flat-standing pieces that click together with no supports. Unprinted. Export .STL or a coloured .OBJ.'
   },
   {
     slot: 129,
@@ -1085,7 +1085,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/item-clicker.svg',
     programUrl: 'programs/item-clicker.html',
-    description: 'A keyboard-switch clicker shaped like an item: ice cream cone, soft serve, hamburger, avocado, donut, cupcake, pizza, sushi, strawberry, mushroom or fried egg. A base holds one MX-style switch (fixed MX dimensions) and the item-shaped cap presses onto the stem through a cross socket. Each item has its own design sliders (toppings, shapes, counts and sizes), an assembled preview, and paintable parts. Defaults print flat with no supports. Unprinted: the switch fit is estimated.'
+    description: 'A pocket clicker built around a real keyboard switch. Pick one of twelve (avocado, burger, donut, cupcake, ice cream, soft serve, egg toast, maki roll, strawberry, pizza slice, mushroom or cat paw), choose a skin and a face, then drag fidget pieces onto it: dials, gears, spinners, a roller, a slider, a nut and bolt, a key loop and more. They snap into sockets in the body and stay clear of the button. Press it on screen to hear it click. Every starter set prints without supports. You add one MX-style switch. Unprinted: the switch and snap fits are checked in simulation only.'
   },
   {
     slot: 166,

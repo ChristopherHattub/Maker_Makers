@@ -1,0 +1,23 @@
+partdown 3
+part "MX switch housing" {
+  material "PC" (density: 1200 kg/m3)
+  color "#3b4252"
+  bought
+  // z = 0 is the top of the 1.5 mm plate that the switch hangs in
+  param housing_h = 6.6 mm "Housing height above the plate"
+  sketch flange_plan on xy { outline = rect(15.6 mm, 15.6 mm, corner: 0.6 mm) }
+  flange = extrude(flange_plan, 1 mm)
+  // rough: the upper housing is drawn fuller than a real one, so a pass here is on the safe side
+  sketch top_low on xy(1 mm) { outline = rect(15.2 mm, 15.2 mm, corner: 0.8 mm) }
+  sketch top_high on xy(housing_h) { outline = rect(12.6 mm, 13.6 mm, corner: 0.8 mm) }
+  upper = loft([top_low, top_high])
+  sketch lower_plan on xy { outline = rect(13.9 mm, 13.9 mm, corner: 0.5 mm) }
+  lower = extrude(lower_plan, 5 mm, down: true)
+  // rough: the two pins stand in as one post, 3.3 mm long
+  sketch pin_plan on lower.bottom { outline = circle(d: 4 mm) }
+  pins = extrude(pin_plan, 3.3 mm)
+  // the opening that the stem and the cap's post move down into
+  sketch well_plan on xy(housing_h) { outline = rect(7.4 mm, 6.6 mm, corner: 0.6 mm) }
+  well = cut(well_plan, depth: 8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
