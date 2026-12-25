@@ -57,7 +57,7 @@ python3 scripts/build-panel-thumbs.py /tmp/panel
 
 `scripts/panel-thumbs-config.json` (keyed by thumbnail id) sets `colors` (part name from the generator's build output to hex;
 a name without its trailing number, e.g. `tier`, matches `tier0..n`, and an array is a ramp), `hide` (parts to leave out, e.g. a
-shell that covers the subject), `elev`, `yaw`, `fill` and `pan`. Parts with no entry keep the colour the generator's Color tab
+shell that covers the subject), `query` (added to the page address, for a page that starts empty), `elev`, `yaw`, `fill` and `pan`. Parts with no entry keep the colour the generator's Color tab
 gives them. A new generator needs a config entry with themed colours, then a render.
 
 ## Growing further

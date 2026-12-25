@@ -639,7 +639,7 @@
       function frameCamera() { // step back when the trophy outgrows the view; leave the view alone otherwise
         var top = 40, half = 60;
         items.forEach(function (q) { top = Math.max(top, q.y + q.h); half = Math.max(half, Math.abs(q.x) + reach(q)); });
-        var cam = S3.camera, ty = Math.max(16, top * 0.46), a = S3.container.clientWidth / Math.max(1, S3.container.clientHeight), t = Math.tan(cam.fov * DEG / 2), need = Math.max(top * 0.66 / t, half * 1.15 / (t * Math.min(a, 1.6))) + half * 0.7, dist = cam.position.distanceTo(S3.controls.target);
+        var cam = S3.camera, ty = Math.max(16, top * 0.46), a = Math.max(0.3, S3.container.clientWidth / Math.max(1, S3.container.clientHeight)), t = Math.tan(cam.fov * DEG / 2), need = Math.max(top * 0.66 / t, half * 1.15 / (t * Math.min(a, 1.6))) + half * 0.7, dist = cam.position.distanceTo(S3.controls.target);
         if (S3.wantFrame || need > dist * 1.02 || Math.abs(S3.controls.target.y - ty) > dist * 0.12) camWant = { y: ty, d: S3.wantFrame ? need : Math.max(need, Math.min(dist, need * 1.5)) };
         S3.wantFrame = false;
       }
@@ -672,7 +672,7 @@
         // the print bed of the other tabs in the colors of this page
         stage.plateMesh.material.color.set('#f7d9e4'); stage.grid.material.vertexColors = false; stage.grid.material.color.set('#e3a5bd'); stage.grid.material.needsUpdate = true;
         stage.plateMesh.parent.children.forEach(function (o) { if (o.material && o.material.isMeshBasicMaterial) o.material.color.set('#c22b6d'); });
-        setTimeout(function () { S3.camera.position.set(62, 84, 205); S3.controls.target.set(0, 22, 0); S3.wantFrame = true; frameCamera(); buttons(); mood(); }, 0);
+        setTimeout(function () { S3.camera.position.set(62, 84, 205); S3.controls.target.set(0, 22, 0); S3.wantFrame = true; sync(); findings = check(); frameCamera(); buttons(); mood(); }, 0);
       }
       function dressStage(stage) {
         var c = stage.container, dom = stage.renderer.domElement, V = c.parentNode;

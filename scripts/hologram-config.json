@@ -776,5 +776,6 @@
     "hue": 32,
     "sat": 80,
     "light": 60
-  }
+  },
+  "trophy-maker": {"query": "start=grand", "hue": 44, "sat": 92, "light": 60}
 }

@@ -56,6 +56,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [kalimba-maker.md](kalimba-maker.md) | The Kalimba Maker (slot 120): tines cut into the board and tuned from beam theory, support-free roof, print pose vs shown pose |
 | [fidget-spinner.md](fidget-spinner.md) | The Fidget Spinner (slot 114): six outline styles, print-in-place hub or 608 bearing, arm pockets, raised name |
 | [hanukkah.md](hanukkah.md) | The six Hanukkah generators (slots 155-159 and 161): dreidel, menorah, gelt chain, gear toy, fidget spinner, infinity cube |
+| [trophy-maker.md](trophy-maker.md) | The Trophy Maker (slot 165): building table, Blender parts, strength check, ready-made trophies, how to rebuild it |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): twelve clickers on an MX-style switch, CAD mechanism, drag-and-drop fidget pieces, arcade menu, how to rebuild it |
 | [flexi-v2.md](flexi-v2.md) | Dress-up flexi animals (slots 166-188: chick, octopus, penguin, dragon, scorpion, snake, cat, crocodile, dog, lion, monkey, seahorse, fish, five birds, whale, four bugs): the shape kit, joints, wardrobe, reactions and checks |
 | [home-v2.md](home-v2.md) | The seven Home & Decor generators: source files in `tools/home-v2/`, rules, checks and pictures |

@@ -1088,6 +1088,15 @@ const GENERATORS = [
     description: 'A pocket clicker built around a real keyboard switch. Pick one of twelve (avocado, burger, donut, cupcake, ice cream, soft serve, egg toast, maki roll, strawberry, pizza slice, mushroom or cat paw), choose a skin and a face, then drag fidget pieces onto it: dials, gears, spinners, a roller, a slider, a nut and bolt, a key loop and more. They snap into sockets in the body and stay clear of the button. Press it on screen to hear it click. Every starter set prints without supports. You add one MX-style switch. Unprinted: the switch and snap fits are checked in simulation only.'
   },
   {
+    slot: 165,
+    title: 'Trophy Maker',
+    bundle: 'personal',
+    category: 'AWARDS // TROPHIES',
+    thumbnailUrl: 'assets/thumbnails/trophy-maker.svg',
+    programUrl: 'programs/trophy-maker.html',
+    description: 'Build a trophy piece by piece on a 3D table. Pick a base, then add columns, platforms, cups, figures, toppers, nameplates and badges from 65 detailed parts, and stack level on level. Drag a piece to move it, drag its edges to resize it, and tap a nameplate to type on it. A little helper warns when something would tip or snap. Start from one of twelve ready-made trophies or press Surprise. Platforms and cups need supports. Unprinted so far.'
+  },
+  {
     slot: 166,
     title: 'Flexi Chick',
     bundle: 'flexi',
@@ -1549,7 +1558,7 @@ const BUNDLES = [
     description: 'Print-in-place clickers, keycap pads, gears, sliders, spinners and rattles.',
     generators: ['SLOT-10', 'SLOT-12'] },
   { id: 'personal', name: 'Personalised', accent: '#ffae00', at: [13, 3], size: [3, 1],
-    description: 'Name plates and keychains.',
+    description: 'Name plates, keychains and trophies.',
     generators: ['SLOT-11'] },
   // Home, craft & play
   { id: 'pottery', name: 'Pottery', accent: '#00ff9d', at: [0, 5], size: [4, 2],

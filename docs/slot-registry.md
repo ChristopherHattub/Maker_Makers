@@ -38,7 +38,8 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 138 | Built: Character Creator (tabletop mini: name, race, class, pose, companion, base). |
 | 139 | Built: Accordion Lampshade (vase-mode shade, harp spider, finial; two print plates). |
 | 160 | Built: Audio Box Figure (twelve sculpted characters with accessories on a base with magnet and NFC pockets and a curved name; compatible with Toniebox; unprinted). |
-| 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf and 165 Trophy Maker are built but not merged). |
+| 165 | Built: Trophy Maker (build on an empty table with 65 Blender parts, [trophy-maker.md](trophy-maker.md); unprinted). |
+| 166 | Built: Flexi Chick (dress-up flexi, [flexi-v2.md](flexi-v2.md); 164 Modular Wall Shelf is built but not merged). |
 | 167 | Built: Flexi Octopus (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 168 | Built: Flexi Penguin (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 169 | Built: Flexi Dragon (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
@@ -207,6 +208,7 @@ Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 159 | Hanukkah Fidgets | hanukkah | `hanukkah-fidgets.html` (Hebrew dreidel spinner; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
+| 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
 | 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |
 | 167 | Flexi Octopus | flexi | `flexi-baby-octopus.html` (dress-up flexi octopus: 35 wearables, jointed arms, prints in one go; built from `tools/flexi-v2`; unprinted) |
 | 168 | Flexi Penguin | flexi | `flexi-baby-penguin.html` (dress-up flexi penguin: 38 wearables, banded body, click-in head and feet; built from `tools/flexi-v2`; unprinted) |

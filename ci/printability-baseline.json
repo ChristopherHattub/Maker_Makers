@@ -991,6 +991,49 @@
       "overhang"
     ]
   },
+  "trophy-maker": {
+    "defaults": [
+      "overhang"
+    ],
+    "Grand champion": [
+      "overhang"
+    ],
+    "Classic cup": [
+      "overhang"
+    ],
+    "Victory tower": [
+      "overhang"
+    ],
+    "Royal crown": [
+      "floating",
+      "overhang"
+    ],
+    "Golden goal": [
+      "overhang"
+    ],
+    "Three winners": [
+      "floating",
+      "overhang"
+    ],
+    "Annual trophy": [
+      "overhang"
+    ],
+    "Crystal award": [
+      "overhang"
+    ],
+    "Happy star": [
+      "overhang"
+    ],
+    "Best pet": [
+      "overhang"
+    ],
+    "Number one": [
+      "overhang"
+    ],
+    "Hall of fame": [
+      "overhang"
+    ]
+  },
   "vehicle-maker": {
     "defaults": [
       "overhang"
