@@ -297,9 +297,16 @@
       };
     });
 
+    function tabOrder() { // cfg.modelSecond: the generator's first tab, then Parametric, then the rest (Sculpt)
+      var ex = extraTabs.map(function (t) { return t.btn; });
+      if (cfg.hideModelTab) return ex;
+      if (cfg.modelSecond) return ex.slice(0, 1).concat([tabModel], ex.slice(1));
+      return cfg.tabsFirst ? ex.concat([tabModel]) : [tabModel].concat(ex);
+    }
+
     var panel = el('aside', { class: 'mm-panel' }, [
       sheetHandle,
-      el('div', { class: 'mm-tabs', role: 'tablist' }, (cfg.hideModelTab ? [] : (cfg.tabsFirst ? [] : [tabModel])).concat(extraTabs.map(function (t) { return t.btn; }), cfg.hideModelTab ? [] : (cfg.tabsFirst ? [tabModel] : []), [tabColor, tabPrint])),
+      el('div', { class: 'mm-tabs', role: 'tablist' }, tabOrder().concat([tabColor, tabPrint])),
       modelBody
     ].concat(extraTabs.map(function (t) { return t.body; }), [
       colorBody,
@@ -345,7 +352,7 @@
   // Parametric controls, grouped in the order the generator declares them.
   function renderParametricPanel() {
     var presetsRow = null;
-    if (cfg.presets && cfg.presets.length) {
+    if (cfg.presets && cfg.presets.length && !cfg.hidePresets) {
       presetsRow = accordion('Presets', el('div', { class: 'mm-chips' }, cfg.presets.map(function (preset) {
         return el('button', { class: 'mm-chip', type: 'button', text: preset.label, onclick: function () {
           setParams(preset.values);
