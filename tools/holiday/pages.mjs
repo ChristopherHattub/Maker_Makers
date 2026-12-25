@@ -7,7 +7,7 @@ export const PAGES = {
   ...T('hanukkah', 'dreidel-creator menorah-creator infinity-cube', 'gelt-chain menorah-gear-toy hanukkah-fidgets', { 'dreidel-creator': HANUKKAH, 'menorah-creator': HANUKKAH, 'infinity-cube': HANUKKAH, 'gelt-chain': HANUKKAH, 'menorah-gear-toy': { ...HANUKKAH, fonts: true }, 'hanukkah-fidgets': { ...HANUKKAH, fonts: true } }),
   ...T('newyear', 'confetti-cannon party-hat party-whistle', 'countdown-clock', { 'confetti-cannon': PARTY, 'party-hat': PARTYTEXT, 'party-whistle': PARTY }),
   ...T('valentines', '', 'conversation-hearts valentines-card'),
-  ...T('easter', 'egg-decorator bunny-builder chick-hatcher flower-pot egg-basket', 'butterfly-wings'),
+  ...T('easter', 'egg-decorator bunny-builder chick-hatcher flower-pot egg-basket', 'butterfly-wings', { 'egg-decorator': { libs: ['stickers', 'hats'] }, 'bunny-builder': { libs: ['stickers', 'hats'] }, 'chick-hatcher': { libs: ['stickers', 'hats'] }, 'flower-pot': PARTY, 'egg-basket': STICK, 'butterfly-wings': STICK }),
   ...T('birthday', 'cake-stacker pinata party-popper cupcake-maker birthday-crown', 'candle-number banner-letters', { 'cake-stacker': PARTYTEXT, 'cupcake-maker': PARTYTEXT, pinata: PARTY, 'party-popper': PARTY, 'birthday-crown': PARTYTEXT }),
   ...T('stpatricks', 'pot-of-gold leprechaun-hat', 'lucky-horseshoe clover-chain'),
   ...T('july4', '', 'firework-burst star-spangled-star'),

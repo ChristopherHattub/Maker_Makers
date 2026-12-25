@@ -129,6 +129,15 @@
         this.plate('blush', both(function (a, b) { return (Math.hypot((a - r * 1.5) / 1.4, b + r * 0.42) - r * 0.2); }), top - 0.4, top + 0.5, '#ff9dbb', o);
         return this;
       };
+      // The visitor's stickers as plates on a flat top; `within` keeps them on the shape.
+      Flat.prototype.stuck = function (p, top, within, up) {
+        var self = this, by = {};
+        stuckList(p).forEach(function (s) { (by[s.color] = by[s.color] || []).push(s); });
+        Object.keys(by).forEach(function (c) { by[c].forEach(function (s) {
+          var x = s.p[0], y = -s.p[2], r = s.r * 1.5; self.plate('sticker' + c, meet2(function (a, b) { return s.flat(a, s.p[1], -b); }, within), top - 0.4, top + (up || 0.9), hex(+c), { box: [x - r, y - r, x + r, y + r], cell: Math.max(0.12, s.r / 40) });
+        }); });
+        return this;
+      };
       var FACES = ['None', 'Sparkly smile', 'Happy', 'Sleepy'];
       Flat.prototype.done = function () { var self = this; return this.order.map(function (n) { var q = self.list[n]; return { name: n, positions: q.raw || new Float32Array(q.t), color: q.c, singlePart: true }; }); };
 

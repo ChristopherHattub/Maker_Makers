@@ -33,7 +33,7 @@
             for (t = 2; t <= 14; t += 2) { var m = pts[t - 1]; B[g].push([path(pts.slice(t - 2, t + 1)), m, 1.8 + Math.hypot(pts[t][0] - pts[t - 2][0], pts[t][1] - pts[t - 2][1], pts[t][2] - pts[t - 2][2])]); }
           } else {
             B[g].push([cap([s0[0], H, s0[2]], e, 1.35, 1.15), [(s0[0] + e[0]) / 2, (H + e[1]) / 2, (s0[2] + e[2]) / 2], len / 2 + 1.5]);
-            var kind = p.shapes === 4 ? Math.floor(rnd(i + 20) * 4) : p.shapes, sc = p.size / 100 * (0.9 + 0.35 * rnd(i + 30));
+            var kind = p.shapes === 4 ? Math.floor(rnd(i + 20) * 4) : p.shapes, sc = p.bits / 100 * (0.9 + 0.35 * rnd(i + 30));
             B[g].push([put(kind ? slab(sh[kind], 1.5, 0.9) : pufft, [e[0], e[1] + 2, e[2] + 0.5], (rnd(i + 40) - 0.5) * 50, sc, -10, (rnd(i + 60) - 0.5) * 50), [e[0], e[1] + 2, e[2] + 0.5], 8 * sc]);
           }
         }
@@ -49,7 +49,7 @@
         parameters: [
           opt('Popper', 'popper', 'Popper', ['Party cone', 'Champagne', 'Present', 'Rocket'], 0),
           opt('Popper', 'scheme', 'Colors', ['Midnight gold', 'Pink party', 'Red, white and blue', 'Grape', 'Sunshine'], 0), opt('Popper', 'pattern', 'Pattern', WRAPS, 1, function (p) { return p.popper !== 2; }), opt('Popper', 'face', 'Face', ['None', 'Sparkly', 'Happy', 'Sleepy'], 1), opt('Popper', 'stand', 'Stand', ['Round', 'Star', 'Cloud'], 0), num('Popper', 'tall', 'Popper height', 80, 140, 100), num('Popper', 'wide', 'Popper width', 85, 130, 100), sizeParam(),
-          opt('Burst', 'mix', 'Burst', ['Confetti and streamers', 'Confetti only', 'Streamers only'], 0), opt('Burst', 'shapes', 'Confetti', ['Stars', 'Dots', 'Squares', 'Hearts', 'Mixed'], 4, function (p) { return p.mix !== 2; }), num('Burst', 'count', 'Pieces', 5, 30, 17, '', 1), num('Burst', 'power', 'Burst height', 70, 135, 100), num('Burst', 'spread', 'Spread', 50, 110, 100), num('Burst', 'size', 'Confetti size', 75, 135, 100), num('Burst', 'seed', 'Shuffle', 1, 60, 7, '', 1)
+          opt('Burst', 'mix', 'Burst', ['Confetti and streamers', 'Confetti only', 'Streamers only'], 0), opt('Burst', 'shapes', 'Confetti', ['Stars', 'Dots', 'Squares', 'Hearts', 'Mixed'], 4, function (p) { return p.mix !== 2; }), num('Burst', 'count', 'Pieces', 5, 30, 17, '', 1), num('Burst', 'power', 'Burst height', 70, 135, 100), num('Burst', 'spread', 'Spread', 50, 110, 100), num('Burst', 'bits', 'Confetti size', 75, 135, 100), num('Burst', 'seed', 'Shuffle', 1, 60, 7, '', 1)
         ],
         presets: [["New Year's Eve", {}], ['Birthday popper', { scheme: 1, pattern: 2, face: 1, stand: 2 }], ['Star shower', { scheme: 3, pattern: 3, shapes: 0, mix: 1, stand: 1, count: 20 }], ['Fourth of July', { scheme: 2, pattern: 1, shapes: 0, stand: 1 }], ['Streamers', { scheme: 4, pattern: 5, mix: 2, count: 14, stand: 0 }], ['Love pop', { scheme: 1, pattern: 0, face: 2, shapes: 3, mix: 1, stand: 2, count: 12 }], ['Champagne', { popper: 1, scheme: 3, pattern: 0, face: 2, mix: 0, shapes: 0, count: 14 }], ['Surprise box', { popper: 2, scheme: 4, shapes: 4, stand: 2 }], ['Rocket', { popper: 3, scheme: 2, pattern: 3, face: 0, stand: 0, shapes: 0 }]],
         tap: function () { Stage.knock([180, 700, 900, 1200]); Stage.burst(['star', 'spark', 'heart'], 'fluff', 26); return false; }

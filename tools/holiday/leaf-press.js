@@ -23,7 +23,7 @@
         return { g: poly2(pts.map(function (q) { return [q[0] * S, q[1] * S]; })), base: L.base * S, veins: veins.map(function (v) { return v.map(function (q) { return [q[0] * S, q[1] * S]; }); }) };
       }
       function buildLeaf(p, F) {
-        var C = AUTUMN[p.scheme], S = p.size / 1.75, L = leafShape(p.leaf, S, p.serr / 100), B = S * 1.6, box = [-B, -B - 14, B, B + 14], c = 0.3, w = p.veinW, t = p.thick, i;
+        var C = AUTUMN[p.scheme], S = p.leafSize / 1.75, L = leafShape(p.leaf, S, p.serr / 100), B = S * 1.6, box = [-B, -B - 14, B, B + 14], c = 0.3, w = p.veinW, t = p.thick, i;
         var g = off2(L.g, 0.4), veins = [];
         L.veins.forEach(function (v, k) { [1, -1].forEach(function (s) { if (s < 0 && !v.some(function (q) { return q[0]; })) return; veins.push(line2(v.map(function (q, j) { return [q[0] * s, q[1], lerp(w / 2 * (k ? 0.8 : 1.15), w / 2 * 0.55, j / (v.length - 1))]; }))); }); });
         var vein = union2.apply(null, veins), stem = line2([[0, L.base + S * 0.1, w * 0.7], [S * 0.03, L.base - S * 0.16, w * 0.75], [S * 0.1, L.base - S * 0.34, w * 0.95]]);
@@ -55,9 +55,9 @@
         partNames: { leaf: 'Leaf', glow: 'Leaf middle', veins: 'Veins and stem', coaster: 'Coaster', rim: 'Rim', stamp: 'Stamp back', knob: 'Handle (glue on)' },
         styles: { cats: [{ key: 'leaf', label: 'Leaves' }, { key: 'scheme', label: 'Colors' }, { key: 'mode', label: 'Make', view: [20, 52] }] },
         parameters: [
-          opt('Leaf', 'leaf', 'Leaf', LEAVES.map(function (l) { return l.name; }), 0), opt('Leaf', 'mode', 'Make', ['Ornament', 'Coaster', 'Cookie stamp'], 0), opt('Leaf', 'scheme', 'Colors', ['Red maple', 'Bronze', 'Gold', 'Green', 'Burgundy', 'Plum'], 0), num('Leaf', 'size', 'Leaf size', 35, 120, 75, 'mm', 1), num('Leaf', 'thick', 'Thickness', 1.6, 6, 2.6, 'mm', 0.2), num('Leaf', 'serr', 'Jagged edge', 0, 160, 100, '%', 10, function (p) { return p.leaf === 2; }), opt('Leaf', 'glow', 'Two-tone leaf', ['Off', 'On'], 1, function (p) { return p.mode < 2; }),
+          opt('Leaf', 'leaf', 'Leaf', LEAVES.map(function (l) { return l.name; }), 0), opt('Leaf', 'mode', 'Make', ['Ornament', 'Coaster', 'Cookie stamp'], 0), opt('Leaf', 'scheme', 'Colors', ['Red maple', 'Bronze', 'Gold', 'Green', 'Burgundy', 'Plum'], 0), num('Leaf', 'leafSize', 'Leaf size', 35, 120, 75, 'mm', 1), num('Leaf', 'thick', 'Thickness', 1.6, 6, 2.6, 'mm', 0.2), num('Leaf', 'serr', 'Jagged edge', 0, 160, 100, '%', 10, function (p) { return p.leaf === 2; }), opt('Leaf', 'glow', 'Two-tone leaf', ['Off', 'On'], 1, function (p) { return p.mode < 2; }),
           num('Veins', 'veinW', 'Vein width', 0.8, 3, 1.5, 'mm', 0.1), num('Veins', 'veinH', 'Vein height', 0.6, 2.5, 1.2, 'mm', 0.1),
           opt('Ornament and coaster', 'loop', 'Hanging loop', ['Off', 'On'], 1, function (p) { return p.mode === 0; }), num('Ornament and coaster', 'loopR', 'Loop size', 3.5, 8, 4.5, 'mm', 0.5, function (p) { return p.mode === 0 && p.loop; }), num('Ornament and coaster', 'discR', 'Coaster width', 70, 120, 92, 'mm', 1, function (p) { return p.mode === 1; }), opt('Ornament and coaster', 'lip', 'Coaster rim', ['Flat', 'Rim'], 1, function (p) { return p.mode === 1; })
         ],
-        presets: [['Red maple', {}], ['Bronze oak', { leaf: 1, scheme: 1 }], ['Golden birch', { leaf: 2, scheme: 2 }], ['Ginkgo fan', { leaf: 3, scheme: 2, size: 70 }], ['Maple coaster', { mode: 1, scheme: 4 }], ['Oak coaster', { mode: 1, leaf: 1, scheme: 3 }], ['Maple cookie stamp', { mode: 2, size: 55, scheme: 1 }]]
+        presets: [['Red maple', {}], ['Bronze oak', { leaf: 1, scheme: 1 }], ['Golden birch', { leaf: 2, scheme: 2 }], ['Ginkgo fan', { leaf: 3, scheme: 2, leafSize: 70 }], ['Maple coaster', { mode: 1, scheme: 4 }], ['Oak coaster', { mode: 1, leaf: 1, scheme: 3 }], ['Maple cookie stamp', { mode: 2, leafSize: 55, scheme: 1 }]]
       }, buildLeaf);
