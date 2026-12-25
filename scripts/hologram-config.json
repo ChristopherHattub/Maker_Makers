@@ -89,7 +89,9 @@
   "image-clicker": {
     "hue": 280,
     "sat": 80,
-    "light": 70
+    "light": 70,
+    "stand": true,
+    "hide": ["switch0", "stem0"]
   },
   "ornament-stacker": {
     "hue": 350,
@@ -266,7 +268,10 @@
   "flipper": {
     "hue": 170,
     "sat": 85,
-    "light": 60
+    "light": 60,
+    "edge": 0.1,
+    "wire": 0.002,
+    "body": 0.05
   },
   "pot-of-gold": {
     "hue": 45,

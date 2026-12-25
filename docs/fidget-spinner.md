@@ -1,5 +1,7 @@
 # Fidget Spinner (slot 114)
 
+> The Fidget Spinner page (slot 114) was rebuilt in December 2026 and now comes from `tools/fidgets-v2/` ([fidgets-v2.md](fidgets-v2.md)). This page describes the first version, whose code lives on in the Hanukkah Fidgets (slot 159).
+
 `programs/fidget-spinner.html`, in the Fidgets & Clickers group. A personalised hand spinner in six styles. Everything lies flat on the bed (Y up, thickness along Y) and prints with no supports. Nothing here has been physically printed: the hub clearance, the bearing pocket fit and the pocket sizes are unproven until a real print.
 
 ## Geometry

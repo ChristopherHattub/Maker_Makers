@@ -26,7 +26,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [fox-wolf.md](fox-wolf.md) | Fox & Wolf (slot 127): bust or full body, sitting or howling, ear shapes, tail curl, smooth to low-poly style |
 | [food.md](food.md) | The ten Play Food generators (slots 141-150): the food kit, build script, sculpted vs flat layered shells, support-free rules and checks |
 | [workshop.md](workshop.md) | The Workshop 3D editor and the `?embed=workshop` generator hook |
-| [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): print-in-place V rib with narrow bearing lands, 11 fonts, five relief patterns, five band shapes, the Print tab spin demo |
+| [spinner-ring.md](spinner-ring.md) | The Spinner Ring (slot 46): history of the failed prints and the V rib mechanism |
 | [pin-maker.md](pin-maker.md) | The Pin Maker (slot 103): picture tracing in the browser, rim, hanging hole, stamps |
 | [crab-lobster.md](crab-lobster.md) | The Crab & Lobster (slot 132) |
 | [audio-box-figure.md](audio-box-figure.md) | The Audio Box Figure (slot 160): how the sculpted characters stay support-free, accessories, base and pockets (open or sealed), community-sourced dimensions (unverified), print notes. |
@@ -55,7 +55,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [gravity-walker.md](gravity-walker.md) | The Gravity Walker (slot 122): a ramp-walking toy with print-in-place rear legs, the walking simulation and how to retune it |
 | [vehicle-maker.md](vehicle-maker.md) | The Vehicle Generator (slot 105, v2 of the Sedan Maker): six rolling vehicle types, round print-in-place tires, snap-off print shim, part variants, Garage menu |
 | [kalimba-maker.md](kalimba-maker.md) | The Kalimba Maker (slot 120): tines cut into the board and tuned from beam theory, support-free roof, print pose vs shown pose |
-| [fidget-spinner.md](fidget-spinner.md) | The Fidget Spinner (slot 114): six outline styles, print-in-place hub or 608 bearing, arm pockets, raised name |
+| [fidget-spinner.md](fidget-spinner.md) | The first Fidget Spinner engine, still used by the Hanukkah Fidgets (slot 159) |
 | [hanukkah.md](hanukkah.md) | The six Hanukkah generators (slots 155-159 and 161): dreidel, menorah, gelt chain, gear toy, fidget spinner, infinity cube |
 | [trophy-maker.md](trophy-maker.md) | The Trophy Maker (slot 165): building table, Blender parts, strength check, ready-made trophies, how to rebuild it |
 | [item-clicker.md](item-clicker.md) | The Item Clicker (slot 163): twelve clickers on an MX-style switch, CAD mechanism, drag-and-drop fidget pieces, arcade menu, how to rebuild it |
@@ -65,6 +65,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [tabletop-v2.md](tabletop-v2.md) | The nine tabletop generators in slots 67-75: source files in `tools/tabletop-v2/`, rules, checks and pictures |
 | [style-cards.md](style-cards.md) | The picture-card Styles tab of the Name Keychain, Text Generator and Stamp Maker |
 | [organize-v2.md](organize-v2.md) | The seven organizers (tray, caddy, cable organizer, paper towel holder, headphone stand, battery dispenser, pet bowl): source files in `tools/organize-v2/`, the function test, rules |
+| [fidgets-v2.md](fidgets-v2.md) | The ten fidget and clicker generators (slots 10, 12, 44-50, 114): source files in `tools/fidgets-v2/`, the moving-parts check, switch fit |
 | [console-faceplate.md](console-faceplate.md) | The Console Faceplate (slot 106): devices, estimated sizes, eight designs, how to add a console |
 | [zoetrope.md](zoetrope.md) | The Zoetrope (slot 121): slotted drum on a print-in-place pin, picture strip pieces, the four picture sets, how to add one |
 | [wall-panel.md](wall-panel.md) | The Wall Panel Maker (slot 116): text panel with a drag-and-drop Elements tab, print-in-place checkboxes, sliders, progress bars and dials |

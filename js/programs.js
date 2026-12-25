@@ -69,10 +69,10 @@ const GENERATORS = [
   {
     slot: 10,
     title: 'Key Clicker',
-    category: 'DESK // FIDGETS',
+    category: 'DESK // CLICKERS',
     thumbnailUrl: 'assets/thumbnails/key-clicker.svg',
     programUrl: 'programs/key-clicker.html',
-    description: 'Pad of connected clicker buttons: pick how many (1 to 12), rows, button shape, body shape, keycap height and rounding, and type a character on every keycap. Optional switch socket under each key. Caps print flat beside the body with no supports. Paint body, caps and characters in the Color tool and export .STL.'
+    description: 'One to twelve real keyboard switches in a cute body that you click just for fun. Pick the button shape (heart, star, paw, kitty and more), a letter, face or picture for every button, the arrangement and a body such as a kitty, bunny, game pad or caterpillar. The buttons print flat beside the body with no supports. Needs MX-style switches, one per button. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 11,
@@ -85,10 +85,10 @@ const GENERATORS = [
   {
     slot: 12,
     title: 'Image Clicker',
-    category: 'FIDGET // CLICKERS',
+    category: 'DESK // CLICKERS',
     thumbnailUrl: 'assets/thumbnails/image-clicker.svg',
     programUrl: 'programs/image-clicker.html',
-    description: 'Upload a PNG, JPG or SVG, or pick a shape, and turn it into a print-in-place fidget clicker: the picture becomes the button outline or is raised on a badge. Set button size, travel, hinge softness, housing wall and an optional keyring loop. Everything runs in your browser. Paint parts in the Color tool and export .STL.'
+    description: 'Turn a picture into a clicky button on a real keyboard switch. Upload a logo, drawing or sticker in up to four colours (it stays in your browser), or pick one of the built-in pictures such as a kitty, donut or rainbow. The button is cut to the outline of the picture or framed, with a matching body and an optional keyring loop. No supports. Needs one MX-style switch. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 13,
@@ -356,7 +356,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/gear-train.svg',
     programUrl: 'programs/gear-train.html',
-    description: 'A chain of meshing involute gears that each turn on their own pin, with an optional crank knob. Set the number of gears, teeth, tooth size and layout (line, zigzag or arc). Gears print already on their pins with cone-shaped pin heads, no supports. Paint parts in the Color tool and export .STL.'
+    description: 'Smiling gears that all turn together when you spin one. Choose three to seven gears, the layout, big and small mixes, gear tops from donuts to ladybugs, little animals on the pins, a crank and a base such as a cloud or a caterpillar. The gears print already on their pins with no supports. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 45,
@@ -365,7 +365,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/fidget-slider.svg',
     programUrl: 'programs/fidget-slider.html',
-    description: 'A flared knob that slides along a dovetail track and clicks over ridges on the track walls. Set travel, click spacing, click strength, slot width and knob height. The slider prints already captured in its track on 45 degree flanks, no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A little rider that clicks along its track: a kitty on a road, a duck on a pond, a passenger on a sausage dog. Pick the track, the edge pattern and the rider, then set the travel, click spacing and click strength. The slider prints already captured in its track with no supports. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 46,
@@ -374,7 +374,7 @@ const GENERATORS = [
     category: 'WEARABLE // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/spinner-ring.svg',
     programUrl: 'programs/spinner-ring.html',
-    description: 'A finger ring whose outer band spins around the inner band on a V rib, printed in place as one piece with no supports. Put raised text on the spinning band in 11 fonts, one of five relief patterns, or a shaped band. The Print tab plays a looping spin demo. Paint parts in the Color tool and export .STL.'
+    description: 'A finger ring whose outer band spins. Put your own words on it in 11 fonts, or hearts, kitties, flowers, waves, honeycomb and more, in one colour or a rainbow, and shape the band like gear teeth, a gem or twisted flutes. Prints standing up in one piece, already assembled, with no supports. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 47,
@@ -383,7 +383,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/spiral-tower.svg',
     programUrl: 'programs/spiral-tower.html',
-    description: 'A tapered stack of polygon tiers that each spin freely on one central post, so one flick twists the tower into a spiral. Set tiers, shape (3 sides to round), size, taper, thickness and starting twist. Prints in place with a cone-shaped head on the post. Paint parts in the Color tool and export .STL.'
+    description: 'A tower of tiers that each spin on one post, so a flick twists the whole stack into a spiral. Pick the tier shape, outline and style (birthday cake, cookie, two-tone and more), the base and a heart, star or little animal for the top. Prints in place with no supports. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 48,
@@ -392,7 +392,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/rattle-ball.svg',
     programUrl: 'programs/rattle-ball.html',
-    description: 'A loose ball trapped inside a diamond-lattice lantern cage that prints with no supports. Set sides, tiers, cage size, bar thickness, ball size and rattle room. The ball stands on a short snap-off pin. The classic icosahedron, dodecahedron and other polyhedron cages are still there but need slicer supports. Paint parts in the Color tool and export .STL.'
+    description: 'A ball that rattles inside a cage it can never leave. Choose a lantern, bird cage, rocket, pumpkin or crystal, straight, swirled or diamond bars, a surprise ball and a topper. The ball stands on a small pedestal that you snap off with a twist after printing. No supports. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 49,
@@ -401,7 +401,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/chain.svg',
     programUrl: 'programs/chain.html',
-    description: 'Flat links that print already hooked together: each link is a frame at one end and a tent-shaped tunnel at the other. Set the number of links, width, thickness, looseness and an optional key ring. Prints flat with 45 degree tunnel roofs, no supports. Paint parts in the Color tool and export .STL.'
+    description: 'A wiggly chain of charms that prints already joined. Mix hearts, stars, clouds, kitties, frogs and more with happy faces, or spell a name with one letter on each charm, and add a key ring. Prints flat with no supports. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 50,
@@ -410,7 +410,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/flipper.svg',
     programUrl: 'programs/flipper.html',
-    description: 'A kaleidocycle: a ring of six hinged tetrahedra with print-in-place pin hinges that turns itself inside out when you push it. Set piece length, slimness, hinge size, pin gap and the pose it prints in. Print it with supports under the three raised pieces and around the hinges. Paint parts in the Color tool and export .STL.'
+    description: 'A ring that you keep turning inside out to show four different picture sides: moods, animals, seasons, planets, numbers and more. Six pieces print without supports and join with short bits of 1.75 mm filament as hinge pins. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 51,
@@ -695,10 +695,10 @@ const GENERATORS = [
     slot: 114,
     title: 'Fidget Spinner',
     bundle: 'fidgets',
-    category: 'FIDGETS // SPINNERS',
+    category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/fidget-spinner.svg',
     programUrl: 'programs/fidget-spinner.html',
-    description: 'A personalised hand spinner in six styles (classic lobes, flower, star, gear, blade and disc) with 2 to 10 arms. The centre disc prints already captive in its ring and spins by hand, straight off the bed with no supports, or switch to a 608 skate bearing with two printed thumb pads. Add weight pockets for steel balls or bearings, or through holes, at the arm ends, choose a thumb dish, flat or dome hub, and type a name or initials that are raised on the arms. The print clearance is untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'A hand spinner with two to eight arms in any shape: hearts, stars, paws, kitties, bunnies and more, with faces, letters or pictures on the arms. The centre prints in place and spins straight off the bed with no supports, or switch to a 608 skate bearing with two printed thumb pads. Weight pockets are optional. Paint every part in the Color tool and export .STL or a colour .OBJ.'
   },
   {
     slot: 109,
