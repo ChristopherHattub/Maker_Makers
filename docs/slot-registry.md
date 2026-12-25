@@ -63,7 +63,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 152 | Built: Lithophane Maker (flat, curved, round lamp and faceted lamp; standing, leaning, flat, hanging; own picture or built-in). |
 | 153 | Built: Cookie Cutter Maker (16 shapes or your own picture; cutter, handle, press stamp; no supports). |
 | 154 | Built: Sunglasses Maker (7 lens styles, print-in-place folding hinges; no supports). |
-| 140 | Built: Cosmic Gem Gauntlet 2.0 (wearable, hinged fingers print in place, cuff and gems separate; unprinted). |
+| 140 | Archived: Cosmic Gem Gauntlet 2.0 (off the live site 2026-12-25, page kept). |
 | 125+ | Free (check open PRs first). Any number works. |
 | 135 | Built: Mandala Coaster (layered mandala coaster or ornament). |
 | 130 | Built: Giraffe & Zebra Stackers (ring-stacker kit with stamps, no supports). |
@@ -74,14 +74,14 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 125 | Built: Frog & Toad (tree frog, bullfrog, toad; open mouth, tongue and fly, lily pad). |
 | 124, 126+ | Free (check open PRs first). Any number works. |
 
-Total built: 171 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 169 generators in 22 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
-Total built: 122 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 169 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 | 141-150 | Built: the ten Play Food generators ([food.md](food.md)). |
 | 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
-Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
+Total built: 169 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
 ## Built generators
 
@@ -162,7 +162,7 @@ Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 77 | Dragon Maker | animals | `dragon-maker.html` |
 | 78 | Cat Sculptor | animals | `cat-sculptor.html` |
 | 79 | Dog Builder | animals | `dog-builder.html` |
-| 80 | Articulated Snake | animals | `flexi-snake.html` |
+| 80 | *(archived)* | | Articulated Snake, taken off the live site 2026-12-25; entry kept in `data/archived-generators.txt`; slot reserved |
 | 81 | Flexi Fish | animals | `flexi-fish.html` |
 | 82 | Turtle & Tortoise | animals | `turtle-tortoise.html` |
 | 83 | Owl Stacker | animals | `owl-stacker.html` |
@@ -248,7 +248,7 @@ Total built: 134 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 133 | Peacock & Flamingo | animals | `peacock-flamingo.html` (peacock with a fanned tail and eye patterns, or a flamingo on one or two legs; round, hexagon or square pedestal; [peacock-flamingo.md](peacock-flamingo.md)) |
 | 125 | Frog & Toad | animals | `frog-toad.html` (sculpted tree frog, bullfrog or toad; open mouth, tongue and fly, lily pad; unprinted) |
 | 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |
-| 140 | Cosmic Gem Gauntlet 2.0 | jewelry | `cosmic-gem-gauntlet-2.html` (wearable armoured gauntlet: 11 print-in-place hinges, Sovereign or Voidclaw style, option buttons only, slide-on cuff, press-in gems; unprinted) |
+| 140 | *(archived)* | | Cosmic Gem Gauntlet 2.0, taken off the live site 2026-12-25; entry kept in `data/archived-generators.txt`; slot reserved |
 | 141 | Strawberry & Berries | food | `berry-patch.html` (strawberry lying or standing with seeds and calyx, raspberry, blackberry, blueberry cluster, cherry pair; bite; built from `tools/food/berry-patch.js`; unprinted) |
 | 142 | Donut Shop | food | `donut-shop.html` (ring, filled, French cruller, long john; glaze, drips, sprinkles, drizzle, bite; unprinted) |
 | 143 | Pizza Party | food | `pizza-party.html` (whole pizza, slices that fit together or one slice; crust, sauce, cheese, six toppings; flat layered shells; unprinted) |

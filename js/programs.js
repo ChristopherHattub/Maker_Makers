@@ -836,15 +836,6 @@ const GENERATORS = [
     description: 'A big-eyed puppy that sits, stands, lies down, begs or curls up. Choose floppy or pointy ears, the snout, coat markings and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colours, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
   },
   {
-    slot: 80,
-    title: 'Articulated Snake',
-    bundle: 'animals',
-    category: 'ANIMALS // FLEXI',
-    thumbnailUrl: 'assets/thumbnails/flexi-snake.svg',
-    programUrl: 'programs/flexi-snake.html',
-    description: 'A print-in-place jointed snake with a wedge head and forked tongue: set length, thickness, wiggle and joint clearance. Prints with no supports. Paint parts in the Color tool and export .STL.'
-  },
-  {
     slot: 81,
     title: 'Flexi Fish',
     bundle: 'animals',
@@ -1428,15 +1419,6 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/character-creator.svg',
     programUrl: 'programs/character-creator.html',
     description: 'Build a tabletop mini like a video-game character: name it (the name is raised on a plate on the base), pick a race (Human, Elf, Dwarf, Halfling, Orc, Drakeling) and a class (Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard), then a pose (six, all support-free), hair, beard, build, height, weapon hand and colours. Add a companion (wolf, cat, raven, baby dragon or slime, three poses each) on a round, square, hexagon or octagon base with optional cobblestone, rubble or grass ground. About 28 to 32 mm tall by default and scalable. Unprinted. Paint parts in the Color tool and export .STL or .OBJ.'
-  },
-  {
-    slot: 140,
-    title: 'Cosmic Gem Gauntlet 2.0',
-    bundle: 'jewelry',
-    category: 'COSTUME // ARMOUR',
-    thumbnailUrl: 'assets/thumbnails/cosmic-gem-gauntlet-2.svg',
-    programUrl: 'programs/cosmic-gem-gauntlet-2.html',
-    description: 'A wearable armoured gauntlet with hinged fingers, thumb and knuckles that print in place, a forearm cuff that slides on, and gems that press into their settings. Pick everything with buttons: two styles (gilded Sovereign or dark, clawed Voidclaw), fingertips, knuckles, finger plates, engraving or runes, cuff, gem layout, cut and setting, hand and size. Prints with no supports; paint the parts and export .STL or a colour .OBJ.'
   },
   {
     slot: 141,
