@@ -66,6 +66,7 @@
       holidayPage({
         code: 'MM-021', category: 'FALL // FOREST', title: 'Acorn & Pinecone Set', fileName: 'Acorn_Pinecone', minFrame: 90,
         partNames: { nuts: 'Acorns', caps: 'Acorn caps', stems: 'Stems', leaves: 'Leaves', pinecones: 'Pinecones', frost: 'Frosted tips', loops: 'Hanging loops', eyes: 'Eyes', shine: 'Eye sparkle', mouth: 'Smile', blush: 'Cheeks' },
+        styles: { cats: [{ key: 'scheme', label: 'Colors' }, { key: 'face', label: 'Faces', view: [10, 8] }, { key: 'capStyle', label: 'Caps' }, { key: 'frost', label: 'Frost' }] },
         parameters: [
           num('Set', 'acorns', 'Acorns', 0, 3, 2, ''), num('Set', 'cones', 'Pinecones', 0, 3, 1, ''), num('Set', 'gap', 'Space between', 2, 20, 6, ' mm'), opt('Set', 'scheme', 'Colors', ['Forest', 'Autumn', 'Winter', 'Gold', 'Green acorns'], 0), opt('Set', 'loop', 'Hanging loop', ['Off', 'On'], 0), sizeParam(),
           opt('Acorn', 'face', 'Face', ['None', 'Sparkly eyes', 'Happy eyes'], 1), opt('Acorn', 'capStyle', 'Cap', ['Scales', 'Knitted', 'Smooth'], 0), num('Acorn', 'caps', 'Scale rows', 3, 7, 5, ''), num('Acorn', 'acornH', 'Acorn height', 80, 140, 100), num('Acorn', 'acornW', 'Acorn width', 70, 130, 100), opt('Acorn', 'leaf', 'Leaves', ['Off', 'On'], 1),

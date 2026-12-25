@@ -1272,12 +1272,14 @@
             var s = row(w.label, w);
             w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
           });
-          var col = el('section', 'mm-dress-sec');
-          col.appendChild(el('span', 'mm-dress-label', 'Colours'));
-          col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
-          var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
-          o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
-          box.appendChild(col);
+          if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
+            var col = el('section', 'mm-dress-sec');
+            col.appendChild(el('span', 'mm-dress-label', 'Colours'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
+            o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
+            box.appendChild(col);
+          }
           sync();
         }
         function sync() {
@@ -1299,8 +1301,7 @@
                 function show() { b.textContent = label + (f() ? ': on' : ': off'); b.setAttribute('aria-pressed', String(f())); }
                 show(); foot.appendChild(b);
               }
-              toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; });
-              container.appendChild(foot);
+              if (typeof Stage !== 'undefined') { toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; }); container.appendChild(foot); } // pages without the game stage have no toggles
               var btn = document.getElementById('mm-tab-styles'), first = true; 
               function open1() { if (first) { first = false; drawBox(); } }
               setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens

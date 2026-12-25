@@ -54,6 +54,7 @@
       holidayPage({
         code: 'MM-020', category: 'FALL // KITCHEN', title: 'Pumpkin Pie Slice', fileName: 'Pie_Slice_Box', minFrame: 90,
         partNames: { crust: 'Crust', filling: 'Filling', top: 'Pie top', rim: 'Pinched crust', cream: 'Whipped cream', lattice: 'Lattice', berries: 'Berries', leaves: 'Leaves', leaf: 'Pastry leaf', eyes: 'Eyes', shine: 'Eye sparkle', mouth: 'Smile', blush: 'Cheeks', spice: 'Spice flecks' },
+        styles: { cats: [{ key: 'flavor', label: 'Pies' }, { key: 'topping', label: 'Toppings' }, { key: 'face', label: 'Faces', view: [12, 14] }, { key: 'make', label: 'Make' }] },
         parameters: [
           opt('Style', 'make', 'Make', ['Box with a lid', 'Solid slice'], 0), opt('Style', 'flavor', 'Pie', ['Pumpkin', 'Cherry', 'Blueberry', 'Apple', 'Key lime', 'Chocolate'], 0), opt('Style', 'topping', 'Topping', ['None', 'Whipped cream', 'Lattice', 'Berries', 'Pastry leaf'], 1), opt('Style', 'face', 'Face', ['None', 'Sparkly eyes', 'Happy eyes'], 1), opt('Style', 'spice', 'Spice flecks', ['Off', 'On'], 1),
           num('Slice', 'radius', 'Length', 45, 85, 60, 'mm', 1), num('Slice', 'angle', 'Slice angle', 35, 80, 50, '°', 1), num('Slice', 'height', 'Height', 14, 40, 24, 'mm', 1), num('Slice', 'cream', 'Cream size', 70, 130, 100, '%', 5, function (p) { return p.topping === 1; }),
