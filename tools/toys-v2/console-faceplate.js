@@ -6,7 +6,6 @@
       // =======================================================================
       var DEVICES = [['Small dock plate', 160, 92, 9], ['Wide dock plate', 178, 100, 10], ['Large side panel', 380, 250, 28], ['Tall front plate', 148, 298, 6]];
       var RIMS = ['None', 'Plain', 'Double line', 'Beads', 'Scallops', 'Stitches', 'Corner gems'], VENTS = ['None', 'Slots', 'Round holes', 'Stars', 'Hearts'];
-      function many2(l) { return function (x, y) { var d = 1e9; for (var i = 0; i < l.length; i++) { var v = l[i](x, y); if (v < d) d = v; } return d; }; }
       function tri2(a, b, c) { return poly2([a, b, c]); }
       function scatter(X, Y, gap, seed, n) { // evenly spread random places: [x, y, 0..1, 0..1]
         var r = rng(seed * 13 + 5), l = [], i, x, y; for (i = 0; i < 2600 && l.length < (n || 90); i++) { x = (r() * 2 - 1) * X; y = (r() * 2 - 1) * Y; if (l.every(function (q) { return Math.hypot(q[0] - x, q[1] - y) > gap; })) l.push([x, y, r(), r()]); } return l;

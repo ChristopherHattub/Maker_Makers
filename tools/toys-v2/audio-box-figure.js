@@ -6,12 +6,9 @@
       // Sizes come from community models and are not measured on a real figure. Front is +z, printed standing, no supports.
       // =======================================================================
       var MAGNETS = [[6, 2], [8, 2], [10, 2], [10, 3], [12, 2], [12, 3], [15, 2], [20, 3]], TAGS = [20, 25, 30, 35], FLOOR = 0.6;
-      var SHAPES = ['Round', 'Rounded square', 'Hexagon', 'Octagon', 'Scalloped', 'Cog', 'Flower', 'Star', 'Cloud'], HOLDS = ['Nothing', 'Heart', 'Star', 'Music note', 'Book', 'Flower', 'Guitar', 'Cookie', 'Gift'], NECKS = ['None', 'Scarf', 'Bow tie', 'Bell', 'Cape', 'Pearls'];
+      var HOLDS = ['Nothing', 'Heart', 'Star', 'Music note', 'Book', 'Flower', 'Guitar', 'Cookie', 'Gift'], NECKS = ['None', 'Scarf', 'Bow tie', 'Bell', 'Cape', 'Pearls'];
       var RIMS = ['None', 'Ring', 'Beads', 'Double ring'], DECOS = ['None', 'Stars', 'Hearts', 'Music notes', 'Dots', 'Flowers'], MOODS = ['Bright eyes', 'Smiling eyes', 'Wink', 'Asleep'];
       var note2 = or2(at2(ell2([0, 0], [0.42, 0.32]), -0.42, -0.62, 18), at2(ell2([0, 0], [0.42, 0.32]), 0.56, -0.44, 18), rod2([-0.08, -0.6], [-0.08, 0.72], 0.11), rod2([0.88, -0.42], [0.88, 0.9], 0.11), poly2([[-0.19, 0.42], [0.99, 0.6], [0.99, 1], [-0.19, 0.82]]));
-      function shape2(k, r) { // outline of the base, r is about the distance to the nearest edge
-        return [disc2(r), box2(r, r, r * 0.34), poly2(ngon(6, r * 1.13, 0)), poly2(ngon(8, r * 1.07, PI / 8)), or2(disc2(r), fan2(12, at2(disc2(r * 0.2), 0, r * 0.93))), or2(disc2(r), fan2(12, poly2([[-r * 0.13, 0], [r * 0.13, 0], [r * 0.09, r * 1.12], [-r * 0.09, r * 1.12]]))), or2(disc2(r * 0.95), fan2(7, at2(disc2(r * 0.4), 0, r * 0.74))), function (x, y) { return smax(star2(5, r * 1.6, r * 1.12)(x, y), disc2(r * 1.36)(x, y), 3); }, or2(disc2(r * 0.97), fan2(5, at2(disc2(r * 0.5), 0, r * 0.7)), at2(disc2(r * 0.4), r * 0.7, -r * 0.4))][k];
-      }
       function magnet(p) { var m = MAGNETS[Math.round(p.magSize)]; return m ? { d: m[0], t: m[1] } : { d: p.magDia, t: p.magThick }; }
       function pocketsOf(p, inr) { // [{ x, z, steps: [{ r, depth }] }]
         var l = [], max = inr - 2, tag = { d: TAGS[Math.round(p.tagSize)] || p.tagDia, t: p.tagThick }, m = magnet(p), tr = Math.min(max, (tag.d + p.tagGap) / 2), td = tag.t + 0.2, mr = Math.min(max, (m.d + p.magGap) / 2), md = m.t + 0.2, nfc = p.nfc >= 1, n = [0, 1, 2, 4][Math.round(p.magnets)];
@@ -48,7 +45,6 @@
         if (k === 8) { add('held', C.teal, any([put(rounded3(0.36, 0.32, 0.26, 0.05), [0, 0.345, 0.86])]), 0.5, 0.5, 0.3); add('held_trim', C.sunny, any([put(rounded3(0.075, 0.345, 0.285, 0.02), [0, 0.345, 0.86]), twin(put(ell([0, 0, 0], [0.17, 0.1, 0.1]), [0.15, 0.745, 0.88], 24)), ball([0, 0.69, 0.88], 0.09)]), 0.5, 0.55, 0.3); }
         return l;
       }
-      function many2(l) { return function (x, y) { var d = 1e9; for (var i = 0; i < l.length; i++) d = Math.min(d, l[i](x, y)); return d; }; }
       function neckParts(k) {
         var N = [0, 1.2, 0];
         if (k === 1) return [['neck', C.red, any([function (x, y, z) { var q = Math.hypot(x, z) - 0.6, a = Math.atan2(z, x); return Math.hypot(q, (y - 1.2 - 0.03 * Math.sin(a * 3)) * 0.9) - 0.19; }, path([[0.36, 1.15, 0.62, 0.15], [0.44, 0.85, 0.82, 0.15], [0.46, 0.55, 0.86, 0.14]])], 0.05), [-0.85, 0.3, -0.85], [0.85, 1.45, 1.1]], ['neck_trim', C.snow, any([path([[0.45, 0.62, 0.855, 0.165], [0.45, 0.54, 0.865, 0.165]])]), [0.2, 0.3, 0.5], [0.7, 0.85, 1.1]]];

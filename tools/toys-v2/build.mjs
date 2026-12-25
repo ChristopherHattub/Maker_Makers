@@ -15,6 +15,7 @@ const PAGES = [ // page, code, title
   ['gravity-walker', 'MM-122', 'Gravity Walker'],
   ['giraffe-zebra-stacker', 'MM-130', 'Giraffe & Zebra Stackers'],
   ['mangle-walker', 'MM-137', 'Mangle Rack Walker'],
+  ['character-creator', 'MM-138', 'Character Creator'],
   ['cryptex-puzzle-box', 'MM-151', 'Cryptex Puzzle Box'],
   ['audio-box-figure', 'MM-160', 'Audio Box Figure']
 ];
