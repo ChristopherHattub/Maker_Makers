@@ -20,6 +20,7 @@
       // PAINTS (in a generator's shapes part): { cHat: /^hat$/, ... } lets the visitor recolour those pieces; -1 keeps the look's own colour.
       function finish(made, p) {
         var list = made.rig ? made.rig.entries : made, k = (p.size || 100) / 100, L = made.L || {};
+        if (L.print && k !== 1) { L = Object.assign({}, L, { print: Object.assign({}, L.print) }); Object.keys(L.print).forEach(function (b) { var m = L.print[b]; if (m) L.print[b] = [m[0].map(function (v) { return v * k; })].concat(m.slice(1)); }); }
         return { L: L, entries: list.map(function (e) {
           var c = e.color, t = e.tris || e.positions;
           if (PAINTS) Object.keys(PAINTS).forEach(function (q) { if (p[q] >= 0 && PAINTS[q].test(e.name)) c = hex(Math.round(p[q])); });

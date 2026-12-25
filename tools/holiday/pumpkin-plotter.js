@@ -54,9 +54,9 @@
         if (any && !p.inside) F.add('glow', function (x, y, z) { var d = solid(x, y, z); return d > 1 || d < -p.deep - 4 ? Math.max(Math.abs(d), 3) : Math.max(hole(x, y, z) - 0.3, d + p.deep - 0.25, -d - p.deep - 1.4); }, p.scheme === 5 ? '#ffb52e' : p.scheme === 3 ? '#8fe06a' : '#ffd23f', { fine: 0.45 });
         var ty = H * (1 - G[2]), stemUp = 0;
         F.on('lid');
-        if (p.inside) { F.add('lid', function (x, y, z) { var d = body(x, y, z); return d > 6 ? d : Math.max(d, cone(x, y, z) + 0.35, lidY - 1.4 - y, Math.hypot(x, z) - lidR - 9); }, C[0], { box: [-30, 30, lidY - 3, H + 4, -30, 30] }); }
+        if (p.inside) { F.add('lid', function (x, y, z) { var d = body(x, y, z); return d > 6 ? d : Math.max(d, cone(x, y, z) + 0.35, lidY - 1.4 - y, Math.hypot(x, z) - lidR - 9); }, C[0], { free: true, drop: 0, box: [-30, 30, lidY - 3, H + 4, -30, 30] }); }
         var k = p.stemSize / 100 * 1.15;
-        F.add('stem', model(STEMS[p.stem], [0, ty - 1, 0], k, 0, 0, -p.stemTurn), C[2], { fine: 0.42 });
+        F.add('stem', model(STEMS[p.stem], [0, ty - 1, 0], k, 0, 0, -p.stemTurn), C[2], { fine: 0.42, floor: p.inside ? lidY - 1.4 : undefined });
         if (p.leaf) { F.add('leaf', put(model('pumpkin-leaf', [0, 0, 0], 0.95 * k), [3 * k, ty + 2.4 * k, 7], -58, 1, -52), C[3], { fine: 0.4 }); var vine = []; for (var i = 0; i <= 22; i++) { var t = i / 22; vine.push([-5 * k - 15 * t * k, ty + 3.4 * k - 3 * t + Math.sin(t * TAU * 2) * 2.2 * t, 7 + 6 * t + Math.cos(t * TAU * 2) * 2.6 * t, lerp(1.2, 0.8, t)]); } F.add('vine', path(vine), C[3], { fine: 0.4 }); }
         // Hats
         F.on('hat');
@@ -69,7 +69,9 @@
         if (p.friend === 1) { var cx = -30 * w - 9; F.add('cat', model('black-cat', [cx, 0, 16], [-1.05, 1.05, 1.05].map(Math.abs)), '#2b2e3a', { fine: 0.45 }); F.add('catEyes', any3(cx, 1.05), '#ffd23f', { fine: 0.28 }); }
         if (p.friend === 2) { [[33, 14, 0.42, 0], [27, 33, 0.3, 1]].forEach(function (b, i) { F.add('small' + i, model(i ? 'pumpkin-squat' : 'pumpkin-round', [b[0] * w + 4, 0, b[1]], b[2]), i ? '#f6ead0' : C[1], { fine: 0.45 }); F.add('smallStem' + i, model('stem-stump', [b[0] * w + 4, i ? 7.6 : 17.8, b[1]], 0.42), C[2], { fine: 0.4 }); }); }
         if (p.friend) F.add('ground', function (x, y, z) { return Math.max(cap([p.friend === 1 ? -30 * w - 9 : 0, 0, 14], [p.friend === 2 ? 31 * w + 4 : 0, 0, p.friend === 2 ? 22 : 8], p.friend === 2 ? 20 : 13, p.friend === 2 ? 17 : 22)(x, 0, z), -y, y - 1.6); }, '#6f9b4a');
-        return F.done();
+        var made = F.done();
+        if (p.inside) { var beside = [[30 * w + 24, 1.4 - lidY, -8]]; made.L.print = { lid: beside, hat: beside }; } // the lid prints next to the pumpkin
+        return made;
         function any2(l) { return function (x, y, z) { return Math.min(l[0](x, y, z), l[1](x, y, z)); }; }
         function any3(cx, k) { return function (x, y, z) { return ell([2.5 * k, 18.4 * k, 16 + 6.4 * k], [1.5, 1.8, 1.2])(Math.abs(x - cx), y, z); }; }
       }
@@ -77,6 +79,7 @@
       //#page
       var cutting = function (p) { return p.face > 0; };
       holidayPage({
+        print: true, extra: { printActive: function (p) { return p.inside > 0; } },
         code: 'MM-002', category: 'SPOOKY // HARVEST', title: 'Pumpkin Plotter', fileName: 'Pumpkin', minFrame: 100,
         partNames: { body: 'Pumpkin', glow: 'Carved glow', lid: 'Lid', stem: 'Stem', leaf: 'Leaf', vine: 'Vine', hat: 'Hat', hatBrim: 'Hat brim', hatBand: 'Hat band', bow: 'Bow', cat: 'Cat', catEyes: 'Cat eyes', small0: 'Small pumpkin', small1: 'Tiny pumpkin', smallStem0: 'Small stem', smallStem1: 'Tiny stem', ground: 'Grass' },
         styles: { view: [12, 12], cats: [{ key: 'face', label: 'Faces', view: [0, 8] }, { key: 'shape', label: 'Pumpkins' }, { key: 'inside', label: 'Inside', view: [0, 34], with: { hat: 0 } }, { key: 'stem', label: 'Stems' }, { key: 'leaf', label: 'Leaf and vine' }, { key: 'hat', label: 'Hats' }, { key: 'friend', label: 'Friends' }, { key: 'scheme', label: 'Colors' }] },

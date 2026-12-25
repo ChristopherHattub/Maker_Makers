@@ -50,7 +50,7 @@ function closed(t) { // open or shared edges after welding to 0.001 mm
 }
 const seen = new Map(); let failed = 0, slow = 0;
 for (const [label, v] of jobs) {
-  const p = { ...base, ...v }, t0 = Date.now(), built = cfg.build(p, { THREE }), ms = Date.now() - t0, list = cfg.printMeshes ? cfg.printMeshes(p, {}, built) : built;
+  const p = { ...base, ...v }, t0 = Date.now(), built = cfg.build(p, { THREE }), ms = Date.now() - t0, list = cfg.printMeshes && (!cfg.printActive || cfg.printActive(p)) ? cfg.printMeshes(p, {}, built) : built;
   let msg = ''; slow = Math.max(slow, ms);
   for (const e of list) { const t = e.positions, key = e.name + t.length + t[0] + t[t.length >> 1]; if (!seen.has(key)) seen.set(key, closed(t)); if (seen.get(key)) { msg += ' OPEN ' + e.name + ':' + seen.get(key); failed = 1; } }
   const r = pc.MM_PRINT_CHECK.check(list, cfg.printCheckOptions || {});

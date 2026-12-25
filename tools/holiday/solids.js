@@ -80,7 +80,7 @@
       }
       Fig.prototype.on = function (place) { this.at = place; if (!this.R.bones[place]) this.R.bone(place, 0, []); return this; };
       // foot: below this height the piece goes straight down to the bed, so it sticks well and its edge is not a feather.
-      // drop: how far below itself a piece may be propped up, in mm (14 unless said otherwise).
+      // drop: how far below itself a piece may be propped up, in mm (14 unless said otherwise). floor: the height of its own bed, for a piece that prints apart from the rest. free: no props, for a piece that prints another way up.
       // o: { fine: cell size, reach: overhang per mm of height (0.9 = 42 degrees), box: [x0, x1, y0, y1, z0, z1] to look in }. The grid
       // is fitted to the shape by a quick coarse look at it first.
       Fig.prototype.add = function (name, f, color, o) {
@@ -98,8 +98,8 @@
         for (var k = 0; k < 3; k++) { lo[k] -= S; hi[k] += S; }
         this.R.key = String(this.n = (this.n || 0) + 1);
         // A piece high up starts a little below itself, not on the bed: `drop` mm for the props under it.
-        var was = B.bed; B.bed = Math.max(0, lo[1] - (o.drop === undefined ? 14 : o.drop));
-        this.R.add(id, name, f, color, { box: [lo, hi], reach: o.reach, cell: this.draft ? undefined : o.fine });
+        var was = B.bed; B.bed = o.floor !== undefined ? o.floor : Math.max(0, lo[1] - (o.drop === undefined ? 14 : o.drop));
+        this.R.add(id, name, f, color, { box: [lo, hi], reach: o.reach, free: o.free, cell: this.draft ? undefined : o.fine });
         B.bed = was;
         if (skin) { B.skin = skin; B.at = at; }
         return this;
@@ -134,4 +134,4 @@
         for (var i = 0; i <= 10; i++) { var t = -1 + i / 5; pts.push([x + t * w, y - deep * (1 - t * t)]); }
         return this.stroke(name || 'mouth', pts, r, color);
       };
-      Fig.prototype.done = function () { return { rig: this.R, L: {} }; };
+      Fig.prototype.done = function (L) { return { rig: this.R, L: L || {} }; };
