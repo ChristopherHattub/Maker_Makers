@@ -790,10 +790,11 @@
         var e = list, stop = list, pass = 0;
         while (e.p !== e.n) {
           var a = e.p, c = e.n;
-          if (isEar(e) || (pass === 1 && area(a, e, c) > 0 && !crosses(a, c)) || pass > 1) { out.push(a.i, e.i, c.i); drop(e); e = pass ? c : c.n; stop = e; pass = 0; continue; }
+          if (isEar(e) || (pass === 1 && (level(a, e, c) || (area(a, e, c) > 0 && !crosses(a, c)))) || pass > 1) { out.push(a.i, e.i, c.i); drop(e); e = pass ? c : c.n; stop = e; pass = 0; continue; }
           e = c;
           if (e === stop) pass++;
         }
+        function level(a, e, c) { return Math.abs(area(a, e, c)) < 1e-9 && (e.x - a.x) * (c.x - e.x) + (e.y - a.y) * (c.y - e.y) >= 0; } // a corner on a straight line: nothing to cut off
         function crosses(a, c) { for (var q = c.n; q.n !== a; q = q.n) if (area(a, c, q) * area(a, c, q.n) < 0 && area(q, q.n, a) * area(q, q.n, c) < 0) return true; return false; }
         return { pts: pts, tris: out };
       }
@@ -890,8 +891,7 @@
       // Like prism() in tools/home-v2/plates.js, with a chamfer `foot` at the underside too: it keeps the squashed first layer out of the gaps.
       function chunk(shapes, y0, y1, top, foot) {
         return merge(shapes.map(function (s) {
-          var G = ears(s.outer, s.holes), loops = [s.outer].concat(s.holes), N = [], t = [], at = 0, i;
-          loops.forEach(function (l) { normals(l).forEach(function (q) { N.push(q); }); });
+          var G = ears(s.outer, s.holes), loops = [s.outer].concat(s.holes), N = [].concat.apply([], loops.map(normals)), t = [], at = 0, i;
           function level(y, d) { return G.pts.map(function (q, i) { return [q[0] + N[i][0] * d, y, -q[1] - N[i][1] * d]; }); }
           var rows = [level(y0, foot || 0)];
           if (foot) rows.push(level(y0 + foot, 0));
@@ -913,6 +913,15 @@
           var x = -a[1] / la - c[1] / lc, y = a[0] / la + c[0] / lc, k = x * x + y * y; k = k < 0.5 ? 1 / Math.sqrt(k || 1) : 2 / k;
           return [x * k, y * k];
         });
+      }
+      function inset(l, d) { // the loop moved d mm into the solid, less where a short edge would turn round
+        var N = normals(l), D = l.map(function () { return d; }), n = l.length, out, i, pass, bad;
+        for (pass = 0; pass < 12; pass++) {
+          out = l.map(function (q, i) { return [q[0] + N[i][0] * D[i], q[1] + N[i][1] * D[i]]; }); bad = false;
+          for (i = 0; i < n; i++) { var k = (i + 1) % n, ax = l[k][0] - l[i][0], ay = l[k][1] - l[i][1]; if ((out[k][0] - out[i][0]) * ax + (out[k][1] - out[i][1]) * ay < 0.02 * (ax * ax + ay * ay)) { D[i] *= 0.6; D[k] *= 0.6; bad = true; } }
+          if (!bad) break;
+        }
+        return out;
       }
       // A drawing g made solid. o: { cell, top, foot, at: [u, v], turn: degrees, min: smallest island kept }. Kept under `key` when there is one.
       function plate(key, g, R, y0, y1, o) {
@@ -939,8 +948,9 @@
         }
         return this;
       };
-      Sew.prototype.floor = function (outer, holes, y, down) { // outer and holes all counter-clockwise; down: it faces the bed
-        var G = ears(outer, (holes || []).map(function (h) { return h.slice().reverse(); })), p = G.pts.map(function (q) { return [q[0], y, -q[1]]; });
+      Sew.prototype.floor = function (outer, holes, y, down, as) { // outer and holes all counter-clockwise; down: it faces the bed; as: the same loops moved inwards, to draw instead
+        function back(h) { return h.slice().reverse(); }
+        var G = ears(outer, (holes || []).map(back)), p = (as ? [].concat.apply(as[0], as.slice(1).map(back)) : G.pts).map(function (q) { return [q[0], y, -q[1]]; });
         for (var i = 0; i < G.tris.length; i += 3) put3(this.t, p[G.tris[i]], p[G.tris[i + (down ? 2 : 1)]], p[G.tris[i + (down ? 1 : 2)]]);
         return this;
       };
@@ -1097,10 +1107,10 @@
         X += W * 2.2 + 6;
         var id = [body, L, W, cell].join(), loops = keep('track' + id, function () { return cutout(g, [-X, -W * 2.6], [X, W * 2.6], cell, { tol: 0.03 }); }), out = loops.reduce(function (a, b) { return area2(b.outer) > area2(a.outer) ? b : a; }).outer;
         function slot(w) { return [[x0 + e, -w], [x0 + L - e, -w], [x0 + L - e, w], [x0 + e, w]]; }
-        function shrunk(d) { var N = normals(out); return out.map(function (q, i) { return [q[0] + N[i][0] * d, q[1] + N[i][1] * d]; }); }
+        function shrunk(d) { return inset(out, d); }
         M.add('track', 'track', bodyC, keep(['sewn', id, hn].join(), function () {
           var S = new Sew(), o1 = shrunk(0.4), o2 = shrunk(0.8);
-          return S.floor(o1, [], 0, true).wall(o1, out, 0, 0.4).wall(out, out, 0.4, H - 0.8).wall(out, o2, H - 0.8, H).floor(o2, [slot(hn)], H).pocket([[slot(hn), H], [slot(hn), yn], [slot(hc), yv], [slot(hc), fl]]).done();
+          return S.floor(out, [], 0, true, [o1]).wall(o1, out, 0, 0.4).wall(out, out, 0.4, H - 0.8).wall(out, o2, H - 0.8, H).floor(out, [slot(hn)], H, false, [o2, slot(hn)]).pocket([[slot(hn), H], [slot(hn), yn], [slot(hc), yv], [slot(hc), fl]]).done();
         }));
         if (head && head[3]) addFace(M, 'track', 'Track', head[3], head[2] * 0.86, H, [head[0], head[1]]);
         // Ridges on both walls of the channel, one every `spacing` mm
@@ -1763,7 +1773,7 @@
         return !!ride.go || ride.x !== ride.at;
       }
       window.MM_PIECES = function (p) { return buildSlider(p, true).entries; };
-      window.MM_POSES = function (p) { var L = buildSlider(p, true).L; return [0, Math.floor((L.n - 1) / 2), L.n - 1].map(function (i) { return { name: 'click ' + i, move: { slider: moveBy(i * L.step, 0, 0) } }; }); }; // resting between two ridges
+      window.MM_POSES = function (p) { var L = buildSlider(p, true).L; return [0, Math.floor((L.n - 1) / 2), L.n - 1].map(function (i) { return { name: 'click ' + i, move: { slider: moveBy(i * L.step, 0, 0) } }; }).concat([{ name: 'lifted out', held: true, move: { slider: moveBy(0, 3, 0) } }]); }; // resting between two ridges
       function look(label, v) { return { label: label, values: Object.assign({ travel: 44, spacing: 5.5, width: 10, length: 18, knob: 5.5, body: 0, edge: 0, rider: 4, size: 100, cBody: -1, cEdge: -1, cPad: -1, cRider: -1 }, v) }; }
       window.MM_GENERATOR = tabletopPage({
         build: buildSlider, code: 'MM-045', category: 'DESK // FIDGETS', title: 'Fidget Slider', fileName: 'Fidget_Slider', tilt: 34, minFrame: 90, view: [-20, 36], openGroups: ['Track'], hint: 'Tap the rider to click it along the track', idle: ['swell'],

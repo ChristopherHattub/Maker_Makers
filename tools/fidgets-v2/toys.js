@@ -12,8 +12,7 @@
       // Like prism() in tools/home-v2/plates.js, with a chamfer `foot` at the underside too: it keeps the squashed first layer out of the gaps.
       function chunk(shapes, y0, y1, top, foot) {
         return merge(shapes.map(function (s) {
-          var G = ears(s.outer, s.holes), loops = [s.outer].concat(s.holes), N = [], t = [], at = 0, i;
-          loops.forEach(function (l) { normals(l).forEach(function (q) { N.push(q); }); });
+          var G = ears(s.outer, s.holes), loops = [s.outer].concat(s.holes), N = [].concat.apply([], loops.map(normals)), t = [], at = 0, i;
           function level(y, d) { return G.pts.map(function (q, i) { return [q[0] + N[i][0] * d, y, -q[1] - N[i][1] * d]; }); }
           var rows = [level(y0, foot || 0)];
           if (foot) rows.push(level(y0 + foot, 0));
@@ -35,6 +34,15 @@
           var x = -a[1] / la - c[1] / lc, y = a[0] / la + c[0] / lc, k = x * x + y * y; k = k < 0.5 ? 1 / Math.sqrt(k || 1) : 2 / k;
           return [x * k, y * k];
         });
+      }
+      function inset(l, d) { // the loop moved d mm into the solid, less where a short edge would turn round
+        var N = normals(l), D = l.map(function () { return d; }), n = l.length, out, i, pass, bad;
+        for (pass = 0; pass < 12; pass++) {
+          out = l.map(function (q, i) { return [q[0] + N[i][0] * D[i], q[1] + N[i][1] * D[i]]; }); bad = false;
+          for (i = 0; i < n; i++) { var k = (i + 1) % n, ax = l[k][0] - l[i][0], ay = l[k][1] - l[i][1]; if ((out[k][0] - out[i][0]) * ax + (out[k][1] - out[i][1]) * ay < 0.02 * (ax * ax + ay * ay)) { D[i] *= 0.6; D[k] *= 0.6; bad = true; } }
+          if (!bad) break;
+        }
+        return out;
       }
       // A drawing g made solid. o: { cell, top, foot, at: [u, v], turn: degrees, min: smallest island kept }. Kept under `key` when there is one.
       function plate(key, g, R, y0, y1, o) {
@@ -61,8 +69,9 @@
         }
         return this;
       };
-      Sew.prototype.floor = function (outer, holes, y, down) { // outer and holes all counter-clockwise; down: it faces the bed
-        var G = ears(outer, (holes || []).map(function (h) { return h.slice().reverse(); })), p = G.pts.map(function (q) { return [q[0], y, -q[1]]; });
+      Sew.prototype.floor = function (outer, holes, y, down, as) { // outer and holes all counter-clockwise; down: it faces the bed; as: the same loops moved inwards, to draw instead
+        function back(h) { return h.slice().reverse(); }
+        var G = ears(outer, (holes || []).map(back)), p = (as ? [].concat.apply(as[0], as.slice(1).map(back)) : G.pts).map(function (q) { return [q[0], y, -q[1]]; });
         for (var i = 0; i < G.tris.length; i += 3) put3(this.t, p[G.tris[i]], p[G.tris[i + (down ? 2 : 1)]], p[G.tris[i + (down ? 1 : 2)]]);
         return this;
       };

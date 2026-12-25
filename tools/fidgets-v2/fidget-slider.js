@@ -22,10 +22,10 @@
         X += W * 2.2 + 6;
         var id = [body, L, W, cell].join(), loops = keep('track' + id, function () { return cutout(g, [-X, -W * 2.6], [X, W * 2.6], cell, { tol: 0.03 }); }), out = loops.reduce(function (a, b) { return area2(b.outer) > area2(a.outer) ? b : a; }).outer;
         function slot(w) { return [[x0 + e, -w], [x0 + L - e, -w], [x0 + L - e, w], [x0 + e, w]]; }
-        function shrunk(d) { var N = normals(out); return out.map(function (q, i) { return [q[0] + N[i][0] * d, q[1] + N[i][1] * d]; }); }
+        function shrunk(d) { return inset(out, d); }
         M.add('track', 'track', bodyC, keep(['sewn', id, hn].join(), function () {
           var S = new Sew(), o1 = shrunk(0.4), o2 = shrunk(0.8);
-          return S.floor(o1, [], 0, true).wall(o1, out, 0, 0.4).wall(out, out, 0.4, H - 0.8).wall(out, o2, H - 0.8, H).floor(o2, [slot(hn)], H).pocket([[slot(hn), H], [slot(hn), yn], [slot(hc), yv], [slot(hc), fl]]).done();
+          return S.floor(out, [], 0, true, [o1]).wall(o1, out, 0, 0.4).wall(out, out, 0.4, H - 0.8).wall(out, o2, H - 0.8, H).floor(out, [slot(hn)], H, false, [o2, slot(hn)]).pocket([[slot(hn), H], [slot(hn), yn], [slot(hc), yv], [slot(hc), fl]]).done();
         }));
         if (head && head[3]) addFace(M, 'track', 'Track', head[3], head[2] * 0.86, H, [head[0], head[1]]);
         // Ridges on both walls of the channel, one every `spacing` mm
@@ -74,7 +74,7 @@
         return !!ride.go || ride.x !== ride.at;
       }
       window.MM_PIECES = function (p) { return buildSlider(p, true).entries; };
-      window.MM_POSES = function (p) { var L = buildSlider(p, true).L; return [0, Math.floor((L.n - 1) / 2), L.n - 1].map(function (i) { return { name: 'click ' + i, move: { slider: moveBy(i * L.step, 0, 0) } }; }); }; // resting between two ridges
+      window.MM_POSES = function (p) { var L = buildSlider(p, true).L; return [0, Math.floor((L.n - 1) / 2), L.n - 1].map(function (i) { return { name: 'click ' + i, move: { slider: moveBy(i * L.step, 0, 0) } }; }).concat([{ name: 'lifted out', held: true, move: { slider: moveBy(0, 3, 0) } }]); }; // resting between two ridges
       function look(label, v) { return { label: label, values: Object.assign({ travel: 44, spacing: 5.5, width: 10, length: 18, knob: 5.5, body: 0, edge: 0, rider: 4, size: 100, cBody: -1, cEdge: -1, cPad: -1, cRider: -1 }, v) }; }
       window.MM_GENERATOR = tabletopPage({
         build: buildSlider, code: 'MM-045', category: 'DESK // FIDGETS', title: 'Fidget Slider', fileName: 'Fidget_Slider', tilt: 34, minFrame: 90, view: [-20, 36], openGroups: ['Track'], hint: 'Tap the rider to click it along the track', idle: ['swell'],

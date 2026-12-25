@@ -43,7 +43,7 @@
       function whirl(bone) { var m = /^t(\d+)/.exec(bone), at = m ? +m[1] : 0; tiers.forEach(function (w, i) { var d = Math.abs(i - at); w.push((at % 2 ? -1 : 1) * 15 * Math.pow(0.8, d)); }); Stage.knock([520, 660, 820]); return true; }
       function whirling(B, t, dt, rig, M) { var go = false; for (var i = 0; i < rig.L.n; i++) { if (tiers[i].step(dt)) go = true; if (B['t' + i]) twirl(B['t' + i], M, rig, 0, 0, tiers[i].a); } return go; }
       window.MM_PIECES = function (p) { return buildTower(p, true).entries; };
-      window.MM_POSES = function (p) { return [0.3, 1.1].map(function (a) { var m = {}; for (var i = 0; i < p.tiers; i++) m['t' + i] = turnAt(0, 0, a * (i + 1)); return { name: 'spun ' + a, move: m }; }); };
+      window.MM_POSES = function (p) { return [0.3, 1.1].map(function (a) { var m = {}; for (var i = 0; i < p.tiers; i++) m['t' + i] = turnAt(0, 0, a * (i + 1)); return { name: 'spun ' + a, move: m }; }).concat([{ name: 'lifted off', held: true, between: ['t' + (p.tiers - 1), 'post'], move: (function (m) { m['t' + (p.tiers - 1)] = moveBy(0, 3, 0); return m; })({}) }]); };
       function look(label, v) { return { label: label, values: Object.assign({ tiers: 8, form: 2, radius: 24, taper: 0.5, height: 5, twist: 14, line: 0, layer: 0, topper: 0, topSize: 90, foot: 0, set: 0, cA: -1, cB: -1, cTrim: -1, cPost: -1, cTop: -1 }, v) }; }
       window.MM_GENERATOR = tabletopPage({
         build: buildTower, code: 'MM-047', category: 'DESK // FIDGETS', title: 'Twisty Spiral Tower', fileName: 'Spiral_Tower', tilt: 26, minFrame: 90, view: [16, 26], openGroups: ['Tower'], hint: 'Tap a tier to spin the tower', idle: ['swell'],

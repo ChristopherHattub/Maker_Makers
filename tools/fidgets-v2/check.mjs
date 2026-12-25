@@ -10,8 +10,10 @@ const root = new URL('../../', import.meta.url), args = process.argv.slice(2), n
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
 const [shard, shards] = opt('shard', '1/1').split('/').map(Number), only = opt('only'), loud = args.includes('-v');
 const script = readFileSync(new URL('programs/' + name + '.html', root), 'utf8').match(/<script>\s*([\s\S]*?)<\/script>\s*<script src="shared\/export/)[1];
-const win = {}, pc = {};
-vm.runInNewContext(script, { window: win, document: {}, console });
+const win = { FOLDS: 0 }, pc = {};
+// every flat face is cut into triangles by ears(): their area must add up to the area of the face, or the face is folded
+const spied = script.replace('function ears(outer, holes) {', 'function ears(o, h) { var r = ears0(o, h), a = 0, b = Math.abs(area2(o)), i; h.forEach(function (l) { b -= Math.abs(area2(l)); }); for (i = 0; i < r.tris.length; i += 3) a += Math.abs(area2([r.pts[r.tris[i]], r.pts[r.tris[i + 1]], r.pts[r.tris[i + 2]]])); if (Math.abs(a - b) > 0.05 + b * 0.0005) window.FOLDS++; return r; } function ears0(outer, holes) {');
+vm.runInNewContext(spied, { window: win, document: {}, console });
 vm.runInNewContext(readFileSync(new URL('programs/shared/print-check.js', root), 'utf8'), { window: pc });
 const cfg = win.MM_GENERATOR, base = Object.fromEntries(cfg.parameters.map((p) => [p.key, p.value]));
 const fixed = Object.fromEntries(args.filter((a) => /^\w+=/.test(a)).map((a) => { const [k, ...v] = a.split('='), t = v.join('='); return [k, isNaN(+t) || t === '' ? t : +t]; }));
@@ -47,6 +49,7 @@ for (const [label, v] of jobs) {
   const p = { ...base, ...v }, t0 = Date.now();
   let msg = '', bad = false;
   try {
+    win.FOLDS = 0;
     const built = cfg.build(p, {}), ms = Date.now() - t0, list = cfg.printMeshes ? cfg.printMeshes(p, {}, built) : built;
     if (!list.length) { msg += ' EMPTY'; bad = true; }
     for (const e of list) {
@@ -54,6 +57,7 @@ for (const [label, v] of jobs) {
       if (!seen.has(key)) seen.set(key, closed(t));
       if (seen.get(key)) { msg += ' OPEN ' + e.name + ':' + seen.get(key); bad = true; }
     }
+    if (win.FOLDS) { msg += ' FOLDED faces ' + win.FOLDS; bad = true; }
     const r = pc.MM_PRINT_CHECK.check(list, cfg.printCheckOptions || {});
     for (const i of r.issues) msg += ' | ' + i.severity + ' ' + i.kind + ' ' + Math.round(i.area || 0) + 'mm2';
     if (r.issues.some((i) => i.kind !== 'thin')) for (const s of (r.spots || []).sort((a, b) => b.area - a.area).slice(0, 4)) {
@@ -61,21 +65,22 @@ for (const [label, v] of jobs) {
       for (const e of list) for (let i = 0; i < e.positions.length; i += 3) { const d = (e.positions[i] - s.x) ** 2 + (e.positions[i + 1] - s.y) ** 2 + (e.positions[i + 2] - s.z) ** 2; if (d < best) { best = d; who = e.name; } }
       msg += ' [' + who + ' ' + [s.x, s.y, s.z].map((q) => q.toFixed(0)) + ' ' + Math.round(s.area) + 'mm2]';
     }
-    if (wasm && !bad) { // each pose: { name, move: { piece: 4 x 3 column matrix }, between?: [pieces] }. Different pieces may not share more than 0.5 mm3.
+    if (wasm && !bad) { // each pose: { name, move: { piece: 4 x 3 column matrix }, between?: [pieces], held?: true when the pieces must catch here }. Different pieces may not share more than 0.5 mm3.
       const pieces = {};
       for (const e of win.MM_PIECES(p)) (pieces[e.bone] = pieces[e.bone] || []).push(solid(e.tris));
       const S = Object.fromEntries(Object.entries(pieces).map(([b, l]) => [b, l.length > 1 ? wasm.Manifold.union(l) : l[0]]));
       for (const q of win.MM_POSES(p)) {
         const at = Object.fromEntries(Object.entries(S).filter(([b]) => !q.between || q.between.includes(b)).map(([b, s]) => { const m = q.move[b]; return [b, m ? s.transform([m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, m[9], m[10], m[11], 1]) : s]; }));
-        const n = Object.keys(at);
-        for (let i = 0; i < n.length; i++) for (let j = i + 1; j < n.length; j++) { const vol = at[n[i]].intersect(at[n[j]]).volume(); if (vol > 0.5) { msg += ' HIT ' + q.name + ' ' + n[i] + '/' + n[j] + ' ' + vol.toFixed(1) + 'mm3'; bad = true; } }
+        const n = Object.keys(at); let most = 0;
+        for (let i = 0; i < n.length; i++) for (let j = i + 1; j < n.length; j++) { const vol = at[n[i]].intersect(at[n[j]]).volume(); most = Math.max(most, vol); if (vol > 0.5 && !q.held) { msg += ' HIT ' + q.name + ' ' + n[i] + '/' + n[j] + ' ' + vol.toFixed(1) + 'mm3'; bad = true; } }
+        if (q.held && most < 0.5) { msg += ' FALLS APART ' + q.name; bad = true; }
       }
       for (const l of Object.values(pieces)) l.forEach((s) => s.delete());
     }
     if (loud) msg = ' ' + ms + 'ms' + msg;
   } catch (e) { msg += ' THROWS ' + e.stack.split('\n').slice(0, 3).join(' '); bad = true; }
   if (bad) failed++;
-  if (msg) console.log(label.padEnd(24) + msg);
+  if (msg) console.log(label.padEnd(24) + msg + (bad && label.startsWith("random") ? " " + JSON.stringify(v) : ""));
 }
 console.log((failed ? failed + ' variants FAILED, ' : 'all good, ') + jobs.length + ' variants' + (wasm ? ', moving parts checked' : ''));
 process.exit(failed ? 1 : 0);
