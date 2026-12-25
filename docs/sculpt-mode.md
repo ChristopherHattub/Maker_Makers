@@ -11,13 +11,13 @@ There are two kinds of model:
 
 - Tap a piece, or pick it from the list, then drag it. **Move**, **Turn** and **Stretch** change the handles; the sliders below set the same values.
 - **Both sides** repeats an edit on the piece's twin (left leg, right leg). A shape put on the middle line stays single.
-- **Add a shape** (clay only): Ball, Limb, Horn, Spike, Plate, Fin, Claw, Wing. Pick one and tap the model where it should grow.
+- **Add a shape** (clay only): Ball, Limb, Horn, Spike, Plate, Fin, Claw, Wing. Pick one and tap the model where it should grow. The wing is a bat's wing with an arm, four fingers and a thin skin in a second, darker colour.
 - **Delete** removes the piece and what is attached to it; it stays in the list, struck through, and can be restored. **Copy** and **Reset** work on the selected piece.
-- **Smooth join**: how softly the piece melts into its neighbours. **Keep joined**: a neck of clay grows when a piece is pulled away. **Fill overhangs**: grows material under moved and added pieces so that they need fewer supports, off by default.
+- **Smooth join**: how softly the piece melts into its neighbours. **Keep joined**: a neck of clay grows when a piece is pulled away. It bends: it leaves the way the piece used to grow and arrives the way it points now. **Fill overhangs**: grows material under moved and added pieces so that they need fewer supports, off by default.
 
 ## Brushes
 
-Build up, Grab, Pull out, Crease, Texture (scales, wrinkles, bumps), Smooth, Inflate, Flatten, Pinch and Paint. **Detail** sets how finely the skin is split under the brush. **Turn round** reverses a brush. Paint makes its own colour part, so it exports as its own material.
+Build up, Grab, Pull out, Crease, Texture (scales, wrinkles, bumps), Smooth, Inflate, Flatten, Pinch and Paint. **Detail** sets how finely the skin is split under the brush. **Turn round** reverses a brush. Paint makes its own colour part, so it exports as its own material. **Whole colour** (Texture, Smooth, Inflate and Paint) covers everything in the colour you tap with one tap.
 
 Keys: Shift smooths, Alt turns the brush round, `[` and `]` change its size, Ctrl+Z and Ctrl+Y undo and redo, Ctrl+D copies, Delete removes the piece.
 
