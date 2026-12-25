@@ -104,7 +104,7 @@ const GENERATORS = [
     category: 'POTTERY // WHEEL',
     thumbnailUrl: 'assets/thumbnails/pottery-wheel.svg',
     programUrl: 'programs/pottery-wheel.html',
-    description: 'Spin a lump of clay on a wheel and mold it with the mouse or your finger: press, pinch, swell, smooth and pull it taller. Add throwing rings, fluting, facets and a mug handle, with an overhang limit that keeps it printable. Paint glaze in the Color tool and export .STL.'
+    description: 'A pottery wheel for your fingers: press the turning pot and drag to shape it, or pinch, swell, smooth and pull it taller. Start from twelve lumps (vase, bowl, mug, bottle, jug and more), turn it into a cat, bunny, bear, panda, frog, piggy, chick or dino, then add dripping glaze, painted hearts, strawberries or mushrooms, a handle, a cat tail or little paws. Every colour is its own part, and the wall is kept steep enough to print without supports.'
   },
   {
     slot: 16,
@@ -968,7 +968,7 @@ const GENERATORS = [
     category: 'GARDEN // PLANTERS',
     thumbnailUrl: 'assets/thumbnails/self-watering-planter.svg',
     programUrl: 'programs/self-watering-planter.html',
-    description: 'A self-watering plant pot that prints assembled: a water pot, a planting insert that wicks water up, and a drainage saucer with a moat for overflow. Pick seven outlines (tapered, bowl, tulip, urn, barrel, hourglass), six shapes from above and eight wall styles (ribbed, scalloped, twisted, rings, waves, diamonds, pleated), then set the water space, the full-water overflow level, a fill window and the wick hole. The parts are printed in place with a small clearance and thin snap-off tacks (twist the pot once to free it); no supports. Unprinted. Paint parts in the Color tool and export .STL.'
+    description: 'A pot that waters its plant: a water pot, a planting insert with a wick and a saucer, printed in one go with no supports. Make it a frog, kitty, bunny, bear, panda, piggy, chick or dino, or choose from seven outlines, six shapes from above, eight wall styles and eleven paintings. Set the water level, the filling gap and the gaps between the parts, print it all together or one part at a time, and tap the pot to see it planted.'
   },
   {
     slot: 123,
@@ -1337,7 +1337,7 @@ const GENERATORS = [
     category: 'PHOTO // LITHOPHANES',
     thumbnailUrl: 'assets/thumbnails/lithophane-maker.svg',
     programUrl: 'programs/lithophane-maker.html',
-    description: 'Turn a photo or drawing into a lithophane: a relief that glows when lit from behind, thin where the picture is bright and thick where it is dark. Choose your own picture (it stays in your browser) or a built-in one, then pick a flat panel, a curved panel, a round lamp or a faceted lamp with 3 to 8 faces. Flat panels print standing on a base, leaning back, flat on the bed, or as a hanging ornament with an eyelet. Set the window shape (rounded, oval, heart, arch), frame, thinnest and thickest wall, brightness, contrast and softening; turn, mirror, zoom and move the picture. Standing forms soften steep edges so they print without supports. Paint the panel and base in the Color tool and export .STL.'
+    description: 'Turn a photo into a picture that glows when light shines through it. Use your own picture (it stays in your browser) or one of fifteen painted scenes such as a moon cat, a star whale or a balloon ride. Make it a panel, a curved panel, a round lamp or a lantern, add cat ears, a crown or a cloud on top, a decorated frame and a stand, and tap it to switch the lamp off and on. Upright forms print without supports.'
   },
   {
     slot: 153,
@@ -1346,7 +1346,7 @@ const GENERATORS = [
     category: 'KITCHEN // COOKIE CUTTERS',
     thumbnailUrl: 'assets/thumbnails/cookie-cutter.svg',
     programUrl: 'programs/cookie-cutter.html',
-    description: 'Make a cookie cutter in any shape: pick a heart, star, flower, crescent moon, Christmas tree, gingerbread person, cloud, butterfly, fish, bone, leaf, polygon, circle or rectangle, or turn a simple picture of your own into the outline (it stays in your browser). Set the width, height, turn, mirror and corner rounding, then the cut depth, wall, cutting-edge thickness and pressing flange. Add a handle bar or cross, and a matching press stamp with raised outline lines that prints beside the cutter. The cutter prints flange down with no supports. Paint the parts in the Color tool and export .STL.'
+    description: 'Cookie cutters with a matching stamp: pick one of 38 cute pictures such as a kitten, a dinosaur, a unicorn or a gingerbread person, or use a simple picture of your own (it stays in your browser). Set the size, the cutting edge and the handle, press the stamp for the face and details, and tap to bake a cookie on screen. Prints flat with no supports. Use food-safe filament and wash by hand.'
   },
   {
     slot: 135,
@@ -1355,7 +1355,7 @@ const GENERATORS = [
     category: 'HOME // COASTERS & ORNAMENTS',
     thumbnailUrl: 'assets/thumbnails/mandala-coaster.svg',
     programUrl: 'programs/mandala-coaster.html',
-    description: 'A layered mandala coaster or hanging ornament with rotational symmetry. Set the symmetry from 6 to 24 petals, the number of petal rings (2 to 6), five petal shapes (round, leaf, teardrop, arch, fan), how the layers stack (centre high or low) and how they overlap. Choose a solid relief look with inner petals, or a cut-through lace look made of petal outlines and ribs, and add a hanging loop for ornament mode. Prints flat in one piece with no supports. Unprinted. Paint each ring in the Color tool and export .STL.'
+    description: 'A layered mandala coaster or ornament built from picture cards: petals, patterns, edges and centres in bright colours, as a solid relief or as cut-through lace. Set the number of petals and rings, add a hanging loop, and print it flat with no supports.'
   },
   {
     slot: 130,
@@ -1391,7 +1391,7 @@ const GENERATORS = [
     category: 'HOME // WALL ART',
     thumbnailUrl: 'assets/thumbnails/spirograph-plate.svg',
     programUrl: 'programs/spirograph-plate.html',
-    description: 'A wall plaque of nested spirograph curves raised on a plate, printed flat with no supports. Set the gears (ring teeth, wheel teeth, pen hole, wheel running inside or outside the ring), how many nested lines there are, their thickness and height, how they shrink, change and twist from line to line, and pick a circle, hexagon or star outline with an optional rim and a hanging hole. Each line is its own part, so every curve can be painted a different colour and exported as .STL. Unprinted.'
+    description: 'Draw with gears: choose from picture cards of spirograph curves and see them raised in colour on a plate you can hang or stand up. Tap the picture to watch a crayon draw the lines. Pick the plate shape, the frame and how many nested lines there are, fine-tune the gears, and print it flat with no supports.'
   },
   {
     slot: 125,

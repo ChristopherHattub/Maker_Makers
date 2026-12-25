@@ -91,11 +91,8 @@
   }
  },
  "pottery-wheel": {
-  "colors": {
-   "outer": "#b5651d",
-   "rim": "#8a4a14",
-   "inner": "#d98c4a"
-  }
+  "yaw": 20,
+  "elev": 18
  },
  "countdown-clock": {
   "colors": {
@@ -588,14 +585,8 @@
   "elev": 10
  },
  "self-watering-planter": {
-  "colors": {
-   "saucer": "#a7c4a0",
-   "pot": "#e8a07a",
-   "insert": "#f6e8d0",
-   "tacks": "#8a5a3b"
-  },
-  "yaw": 30,
-  "elev": 25
+  "yaw": 16,
+  "elev": 20
  },
  "bee-beetle-bugs": {
   "yaw": 34,
@@ -736,43 +727,19 @@
   "elev": 22
  },
  "lithophane-maker": {
+  "yaw": 18,
+  "elev": 10,
   "colors": {
-   "panel": "#f4e9d2",
-   "base": "#cfd8e6",
-   "loop": "#cfd8e6"
-  },
-  "yaw": 24,
-  "elev": 12
+   "panel": "#ffdca6"
+  }
  },
  "cookie-cutter": {
-  "colors": {
-   "cutter": "#e5484d",
-   "handle": "#e5484d",
-   "stamp": "#f1f5f9",
-   "ridge": "#f1f5f9"
-  },
-  "yaw": 25,
-  "elev": 38
+  "yaw": 12,
+  "elev": 48
  },
  "mandala-coaster": {
-  "colors": {
-   "plate": "#1f3b57",
-   "rim": "#d9ad4a",
-   "hub": "#f472b6",
-   "ring": [
-    "#f472b6",
-    "#fb923c",
-    "#fcd34d",
-    "#7dd3c0",
-    "#60a5fa",
-    "#c084fc"
-   ],
-   "lines": "#f8fafc",
-   "detail": "#fff3c4",
-   "loop": "#d9ad4a"
-  },
-  "yaw": 20,
-  "elev": 42
+  "yaw": 0,
+  "elev": 60
  },
  "bat-builder": {
   "colors": {
@@ -795,19 +762,8 @@
   "yaw": 0
  },
  "spirograph-plate": {
-  "colors": {
-   "plate": "#f1f5f9",
-   "rim": "#334155",
-   "lug": "#334155",
-   "curve1": "#c084fc",
-   "curve2": "#fda4af",
-   "curve3": "#93c5fd",
-   "curve4": "#fde047",
-   "curve5": "#a7f3d0",
-   "curve6": "#fdba74"
-  },
   "yaw": 0,
-  "elev": 52
+  "elev": 60
  },
  "peacock-flamingo": {
   "colors": {
@@ -914,5 +870,16 @@
   "yaw": 24,
   "elev": 10
  },
-  "trophy-maker": {"query": "start=grand", "yaw": 24, "elev": 14, "fill": 0.8, "colors": {"gold": "#eab23a", "black": "#23252e", "ink": "#15161c", "blue": "#2f6be0"}}
+ "trophy-maker": {
+  "query": "start=grand",
+  "yaw": 24,
+  "elev": 14,
+  "fill": 0.8,
+  "colors": {
+   "gold": "#eab23a",
+   "black": "#23252e",
+   "ink": "#15161c",
+   "blue": "#2f6be0"
+  }
+ }
 }
