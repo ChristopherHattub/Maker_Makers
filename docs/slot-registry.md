@@ -50,6 +50,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 172 | Built: Flexi Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Flexi Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 200 | Built: Food Tower (stacking game, [food-tower.md](food-tower.md)). |
+| 201 | Built: Monster Mixer (catching game, [monster-mixer.md](monster-mixer.md)). |
 | 184 | Built: Flexi Whale (dress-up flexi with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
 | 179 | Built: Flexi Crow & Raven (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
 | 180 | Built: Flexi Seagull (dress-up flexi bird, [flexi-v2.md](flexi-v2.md)). |
@@ -211,6 +212,7 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 162 | Crocs Faceplate | jewelry | `crocs-faceplate.html` (characters held on by split snap pins that are their eyes, shoe sizes; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
+| 201 | Monster Mixer | games | `monster-mixer.html` (catch falling parts to build a monster; the monster is the printed model; built from `tools/monster-mixer/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
 | 165 | Trophy Maker | personal | `trophy-maker.html` (stack bases, columns, platforms, cups, figures, toppers, plates and badges; drag to move and resize; built from `tools/trophy-maker/`; unprinted) |
 | 166 | Flexi Chick | flexi | `flexi-baby-chick.html` (dress-up flexi chick: 37 wearables, reactions to edits; built from `tools/flexi-v2`; unprinted) |

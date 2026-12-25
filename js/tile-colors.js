@@ -119,6 +119,7 @@ const TILE_COLORS = {
   'miniature-base': '#5a1010',
   'modular-shelf': '#2f3a6b',
   'monster-maker': '#2f4a0a',
+  'monster-mixer': '#3a1470',
   'mushroom-critters': '#6b1a1f',
   'name-keychain': '#1f2f7a',
   'nutcracker': '#4a1033',

@@ -509,6 +509,10 @@
   "yaw": 24,
   "elev": 10
  },
+ "monster-mixer": {
+  "yaw": 16,
+  "elev": 8
+ },
  "trophy-maker": {
   "query": "start=grand",
   "yaw": 24,
