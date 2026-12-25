@@ -1106,6 +1106,15 @@ const GENERATORS = [
     description: 'A pocket clicker built around a real keyboard switch. Pick one of twelve (avocado, burger, donut, cupcake, ice cream, soft serve, egg toast, maki roll, strawberry, pizza slice, mushroom or cat paw), choose a skin and a face, then drag fidget pieces onto it: dials, gears, spinners, a roller, a slider, a nut and bolt, a key loop and more. They snap into sockets in the body and stay clear of the button. Press it on screen to hear it click. Every starter set prints without supports. You add one MX-style switch. Unprinted: the switch and snap fits are checked in simulation only.'
   },
   {
+    slot: 164,
+    title: 'Modular Wall Shelf',
+    bundle: 'decor',
+    category: 'HOME // WALL SHELVES',
+    thumbnailUrl: 'assets/thumbnails/modular-shelf.svg',
+    programUrl: 'programs/modular-shelf.html',
+    description: 'A wall-art dollhouse shelf you build from 1x1 pieces: hallway, stairs, plant room, library, balcony and roof room, each with style variants and its own sliders. Drag pieces onto the grid to place, move, swap or remove them, set the overall piece size, then click a piece twice to zoom in and decorate it with plants and furniture.'
+  },
+  {
     slot: 166,
     title: 'Flexi Chick',
     bundle: 'flexi',

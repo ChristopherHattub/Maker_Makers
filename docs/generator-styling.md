@@ -83,6 +83,7 @@ Keep those exact tags; the generator pages and tools rely on them.
 | `onPaint(part, color)` | no | Called after a part is painted in the Color tab, so a generator can react (Flexi Chick does a happy wiggle). Return `true` if the generator stored the colour itself (Bird House does): the engine then drops its own paint and rebuilds. |
 | `onHover(hit, api)` | no | Called on pointer move with the hit under the cursor, or `null`. |
 | `creaseShading` | no | Degrees. Shade a vertex only from faces within this angle of each other, so flat tops and straight walls keep crisp edges (Text Generator: 35). Default is fully smooth. |
+| `paintWholeMesh(name)` / `onPickEmpty(api)` | no | `paintWholeMesh` returns true for meshes where one click on the Color tab paints every part of that mesh (adds "Paint everything this color" and "Back to the default colors"). `onPickEmpty` runs when a click hits nothing (not on the Color tab). Modular Wall Shelf. |
 | `onPick(hit, api)` | no | Called on a click in the Parametric tab. The hit has the same shape as for `onHover`. |
 
 ### Less common fields
