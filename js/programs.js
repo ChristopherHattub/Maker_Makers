@@ -1418,7 +1418,7 @@ const GENERATORS = [
     category: 'FOOD // FRUIT',
     thumbnailUrl: 'assets/thumbnails/berry-patch.svg',
     programUrl: 'programs/berry-patch.html',
-    description: 'A strawberry, raspberry, blackberry, blueberry cluster or cherry pair that prints with no supports. Shape the strawberry (length, plumpness, pointy or round, lying or standing), set the seed count and size, the leafy calyx and stem, and take a bite to show the pale flesh inside. Raspberries and blackberries are built from round drupelets; blueberries come in a cluster with a star crown. Paint parts in the Color tool and export .STL or a coloured .OBJ.'
+    description: 'Six cute berries: strawberry, raspberry, blackberry, blueberries, cherries and grapes. Pick a face, a hat, arms and feet, leaves, a chocolate dip or a bite from picture cards, and serve it on a plate or a picnic napkin. Prints standing up with no supports. Paint parts in the Color tab and export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 142,
@@ -1427,7 +1427,7 @@ const GENERATORS = [
     category: 'FOOD // DONUTS',
     thumbnailUrl: 'assets/thumbnails/donut-shop.svg',
     programUrl: 'programs/donut-shop.html',
-    description: 'A ring donut, jelly-filled donut, French cruller or long john with the toppings you pick. Set the size, hole and puffiness, then the glaze flavour, how far it covers, its thickness and drips, plus jimmies or nonpareil sprinkles in three colours, a zigzag drizzle and a bite. Prints flat on its base with no supports, and the glaze sits on its own colour layer. Export .STL or a coloured .OBJ.'
+    description: 'Seven donuts: ring, filled, cruller, long john, heart, flower and star. Pick a glaze flavour and drips, sprinkles, drizzle, a face and cat, bear, bunny, frog or unicorn ears from picture cards. Prints flat with no supports. Paint parts in the Color tab and export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 143,
@@ -1436,7 +1436,7 @@ const GENERATORS = [
     category: 'FOOD // PIZZA',
     thumbnailUrl: 'assets/thumbnails/pizza-party.svg',
     programUrl: 'programs/pizza-party.html',
-    description: 'A whole pizza, slices that fit back together, or one big slice. Set the diameter and slice count, crust thickness, width and puff, and the cheese, then add pepperoni, mushrooms, olives, green pepper, basil and fresh mozzarella with a shuffle for placement. Every layer starts above the one under it, so it prints flat with no supports and changes colour cleanly by height. Export .STL or a coloured .OBJ.'
+    description: 'A whole pizza, a party of slices or one big happy slice. Pick the crust, sauce, cheese, toppings and a face from picture cards. Prints flat with no supports, in layers that change colour cleanly. Export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 144,
@@ -1445,7 +1445,7 @@ const GENERATORS = [
     category: 'FOOD // SUSHI',
     thumbnailUrl: 'assets/thumbnails/sushi-bar.svg',
     programUrl: 'programs/sushi-bar.html',
-    description: 'Maki rolls, inside-out rolls with sesame, nigiri, onigiri or a little platter on a board. Pick up to three fillings (salmon, tuna, cucumber, avocado, tamago, crab), the nigiri topping (salmon, tuna, shrimp, tamago or eel), rice grain texture and size. Prints with no supports, with rice, nori and fish as separate colours. Export .STL or a coloured .OBJ.'
+    description: 'Nigiri, maki, inside-out rolls and rice balls with faces, one at a time or as a set. Pick the fish, fillings, hats and little arms and feet from picture cards, and serve them on a plate or board. Prints with no supports. Export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 145,
@@ -1454,7 +1454,7 @@ const GENERATORS = [
     category: 'FOOD // BURGERS',
     thumbnailUrl: 'assets/thumbnails/burger-stacker.svg',
     programUrl: 'programs/burger-stacker.html',
-    description: 'A burger built layer by layer: sesame bun, one to three patties, melted cheese slices, tomato, ruffled lettuce, onion rings and pickles. Set the size, bun height and dome, patty thickness and width, how far the cheese melts and the number of sesame seeds. Prints in one piece with no supports. Paint each layer in the Color tool and export .STL or a coloured .OBJ.'
+    description: 'Ten burgers from a plain one to a bacon tower, with seven buns, melted cheese, lettuce, a face and hats, plus fries and a drink on the side. Print it in one piece, or as a stacking toy whose layers slide over a peg. Export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 146,
@@ -1463,7 +1463,7 @@ const GENERATORS = [
     category: 'FOOD // ICE CREAM',
     thumbnailUrl: 'assets/thumbnails/ice-cream-parlor.svg',
     programUrl: 'programs/ice-cream-parlor.html',
-    description: 'A waffle, sugar or cake cone, or a cup, with one to four stacked scoops, each its own colour in the Color tool. Set the size, width, cone height and scoop size, then add fudge sauce drips, sprinkles, a cherry on top and a wafer stick. Cones print point down on an optional little stand, with no supports. Export .STL or a coloured .OBJ.'
+    description: 'Scoops, soft swirls and ice lollies in cones, cups and glasses. Pick flavours, sauce, sprinkles, extras, faces and hats from picture cards. Prints as flat pieces that plug together with small pegs, so you can swap the scoops, or in one piece. No supports needed. Export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 147,
@@ -1472,7 +1472,7 @@ const GENERATORS = [
     category: 'FOOD // TACOS',
     thumbnailUrl: 'assets/thumbnails/taco-builder.svg',
     programUrl: 'programs/taco-builder.html',
-    description: 'One to three crunchy corn or soft flour tacos standing on their fold. Set the tortilla size, fold width and shell height, then fill with seasoned beef or chicken to the level you like, plus ruffled lettuce, diced tomato, shredded cheese and sour cream. Prints with no supports. Export .STL or a coloured .OBJ.'
+    description: 'Crunchy, soft and puffy tacos that stand on their fold, burritos in foil and a quesadilla with a pot of salsa. Pick one of eight recipes, the shell, a face, hats, and a taco holder or paper boat from picture cards. Prints with no supports. Export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 148,
@@ -1481,7 +1481,7 @@ const GENERATORS = [
     category: 'FOOD // COOKIES',
     thumbnailUrl: 'assets/thumbnails/cookie-jar.svg',
     programUrl: 'programs/cookie-jar.html',
-    description: 'A macaron, chocolate chip cookie, cream sandwich cookie or iced sugar cookie. Pick a macaron flavour and filling thickness, the number of chips, a bite, or a sugar cookie shape (round, heart, star, flower or gingerbread person) with icing, a piped border and sprinkles. Prints flat with no supports. Export .STL or a coloured .OBJ.'
+    description: 'Macarons, choc chip cookies, sandwich cookies, iced cookies and jam biscuits in ten shapes, from hearts and stars to cats, bunnies and gingerbread friends. Stack up to five, add icing, sprinkles, a face or a bite, or a loop to hang one up. Prints flat with no supports. Export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 149,
@@ -1490,7 +1490,7 @@ const GENERATORS = [
     category: 'FOOD // FRUIT',
     thumbnailUrl: 'assets/thumbnails/fruit-slices.svg',
     programUrl: 'programs/fruit-slices.html',
-    description: 'Orange, lemon, lime and pink grapefruit wheels, kiwi, watermelon and apple slices, whole or cut in halves, quarters or wedges. Set the size and thickness, peel and pith, citrus segments, membranes, juicy texture and seeds, lay up to six slices on the bed, and cut a slot so a slice sits on the rim of a glass. Every layer is flat, so it prints with no supports and changes colour by height. Export .STL or a coloured .OBJ.'
+    description: 'Twelve fruits as a slice, half slice, wedge, cut open or whole, with juicy flesh, seeds and a happy face. Add an ice lolly stick, a keyring loop or a slot for the rim of a glass. Prints with no supports. Paint parts in the Color tab and export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 150,
@@ -1499,7 +1499,7 @@ const GENERATORS = [
     category: 'FOOD // BAKERY',
     thumbnailUrl: 'assets/thumbnails/bakery-bread.svg',
     programUrl: 'programs/bakery-bread.html',
-    description: 'A croissant, soft pretzel, baguette, round loaf, cinnamon roll or tray of pull-apart rolls. Set the size, rise and how dark it is baked, the croissant curve and layers, pretzel rope, baguette score cuts, a cross, square, wheat-leaf or ring pattern on the loaf, cinnamon swirl turns with icing or drizzle, flour dusting, and coarse salt, sesame, poppy seeds or sugar pearls on top. Prints with no supports. Export .STL or a coloured .OBJ.'
+    description: 'Ten breads: toast, croissant, pretzel, baguette, round loaf, cinnamon roll, bagel, melon bun, bear bun and milk loaf. Pick butter, jam, chocolate, icing, honey, avocado or a fried egg, then sprinkles, a face and a hat from picture cards. Prints with no supports. Export .STL or a coloured .OBJ. Not printed yet.'
   },
   {
     slot: 154,

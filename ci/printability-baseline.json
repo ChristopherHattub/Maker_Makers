@@ -56,6 +56,14 @@
       "overhang"
     ]
   },
+  "burger-stacker": {
+    "Bacon tower": [
+      "overhang"
+    ],
+    "Garden burger": [
+      "overhang"
+    ]
+  },
   "butterfly-wings": {
     "defaults": [
       "overhang"

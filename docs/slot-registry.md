@@ -78,8 +78,7 @@ Total built: 168 generators in 22 groups (the `BUNDLES` list in `js/programs.js`
 | 124-136 | In open pull requests on 12 Nov (animals, the two spirograph-style plates, the gem gauntlet); see the open PRs. |
 | 137 | Built: Mangle Rack Walker (print-in-place racetrack rack and gear). |
 | 138+ | Free (check open PRs first). Any number works. |
-Total built: 168 generators in 20 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
-| 141-150 | Built: the ten Play Food generators ([food.md](food.md)). |
+| 141-150 | Built: the ten Play Food generators, rebuilt 2026-12-25 ([food-v2.md](food-v2.md)). |
 | 125+ | Free where not listed (check open PRs first: 125-138 and 140 are taken by open PRs). Next free: 151. |
 Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`). Each generator's `code` in its config (`MM-00N`) matches its slot number.
 
@@ -249,16 +248,16 @@ Total built: 168 generators in 21 groups (the `BUNDLES` list in `js/programs.js`
 | 134 | Spirograph Art Plate | decor | `spirograph-plate.html` (ten kinds of curve on twelve plates; hang it or stand it up; built from `tools/craft-v2/`) |
 | 137 | Mangle Rack Walker | toys | `mangle-walker.html` (crank gear in a racetrack rack, two pins in base grooves; duck, sailboat or flag topper; print-in-place, no supports) |
 | 140 | *(archived)* | | Cosmic Gem Gauntlet 2.0, taken off the live site 2026-12-25; entry kept in `data/archived-generators.txt`; slot reserved |
-| 141 | Strawberry & Berries | food | `berry-patch.html` (strawberry lying or standing with seeds and calyx, raspberry, blackberry, blueberry cluster, cherry pair; bite; built from `tools/food/berry-patch.js`; unprinted) |
-| 142 | Donut Shop | food | `donut-shop.html` (ring, filled, French cruller, long john; glaze, drips, sprinkles, drizzle, bite; unprinted) |
-| 143 | Pizza Party | food | `pizza-party.html` (whole pizza, slices that fit together or one slice; crust, sauce, cheese, six toppings; flat layered shells; unprinted) |
-| 144 | Sushi Bar | food | `sushi-bar.html` (maki, inside-out roll, nigiri, onigiri, platter on a board; unprinted) |
-| 145 | Burger Stacker | food | `burger-stacker.html` (sesame bun, 1-3 patties, melted cheese, tomato, lettuce, onion, pickles; unprinted) |
-| 146 | Ice Cream Parlor | food | `ice-cream-parlor.html` (waffle, sugar or cake cone or a cup, 1-4 scoops, sauce, sprinkles, cherry, wafer; unprinted) |
-| 147 | Taco Builder | food | `taco-builder.html` (1-3 crunchy or soft tacos with fillings; unprinted) |
-| 148 | Macarons & Cookies | food | `cookie-jar.html` (macaron, chocolate chip, cream sandwich, iced sugar cookie in five shapes; unprinted) |
-| 149 | Fruit Slices | food | `fruit-slices.html` (citrus wheels, kiwi, watermelon and apple slices; whole, half, quarter or wedge; glass-rim slot; flat layered shells; unprinted) |
-| 150 | Bakery Bread | food | `bakery-bread.html` (croissant, soft pretzel, baguette, round loaf, cinnamon roll, pull-apart rolls; scores, flour, toppings; unprinted) |
+| 141 | Strawberry & Berries | food | `berry-patch.html` (six berries with faces, hats, leaves, dips and bites; food v2; unprinted) |
+| 142 | Donut Shop | food | `donut-shop.html` (seven donuts; glaze, drizzle, sprinkles, animal ears, bites; food v2; unprinted) |
+| 143 | Pizza Party | food | `pizza-party.html` (whole pizza, party slices or one slice; crusts, sauces, toppings, faces; food v2; unprinted) |
+| 144 | Sushi Bar | food | `sushi-bar.html` (nigiri, maki, inside-out rolls, rice balls and sets; food v2; unprinted) |
+| 145 | Burger Stacker | food | `burger-stacker.html` (ten recipes, seven buns, fries and a drink; one piece or a stacking toy on a peg; food v2; unprinted) |
+| 146 | Ice Cream Parlor | food | `ice-cream-parlor.html` (scoops, swirls and lollies; plug-together pieces or one piece; food v2; unprinted) |
+| 147 | Taco Builder | food | `taco-builder.html` (tacos, burritos, quesadilla; eight recipes, taco holder, paper boat; food v2; unprinted) |
+| 148 | Macarons & Cookies | food | `cookie-jar.html` (five kinds of cookie in ten shapes; stacks, icing, ornament loop; food v2; unprinted) |
+| 149 | Fruit Slices | food | `fruit-slices.html` (twelve fruits, five cuts; lolly stick, keyring loop, glass slot; food v2; unprinted) |
+| 150 | Bakery Bread | food | `bakery-bread.html` (ten breads, seven spreads, toast shapes; food v2; unprinted) |
 
 ## Groups (BUNDLES)
 
