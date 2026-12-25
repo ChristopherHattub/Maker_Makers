@@ -101,7 +101,9 @@
       function cloud2(R) { return blend2([at2(ell2([0, 0], [0.95 * R, 0.5 * R]), 0, -0.22 * R), at2(disc2(0.46 * R), -0.38 * R, 0.08 * R), at2(disc2(0.56 * R), 0.16 * R, 0.24 * R)], 0.1 * R); }
       function gear2(n, R, d) { var w = TAU / n; return function (x, y) { var r = Math.hypot(x, y), a = Math.atan2(y, x), q = clamp(Math.cos(a * n) * 1.7, -1, 1); return (r - R + d / 2 - d / 2 * q) * 0.8; }; }
 
-      // ---- Outlines everyone can use: [name, g(radius)] ----
+      function paw2(r) { return blend2([at2(ell2([0, 0], [r * 0.62, r * 0.52]), 0, -r * 0.38), sym2(at2(ell2([0, 0], [r * 0.24, r * 0.3]), r * 0.28, r * 0.52)), sym2(at2(ell2([0, 0], [r * 0.22, r * 0.28]), r * 0.72, r * 0.1, -20))], r * 0.16); } // the print, with loose toes: only for drawings on something
+
+      // ---- Outlines everyone can use: [name, g(radius)], each in one piece ----
       var SHAPES = [
         ['Round', function (r) { return disc2(r); }], ['Squircle', function (r) { return box2(r * 0.93, r * 0.93, r * 0.42); }], ['Hexagon', function (r) { var h = poly2(ngon(6, r * 0.94, Math.PI / 6)); return in2(h, -r * 0.05); }],
         ['Heart', function (r) { return at2(heart2(r * 0.98), 0, r * 0.04); }], ['Star', function (r) { return in2(star2(5, r * 0.98, r * 0.62), -r * 0.1); }], ['Flower', function (r) { return petals2(6, r); }],
@@ -109,11 +111,12 @@
         ['Bear', function (r) { return blend2([at2(ell2([0, 0], [r * 0.92, r * 0.8]), 0, -r * 0.14), sym2(at2(disc2(r * 0.32), r * 0.62, r * 0.54))], r * 0.06); }],
         ['Bunny', function (r) { return blend2([at2(ell2([0, 0], [r * 0.82, r * 0.62]), 0, -r * 0.34), sym2(rod2([r * 0.28, r * 0.1], [r * 0.4, r * 0.78], r * 0.2))], r * 0.12); }],
         ['Frog', function (r) { return blend2([at2(ell2([0, 0], [r * 0.98, r * 0.7]), 0, -r * 0.18), sym2(at2(disc2(r * 0.34), r * 0.48, r * 0.4))], r * 0.08); }],
-        ['Cloud', cloud2], ['Paw', function (r) { return blend2([at2(ell2([0, 0], [r * 0.62, r * 0.52]), 0, -r * 0.38), sym2(at2(ell2([0, 0], [r * 0.24, r * 0.3]), r * 0.28, r * 0.52)), sym2(at2(ell2([0, 0], [r * 0.22, r * 0.28]), r * 0.72, r * 0.1, -20))], r * 0.16); }],
+        ['Cloud', cloud2], ['Paw', function (r) { return blend2([paw2(r), at2(ell2([0, 0], [r * 0.66, r * 0.56]), 0, r * 0.04)], r * 0.12); }],
         ['Cog', function (r) { return gear2(12, r, r * 0.18); }], ['Diamond', function (r) { return in2(poly2([[0, r * 0.88], [r * 0.88, 0], [0, -r * 0.88], [-r * 0.88, 0]]), -r * 0.08); }]
       ];
       var SHAPE_NAMES = SHAPES.map(function (s) { return s[0]; });
       function shape2(i, r) { return SHAPES[Math.round(i)][1](r); }
+      function mark2(i, r) { return i === 11 ? paw2(r) : shape2(i, r); }
 
       // ---- Faces ---- drawn in a circle of radius R: [ink, pink, shine]
       var FACES = ['None', 'Happy', 'Sleepy', 'Wink', 'Wow', 'Kitty', 'Cheeky', 'Cool', 'Dizzy', 'In love', 'Grumpy', 'Shy'];

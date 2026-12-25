@@ -30,7 +30,7 @@
           if (deco === 1 || deco === 2) addFace(M, b, i, deco === 1 ? (l.form === 6 ? 5 : 1) : [1, 2, 6, 3, 9, 4, 11, 7, 5, 8][i % 10], R * 0.72, D, [at, [0, 0, 0, 0.5, 0, 0, -1.2, -1.2, -2.6, -1.4, -1.6, -2.8, 0, 0][l.form] * R / 9], 0, dark ? C.cream : C.ink);
           else if (deco === 3) M.add('mark' + i, b, tint(p.cMark, dark ? C.cream : C.ink), shift(chunk(letters(word[i], R * 0.98, R * 1.2), D - 0.4, D + 0.9, 0.25), [at, 0, [6, 7, 8, 9, 10, 11].indexOf(l.form) >= 0 ? R * 0.2 : 0]));
           else if (deco > 3) {
-            var r = R * 0.5, m = [heart2(r * 1.1), star2(5, r * 1.15, r * 0.55), cut2(petals2(6, r * 1.15), disc2(r * 0.35)), shape2(11, r * 1.1), spin2(5, at2(disc2(r * 0.22), 0, r * 0.75)), cut2(disc2(r * 1.05), disc2(r * 0.6))][deco - 4];
+            var r = R * 0.5, m = [heart2(r * 1.1), star2(5, r * 1.15, r * 0.55), cut2(petals2(6, r * 1.15), disc2(r * 0.35)), paw2( r * 1.1), spin2(5, at2(disc2(r * 0.22), 0, r * 0.75)), cut2(disc2(r * 1.05), disc2(r * 0.6))][deco - 4];
             M.add('mark' + i, b, tint(p.cMark, dark ? C.cream : C.snow === undefined ? 0 : (col === hex(C.snow) || col === hex(C.cream) ? C.pink : C.snow)), plate(['mark', deco, R].join(), m, R, D - 0.4, D + 0.8, { cell: 0.22, top: 0.25, at: [at, [6, 7, 8, 9, 10, 11].indexOf(l.form) >= 0 ? -R * 0.2 : 0] }));
           }
         });

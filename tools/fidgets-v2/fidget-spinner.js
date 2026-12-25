@@ -48,7 +48,7 @@
           if (top === 0) for (i = 0; i <= 8; i++) { var q = (rh - 1.8) * (1 - i / 8); prof.push([q, Y - 1.3 * (1 - Math.pow(1 - i / 8, 2))]); } else prof.push([0, Y]);
           M.add('hub', 'hub', hubC, turnedUp(prof, 96));
           if (top === 2 || top === 3) addFace(M, 'hub', 'Hub', top === 2 ? 1 : 5, rh * 0.86, Y);
-          else if (top > 3) M.add('hubMark', 'hub', tint(p.cMark, C.pink), plate(['hub', top, rh].join(), shape2([3, 4, 5, 11][top - 4], rh * 0.72), rh, Y - 0.4, Y + 0.8, { cell: 0.2, top: 0.25 }));
+          else if (top > 3) M.add('hubMark', 'hub', tint(p.cMark, C.pink), plate(['hub', top, rh].join(), mark2([3, 4, 5, 11][top - 4], rh * 0.72), rh, Y - 0.4, Y + 0.8, { cell: 0.2, top: 0.25 }));
           M.L.print = {};
         }
         // ---- On the arms ----
@@ -60,7 +60,7 @@
           var dark = [C.ink, C.navy, C.cocoa, C.berry, C.grape, C.blue, C.teal].map(hex).indexOf(under) >= 0, light = [C.snow, C.cream].map(hex).indexOf(under) >= 0;
           if (S.fill === 1 || S.fill === 2) addFace(M, 'body', i, S.fill === 1 ? (tipN === 6 ? 5 : 1) : [1, 2, 6, 3, 9, 4, 11, 7][i % 8], R * 0.94, y, q.at, q.turn, dark ? C.cream : C.ink);
           else if (S.fill === 3) M.add('mark' + i, 'body', tint(p.cMark, dark ? C.cream : C.ink), shift(chunk(letters(word[i % word.length], S.r * 0.86, S.r * 1.05), y - 0.4, y + 0.9, 0.25), [q.at[0], 0, -q.at[1]], 0, q.turn));
-          else if (S.fill > 3 && S.fill < 8) M.add('mark' + i, 'body', tint(p.cMark, light ? C.pink : C.snow), plate(['mark', S.fill, S.r].join(), S.fill === 6 ? cut2(petals2(6, R * 0.72), disc2(R * 0.2)) : shape2([3, 4, 5, 11][S.fill - 4], R * 0.72), R, y - 0.4, y + 0.8, { cell: 0.22, top: 0.25, at: q.at, turn: q.turn }));
+          else if (S.fill > 3 && S.fill < 8) M.add('mark' + i, 'body', tint(p.cMark, light ? C.pink : C.snow), plate(['mark', S.fill, S.r].join(), S.fill === 6 ? cut2(petals2(6, R * 0.72), disc2(R * 0.2)) : mark2([3, 4, 5, 11][S.fill - 4], R * 0.72), R, y - 0.4, y + 0.8, { cell: 0.22, top: 0.25, at: q.at, turn: q.turn }));
         });
         return M;
       }
