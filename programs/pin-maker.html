@@ -389,7 +389,7 @@
           { key: 'shape', label: 'Shape', items: SHAPES, value: idx(SHAPES, 'Cat'), pick: function (i, api) { if (i === PICTURE && !img && fileInput) fileInput.click(); } },
           { key: 'face', label: 'Face', items: K.faces, with: { shape: 0 }, show: function (p) { var c = K.list[Math.round(p.shape)]; return !c || !!c.face; } },
           { key: 'extra', label: 'Wear', items: K.extras, with: { shape: idx(SHAPES, 'Bear') } },
-          { key: 'theme', label: 'Colours', items: K.themes, with: { shape: 0, edge: 1 } },
+          { key: 'theme', label: 'Colors', items: K.themes, with: { shape: 0, edge: 1 } },
           { key: 'edge', label: 'Edge', items: K.edges, with: { shape: 6, face: 10 } },
           { key: 'pattern', label: 'Pattern', items: K.patterns, with: { shape: 3, face: 10, edge: 1 }, show: simple },
           { key: 'word', label: 'Word', items: K.words, with: { shape: 0, face: 10, edge: 1 } },

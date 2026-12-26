@@ -2,7 +2,7 @@
       // Horse Builder: horse, pony, unicorn, zebra
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, Object.assign({}, RACK.paws, { label: 'Hooves', items: [['Bare hooves']].concat(RACK.paws.items.slice(1)) }), RACK.tailwear, RACK.hold];
-      var PAINTS = { fur: ['Coat', ['Tangerine', 'Peach', 'Cream', 'Cream']], mane: ['Mane and tail', ['Cocoa', 'Cream', 'Bubblegum', 'Liquorice']], mane2: ['Second mane colour', ['Cocoa', 'Cream', 'Lilac', 'Liquorice']], muzzle: ['Muzzle and ear lining', ['Peach', 'Cream', 'Blush', 'Silver']], mark: ['Markings', ['Cream', 'Cocoa', 'Lilac', 'Liquorice']], hoof: ['Hooves', ['Cocoa', 'Cocoa', 'Gold', 'Liquorice']], horn: ['Horn', 'Gold'], iris: ['Eye rims', 'Cream'] };
+      var PAINTS = { fur: ['Coat', ['Tangerine', 'Peach', 'Cream', 'Cream']], mane: ['Mane and tail', ['Cocoa', 'Cream', 'Bubblegum', 'Licorice']], mane2: ['Second mane color', ['Cocoa', 'Cream', 'Lilac', 'Licorice']], muzzle: ['Muzzle and ear lining', ['Peach', 'Cream', 'Blush', 'Silver']], mark: ['Markings', ['Cream', 'Cocoa', 'Lilac', 'Licorice']], hoof: ['Hooves', ['Cocoa', 'Cocoa', 'Gold', 'Licorice']], horn: ['Horn', 'Gold'], iris: ['Eye rims', 'Cream'] };
       function buildHorse(p, draft) {
         var kind = Math.round(p.kind);
         return figure(p, draft, PAINTS, kind, WARDROBE, function (c) {

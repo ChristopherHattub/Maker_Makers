@@ -1,7 +1,7 @@
       // =======================================================================
       // Remote & Desk Caddy (source: tools/organize-v2/remote-caddy.js): a row or a wheel of upright pockets, something useful in front, cable combs beside.
       // =======================================================================
-      var HOLDERS = ['Row', 'Two rows', 'Wheel'], FRONTS = ['Nothing', 'Open tray', 'Three cups', 'Pen tubes', 'Phone stand', 'Glasses bed'], FEET = ['Flat', 'Coloured base', 'Wide foot'], COMBS = ['None', 'Right side', 'Both sides'];
+      var HOLDERS = ['Row', 'Two rows', 'Wheel'], FRONTS = ['Nothing', 'Open tray', 'Three cups', 'Pen tubes', 'Phone stand', 'Glasses bed'], FEET = ['Flat', 'Colored base', 'Wide foot'], COMBS = ['None', 'Right side', 'Both sides'];
       var PHONE = { w: 78, h: 156, t: 11, lean: 18 }; // a big phone in a thin case
       function buildCaddy(p, draft) {
         var M = new Model(), w = p.wall, n = p.slots, sw = p.sw, sd = p.sd, fl = p.floorT, step = draft ? 2 : 0.8, deep = p.skin ? p.deep : 0, things = [], body = tint(p.cBody, C.chalk), trim = tint(p.cTrim, C.oak), inner = tint(p.cIn, C.oat), pads = [];
@@ -74,7 +74,7 @@
 //#page
       function rowOnly(p) { return p.holder < 2; }
       window.MM_GENERATOR = organizePage({
-        build: buildCaddy, code: 'MM-064', category: 'HOME // DESK and COUCH', title: 'Remote & Desk Caddy', fileName: 'Remote_Caddy', minFrame: 285, tilt: 14, view: [28, 24], table: 1.35, name: 'REMOTES', start: { skin: 2, deep: 0.8, base: 1 }, hint: 'Tap the caddy to make it hop',
+        build: buildCaddy, code: 'MM-064', category: 'HOME // DESK & COUCH', title: 'Remote & Desk Caddy', fileName: 'Remote_Caddy', minFrame: 285, tilt: 14, view: [28, 24], table: 1.35, name: 'REMOTES', start: { skin: 2, deep: 0.8, base: 1 }, hint: 'Tap the caddy to make it hop',
         partNames: { caddy: 'Caddy', inside: 'Pocket floors', rim: 'Rim', base: 'Base', phone: 'Phone stand', comb: 'Cable comb', plate: 'Name plate', text: 'Name' },
         parameters: [
           choice('Caddy', 'holder', 'Layout', HOLDERS, 0), choice('Caddy', 'extra', 'In front', FRONTS, 1, { showIf: rowOnly }), choice('Caddy', 'base', 'Base', FEET, 0), choice('Cables', 'comb', 'Cable comb', COMBS, 1),

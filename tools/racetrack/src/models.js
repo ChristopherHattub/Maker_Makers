@@ -105,7 +105,7 @@
 
       // Colours. A theme dresses the track; props and cars keep their own colours (their clips follow the track's support colour).
       var COLORS = { road: '#3b4460', railA: '#ff6b2c', railB: '#fff4e2', line: '#f4f7ff', support: '#19a7c9', blue: '#2f8fe6', white: '#ffffff', grey: '#8b97ab', dark: '#23283a', red: '#e23b3b', yellow: '#ffc53a', green: '#3fae5a', brown: '#9a6238', orange: '#ff8a2b', pink: '#ff7fae', skin: '#ffcfa3', grass: '#8bd45a', sand: '#f0d089', glass: '#0f1c38', tire: '#23283a', rim: '#e6edf5', body: '#e23b3b', trim: '#ffffff', helmet: '#ffc53a', lamp: '#fff3c0' };
-      var ROLE_NAMES = { road: 'Road', railA: 'Rails', railB: 'Rail stripes', line: 'Road lines', support: 'Bridges and clips', blue: 'Blue bits', white: 'White bits', grey: 'Grey bits', dark: 'Dark bits', red: 'Red bits', yellow: 'Yellow bits', green: 'Green bits', brown: 'Brown bits', orange: 'Orange bits', pink: 'Pink bits', skin: 'Fans', grass: 'Grass', sand: 'Sand' };
+      var ROLE_NAMES = { road: 'Road', railA: 'Rails', railB: 'Rail stripes', line: 'Road lines', support: 'Bridges and clips', blue: 'Blue bits', white: 'White bits', grey: 'Gray bits', dark: 'Dark bits', red: 'Red bits', yellow: 'Yellow bits', green: 'Green bits', brown: 'Brown bits', orange: 'Orange bits', pink: 'Pink bits', skin: 'Fans', grass: 'Grass', sand: 'Sand' };
       var THEMES = [
         { id: 'gp', name: 'Grand Prix', c: {} },
         { id: 'classic', name: 'Orange classic', c: { road: '#ff7a1c', railA: '#ff7a1c', railB: '#ff9a4a', line: '#fff1dc', support: '#2f8fe6' } },

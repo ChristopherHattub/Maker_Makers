@@ -8,7 +8,7 @@
       var ANIMALS = ['Giraffe', 'Zebra', 'Llama', 'Long-neck dino', 'Dragon', 'Flamingo', 'Snake'].concat(CRITTERS);
       var COATS = ['Spots', 'Stripes', 'Plain', 'Dots', 'Hearts', 'Stars', 'Flowers', 'Scales', 'Diamonds', 'Spiral'], COAT_WRAP = [0, 0, 0, 8, 3, 2, 7, 5, 4, 1];
       var RINGS = ['Barrel', 'Donut', 'Flower', 'Star', 'Cloud', 'Rounded square', 'Gem'], BODIES = ['Animal body', 'Meadow hill', 'Flower', 'Cloud', 'Star', 'Heart', 'Round plate'];
-      var BACKS = ['None', 'Mane', 'Spikes', 'Plates'], COLLARS = ['None', 'Bow tie', 'Bell', 'Flower', 'Heart tag', 'Star tag'], MIXES = ['Animal colours', 'Two-tone', 'Rainbow', 'Pastel'];
+      var BACKS = ['None', 'Mane', 'Spikes', 'Plates'], COLLARS = ['None', 'Bow tie', 'Bell', 'Flower', 'Heart tag', 'Star tag'], MIXES = ['Animal colors', 'Two-tone', 'Rainbow', 'Pastel'];
       function zoo(i) { return i < 7 ? i + 14 : i - 7; } // the long-necked ones come first here
       function OWN(i) { return ZOO_OWN[zoo(i)]; }
       var RAINBOWS = [[C.red, C.ember, C.sunny, C.moss, C.teal, C.blue, C.violet], [C.rose, C.sand, C.mint, C.sky, C.lilac]];
@@ -145,7 +145,7 @@
       window.MM_GENERATOR = tabletopPage({
         build: buildStack, code: 'MM-130', category: 'TOYS // STACKERS', title: 'Animal Ring Stackers', fileName: 'Animal_Ring_Stacker', minFrame: 210, tilt: 12, view: [28, 12], table: 1.7, openGroups: ['Neck', 'Size'], hint: 'Tap a ring to make it hop, tap the head to unstack', idle: null, confetti: ['heart', 'star', 'leaf'], plate: true, partNames: parts,
         parameters: [
-          choice('Look', 'head', 'Animal', ANIMALS), choice('Look', 'base', 'Stands on', BODIES), choice('Look', 'coat', 'Pattern', COATS), choice('Look', 'ring', 'Ring shape', RINGS), choice('Look', 'mix', 'Ring colours', MIXES), choice('Look', 'back', 'Down the back', BACKS), choice('Look', 'collar', 'Collar', COLLARS), choice('Look', 'hat', 'Hat', HATS),
+          choice('Look', 'head', 'Animal', ANIMALS), choice('Look', 'base', 'Stands on', BODIES), choice('Look', 'coat', 'Pattern', COATS), choice('Look', 'ring', 'Ring shape', RINGS), choice('Look', 'mix', 'Ring colors', MIXES), choice('Look', 'back', 'Down the back', BACKS), choice('Look', 'collar', 'Collar', COLLARS), choice('Look', 'hat', 'Hat', HATS),
           slider('Neck', 'rings', 'Neck rings', '', 3, 12, 1, 6), slider('Neck', 'ringH', 'Ring height', ' mm', 8, 16, 0.5, 11), slider('Neck', 'neckW', 'Neck width at the bottom', ' mm', 11, 18, 0.5, 15), slider('Neck', 'taper', 'Neck width at the top', '%', 55, 100, 1, 72), slider('Neck', 'relief', 'Pattern stands up', '×', 0.6, 1.2, 0.1, 1, { showIf: function (p) { return p.coat !== 2; } }),
           slider('Size', 'size', 'Overall size', '%', 60, 140, 5, 100), slider('Size', 'headSize', 'Head size', '%', 90, 130, 5, 100), slider('Size', 'baseR', 'Plate radius', ' mm', 22, 46, 1, 30, { showIf: function (p) { return p.base > 0; } }), slider('Size', 'fit', 'Ring gap (higher is looser)', ' mm', 0.3, 0.7, 0.05, 0.4)
         ],
@@ -155,7 +155,7 @@
         ],
         cats: [
           { key: 'head', label: 'Animal', items: ANIMALS, only: /^(h_|socket)/, view: [24, 10] }, { key: 'base', label: 'Stands on', items: BODIES, only: /^(body|toes|tail|decor)/, view: [30, 26] }, { key: 'coat', label: 'Pattern', items: COATS, only: /^(ring|coat)[12]$/ }, { key: 'ring', label: 'Ring shape', items: RINGS, only: /^ring[12]$/, with: { coat: 2, mix: 1 }, view: [20, 40] },
-          { key: 'mix', label: 'Ring colours', items: MIXES, with: { coat: 2, ring: 1 }, only: /^ring/ }, { key: 'back', label: 'Down the back', items: BACKS, only: /^(ring|back)[123]$/, view: [120, 14] }, { key: 'collar', label: 'Collar', items: COLLARS, only: /^(h_|socket|collar)/, view: [16, 4] }, { key: 'hat', label: 'Hat', items: HATS, only: /^(h_|socket|hat)/ }
+          { key: 'mix', label: 'Ring colors', items: MIXES, with: { coat: 2, ring: 1 }, only: /^ring/ }, { key: 'back', label: 'Down the back', items: BACKS, only: /^(ring|back)[123]$/, view: [120, 14] }, { key: 'collar', label: 'Collar', items: COLLARS, only: /^(h_|socket|collar)/, view: [16, 4] }, { key: 'hat', label: 'Hat', items: HATS, only: /^(h_|socket|hat)/ }
         ],
         paints: [['Skin', 'cSkin'], ['Pattern', 'cCoat'], ['Every other ring', 'cRing2'], ['Mane or spikes', 'cBack'], ['Toes and tail tip', 'cAccent'], ['Rod', 'cRod'], ['Base plate', 'cBase'], ['Collar', 'cCollar']],
         own: function (p, k) { var o = OWN(Math.round(p.head)); return { cSkin: o[0], cCoat: p.mix > 1 ? C.snow : o[3], cRing2: o[4], cBack: p.head === 1 ? C.onyx : o[2], cAccent: o[2], cRod: o[1], cBase: o[5], cCollar: [0, C.red, C.gold, C.rose, C.red, C.sunny][Math.round(p.collar)] }[k]; },

@@ -5,7 +5,7 @@
       // Flat outlines use (u, v) seen from above: u is x, v is -z, counter-clockwise.
       // =======================================================================
       // The paint box. Looks and settings refer to these by index, -1 means "the style's own colour".
-      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon grey', '#8d94a3'],
+      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon gray', '#8d94a3'],
         ['Dragon red', '#d8433f'], ['Ember', '#f5822f'], ['Sunny', '#ffd84d'], ['Moss', '#7fae4d'], ['Forest', '#2f7d4f'], ['Mint', '#8fdcc0'], ['Teal', '#1f9aa3'], ['Sky', '#7cc4f2'],
         ['Royal blue', '#3866d0'], ['Midnight', '#2c3a73'], ['Arcane violet', '#8a5be0'], ['Lilac', '#c5a8f2'], ['Rose', '#ff8fb0'], ['Wine', '#8c2f4b'], ['Sand', '#e6cc96'], ['Snow', '#ffffff']];
       var C = { ivory: 0, onyx: 1, walnut: 2, oak: 3, gold: 4, silver: 5, copper: 6, grey: 7, red: 8, ember: 9, sunny: 10, moss: 11, forest: 12, mint: 13, teal: 14, sky: 15, blue: 16, midnight: 17, violet: 18, lilac: 19, rose: 20, wine: 21, sand: 22, snow: 23 };

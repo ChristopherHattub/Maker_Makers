@@ -19,12 +19,13 @@
         F.add('rim', function (x, y, z) { var r = sq(x, z) - R1; return Math.min(plait(x, y, z), Math.max((r - 2.6 - (y - H) * 0.95) * 0.7, y - H - 0.4, H - 8 - y, -r - 2)); }, C[1]);
         // Handle: a pointed-round arch that rises steeply enough to print standing
         if (p.handle) {
-          var hh = 44 * p.handleH / 100, pts = [], w = R1 - 1.2; for (i = 0; i <= 28; i++) { var t = i / 28 * Math.PI; var c = Math.cos(t); pts.push([w * c, H - 3 + hh * Math.pow(1 - Math.pow(Math.abs(c), 1.2), 0.75), 0]); }
+          var hh = 44 * p.handleH / 100, pts = [], w = R1 - 1.2; for (i = 0; i <= 56; i++) { var t = i / 56 * Math.PI; var c = Math.cos(t); pts.push([w * c, H - 3 + hh * Math.pow(1 - Math.pow(Math.abs(c), 1.2), 0.75), 0]); }
           var l = []; for (i = 1; i < pts.length; i++) l.push([pts[i - 1], pts[i]]);
           F.on('handle').add('handle', function (x, y, z) { // two strands wound round the arch
             var best = BIG, at = 0, sx = 0;
-            for (var i = 0; i < l.length; i++) { var A = l[i][0], B = l[i][1], dx = B[0] - A[0], dy = B[1] - A[1], q = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy), 0, 1), u = x - A[0] - dx * q, v = y - A[1] - dy * q, d = u * u + v * v; if (d < best) { best = d; at = i + q; sx = (u * dy - v * dx) / Math.hypot(dx, dy); } }
-            if (best > 80) return Math.sqrt(best) - 4; var a = at * 1.15, c = Math.cos(a) * 1.5, s = Math.sin(a) * 1.5; return (Math.min(Math.hypot(sx - c, z - s), Math.hypot(sx + c, z + s)) - 2.2) * 0.8;
+            for (var i = 0; i < l.length; i++) { var A = l[i][0], B = l[i][1], dx = B[0] - A[0], dy = B[1] - A[1], q = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy), 0, 1), u = x - A[0] - dx * q, v = y - A[1] - dy * q, d = u * u + v * v; if (d < best) { best = d; at = (i + q) / 2; sx = u * dy < v * dx ? -Math.sqrt(d) : Math.sqrt(d); /* the full distance, also at the outside of a corner, or the top grows a spike */ } }
+            if (best > 80) return Math.sqrt(best) - 4; var a = (at - 14) * 1.15 + Math.PI / 2, // side by side at the top
+               c = Math.cos(a) * 1.5, s = Math.sin(a) * 1.5; return (Math.min(Math.hypot(sx - c, z - s), Math.hypot(sx + c, z + s)) - 2.2) * 0.8;
           }, C[1], { reach: 1 });
         }
         {

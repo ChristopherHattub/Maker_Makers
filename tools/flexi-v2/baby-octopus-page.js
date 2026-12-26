@@ -80,7 +80,7 @@
       }
       var page = petPage({
         pet: 'octopus', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'knotColor', 'armColor', 'midColor', 'tipColor', 'cupColor'], chest: 'head', build: buildOctopus, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Head', 'skin'], ['Topknot and spots', 'knotColor'], ['Arms, near the head', 'armColor'], ['Arms, middle', 'midColor'], ['Arm tips', 'tipColor'], ['Suckers', 'cupColor']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Head', 'skin'], ['Topknot and spots', 'knotColor'], ['Arms, near the head', 'armColor'], ['Arms, middle', 'midColor'], ['Arm tips', 'tipColor'], ['Suckers', 'cupColor']] }],
         shot: function (s) { return { looks: [0, 42, 128], hat: [0, 62, 66], eyewear: [0, 32, 52], neck: [0, 20, 72], sleeve: [0, 12, 120], hold: [25, 34, 84] }[s]; }, // centre x, y and height
         surprise: function () { return Object.assign({}, pick(DYES), { knot: pick([1, 1, 2, 3]), mouth: pick([0, 1, 1, 2]) }); },
         often: { hat: 0.85, eyewear: 0.4, neck: 0.75, sleeve: 0.55, hold: 0.45 },
@@ -96,7 +96,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Octopus',
         fileName: 'flexi-octopus',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 215,
         coloredTabs: ['dress'],
         defaultColor: '#7a54c0',

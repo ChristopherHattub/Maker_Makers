@@ -475,7 +475,7 @@
       // The wardrobe every bird shares.
       function birdWardrobe() {
         return [RACK.hat, RACK.eyewear, RACK.neck,
-          { id: 'outfit', label: 'Outfits', items: [['Just feathers'], ['Striped sweater', 'Mint', 'Cream'], ['Overalls', 'Blueberry', 'Gold'], ['Tutu', 'Blush', 'Bubblegum'], ['Zigzag pants', 'Cream', 'Mint'], ['Heart tee', 'Cream', 'Cherry'], ['Tuxedo', 'Liquorice', 'Cream']] },
+          { id: 'outfit', label: 'Outfits', items: [['Just feathers'], ['Striped sweater', 'Mint', 'Cream'], ['Overalls', 'Blueberry', 'Gold'], ['Tutu', 'Blush', 'Bubblegum'], ['Zigzag pants', 'Cream', 'Mint'], ['Heart tee', 'Cream', 'Cherry'], ['Tuxedo', 'Licorice', 'Cream']] },
           RACK.hold,
           { id: 'shoes', label: 'Shoes', items: [['Bare feet'], ['Rain boots', 'Sky', 'Butter'], ['Sneakers', 'Cherry', 'Cream'], ['Bunny slippers', 'Blush', 'Cream']] }];
       }

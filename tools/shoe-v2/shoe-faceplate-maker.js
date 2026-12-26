@@ -72,11 +72,11 @@
         parameters: [
           { group: 'Show', key: 'card', label: 'Card picture', unit: '', min: 0, max: 3, step: 1, value: 0, showIf: never }, { group: 'Show', key: 'many', label: 'Card copies', unit: '', min: 1, max: 4, step: 1, value: 1, showIf: never },
           choice('Face', 'face', 'Character', names(FACES)), choice('Face', 'eyes', 'Eyes', names(EYES)), choice('Face', 'mouth', 'Mouth', MOUTHS), choice('Face', 'cheeks', 'Cheeks', ['Rosy', 'Plain']), choice('Face', 'hat', 'Hat', FACE_HATS),
-          { group: 'Face', key: 'name', label: 'Name', unit: '', min: 0, max: 0, step: 1, value: '', showIf: never }, choice('Face', 'rainbow', 'Name colours', ['One colour', 'Rainbow']),
+          { group: 'Face', key: 'name', label: 'Name', unit: '', min: 0, max: 0, step: 1, value: '', showIf: never }, choice('Face', 'rainbow', 'Name colors', ['One color', 'Rainbow']),
           choice('Size', 'size', 'Shoe size', SIZES, 3), slider('Size', 'apart', 'Between the two eye holes', 'mm', 26, 46, 0.5, 38, { showIf: function (p) { return Math.round(p.size) === 5; } }),
           slider('Fit on the shoe', 'hole', 'Hole in the shoe (10 is typical)', 'mm', 8, 13, 0.5, 10), slider('Fit on the shoe', 'shoe', 'Thickness of the shoe there', 'mm', 2, 8, 0.5, 4),
           slider('Fit on the shoe', 'gap', 'Room around the peg', 'mm', 0.05, 0.4, 0.05, 0.15), slider('Fit on the shoe', 'snap', 'How firmly it clicks', 'mm', 0.1, 0.5, 0.05, 0.25),
-          choice('Print', 'copies', 'How many', ['One', 'A pair']), choice('Print', 'make', 'Print', ['The faceplate', 'Fit test first']),
+          choice('Print', 'copies', 'How many (see the Print tab)', ['One', 'A pair']), choice('Print', 'make', 'Print', ['The faceplate', 'Fit test first']),
           choice('Show', 'show', 'Show it', ['Put together', 'Taken apart'])
         ],
         looks: FACE_LOOKS,
@@ -86,9 +86,9 @@
           { key: 'mouth', label: 'Mouth', items: MOUTHS, show: function (p) { return made(p) && hasMouth(p); }, with: Object.assign({ face: 20 }, CARD), only: ONLY },
           { key: 'cheeks', label: 'Cheeks', items: ['Rosy', 'Plain'], show: made, with: Object.assign({ face: 2 }, CARD), only: ONLY },
           { key: 'hat', label: 'Hat', items: FACE_HATS, show: made, with: Object.assign({ face: 2 }, CARD), only: ONLY },
-          { key: 'rainbow', label: 'Name colours', items: ['One colour', 'Rainbow'], show: function (p) { return made(p) && !!spell(p.name).trim(); }, with: Object.assign({ name: 'MIA' }, CARD), only: ONLY },
+          { key: 'rainbow', label: 'Name colors', items: ['One color', 'Rainbow'], show: function (p) { return made(p) && !!spell(p.name).trim(); }, with: Object.assign({ name: 'MIA' }, CARD), only: ONLY },
           { key: 'size', label: 'Shoe size', items: SIZES, show: made, with: { card: 2 }, view: [0, 8], only: ONLY },
-          { key: 'copies', label: 'How many', items: ['One', 'A pair'], show: made, only: ONLY, with: function (i) { return { card: 3, many: i + 1 }; } },
+          { key: 'copies', label: 'How many (see the Print tab)', items: ['One', 'A pair'], show: made, only: ONLY, with: function (i) { return { card: 3, many: i + 1 }; } },
           { key: 'make', label: 'Print', items: ['The faceplate', 'Fit test first'], with: CARD },
           { key: 'show', label: 'Show it', items: ['Put together', 'Taken apart'], show: made, view: [34, 16], with: CARD }
         ],

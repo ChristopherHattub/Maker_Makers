@@ -8,7 +8,7 @@
         var SCULPT = null; // the Sculpt tab, handed over by the engine
         var W = o.wardrobe, wear = looksFor(W), F = Object.assign({ size: 100, headSize: 100, chub: 100, eyes: 0, eyeSize: 100, eyeGap: 100, brows: 1, mouth: 1, blush: 1 }, o.face), paints = Object.keys(o.paints);
         paints.forEach(function (k) { F[k] = -1; });
-        o.params.forEach(function (q) { if (o.paints[q.key] || o.wardrobe.some(function (w) { return w.id === q.key; })) throw new Error('setting and colour share the name ' + q.key); if (F[q.key] === undefined) F[q.key] = q.value; else q.value = F[q.key]; });
+        o.params.forEach(function (q) { if (o.paints[q.key] || o.wardrobe.some(function (w) { return w.id === q.key; })) throw new Error('setting and color share the name ' + q.key); if (F[q.key] === undefined) F[q.key] = q.value; else q.value = F[q.key]; });
         (o.without || []).forEach(function (k) { delete F[k]; });
         function tint(v) { var r = {}; Object.keys(v).forEach(function (k) { r[k] = typeof v[k] === 'string' ? hue(v[k]) : v[k]; }); return r; } // colours may be given by name
         var has = {}; W.forEach(function (w) { has[w.id] = w; });
@@ -57,7 +57,7 @@
         var page = petPage({
           clay: { spec: function () { return SCULPT && SCULPT.claySpec(); }, moving: function () { return !!SCULPT && SCULPT.state.draft; }, arrived: function (c, k, off) { if (SCULPT) SCULPT.clayArrived(c, k, off); } },
           options: options, pet: o.pet, wardrobe: W, wearLook: wear, looks: LOOKS, face: F, paints: paints, chest: 'body', build: o.build, slotOf: slotOf, inPlace: /^$/, skeleton: skeleton, react: REACT, wear: WEAR,
-          extras: [{ id: 'colors', label: 'Colours', colors: paints.map(function (k) { return [o.paints[k][0], k, function (p) { return naturalHue(o.paints, k, p[o.kinds]); }]; }) }],
+          extras: [{ id: 'colors', label: 'Colors', colors: paints.map(function (k) { return [o.paints[k][0], k, function (p) { return naturalHue(o.paints, k, p[o.kinds]); }]; }) }],
           shot: function (s) { return shots[s]; },
           surprise: function () { return Object.assign({}, tint(pick(o.dyes)), o.surprise ? o.surprise(pick) : {}); },
           often: Object.assign({ hat: 0.85, eyewear: 0.35, neck: 0.7, saddle: 0.5, paws: 0.45, tailwear: 0.4, hold: 0.35 }, o.often),
@@ -70,7 +70,7 @@
         ['FL', 'FR', 'HL', 'HR'].forEach(function (q) { parts['marksLeg' + q] = parts['leg' + q] + ' markings'; parts['toesLeg' + q] = parts['leg' + q] + ' toes'; });
         window.MM_GENERATOR = {
           sculpt: { kit: 'clay', start: function (s) { SCULPT = s; } }, // pieces that can be moved and melt back together, see clay.js
-          code: o.code, category: o.category + ' // DRESS UP', title: o.title, fileName: o.fileName, customStage: true, minFrame: 150, coloredTabs: ['dress'],
+          code: o.code, category: o.category + ' // DRESS UP', title: o.title, fileName: o.fileName, customStage: true, minFrame: 150, viewPosed: true, viewDelay: 900, coloredTabs: ['dress'],
           defaultColor: COLORS[naturalHue(o.paints, paints[0], 0)][1], palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }), partNames: parts,
           parameters: o.params.filter(function (q) { return q.first; }).concat([dial(F, 'Body', 'size', 'Size', 60, 180), dial(F, 'Body', 'chub', 'Chubbiness', 88, 118), dial(F, 'Head', 'headSize', 'Head size', 85, 120)],
             o.params.filter(function (q) { return !q.first; }),

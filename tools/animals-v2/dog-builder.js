@@ -2,7 +2,7 @@
       // Dog Builder
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, RACK.paws, RACK.tailwear, RACK.hold];
-      var PAINTS = { fur: ['Coat', 'Peach'], mark: ['Markings', 'Cocoa'], ear: ['Ears', 'Cocoa'], belly: ['Chest and muzzle', 'Cream'], nose: ['Nose', 'Liquorice'], iris: ['Eye rims', 'Cream'] };
+      var PAINTS = { fur: ['Coat', 'Peach'], mark: ['Markings', 'Cocoa'], ear: ['Ears', 'Cocoa'], belly: ['Chest and muzzle', 'Cream'], nose: ['Nose', 'Licorice'], iris: ['Eye rims', 'Cream'] };
       function buildDog(p, draft) {
         return figure(p, draft, PAINTS, 0, WARDROBE, function (c) {
           var k = c.k, w = c.w, pose = ['sit', 'stand', 'lie', 'beg', 'curl'][Math.round(p.pose)], q = quad(pose, { w: w, r: 1.02, foot: 1.02, up: p.legs - 6 }), Y = q.chin[0], Z = q.chin[1], sn = p.snout / 100, my = Y + 7.6 * k, ek = p.earSize / 106 * k, et = Math.round(p.ears), coat = Math.round(p.coat), ey = Y + 17.4 * k, tl = p.tail / 100, tk = Math.round(p.tailKind), e;

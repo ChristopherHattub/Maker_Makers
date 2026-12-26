@@ -113,6 +113,21 @@
           return s * Math.sqrt(d);
         };
       }
+      // Smooth value k of rows sorted by their first number, monotone between them.
+      function profile(pts, t, k) {
+        var n = pts.length, i = 0;
+        if (t <= pts[0][0]) return pts[0][k];
+        if (t >= pts[n - 1][0]) return pts[n - 1][k];
+        while (t > pts[i + 1][0]) i++;
+        function slope(j) {
+          if (j <= 0) return (pts[1][k] - pts[0][k]) / (pts[1][0] - pts[0][0]);
+          if (j >= n - 1) return (pts[n - 1][k] - pts[n - 2][k]) / (pts[n - 1][0] - pts[n - 2][0]);
+          var a = (pts[j][k] - pts[j - 1][k]) / (pts[j][0] - pts[j - 1][0]), b = (pts[j + 1][k] - pts[j][k]) / (pts[j + 1][0] - pts[j][0]);
+          return a * b <= 0 ? 0 : (a + b) / 2;
+        }
+        var a = pts[i], b = pts[i + 1], d = b[0] - a[0], u = (t - a[0]) / d, u2 = u * u, u3 = u2 * u;
+        return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * d * slope(i) + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * d * slope(i + 1);
+      }
       function star2(n, R, r) {
         var p = [];
         for (var i = 0; i < n * 2; i++) { var a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; p.push([q * Math.cos(a), q * Math.sin(a)]); }
@@ -158,6 +173,68 @@
       function both() { var l = arguments; return function (x, y, z) { var d = -BIG; for (var i = 0; i < l.length; i++) d = Math.max(d, l[i](x, y, z)); return d; }; }
       function less(f, g) { return function (x, y, z) { return Math.max(f(x, y, z), -g(x, y, z)); }; }
       function grow(f, t) { return function (x, y, z) { return f(x, y, z) - t; }; }
+
+      // ---- Sculpting ----
+      // The skin of f at (x, y), seen from the front.
+      function facing(f, x, y) { var z = 40, v; while (z > -20 && (v = f(x, y, z)) > 0.01) z -= Math.max(v * 0.6, 0.02); return z; }
+      // Raises (deep < 0: sinks) the skin of f by `deep` along a line of points on it.
+      function ridge(f, lines, deep, wide) {
+        var near = any(lines);
+        return function (x, y, z) { var d = f(x, y, z); if (d > 4 || d < -4 || z < 0) return d; var q = near(x, y, z) / wide; return q > 3 ? d : d - deep * Math.exp(-q * q); };
+      }
+      function onto(f, pts) { return path(pts.map(function (q) { return [q[0], q[1], facing(f, q[0], q[1]), 0]; })); } // [x, y] points laid on the skin of f
+      function twin(f) { return function (x, y, z) { return f(Math.abs(x), y, z); }; } // the same on both sides
+      function saw(t) { return Math.abs(((t % 1) + 1) % 1 - 0.5) * 2; } // 0..1..0
+      // A closed outline through the points, rounded between them.
+      function curve(p) {
+        var out = [], n = p.length;
+        p.forEach(function (b, i) { var a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n]; for (var k = 0; k < 5; k++) { var t = k / 5, u = t * t, v = u * t; out.push([0, 1].map(function (q) { return 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v); })); } });
+        return poly2(out);
+      }
+      // A lock of hair: a leaf with a ridge down its back, along a bent line from a to b (pulled towards m), its flat side facing n. w, h: half width and height at the widest.
+      function lock(a, m, b, n, w, h) {
+        var N = 6, P = [], i, j, axis = cap(a, b, 0), reach = 0;
+        for (i = 0; i <= N; i++) { var t = i / N; P.push([0, 1, 2].map(function (q) { return (1 - t) * (1 - t) * a[q] + 2 * t * (1 - t) * m[q] + t * t * b[q]; })); reach = Math.max(reach, axis(P[i][0], P[i][1], P[i][2])); }
+        var S = [];
+        for (i = 0; i < N; i++) {
+          var p = P[i], d = [P[i + 1][0] - p[0], P[i + 1][1] - p[1], P[i + 1][2] - p[2]], l = Math.hypot(d[0], d[1], d[2]), k = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]) / l / l, u = [n[0] - k * d[0], n[1] - k * d[1], n[2] - k * d[2]], v = Math.hypot(u[0], u[1], u[2]) || 1;
+          S.push([p[0], p[1], p[2], d[0], d[1], d[2], 1 / (l * l), u[0] / v, u[1] / v, u[2] / v]);
+        }
+        reach += Math.max(w, h);
+        return function (x, y, z) {
+          var far = axis(x, y, z) - reach; // never more than the real distance
+          if (far > 1) return far;
+          var best = BIG, bi = 0, bt = 0, bx, by, bz;
+          for (j = 0; j < N; j++) { var s = S[j], X = x - s[0], Y = y - s[1], Z = z - s[2], t = clamp((X * s[3] + Y * s[4] + Z * s[5]) * s[6], 0, 1); X -= t * s[3]; Y -= t * s[4]; Z -= t * s[5]; var q = X * X + Y * Y + Z * Z; if (q < best) { best = q; bi = j; bt = t; bx = X; by = Y; bz = Z; } }
+          var r = S[bi], up = bx * r[7] + by * r[8] + bz * r[9], side = Math.sqrt(Math.max(best - up * up, 0)), T = (bi + bt) / N, f = T < 0.42 ? 0.72 + 0.28 * Math.sin(T / 0.42 * Math.PI / 2) : Math.max(1 - Math.pow((T - 0.42) / 0.58, 1.3), 0.05);
+          var e = side / (w * f), g = Math.abs(up) / (h * f), k = Math.pow(Math.pow(e, 1.12) + Math.pow(g, 1.12), 0.8929);
+          return k < 1e-6 ? -Math.min(w, h) * f : (k - 1) * Math.sqrt(best) / k * 0.86;
+        };
+      }
+
+      // A flat outline looked up from a table of samples 0.5 mm apart, for outlines with many corners. r: how far out it is needed exactly.
+      function table2(g, r) {
+        var n = Math.ceil(r * 4) + 1, v = new Float32Array(n * n), i, j;
+        for (j = 0; j < n; j++) for (i = 0; i < n; i++) v[i + j * n] = g(i / 2 - r, j / 2 - r);
+        return function (x, y) {
+          var a = clamp((x + r) * 2, 0, n - 1.001), b = clamp((y + r) * 2, 0, n - 1.001), i = a | 0, j = b | 0, p = i + j * n, s = a - i, t = b - j, off = Math.hypot(Math.max(Math.abs(x) - r, 0), Math.max(Math.abs(y) - r, 0));
+          return (v[p] + (v[p + 1] - v[p]) * s) * (1 - t) + (v[p + n] + (v[p + n + 1] - v[p + n]) * s) * t + off;
+        };
+      }
+      // Many small shapes joined at once. Each 6 mm cube of space remembers which of them can matter in it.
+      function crowd(list, k) {
+        var S = 6, seen = new Map();
+        return function (x, y, z) {
+          var a = Math.floor(x / S), b = Math.floor(y / S), c = Math.floor(z / S), id = (a + 50) * 1e6 + (b + 50) * 1e3 + c + 50, near = seen.get(id), d, e, i;
+          if (!near) {
+            var v = list.map(function (f) { return f((a + 0.5) * S, (b + 0.5) * S, (c + 0.5) * S); }), m = Math.min.apply(null, v) + 11.5;
+            near = list.filter(function (f, n) { return v[n] <= m; }); seen.set(id, near);
+          }
+          d = near[0](x, y, z);
+          for (i = 1; i < near.length; i++) { e = near[i](x, y, z); if (e < d + k) d = smin(d, e, k); else if (e < d) d = e; }
+          return d;
+        };
+      }
 
       // ---- Marching cubes (case table worked out here instead of typed in) ----
       var CORNER = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
@@ -311,7 +388,7 @@
       // Flat outlines use (u, v) seen from above: u is x, v is -z, counter-clockwise.
       // =======================================================================
       // The paint box. Looks and settings refer to these by index, -1 means "the style's own colour".
-      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon grey', '#8d94a3'],
+      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon gray', '#8d94a3'],
         ['Dragon red', '#d8433f'], ['Ember', '#f5822f'], ['Sunny', '#ffd84d'], ['Moss', '#7fae4d'], ['Forest', '#2f7d4f'], ['Mint', '#8fdcc0'], ['Teal', '#1f9aa3'], ['Sky', '#7cc4f2'],
         ['Royal blue', '#3866d0'], ['Midnight', '#2c3a73'], ['Arcane violet', '#8a5be0'], ['Lilac', '#c5a8f2'], ['Rose', '#ff8fb0'], ['Wine', '#8c2f4b'], ['Sand', '#e6cc96'], ['Snow', '#ffffff']];
       var C = { ivory: 0, onyx: 1, walnut: 2, oak: 3, gold: 4, silver: 5, copper: 6, grey: 7, red: 8, ember: 9, sunny: 10, moss: 11, forest: 12, mint: 13, teal: 14, sky: 15, blue: 16, midnight: 17, violet: 18, lilac: 19, rose: 20, wine: 21, sand: 22, snow: 23 };
@@ -1028,7 +1105,8 @@
       // ---- Words ---- A name is kept in twelve hidden number settings (t0..t11), so looks, undo and the Workshop carry it like any other setting.
       var NAME_LEN = 12;
       function readName(p) { var s = ''; for (var i = 0; i < NAME_LEN; i++) { var c = Math.round(p['t' + i] || 0); if (!c) break; s += LETTER_CHARS[c - 1] || ' '; } return s.replace(/\s+$/, ''); }
-      function nameValues(s) { var v = {}; for (var i = 0; i < NAME_LEN; i++) { var c = i < s.length ? LETTER_CHARS.indexOf(s[i]) : -2; v['t' + i] = c >= 0 ? c + 1 : c === -1 ? LETTER_CHARS.length + 1 : 0; } return v; }
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
+      function nameValues(s) { s = plainLetters(s); var v = {}; for (var i = 0; i < NAME_LEN; i++) { var c = i < s.length ? LETTER_CHARS.indexOf(s[i]) : -2; v['t' + i] = c >= 0 ? c + 1 : c === -1 ? LETTER_CHARS.length + 1 : 0; } return v; }
       function words(text, font, h, maxW) { // { f, w, h } a flat outline centred on 0, cap height h or smaller to fit maxW
         var k = h / 100, x = 0, loops = [], lo = 1e9, hi = -1e9;
         text.split('').forEach(function (ch) {
@@ -1346,10 +1424,28 @@
         } });
         return e;
       }
+      // Which colour settings (q.probe: their keys) change anything on this model? First all at once in made-up colours, then the ones that did not show up one by one.
+      function coloursIn(build, q) {
+        var n = COLORS.length, found = [], plain;
+        function hues(v) { return build(Object.assign({}, q.p, v), true).entries.map(function (e) { return e.name + e.color; }).join(); }
+        try {
+          var all = {};
+          q.probe.forEach(function (k, i) { COLORS.push(['probe', '#' + (0x3a0b17 + i * 0x0b1d2f).toString(16)]); all[k] = n + i; });
+          var seen = hues(all);
+          q.probe.forEach(function (k, i) {
+            if (seen.indexOf(COLORS[n + i][1]) >= 0) { found.push(k); return; }
+            var one = {}; one[k] = n + i;
+            if (hues(one) !== (plain = plain || hues({}))) found.push(k);
+          });
+        } catch (e) { found = q.probe; }
+        COLORS.length = n;
+        return { used: found, key: q.key };
+      }
       // ---- in the worker ---- A mesh the page already has from the last answer is only named (`id`), not sent again.
       function serve(build) {
         var ids = new WeakMap(), count = 0, had = {};
         self.onmessage = function (ev) {
+          if (ev.data.probe) { self.postMessage(coloursIn(build, ev.data)); return; }
           var q = ev.data, r = pack(build(q.p, q.draft)), at = r.off.join(), now = {}, move = [];
           r.seq = q.seq; r.p = q.p; r.draft = q.draft;
           r.entries.forEach(function (e) {
@@ -1373,6 +1469,7 @@
         function send(q) { busy = true; w.postMessage(q); }
         w.onmessage = function (ev) {
           var r = ev.data, now = {};
+          if (r.used) { busy = false; if (next) { var w0 = next; next = null; send(w0); } got(r); return; }
           r.entries.forEach(function (e) { e.mesh = now[e.id] = e.mesh || now[e.id] || have[e.id]; });
           have = now; busy = false;
           if (next) { var q = next; next = null; send(q); }
@@ -1476,11 +1573,6 @@
           } catch (e) { sound = false; }
         }
         function picked(id) { var b = document.getElementById(id); return b && b.getAttribute('aria-selected') === 'true'; }
-        function refit(r) { // one die or a whole set: keep about the same amount of room around it
-          var k = r.span / rig.span, c = env.camera.position, o = env.controls.target, m = [(r.all[0] + r.all[3]) / 2, (r.all[1] + r.all[4]) / 2, (r.all[2] + r.all[5]) / 2];
-          if ((k < 1.4 && k > 0.6) || picked('mm-tab-print')) return;
-          c.set(m[0] + (c.x - o.x) * k, m[1] + (c.y - o.y) * k, m[2] + (c.z - o.z) * k); o.set(m[0], m[1], m[2]); env.controls.update();
-        }
         function raise() { // flat things are better seen from above: the front view opens tilted by rig.tilt degrees
           var c = env.camera.position, o = env.controls.target, z = c.z - o.z, y = c.y - o.y;
           if (!rig.tilt || Math.abs(c.x - o.x) > 1e-6 || Math.abs(y - 0.2 * z) > z * 1e-5) return;
@@ -1552,7 +1644,7 @@
         }
         return {
           start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
-          setRig: function (r) { if (rig && env) refit(r); rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
+          setRig: function (r) { rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
           props: function () { if (!extras && env) { extras = new T.Group(); env.scene.add(extras); } return extras; }, // things that are only there for show
           lively: function (v) { if (v !== undefined) { lively = v; acts = []; } return lively; },
           sound: function (v) { if (v !== undefined) sound = v; return sound; }
@@ -1565,7 +1657,7 @@
       // o: { looks: [{ label, values }], cats: [{ key, label, items, show(params), only: RegExp of the pieces to draw, with: extra params, view }],
       //      paints: [[label, param key]], own(params, key): colour index of the style itself, base(): params, picture(params, got), sheet: url, surprise() }
       function styleTab(o) {
-        var api = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
+        var api = null, live = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
         var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
         function el(tag, cls, text, on) {
           var n = document.createElement(tag);
@@ -1591,7 +1683,9 @@
             if (cat.only && !cat.only.test(e.name)) return;
             var g = new T.BufferGeometry(), p = e.mesh.position, i;
             g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(e.mesh.normal, 3)); g.setIndex(new T.BufferAttribute(e.mesh.index, 1));
-            s.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
+            var own = o.cardColors && o.cardColors(e, r); // a page may colour the dots of a piece itself, such as a lithophane lit from behind
+            if (own) g.setAttribute('color', new T.BufferAttribute(own, 3));
+            s.add(new T.Mesh(g, own ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
             for (i = 0; i < p.length; i += 9) { q.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(inv); lo[0] = Math.min(lo[0], q.x); hi[0] = Math.max(hi[0], q.x); lo[1] = Math.min(lo[1], q.y); hi[1] = Math.max(hi[1], q.y); }
           });
           var h = Math.max(hi[0] - lo[0], hi[1] - lo[1], 1) * 0.54, x = (lo[0] + hi[0]) / 2, y = (lo[1] + hi[1]) / 2;
@@ -1667,20 +1761,23 @@
           });
           o.cats.forEach(function (w) {
             var s = row(w.label, w);
-            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
+            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; if (w.key === 'scheme') o.paints.forEach(function (c) { n[c[1]] = -1; }); api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
           });
-          var col = el('section', 'mm-dress-sec');
-          col.appendChild(el('span', 'mm-dress-label', 'Colours'));
-          col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
-          var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
-          o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
-          box.appendChild(col);
+          if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
+            var col = el('section', 'mm-dress-sec');
+            col.appendChild(el('span', 'mm-dress-label', 'Colors'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colors', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
+            nodes.paints = o.paints.map(function (c) { var d = dots(c[0], c[1]); d.key = c[1]; col.appendChild(d); return d; });
+            box.appendChild(col);
+          }
           sync();
         }
         function sync() {
           if (!nodes.box) return;
           (nodes.secs || []).forEach(function (s) { s.hidden = !!s.cat && !shown(s.cat); });
           each(nodes.box, function (b) { if (b.sync) b.sync(); });
+          (nodes.paints || []).forEach(function (d) { d.hidden = !!live && live.indexOf(d.key) < 0; });
         }
         return {
           tab: { id: 'styles', label: 'Styles', hint: o.hint || 'Tap the model to play with it',
@@ -1696,14 +1793,13 @@
                 function show() { b.textContent = label + (f() ? ': on' : ': off'); b.setAttribute('aria-pressed', String(f())); }
                 show(); foot.appendChild(b);
               }
-              toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; });
-              container.appendChild(foot);
+              if (typeof Stage !== 'undefined') { toggle('Animation', Stage.lively); toggle('Sounds', function (v) { var r = Stage.sound(v); if (v) Stage.knock([520, 390]); return r; }); container.appendChild(foot); } // pages without the game stage have no toggles
               var btn = document.getElementById('mm-tab-styles'), first = true; 
               function open1() { if (first) { first = false; drawBox(); } }
               setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
               sync();
             } },
-          sync: sync, cards: cards
+          sync: sync, used: function (keys) { live = keys; sync(); }, cards: cards
         };
       }
       // =======================================================================
@@ -1723,7 +1819,7 @@
         cats.forEach(function (c) { carded[c.key] = true; });
         o.parameters.forEach(function (p) { if (p.options && !carded[p.key]) { carded[p.key] = true; cats.push({ key: p.key, label: p.label, items: p.options, show: p.showIf }); } });
         var shaped = o.parameters.map(function (p) { if (!carded[p.key]) return p; return Object.assign({}, p, { showIf: never }); });
-        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
+        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colors', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
         params.forEach(function (p) { defaults[p.key] = p.value; });
         function bonesOf(which) { var l = Object.keys(view.box); if (typeof which === 'function') which = which(state); return which ? l.filter(function (b) { return which.test(b); }) : l; }
         function react(p) { // edits never move the model: the reactions wait until the visitor has stopped editing
@@ -1764,11 +1860,20 @@
         }
         // In the browser two background builders do the work: one makes the finished model, the other quick rough ones while a slider is held.
         var asked0 = 0, slow = 0, fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true };
+        var asking = '', paintKeys = o.paints.map(function (c) { return c[1]; });
+        function probe(p) { // colour rows of pieces this model does not have are hidden
+          var v = Object.assign({}, p); paintKeys.forEach(function (k) { delete v[k]; });
+          var key = JSON.stringify(v);
+          if (!rough || !paintKeys.length || key === asking || dragging) return;
+          asking = key; rough.ask({ probe: paintKeys, key: key, p: p });
+        }
         function got(r) {
+          if (r.used) { if (r.key === asking) style.used(r.used); return; }
           if (!r.draft && r.seq === seq) slow = performance.now() - asked0; // models that take long show a rough one first
           if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return; // something newer or better is on screen
           shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
           later(adopt(r), r.seq === seq && !r.draft);
+          if (r.seq === seq && !r.draft) probe(r.p);
         }
         function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
         function buildLater(p, api, done) {
@@ -1797,7 +1902,7 @@
         }
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         style = styleTab({
-          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
+          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, cardColors: o.cardColors, sheet: '../assets/style-cards/' + PAGE + '.webp',
           base: function () { return Object.assign({}, defaults); },
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft)); r.entries.forEach(function (e) { e.mesh = placedMesh(e.tris, r.off); }); return r; };
@@ -1821,6 +1926,7 @@
         }
         style.tab.onPick = tap;
         if (o.tick) Stage.onTick(o.tick);
+        if (o.hold) o.hold(function (on) { if (dragging === on) return; dragging = on; if (!on && started) started.rebuild(); }); // for a page with a drag of its own: rough models while it lasts
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
           code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,

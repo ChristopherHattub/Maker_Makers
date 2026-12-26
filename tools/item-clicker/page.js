@@ -14,7 +14,7 @@
         own('size', 'Size', '%', 90, 130, 1, 100, { group: 'Size and texture' }),
         own('dome', 'Button height', '%', 80, 140, 5, 100, { group: 'Size and texture' }),
         own('texture', 'Texture', '%', 0, 140, 5, 100, { group: 'Size and texture' }),
-        own('extras', 'Toppings', '%', 0, 200, 10, 100, { group: 'Size and texture' }),
+        own('extras', 'Toppings', '%', 0, 200, 10, 100, { group: 'Size and texture', showIf: function (p) { return ITEMS[Math.round(p.item)].make.length > 2; } }),
         own('stem', 'Switch stem fit', '', 0, 2, 1, 1, { group: 'Fit for your printer', options: ['Snug', 'Normal', 'Loose'] }),
         own('peg', 'Fidget peg fit', ' mm', -0.15, 0.15, 0.05, 0, { group: 'Fit for your printer', format: function (v) { return v < -0.01 ? 'Looser ' + v.toFixed(2) + ' mm' : v > 0.01 ? 'Tighter +' + v.toFixed(2) + ' mm' : 'Normal'; } })
       );
@@ -413,7 +413,7 @@
         var l = el('ul', 'ic-kit'); box.appendChild(el('h3', 'ic-head', 'You also need')); box.appendChild(l);
         function fill() {
           l.innerHTML = '';
-          l.appendChild(el('li', '', 'One MX-style key switch, any colour. It clips in from above, then the button pushes onto its stem.'));
+          l.appendChild(el('li', '', 'One MX-style key switch, any color. It clips in from above, then the button pushes onto its stem.'));
           var n = view ? view.L.seats.filter(function (S) { return S.k === 'roller'; }).length : 0;
           if (n) l.appendChild(el('li', '', (n > 1 ? n + ' pieces' : 'A piece') + ' of 1.75 mm filament, 10 mm long, as the axle of ' + (n > 1 ? 'each roller' : 'the roller') + '.'));
           l.appendChild(el('li', '', 'Fidget pieces snap into their sockets. PETG pegs last longer than PLA. Print one first and set Fidget peg fit in the Tune tab.'));

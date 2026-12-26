@@ -15,7 +15,7 @@
         cats.forEach(function (c) { carded[c.key] = true; });
         o.parameters.forEach(function (p) { if (p.options && !carded[p.key]) { carded[p.key] = true; cats.push({ key: p.key, label: p.label, items: p.options, show: p.showIf }); } });
         var shaped = o.parameters.map(function (p) { if (!carded[p.key]) return p; return Object.assign({}, p, { showIf: never }); });
-        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
+        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colors', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
         params.forEach(function (p) { defaults[p.key] = p.value; });
         function bonesOf(which) { var l = Object.keys(view.box); if (typeof which === 'function') which = which(state); return which ? l.filter(function (b) { return which.test(b); }) : l; }
         function react(p) { // edits never move the model: the reactions wait until the visitor has stopped editing
@@ -56,11 +56,20 @@
         }
         // In the browser two background builders do the work: one makes the finished model, the other quick rough ones while a slider is held.
         var asked0 = 0, slow = 0, fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true };
+        var asking = '', paintKeys = o.paints.map(function (c) { return c[1]; });
+        function probe(p) { // colour rows of pieces this model does not have are hidden
+          var v = Object.assign({}, p); paintKeys.forEach(function (k) { delete v[k]; });
+          var key = JSON.stringify(v);
+          if (!rough || !paintKeys.length || key === asking || dragging) return;
+          asking = key; rough.ask({ probe: paintKeys, key: key, p: p });
+        }
         function got(r) {
+          if (r.used) { if (r.key === asking) style.used(r.used); return; }
           if (!r.draft && r.seq === seq) slow = performance.now() - asked0; // models that take long show a rough one first
           if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return; // something newer or better is on screen
           shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
           later(adopt(r), r.seq === seq && !r.draft);
+          if (r.seq === seq && !r.draft) probe(r.p);
         }
         function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
         function buildLater(p, api, done) {

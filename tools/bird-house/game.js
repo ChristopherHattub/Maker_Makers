@@ -417,7 +417,7 @@
           bar.appendChild(row);
           if (sel.kind !== 'bit' || !CUTS[q.type] || CUTS[q.type].frame) {
             dots = el('div', 'mm-bld-dots');
-            COLORS.forEach(function (c) { var b = el('button', 'mm-dress-dot', '', function () { change(function () { colorize(sel.kind, sel.id, '', c[1]); }, 'splash'); drawBar(); }); b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', 'Colour: ' + c[0]); b.setAttribute('aria-pressed', String(q.color === c[1])); dots.appendChild(b); });
+            COLORS.forEach(function (c) { var b = el('button', 'mm-dress-dot', '', function () { change(function () { colorize(sel.kind, sel.id, '', c[1]); }, 'splash'); drawBar(); }); b.style.background = c[1]; b.title = c[0]; b.setAttribute('aria-label', 'Color: ' + c[0]); b.setAttribute('aria-pressed', String(q.color === c[1])); dots.appendChild(b); });
             bar.appendChild(dots);
           }
         }
@@ -432,7 +432,7 @@
           return LIB.parts.filter(function (d) { return d.cat === cat; }).map(function (d) { return { kind: 'bit', type: d.id, name: d.name }; });
         }
         function HOW() { return !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'Drag a card into the garden. Or click it, then click where to stamp it.' : strip() ? 'Drag a card up into the garden, or tap it to stamp.' : 'Drag a card sideways into the garden. Or tap it, then tap where to stamp it.'; }
-        var NOTES = { start: 'Pick a house to start from, then make it yours.', rooms: 'Rooms go on the lawn or on top of each other, and open into the rooms they touch. Balconies go on the edge of a room.', roofs: 'Drop a roof on a room. It stretches over its neighbours by itself.', holes: 'Real holes in the wall, so birds can get in.', walls: 'A new look for the walls of a room.', paint: 'Pick a colour, then tap a wall, a roof, a part or the lawn. Or drag the colour there.', garden: 'These stand on the lawn. It grows to fit.' };
+        var NOTES = { start: 'Pick a house to start from, then make it yours.', rooms: 'Rooms go on the lawn or on top of each other, and open into the rooms they touch. Balconies go on the edge of a room.', roofs: 'Drop a roof on a room. It stretches over its neighbors by itself.', holes: 'Real holes in the wall, so birds can get in.', walls: 'A new look for the walls of a room.', paint: 'Pick a color, then tap a wall, a roof, a part or the lawn. Or drag the color there.', garden: 'These stand on the lawn. It grows to fit.' };
         function draw() {
           var box = nodes.box, grid = el('div', 'mm-dress-grid');
           box.innerHTML = ''; Pics.clear();

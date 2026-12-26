@@ -92,17 +92,9 @@
           } catch (e) { sound = false; }
         }
         function picked(id) { var b = document.getElementById(id); return b && b.getAttribute('aria-selected') === 'true'; }
-        var framedSpan = 0; // the size the camera was last set for: several small steps in a row must add up to a refit
-        function refit(r) { // one die or a whole set: keep about the same amount of room around it
-          var k = r.span / (framedSpan || rig.span), c = env.camera.position, o = env.controls.target, m = [(r.all[0] + r.all[3]) / 2, (r.all[1] + r.all[4]) / 2, (r.all[2] + r.all[5]) / 2];
-          if ((k < 1.25 && k > 0.8) || picked('mm-tab-print')) { framedSpan = framedSpan || rig.span; return; }
-          framedSpan = r.span;
-          c.set(m[0] + (c.x - o.x) * k, m[1] + (c.y - o.y) * k, m[2] + (c.z - o.z) * k); o.set(m[0], m[1], m[2]); env.controls.update();
-        }
         function raise() { // flat things are better seen from above: the front view opens tilted by rig.tilt degrees
           var c = env.camera.position, o = env.controls.target, z = c.z - o.z, y = c.y - o.y;
           if (!rig.tilt || Math.abs(c.x - o.x) > 1e-6 || Math.abs(y - 0.2 * z) > z * 1e-5) return;
-          framedSpan = rig.span;
           var d = Math.hypot(y, z), a = rig.tilt / 360 * TAU;
           c.set(o.x, o.y + d * Math.sin(a), o.z + d * Math.cos(a)); env.controls.update();
         }
@@ -171,7 +163,7 @@
         }
         return {
           start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
-          setRig: function (r) { if (rig && env) refit(r); rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
+          setRig: function (r) { rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
           props: function () { if (!extras && env) { extras = new T.Group(); env.scene.add(extras); } return extras; }, // things that are only there for show
           lively: function (v) { if (v !== undefined) { lively = v; acts = []; } return lively; },
           sound: function (v) { if (v !== undefined) sound = v; return sound; }

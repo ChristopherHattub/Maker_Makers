@@ -3,7 +3,7 @@
       // The raised stand is hollow and prints upside down on its table top, so its walls, arches and slanted feet need no supports.
       // =======================================================================
       var HOLDERS = ['Low holder', 'Raised stand'], HOLDS = ['Rim on the edge', 'Sunk in, flush', 'Half deep'], LEGS = ['Arches', 'Four legs', 'Scallops', 'Points', 'Closed'], EMBLEMS = ['None', 'Paw', 'Bone', 'Fish', 'Heart', 'Star', 'Crown', 'Bolt'];
-      var PET_SHAPES = SHAPES.slice(0, 6).concat(['Cat head', 'Bear head', 'Bone', 'Fish', 'Paw']), FEET = ['None', 'Coloured', 'Wide, hard to tip'];
+      var PET_SHAPES = SHAPES.slice(0, 6).concat(['Cat head', 'Bear head', 'Bone', 'Fish', 'Paw']), FEET = ['None', 'Colored', 'Wide, hard to tip'];
       var TOP = 5; // table top of the raised stand
       function bone2(a, r) { return function (u, v) { u = Math.abs(u); v = Math.abs(v); return Math.min(Math.hypot(u - a, v - r * 0.72) - r, box2(a, r * 0.72, 0.1)(u, v)); }; } // a: half the way between the knobs, r: their radius
       function emblemOf(k) { return k === 2 ? bone2(0.62, 0.34) : k === 3 ? or2(at2(ell2([0, 0], [0.62, 0.42]), -0.28, 0), poly2([[0.2, 0], [0.92, 0.5], [0.74, 0], [0.92, -0.5]].reverse())) : k === 6 ? or2(poly2([[-0.8, -0.6], [0.8, -0.6], [0.95, 0.45], [0.45, 0], [0, 0.72], [-0.45, 0], [-0.95, 0.45]]), at2(disc2(0.2), 0, 0.74), sym2(at2(disc2(0.18), 0.88, 0.46))) : SIGNS[EMBLEMS[k]]; }

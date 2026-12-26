@@ -7,7 +7,7 @@
         RACK.neck,
         { id: 'outfit', label: 'Outfits', items: [
           ['Just fluff'], ['Striped sweater', 'Mint', 'Cream'], ['Overalls', 'Blueberry', 'Gold'], ['Tutu', 'Blush', 'Bubblegum'], ['Eggshell pants', 'Cream', 'Mint'],
-          ['Heart tee', 'Cream', 'Cherry'], ['Tuxedo', 'Liquorice', 'Cream']] },
+          ['Heart tee', 'Cream', 'Cherry'], ['Tuxedo', 'Licorice', 'Cream']] },
         RACK.hold,
         { id: 'shoes', label: 'Shoes', items: [
           ['Bare feet'], ['Rain boots', 'Sky', 'Butter'], ['Sneakers', 'Cherry', 'Cream'], ['Bunny slippers', 'Blush', 'Cream']] }

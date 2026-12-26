@@ -390,7 +390,7 @@
       // Flat outlines use (u, v) seen from above: u is x, v is -z, counter-clockwise.
       // =======================================================================
       // The paint box. Looks and settings refer to these by index, -1 means "the style's own colour".
-      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon grey', '#8d94a3'],
+      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon gray', '#8d94a3'],
         ['Dragon red', '#d8433f'], ['Ember', '#f5822f'], ['Sunny', '#ffd84d'], ['Moss', '#7fae4d'], ['Forest', '#2f7d4f'], ['Mint', '#8fdcc0'], ['Teal', '#1f9aa3'], ['Sky', '#7cc4f2'],
         ['Royal blue', '#3866d0'], ['Midnight', '#2c3a73'], ['Arcane violet', '#8a5be0'], ['Lilac', '#c5a8f2'], ['Rose', '#ff8fb0'], ['Wine', '#8c2f4b'], ['Sand', '#e6cc96'], ['Snow', '#ffffff']];
       var C = { ivory: 0, onyx: 1, walnut: 2, oak: 3, gold: 4, silver: 5, copper: 6, grey: 7, red: 8, ember: 9, sunny: 10, moss: 11, forest: 12, mint: 13, teal: 14, sky: 15, blue: 16, midnight: 17, violet: 18, lilac: 19, rose: 20, wine: 21, sand: 22, snow: 23 };
@@ -706,7 +706,8 @@
         var a = rgb(c), best = 0, d0 = 1e9; COLORS.forEach(function (q, i) { var b = rgb(q[1]), d = (a[0] - b[0]) * (a[0] - b[0]) * 0.8 + (a[1] - b[1]) * (a[1] - b[1]) * 1.4 + (a[2] - b[2]) * (a[2] - b[2]); if (d < d0) { d0 = d; best = i; } }); return best;
       }
       function own(c, v) { return v === undefined || v < 0 ? c : COLORS[Math.round(v)][1]; }
-      function spell(v) { return String(v === undefined || v === null ? '' : v).toUpperCase().replace(/<3/g, '\u2665').replace(/\*/g, '\u2605').split('').filter(function (c) { return c === ' ' || MODELS.letter[c]; }).join(''); }
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
+      function spell(v) { return plainLetters(v === undefined || v === null ? '' : v).toUpperCase().replace(/<3/g, '\u2665').replace(/\*/g, '\u2605').split('').filter(function (c) { return c === ' ' || MODELS.letter[c]; }).join(''); }
       // The fit test: a small flat puck with the socket of the real thing.
       function puck(fit) {
         var n = 64, ring = circle(7.6, n).map(function (q) { return [q[0], q[1], 0]; }), out = [], T = DEEP + 1.2, last = null;
@@ -884,10 +885,28 @@
         } });
         return e;
       }
+      // Which colour settings (q.probe: their keys) change anything on this model? First all at once in made-up colours, then the ones that did not show up one by one.
+      function coloursIn(build, q) {
+        var n = COLORS.length, found = [], plain;
+        function hues(v) { return build(Object.assign({}, q.p, v), true).entries.map(function (e) { return e.name + e.color; }).join(); }
+        try {
+          var all = {};
+          q.probe.forEach(function (k, i) { COLORS.push(['probe', '#' + (0x3a0b17 + i * 0x0b1d2f).toString(16)]); all[k] = n + i; });
+          var seen = hues(all);
+          q.probe.forEach(function (k, i) {
+            if (seen.indexOf(COLORS[n + i][1]) >= 0) { found.push(k); return; }
+            var one = {}; one[k] = n + i;
+            if (hues(one) !== (plain = plain || hues({}))) found.push(k);
+          });
+        } catch (e) { found = q.probe; }
+        COLORS.length = n;
+        return { used: found, key: q.key };
+      }
       // ---- in the worker ---- A mesh the page already has from the last answer is only named (`id`), not sent again.
       function serve(build) {
         var ids = new WeakMap(), count = 0, had = {};
         self.onmessage = function (ev) {
+          if (ev.data.probe) { self.postMessage(coloursIn(build, ev.data)); return; }
           var q = ev.data, r = pack(build(q.p, q.draft)), at = r.off.join(), now = {}, move = [];
           r.seq = q.seq; r.p = q.p; r.draft = q.draft;
           r.entries.forEach(function (e) {
@@ -911,6 +930,7 @@
         function send(q) { busy = true; w.postMessage(q); }
         w.onmessage = function (ev) {
           var r = ev.data, now = {};
+          if (r.used) { busy = false; if (next) { var w0 = next; next = null; send(w0); } got(r); return; }
           r.entries.forEach(function (e) { e.mesh = now[e.id] = e.mesh || now[e.id] || have[e.id]; });
           have = now; busy = false;
           if (next) { var q = next; next = null; send(q); }
@@ -1014,17 +1034,9 @@
           } catch (e) { sound = false; }
         }
         function picked(id) { var b = document.getElementById(id); return b && b.getAttribute('aria-selected') === 'true'; }
-        var framedSpan = 0; // the size the camera was last set for: several small steps in a row must add up to a refit
-        function refit(r) { // one die or a whole set: keep about the same amount of room around it
-          var k = r.span / (framedSpan || rig.span), c = env.camera.position, o = env.controls.target, m = [(r.all[0] + r.all[3]) / 2, (r.all[1] + r.all[4]) / 2, (r.all[2] + r.all[5]) / 2];
-          if ((k < 1.25 && k > 0.8) || picked('mm-tab-print')) { framedSpan = framedSpan || rig.span; return; }
-          framedSpan = r.span;
-          c.set(m[0] + (c.x - o.x) * k, m[1] + (c.y - o.y) * k, m[2] + (c.z - o.z) * k); o.set(m[0], m[1], m[2]); env.controls.update();
-        }
         function raise() { // flat things are better seen from above: the front view opens tilted by rig.tilt degrees
           var c = env.camera.position, o = env.controls.target, z = c.z - o.z, y = c.y - o.y;
           if (!rig.tilt || Math.abs(c.x - o.x) > 1e-6 || Math.abs(y - 0.2 * z) > z * 1e-5) return;
-          framedSpan = rig.span;
           var d = Math.hypot(y, z), a = rig.tilt / 360 * TAU;
           c.set(o.x, o.y + d * Math.sin(a), o.z + d * Math.cos(a)); env.controls.update();
         }
@@ -1093,7 +1105,7 @@
         }
         return {
           start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
-          setRig: function (r) { if (rig && env) refit(r); rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
+          setRig: function (r) { rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
           props: function () { if (!extras && env) { extras = new T.Group(); env.scene.add(extras); } return extras; }, // things that are only there for show
           lively: function (v) { if (v !== undefined) { lively = v; acts = []; } return lively; },
           sound: function (v) { if (v !== undefined) sound = v; return sound; }
@@ -1106,7 +1118,7 @@
       // o: { looks: [{ label, values }], cats: [{ key, label, items, show(params), only: RegExp of the pieces to draw, with: extra params, view }],
       //      paints: [[label, param key]], own(params, key): colour index of the style itself, base(): params, picture(params, got), sheet: url, surprise() }
       function styleTab(o) {
-        var api = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
+        var api = null, live = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
         var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
         function el(tag, cls, text, on) {
           var n = document.createElement(tag);
@@ -1210,14 +1222,14 @@
           });
           o.cats.forEach(function (w) {
             var s = row(w.label, w);
-            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
+            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; if (w.key === 'scheme') o.paints.forEach(function (c) { n[c[1]] = -1; }); api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
           });
           if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
             var col = el('section', 'mm-dress-sec');
-            col.appendChild(el('span', 'mm-dress-label', 'Colours'));
-            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            col.appendChild(el('span', 'mm-dress-label', 'Colors'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colors', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
             var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
-            o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
+            nodes.paints = o.paints.map(function (c) { var d = dots(c[0], c[1]); d.key = c[1]; col.appendChild(d); return d; });
             box.appendChild(col);
           }
           sync();
@@ -1226,6 +1238,7 @@
           if (!nodes.box) return;
           (nodes.secs || []).forEach(function (s) { s.hidden = !!s.cat && !shown(s.cat); });
           each(nodes.box, function (b) { if (b.sync) b.sync(); });
+          (nodes.paints || []).forEach(function (d) { d.hidden = !!live && live.indexOf(d.key) < 0; });
         }
         return {
           tab: { id: 'styles', label: 'Styles', hint: o.hint || 'Tap the model to play with it',
@@ -1247,7 +1260,7 @@
               setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
               sync();
             } },
-          sync: sync, cards: cards
+          sync: sync, used: function (keys) { live = keys; sync(); }, cards: cards
         };
       }
       // =======================================================================
@@ -1267,7 +1280,7 @@
         cats.forEach(function (c) { carded[c.key] = true; });
         o.parameters.forEach(function (p) { if (p.options && !carded[p.key]) { carded[p.key] = true; cats.push({ key: p.key, label: p.label, items: p.options, show: p.showIf }); } });
         var shaped = o.parameters.map(function (p) { if (!carded[p.key]) return p; return Object.assign({}, p, { showIf: never }); });
-        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
+        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colors', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
         params.forEach(function (p) { defaults[p.key] = p.value; });
         function bonesOf(which) { var l = Object.keys(view.box); if (typeof which === 'function') which = which(state); return which ? l.filter(function (b) { return which.test(b); }) : l; }
         function react(p) { // edits never move the model: the reactions wait until the visitor has stopped editing
@@ -1308,11 +1321,20 @@
         }
         // In the browser two background builders do the work: one makes the finished model, the other quick rough ones while a slider is held.
         var asked0 = 0, slow = 0, fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true };
+        var asking = '', paintKeys = o.paints.map(function (c) { return c[1]; });
+        function probe(p) { // colour rows of pieces this model does not have are hidden
+          var v = Object.assign({}, p); paintKeys.forEach(function (k) { delete v[k]; });
+          var key = JSON.stringify(v);
+          if (!rough || !paintKeys.length || key === asking || dragging) return;
+          asking = key; rough.ask({ probe: paintKeys, key: key, p: p });
+        }
         function got(r) {
+          if (r.used) { if (r.key === asking) style.used(r.used); return; }
           if (!r.draft && r.seq === seq) slow = performance.now() - asked0; // models that take long show a rough one first
           if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return; // something newer or better is on screen
           shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
           later(adopt(r), r.seq === seq && !r.draft);
+          if (r.seq === seq && !r.draft) probe(r.p);
         }
         function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
         function buildLater(p, api, done) {
@@ -1478,7 +1500,7 @@
           slider('Size', 'size', 'Charm size, about (30 is typical)', 'mm', 23, 38, 1, 30),
           slider('Fit on the shoe', 'hole', 'Hole in the shoe (10 is typical)', 'mm', 8, 13, 0.5, 10, { showIf: function () { return true; } }), slider('Fit on the shoe', 'shoe', 'Thickness of the shoe there', 'mm', 2, 8, 0.5, 4),
           slider('Fit on the shoe', 'gap', 'Room around the peg', 'mm', 0.05, 0.4, 0.05, 0.15), slider('Fit on the shoe', 'snap', 'How firmly it clicks', 'mm', 0.1, 0.5, 0.05, 0.25),
-          choice('Print', 'copies', 'How many', ['One', 'A pair', 'Four']), choice('Print', 'make', 'Print', ['The charm', 'Fit test first']),
+          choice('Print', 'copies', 'How many (see the Print tab)', ['One', 'A pair', 'Four']), choice('Print', 'make', 'Print', ['The charm', 'Fit test first']),
           choice('Show', 'show', 'Show it', ['Button beside it', 'Button clicked in'])
         ],
         looks: CHARM_LOOKS,
@@ -1491,11 +1513,11 @@
           { key: 'mood', label: 'Mood', items: MOODS, show: function (p) { return made(p) && hasFace(p); }, with: Object.assign({ animal: 2 }, CARD), only: ONLY },
           { key: 'hat', label: 'Hat', items: CHARM_HATS, show: function (p) { return made(p) && hasHat(p); }, with: Object.assign({ animal: 2 }, CARD), only: ONLY },
           { key: 'back', label: 'Backing', items: BACKINGS, show: made, with: Object.assign({ animal: 1 }, CARD), only: ONLY },
-          { key: 'copies', label: 'How many', items: ['One', 'A pair', 'Four'], show: made, only: ONLY, with: function (i) { return { card: 3, many: [1, 2, 4][i] }; } },
+          { key: 'copies', label: 'How many (see the Print tab)', items: ['One', 'A pair', 'Four'], show: made, only: ONLY, with: function (i) { return { card: 3, many: [1, 2, 4][i] }; } },
           { key: 'make', label: 'Print', items: ['The charm', 'Fit test first'], with: CARD },
           { key: 'show', label: 'Show it', items: ['Button beside it', 'Button clicked in'], show: function (p) { return made(p) && lettersOf(p).length < 2; }, with: {}, view: [104, 14] }
         ],
-        paints: [['Main colour', 'cMain'], ['Hat', 'cHat'], ['Border or badge', 'cBack'], ['Badge rim', 'cRim'], ['Button', 'cButton']],
+        paints: [['Main color', 'cMain'], ['Hat', 'cHat'], ['Border or badge', 'cBack'], ['Badge rim', 'cRim'], ['Button', 'cButton']],
         own: function (p, k) {
           var n = whichCharm(p), h = hatDone(p), b = Math.round(p.back);
           if (k === 'cMain') return nearest(!made(p) ? '#ffd84d' : n ? MODELS.charm[n].parts[0].c : CANDY[0]);

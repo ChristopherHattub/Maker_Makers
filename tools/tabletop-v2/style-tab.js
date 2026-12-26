@@ -5,7 +5,7 @@
       // o: { looks: [{ label, values }], cats: [{ key, label, items, show(params), only: RegExp of the pieces to draw, with: extra params, view }],
       //      paints: [[label, param key]], own(params, key): colour index of the style itself, base(): params, picture(params, got), sheet: url, surprise() }
       function styleTab(o) {
-        var api = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
+        var api = null, live = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
         var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
         function el(tag, cls, text, on) {
           var n = document.createElement(tag);
@@ -109,14 +109,14 @@
           });
           o.cats.forEach(function (w) {
             var s = row(w.label, w);
-            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
+            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; if (w.key === 'scheme') o.paints.forEach(function (c) { n[c[1]] = -1; }); api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
           });
           if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
             var col = el('section', 'mm-dress-sec');
-            col.appendChild(el('span', 'mm-dress-label', 'Colours'));
-            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            col.appendChild(el('span', 'mm-dress-label', 'Colors'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colors', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
             var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
-            o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
+            nodes.paints = o.paints.map(function (c) { var d = dots(c[0], c[1]); d.key = c[1]; col.appendChild(d); return d; });
             box.appendChild(col);
           }
           sync();
@@ -125,6 +125,7 @@
           if (!nodes.box) return;
           (nodes.secs || []).forEach(function (s) { s.hidden = !!s.cat && !shown(s.cat); });
           each(nodes.box, function (b) { if (b.sync) b.sync(); });
+          (nodes.paints || []).forEach(function (d) { d.hidden = !!live && live.indexOf(d.key) < 0; });
         }
         return {
           tab: { id: 'styles', label: 'Styles', hint: o.hint || 'Tap the model to play with it',
@@ -146,6 +147,6 @@
               setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
               sync();
             } },
-          sync: sync, cards: cards
+          sync: sync, used: function (keys) { live = keys; sync(); }, cards: cards
         };
       }

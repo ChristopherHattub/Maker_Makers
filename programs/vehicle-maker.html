@@ -544,7 +544,7 @@
           pages[cat.id] = page; root.appendChild(page);
         });
         root.insertBefore(rail, root.children[1]);
-        root.appendChild(h('p', { class: 'mm-note' }, 'Pick a vehicle or a custom build first (it sets the sizes and parts), then customise. The Parametric tab has every size slider, Add-ons places extra parts by tapping the car, and Color paints it. Print on the grey shim and snap it off afterwards.'));
+        root.appendChild(h('p', { class: 'mm-note' }, 'Pick a vehicle or a custom build first (it sets the sizes and parts), then customize. The Parametric tab has every size slider, Add-ons places extra parts by tapping the car, and Color paints it. Print on the gray shim and snap it off afterwards.'));
         container.appendChild(root);
         showPage('vehicle');
         refreshUI = function () {
@@ -626,7 +626,7 @@
           choice('Details', 'exhaust', 'Exhaust', N_EXHAUST, DEFAULTS.exhaust),
           choice('Print fit', 'shim', 'Print shim (snap-off support that holds the car at ride height)', N_OFF_ON, DEFAULTS.shim),
           slider('Print fit', 'clearance', 'Tolerance: air gap between axle and wheel (0.3 suits most printers)', ' mm', 0.2, 0.6, 0.05, DEFAULTS.clearance),
-          slider('Print fit', 'axle', 'Axle thickness', ' mm', 4.8, 8, 0.2, DEFAULTS.axle),
+          slider('Print fit', 'axle', 'Axle thickness (small wheels cap it at about 6)', ' mm', 4, 8, 0.2, DEFAULTS.axle),
           { group: 'Part size', tab: 'parts', key: 'stampSize', label: 'Part size', unit: ' mm', min: 6, max: 30, step: 1, value: DEFAULTS.stampSize },
           { group: 'Part size', tab: 'parts', key: 'stampRaise', label: 'Part height', unit: 'x', min: 0.6, max: 1.8, step: 0.1, value: DEFAULTS.stampRaise },
           { group: 'Part size', tab: 'parts', key: 'stampRotation', label: 'Turn', unit: '°', min: 0, max: 355, step: 5, value: DEFAULTS.stampRotation }

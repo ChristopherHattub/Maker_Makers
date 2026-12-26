@@ -7,7 +7,7 @@
       };
       function dye(skin, accent, mark, a, b, c, d) { return { skin: hue(skin), accent: hue(accent), mark: hue(mark), pinA: hue(a), pinB: hue(b), pinC: hue(c), pinD: hue(d) }; }
       var DYES = [
-        dye('Ocean', 'Carrot', 'Violet', 'Chick Yellow', 'Chick Yellow', 'Chick Yellow'), dye('Cherry', 'Liquorice', 'Liquorice', 'Cream', 'Cream', 'Cream'), dye('Leaf', 'Gold', 'Lime', 'Tangerine', 'Tangerine', 'Tangerine'), dye('Liquorice', 'Cherry', 'Sky', 'Gold', 'Gold', 'Gold'),
+        dye('Ocean', 'Carrot', 'Violet', 'Chick Yellow', 'Chick Yellow', 'Chick Yellow'), dye('Cherry', 'Licorice', 'Licorice', 'Cream', 'Cream', 'Cream'), dye('Leaf', 'Gold', 'Lime', 'Tangerine', 'Tangerine', 'Tangerine'), dye('Licorice', 'Cherry', 'Sky', 'Gold', 'Gold', 'Gold'),
         dye('Teal', 'Gold', 'Mint', 'Lilac', 'Lilac', 'Lilac'), dye('Cocoa', 'Tangerine', 'Butter', 'Peach', 'Peach', 'Peach'), dye('Violet', 'Chick Yellow', 'Orchid', 'Mint', 'Mint', 'Mint'), dye('Bubblegum', 'Cherry', 'Cream', 'Sky', 'Sky', 'Sky')
       ];
       function beetle(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }

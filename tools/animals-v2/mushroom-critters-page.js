@@ -1,7 +1,7 @@
       figurePage({
         code: 'MM-086', title: 'Mushroom Critters', fileName: 'mushroom-critters', pet: 'critter', category: 'ANIMALS // WOODLAND', build: buildCritter, wardrobe: WARDROBE, paints: PAINTS, kinds: 'species', face: { brows: 0 },
         params: [
-          select({}, 'Critter', 'species', 'Critter', ['Mushroom gnome', 'Frog', 'Snail', 'Hedgehog'], { first: true }), select({}, 'Critter', 'capOn', 'Mushroom hat', ['Only the gnome', 'On frog and hedgehog too'], { first: true }),
+          select({}, 'Critter', 'species', 'Critter', ['Mushroom gnome', 'Frog', 'Snail', 'Hedgehog'], { first: true }), select({}, 'Critter', 'capOn', 'Mushroom hat', ['Only the gnome', 'On frog and hedgehog too'], { first: true, showIf: function (p) { return p.species === 1 || p.species === 3; } }),
           dial({}, 'Cap and shell', 'capSize', 'Cap or shell size', 80, 120), dial({}, 'Cap and shell', 'capTall', 'Cap height', 70, 150), { group: 'Cap and shell', key: 'spots', label: 'Cap spots', unit: '', min: 0, max: 14, step: 1, value: 9 }
         ],
         dyes: [{}, { cap: 'Grape', spot: 'Lilac' }, { cap: 'Teal', spot: 'Butter' }, { cap: 'Tangerine', spot: 'Cream' }, { cap: 'Bubblegum', spot: 'Cream' }, { cap: 'Leaf', spot: 'Lime' }],
