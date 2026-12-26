@@ -93,7 +93,7 @@
         var K = kit(), now = pickedPart(), n = K.reduce(function (s, q) { return s + q.n; }, 0), grid = el('div', 'mm-gcards'), row = el('div', 'mm-export-row');
         kitBox.innerHTML = '';
         kitBox.appendChild(el('h3', 'mm-garage-sec', 'Parts of your track'));
-        kitBox.appendChild(el('p', 'mm-note', K.length + ' different parts, ' + n + ' prints in all. Tap one to see it on the plate; the Export buttons below save that part.'));
+        kitBox.appendChild(el('p', 'mm-note', (n === 1 ? 'One part to print.' : K.length + (K.length === 1 ? ' part, ' : ' different parts, ') + n + ' prints in all.') + ' Tap one to see it on the plate; the Download button below saves that part.'));
         K.forEach(function (q) {
           var c = card(q.name, (q.kind === 'part' ? PARTS : PROPS)[q.id].pic, function () { chosen = q.kind + ':' + q.id; nameFile(q); API.rebuild(); fillKit(); });
           c.appendChild(el('span', 'rt-count', 'x' + q.n)); c.setAttribute('aria-pressed', String(q === now)); grid.appendChild(c);

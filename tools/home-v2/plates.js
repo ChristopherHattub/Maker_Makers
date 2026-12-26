@@ -184,9 +184,10 @@
       function boxOf(x0, y0, z0, x1, y1, z1) { return prism([{ outer: [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]], holes: [] }], y0, y1); }
 
       // ---- Letters: Archivo Black (SIL OFL 1.1), the same outlines as the Text Generator ----
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
       function letters(text, size, width) { // [{ outer, holes }] with capitals `size` mm high, centred, shrunk to fit `width`
         var out = [], pen = 0, k;
-        String(text || '').slice(0, 24).split('').forEach(function (ch) {
+        plainLetters(text || '').slice(0, 24).split('').forEach(function (ch) {
           var g = FONT.g[ch] || FONT.g[ch.toUpperCase()];
           if (!g) { pen += FONT.cap * 0.4; return; }
           var loops = [], cur = null, x = 0, y = 0;

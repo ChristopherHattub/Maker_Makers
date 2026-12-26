@@ -50,7 +50,7 @@
         partNames: Object.assign({ base: 'Base', post: 'Post', topper: 'Top', figure: 'Figure' }, numbered2('tier', 'Tier', 12), numbered2('trim', 'Tier trim', 12), numbered2('lid', 'Tier lid', 12)),
         parameters: [
           slider('Tower', 'tiers', 'Tiers', '', 3, MAX_TIERS, 1, 8), slider('Tower', 'radius', 'Widest tier radius', ' mm', 16, 36, 1, 24), slider('Tower', 'taper', 'Smallest tier', '', 0.3, 1, 0.05, 0.5, { format: function (v) { return Math.round(v * 100) + '%'; } }), slider('Tower', 'height', 'Tier thickness', ' mm', 3, 10, 0.5, 5), slider('Tower', 'twist', 'Spiral on screen (prints straight)', '°', 0, 60, 1, 14),
-          choice('Tower', 'form', 'Tier shape', FORM_NAMES, 2), choice('Tower', 'line', 'Outline', LINES), choice('Tower', 'layer', 'Tier style', LAYERS), choice('Tower', 'topper', 'On top', TOPPERS), choice('Tower', 'foot', 'Base', FEET), choice('Tower', 'set', 'Colour set', SET_NAMES),
+          choice('Tower', 'form', 'Tier shape', FORM_NAMES, 2), choice('Tower', 'line', 'Outline', LINES), choice('Tower', 'layer', 'Tier style', LAYERS), choice('Tower', 'topper', 'On top', TOPPERS), choice('Tower', 'foot', 'Base', FEET), choice('Tower', 'set', 'Color set', SET_NAMES),
           slider('Tower', 'topSize', 'Figure size', '%', 60, 130, 5, 90, { showIf: function (p) { return p.topper > 3; } }),
           slider('Fit', 'post', 'Post radius', ' mm', 2.5, 5, 0.25, 3.5), slider('Fit', 'gap', 'Gap between tiers (height)', ' mm', 0.25, 0.6, 0.05, 0.35), slider('Fit', 'pinClear', 'Gap around post', ' mm', 0.25, 0.7, 0.05, 0.4)
         ],
@@ -61,7 +61,7 @@
           look('Cloud castle', { form: 10, set: 5, topper: 6, foot: 2, tiers: 5, height: 6, twist: 20 }), look('Rocket launch', { form: 17, set: 8, topper: 18, foot: 4, line: 2, layer: 4 }), look('Mushroom hill', { form: 0, layer: 4, set: 4, topper: 15, foot: 3, line: 3, tiers: 6 }), look('Whirligig', { form: 18, set: 11, layer: 1, twist: 12 }), look('Bear hug', { form: 7, set: 9, topper: 5, tiers: 5, twist: 0, height: 6 }), look('Lily pads', { form: 9, cA: C.leaf, cB: C.lime, cPost: C.blue, topper: 7, tiers: 5, twist: 25 })
         ],
         cats: [{ key: 'form', label: 'Tier shapes', items: FORM_NAMES, view: [0, 48], with: { topper: 0 } }, { key: 'line', label: 'Outlines', items: LINES, view: [0, 14] }, { key: 'layer', label: 'Tier styles', items: LAYERS, view: [16, 24], with: { tiers: 3, height: 8, form: 0 } }, { key: 'topper', label: 'On top', items: TOPPERS, view: [18, 24], only: /^(post|topper|figure)/, with: { tiers: 3, height: 3 } },
-          { key: 'foot', label: 'Bases', items: FEET, view: [0, 60], with: { tiers: 3, topper: 0 } }, { key: 'set', label: 'Colour sets', items: SET_NAMES, view: [16, 24] }],
+          { key: 'foot', label: 'Bases', items: FEET, view: [0, 60], with: { tiers: 3, topper: 0 } }, { key: 'set', label: 'Color sets', items: SET_NAMES, view: [16, 24] }],
         paints: [['Tiers 1, 3, 5', 'cA'], ['Tiers 2, 4, 6', 'cB'], ['Tier trim', 'cTrim'], ['Post and base', 'cPost'], ['Top', 'cTop']],
         own: function (p, k) { var s = SETS[p.set]; return { cA: s[1][0], cB: s[1][1], cTrim: C.snow, cPost: s[2], cTop: p.topper > 3 ? FIGS[p.topper - 4].own[0] : [s[2], C.cherry, C.lemon, C.pink][p.topper] }[k]; },
         react: { tiers: ['pop', /^t/, ['star'], 0.05], form: ['hop', /^t/, ['star'], 0.05], set: ['hop', /^t/, ['spark'], 0.05], topper: ['swell', /post/, ['heart', 'star']], twist: ['swell', /^t/, null, 0.04] },

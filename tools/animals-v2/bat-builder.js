@@ -2,7 +2,7 @@
       // Bat Builder: fruit bat, vampire bat, long-eared bat and white bat
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.hold];
-      var PAINTS = { fur: ['Fur', ['Cocoa', 'Liquorice', 'Peach', 'Cream']], ruff: ['Ruff and tummy', ['Tangerine', 'Grape', 'Cream', 'Butter']], wing: ['Wing skin', ['Espresso', 'Grape', 'Cocoa', 'Gold']], bone: ['Wing bones and feet', ['Cocoa', 'Liquorice', 'Espresso', 'Tangerine']], pads: ['Ear lining', ['Peach', 'Orchid', 'Blush', 'Gold']], nose: ['Nose', ['Liquorice', 'Orchid', 'Bubblegum', 'Tangerine']], iris: ['Eye rims', ['Gold', 'Cherry', 'Cream', 'Cocoa']], perchHue: ['Branch and moon', ['Cocoa', 'Butter', 'Cocoa', 'Cocoa']] };
+      var PAINTS = { fur: ['Fur', ['Cocoa', 'Licorice', 'Peach', 'Cream']], ruff: ['Ruff and tummy', ['Tangerine', 'Grape', 'Cream', 'Butter']], wing: ['Wing skin', ['Espresso', 'Grape', 'Cocoa', 'Gold']], bone: ['Wing bones and feet', ['Cocoa', 'Licorice', 'Espresso', 'Tangerine']], pads: ['Ear lining', ['Peach', 'Orchid', 'Blush', 'Gold']], nose: ['Nose', ['Licorice', 'Orchid', 'Bubblegum', 'Tangerine']], iris: ['Eye rims', ['Gold', 'Cherry', 'Cream', 'Cocoa']], perchHue: ['Branch and moon', ['Cocoa', 'Butter', 'Cocoa', 'Cocoa']] };
       // One wing for the right side as an outline: where the bones run (from the shoulder over the wrist to every fingertip) and the skin between them.
       function batWing(kind, n, span, deep) {
         var i, tips = [], S, W, skin;

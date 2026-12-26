@@ -2,7 +2,7 @@
       // Fox & Wolf: red fox, grey wolf, arctic fox and fennec, from curled up asleep to howling at the moon
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, RACK.saddle, RACK.paws, RACK.tailwear, RACK.hold];
-      var PAINTS = { fur: ['Coat', ['Tangerine', 'Silver', 'Cream', 'Butter']], belly: ['Cheeks, chest and tail tip', ['Cream', 'Cream', 'Cream', 'Cream']], sock: ['Socks', ['Espresso', 'Slate', 'Aqua', 'Peach']], ear: ['Ear backs', ['Espresso', 'Slate', 'Cream', 'Butter']], pads: ['Ear lining', ['Cream', 'Blush', 'Blush', 'Peach']], mark: ['Markings', ['Espresso', 'Slate', 'Aqua', 'Peach']], nose: ['Nose', 'Liquorice'], iris: ['Eye rims', ['Gold', 'Gold', 'Sky', 'Cocoa']], stand: ['Bust stand and moon', ['Cocoa', 'Cocoa', 'Sky', 'Coral']] };
+      var PAINTS = { fur: ['Coat', ['Tangerine', 'Silver', 'Cream', 'Butter']], belly: ['Cheeks, chest and tail tip', ['Cream', 'Cream', 'Cream', 'Cream']], sock: ['Socks', ['Espresso', 'Slate', 'Aqua', 'Peach']], ear: ['Ear backs', ['Espresso', 'Slate', 'Cream', 'Butter']], pads: ['Ear lining', ['Cream', 'Blush', 'Blush', 'Peach']], mark: ['Markings', ['Espresso', 'Slate', 'Aqua', 'Peach']], nose: ['Nose', 'Licorice'], iris: ['Eye rims', ['Gold', 'Gold', 'Sky', 'Cocoa']], stand: ['Bust stand and moon', ['Cocoa', 'Cocoa', 'Sky', 'Coral']] };
       function buildFox(p, draft) {
         return figure(p, draft, PAINTS, p.species, WARDROBE, function (c) {
           var k = c.k, w = c.w, kind = Math.round(p.species), wolf = kind === 1, ps = Math.round(p.pose), howl = ps === 1 || (ps === 6 && p.bustHowl >= 1), bust = ps === 6, pose = ['sit', 'sit', 'stand', 'lie', 'beg', 'curl', 'bust'][ps];

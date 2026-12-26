@@ -3,7 +3,7 @@
       // critter(kind, R) returns [{ name, color, tris }], R mm in radius, middle at the origin, looking along +z. Every part is rooted deep inside
       // the head, so the filling under an overhang (sculpt's prop) always ends inside the head and never hangs in the air.
       // =======================================================================
-      [['Cream', '#fbf1dd'], ['Ink', '#2f3340'], ['Cocoa', '#8a5a3c'], ['Caramel', '#d29a5b'], ['Gold', '#f5b82e'], ['Silver', '#c6ced9'], ['Copper', '#cc7a4c'], ['Cloud grey', '#98a1b1'],
+      [['Cream', '#fbf1dd'], ['Ink', '#2f3340'], ['Cocoa', '#8a5a3c'], ['Caramel', '#d29a5b'], ['Gold', '#f5b82e'], ['Silver', '#c6ced9'], ['Copper', '#cc7a4c'], ['Cloud gray', '#98a1b1'],
         ['Cherry', '#e5484d'], ['Tangerine', '#ff8a3d'], ['Lemon', '#ffd84d'], ['Lime', '#92c83e'], ['Leaf', '#3f9b5b'], ['Mint', '#8fe0c0'], ['Lagoon', '#1fa7b0'], ['Sky', '#7cc8f7'],
         ['Blueberry', '#3f6fe0'], ['Night', '#2c3a73'], ['Grape', '#8b5cf6'], ['Lilac', '#c9b0fb'], ['Bubblegum', '#ff8fb8'], ['Berry', '#a02c5a'], ['Sand', '#ecd3a0'], ['Snow', '#ffffff']].forEach(function (c, i) { COLORS[i] = c; });
       var PI = Math.PI;

@@ -24,7 +24,10 @@
           looks: looks(cfg.parameters, cfg.presets, texts), presets: [], paints: cfg.paints || [], hint: S.hint || 'Pick a look, mix the cards, then fine-tune the sliders in Parametric', view: S.view || (FLAT ? [0, 62] : [24, 16]),
           cats: (S.cats || []).map(function (c) { var q = byKey[c.key]; return Object.assign({}, c, { label: c.label || q.label, items: q.options, show: q.showIf }); }),
           own: function (p, key) { return cfg.own ? cfg.own(p, key) : 0; }, react: react, confetti: FEST, idle: cfg.idle || (FLAT ? ['hop'] : ['hop', 'wobble', 'nod']), tap: cfg.tap, tick: cfg.tick, plate: cfg.print, table: cfg.table || (FLAT ? 1.35 : 1.7), tilt: cfg.tilt === undefined ? (FLAT ? 58 : 0) : cfg.tilt, jump: cfg.jump || (FLAT ? 0.2 : 0.45),
-          surprise: cfg.surprise ? function (v) { return cfg.surprise(v); } : undefined, openGroups: cfg.openGroups, extra: cfg.extra
+          surprise: function (v) { // words, faces and pictures are drawn for the card's own colors: a random one could hide them
+            (cfg.paints || []).forEach(function (c) { if (cfg.steady || /Words|Name/.test(cfg.paints.map(String).join())) v[c[1]] = -1; });
+            return cfg.surprise ? cfg.surprise(v) : {};
+          }, openGroups: cfg.openGroups, extra: cfg.extra
         });
         if (texts.length) wordsBox(page, texts, cfg.phrases);
         if (cfg.stickers) {
@@ -43,19 +46,19 @@
         tab.mount = function (container, api) {
           was(container, api);
           function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
-          var box = el('section', 'mm-dress-sec'), timer = null, boxes = [];
-          function set(k, v) { var o = {}; o[k] = v; api.setParams(o); }
+          var box = el('section', 'mm-dress-sec'), timer = null, boxes = [], chips = [];
+          function set(k, v) { var o = {}; texts.forEach(function (t) { if (t.key === k && v) Object.assign(o, t.on); }); o[k] = v; api.setParams(o); } // on: settings that make the words show
           texts.forEach(function (t) {
             var l = el('label', 'mm-dress-label', t.label), i = el('input', 'fest-text');
             l.htmlFor = i.id = 'fest-' + t.key; i.type = 'text'; i.maxLength = t.max || 30; i.placeholder = t.hint || ''; i.autocomplete = 'off'; i.spellcheck = false; i.value = fill(api.params)[t.key];
             i.addEventListener('focus', function () { last = t.key; });
-            i.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { set(t.key, i.value); }, 220); });
+            i.addEventListener('input', function () { var v = i.value; clearTimeout(timer); timer = setTimeout(function () { set(t.key, v); }, 220); });
             box.appendChild(l); box.appendChild(i); boxes.push([t, i, l]);
           });
-          if (phrases) { var row = el('div', 'mm-chips'); row.style.marginTop = '0.6rem'; phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { set(last, q); }); row.appendChild(b); }); box.appendChild(row); }
+          if (phrases) { var row = el('div', 'mm-chips'); row.style.marginTop = '0.6rem'; phrases.forEach(function (q) { var b = el('button', 'mm-chip', q); b.type = 'button'; b.addEventListener('click', function () { var t = texts.filter(function (t) { return t.key === last; })[0]; if (t.showIf && !t.showIf(api.params)) t = texts.filter(function (t) { return t.showIf(api.params); })[0] || t; set(t.key, q); }); chips.push(b); row.appendChild(b); }); box.appendChild(row); }
           box.appendChild(el('p', 'mm-note', 'Type <3 for a heart. The words shrink to fit.'));
           container.insertBefore(box, container.children[1] || null);
-          setInterval(function () { boxes.forEach(function (b) { var v = api.params[b[0].key]; if (v !== undefined && document.activeElement !== b[1] && b[1].value !== v) b[1].value = v; var hide = !!b[0].showIf && !b[0].showIf(api.params); b[1].hidden = b[2].hidden = hide; }); }, 300);
+          setInterval(function () { chips.forEach(function (b) { var on = String(texts.some(function (t) { return api.params[t.key] === b.textContent; })); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); }); boxes.forEach(function (b) { var v = api.params[b[0].key]; if (v !== undefined && document.activeElement !== b[1] && b[1].value !== v) b[1].value = v; var hide = !!b[0].showIf && !b[0].showIf(api.params); b[1].hidden = b[2].hidden = hide; }); }, 300);
         };
       }
       function flatPage(cfg) { holidayPage(cfg); }

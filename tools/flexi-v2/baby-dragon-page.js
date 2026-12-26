@@ -23,8 +23,8 @@
       };
       function dye(skin, tummy, horn, wing, scale, gem) { return { skin: hue(skin), tummy: hue(tummy), horn: hue(horn), wing: hue(wing), scale: hue(scale), gem: hue(gem), iris: hue('Cream') }; }
       var DYES = [
-        dye('Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Chick Yellow', 'Teal'), dye('Cherry', 'Butter', 'Liquorice', 'Tangerine', 'Coral', 'Gold'), dye('Sky', 'Cream', 'Cream', 'Blueberry', 'Blueberry', 'Silver'),
-        dye('Mint', 'Butter', 'Cocoa', 'Teal', 'Teal', 'Gold'), dye('Violet', 'Lilac', 'Gold', 'Orchid', 'Orchid', 'Mint'), dye('Bubblegum', 'Cream', 'Cream', 'Lilac', 'Blush', 'Sky'), dye('Liquorice', 'Silver', 'Silver', 'Violet', 'Violet', 'Cherry')
+        dye('Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Chick Yellow', 'Teal'), dye('Cherry', 'Butter', 'Licorice', 'Tangerine', 'Coral', 'Gold'), dye('Sky', 'Cream', 'Cream', 'Blueberry', 'Blueberry', 'Silver'),
+        dye('Mint', 'Butter', 'Cocoa', 'Teal', 'Teal', 'Gold'), dye('Violet', 'Lilac', 'Gold', 'Orchid', 'Orchid', 'Mint'), dye('Bubblegum', 'Cream', 'Cream', 'Lilac', 'Blush', 'Sky'), dye('Licorice', 'Silver', 'Silver', 'Violet', 'Violet', 'Cherry')
       ];
       function dragon(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
@@ -79,7 +79,7 @@
       }
       var page = petPage({
         pet: 'dragon', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'tummy', 'horn', 'wing', 'scale', 'gem', 'iris'], chest: 'chest', build: buildDragon, slotOf: slotOf, inPlace: /^(chest|rump|leg|link|fan)/, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Belly', 'tummy'], ['Horns, spikes and claws', 'horn'], ['Wing skin and tail tip', 'wing'], ['Scales and markings', 'scale'], ['Wing gem', 'gem'], ['Eye rims', 'iris']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Skin', 'skin'], ['Belly', 'tummy'], ['Horns, spikes and claws', 'horn'], ['Wing skin and tail tip', 'wing'], ['Scales and markings', 'scale'], ['Wing gem', 'gem'], ['Eye rims', 'iris']] }],
         shot: function (s) { return { looks: [0, 46, 124], hat: [0, 84, 66], eyewear: [0, 65, 50], neck: [0, 44, 54], saddle: [0, 38, 80], paws: [22, 12, 44], tailwear: [0, 14, 90], hold: [0, 24, 100] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), {
@@ -111,7 +111,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Dragon',
         fileName: 'flexi-dragon',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 178,
         coloredTabs: ['dress'],
         defaultColor: '#ffd21f',

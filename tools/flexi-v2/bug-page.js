@@ -66,7 +66,7 @@
       }
       var page = petPage({
         pet: BUG_PAGE.pet, wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: BUG_PAGE.colors.map(function (c) { return c[1]; }), chest: 'link1', build: buildBug, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: BUG_PAGE.colors }],
+        extras: [{ id: 'colors', label: 'Colors', colors: BUG_PAGE.colors }],
         shot: function (s) { return { looks: [-6, 8, BUG_PAGE.view[0] + 24, BUG_PAGE.view[1], [70, 140, 210]], hat: [0, 30, 72], eyewear: [0, 18, 50], neck: [0, 14, 62, -14, [110, 150, -90]], saddle: [0, 16, 74, -30, [90, 150, 160]], paws: [46, 4, 84, -8, [90, 150, 180]], tailwear: [0, 12, 74, BUG_PAGE.view[2], [90, 150, 160]], hold: [-58, 24, 74, 24] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { marks: pick([FACE.marks, 0, 1, 2, 3, 4, 5]), tailTip: pick([0, 0, 0, 1, 2, 3]), tips: pick([FACE.tips, 0, 1, 2, 3]), mouth: pick([FACE.mouth, 0, 1, 2, 3]), feet: pick([0, 0, 1]), blush: pick([0, 0, 1]) });
@@ -75,7 +75,7 @@
         boop: function (bone) { return bone === 'head' ? 'tilt' : /^leg/.test(bone) ? 'tap' : /^link[01]$/.test(bone) ? 'hop' : 'flap'; }
       });
       var PARTS = Object.assign({
-        head: 'Head', horn: 'Horn', jaws: 'Stag jaws', headMark: 'Head marking', fangs: 'Mandibles', mouth: 'Mouth', antennae: 'Antennae', antBeads: 'Antenna rings', antRings: 'Antenna rings, second colour', antTips: 'Antenna tips', eyeRim: 'Eye rims', nose: 'Nostrils', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
+        head: 'Head', horn: 'Horn', jaws: 'Stag jaws', headMark: 'Head marking', fangs: 'Mandibles', mouth: 'Mouth', antennae: 'Antennae', antBeads: 'Antenna rings', antRings: 'Antenna rings, second color', antTips: 'Antenna tips', eyeRim: 'Eye rims', nose: 'Nostrils', eyes: 'Eyes', shine: 'Eye sparkle', blush: 'Blush'
       }, WORN, linkParts(11, { mark: 'Marking', spot: 'Patches', ridges: 'Bumps', seam: 'Shell trim', shield: 'Neck shield', wing: 'Wing', vein: 'Wing veins' }));
       [['L', 'Left'], ['R', 'Right']].forEach(function (s) {
         for (var i = 1; i <= 3; i++) {
@@ -90,7 +90,7 @@
         title: BUG_PAGE.title,
         fileName: BUG_PAGE.file,
         supportAdvice: 'This bug prints flat as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 186,
         coloredTabs: ['dress'],
         defaultColor: '#ffd84d',
@@ -99,9 +99,9 @@
         parameters: [
           dial(FACE, 'Body', 'size', 'Size', 80, 160), dial(FACE, 'Body', 'headSize', 'Head size', 94, 112), dial(FACE, 'Body', 'chub', 'Chubbiness', 94, 112), select(FACE, 'Body', 'marks', 'Back markings', MARKS),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 85, 112), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
-          dial(FACE, 'Antennae and legs', 'antSize', 'Antenna length', 70, 120), select(FACE, 'Antennae and legs', 'tips', 'Antenna tips', TIPS), dial(FACE, 'Antennae and legs', 'legLength', 'Leg length', 85, 130), dial(FACE, 'Antennae and legs', 'pawSize', 'Toe size', 85, 115), select(FACE, 'Antennae and legs', 'feet', 'Toes', FEET), select(FACE, 'Antennae and legs', 'knees', 'Coloured knees', ['Off', 'On']),
+          dial(FACE, 'Antennae and legs', 'antSize', 'Antenna length', 70, 120), select(FACE, 'Antennae and legs', 'tips', 'Antenna tips', TIPS), dial(FACE, 'Antennae and legs', 'legLength', 'Leg length', 85, 130), dial(FACE, 'Antennae and legs', 'pawSize', 'Toe size', 85, 115), select(FACE, 'Antennae and legs', 'feet', 'Toes', FEET), select(FACE, 'Antennae and legs', 'knees', 'Colored knees', ['Off', 'On']),
         ].concat(BUG_PAGE.sliders, [
-          dial(FACE, 'Pose on screen', 'rear', 'Raised abdomen', 0, 100),
+          dial(FACE, 'Pose on screen', 'rear', 'Raised abdomen (prints the same)', 0, 100),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ], page.fit, page.hidden),
         presets: PRESETS,

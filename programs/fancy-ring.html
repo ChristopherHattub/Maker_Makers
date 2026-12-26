@@ -360,8 +360,9 @@
       };
       FONT['♥'] = [[[0.36, 0], [0, 0.48], [0, 0.78], [0.16, 0.94], [0.36, 0.74], [0.56, 0.94], [0.72, 0.78], [0.72, 0.48], [0.36, 0]]];
       // Line segments of a text, in a box of height 1 starting at x = 0.
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
       function textSegments(text) {
-        var segs = [], x = 0, up = String(text || '').toUpperCase();
+        var segs = [], x = 0, up = plainLetters(text || '').toUpperCase();
         for (var i = 0; i < up.length; i++) {
           var ch = up[i], g = FONT[ch];
           if (ch === ' ' || !g) { x += 0.5; continue; }
@@ -704,7 +705,7 @@
       window.MM_GENERATOR = {
         code: 'MM-102',
         sculpt: false,
-        category: 'JEWELLERY // RINGS',
+        category: 'JEWELRY // RINGS',
         title: 'Fancy Ring',
         fileName: 'FancyRing',
         minFrame: 70,
@@ -713,7 +714,7 @@
         palette: [
           { name: 'Yellow Gold', color: '#d9a93a' },
           { name: 'Rose Gold', color: '#d48d74' },
-          { name: 'Silver Grey', color: '#b9bec5' },
+          { name: 'Silver Gray', color: '#b9bec5' },
           { name: 'Pearl White', color: '#f4f4ef' },
           { name: 'Diamond Clear', color: '#dbeeff' },
           { name: 'Sapphire Blue', color: '#1f4fd0' },
@@ -783,8 +784,9 @@
           heart.addEventListener('click', function () {
             if (input.value.length < 24) { input.value += '♥'; engraving = input.value; api.rebuild(); }
           });
+          var field = document.createElement('div'); field.className = 'mm-slider'; field.appendChild(input);
           box.appendChild(label);
-          box.appendChild(input);
+          box.appendChild(field);
           box.appendChild(heart);
           box.appendChild(note);
         },

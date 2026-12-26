@@ -10,7 +10,7 @@
         [[0, 0.62], [0.16, 0.96], [0.5, 1], [0.84, 0.96], [1, 0.62]], [[0, 0.62], [0.2, 0.52], [0.55, 0.56], [0.82, 0.76], [1, 1]]
       ];
       var SKINS = ['Smooth', 'Soft flutes', 'Sharp ridges', 'Scallops', 'Flat facets', 'Origami folds', 'Honeycomb', 'Basket weave', 'Fish scales', 'Knitted', 'Ripples', 'Dunes', 'Hobnail', 'Leaves', 'Bamboo', 'Bricks'];
-      var GLAZES = ['One colour', 'Dipped foot', 'Dipped rim', 'Half and half', 'Two bands', 'Stripes', 'Sunset fade'], RIMS = ['Straight', 'Wavy', 'Petals', 'Crown'], HANDLES = ['None', 'Two ears', 'Jug handle'], FEET = ['None', 'Foot ring', 'Plinth'];
+      var GLAZES = ['One color', 'Dipped foot', 'Dipped rim', 'Half and half', 'Two bands', 'Stripes', 'Sunset fade'], RIMS = ['Straight', 'Wavy', 'Petals', 'Crown'], HANDLES = ['None', 'Two ears', 'Jug handle'], FEET = ['None', 'Foot ring', 'Plinth'];
       var GLAZE_OWN = [[C.porcelain, C.terracotta], [C.porcelain, C.cobalt], [C.sage, C.porcelain], [C.terracotta, C.linen], [C.linen, C.teal], [C.snow, C.navy], [C.honey, C.poppy]];
       function wave(x) { return 0.5 + 0.5 * Math.cos(x * TAU); }
       function frac(x) { return x - Math.floor(x); }

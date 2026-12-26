@@ -24,8 +24,8 @@
       };
       function dye(fur, mark, nose, stripe, tip) { return { fur: hue(fur), mark: hue(mark), nose: hue(nose), stripe: hue(stripe), tipColor: hue(tip), iris: hue(mark) }; } // the eye rims match the face, so only the dark eye shows
       var DYES = [
-        dye('Tangerine', 'Chick Yellow', 'Tangerine', 'Cocoa', 'Tangerine'), dye('Cocoa', 'Cream', 'Peach', 'Liquorice', 'Liquorice'), dye('Liquorice', 'Peach', 'Cocoa', 'Cocoa', 'Liquorice'),
-        dye('Silver', 'Blush', 'Cherry', 'Liquorice', 'Silver'), dye('Gold', 'Butter', 'Peach', 'Tangerine', 'Tangerine'), dye('Cocoa', 'Cream', 'Cherry', 'Cherry', 'Cream'),
+        dye('Tangerine', 'Chick Yellow', 'Tangerine', 'Cocoa', 'Tangerine'), dye('Cocoa', 'Cream', 'Peach', 'Licorice', 'Licorice'), dye('Licorice', 'Peach', 'Cocoa', 'Cocoa', 'Licorice'),
+        dye('Silver', 'Blush', 'Cherry', 'Licorice', 'Silver'), dye('Gold', 'Butter', 'Peach', 'Tangerine', 'Tangerine'), dye('Cocoa', 'Cream', 'Cherry', 'Cherry', 'Cream'),
         dye('Bubblegum', 'Butter', 'Cherry', 'Violet', 'Violet'), dye('Peach', 'Butter', 'Tangerine', 'Cocoa', 'Cocoa')
       ];
       function monkey(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
@@ -80,7 +80,7 @@
       }
       var page = petPage({
         pet: 'monkey', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'mark', 'nose', 'stripe', 'tipColor', 'iris'], chest: 'chest', build: buildMonkey, slotOf: slotOf, inPlace: /^(chest|leg|link|head)/, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Fur', 'fur'], ['Face, belly, hands and feet', 'mark'], ['Nose', 'nose'], ['Stripes and patches', 'stripe'], ['Tail tip', 'tipColor'], ['Eye rims', 'iris']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Fur', 'fur'], ['Face, belly, hands and feet', 'mark'], ['Nose', 'nose'], ['Stripes and patches', 'stripe'], ['Tail tip', 'tipColor'], ['Eye rims', 'iris']] }],
         shot: function (s) { return { looks: [0, 46, 124], hat: [0, 82, 74], eyewear: [0, 58, 50], neck: [0, 40, 54], saddle: [0, 38, 84, -10, [90, 60, -150]], paws: [18, 8, 44], tailwear: [22, 8, 62, -72, [110, 90, -110]], hold: [42, 24, 76, -84, [110, 60, -110]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { coat: pick([0, 0, 1, 2, 3]), ears: pick([0, 0, 1, 2, 3]), belly: pick([0, 1, 1, 2, 3]), face: pick([0, 0, 1, 2]), tuft: pick([0, 1, 1, 2, 3]), tailTip: pick([0, 1, 2, 3, 4]), mouth: pick([1, 2, 2, 3]), blush: pick([0, 0, 1]) });
@@ -97,7 +97,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Monkey',
         fileName: 'flexi-monkey',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 160,
         coloredTabs: ['dress'],
         defaultColor: '#ff9232',
@@ -106,7 +106,7 @@
         parameters: [
           dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 118), dial(FACE, 'Body', 'chub', 'Chubbiness', 92, 116), select(FACE, 'Body', 'coat', 'Coat', COATS), select(FACE, 'Body', 'belly', 'Belly patch', BELLIES),
           select(FACE, 'Head', 'face', 'Face patch', FACES), select(FACE, 'Head', 'ears', 'Ears', EARS), dial(FACE, 'Head', 'earSize', 'Ear size', 75, 125), select(FACE, 'Head', 'tuft', 'Hair tuft', TUFTS), dial(FACE, 'Head', 'cheeks', 'Cheeks', 0, 100),
-          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'eyeRing', 'Coloured eye rims', ['Off', 'On']), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
+          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'eyeRing', 'Colored eye rims', ['Off', 'On']), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 4, max: 10, step: 1, value: 7 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 88, 115), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'tailTip', 'Tail tip', TAILS),
           dial(FACE, 'Hands and feet', 'pawSize', 'Hand and foot size', 85, 115),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.35, max: 0.5, step: 0.05, value: 0.4 }

@@ -3,8 +3,9 @@
 //   node tools/monster-mixer/check.mjs [first seed] [count] [parts]    parts: instead, one monster per part, so that every part is tried
 import { readFileSync } from 'node:fs';
 const root = new URL('../../', import.meta.url), read = (f) => readFileSync(new URL(f, root), 'utf8');
-export const FILES = ['tools/flexi-v2/kit.js', 'tools/animals-v2/figure.js', 'tools/monster-mixer/parts.js', 'tools/monster-mixer/monster.js', 'tools/flexi-v2/mesher.js'];
-export const kit = new Function(FILES.map(read).join('\n') + '\nreturn { SETS, MOUTHS, randomMonster, buildMonster, monsterName, monsterTitle, weirdness, layout, pack, colorsOf };')();
+export const FILES = ['tools/flexi-v2/kit.js', 'tools/animals-v2/figure.js', 'tools/monster-mixer/models.js', 'tools/monster-mixer/parts.js', 'tools/monster-mixer/monster.js', 'tools/flexi-v2/mesher.js'];
+const store = {}; new Function('window', read('programs/shared/models-monster.js'))(store);
+export const kit = new Function('MODEL_DATA', FILES.map(read).join('\n') + '\nreturn { SETS, MOUTHS, randomMonster, buildMonster, monsterName, monsterTitle, weirdness, layout, pack, colorsOf };')(store.MM_MONSTER_MODELS);
 const win = {}; new Function('window', read('programs/shared/print-check.js'))(win);
 export function closedMesh(p) { // every edge is used as often one way as the other
   const e = new Map(), key = (i) => Math.round(p[i] * 1e4) + ',' + Math.round(p[i + 1] * 1e4) + ',' + Math.round(p[i + 2] * 1e4);
@@ -22,7 +23,7 @@ if (process.argv[1] && process.argv[1].endsWith('check.mjs')) {
     let i = 0;
     for (const t of Object.keys(kit.SETS)) for (const k of Object.keys(kit.SETS[t])) {
       if (i++ % n !== from) continue; // `parts`: run number `from` of `n`
-      const q = { k, s: 40 + i }, M = { pal: i % 4, mix: i, body: { k: 'blob', s: 3 }, heads: [{ k: 'round', s: 4, at: 0 }], arms: { L: [], R: [] }, legs: {}, seed: i };
+      const q = { k, s: 40 + i }, M = { mix: i, body: { k: 'blob', s: 3 }, heads: [{ k: 'round', s: 4, at: 0 }], arms: { L: [], R: [] }, legs: {}, seed: i };
       if (t === 'body') M.body = q; else if (t === 'head') M.heads = [Object.assign(q, { at: 0 })]; else if (t === 'arm') { M.arms.L = [q]; M.arms.R = [q]; } else if (t === 'leg') M.legs = { L: q, R: q }; else if (t === 'top') M.heads[0].top = q; else M[t] = q;
       jobs.push([t + ' ' + k, M]);
     }

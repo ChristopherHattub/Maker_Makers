@@ -12,7 +12,7 @@ There are two kinds of model:
 - Tap a piece, or pick it from the list, then drag it. **Move**, **Turn** and **Stretch** change the handles; the sliders below set the same values.
 - **Both sides** repeats an edit on the piece's twin (left leg, right leg). A shape put on the middle line stays single.
 - **Add a shape** (clay only): Ball, Limb, Horn, Spike, Plate, Fin, Claw, Wing, Eye, Dragon head. Pick one and tap the model where it should grow. The wing is a bat's wing with an arm, four fingers and a thin skin in a second, darker colour. The eye has lids, an iris, a pupil and a sparkle. The dragon head has an open jaw with teeth and a tongue, brow spikes and slit eyes; tap the front of a head or the end of a neck to put it there. These two always stand upright.
-- **Delete** removes the piece and what is attached to it; it stays in the list, struck through, and can be restored. **Copy** and **Reset** work on the selected piece.
+- **Delete** removes the piece and what is attached to it; it stays in the list, struck through, and can be restored. The body of a clay animal has no Delete: everything hangs on it. **Copy** and **Reset** work on the selected piece.
 - **Smooth join**: how softly the piece melts into its neighbours. **Keep joined**: a neck of clay grows when a piece is pulled away. It bends: it leaves the way the piece used to grow and arrives the way it points now. **Fill overhangs**: grows material under moved and added pieces so that they need fewer supports, off by default.
 
 ## Brushes

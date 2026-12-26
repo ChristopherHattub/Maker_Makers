@@ -276,6 +276,15 @@ header {
   .viewer-topbar.menu-open .viewer-actions { display: flex; }
   .viewer-actions .btn { width: 100%; }
 }
+@media (max-width: 680px) {
+  /* Phones: an open generator gets the height of the site header and its margins. Menu > Back to Generators leads out. */
+  body:has(#viewer-screen.has-program[style*="block"]) > header { display: none; }
+  body:has(#viewer-screen.has-program[style*="block"]) > .container { padding: 0.5rem; }
+  #viewer-screen.has-program .viewer-topbar { padding: 0.35rem 0.6rem; }
+  #viewer-screen.has-program #viewer-code { display: none; }
+  #viewer-screen.has-program .viewport-stage { height: calc(100vh - 100px); height: calc(100dvh - 100px); min-height: 0; }
+  #viewer-screen.has-program #viewer-title { font-size: 1.05rem; }
+}
 
 .viewer-workspace {
   display: grid;

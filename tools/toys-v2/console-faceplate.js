@@ -143,7 +143,7 @@
       function look(label, design, v) { return { label: label, values: Object.assign({}, BASE, { design: DESIGNS.indexOf(design) }, v) }; }
       window.MM_GENERATOR = wordsBox(tabletopPage({
         build: buildPlate, code: 'MM-106', category: 'GAMING // CONSOLE COVERS', title: 'Console Faceplate', fileName: 'Console_Faceplate', minFrame: 210, tilt: 6, view: [-14, 8], table: 1.5, openGroups: ['Picture', 'Plate'], hint: 'Pick a picture, then a plate size', idle: null, confetti: ['star', 'heart', 'spark'], plate: true,
-        partNames: { plate: 'Plate', rim: 'Rim', banner: 'Name banner', name: 'Name', layer1: 'Picture colour 1', layer2: 'Picture colour 2', layer3: 'Picture colour 3', layer4: 'Picture colour 4', layer5: 'Picture colour 5', layer6: 'Picture colour 6', layer7: 'Picture colour 7' },
+        partNames: { plate: 'Plate', rim: 'Rim', banner: 'Name banner', name: 'Name', layer1: 'Picture color 1', layer2: 'Picture color 2', layer3: 'Picture color 3', layer4: 'Picture color 4', layer5: 'Picture color 5', layer6: 'Picture color 6', layer7: 'Picture color 7' },
         parameters: [
           choice('Look', 'device', 'Plate (fixed size)', DEVICES.map(function (d) { return d[0]; })), choice('Look', 'design', 'Picture', DESIGNS, 11), choice('Look', 'rim', 'Rim', RIMS, 1), choice('Look', 'vents', 'Vent holes', VENTS),
           slider('Picture', 'cell', 'Picture size', '×', 0.6, 2, 0.1, 1), slider('Picture', 'seed', 'Shuffle', '', 1, 20, 1, 4), slider('Picture', 'reliefH', 'Picture height', ' mm', 0.6, 2, 0.2, 1.2),

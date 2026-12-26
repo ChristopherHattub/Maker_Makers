@@ -130,7 +130,7 @@
         ['rounded', 'Rounded rectangle'], ['pill', 'Pill'], ['oval', 'Oval'], ['hex', 'Hexagon'],
         ['heart', 'Heart'], ['scallop', 'Scalloped badge'], ['none', 'No backing']
       ];
-      var HOLES = [['left', 'Left end'], ['right', 'Right end'], ['top', 'Top centre'], ['none', 'No hole']];
+      var HOLES = [['left', 'Left end'], ['right', 'Right end'], ['top', 'Top center'], ['none', 'No hole']];
       var SHAPE_ICONS = {
         rounded: '<rect x="5" y="11" width="30" height="18" rx="5"/>', pill: '<rect x="4" y="12" width="32" height="16" rx="8"/>',
         oval: '<ellipse cx="20" cy="20" rx="15" ry="9"/>', hex: '<path d="M4 20l7-9h18l7 9-7 9H11z"/>',
@@ -246,6 +246,7 @@
       // -----------------------------------------------------------------------
       // Lettering layout: returns stroke segments centred on the origin plus the ink box.
       // -----------------------------------------------------------------------
+      function twoLines() { return !!(state.line1.trim() && state.line2.trim()); }
       function prepText() {
         var l1 = state.line1, l2 = state.line2;
         if (state.caps === 'upper') { l1 = l1.toUpperCase(); l2 = l2.toUpperCase(); }
@@ -258,11 +259,12 @@
         return lines;
       }
 
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
       function layout(p) {
         var sty = FONTS[state.font] || FONTS.rounded;
         var t = p.stroke * sty.tmul;
         var lines = prepText(), segs = [], infos = [], baseline = 0, prevCap = 0, prevDesc = false;
-        lines.forEach(function (text, li) {
+        lines.map(plainLetters).forEach(function (text, li) {
           var u = p.textHeight * (li === 0 ? 1 : p.line2Size / 100) / 6;
           if (li > 0) baseline -= prevCap + (prevDesc ? 2 * prevCap / 6 : 0) + t + p.lineGap;
           var x = 0, mine = [], desc = false, minX = Infinity, maxX = -Infinity;
@@ -509,18 +511,18 @@
           { name: 'Shadow Black', color: '#334155' }, { name: 'Sunny Yellow', color: '#fde047' }
         ],
         partNames: { base: 'Plate & ring', rim: 'Border', text: 'Lettering' },
-        openGroups: ['Lettering'],
+        openGroups: ['Lettering'], flatView: true,
 
         parameters: [
           { group: 'Lettering', key: 'textHeight', label: 'Letter height', unit: ' mm', min: 8, max: 30, step: 0.5, value: 14 },
           { group: 'Lettering', key: 'stroke', label: 'Stroke thickness', unit: ' mm', min: 1.2, max: 6, step: 0.1, value: 2.6 },
-          { group: 'Lettering', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: 0, max: 6, step: 0.1, value: 1 },
-          { group: 'Lettering', key: 'join', label: 'Letter overlap (no backing)', unit: '%', min: 0, max: 60, step: 5, value: 12 },
-          { group: 'Lettering', key: 'lineGap', label: 'Line gap (2 lines)', unit: ' mm', min: 0, max: 10, step: 0.5, value: 2 },
-          { group: 'Lettering', key: 'line2Size', label: 'Line 2 size', unit: '%', min: 40, max: 100, step: 5, value: 70 },
+          { group: 'Lettering', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: 0, max: 6, step: 0.1, value: 1, showIf: function () { return state.shape !== 'none'; } },
+          { group: 'Lettering', key: 'join', label: 'Letter overlap', unit: '%', min: 0, max: 60, step: 5, value: 12, showIf: function () { return state.shape === 'none'; } },
+          { group: 'Lettering', key: 'lineGap', label: 'Line gap', unit: ' mm', min: 0, max: 10, step: 0.5, value: 2, showIf: twoLines },
+          { group: 'Lettering', key: 'line2Size', label: 'Line 2 size', unit: '%', min: 40, max: 100, step: 5, value: 70, showIf: twoLines },
           { group: 'Plate', key: 'plateThick', label: 'Plate thickness', unit: ' mm', min: 1.6, max: 6, step: 0.2, value: 3 },
           { group: 'Plate', key: 'pad', label: 'Space around the name', unit: ' mm', min: 2, max: 16, step: 0.5, value: 5 },
-          { group: 'Plate', key: 'corner', label: 'Corner rounding (rectangle)', unit: ' mm', min: 0, max: 20, step: 0.5, value: 6 },
+          { group: 'Plate', key: 'corner', label: 'Corner rounding', unit: ' mm', min: 0, max: 20, step: 0.5, value: 6, showIf: function () { return state.shape === 'rounded'; } },
           { group: 'Plate', key: 'raise', label: 'Letters stand up', unit: ' mm', min: 0.8, max: 5, step: 0.2, value: 1.6 },
           { group: 'Border', key: 'rimWidth', label: 'Border width (0 = none)', unit: ' mm', min: 0, max: 4, step: 0.2, value: 1.6 },
           { group: 'Border', key: 'rimHeight', label: 'Border height', unit: ' mm', min: 0.4, max: 3, step: 0.2, value: 1 },

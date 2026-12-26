@@ -940,6 +940,7 @@
   }
   function sculptToggleDelete() {
     if (!sc8.sel) return;
+    if (kit() && sc8.sel === 'body') { ctx.toast('Everything hangs on the body, so it stays. You can stretch it instead.'); return; }
     sculptSnapshot();
     var a = addedOne(sc8.sel);
     if (a) { // an added shape just goes, with its twin and whatever was put on it
@@ -1168,14 +1169,14 @@
 
         // ---- Brushes ----
         var brushes = [['draw', 'Build up', 'Brush to add clay.'], ['grab', 'Grab', 'Drag to pull a whole area.'], ['pull', 'Pull out', 'Drag to draw out a horn or a tail tip.'], ['crease', 'Crease', 'Brush to cut a sharp line, or raise one with Turn round.'], ['texture', 'Texture', 'Brush on scales, wrinkles or bumps.'], ['smooth', 'Smooth', 'Brush over bumps to soften them. Or hold Shift with any brush.'],
-          ['inflate', 'Inflate', 'Brush to puff the surface out.'], ['flatten', 'Flatten', 'Brush to level the surface.'], ['pinch', 'Pinch', 'Brush along a line to draw the surface together.'], ['paint', 'Paint', 'Brush on a colour. It becomes its own part for the print.']];
+          ['inflate', 'Inflate', 'Brush to puff the surface out.'], ['flatten', 'Flatten', 'Brush to level the surface.'], ['pinch', 'Pinch', 'Brush along a line to draw the surface together.'], ['paint', 'Paint', 'Brush on a color. It becomes its own part for the print.']];
         var brushChips = el('div', { class: 'mm-chips' }), brushNote = el('p', { class: 'mm-note' });
         brushes.forEach(function (b) { var c = chip(b[1], function () { sc8.brush = b[0]; sc8Ui(); }); c.setAttribute('data-id', b[0]); brushChips.appendChild(c); });
         sculptBox.appendChild(brushChips); sculptBox.appendChild(brushNote);
         var pats = {}, patRow = row([['scales', 'Scales'], ['wrinkles', 'Wrinkles'], ['bumps', 'Bumps']].map(function (q) { return pats[q[0]] = chip(q[1], function () { sc8.pat = q[0]; sc8Ui(); }); }));
         var pS = slider('Pattern size', 1, 10, 0.5, function () { return sc8.patSize; }, function (v) { sc8.patSize = v; }, function (v) { return v + ' mm'; });
         var hues = [], colorRow = row((cfg.palette || []).slice(0, 18).map(function (c) { var hex = String(c.color || c).toLowerCase(), b = el('button', { class: 'mm-chip mm-sculpt-hue', type: 'button', title: c.name || hex, 'aria-label': 'Paint ' + (c.name || hex), onclick: function () { sc8.paint = hex; sc8Ui(); } }); b.style.background = hex; hues.push([b, hex]); return b; }));
-        var anyHue = el('input', { type: 'color', value: sc8.paint, 'aria-label': 'Any paint colour' });
+        var anyHue = el('input', { type: 'color', value: sc8.paint, 'aria-label': 'Any paint color' });
         anyHue.addEventListener('input', function () { sc8.paint = anyHue.value; sc8Ui(); });
         colorRow.appendChild(anyHue);
         sculptBox.appendChild(patRow); sculptBox.appendChild(pS.node); sculptBox.appendChild(colorRow);
@@ -1184,13 +1185,13 @@
         var dS = slider('Detail', 0, 5, 1, function () { return sc8.detail; }, function (v) { sc8.detail = v; }, function (v) { return ['Off', 'Rough', 'Low', 'Medium', 'Fine', 'Finest'][v]; });
         sculptBox.appendChild(rS.node); sculptBox.appendChild(sS.node); sculptBox.appendChild(dS.node);
         var invBtn = chip('Turn round', function () { sc8.invert = !sc8.invert; sc8Ui(); }, 'Press in instead of out. Or hold Alt.');
-        var wholeBtn = chip('Whole colour', function () { sc8.whole = !sc8.whole; sc8Ui(); }, 'One tap covers everything in the colour you tap');
+        var wholeBtn = chip('Whole color', function () { sc8.whole = !sc8.whole; sc8Ui(); }, 'One tap covers everything in the color you tap');
         sculptBox.appendChild(row([mirrorChip(), invBtn, wholeBtn]));
 
         // ---- both ----
         var undoBtn = el('button', { class: 'mm-btn', type: 'button', text: 'Undo', title: 'Ctrl+Z', onclick: sculptUndo });
         var redoBtn = el('button', { class: 'mm-btn', type: 'button', text: 'Redo', title: 'Ctrl+Y', onclick: sculptRedo });
-        var plainBtn = chip('Plain clay', function () { sc8.plain = !sc8.plain; ctx.recolor(); sc8Ui(); }, 'Hide the colours while you work');
+        var plainBtn = chip('Plain clay', function () { sc8.plain = !sc8.plain; ctx.recolor(); sc8Ui(); }, 'Hide the colors while you work');
         var resetAll = el('button', { class: 'mm-btn mm-btn--block', type: 'button', text: 'Reset all', onclick: function () {
           if (!sculptEdited()) return;
           sculptSnapshot();
@@ -1237,7 +1238,7 @@
           if (sc8.sel) {
             var info = pieceInfo(sc8.sel), ed = sc8.edits[sc8.sel];
             selName.textContent = 'Selected: ' + (info ? info.label : sc8.sel);
-            delBtn.textContent = ed && ed.del ? 'Restore' : 'Delete';
+            delBtn.textContent = ed && ed.del ? 'Restore' : 'Delete'; delBtn.hidden = kit() && sc8.sel === 'body';
             dupBtn.hidden = !(kit() && info && info.melts && info.id !== 'body');
             hide(melt.node, dupBtn.hidden); joinBtn.hidden = dupBtn.hidden;
             turnBox.hidden = sc8.mode !== 'turn'; sizeBox.hidden = sc8.mode !== 'size';

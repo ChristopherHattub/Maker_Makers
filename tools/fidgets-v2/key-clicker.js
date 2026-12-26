@@ -116,7 +116,7 @@
       // ---- The editor: a window over the 3D view for the tapped button or the body. On a phone and in the Workshop it takes the place of the panel's contents. ----
       var Editor = (function () {
         var api = null, sheet = null, box = null, sel = null, over = null, page = 'on', kind = 'letter', live = [], slide = 0, shownAt = '', glow = null, glowAt = '', masks = {};
-        var KINDS = [['letter', 'Letters'], ['face', 'Faces'], ['sign', 'Symbols'], ['figure', 'Figures'], ['blank', 'Blank']], PAGES = [['on', 'On top'], ['shape', 'Shape'], ['colour', 'Colour']];
+        var KINDS = [['letter', 'Letters'], ['face', 'Faces'], ['sign', 'Symbols'], ['figure', 'Figures'], ['blank', 'Blank']], PAGES = [['on', 'On top'], ['shape', 'Shape'], ['colour', 'Color']];
         function el(tag, cls, text, on) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; if (tag === 'button') n.type = 'button'; if (on) n.addEventListener('click', on); return n; }
         function add(to, n) { to.appendChild(n); return n; }
         function docked() { return document.body.classList.contains('mm-embed') || matchMedia('(max-width: 860px)').matches; }
@@ -215,7 +215,7 @@
         }
         function colourPage(to) {
           function has(f) { return function () { return (readCaps(api.params.caps)[sel] || {})[f] === undefined; }; }
-          dots(to, 'Keycap', function () { return key().c; }, function (i) { change({ c: i }); }, has('c'), 'Use the colour set');
+          dots(to, 'Keycap', function () { return key().c; }, function (i) { change({ c: i }); }, has('c'), 'Use the color set');
           dots(to, 'Letter, symbol or figure', function () { return key().m; }, function (i) { change({ m: i }); }, has('m'), 'Choose it for me');
         }
         function bodyPage(to) {
@@ -224,7 +224,7 @@
           heading(to, 'Keyring'); fromSheet(to, LOOPS, 'loop', set('loop'), function (i) { return Math.round(api.params.loop) === i; });
           range(to, 'Border', ' mm', 2.4, 10, 0.2, function () { return api.params.margin; }, set('margin'));
           range(to, 'Wall between keycaps', ' mm', 1.6, 8, 0.2, function () { return api.params.gap; }, set('gap'));
-          dots(to, 'Colour', function () { return api.params.cBody < 0 ? BODY_COLOURS[Math.round(api.params.body)] : api.params.cBody; }, set('cBody'), function () { return api.params.cBody < 0; }, 'Use the body\'s own colour');
+          dots(to, 'Color', function () { return api.params.cBody < 0 ? BODY_COLOURS[Math.round(api.params.body)] : api.params.cBody; }, set('cBody'), function () { return api.params.cBody < 0; }, 'Use the body\'s own color');
         }
         function draw(keepFocus) {
           var body = sel === 'body', head, main, foot, at = 0;
@@ -247,7 +247,7 @@
           if (body) bodyPage(main); else if (page === 'on') onPage(main); else if (page === 'shape') shapePage(main); else colourPage(main);
           if (!body) {
             foot = add(box, el('div', 'kc-foot'));
-            var all = add(foot, el('button', 'mm-btn mm-btn--solid', { on: 'Put this on all keycaps', shape: 'Use this shape on all', colour: 'Use these colours on all' }[page], toAll)), pair = add(foot, el('div', 'kc-pair')), more = add(pair, el('button', 'mm-btn', 'Add a keycap', addKey)), less = add(pair, el('button', 'mm-btn', 'Remove this', removeKey));
+            var all = add(foot, el('button', 'mm-btn mm-btn--solid', { on: 'Put this on all keycaps', shape: 'Use this shape on all', colour: 'Use these colors on all' }[page], toAll)), pair = add(foot, el('div', 'kc-pair')), more = add(pair, el('button', 'mm-btn', 'Add a keycap', addKey)), less = add(pair, el('button', 'mm-btn', 'Remove this', removeKey));
             all.hidden = count() < 2; more.disabled = count() >= MAX_KEYS; less.disabled = count() < 2;
           }
           place(); sync(); main.scrollTop = at;
@@ -327,7 +327,7 @@
           less = add(row, el('button', 'kc-round', '\u2212', function () { api.setParams({ count: Math.max(1, count() - 1) }); })); less.setAttribute('aria-label', 'One keycap less');
           shown = add(row, el('strong'));
           more = add(row, el('button', 'kc-round', '+', function () { api.setParams({ count: Math.min(MAX_KEYS, count() + 1) }); })); more.setAttribute('aria-label', 'One more keycap');
-          add(sec, el('p', 'mm-note', 'Tap a keycap on the model to choose its letter, shape and colours. Tap the body to change the body. You need one MX-style keyboard switch per keycap.'));
+          add(sec, el('p', 'mm-note', 'Tap a keycap on the model to choose its letter, shape and colors. Tap the body to change the body. You need one MX-style keyboard switch per keycap.'));
           container.insertBefore(sec, container.children[1] || null);
           setInterval(function () { var l = readCaps(api.params.caps), w = api.params.deco === 0 && !Object.keys(l).some(function (k) { return l[k] && l[k].on; }) ? api.params.word || '' : ''; if (document.activeElement !== i && i.value !== w) i.value = w; shown.textContent = count(); less.disabled = count() < 2; more.disabled = count() >= MAX_KEYS; }, 200);
         }
@@ -382,7 +382,7 @@
         build: buildKeys, code: 'MM-010', category: 'DESK // CLICKERS', title: 'Key Clicker', fileName: 'Key_Clicker', tilt: 46, minFrame: 90, view: [-14, 44], openGroups: ['Keys'], hint: 'Tap a keycap to edit it', idle: ['swell'], ownColours: true, styled: Editor.styled,
         partNames: Object.assign({ body: 'Body', ears: 'Ears', inkBody: 'Body face', cheeksBody: 'Body cheeks', shineBody: 'Body eye shine' }, numbered2('cap', 'Button', 12), numbered2('mark', 'Mark', 12), numbered2('ink', 'Face', 12), numbered2('cheeks', 'Cheeks', 12), numbered2('shine', 'Eye shine', 12), numbered2('figure', 'Figure', 12), numbered2('figureInk', 'Figure face', 12), numbered2('figureCheeks', 'Figure cheeks', 12), numbered2('switch', 'Switch (not printed)', 12), numbered2('stem', 'Switch stem (not printed)', 12)),
         parameters: [
-          slider('Keys', 'count', 'Number of buttons', '', 1, MAX_KEYS, 1, 4), choice('Keys', 'cap', 'Button shape', SHAPE_NAMES, 1), choice('Keys', 'top', 'Top', KEY_TOP_NAMES), slider('Keys', 'deco', 'On all buttons', '', 0, 8, 1, 0, hidden), choice('Keys', 'line', 'Arrangement', LINES), choice('Keys', 'set', 'Colour set', SET_NAMES, 1),
+          slider('Keys', 'count', 'Number of buttons', '', 1, MAX_KEYS, 1, 4), choice('Keys', 'cap', 'Button shape', SHAPE_NAMES, 1), choice('Keys', 'top', 'Top', KEY_TOP_NAMES), slider('Keys', 'deco', 'On all buttons', '', 0, 8, 1, 0, hidden), choice('Keys', 'line', 'Arrangement', LINES), choice('Keys', 'set', 'Color set', SET_NAMES, 1),
           slider('Keys', 'size', 'Button size', ' mm', KEY_SMALL, KEY_BIG, 1, 20, hidden), slider('Keys', 'height', 'Button height', ' mm', KEY_LOW, KEY_HIGH, 0.2, 11.6, hidden), slider('Keys', 'round', 'Edge rounding of flat tops', ' mm', 0.4, 1.6, 0.1, 1), slider('Keys', 'gap', 'Wall between buttons', ' mm', 1.6, 8, 0.2, 3),
           choice('Body', 'body', 'Body', BODIES), slider('Body', 'margin', 'Border round the buttons', ' mm', 2.4, 10, 0.2, 4), choice('Body', 'loop', 'Keyring', LOOPS), choice('Fit', 'fit', 'Switch stem fit', FIT_NAMES, 1)
         ],
@@ -397,7 +397,7 @@
           look('Bear hug', { body: 4, count: 1, cap: 3, top: 1, deco: 8, cCap: C.cherry, size: 28 }), look('Bunny pair', { body: 5, count: 2, cap: 5, deco: 1, set: 5 }), look('Cloud nine', { body: 2, count: 3, cap: 4, deco: 1, set: 11, cCap: C.lemon, cBody: C.sky }), look('Game night', { body: 7, count: 4, cap: 0, deco: 0, word: 'ABXY', set: 0, line: 1 }), look('Number pad', { count: 9, line: 2, deco: 0, word: '123456789', set: 9, top: 3, cBody: C.cocoa }), look('Caterpillar', { body: 8, count: 4, cap: 0, deco: 5, set: 0 }),
           look('Name tag', { count: 5, deco: 0, word: 'MAKER', set: 0, loop: 1, cBody: C.ink }), look('Pocket heart', { count: 1, cap: 3, body: 1, deco: 1, loop: 1, cCap: C.pink, cBody: C.berry }), look('Gem tiles', { count: 6, line: 1, cap: 2, top: 2, deco: 8, set: 7, body: 1, cBody: C.ink })
         ],
-        cats: [{ key: 'line', label: 'Arrangements', items: LINES, view: [0, 64], with: { count: 7, deco: 8, body: 1 } }, { key: 'set', label: 'Colour sets', items: SET_NAMES, view: [-10, 56], with: { count: 6, line: 1, deco: 8 } },
+        cats: [{ key: 'line', label: 'Arrangements', items: LINES, view: [0, 64], with: { count: 7, deco: 8, body: 1 } }, { key: 'set', label: 'Color sets', items: SET_NAMES, view: [-10, 56], with: { count: 6, line: 1, deco: 8 } },
           // the editor's pictures: on the sheet, but not in the panel
           { key: 'body', label: 'Bodies', items: BODIES, show: never, view: [-10, 56], with: { count: 3, deco: 8 } }, { key: 'loop', label: 'Keyring', items: LOOPS, show: never, view: [0, 64], with: { count: 1, body: 1 } }, { key: 'cap', label: 'Button shapes', items: SHAPE_NAMES, show: never, view: [-10, 60], only: /^cap/, with: { count: 1, deco: 8 } }, { key: 'top', label: 'Tops', items: KEY_TOP_NAMES, show: never, view: [-24, 34], only: /^cap/, with: { count: 1, deco: 8, cCap: C.sky } },
           { key: 'figure', label: 'Figures', items: FIG_NAMES, show: never, view: [-16, 20], only: /^figure/, with: function (i) { return { count: 1, caps: JSON.stringify({ 0: { on: 'figure:' + FIG_NAMES[i] } }) }; } }],

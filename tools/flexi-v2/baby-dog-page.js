@@ -26,11 +26,11 @@
         dye('Gold', 'Pumpkin', 'Pumpkin', 'Pumpkin', 'Pumpkin', 'Pumpkin', 'Cream', 'Pumpkin'), // 0 french bulldog
         dye('Carrot', 'Gold', 'Cream', 'Carrot', 'Gold', 'Carrot', 'Cream', 'Gold'), // 1 corgi
         dye('Gold', 'Pumpkin', 'Pumpkin', 'Pumpkin', 'Pumpkin', 'Pumpkin', 'Cream', 'Pumpkin'), // 2 dachshund
-        dye('Slate', 'Cream', 'Cream', 'Slate', 'Cream', 'Liquorice', 'Cream', 'Cream'), // 3 husky
-        dye('Gold', 'Pumpkin', 'Espresso', 'Pumpkin', 'Pumpkin', 'Liquorice', 'Cream', 'Pumpkin'), // 4 pug
-        dye('Cream', 'Liquorice', 'Liquorice', 'Liquorice', 'Liquorice', 'Liquorice', 'Cream', 'Liquorice'), // 5 dalmatian
+        dye('Slate', 'Cream', 'Cream', 'Slate', 'Cream', 'Licorice', 'Cream', 'Cream'), // 3 husky
+        dye('Gold', 'Pumpkin', 'Espresso', 'Pumpkin', 'Pumpkin', 'Licorice', 'Cream', 'Pumpkin'), // 4 pug
+        dye('Cream', 'Licorice', 'Licorice', 'Licorice', 'Licorice', 'Licorice', 'Cream', 'Licorice'), // 5 dalmatian
         dye('Bubblegum', 'Cherry', 'Cream', 'Cherry', 'Blush', 'Cherry', 'Cream', 'Cream'), // 6 candy
-        dye('Cocoa', 'Peach', 'Cream', 'Cocoa', 'Peach', 'Liquorice', 'Cream', 'Cream') // 7 brown and white
+        dye('Cocoa', 'Peach', 'Cream', 'Cocoa', 'Peach', 'Licorice', 'Cream', 'Cream') // 7 brown and white
       ];
       var BREEDS = [
         { face: 0, ears: 0, coat: 1, back: 1, nails: 2, wrinkles: 1, tail: 0, neck: 7, cheeks: 50 },
@@ -86,7 +86,7 @@
       }
       var page = petPage({
         pet: 'puppy', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'mark', 'mask', 'earC', 'earIn', 'fluffColor', 'nose', 'bibColor', 'tipColor', 'nailColor', 'iris', 'pin'], chest: 'chest', build: buildDog, slotOf: slotOf, inPlace: /^(chest|waist|rump|leg|link|head)/, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Fur', 'fur'], ['Patches, cheeks and brows', 'mark'], ['Face mask and blaze', 'mask'], ['Ears', 'earC'], ['Ear lining', 'earIn'], ['Ear fluff', 'fluffColor'], ['Nose', 'nose'], ['Chest, belly and socks', 'bibColor'], ['Tail tip', 'tipColor'], ['Nails', 'nailColor'], ['Second nail colour', 'pin'], ['Eye colour', 'iris']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Fur', 'fur'], ['Patches, cheeks and brows', 'mark'], ['Face mask and blaze', 'mask'], ['Ears', 'earC'], ['Ear lining', 'earIn'], ['Ear fluff', 'fluffColor'], ['Nose', 'nose'], ['Chest, belly and socks', 'bibColor'], ['Tail tip', 'tipColor'], ['Nails', 'nailColor'], ['Second nail color', 'pin'], ['Eye color', 'iris']] }],
         shot: function (s) { return { looks: [0, 50, 140], hat: [0, 88, 70], eyewear: [0, 62, 56], neck: [0, 44, 60], saddle: [0, 46, 84, -20, [140, 70, -50]], paws: [16, 12, 46], tailwear: [0, 48, 56, -52, [120, 40, -100]], hold: [0, 70, 92, -54, [110, 40, -120]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, PLAIN, pick(DYES), pick(BREEDS), { neck: 0, coat: pick([0, 1, 2, 3, 4, 5]), back: pick([0, 1, 2, 3]), tail: pick([0, 1, 2, 3, 4]), mouth: pick([0, 0, 1, 2]), blush: pick([0, 0, 1]), rings: pick([1, 1, 2, 3]), eyeRing: pick([0, 0, 1]) });
@@ -95,7 +95,7 @@
         boop: function (bone) { return { head: 'tilt', chest: 'shimmy', waist: 'shimmy', rump: 'hop', legFR: 'wave', legFL: 'tap', legHL: 'tap', legHR: 'tap' }[bone] || 'shimmy'; }
       });
       var PARTS = Object.assign({
-        head: 'Head', headMarks: 'Head markings', browMarks: 'Brow spots', headMask: 'Face mask', eyePatch: 'Eye patches', ears: 'Ears', earLining: 'Ear lining', earFluff: 'Ear fluff', eyeWhites: 'Eye colour', eyes: 'Eyes', shine: 'Eye sparkle', nose: 'Nose', tongue: 'Tongue', fangs: 'Fangs', blush: 'Blush',
+        head: 'Head', headMarks: 'Head markings', browMarks: 'Brow spots', headMask: 'Face mask', eyePatch: 'Eye patches', ears: 'Ears', earLining: 'Ear lining', earFluff: 'Ear fluff', eyeWhites: 'Eye color', eyes: 'Eyes', shine: 'Eye sparkle', nose: 'Nose', tongue: 'Tongue', fangs: 'Fangs', blush: 'Blush',
         chest: 'Chest', waist: 'Waist', waist2: 'Waist 2', waist3: 'Waist 3', waist4: 'Waist 4', rump: 'Rump', bib: 'Chest fur', chestMarks: 'Chest markings', waistMarks: 'Waist markings', waist2Marks: 'Waist 2 markings', waist3Marks: 'Waist 3 markings', waist4Marks: 'Waist 4 markings', rumpMarks: 'Rump markings', tailMark: 'Tail tip', neckBead: 'Collar bead', neckBead2: 'Collar bead 2'
       }, WORN, legParts({ toes: 'nails', toes2: 'nails 2', marks: 'socks' }), tailParts(6));
       window.MM_GENERATOR = {
@@ -103,7 +103,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Dog',
         fileName: 'flexi-dog',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 150,
         coloredTabs: ['dress'],
         defaultColor: '#ffd21f',
@@ -112,8 +112,8 @@
         parameters: [
           select(FACE, 'Head', 'face', 'Face shape', FACES), dial(FACE, 'Head', 'headSize', 'Head size', 90, 115), dial(FACE, 'Head', 'muzzle', 'Muzzle length', 80, 125), dial(FACE, 'Head', 'cheeks', 'Cheeks and cheek fur', 0, 120), select(FACE, 'Head', 'wrinkles', 'Folds and wrinkles', ['Off', 'On']), select(FACE, 'Head', 'mouth', 'Mouth', MOUTHS),
           select(FACE, 'Ears', 'ears', 'Ears', EARS), dial(FACE, 'Ears', 'earSize', 'Ear size', 80, 125), select(FACE, 'Ears', 'earFluff', 'Ear fluff', ['Off', 'On']),
-          select(FACE, 'Eyes', 'eyes', 'Eyes', EYES), dial(FACE, 'Eyes', 'eyeSize', 'Eye size', 80, 120), dial(FACE, 'Eyes', 'eyeGap', 'Eye spacing', 90, 112), select(FACE, 'Eyes', 'eyeRing', 'Coloured eyes', ['Off', 'On']), select(FACE, 'Eyes', 'blush', 'Blush', ['Off', 'On']),
-          select(FACE, 'Coat', 'coat', 'Face markings', COATS), dial(FACE, 'Coat', 'maskSize', 'Face marking size', 85, 115), select(FACE, 'Coat', 'back', 'Body markings', BACKS), select(FACE, 'Coat', 'bib', 'Fluffy chest', ['Off', 'On']), select(FACE, 'Coat', 'socks', 'Socks', SOCKS), select(FACE, 'Coat', 'nails', 'Nails', ['None', 'One colour', 'Two colours']),
+          select(FACE, 'Eyes', 'eyes', 'Eyes', EYES), dial(FACE, 'Eyes', 'eyeSize', 'Eye size', 80, 120), dial(FACE, 'Eyes', 'eyeGap', 'Eye spacing', 90, 112), select(FACE, 'Eyes', 'eyeRing', 'Colored eyes', ['Off', 'On']), select(FACE, 'Eyes', 'blush', 'Blush', ['Off', 'On']),
+          select(FACE, 'Coat', 'coat', 'Face markings', COATS), dial(FACE, 'Coat', 'maskSize', 'Face marking size', 85, 115), select(FACE, 'Coat', 'back', 'Body markings', BACKS), select(FACE, 'Coat', 'bib', 'Fluffy chest', ['Off', 'On']), select(FACE, 'Coat', 'socks', 'Socks', SOCKS), select(FACE, 'Coat', 'nails', 'Nails', ['None', 'One color', 'Two colors']),
           dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 112), { group: 'Body', key: 'rings', label: 'Waist rings', unit: '', min: 1, max: 4, step: 1, value: 1 }, dial(FACE, 'Body', 'bodyLen', 'Ring length', 90, 126, { step: 2 }), dial(FACE, 'Body', 'legLen', 'Leg length', 80, 120, { step: 4 }), dial(FACE, 'Body', 'pawSize', 'Paw size', 88, 112, { step: 4 }),
           select(FACE, 'Tail', 'tail', 'Tail', TAILS), { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 2, max: 4, step: 1, value: 3, showIf: function (p) { return p.tail > 2; } }, dial(FACE, 'Tail', 'tailSize', 'Tail size', 90, 120), dial(FACE, 'Tail', 'curl', 'Tail curve', 0, 120, { showIf: function (p) { return p.tail > 2; } }),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.35, max: 0.5, step: 0.05, value: 0.4 }

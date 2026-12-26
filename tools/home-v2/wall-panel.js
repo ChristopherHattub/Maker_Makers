@@ -1133,7 +1133,7 @@
               if (isFinite(thin) && thin < 0.9) t += ' Thinnest text stroke is about ' + thin.toFixed(1) + ' mm, too fine for a 0.4 mm nozzle: make that text bigger or raise Boldness.';
               if (msgs.length) t += ' Overlapping: ' + msgs.slice(0, 3).join('; ') + '. Move them apart so they print as separate pieces.';
               info.textContent = t;
-              info.style.color = msgs.length || off || thin < 0.9 ? '#fdba74' : '';
+              info.classList.toggle('mm-slider-alert', !!(msgs.length || off || thin < 0.9)); // a warning box
             }
           };
           ui.refresh();
@@ -1391,7 +1391,7 @@
           slider('Text', 'raise', 'Text height above the panel', ' mm', 0.8, 3, 0.2, 1.6), slider('Text', 'bold', 'Boldness (thickens thin letters)', ' mm', 0, 0.6, 0.05, 0), slider('Text', 'tracking', 'Letter spacing', ' mm', -1, 4, 0.1, 0.3),
           slider('Print fit', 'clearance', 'Slide clearance (sides and top, looser = freer)', ' mm', 0.25, 0.6, 0.05, 0.35), slider('Print fit', 'gap', 'Gap above the panel (1 to 2 layers)', ' mm', 0.2, 0.5, 0.05, 0.3),
           slider('Placing', 'snap', 'Snap to grid (0 = free)', ' mm', 0, 10, 1, 1, { tab: 'elements', format: function (v) { return v === 0 ? 'Free' : v + ' mm'; } })
-        ].concat(PAINTS.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; })),
+        ].concat(PAINTS.map(function (c) { return { group: 'Colors', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; })),
         presets: [{ label: 'Default (to-do list)', values: Object.assign({}, BASE) }].concat(LOOKS, [{ label: 'Loose fit', values: Object.assign({}, BASE, { clearance: 0.45, gap: 0.35 }) }]),
         tabs: [style.tab, { id: 'elements', label: 'Elements', hint: 'Drag elements to move them, or drag a tile in from the tab', mount: Wall.mount }],
         onStage: function (e) { Stage.start(e); Wall.attach(e); },

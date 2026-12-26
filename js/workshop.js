@@ -107,8 +107,8 @@ function wsLayoutHTML() {
       <button class="ws-tb" data-a="import" title="Open an STL, a picture or a project file. You can also drop files on the 3D view.">${wsIcon('open')}<span>Open</span></button>
       <span class="ws-pop"><button class="ws-tb ws-primary" data-a="menu:save" aria-haspopup="true" aria-expanded="false">${wsIcon('save')}<span>Save</span></button>
         <div class="ws-menu" id="ws-menu-save" hidden>
-          <button data-a="exportObj"><b>With colours (OBJ)</b><small>For Bambu Studio, OrcaSlicer and PrusaSlicer</small></button>
-          <button data-a="export"><b>One colour (STL)</b><small>Works in every slicer</small></button>
+          <button data-a="exportObj"><b>With colors (OBJ)</b><small>For Bambu Studio, OrcaSlicer and PrusaSlicer</small></button>
+          <button data-a="export"><b>One color (STL)</b><small>Works in every slicer</small></button>
           <button data-a="saveProject"><b>Project file</b><small>To keep a backup, or carry on somewhere else</small></button>
         </div></span>
       <span class="ws-pop"><button class="ws-tb" data-a="menu:more" aria-haspopup="true" aria-expanded="false" title="More" aria-label="More">${wsIcon('more')}</button>
@@ -352,7 +352,7 @@ function wsHelp() {
     <p><b>Look around</b> by dragging empty space. Scroll or pinch to zoom. Right-drag or use two fingers to pan.</p>
     <p><b>Several at once</b>: pick one, press Pick more (or hold Shift), pick another. Then group, line up, stack, merge or cut them.</p>
     <p><b>Holes</b>: press Hole and the shape cuts whatever it touches. You can still move it, or press Hole again to make it solid.</p>
-    <p><b>Exact sizes</b>: type into the size boxes. Millimetres by default; 2.5cm and 1/2in work too.</p>
+    <p><b>Exact sizes</b>: type into the size boxes. Millimeters by default; 2.5cm and 1/2in work too.</p>
     <p><b>Generator shapes</b> can be changed: double-click one, or press Change this shape.</p>
     <table class="ws-keys">${keys.map(k => `<tr><th>${k[0]}</th><td>${k[1]}</td></tr>`).join('')}</table>`);
 }
@@ -1111,8 +1111,8 @@ function wsParamHTML(o) {
 function wsColourHTML() {
   const o = WS.sel[0], list = wsColours(o), one = WS.sel.length === 1, any = wsHex(o.color);
   if (WS.sel.every(x => x.hole)) return '';
-  const each = one && list.length > 1 ? `<p class="ws-note">Its own colours. Press one to change it.</p><div class="ws-colors">${list.slice(0, 21).map((c, i) => `<label class="ws-sw" style="background:${wsHex(c)}" title="${wsHex(c)}"><input type="color" data-pal="${i}" value="${wsHex(c)}" aria-label="Colour ${i + 1}"></label>`).join('')}</div><p class="ws-note">Or one colour for all of it:</p>` : '';
-  return `<div class="ws-block"><h5>Colour</h5>${each}<div class="ws-colors">${WS_COLORS.map(c => `<button class="ws-sw" data-a="color:${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${list.length === 1 && c === any}"></button>`).join('')}<label class="ws-sw ws-any" title="Any colour"><input type="color" id="ws-anycolor" value="${any}" aria-label="Any colour"></label></div></div>`;
+  const each = one && list.length > 1 ? `<p class="ws-note">Its own colors. Press one to change it.</p><div class="ws-colors">${list.slice(0, 21).map((c, i) => `<label class="ws-sw" style="background:${wsHex(c)}" title="${wsHex(c)}"><input type="color" data-pal="${i}" value="${wsHex(c)}" aria-label="Color ${i + 1}"></label>`).join('')}</div><p class="ws-note">Or one color for all of it:</p>` : '';
+  return `<div class="ws-block"><h5>Color</h5>${each}<div class="ws-colors">${WS_COLORS.map(c => `<button class="ws-sw" data-a="color:${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${list.length === 1 && c === any}"></button>`).join('')}<label class="ws-sw ws-any" title="Any color"><input type="color" id="ws-anycolor" value="${any}" aria-label="Any color"></label></div></div>`;
 }
 
 function wsInspectorHTML() {
@@ -1121,7 +1121,7 @@ function wsInspectorHTML() {
   if (WS.repeat) return wsRepeatHTML();
   if (!sel.length) return '';
   const o = sel[0], one = sel.length === 1, locked = sel.every(x => x.locked), whole = !one && wsUnits(sel).length === 1;
-  const size = (k, l) => `<label><span>${l}</span><input type="text" inputmode="decimal" data-size="${k}" aria-label="${l}, millimetres" autocomplete="off"></label>`;
+  const size = (k, l) => `<label><span>${l}</span><input type="text" inputmode="decimal" data-size="${k}" aria-label="${l}, millimeters" autocomplete="off"></label>`;
   const head = one ? `<input type="text" id="ws-name" maxlength="60" value="${escapeHTML(o.name)}" aria-label="Name">` : `<h4>${whole ? 'Group of ' + sel.length : sel.length + ' shapes'}</h4>`;
   if (locked) return `<div class="ws-block">${head}<button class="ws-b ws-wide" data-a="lock">${wsIcon('unlock')}<span>Unlock to change it</span></button></div>`;
   const seg = [['translate', 'move', 'Move', 'M'], ['rotate', 'turn', 'Turn', 'R'], ['scale', 'size', 'Size', 'S']], on = (a, icon, label, tip, press) => `<button class="ws-b" data-a="${a}" aria-pressed="${press}" title="${tip}">${wsIcon(icon)}<span>${label}</span></button>`;
@@ -1135,7 +1135,7 @@ function wsInspectorHTML() {
     <div class="ws-seg ws-modes" role="group" aria-label="Tool">${seg.map(([m, i, l, k]) => `<button data-a="mode:${m}" aria-pressed="${WS.mode === m}" title="${l} (${k})">${wsIcon(i)}<span>${l}</span></button>`).join('')}</div><div class="ws-block">
       ${wsPadHTML()}
       ${WS.mode === 'scale' ? '' : `<div class="ws-steps"><span>Snap</span>${[[0, 'Off'], [1, '1'], [5, '5'], [10, '10 mm']].map(([n, l]) => `<button data-a="step:${n}" aria-pressed="${WS.step === n}">${l}</button>`).join('')}</div>`}
-      ${WS.mode === 'translate' ? '<label class="ws-lift"><span>Above the bed</span><input type="text" inputmode="decimal" data-lift aria-label="Height above the bed, millimetres" autocomplete="off"></label>' : ''}</div>
+      ${WS.mode === 'translate' ? '<label class="ws-lift"><span>Above the bed</span><input type="text" inputmode="decimal" data-lift aria-label="Height above the bed, millimeters" autocomplete="off"></label>' : ''}</div>
     ${wsColourHTML()}`;
 }
 

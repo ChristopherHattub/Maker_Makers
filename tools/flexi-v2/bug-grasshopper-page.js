@@ -8,7 +8,7 @@
       function dye(skin, accent, mark, wing, a, b, c) { return { skin: hue(skin), accent: hue(accent), mark: hue(mark), wing: hue(wing), vein: hue(mark), pinA: hue(a), pinB: hue(b), pinC: hue(c) }; }
       var DYES = [
         Object.assign(dye('Chick Yellow', 'Carrot', 'Leaf', 'Leaf', 'Carrot', 'Carrot', 'Carrot'), { vein: hue('Lime') }), dye('Cocoa', 'Gold', 'Butter', 'Peach', 'Butter', 'Butter', 'Butter'), dye('Leaf', 'Chick Yellow', 'Lime', 'Mint', 'Tangerine', 'Tangerine', 'Tangerine'), dye('Bubblegum', 'Violet', 'Cream', 'Lilac', 'Sky', 'Mint', 'Butter'),
-        dye('Liquorice', 'Gold', 'Gold', 'Blueberry', 'Cherry', 'Cherry', 'Cherry'), dye('Sky', 'Blueberry', 'Cream', 'Mint', 'Chick Yellow', 'Chick Yellow', 'Chick Yellow'), dye('Coral', 'Cocoa', 'Butter', 'Peach', 'Teal', 'Teal', 'Teal'), dye('Lilac', 'Orchid', 'Butter', 'Bubblegum', 'Mint', 'Mint', 'Sky')
+        dye('Licorice', 'Gold', 'Gold', 'Blueberry', 'Cherry', 'Cherry', 'Cherry'), dye('Sky', 'Blueberry', 'Cream', 'Mint', 'Chick Yellow', 'Chick Yellow', 'Chick Yellow'), dye('Coral', 'Cocoa', 'Butter', 'Peach', 'Teal', 'Teal', 'Teal'), dye('Lilac', 'Orchid', 'Butter', 'Bubblegum', 'Mint', 'Mint', 'Sky')
       ];
       function hopper(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var KINDS = [

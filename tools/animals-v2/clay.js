@@ -214,6 +214,7 @@
           function edge(pick, s) { return [0, 1, 2].map(function (j) { return pick.apply(null, way.map(function (q) { return q[j]; })) + s * m; }); }
           if (host) items.push({ id: l[0], f: rope(way), m: true, box: [edge(Math.min, -1), edge(Math.max, 1)], k: 4, color: host.color, name: host.name, link: true, key: 'link' + l.join() });
         });
+        if (!items.length) return clayFigure(R, pieces, Object.assign({}, clay, { del: {} }), parentOf, tint, o); // an empty figure has no skin: everything comes back
         items.forEach(function (it) { if (it.link) { it.boxM = null; } (it.m && !clay.props ? moved : still).push(it); });
         // one grid round everything
         var F = new Map(), lo = [BIG, BIG, BIG], hi = [-BIG, -BIG, -BIG];

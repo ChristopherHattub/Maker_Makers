@@ -63,7 +63,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: P.title,
         fileName: P.fileName,
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 172,
         coloredTabs: ['dress'],
         defaultColor: P.defaultColor,
