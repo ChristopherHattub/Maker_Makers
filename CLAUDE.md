@@ -22,6 +22,7 @@ GitHub Pages serves the repo root straight from `main` (no workflow, `.nojekyll`
 - `js/worldmap.js` lays out and renders the homepage; `js/workshop.js` plus the lazily loaded `js/workshop-*.js` files are the Workshop editor; `js/app.js` is navigation and viewer; `js/printer-map.js` is the printer map; `js/guides.js` is the printing guides page (a `GUIDES` link list plus search). [docs/homepage.md](docs/homepage.md), [docs/workshop.md](docs/workshop.md).
 - Each generator is one page in `programs/` holding only config + `build()`. The shared engine `programs/shared/generator-core.js` + `generator.css` supplies the UI, Color tool, exports and phone layout. **Never restyle a generator page or write per-generator mobile CSS**; fix it in the engine for everyone. [docs/generator-styling.md](docs/generator-styling.md).
 - `programs/shared/print-check.js` is the printability check (floating parts, overhangs over ~50°, thin walls). The engine shows it as a live chip over the 3D view and `check-mesh.mjs` prints it. Treat a red chip on a default or preset as a bug. [docs/generator-styling.md](docs/generator-styling.md#print-check-live-warning-chip).
+- `programs/shared/assembly-steps.js` holds the "Additional Materials and Assembly" steps of every generator that needs extra pieces or assembly, and `assembly.js` animates them in the 3D view. Update a generator's steps when its parts or mesh names change. [docs/assembly-steps.md](docs/assembly-steps.md).
 - `programs/shared/sculpt.js` is the Sculpt tab (move, turn, stretch, delete and add pieces, brushes). The solid dress-up animals melt into one clay skin there (`tools/animals-v2/clay.js`). [docs/sculpt-mode.md](docs/sculpt-mode.md).
 - Skill for making generators: `.claude/skills/makermakers-generator/` (template, `check-mesh.mjs` printability check, thumbnail template).
 - The dress-up articulated animals (slots 166-188) come from `tools/flexi-v2/`, and the solid dress-up animals from `tools/animals-v2/`, which uses the same kit (rebuild both after editing `tools/flexi-v2/`). Slots 166-177 keep the old `flexi-baby-` file prefix. `tools/flexi/flexi-lib.js` is the shape kit under the animals in `tools/animals/` ([docs/flexi-creatures.md](docs/flexi-creatures.md)). [docs/flexi-v2.md](docs/flexi-v2.md).
@@ -50,13 +51,14 @@ Slots 1-75 are built (14 and 39 are unused gaps; 4, 9, 61 and 62 held the retire
 2. Thumbnail `assets/thumbnails/<name>.svg` from `thumbnail-template.svg`.
 3. `GENERATORS` entry in `js/programs.js` with the next free slot and a `bundle`.
 4. Homepage tile: a Blender scene in `tools/tile-art/scenes.py`, via [docs/homepage-tiles.md](docs/homepage-tiles.md).
-5. Verify live (desktop and 375x667 / 390x844), then update [docs/slot-registry.md](docs/slot-registry.md).
+5. If it needs parts that are not printed, or assembly: steps with safety notes in `programs/shared/assembly-steps.js` ([docs/assembly-steps.md](docs/assembly-steps.md)).
+6. Verify live (desktop and 375x667 / 390x844), then update [docs/slot-registry.md](docs/slot-registry.md).
 
 Defaults and presets should print with no supports. Say in a slider label which extremes bring supports back.
 
 ## Exports
 
-The Print tab has one button, **Download** (no material option, no STL button): a zip containing `name.obj` + `name.mtl`, one material per Color-tab colour, for Bambu / Orca / Prusa to map to filaments. **There is no 3MF export** and the viewer's top bar no longer has Save STL (removed 2026-12-26). Every download goes through the consent modal (`confirmDownload`). The top bar still has Send to Workshop; the Workshop saves STL, OBJ zip and its own `.workshop` project files.
+The Print tab has one button, **Download** (no material option, no STL button): a zip containing `name.obj` + `name.mtl`, one material per Color-tab colour, for Bambu / Orca / Prusa to map to filaments. **There is no 3MF export** and the viewer's top bar no longer has Save STL (removed 2026-12-26). Every download goes through the consent modal (`confirmDownload`). The viewer's top bar has a green Download button (`MM_STAGE.download`, the same modal and zip) left of Send to Workshop. Every Print tab starts with the beta notice (`BETA_NOTICE` in the engine); the Workshop saves STL, OBJ zip and its own `.workshop` project files.
 
 ## Privacy rule (hard rule): no data collection
 

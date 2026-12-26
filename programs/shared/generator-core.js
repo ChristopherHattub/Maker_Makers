@@ -120,6 +120,12 @@
     'Printed parts are not tested or certified for any use. Do not rely on one where failure could cause injury or damage, and keep small parts away from young children.'
   ];
 
+  // Beta notice at the top of every Print tab, and in the PRINT popup of pages without that tab (cfg.printButton).
+  var BETA_NOTICE = 'Maker Makers and all of its generators are still in beta. Models, fits, moving parts, instructions and downloads are not promised to work as intended, and most designs have not been test printed yet. Check the model in your slicer and print a small test first.';
+  function betaNotice() {
+    return el('p', { class: 'mm-beta', role: 'note' }, [el('strong', { text: 'Beta' }), document.createTextNode(BETA_NOTICE)]);
+  }
+
   // Consent gate shown before a file download. Confirm runs the download; Cancel or Esc closes.
   // print (cfg.printButton) turns it into the PRINT popup: the file name on top, the terms below, one Export button.
   function confirmDownload(label, proceed, print) {
@@ -142,7 +148,7 @@
     });
     var items = [
       el('p', {}, [el('strong', { text: 'Safety Warning: ' }), document.createTextNode('3D printed objects can shatter or break into small, sharp pieces. Items generated with this tool (such as articulated lanyard links, figures, or small accessories) are a severe choking hazard and are strictly not intended for young children.')]),
-      el('p', { text: 'Additionally, if you are generating custom lamp shades or lighting fixtures, do not use them with incandescent bulbs or high-heat sockets. Materials like Matte PLA and Silk PETG will warp, melt, and pose a severe fire hazard.' })
+      el('p', { text: 'Additionally, if you are generating custom lamp shades or lighting fixtures, do not use them with incandescent bulbs, high-heat sockets or high output LED bulbs. Materials like Matte PLA and Silk PETG will warp, melt, and pose a severe fire hazard.' })
     ];
     var name = null;
     if (print) {
@@ -156,7 +162,7 @@
     var modal = el('div', { class: 'mm-modal', id: 'mm-consent', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mm-consent-title' }, [
       el('div', { class: 'mm-modal-box' }, [
         el('h2', { id: 'mm-consent-title', class: 'mm-modal-title', text: print ? 'Print' : 'Before you download' }),
-        el('div', { class: 'mm-modal-body' }, items),
+        el('div', { class: 'mm-modal-body' }, print ? [betaNotice()].concat(items) : items),
         el('label', { class: 'mm-check mm-modal-agree' }, [agree, el('span', { text: 'I understand and accept these safety risks.' })]),
         el('div', { class: 'mm-modal-actions' }, [
           el('button', { class: 'mm-btn', type: 'button', text: 'Cancel', onclick: close }),
@@ -256,6 +262,7 @@
   }
 
   function openPrint() { if (!nothingYet()) confirmDownload('.OBJ', exportObj, true); }
+  function openDownload() { if (cfg.printButton) openPrint(); else if (!nothingYet()) confirmDownload('.OBJ', exportObj); } // Print tab and the site's top bar
   function empty() { return !modelData.some(function (e) { return e.positions ? e.positions.length : e.mesh; }); }
   function nothingYet() { // an empty building table has no file to give
     settleBuild();
@@ -291,7 +298,7 @@
       el('div', { class: 'mm-stats', id: 'mm-stats', text: 'Geometry ready' }),
       el('label', { class: 'mm-file-field' }, [document.createTextNode('File name'), fileInput]),
       el('div', { class: 'mm-export-row' }, [
-        el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Download', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: function () { if (!nothingYet()) confirmDownload('.OBJ', exportObj); } })
+        el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Download', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: openDownload })
       ]),
       disclaimerBlock()
     ]);
@@ -489,13 +496,58 @@
   function renderPrintPanel() {
     dom.printBody.innerHTML = '';
     dom.printBody.appendChild(el('h2', { class: 'mm-section-title', text: 'Print' }));
+    dom.printBody.appendChild(betaNotice());
     dom.printBody.appendChild(el('p', { class: 'mm-note', text: 'The 3D view shows a realistic preview with your painted colors.' }));
     if (typeof cfg.printPanel === 'function') {
       var extra = el('div', { class: 'mm-group' });
       dom.printBody.appendChild(extra);
       cfg.printPanel(extra, api);
     }
+    dom.printBody.appendChild(asmBody);
     dom.printBody.appendChild(dom.exportBlock);
+  }
+
+  // Additional Materials and Assembly (assembly.js, steps per generator in assembly-steps.js): loaded when the Print tab first opens.
+  // While a step plays, its own copy of the model stands in for the model and the print layout.
+  var asm = null, asmAsked = false, asmBody = el('div', { id: 'mm-assembly' });
+  function loadShared(name, cb) {
+    var s = document.createElement('script');
+    s.src = CORE_SRC.replace(/generator-core\.js(\?.*)?$/, name);
+    s.onload = cb;
+    document.head.appendChild(s);
+  }
+  function refreshAssembly() {
+    if (activeTab !== 'print') { if (asm) asm.stop(); return; }
+    if (asm) { if (!pendingBuild) asm.refresh(); return; }
+    if (asmAsked || !CORE_SRC) return;
+    asmAsked = true;
+    loadShared('assembly-steps.js', function () {
+      loadShared('assembly.js', function () {
+        asm = window.MMAssembly.create({
+          T: T, el: el, accordion: accordion, scene: scene, camera: camera, controls: controls, container: container, host: container.parentNode,
+          params: params, cfg: cfg, page: cfg.assembly || location.pathname.replace(/^.*\//, '').replace(/\.html$/, ''), material: printMaterial,
+          model: function () { return modelData.map(function (e, i) { return { name: e.name || 'body', bone: e.bone, geometry: modelMeshes[i].geometry, get positions() { return e.positions; } }; }); },
+          plate: function () { return printOn() ? printEntries() : null; },
+          onPlay: function (on) {
+            if (on) { hideForAssembly(); return; }
+            modelGroup.visible = true;
+            if (printView) printView.visible = true;
+            if (printMarks) printMarks.visible = true;
+            updatePrintView();
+            if (activeTab === 'print') centerCamera('iso');
+          },
+          wake: wake
+        });
+        asm.mount(asmBody);
+        refreshAssembly();
+        if (window.MM_STAGE) window.MM_STAGE.assembly = asm;
+      });
+    });
+  }
+  function hideForAssembly() {
+    modelGroup.visible = false;
+    if (printView) printView.visible = false;
+    if (printMarks) printMarks.visible = false;
   }
 
   // A parameter with `choices: [{ label, svg }]` is picked from a grid of icon buttons (value = index) instead of a slider.
@@ -1126,7 +1178,7 @@
     updateStats();
     rebuildWire();
     lookAgain();
-    if (activeTab === 'print') updatePrintLook();
+    if (activeTab === 'print') { updatePrintLook(); refreshAssembly(); }
     updateShowcase();
     postEmbedModel();
     schedulePrintCheck();
@@ -2164,6 +2216,7 @@
     refreshColors();
     renderPartList();
     rebuildWire();
+    refreshAssembly();
     if (printOn() && (tab === 'print' || wasPrint)) centerCamera('iso');
     if (typeof cfg.onTab === 'function') cfg.onTab(tab, api);   // e.g. a camera swoop to the part this tab edits
   }
@@ -2380,6 +2433,7 @@
     var moved = controls.update();
     var still = typeof cfg.onFrame === 'function' && cfg.onFrame() === false;
     if (viewDue && performance.now() >= viewDue && !pendingFirst()) { keepInView(); moved = true; }
+    if (asm && asm.playing()) { hideForAssembly(); if (asm.frame()) moved = true; }
     if (easy && still && !moved && now > easy.until) return;
     renderer.render(scene, camera);
   }
@@ -2397,7 +2451,8 @@
       getEmbed: function () {   // read by the site's "Send to Workshop" button
         settleBuild();
         return embedModel();
-      } };   // read by tools/panel-thumbs.html
+      },
+      download: openDownload };   // the site's green "Download" button. The rest is read by tools/panel-thumbs.html
     if (typeof cfg.onStage === 'function') cfg.onStage({ THREE: T, scene: scene, camera: camera, renderer: renderer, controls: controls, hemi: hemi, key: key, rim: rim, plateMesh: plateMesh, grid: grid, container: container, modelGroup: modelGroup });
     applyLighting();
     var lsel = $('mm-light-modes');

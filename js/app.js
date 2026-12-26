@@ -78,6 +78,14 @@ function generatorStage() {
   try { return frame.contentWindow.MM_STAGE || null; } catch (e) { return null; }
 }
 
+// Opens the generator's own "Before you download" warning, the same one as its Print tab.
+function downloadModel() {
+  const stage = generatorStage();
+  if (!stage || !stage.download) { alert('The generator is still loading. Try again in a moment.'); return; }
+  setViewerMenu(false);
+  stage.download();
+}
+
 // Hands the built model (plus its settings and extras such as stamps) to the Workshop and opens it.
 function sendToWorkshop() {
   const stage = generatorStage();
@@ -110,7 +118,7 @@ function renderProgram(progId) {
 
   const iframe = document.getElementById('external-program-iframe');
   const emptyMsg = document.getElementById('empty-stage-message');
-  const saveBtns = ['btn-to-workshop'].map(id => document.getElementById(id));
+  const saveBtns = ['btn-download', 'btn-to-workshop'].map(id => document.getElementById(id));
 
   if (activeProgram.programUrl) {
     emptyMsg.style.display = 'none';
