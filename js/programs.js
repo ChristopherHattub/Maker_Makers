@@ -737,15 +737,6 @@ const GENERATORS = [
     description: 'A catching game that ends in a 3D print. Heads, arms, legs, tails, wings, hats and extra eyes fall out of the pipes of a monster lab; slide your body under the ones you want and dodge the bombs. A part grows on the side it lands on, so three heads and four arms are fine. With 106 parts, new mouths and four color sets, there are more than a billion billion different monsters. When time is up, pick a base, change the colors, put its name on a plaque and press Print to download your own monster as a colored .OBJ. It prints standing in one piece; small spots under some parts may need a little support.'
   },
   {
-    slot: 106,
-    title: 'Console Faceplate',
-    bundle: 'toys',
-    category: 'GAMING // CONSOLE COVERS',
-    thumbnailUrl: 'assets/thumbnails/console-faceplate.svg',
-    programUrl: 'programs/console-faceplate.html',
-    description: 'A decorative cover plate with one of 31 pictures in raised color layers, a rim, vent holes and your name on a banner. Four fixed sizes: a small dock plate, a wide dock plate, a large side panel and a tall front plate (rough sizes of common game console covers, not affiliated with any console maker). It prints flat with no supports. The sizes are estimates, not measured, so print a test first; the two larger plates do not fit a small printer bed. Export .STL or a colored .OBJ.'
-  },
-  {
     slot: 121,
     title: 'Zoetrope',
     bundle: 'toys',
@@ -1095,15 +1086,6 @@ const GENERATORS = [
     thumbnailUrl: 'assets/thumbnails/infinity-cube.svg',
     programUrl: 'programs/infinity-cube.html',
     description: 'A folding cube of eight blocks that prints in place and turns inside out. Pictures of dreidels, menorahs, flames and smileys, in flat color or carved in, or one big picture across the cube.'
-  },
-  {
-    slot: 160,
-    title: 'Audio Box Figure',
-    bundle: 'toys',
-    category: 'TOYS // AUDIO FIGURES',
-    thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
-    programUrl: 'programs/audio-box-figure.html',
-    description: 'A character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of 23 original characters, its eyes, a hat, headphones, something round the neck and something to hold, then a base shape and your name. Tap it and it dances. The base hides pockets for magnets and an NFC tag, open underneath or sealed inside with a print pause. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure. Export .STL or a colored .OBJ.'
   },
   {
     slot: 163,

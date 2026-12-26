@@ -27,5 +27,23 @@
     thumbnailUrl: 'assets/thumbnails/cosmic-gem-gauntlet-2.svg',
     programUrl: 'programs/cosmic-gem-gauntlet-2.html',
     description: 'A wearable armoured gauntlet with hinged fingers, thumb and knuckles that print in place, a forearm cuff that slides on, and gems that press into their settings. Pick everything with buttons: two styles (gilded Sovereign or dark, clawed Voidclaw), fingertips, knuckles, finger plates, engraving or runes, cuff, gem layout, cut and setting, hand and size. Prints with no supports; paint the parts and export .STL or a colour .OBJ.'
+  },
+  {
+    slot: 106,
+    title: 'Console Faceplate',
+    bundle: 'toys',
+    category: 'GAMING // CONSOLE COVERS',
+    thumbnailUrl: 'assets/thumbnails/console-faceplate.svg',
+    programUrl: 'programs/console-faceplate.html',
+    description: 'A decorative cover plate with one of 31 pictures in raised color layers, a rim, vent holes and your name on a banner. Four fixed sizes: a small dock plate, a wide dock plate, a large side panel and a tall front plate (rough sizes of common game console covers, not affiliated with any console maker). It prints flat with no supports. The sizes are estimates, not measured, so print a test first; the two larger plates do not fit a small printer bed. Export .STL or a colored .OBJ.'
+  },
+  {
+    slot: 160,
+    title: 'Audio Box Figure',
+    bundle: 'toys',
+    category: 'TOYS // AUDIO FIGURES',
+    thumbnailUrl: 'assets/thumbnails/audio-box-figure.svg',
+    programUrl: 'programs/audio-box-figure.html',
+    description: 'A character on a base plate made to sit on a Toniebox (compatible with Toniebox, not affiliated with Tonies). Pick one of 23 original characters, its eyes, a hat, headphones, something round the neck and something to hold, then a base shape and your name. Tap it and it dances. The base hides pockets for magnets and an NFC tag, open underneath or sealed inside with a print pause. Unprinted: the base size and pocket fits are community-sourced, so check them against your own figure. Export .STL or a colored .OBJ.'
   }
 ]
