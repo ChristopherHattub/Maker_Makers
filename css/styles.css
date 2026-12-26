@@ -744,12 +744,14 @@ body.on-splash header { backdrop-filter: none; }
   overflow: hidden;
   touch-action: none;
   outline: none;
+  isolation: isolate;
 }
 
 .world.zoomed .world-viewport, .world.flat .world-viewport, .world.arranging .world-viewport { cursor: grab; }
 .world .world-viewport.panning { cursor: grabbing; }
 /* While the camera moves, tiles ignore the pointer, so hover effects do not start and stop under a sliding map */
-.world.moving .world-canvas { pointer-events: none; }
+/* (a shield instead of pointer-events on the canvas: that property is inherited and restyles every tile twice per gesture) */
+.world.moving .world-viewport::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .world-viewport:focus-visible { box-shadow: inset 0 0 0 2px var(--bp-cyan); }
 
 .world-canvas {
@@ -927,6 +929,8 @@ body.on-splash header { backdrop-filter: none; }
 }
 
 .tile:hover, .tile:focus-visible { z-index: 5; outline: none; }
+/* The glide between layouts animates only transform (transform-origin is not compositable and would keep it on the main thread) */
+.region-slots .tile, .region-back { transform-origin: 0 0; }
 
 .tile-card {
   position: absolute;

@@ -51,6 +51,7 @@ Everything is data in `js/programs.js`; see [generator-registry.md](generator-re
 - **Covers:** `.region-cover` is a button over the tiles. Tiles under a cover are `inert`, so they take no clicks and no focus. `fitName` breaks a name into the lines that let it be biggest and measures it on a canvas.
 - **Zooming by scroll or pinch** is continuous, but past a threshold `worldZoomAt` switches the view; the rest of that gesture is ignored (`wheelLock`), and one that stops short springs back (`worldSettled`).
 - **Camera cost:** pointer, wheel and key events only update `worldState.cam`; `worldFlush` writes the transform once per frame. The map is its own layer (`will-change`) only while the `moving` class is on, so it is redrawn sharp when it settles.
+- **Zoom cost (2026-12-26):** a view change cancels all running glides in one `getAnimations({subtree})` call (one per tile flushed style 40 times); the glides animate only `transform`; while the camera moves a transparent `::after` shield takes the pointer instead of `pointer-events: none` on the canvas (an inherited property that restyled every tile twice per gesture); and the large tile pictures are swapped in four at a time after the camera settles, not all at once.
 - **Resizing** lays the map out again when the window's proportions change by more than 4 %.
 - **Paint cost:** no `backdrop-filter`, `filter` or blurred shadows per tile. Keep new map visuals to flat colours, gradients, opacity and transform.
 - Styles are the "HOMEPAGE WORLD MAP" section of `css/styles.css`.
