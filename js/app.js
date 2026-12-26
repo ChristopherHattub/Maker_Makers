@@ -114,12 +114,13 @@ function renderWorkshop() {
 // Scrolls past the viewer's top bar so that the whole generator shows between the site header and the bottom of the window.
 // It sits up to 20 px below the header, less when the window is short.
 function showGeneratorInView() {
+  window.scrollTo(0, 0);
   const header = document.querySelector('header').offsetHeight;
   const frame = document.getElementById('external-program-iframe').getBoundingClientRect();
   const spare = window.innerHeight - header - frame.height;
   history.scrollRestoration = 'manual';   // a reload would bring back the old position
   if (frame.bottom <= window.innerHeight) return;   // phones: the top bar fits too
-  window.scrollTo(0, window.scrollY + frame.top - header - Math.max(0, Math.min(20, spare / 2)));
+  window.scrollTo(0, frame.top - header - Math.max(0, Math.min(20, spare / 2)));
 }
 
 function renderProgram(progId) {
