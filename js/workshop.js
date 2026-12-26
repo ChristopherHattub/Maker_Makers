@@ -3,6 +3,7 @@
 //
 //   js/workshop.js          (this file) screen layout, 3D view, selection, transforms, combine, undo
 //   js/workshop-shapes.js   the shape catalog and text
+//   js/workshop-useful.js   the Useful set: gears, hinges, bolts, boxes and other working parts
 //   js/workshop-tools.js    colours, live holes, groups, line up, repeat, exact sizes, print check
 //   js/workshop-draw.js     the drawing board and picture tracing
 //   js/workshop-files.js    STL in, STL / OBJ out, autosave and projects
@@ -17,6 +18,7 @@ const WS_LIBS = [
   'vendor/three/TransformControls.js',
   'vendor/three/BufferGeometryUtils.js',
   'programs/shared/fonts-text.js',
+  'js/workshop-useful.js',
   'js/workshop-shapes.js',
   'js/workshop-tools.js',
   'js/workshop-draw.js',
@@ -60,14 +62,22 @@ function wsIcon(n) { return `<svg class="ws-i" viewBox="0 0 24 24" aria-hidden="
 function wsLoadLibs() {
   if (window.wsCatalog && window.wsLoad) return Promise.resolve();
   if (WS.loading) return WS.loading;
+  const solid = wsLoadSolid();                             // alongside the rest
   WS.loading = WS_LIBS.reduce((p, src) => p.then(() => new Promise((res, rej) => {
     if (src.includes('three.min') && window.THREE) return res();
     const s = document.createElement('script');
     s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src));
     document.head.appendChild(s);
-  })), Promise.resolve());
+  })), Promise.resolve()).then(() => solid);
   WS.loading.catch(() => { WS.loading = null; });          // a failed load can be tried again
   return WS.loading;
+}
+
+// Manifold (WebAssembly) builds the Useful shapes. A browser that cannot run it still gets the rest of the Workshop.
+function wsLoadSolid() {
+  if (window.WS_SOLID) return null;
+  return import('../vendor/manifold/manifold.js').then(m => m.default()).then(m => { m.setup(); window.WS_SOLID = m; })
+    .catch(err => { console.warn('The Useful shapes are not available:', err); });
 }
 
 function openWorkshop() {
@@ -370,7 +380,7 @@ function wsFreeName(name) {
 // Keeps a catalog shape's settings inside what its sliders allow (they may come from an old save or somebody else's project file).
 function wsCleanParams(item, params) {
   if (!item.params) return null;
-  const p = { ...item.params }, src = params || {};
+  const p = { ...item.params, ...(params && item.old) }, src = params || {};       // `old`: settings that did not exist when it was saved
   (item.fields || []).forEach(f => {
     const v = src[f.k];
     if (f.options) { const hit = f.options.find(o => String(o[0]) === String(v)); if (hit) p[f.k] = hit[0]; } else if (Number.isFinite(v)) p[f.k] = Math.max(f.min, Math.min(f.max, v));
@@ -1070,10 +1080,11 @@ function wsPadHTML() {
 // Millimetre sliders show the real size, also when the shape has been made bigger or smaller since.
 function wsFieldText(f, v, o) {
   if (f.unit !== 'mm' || !o) return v + (f.unit ? (f.unit === '%' ? '%' : ' ' + f.unit) : '');
-  return wsMm(v * Math.abs(/^(thick|thickness|tall|len)$/.test(f.k) && o.cat !== 'slot' ? o.mesh.scale.z : o.mesh.scale.x)) + ' mm';
+  if (f.ax) return wsMm(v * Math.abs(o.mesh.scale[f.ax])) + ' mm';
+  return wsMm(v * Math.abs(/^(thick|thickness|tall|len)$/.test(f.k) ? o.mesh.scale.z : o.mesh.scale.x)) + ' mm';
 }
-function wsSlider(attr, f, v, o) {
-  return `<label class="ws-range"><span>${f.label}</span><output>${wsFieldText(f, v, o)}</output><input type="range" ${attr} min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"></label>`;
+function wsSlider(attr, f, v, o, off = '') {
+  return `<label class="ws-range"${off}><span>${f.label}</span><output>${wsFieldText(f, v, o)}</output><input type="range" ${attr} min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"></label>`;
 }
 
 function wsCombineHTML() {
@@ -1089,9 +1100,9 @@ function wsCombineHTML() {
 }
 
 function wsParamHTML(o) {
-  const item = WS.cat[o.cat], f = (item && item.fields) || [];
+  const item = WS.cat[o.cat], f = (item && item.fields) || [], off = x => (x.if && !x.if(o.params) ? ' hidden' : '');
   if (!f.length) return '';
-  const one = x => (x.options ? `<label class="ws-pick"><span>${x.label}</span><select data-p="${x.k}" class="bp-input">${x.options.map(([v, l]) => `<option value="${v}"${String(v) === String(o.params[x.k]) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : wsSlider(`data-p="${x.k}"`, x, o.params[x.k], o));
+  const one = x => (x.options ? `<label class="ws-pick"${off(x)}><span>${x.label}</span><select data-p="${x.k}" class="bp-input">${x.options.map(([v, l]) => `<option value="${v}"${String(v) === String(o.params[x.k]) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : wsSlider(`data-p="${x.k}"`, x, o.params[x.k], o, off(x)));
   return `<div class="ws-block">${o.cat === 'text' ? `<textarea id="ws-text" data-p="text" rows="2" maxlength="300" class="bp-input" aria-label="Text">${escapeHTML(o.params.text)}</textarea>` : ''}
     ${o.cat === 'drawing' ? `<button class="ws-b ws-wide ws-hot" data-a="redraw">${wsIcon('edit')}<span>Change the drawing</span></button>` : ''}${f.map(one).join('')}
     ${o.cat === 'text' ? '<button class="ws-link" data-a="textgen">Plaques and more in the Text Generator</button>' : ''}</div>`;
@@ -1204,6 +1215,8 @@ function wsSideInput(e) {
   else if (t.dataset.p) {
     const f = WS.cat[o.cat].fields.find(x => x.k === t.dataset.p), hit = f && f.options && f.options.find(x => String(x[0]) === t.value);
     wsSetParams(o, { [t.dataset.p]: hit ? hit[0] : f ? Number(t.value) : t.value });
+    // Settings that do nothing with this choice step aside.
+    WS.cat[o.cat].fields.forEach(x => { if (x.if) wsEl.side.querySelector(`[data-p="${x.k}"]`).parentElement.hidden = !x.if(o.params); });
   }
 }
 
