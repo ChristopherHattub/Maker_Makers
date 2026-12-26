@@ -586,12 +586,17 @@ function wsMiniMessage(e) {
   if (!e.data.parts.some(p => p.positions.length)) return;
   const c = wsBox(o).getCenter(new THREE.Vector3()), low = wsBox(o).min.z;
   const had = JSON.stringify(o.geo.userData.pal || null);
+  const off = o.geo.userData.genOff;
   o.geo.dispose(); o.geo = wsGenGeometry(e.data.parts);
   o.genParams = e.data.params; o.genState = e.data.state; o.paints = e.data.paints || null;
   // Colours picked in the Workshop stay, unless the colours were changed in the generator's own controls.
   if (JSON.stringify(o.geo.userData.pal || null) !== had) wsTakePalette(o); else wsShow(o);
-  const b = wsBox(o), n = b.getCenter(new THREE.Vector3());
-  o.mesh.position.x += c.x - n.x; o.mesh.position.y += c.y - n.y; o.mesh.position.z += low - b.min.z;
+  if (off && e.data.state && e.data.state.sculpt) {        // a sculpted model stays put, only the piece being worked on moves
+    o.mesh.position.add(o.geo.userData.genOff.clone().sub(off).multiply(o.mesh.scale).applyQuaternion(o.mesh.quaternion));
+  } else {
+    const b = wsBox(o), n = b.getCenter(new THREE.Vector3());
+    o.mesh.position.x += c.x - n.x; o.mesh.position.y += c.y - n.y; o.mesh.position.z += low - b.min.z;
+  }
   if (m.echo) m.echo = false; else m.changed = true;       // the first rebuild only repeats the settings we sent
   wsCheckBed(); wsInspectorValues();
   clearTimeout(m.t); m.t = setTimeout(wsSave, 600);

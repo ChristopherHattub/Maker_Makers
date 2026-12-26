@@ -302,7 +302,7 @@
     // Optional generator tabs (cfg.tabs), shown right after Parametric.
     var tabDefs = (cfg.tabs || []).slice();
     // Every generator gets the Sculpt tab unless it opts out with sculpt: false. Models that print differently from what they show cannot use it.
-    if (!SC || cfg.sculpt === false || (cfg.printMeshes && typeof cfg.printActive !== 'function') || /[?&]embed=workshop\b/.test(location.search)) cfg.sculpt = null;
+    if (!SC || cfg.sculpt === false || (cfg.printMeshes && typeof cfg.printActive !== 'function')) cfg.sculpt = null;
     else if (!cfg.sculpt || cfg.sculpt.kit === true) cfg.sculpt = SC.generic(); // kit: true was the first animals' own way (archived pages)
     if (cfg.sculpt && cfg.sculpt.start) cfg.sculpt.start(SC);
     // cfg.partEdit: the Parametric tab itself selects and moves pieces and shows a mini settings window; the Sculpt tab then has only the sculpt brushes.
@@ -1096,7 +1096,7 @@
       if (cfg.sculpt.apply) output = cfg.sculpt.apply(output);
       SC.applyStrokes(output);
       sculptDrop = 0;
-      if (activeTab !== 'sculpt' && SC.edited()) { // a sculpted model that was lifted off the plate comes down for everything but the Sculpt tab
+      if (!EMBED && activeTab !== 'sculpt' && SC.edited()) { // a sculpted model that was lifted off the plate comes down for everything but the Sculpt tab (the Workshop has its own To bed)
         sculptDrop = lowest(output);
         if (sculptDrop > 0.02) output.forEach(function (e) { for (var i = 1; i < e.positions.length; i += 3) e.positions[i] -= sculptDrop; }); else sculptDrop = 0;
       }
@@ -1269,7 +1269,7 @@
   var EMBED = /[?&]embed=workshop\b/.test(location.search);
   if (EMBED) document.body.classList.add('mm-embed');
   function postEmbedModel() {
-    if (!EMBED || window.parent === window || pendingBuild) return; // the Workshop only gets finished models
+    if (!EMBED || window.parent === window || pendingBuild || (cfg.sculpt && SC.loading())) return; // the Workshop only gets finished models
     window.parent.postMessage(Object.assign({ type: 'mm-model' }, embedModel()), '*');
   }
   // Settings, extras, paint and coloured triangles for the Workshop. Each part has one color, or with paint on it a color list
@@ -1281,7 +1281,9 @@
     var flat = cfg.embedPrint && printOn() ? {} : null;
     if (flat) printEntries().forEach(function (e) { flat[e.name] = e.positions; });
     embedIndex = modelData.map(function (e, i) { return i; }).filter(function (i) { return !flat || flat[modelData[i].name]; });
-    return { params: JSON.parse(JSON.stringify(params)), state: cfg.embedState ? JSON.parse(JSON.stringify(cfg.embedState.get())) : null,
+    var state = cfg.embedState ? cfg.embedState.get() : null;
+    if (cfg.sculpt && SC.edited()) state = { own: state, sculpt: SC.save(), place: placeOffset }; // sculpting goes along with the generator's own extras
+    return { params: JSON.parse(JSON.stringify(params)), state: state ? JSON.parse(JSON.stringify(state)) : null,
       paints: JSON.parse(JSON.stringify(paints)),
       parts: embedIndex.map(function (meshIndex) {
         var e = modelData[meshIndex], out = { name: e.name || 'body', positions: (flat ? flat[e.name] : e.positions).slice(), color: e.color || null };
@@ -1306,13 +1308,19 @@
         if (partIdsByMesh[d.meshIndex] && d.triangle < partIdsByMesh[d.meshIndex].length) paintPart(parts[globalPartIndex(d.meshIndex, d.triangle)], selectedColor);
         return;
       }
+      if (activeTab === 'sculpt') { if (modelData[d.meshIndex]) SC.pickAt(d); return; }
       if (handler && typeof handler.onPick === 'function') {
         handler.onPick({ point: new T.Vector3(d.point[0] - placeOffset[0], d.point[1] - placeOffset[1], d.point[2] - placeOffset[2]), normal: new T.Vector3(d.normal[0], d.normal[1], d.normal[2]), meshName: d.meshName, part: null }, api);
       }
       return;
     }
     if (e.data.type !== 'mm-set-params') return;
-    if (cfg.embedState && e.data.state) cfg.embedState.set(e.data.state);   // generator-specific extras such as placed stamps
+    var extras = e.data.state;
+    if (extras && extras.sculpt) {
+      if (cfg.sculpt) { SC.load(extras.sculpt); placeOffset = extras.place; }
+      extras = extras.own;
+    }
+    if (cfg.embedState && extras) cfg.embedState.set(extras);   // generator-specific extras such as placed stamps
     if (Array.isArray(e.data.paints)) paints = e.data.paints;
     setParams(e.data.params || {});
   });

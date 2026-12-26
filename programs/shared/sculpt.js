@@ -319,6 +319,8 @@
   var sc8 = { tool: 'select', mode: 'move', brush: 'draw', mirror: true, strength: 40, detail: 3, invert: false, whole: false, pat: 'scales', patSize: 3, paint: '#ef4444', plain: false, props: false, sel: null, edits: {}, added: [], strokes: [], undo: [], redo: [], radius: 6, shift: null, draft: false, placing: null };
   var sc8Drag = null, sc8Box = null, sc8Brush = null, sc8Ui = null, sc8Mark = null, skin = null, skinOf = null, saves = [], live = null, count = 0;
   var sc8MarkMat = new T.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.24, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  var EMBED = /[?&]embed=workshop\b/.test(location.search); // in the Workshop's mini editor: no view of its own, so no handles or brushes
+  var loading = false; // sculpting came from the Workshop, but the clay it belongs to has not been built yet
   var clay = null; // what the page's clay build says: { pieces, kinds, k: size, off: where the drawing's 0 stands }
 
   function kit() { return cfg.sculpt && cfg.sculpt.kit === 'clay'; }
@@ -709,10 +711,13 @@
     aim(x, y);
     var h = ctx.raycaster.intersectObjects(ctx.modelMeshes, false)[0];
     if (!h) return null;
-    var p = h.object.worldToLocal(h.point.clone()), i = ctx.modelMeshes.indexOf(h.object), e = ctx.modelData[i], id;
-    if (skin && skinOf === ctx.modelData && skin.at.indexOf(i) >= 0) { var q = skin.at.indexOf(i); id = skin.pieces[skin.Q[skin.slots[q].t[h.faceIndex]]]; }
-    else id = kit() ? e.sculptPiece : cfg.sculpt.pieceAt(p, { meshIndex: i, faceIndex: h.faceIndex, point: p });
-    return { p: [p.x, p.y, p.z], world: h.point.clone(), n: [h.face.normal.x, h.face.normal.y, h.face.normal.z], id: id, meshIndex: i, faceIndex: h.faceIndex };
+    var p = h.object.worldToLocal(h.point.clone()), i = ctx.modelMeshes.indexOf(h.object);
+    return { p: [p.x, p.y, p.z], world: h.point.clone(), n: [h.face.normal.x, h.face.normal.y, h.face.normal.z], id: pieceAt(i, h.faceIndex, p), meshIndex: i, faceIndex: h.faceIndex };
+  }
+  function pieceAt(i, face, p) { // the piece that triangle `face` of mesh i belongs to
+    var q = skin && skinOf === ctx.modelData ? skin.at.indexOf(i) : -1;
+    if (q >= 0) return skin.pieces[skin.Q[skin.slots[q].t[face]]];
+    return kit() ? ctx.modelData[i].sculptPiece : cfg.sculpt.pieceAt(p, { meshIndex: i, faceIndex: face, point: p });
   }
   function planePoint(e, plane) { return aim(e.clientX, e.clientY).intersectPlane(plane, new T.Vector3()); }
 
@@ -1098,7 +1103,7 @@
         var toolBtns = {};
         function toolChip(id, label) { return toolBtns[id] = chip(label, function () { sc8.tool = id; sc8.placing = null; sculptBrushAt(null); sculptRefresh(); }); }
         var toolRow = row([toolChip('select', 'Parts'), toolChip('sculpt', 'Brushes')]);
-        if (cfg.partEdit) toolRow.style.display = 'none'; // moving parts lives on the Parametric tab
+        if (cfg.partEdit || EMBED) toolRow.style.display = 'none'; // moving parts lives on the Parametric tab; brushes need a view of their own
         box.appendChild(toolRow);
         var note = el('p', { class: 'mm-note' }), selectBox = el('div', {}), sculptBox = el('div', {});
         box.appendChild(note); box.appendChild(selectBox); box.appendChild(sculptBox);
@@ -1151,6 +1156,8 @@
         function deg(v) { return Math.round(v) + '\u00b0'; }
         var turns = [['Tilt', 0], ['Swing', 1], ['Roll', 2]].map(function (q) { return slider(q[0], -180, 180, 5, function () { return (cur().r || [0, 0, 0])[q[1]]; }, function (v) { change(function (e) { e.r[q[1]] = v; }); }, deg, done); });
         var sizes = [['Width', 0], ['Height', 1], ['Depth', 2]].map(function (q) { return slider(q[0], 20, 400, 5, function () { return cur().s[q[1]] * 100; }, function (v) { change(function (e) { e.s[q[1]] = v / 100; }); }, pct, done); });
+        // The Workshop's view has no handles, so there a piece moves with sliders.
+        var moves = !EMBED ? [] : [['Left or right', 0], ['Up or down', 1], ['Forward or back', 2]].map(function (q) { return slider(q[0], -60, 60, 0.5, function () { return cur().m[q[1]]; }, function (v) { change(function (e) { e.m[q[1]] = v; }); }, function (v) { return v + ' mm'; }, done); });
         var melt = slider('Smooth join', 0.5, 14, 0.5, function () { var i = sc8.sel && pieceInfo(sc8.sel); return cur().k || (i && i.k) || 2; }, function (v) { change(function (e) { e.k = v; }); }, function (v) { return v.toFixed(1) + ' mm'; }, done);
         var delBtn = el('button', { class: 'mm-btn', type: 'button', title: 'Delete key', onclick: sculptToggleDelete });
         var dupBtn = el('button', { class: 'mm-btn', type: 'button', text: 'Copy', title: 'Ctrl+D', onclick: duplicate });
@@ -1162,8 +1169,8 @@
           sculptCommit();
         } });
         var joinBtn = chip('Keep joined', function () { sculptSnapshot(); var e = sculptEdit(sc8.sel); if (!e.r) e.r = [0, 0, 0]; e.apart = !e.apart; changed(sc8.sel); sculptCommit(); sc8Ui(); }, 'Grows a neck between a moved piece and where it came from');
-        var selName = el('p', { class: 'mm-note' }), turnBox = el('div', {}, turns.map(function (s) { return s.node; })), sizeBox = el('div', {}, sizes.map(function (s) { return s.node; }));
-        [selName, el('div', { class: 'mm-sculpt-acts' }, [delBtn, dupBtn, resetPiece]), turnBox, sizeBox, melt.node, row([joinBtn])].forEach(function (n) { detail.appendChild(n); });
+        var selName = el('p', { class: 'mm-note' }), moveBox = el('div', {}, moves.map(function (s) { return s.node; })), turnBox = el('div', {}, turns.map(function (s) { return s.node; })), sizeBox = el('div', {}, sizes.map(function (s) { return s.node; }));
+        [selName, el('div', { class: 'mm-sculpt-acts' }, [delBtn, dupBtn, resetPiece]), moveBox, turnBox, sizeBox, melt.node, row([joinBtn])].forEach(function (n) { detail.appendChild(n); });
         var propBtn = chip('Fill overhangs', function () { sculptSnapshot(); sc8.props = !sc8.props; sculptCommit(); sc8Ui(); }, 'Grows material under moved and added parts, so they print without supports');
         var propRow = row([propBtn]); selectBox.appendChild(propRow);
 
@@ -1206,7 +1213,7 @@
         sc8Ui = function () {
           press(toolBtns.select, sc8.tool === 'select'); press(toolBtns.sculpt, sc8.tool === 'sculpt');
           selectBox.hidden = sc8.tool !== 'select'; sculptBox.hidden = sc8.tool !== 'sculpt';
-          note.textContent = sc8.placing ? 'Tap the model where the ' + LABELS[sc8.placing].toLowerCase() + ' should grow.' : sc8.tool === 'select' ? 'Tap a piece, then drag it or its handles.' : 'Pick a brush, then work on the model.';
+          note.textContent = sc8.placing ? 'Tap the model where the ' + LABELS[sc8.placing].toLowerCase() + ' should grow.' : EMBED ? 'Tap a piece on the model or in the list, then change it here.' : sc8.tool === 'select' ? 'Tap a piece, then drag it or its handles.' : 'Pick a brush, then work on the model.';
           mirrorBtns.forEach(function (b) { press(b, sc8.mirror); });
           press(plainBtn, sc8.plain); press(invBtn, sc8.invert); press(wholeBtn, sc8.whole); hide(wholeBtn, COVER.indexOf(sc8.brush) < 0); press(propBtn, sc8.props);
           addBox.hidden = !kit(); hide(propRow, !kit());
@@ -1241,9 +1248,9 @@
             delBtn.textContent = ed && ed.del ? 'Restore' : 'Delete'; delBtn.hidden = kit() && sc8.sel === 'body';
             dupBtn.hidden = !(kit() && info && info.melts && info.id !== 'body');
             hide(melt.node, dupBtn.hidden); joinBtn.hidden = dupBtn.hidden;
-            turnBox.hidden = sc8.mode !== 'turn'; sizeBox.hidden = sc8.mode !== 'size';
+            moveBox.hidden = sc8.mode !== 'move'; turnBox.hidden = sc8.mode !== 'turn'; sizeBox.hidden = sc8.mode !== 'size';
             press(joinBtn, !(ed && ed.apart));
-            turns.concat(sizes, [melt]).forEach(function (s) { s.sync(); });
+            moves.concat(turns, sizes, [melt]).forEach(function (s) { s.sync(); });
           }
           undoBtn.disabled = !sc8.undo.length;
           redoBtn.disabled = !sc8.redo.length;
@@ -1273,7 +1280,25 @@
     colored: function () { return !sc8.plain; },
     claySpec: claySpec,
     // The page's build of the clay is in: its pieces, its size and where it stands.
-    clayArrived: function (c, k, off) { if (c) clay = { pieces: c.pieces, kinds: c.kinds, k: k, off: off.slice() }; },
+    clayArrived: function (c, k, off) {
+      if (!c) return;
+      clay = { pieces: c.pieces, kinds: c.kinds, k: k, off: off.slice() };
+      if (loading) setTimeout(function () { loading = false; ctx.rebuild(); }, 0); // now the edits can find their pieces
+    },
+    // The sculpting as plain data, for a trip to the Workshop and back.
+    save: function () { return { edits: sc8.edits, added: sc8.added, strokes: sc8.strokes, props: sc8.props }; },
+    load: function (d) {
+      sc8.edits = d.edits || {}; sc8.added = d.added || []; sc8.strokes = d.strokes || []; sc8.props = !!d.props;
+      sc8.undo = []; sc8.redo = []; sc8.sel = null;
+      loading = kit() && !clay;
+    },
+    loading: function () { return loading; },
+    // A click on the model in the Workshop's view: picks the piece, or puts the waiting shape there.
+    pickAt: function (d) {
+      var id = pieceAt(d.meshIndex, d.triangle, d.point);
+      if (sc8.placing) putOn({ p: d.point, n: d.normal, id: id });
+      else { sc8.sel = id; sculptRefresh(); }
+    },
     // Leaving or entering a tab with part-edit: back to the Select tool, nothing selected, no brush ring.
     resetForTab: function (tab) {
       sc8.tool = tab === 'sculpt' ? 'sculpt' : 'select'; sc8.sel = null; if (sc8Brush) sc8Brush.visible = false;
