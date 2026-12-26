@@ -37,7 +37,7 @@ let seed = 1;
 const seededMath = Object.assign(Object.create(Math), {
   random() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 });
-const win = {};
+const win = { MM_READ: (f) => readFileSync(new URL(f, 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8') }; // MM_READ: pages that load their models one file at a time (Prop Maker)
 // Pages may load shared font outlines or ready-made models (shared/fonts-*.js, shared/parts-*.js, shared/models-*.js, shared/style-cards.js) in a plain <script src> before the config script.
 const pre = [...html.matchAll(/<script src="(shared\/(?:(?:fonts|parts|models)-[\w-]+|style-cards)\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
 // A plain function with these names as arguments: a new vm context looks every `Math` up through its sandbox, which is about ten times slower.
