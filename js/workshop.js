@@ -18,6 +18,7 @@ const WS_LIBS = [
   'vendor/three/TransformControls.js',
   'vendor/three/BufferGeometryUtils.js',
   'programs/shared/fonts-text.js',
+  'js/workshop-props.js',
   'js/workshop-useful.js',
   'js/workshop-shapes.js',
   'js/workshop-tools.js',
@@ -507,17 +508,21 @@ function wsTakePalette(o) {
   return o;
 }
 
-function wsGenFrame(genId, name) {
+// The Items tab is the Prop Maker with one prop picked: prop is its id, and the page then shows only that prop's controls.
+const WS_PROP_GEN = 'SLOT-203';
+const wsPropOf = (genId, params) => (genId === WS_PROP_GEN && params && WS_PROPS[params.item] || [])[0] || null;
+
+function wsGenFrame(genId, name, prop) {
   const f = document.createElement('iframe');
   f.title = name + ' controls';
-  f.src = PROGRAMS.find(p => p.id === genId).programUrl + '?embed=workshop';
+  f.src = PROGRAMS.find(p => p.id === genId).programUrl + '?embed=workshop' + (prop ? '&item=' + prop : '');
   return f;
 }
 
 // Builds a generator's model in a hidden page and resolves with its { parts, params, state }. params: null for the defaults.
-function wsBuildGenerator(genId, params, state) {
+function wsBuildGenerator(genId, params, state, prop) {
   return new Promise((res, rej) => {
-    const f = wsGenFrame(genId, 'Generator');
+    const f = wsGenFrame(genId, 'Generator', prop || wsPropOf(genId, params));
     f.style.cssText = 'position:fixed;left:-2000px;top:0;width:700px;height:700px;border:0;visibility:hidden';
     let wait = !!params;
     const end = () => { window.removeEventListener('message', onMsg); clearTimeout(timer); f.remove(); };
@@ -537,7 +542,7 @@ function wsAddGenerator(item) {
   if (WS.busy >= 3) { wsToast('Still making the last shapes. One moment.'); return; }
   WS.busy++; wsEl.app.classList.add('busy');
   wsToast('Making ' + item.name + '…', null, 60000);
-  wsBuildGenerator(item.gen, null, null).then(d => {
+  wsBuildGenerator(item.gen, null, null, item.prop).then(d => {
     wsCloseMini();
     wsPutNew(wsTakePalette(wsAddObject({ name: wsFreeName(item.name), gen: item.gen, genParams: d.params, genState: d.state, paints: d.paints, geo: wsGenGeometry(d.parts) })));
     wsFocus();
@@ -553,7 +558,7 @@ function wsOpenMini(o) {
   if (o.locked) { wsToast('This shape is locked. Unlock it first.'); return; }
   WS.multi = false;
   wsSelect([o], true);
-  const f = wsGenFrame(o.gen, o.name);
+  const f = wsGenFrame(o.gen, o.name, wsPropOf(o.gen, o.genParams));
   f.className = 'ws-mini-frame';
   WS.mini = { o, f, first: true, changed: false, t: 0 };
   const box = wsById('ws-mini');
@@ -1041,7 +1046,7 @@ function wsAction(a, btn) {
 function wsCard(i) {
   const id = i.img && tileId(i.img);
   const src = id && typeof TILE_COLORS !== 'undefined' && TILE_COLORS[id] ? `${TILE_DIR}${id}.webp` : i.img || i.thumb;
-  const ic = src ? `<img src="${escapeHTML(src)}" alt="" loading="lazy" draggable="false">` : `<span class="ws-emoji">${i.icon}</span>`;
+  const ic = i.prop ? `<span class="ws-prop" style="background-position:${i.at[0]}% ${i.at[1]}%"></span>` : src ? `<img src="${escapeHTML(src)}" alt="" loading="lazy" draggable="false">` : `<span class="ws-emoji">${i.icon}</span>`;
   return `<button class="ws-card" data-add="${escapeHTML(i.id)}" title="${escapeHTML(i.name)}">${ic}<span>${escapeHTML(i.name)}</span></button>`;
 }
 
@@ -1049,7 +1054,8 @@ function wsRenderCatalog() {
   const q = WS.q;
   wsById('ws-sets').innerHTML = WS.sets.map(s => `<button class="ws-chip" data-set="${s.id}" aria-pressed="${s.id === WS.set && !q}">${escapeHTML(s.name)}</button>`).join('') + `<button class="ws-chip ws-draw-chip" data-a="draw" title="Draw an outline or use a picture">${wsIcon('edit')}Draw</button>`;
   const sets = q ? WS.sets.map(s => ({ s, items: s.items.filter(i => !i.hidden && i.name.toLowerCase().includes(q)) })).filter(x => x.items.length) : [{ s: null, items: WS.sets.find(s => s.id === WS.set).items.filter(i => !i.hidden) }];
-  wsById('ws-cards').innerHTML = sets.length ? sets.map(x => `${x.s ? `<h5>${escapeHTML(x.s.name)}</h5>` : ''}<div class="ws-grid-set">${x.items.map(wsCard).join('')}</div>`).join('') : '<p class="ws-note">Nothing matches that search.</p>';
+  const grid = items => `<div class="ws-grid-set">${items.map(wsCard).join('')}</div>`, kinds = items => [...new Set(items.map(i => i.kind))];      // the Items tab is split by kind
+  wsById('ws-cards').innerHTML = sets.length ? sets.map(x => x.s ? `<h5>${escapeHTML(x.s.name)}</h5>${grid(x.items)}` : kinds(x.items).map(k => (k ? `<h5>${escapeHTML(k)}</h5>` : '') + grid(x.items.filter(i => i.kind === k))).join('')).join('') : '<p class="ws-note">Nothing matches that search.</p>';
 }
 
 // ---------------------------------------------------------------- edit panel

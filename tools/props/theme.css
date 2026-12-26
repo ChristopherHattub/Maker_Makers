@@ -1,0 +1,22 @@
+/* Prop shop theme: a warm backstage prop store, for the Prop Maker. */
+@font-face { font-family: 'Fredoka'; src: url('../vendor/fonts/fredoka-400-latin.woff2') format('woff2'); font-display: swap; }
+body.mm-soft.propshop {
+  --s-bg: #fbe9dc; --s-panel: #fffaf3; --s-panel-a: rgba(255, 250, 243, 0.97); --s-accent: #a93350; --s-accent-dim: rgba(169, 51, 80, 0.34);
+  --s-text: #45262f; --s-muted: #7a5560; --s-amber: #8f5208; --s-green: #25704a; --s-edge: #f0d3c4;
+  --s-card: #fdf1e8; --s-card-a: rgba(255, 250, 243, 0.92);
+  --s-stage: radial-gradient(circle at 50% 42%, rgba(255, 248, 226, 0.9) 0 16%, transparent 50%), linear-gradient(180deg, #f7b7a3 0%, #fbd9b9 52%, #f3a9a9 100%);
+  --s-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --s-bg-img: radial-gradient(circle at 12px 12px, #f8dccb 0 4px, transparent 4.4px), radial-gradient(circle at 36px 36px, #f8dccb 0 4px, transparent 4.4px);
+  background-size: 48px 48px;
+}
+.propshop .mm-tab, .propshop .mm-btn, .propshop .mm-acc-title, .propshop .mm-gen-title { letter-spacing: 0.02em; }
+.propshop .mm-tab[aria-selected="true"] { background: #a93350; color: #fff; }
+.propshop .mm-stage canvas { cursor: pointer !important; }
+.propshop .mm-swatch { background: #fdf1e8; border-radius: 12px; }
+.propshop .mm-printchip, .propshop .mm-printlist, .propshop .mm-toast, .propshop .mm-viewport .mm-btn { background: rgba(255, 250, 243, 0.94); color: #45262f; }
+.propshop .prop-find { width: 100%; box-sizing: border-box; min-height: 44px; margin-bottom: 0.6rem; padding: 0.5rem 0.9rem; border: 2px solid var(--s-edge); border-radius: 14px; background: var(--s-card); color: var(--s-text); font: inherit; font-size: 1rem; }
+.propshop .prop-find:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 1px; }
+.propshop .prop-shelf { max-height: 19.5rem; overflow-y: auto; padding: 0.15rem 0.2rem 0.3rem 0.15rem; scrollbar-width: thin; }
+.propshop .prop-shelf [hidden] { display: none; }
+.propshop .prop-name { margin: 0 0 0.6rem; font-size: 1.15rem; color: var(--s-text); }
+.propshop .prop-auto { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffd76a, #ff8fb0 55%, #7cc4f2); color: #45262f; font: 700 0.8rem var(--s-font); }

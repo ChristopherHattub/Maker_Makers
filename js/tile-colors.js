@@ -138,6 +138,7 @@ const TILE_COLORS = {
   'pizza-party': '#6b1a10',
   'pot-of-gold': '#123f2a',
   'pottery-wheel': '#4a2a5a',
+  'prop-maker': '#5a1238',
   'pumpkin-pie-slice': '#6b1f2a',
   'pumpkin-plotter': '#4a1d12',
   'racetrack-builder': '#3a1a6b',
