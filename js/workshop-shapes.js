@@ -227,14 +227,17 @@ function wsCatalog() {
       { id: 'diamond', name: 'Diamond', icon: '◆', ...flat(() => ngon(4, 22), 5) },
       { id: 'drawing', name: 'Drawing', icon: '✎', hidden: true, fields: [{ ...thick, d: 4 }], build: p => { const s = wsShapesFromLoops(p.loops || []); return s.length ? merge(s.map(x => extrude(x, p.thick))) : new T.BoxGeometry(1, 1, p.thick); } }
     ] },
+    // Every item is a prop of the Prop Maker (js/workshop-props.js, slot 203), pictured on one sheet of 8 across. The simple
+    // shapes after them are the items the tab had before; projects saved with them still need them.
     { id: 'items', name: 'Items', items: [
-      { id: 'icecream', name: 'Ice cream', icon: '🍦', build: () => U(merge([at(new T.ConeGeometry(10, 28, 32).rotateX(Math.PI), 0, 14, 0), at(new T.SphereGeometry(12, 32, 24), 0, 32, 0), at(new T.SphereGeometry(5, 20, 16), 0, 45, 0)])) },
-      { id: 'donut', name: 'Donut', icon: '🍩', build: () => new T.TorusGeometry(14, 6, 24, 48) },
-      { id: 'apple', name: 'Apple', icon: '🍎', build: () => U(merge([new T.SphereGeometry(14, 36, 28), at(new T.CylinderGeometry(1.4, 1.4, 7, 12), 0, 15, 0)])) },
-      { id: 'cupcake', name: 'Cupcake', icon: '🧁', build: () => merge([U(at(new T.CylinderGeometry(13, 9, 12, 32), 0, 6, 0)), at(dome(13), 0, 0, 12), U(at(new T.SphereGeometry(4, 16, 12), 0, 26, 0))]) },
-      { id: 'lollipop', name: 'Lollipop', icon: '🍭', build: () => U(merge([at(new T.CylinderGeometry(1.6, 1.6, 34, 16), 0, 17, 0), at(new T.CylinderGeometry(13, 13, 4, 40).rotateX(Math.PI / 2), 0, 44, 0)])) },
-      { id: 'mug', name: 'Mug', icon: '☕', build: () => merge([spin([[0, 0], [11, 0], [11, 24], [9, 24], [9, 2], [0, 2]], 48), at(U(handle()), 10, 0, 12)]) },
-      { id: 'cookie', name: 'Cookie', icon: '🍪', build: () => U(merge([new T.CylinderGeometry(15, 15, 4, 48), ...[[-6, 5], [5, 7], [8, -5], [-5, -6], [0, 0]].map(([x, z]) => at(new T.SphereGeometry(2.2, 12, 10), x, 2, z))])) }
+      ...WS_PROPS.map(([id, name, kind], n) => ({ id: 'prop:' + id, name, kind, gen: WS_PROP_GEN, prop: id, params: null, build: null, at: [n % 8 / 7 * 100, Math.floor(n / 8) / (Math.ceil(WS_PROPS.length / 8) - 1) * 100] })),
+      { id: 'icecream', name: 'Ice cream', icon: '🍦', hidden: true, build: () => U(merge([at(new T.ConeGeometry(10, 28, 32).rotateX(Math.PI), 0, 14, 0), at(new T.SphereGeometry(12, 32, 24), 0, 32, 0), at(new T.SphereGeometry(5, 20, 16), 0, 45, 0)])) },
+      { id: 'donut', name: 'Donut', icon: '🍩', hidden: true, build: () => new T.TorusGeometry(14, 6, 24, 48) },
+      { id: 'apple', name: 'Apple', icon: '🍎', hidden: true, build: () => U(merge([new T.SphereGeometry(14, 36, 28), at(new T.CylinderGeometry(1.4, 1.4, 7, 12), 0, 15, 0)])) },
+      { id: 'cupcake', name: 'Cupcake', icon: '🧁', hidden: true, build: () => merge([U(at(new T.CylinderGeometry(13, 9, 12, 32), 0, 6, 0)), at(dome(13), 0, 0, 12), U(at(new T.SphereGeometry(4, 16, 12), 0, 26, 0))]) },
+      { id: 'lollipop', name: 'Lollipop', icon: '🍭', hidden: true, build: () => U(merge([at(new T.CylinderGeometry(1.6, 1.6, 34, 16), 0, 17, 0), at(new T.CylinderGeometry(13, 13, 4, 40).rotateX(Math.PI / 2), 0, 44, 0)])) },
+      { id: 'mug', name: 'Mug', icon: '☕', hidden: true, build: () => merge([spin([[0, 0], [11, 0], [11, 24], [9, 24], [9, 2], [0, 2]], 48), at(U(handle()), 10, 0, 12)]) },
+      { id: 'cookie', name: 'Cookie', icon: '🍪', hidden: true, build: () => U(merge([new T.CylinderGeometry(15, 15, 4, 48), ...[[-6, 5], [5, 7], [8, -5], [-5, -6], [0, 0]].map(([x, z]) => at(new T.SphereGeometry(2.2, 12, 10), x, 2, z))])) }
     ] }
   ];
   // Starting values: a shape's own params win, then each field's default.

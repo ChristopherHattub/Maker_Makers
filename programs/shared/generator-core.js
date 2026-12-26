@@ -2312,6 +2312,7 @@
     params: params,
     setParams: setParams,
     rebuild: scheduleRebuild,
+    clearPaints: function () { paints = []; }, // before a page swaps the model for another one (Prop Maker)
     setPreview: setPreview,
     setSpin: function (on) { showcaseSpin = !!on; updateShowcase(); },
     toast: toast,

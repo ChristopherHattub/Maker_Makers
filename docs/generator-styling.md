@@ -231,6 +231,8 @@ The **Print** tab (engine-owned) has a single option, **Material** (PLA, PETG, A
 
 Some models look right in one pose and print in another. Fancy Ring shows the ring upright with the stone set, but prints two ring halves and a loose stone. `cfg.printMeshes` returns those print meshes (`[{ name, positions }]`, closed shells, on y = 0). When it is set, Export .STL, Export .OBJ, the print check and the Print tab use them; the other tabs and the Workshop keep the `build()` meshes. Colors follow the mesh name: each print mesh takes the color of the first part with the same name. `check-mesh.mjs` also tests these meshes for watertightness.
 
+**Shown standing, printed lying.** The Prop Maker prints some props in another pose than it shows: `printActive(params)` says when, `printPose: true` tells `check-mesh.mjs` to check only the print layout, and `embedPrint: true` sends that layout to the Workshop.
+
 **Optional print variant.** A generator can offer the print layout only on request (Paper Towel Holder: a tall rod split in two). Keep `printMeshes` and add `printActive(params)`; while it returns false the model prints as shown and the Sculpt tab stays. While it returns true the print layout is used, and `printShowParts(params)` (optional) picks whether the Print tab shows the layout (true) or the assembled model (false); the print check marks only show on the layout. `printPanel(container, api)` (optional) adds the generator's own controls to the Print tab, between Material and the Export block. `check-mesh.mjs` checks both the shown model and the print variant.
 
 ### Lighting modes (engine-owned)
