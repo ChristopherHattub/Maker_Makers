@@ -285,8 +285,7 @@
       el('div', { class: 'mm-stats', id: 'mm-stats', text: 'Geometry ready' }),
       el('label', { class: 'mm-file-field' }, [document.createTextNode('File name'), fileInput]),
       el('div', { class: 'mm-export-row' }, [
-        el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-stl', text: 'Export .STL', onclick: function () { confirmDownload('.STL', exportStl); } }),
-        el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Export .OBJ (colors)', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: function () { confirmDownload('.OBJ', exportObj); } })
+        el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Download', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: function () { confirmDownload('.OBJ', exportObj); } })
       ]),
       disclaimerBlock()
     ]);
@@ -484,14 +483,7 @@
   function renderPrintPanel() {
     dom.printBody.innerHTML = '';
     dom.printBody.appendChild(el('h2', { class: 'mm-section-title', text: 'Print' }));
-    dom.printBody.appendChild(el('p', { class: 'mm-note', text: 'The 3D view shows a realistic preview with your painted colors. Pick a material to change its finish.' }));
-    var sel = el('select', { 'aria-label': 'Material', onchange: function () {
-      printSettings.material = sel.value;
-      updatePrintLook();
-    } }, PRINT_MATERIALS.map(function (o) { return el('option', { value: o, text: o }); }));
-    sel.value = printSettings.material;
-    if (sel.value !== printSettings.material) { printSettings.material = 'PLA'; sel.value = 'PLA'; }
-    dom.printBody.appendChild(el('div', { class: 'mm-group' }, [el('div', { class: 'mm-slider' }, [el('div', { class: 'mm-slider-head' }, [el('label', { text: 'Material' })]), sel])]));
+    dom.printBody.appendChild(el('p', { class: 'mm-note', text: 'The 3D view shows a realistic preview with your painted colors.' }));
     if (typeof cfg.printPanel === 'function') {
       var extra = el('div', { class: 'mm-group' });
       dom.printBody.appendChild(extra);
