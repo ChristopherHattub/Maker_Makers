@@ -4,6 +4,7 @@
 // (no open edges), or Cut and slicers misbehave.
 //   fields  sliders in the edit panel: { k, label, min, max, step, d (default), unit } or { k, label, d, options: [[value, label]] }
 //   hole    the shape is added as a hole (it cuts the shapes it touches)
+// The Useful set has its own file, js/workshop-useful.js.
 // A shape with `gen` stands for a generator page: double-click it in the scene to open that generator's controls.
 
 // ---------------------------------------------------------------- outlines
@@ -118,7 +119,6 @@ function wsCatalog() {
   const at = (g, x, y, z) => g.translate(x, y, z);
   const poly = pts => { const s = new T.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
   const ngon = (n, r, rot = 0) => poly([...Array(n)].map((_, i) => [Math.cos(rot + i * 2 * Math.PI / n) * r, Math.sin(rot + i * 2 * Math.PI / n) * r]));
-  const circle = (x, y, r) => new T.Path().absarc(x, y, r, 0, Math.PI * 2, true);
   const fromTris = pos => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; };
 
   // Turns a closed outline ([radius, height], counter-clockwise) round the Z axis. Always closed, also with few sides or a hole.
@@ -179,11 +179,6 @@ function wsCatalog() {
     s.moveTo(0, -14); s.bezierCurveTo(-22, 2, -14, 16, 0, 8); s.bezierCurveTo(14, 16, 22, 2, 0, -14);
     return s;
   };
-  const roundRect = (w, h, r) => {
-    r = Math.min(r, w / 2 - 0.01, h / 2 - 0.01);
-    if (r < 0.05) return poly([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]);
-    return poly([...arc(r, 0, 90, 8, w / 2 - r, h / 2 - r), ...arc(r, 90, 180, 8, -w / 2 + r, h / 2 - r), ...arc(r, 180, 270, 8, -w / 2 + r, -h / 2 + r), ...arc(r, 270, 360, 8, w / 2 - r, -h / 2 + r)]);
-  };
   const thick = { k: 'thick', label: 'Thickness', min: 1, max: 40, step: 0.5, d: 5, unit: 'mm' };
   const flat = (shape, d) => ({ fields: [{ ...thick, d }], build: p => extrude(shape(), p.thick) });
 
@@ -197,9 +192,6 @@ function wsCatalog() {
     ...[6, -6].map(y => at(new T.CircleGeometry(1.8, 10).rotateY(-Math.PI / 2).rotateX(Math.PI / 2), 0, y, 0))]);
   const dome = r => spin([[0, 0], [r, 0], ...arc(r, 0, 90, 14).slice(1)], 40);
   const fonts = Object.keys(FONTDATA).map(k => [k, FONTDATA[k].label]);
-
-  // Metric screw clearances: [through hole, head width] in mm.
-  const SCREWS = { 2: [2.4, 4.4], 3: [3.4, 6.4], 4: [4.5, 8.6], 5: [5.5, 10.6], 6: [6.6, 12.6] };
 
   const sets = [
     { id: 'basic', name: 'Basic', items: [
@@ -219,34 +211,7 @@ function wsCatalog() {
       { id: 'ring', name: 'Ring', icon: '◌', fields: [{ k: 'wall', label: 'Wall', min: 1, max: 14, step: 0.5, d: 5, unit: 'mm' }, { k: 'tall', label: 'Height', min: 1, max: 40, step: 1, d: 10, unit: 'mm' }],
         build: p => spin([[15 - p.wall, 0], [15, 0], [15, p.tall], [15 - p.wall, p.tall]], 64) }
     ] },
-    { id: 'useful', name: 'Useful', items: [
-      { id: 'plate', name: 'Rounded plate', icon: '▬', fields: [{ k: 'round', label: 'Corners', min: 0, max: 15, step: 1, d: 5, unit: 'mm' }, { ...thick, d: 3 }, { k: 'holes', label: 'Screw holes', min: 0, max: 6, step: 0.5, d: 0, unit: 'mm' }],
-        build: p => { const s = roundRect(60, 40, p.round); if (p.holes) [[-24, -14], [24, -14], [24, 14], [-24, 14]].forEach(([x, y]) => s.holes.push(circle(x, y, p.holes / 2))); return extrude(s, p.thick); } },
-      { id: 'tray', name: 'Open box', icon: '🗃', fields: [{ k: 'wall', label: 'Wall', min: 0.8, max: 8, step: 0.2, d: 2, unit: 'mm' }, { k: 'round', label: 'Corners', min: 0, max: 15, step: 1, d: 4, unit: 'mm' }],
-        build: p => { const w = p.wall, rim = roundRect(50, 40, p.round); rim.holes.push(new T.Path(roundRect(50 - 2 * w, 40 - 2 * w, Math.max(0, p.round - w)).getPoints().reverse())); return merge([extrude(roundRect(50, 40, p.round), w), at(extrude(rim, 25 - w + 0.01), 0, 0, w - 0.01)]); } },
-      { id: 'gear', name: 'Gear', icon: '⚙', fields: [{ k: 'teeth', label: 'Teeth', min: 6, max: 60, step: 1, d: 16 }, { k: 'module', label: 'Tooth size', min: 1, max: 4, step: 0.25, d: 2, unit: 'mm' }, { ...thick, d: 6 }, { k: 'bore', label: 'Middle hole', min: 0, max: 20, step: 0.5, d: 5, unit: 'mm' }],
-        build: p => {
-          const rp = p.teeth * p.module / 2, ro = rp + p.module, ri = rp - 1.25 * p.module, step = 2 * Math.PI / p.teeth, pts = [];
-          for (let i = 0; i < p.teeth; i++) [[ri, -0.36], [rp, -0.24], [ro, -0.1], [ro, 0.1], [rp, 0.24], [ri, 0.36]].forEach(([r, f]) => pts.push([Math.cos((i + f) * step) * r, Math.sin((i + f) * step) * r]));
-          const s = poly(pts); if (p.bore) s.holes.push(circle(0, 0, Math.min(p.bore / 2, ri - 1)));
-          return extrude(s, p.thick);
-        } },
-      { id: 'hook', name: 'Hook', icon: '🪝', fields: [{ k: 'thick', label: 'Width', min: 4, max: 40, step: 1, d: 12, unit: 'mm' }],
-        build: p => extrude(poly([[0, 0], [4, 0], ...arc(12, 180, 360, 20, 16, -22), [28, -14], [24, -14], ...arc(8, 360, 180, 16, 16, -22), [4, 24], [0, 24]].filter((q, i) => i !== 1)), p.thick) },
-      { id: 'bracket', name: 'L bracket', icon: '⌊', fields: [{ k: 'thick', label: 'Width', min: 5, max: 60, step: 1, d: 20, unit: 'mm' }, { k: 'wall', label: 'Wall', min: 2, max: 10, step: 0.5, d: 4, unit: 'mm' }, { k: 'brace', label: 'Brace', min: 0, max: 24, step: 1, d: 10, unit: 'mm' }],
-        build: p => { const w = p.wall, b = p.brace; return extrude(poly([[0, 0], [40, 0], [40, w], ...(b ? [[w + b, w], [w, w + b]] : [[w, w]]), [w, 40], [0, 40]]), p.thick).rotateX(Math.PI / 2); } },
-      { id: 'screwhole', name: 'Screw hole', icon: '⌀', hole: true, fields: [{ k: 'size', label: 'Screw', d: 4, options: Object.keys(SCREWS).map(k => [Number(k), 'M' + k]) }, { k: 'head', label: 'Head', d: 'sunk', options: [['sunk', 'Countersunk'], ['flat', 'Round head'], ['none', 'Plain hole']] }, { k: 'len', label: 'Length', min: 4, max: 80, step: 1, d: 20, unit: 'mm' }],
-        build: p => {
-          const [d, h] = SCREWS[p.size] || SCREWS[4], r = d / 2, R = h / 2, L = p.len;
-          if (p.head === 'none') return spin([[0, 0], [r, 0], [r, L], [0, L]], 40);
-          if (p.head === 'flat') return spin([[0, 0], [r, 0], [r, L - p.size], [R, L - p.size], [R, L], [0, L]], 40);
-          return spin([[0, 0], [r, 0], [r, L - (R - r) - 0.4], [R, L - 0.4], [R, L], [0, L]], 40);
-        } },
-      { id: 'keyhole', name: 'Hanging slot', icon: '🗝', hole: true, fields: [{ ...thick, d: 6 }],
-        build: p => extrude(poly([...arc(5, 116, 424, 28), ...arc(2.2, 0, 180, 12, 0, 12)]), p.thick) },
-      { id: 'slot', name: 'Slot', icon: '⬮', hole: true, fields: [{ k: 'len', label: 'Length', min: 6, max: 100, step: 1, d: 25, unit: 'mm' }, { k: 'wide', label: 'Width', min: 1, max: 20, step: 0.5, d: 5, unit: 'mm' }, { ...thick, d: 10 }],
-        build: p => { const r = p.wide / 2, x = Math.max(0.01, p.len / 2 - r); return extrude(poly([...arc(r, -90, 90, 14, x, 0), ...arc(r, 90, 270, 14, -x, 0)]), p.thick); } }
-    ] },
+    wsUsefulSet(),                                             // js/workshop-useful.js
     { id: 'text', name: 'Text, signs', items: [
       { id: 'text', name: 'Text', icon: 'Aa', params: { text: 'Hello', font: 'block', size: 12, thickness: 3 }, fields: [{ k: 'font', label: 'Font', d: undefined, options: fonts }, { k: 'size', label: 'Letters', min: 4, max: 80, step: 1, d: 12, unit: 'mm' }, { k: 'thickness', label: 'Thickness', min: 0.4, max: 40, step: 0.2, d: 3, unit: 'mm' }], build: wsTextGeo },
       { id: 'stop', name: 'Stop sign', icon: '🛑', build: () => sign(extrude(ngon(8, 22, Math.PI / 8), 3), 'STOP') },
