@@ -147,6 +147,6 @@
               setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
               sync();
             } },
-          sync: sync, used: function (keys) { live = keys; sync(); }, cards: cards
+          sync: sync, used: function (keys) { live = keys; sync(); }, cards: cards, want: want // want(key, node): puts a picture of the sheet on a node of the page's own
         };
       }
