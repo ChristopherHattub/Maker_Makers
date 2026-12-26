@@ -782,7 +782,7 @@
       var COLORS = [
         ['Chick Yellow', '#ffd84d'], ['Butter', '#fff0a8'], ['Cream', '#fffaf0'], ['Peach', '#ffb38a'], ['Tangerine', '#ff9232'], ['Cherry', '#ec3b4f'],
         ['Bubblegum', '#ff8fc0'], ['Blush', '#ffc2d6'], ['Lilac', '#c4a3f5'], ['Grape', '#8a5be0'], ['Sky', '#7fcbff'], ['Blueberry', '#3f6fe0'],
-        ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Liquorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
+        ['Mint', '#8fe6c0'], ['Leaf', '#4fb86a'], ['Cocoa', '#8f5f43'], ['Gold', '#f4bd2c'], ['Silver', '#c3cad6'], ['Licorice', '#2d2a3a'], ['Carrot', '#f0701e'], ['Coral', '#f2544c'],
         ['Teal', '#35b8c0'], ['Violet', '#7a54c0'], ['Orchid', '#d9559c'], ['Lime', '#a6d63f'], ['Slate', '#53648a'], ['Espresso', '#4d403c'], ['Pumpkin', '#f07f2e'], ['Lagoon', '#2a74a8'], ['Ocean', '#3568ac'], ['Aqua', '#a6dfe3'], ['Navy', '#24408e']
       ];
       function hue(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return i; return 0; }
@@ -790,11 +790,11 @@
       // Every wearable: the slot it goes in, its default main and trim colour. The order gives the number stored in the parameter.
       var RACK = {
         hat: { id: 'hat', label: 'Hats', items: [
-          ['Bare head'], ['Party hat', 'Bubblegum', 'Cream'], ['Beanie', 'Sky', 'Cream'], ['Santa hat', 'Cherry', 'Cream'], ['Top hat', 'Liquorice', 'Cherry'],
+          ['Bare head'], ['Party hat', 'Bubblegum', 'Cream'], ['Beanie', 'Sky', 'Cream'], ['Santa hat', 'Cherry', 'Cream'], ['Top hat', 'Licorice', 'Cherry'],
           ['Crown', 'Gold', 'Cherry'], ['Chef hat', 'Cream', 'Silver'], ['Cowboy hat', 'Cocoa', 'Gold'], ['Bunny ears', 'Cream', 'Bubblegum'],
           ['Flower crown', 'Bubblegum', 'Butter'], ['Big bow', 'Bubblegum', 'Cherry'], ['Eggshell', 'Cream', 'Mint'], ['Wizard hat', 'Grape', 'Gold']] },
         eyewear: { id: 'eyewear', label: 'Glasses', items: [
-          ['No glasses'], ['Round', 'Liquorice', 'Sky'], ['Hearts', 'Cherry', 'Blush'], ['Stars', 'Gold', 'Lilac'], ['Shades', 'Liquorice', 'Blueberry']] },
+          ['No glasses'], ['Round', 'Licorice', 'Sky'], ['Hearts', 'Cherry', 'Blush'], ['Stars', 'Gold', 'Lilac'], ['Shades', 'Licorice', 'Blueberry']] },
         neck: { id: 'neck', label: 'Neck', items: [
           ['Bare neck'], ['Scarf', 'Cherry', 'Cream'], ['Bow tie', 'Blueberry', 'Gold'], ['Bandana', 'Cherry', 'Cream'], ['Pearls', 'Cream', 'Gold'],
           ['Bell collar', 'Cherry', 'Gold'], ['Flower lei', 'Bubblegum', 'Butter']] },
@@ -1877,7 +1877,7 @@
             });
             box.appendChild(grid);
             var own = function (k) { return function () { var it = w.items[Math.round(api.params[w.id])]; return o.colorIndex(it[k]); }; };
-            nodes.colors = el('div'); nodes.colors.appendChild(dots('Main colour', w.id + 'Color', own(1))); nodes.colors.appendChild(dots('Trim colour', w.id + 'Trim', own(2)));
+            nodes.colors = el('div'); nodes.colors.appendChild(dots('Main color', w.id + 'Color', own(1))); nodes.colors.appendChild(dots('Trim color', w.id + 'Trim', own(2)));
             box.appendChild(nodes.colors);
           } else {
             o.extras.forEach(function (x) { if (x.id === open) x.colors.forEach(function (c) { box.appendChild(dots(c[0], c[1], function () { return c[2] ? c[2](api.params) : 0; })); }); });
@@ -2220,7 +2220,7 @@
       // colours: skin, belly, markings, dorsal fin, flippers, fluke, rim or tips of the flippers, the same for the fluke
       function dye(skin, tummy, patch, fin, flip, fl, edge, rim) { return { skin: hue(skin), tummy: hue(tummy), patch: hue(patch), finPaint: hue(fin || skin), flip: hue(flip || skin), flukePaint: hue(fl || skin), edge: hue(edge || tummy), flukeEdge: hue(rim || edge || tummy) }; }
       var DYES = [
-        dye('Ocean', 'Cream', 'Grape', 0, 0, 0, 0, 'Gold'), dye('Liquorice', 'Cream', 'Cream', 0, 0, 0, 'Tangerine'), dye('Aqua', 'Cream', 'Teal', 0, 'Cream', 'Cream', 'Aqua'),
+        dye('Ocean', 'Cream', 'Grape', 0, 0, 0, 0, 'Gold'), dye('Licorice', 'Cream', 'Cream', 0, 0, 0, 'Tangerine'), dye('Aqua', 'Cream', 'Teal', 0, 'Cream', 'Cream', 'Aqua'),
         dye('Bubblegum', 'Cream', 'Orchid'), dye('Teal', 'Butter', 'Mint', 0, 'Butter', 'Butter', 'Teal'), dye('Lilac', 'Cream', 'Orchid', 0, 0, 0, 'Blush'), dye('Silver', 'Cream', 'Sky'), dye('Grape', 'Blush', 'Lilac', 0, 0, 0, 'Gold')
       ];
       function whale(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
@@ -2275,7 +2275,7 @@
       }
       var page = petPage({
         pet: 'whale', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'tummy', 'patch', 'finPaint', 'flip', 'flukePaint', 'edge', 'flukeEdge'], chest: 'link0', build: buildWhale, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Back', 'skin'], ['Belly and jaw', 'tummy'], ['Markings', 'patch'], ['Dorsal fin', 'finPaint'], ['Flippers', 'flip'], ['Fluke', 'flukePaint'], ['Flipper edges', 'edge'], ['Fluke edges', 'flukeEdge']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Back', 'skin'], ['Belly and jaw', 'tummy'], ['Markings', 'patch'], ['Dorsal fin', 'finPaint'], ['Flippers', 'flip'], ['Fluke', 'flukePaint'], ['Flipper edges', 'edge'], ['Fluke edges', 'flukeEdge']] }],
         shot: function (s) { return { looks: [0, 10, 156, -42, [150, 130, 170]], hat: [0, 32, 70, -4, [70, 60, 150]], eyewear: [4, 16, 62, 0, [150, 34, 70]], neck: [0, 18, 74, -32, [150, 80, 90]], saddle: [0, 20, 88, -64, [150, 110, 60]], tailwear: [0, 14, 76, -92, [130, 120, -50]], hold: [0, 34, 100, -86, [140, 70, -50]] }[s]; }, // centre x, y and height
         surprise: function () {
           var sp = pick([0, 1, 2]);
@@ -2293,7 +2293,7 @@
         title: 'Articulated Whale',
         fileName: 'flexi-whale',
         supportAdvice: 'The whale prints flat as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 170,
         coloredTabs: ['dress'],
         defaultColor: '#3f6fe0',

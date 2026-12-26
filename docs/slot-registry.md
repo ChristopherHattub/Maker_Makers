@@ -279,10 +279,10 @@ Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`
 | stpatricks | St. Patrick's Day | 4 |
 | july4 | Fourth of July | 2 |
 | fidgets | Fidgets & Clickers | 10 |
-| personal | Personalised | 2 |
+| personal | Personalized | 2 |
 | pottery | Pottery | 1 |
 | decor | Home & Decor | 7 |
-| organization | Organisation | 7 |
+| organization | Organization | 7 |
 | toys | Toys & Games | 1 |
 | garden | Garden | 1 |
 | toys | Toys & Games | 3 |
@@ -290,7 +290,7 @@ Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`
 | garden | Garden | planned (empty) |
 | flexi | Articulated Creatures | 23 |
 | animals | Animals & Creatures | 16 |
-| jewelry | Jewellery & Wearables | 3 |
+| jewelry | Jewelry & Wearables | 3 |
 | tabletop | Tabletop & Gaming | 10 |
 | food | Play Food | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.

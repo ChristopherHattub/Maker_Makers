@@ -115,7 +115,7 @@
           slider('Size', 'size', 'Charm size, about (30 is typical)', 'mm', 23, 38, 1, 30),
           slider('Fit on the shoe', 'hole', 'Hole in the shoe (10 is typical)', 'mm', 8, 13, 0.5, 10, { showIf: function () { return true; } }), slider('Fit on the shoe', 'shoe', 'Thickness of the shoe there', 'mm', 2, 8, 0.5, 4),
           slider('Fit on the shoe', 'gap', 'Room around the peg', 'mm', 0.05, 0.4, 0.05, 0.15), slider('Fit on the shoe', 'snap', 'How firmly it clicks', 'mm', 0.1, 0.5, 0.05, 0.25),
-          choice('Print', 'copies', 'How many', ['One', 'A pair', 'Four']), choice('Print', 'make', 'Print', ['The charm', 'Fit test first']),
+          choice('Print', 'copies', 'How many (see the Print tab)', ['One', 'A pair', 'Four']), choice('Print', 'make', 'Print', ['The charm', 'Fit test first']),
           choice('Show', 'show', 'Show it', ['Button beside it', 'Button clicked in'])
         ],
         looks: CHARM_LOOKS,
@@ -128,11 +128,11 @@
           { key: 'mood', label: 'Mood', items: MOODS, show: function (p) { return made(p) && hasFace(p); }, with: Object.assign({ animal: 2 }, CARD), only: ONLY },
           { key: 'hat', label: 'Hat', items: CHARM_HATS, show: function (p) { return made(p) && hasHat(p); }, with: Object.assign({ animal: 2 }, CARD), only: ONLY },
           { key: 'back', label: 'Backing', items: BACKINGS, show: made, with: Object.assign({ animal: 1 }, CARD), only: ONLY },
-          { key: 'copies', label: 'How many', items: ['One', 'A pair', 'Four'], show: made, only: ONLY, with: function (i) { return { card: 3, many: [1, 2, 4][i] }; } },
+          { key: 'copies', label: 'How many (see the Print tab)', items: ['One', 'A pair', 'Four'], show: made, only: ONLY, with: function (i) { return { card: 3, many: [1, 2, 4][i] }; } },
           { key: 'make', label: 'Print', items: ['The charm', 'Fit test first'], with: CARD },
           { key: 'show', label: 'Show it', items: ['Button beside it', 'Button clicked in'], show: function (p) { return made(p) && lettersOf(p).length < 2; }, with: {}, view: [104, 14] }
         ],
-        paints: [['Main colour', 'cMain'], ['Hat', 'cHat'], ['Border or badge', 'cBack'], ['Badge rim', 'cRim'], ['Button', 'cButton']],
+        paints: [['Main color', 'cMain'], ['Hat', 'cHat'], ['Border or badge', 'cBack'], ['Badge rim', 'cRim'], ['Button', 'cButton']],
         own: function (p, k) {
           var n = whichCharm(p), h = hatDone(p), b = Math.round(p.back);
           if (k === 'cMain') return nearest(!made(p) ? '#ffd84d' : n ? MODELS.charm[n].parts[0].c : CANDY[0]);

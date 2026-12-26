@@ -23,7 +23,7 @@
       // colours: skin, belly, markings, dorsal fin, flippers, fluke, rim or tips of the flippers, the same for the fluke
       function dye(skin, tummy, patch, fin, flip, fl, edge, rim) { return { skin: hue(skin), tummy: hue(tummy), patch: hue(patch), finPaint: hue(fin || skin), flip: hue(flip || skin), flukePaint: hue(fl || skin), edge: hue(edge || tummy), flukeEdge: hue(rim || edge || tummy) }; }
       var DYES = [
-        dye('Ocean', 'Cream', 'Grape', 0, 0, 0, 0, 'Gold'), dye('Liquorice', 'Cream', 'Cream', 0, 0, 0, 'Tangerine'), dye('Aqua', 'Cream', 'Teal', 0, 'Cream', 'Cream', 'Aqua'),
+        dye('Ocean', 'Cream', 'Grape', 0, 0, 0, 0, 'Gold'), dye('Licorice', 'Cream', 'Cream', 0, 0, 0, 'Tangerine'), dye('Aqua', 'Cream', 'Teal', 0, 'Cream', 'Cream', 'Aqua'),
         dye('Bubblegum', 'Cream', 'Orchid'), dye('Teal', 'Butter', 'Mint', 0, 'Butter', 'Butter', 'Teal'), dye('Lilac', 'Cream', 'Orchid', 0, 0, 0, 'Blush'), dye('Silver', 'Cream', 'Sky'), dye('Grape', 'Blush', 'Lilac', 0, 0, 0, 'Gold')
       ];
       function whale(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
@@ -78,7 +78,7 @@
       }
       var page = petPage({
         pet: 'whale', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'tummy', 'patch', 'finPaint', 'flip', 'flukePaint', 'edge', 'flukeEdge'], chest: 'link0', build: buildWhale, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Back', 'skin'], ['Belly and jaw', 'tummy'], ['Markings', 'patch'], ['Dorsal fin', 'finPaint'], ['Flippers', 'flip'], ['Fluke', 'flukePaint'], ['Flipper edges', 'edge'], ['Fluke edges', 'flukeEdge']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Back', 'skin'], ['Belly and jaw', 'tummy'], ['Markings', 'patch'], ['Dorsal fin', 'finPaint'], ['Flippers', 'flip'], ['Fluke', 'flukePaint'], ['Flipper edges', 'edge'], ['Fluke edges', 'flukeEdge']] }],
         shot: function (s) { return { looks: [0, 10, 156, -42, [150, 130, 170]], hat: [0, 32, 70, -4, [70, 60, 150]], eyewear: [4, 16, 62, 0, [150, 34, 70]], neck: [0, 18, 74, -32, [150, 80, 90]], saddle: [0, 20, 88, -64, [150, 110, 60]], tailwear: [0, 14, 76, -92, [130, 120, -50]], hold: [0, 34, 100, -86, [140, 70, -50]] }[s]; }, // centre x, y and height
         surprise: function () {
           var sp = pick([0, 1, 2]);
@@ -96,7 +96,7 @@
         title: 'Articulated Whale',
         fileName: 'flexi-whale',
         supportAdvice: 'The whale prints flat as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 170,
         coloredTabs: ['dress'],
         defaultColor: '#3f6fe0',

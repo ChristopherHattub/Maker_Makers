@@ -2,7 +2,7 @@
       // Frog & Toad: tree frog, bullfrog, toad and dart frog
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, UP_BACK, RACK.hold];
-      var PAINTS = { fur: ['Skin', ['Lime', 'Leaf', 'Peach', 'Blueberry']], belly: ['Tummy and throat', ['Cream', 'Butter', 'Cream', 'Sky']], limb: ['Hands and feet', ['Tangerine', 'Leaf', 'Peach', 'Blueberry']], mark: ['Markings', ['Leaf', 'Teal', 'Cocoa', 'Liquorice']], iris: ['Eye rims', ['Cherry', 'Gold', 'Gold', 'Sky']], pad: ['Lily pad and stone', 'Leaf'], bloom: ['Lotus', 'Bubblegum'], bug: ['Fly', 'Liquorice'], tongueHue: ['Long tongue', 'Bubblegum'] };
+      var PAINTS = { fur: ['Skin', ['Lime', 'Leaf', 'Peach', 'Blueberry']], belly: ['Tummy and throat', ['Cream', 'Butter', 'Cream', 'Sky']], limb: ['Hands and feet', ['Tangerine', 'Leaf', 'Peach', 'Blueberry']], mark: ['Markings', ['Leaf', 'Teal', 'Cocoa', 'Licorice']], iris: ['Eye rims', ['Cherry', 'Gold', 'Gold', 'Sky']], pad: ['Lily pad and stone', 'Leaf'], bloom: ['Lotus', 'Bubblegum'], bug: ['Fly', 'Licorice'], tongueHue: ['Long tongue', 'Bubblegum'] };
       // Bodies: sitting like a frog, cross-legged, upright, flat on the tummy.
       function frogBody(pose, w, leg) {
         var q, hind, front;

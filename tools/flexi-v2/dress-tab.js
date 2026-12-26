@@ -122,7 +122,7 @@
             });
             box.appendChild(grid);
             var own = function (k) { return function () { var it = w.items[Math.round(api.params[w.id])]; return o.colorIndex(it[k]); }; };
-            nodes.colors = el('div'); nodes.colors.appendChild(dots('Main colour', w.id + 'Color', own(1))); nodes.colors.appendChild(dots('Trim colour', w.id + 'Trim', own(2)));
+            nodes.colors = el('div'); nodes.colors.appendChild(dots('Main color', w.id + 'Color', own(1))); nodes.colors.appendChild(dots('Trim color', w.id + 'Trim', own(2)));
             box.appendChild(nodes.colors);
           } else {
             o.extras.forEach(function (x) { if (x.id === open) x.colors.forEach(function (c) { box.appendChild(dots(c[0], c[1], function () { return c[2] ? c[2](api.params) : 0; })); }); });

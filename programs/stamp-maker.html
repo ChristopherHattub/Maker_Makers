@@ -1008,7 +1008,7 @@
           { title: 'Icon', show: function () { return state.layout !== 'text'; }, items: iconItems },
           { title: 'Font', show: function () { return state.layout !== 'icon'; }, items: pickItems('font', FONT_IDS.map(function (k) { return [k, FONTDATA[k].label]; })) },
           { title: 'Capitals', show: function () { return state.layout !== 'icon'; }, items: pickItems('caps', [['typed', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']]) },
-          { title: 'Alignment', show: function () { return state.layout !== 'icon' && state.layout !== 'seal'; }, items: pickItems('align', [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']]) },
+          { title: 'Alignment', show: function () { return state.layout !== 'icon' && state.layout !== 'seal'; }, items: pickItems('align', [['center', 'Center'], ['left', 'Left'], ['right', 'Right']]) },
           { title: 'Plate shape', show: function () { return state.layout !== 'seal'; }, items: pickItems('shape', SHAPES) },
           { title: 'Handle', items: pickItems('handle', HANDLES, HANDLE_SHORT) },
           { title: 'Border', items: pickItems('border', BORDERS) },
@@ -1027,7 +1027,7 @@
         sculpt: false,
         tabsFirst: true,
         creaseShading: 35,
-        category: 'PERSONALISED // STAMPS',
+        category: 'PERSONALIZED // STAMPS',
         title: 'Stamp Maker',
         fileName: 'Stamp',
         palette: [
@@ -1043,7 +1043,7 @@
         parameters: [
           { group: 'Lettering', key: 'textHeight', label: 'Letter height (capitals)', unit: ' mm', min: 4, max: 30, step: 0.5, value: 7 },
           { group: 'Lettering', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: -1, max: 6, step: 0.1, value: 0.6 },
-          { group: 'Lettering', key: 'lineSpacing', label: 'Line spacing', unit: '%', min: 100, max: 220, step: 5, value: 150 },
+          { group: 'Lettering', key: 'lineSpacing', label: 'Line spacing', unit: '%', min: 100, max: 220, step: 5, value: 150, showIf: function () { return /\n/.test(String(state.text).trim()); } },
           { group: 'Lettering', key: 'bold', label: 'Boldness (below 0 = thinner)', unit: ' mm', min: -0.4, max: 1.2, step: 0.05, value: 0 },
           { group: 'Icon', key: 'iconSize', label: 'Icon size (longest side)', unit: ' mm', min: 8, max: 60, step: 1, value: 16 },
           { group: 'Icon', key: 'iconGap', label: 'Space between icon and text', unit: ' mm', min: 1, max: 15, step: 0.5, value: 4 },

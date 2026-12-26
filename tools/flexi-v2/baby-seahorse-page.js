@@ -65,7 +65,7 @@
       }
       var page = petPage({
         pet: 'seahorse', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'tummy', 'gemA', 'gemB'], chest: 'chest', build: buildSeahorse, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots and spines', 'gemA'], ['Second spot colour', 'gemB']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots and spines', 'gemA'], ['Second spot color', 'gemB']] }],
         shot: function (s) { return { looks: [30, 42, 150, 20, [-70, 60, 150]], hat: [0, 82, 50, 10, [-60, 40, 120]], eyewear: [0, 71, 42, 14, [-80, 30, 110]], neck: [0, 51, 46, 6, [-70, 25, 110]], saddle: [0, 32, 76, 4, [-90, 30, 90]], tailwear: [42, 6, 60, 62, [10, 90, 60]], hold: [22, 20, 66, 66, [-30, 60, 120]] }[s]; }, // centre x, y and height, then z of the centre and the way to the camera, all in the printed layout before it is centred on the bed
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([0, 0, 1, 2, 3, 4, 5, 6]), crest: pick([0, 1, 2, 3, 4]), body: pick([0, 1, 1, 2, 3]), ridge: pick([0, 1, 2]), fin: pick([0, 0, 1, 2, 3]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]), snout: pick([70, 85, 100, 100, 120]) });
@@ -81,7 +81,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Seahorse',
         fileName: 'flexi-seahorse',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 150,
         coloredTabs: ['dress'],
         defaultColor: '#ffd84d',
@@ -93,7 +93,7 @@
           select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']),
           dial(FACE, 'Head', 'headSize', 'Head size', 90, 115), dial(FACE, 'Head', 'snout', 'Snout length', 50, 130), select(FACE, 'Head', 'crest', 'Crest', CRESTS), select(FACE, 'Head', 'fins', 'Cheek fins', ['Off', 'Small', 'Big']), dial(FACE, 'Head', 'cheeks', 'Cheeks', 0, 100),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 125), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 110), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
-          dial(FACE, 'Pose on screen', 'coil', 'Coil', 30, 100),
+          dial(FACE, 'Pose on screen', 'coil', 'Coil (prints the same)', 30, 100),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.35, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,

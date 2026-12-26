@@ -68,3 +68,7 @@ Each sculpt is a Python function that builds a mesh with Blender (`pip install b
 ## Print notes
 
 Nothing here has been printed. Every look is a closed surface and most print without supports; what the print check still flags is small patches (see `ci/printability-baseline.json`). Print fits (lids, plugs, print-in-place gaps, card slots) are unproven.
+
+## Text boxes
+
+`texts` entries take `showIf(p)` (the box hides while its words do not show) and `on: { key: value }` (settings that typing switches on, for example Firework Burst's middle). A phrase chip fills the box used last and is marked while its phrase is on the model. **Surprise me** leaves the paints alone on pages with words, and on pages with `steady: true` (the pumpkin's glow), so words and faces stay readable.

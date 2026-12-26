@@ -301,11 +301,11 @@
       function s(group, key, label, unit, min, max, step, value, extra) { return Object.assign({ group: group, key: key, label: label, unit: unit, min: min, max: max, step: step, value: value }, extra); }
       var cfg = C.page({
         hint: 'Pick a look, then mix lenses, toppers and arms',
-        build: function (p, draft) { last = build(p, draft); return draft ? last : worn(last, p); },
+        build: function (p, draft) { var made = build(p, draft); if (draft) return made; last = made; return worn(made, p); },
         draw: function (m) { return m.length === 1 ? [{ name: 'arms', color: m[0].color, positions: m[0].positions }] : m.filter(function (e) { return e.name !== 'arms'; }); },
         base: { armLen: 90 },
         rows: [
-          { key: 'theme', label: 'Colours', items: THEMES.map(function (t) { return t[0]; }), with: { top: 1 } },
+          { key: 'theme', label: 'Colors', items: THEMES.map(function (t) { return t[0]; }), with: { top: 1 } },
           { key: 'lens', label: 'Lens shape', items: LENSES },
           { key: 'top', label: 'Topper', items: TOPS },
           { key: 'font', label: 'Lettering', items: FONT_NAMES, with: { top: 14 }, show: function (p) { return Math.round(p.top) === 14; } },

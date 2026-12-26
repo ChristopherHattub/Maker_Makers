@@ -141,15 +141,15 @@
         build: buildFlipper, code: 'MM-050', category: 'DESK // FIDGETS', title: 'Flip-Flop Flipper', fileName: 'Flip_Flop_Flipper', tilt: 58, minFrame: 90, view: [10, 62], openGroups: ['Flipper'], hint: 'Tap the ring to turn it inside out', idle: ['swell'],
         partNames: (function () { var o = {}, s = 'ABCD', i, j; for (j = 0; j < 6; j++) { o['piece' + j] = 'Piece ' + (j + 1); for (i = 0; i < 4; i++) { o['tile' + s[i] + j] = 'Side ' + (i + 1) + ', tile ' + (j + 1); o['mark' + s[i] + j] = 'Side ' + (i + 1) + ', picture ' + (j + 1); o['mark' + s[i] + 'b' + j] = 'Side ' + (i + 1) + ', detail ' + (j + 1); } } return o; })(),
         parameters: [
-          choice('Flipper', 'pics', 'Pictures', PIC_NAMES), choice('Flipper', 'set', 'Colour set', PALETTE_NAMES), slider('Flipper', 'size', 'Piece length (hinge to hinge)', ' mm', 34, 56, 1, 42), slider('Flipper', 'ratio', 'Slimness (hinge length / length)', '', 0.42, 0.49, 0.01, 0.46, { format: function (v) { return Math.round(v * 100) + '%'; } }), slider('Flipper', 'pic', 'Picture size', '%', 60, 110, 5, 100),
+          choice('Flipper', 'pics', 'Pictures', PIC_NAMES), choice('Flipper', 'set', 'Color set', PALETTE_NAMES), slider('Flipper', 'size', 'Piece length (hinge to hinge)', ' mm', 34, 56, 1, 42), slider('Flipper', 'ratio', 'Slimness (hinge length / length)', '', 0.42, 0.49, 0.01, 0.46, { format: function (v) { return Math.round(v * 100) + '%'; } }), slider('Flipper', 'pic', 'Picture size', '%', 60, 110, 5, 100),
           slider('Hinges', 'hinge', 'Hinge size (radius)', ' mm', 2.8, 4, 0.1, 3.2), slider('Hinges', 'pin', 'Pin (1.75 = a piece of filament)', ' mm', 1.5, 3, 0.05, 1.75)
         ],
         plate: true, extra: { embedPrint: true, printCheckOptions: { bridgeGap: 0 } },
         looks: [
           look('Moody ring', {}), look('Animal friends', { pics: 1, set: 5 }), look('Four seasons', { pics: 2, set: 1, cA: C.pink, cB: C.orange, cC: C.caramel, cD: C.sky }), look('Space trip', { pics: 3, set: 6, cMark: C.lemon }), look('Weather wheel', { pics: 4, set: 0, cA: C.orange, cB: C.sky, cC: C.grape, cD: C.blue }), look('Card shark', { pics: 5, set: 1, cA: C.cherry, cB: C.ink, cC: C.cherry, cD: C.ink, cBody: C.snow }),
-          look('Pet parade', { pics: 6, set: 3 }), look('Counting ring', { pics: 7, set: 1 }), look('Love loop', { pics: 8, set: 3, cA: C.cherry, cB: C.pink, cC: C.berry, cD: C.lilac, cBody: C.snow }), look('Colour magic', { pics: 9, set: 1, cBody: C.ink }), look('Deep sea', { pics: 6, set: 2 }), look('Clockmaker', { pics: 9, set: 7 })
+          look('Pet parade', { pics: 6, set: 3 }), look('Counting ring', { pics: 7, set: 1 }), look('Love loop', { pics: 8, set: 3, cA: C.cherry, cB: C.pink, cC: C.berry, cD: C.lilac, cBody: C.snow }), look('Color magic', { pics: 9, set: 1, cBody: C.ink }), look('Deep sea', { pics: 6, set: 2 }), look('Clockmaker', { pics: 9, set: 7 })
         ],
-        cats: [{ key: 'pics', label: 'Pictures', items: PIC_NAMES, view: [10, 66] }, { key: 'set', label: 'Colour sets', items: PALETTE_NAMES, view: [10, 66], with: { pics: 9 } }],
+        cats: [{ key: 'pics', label: 'Pictures', items: PIC_NAMES, view: [10, 66] }, { key: 'set', label: 'Color sets', items: PALETTE_NAMES, view: [10, 66], with: { pics: 9 } }],
         paints: [['Pieces', 'cBody'], ['Side 1', 'cA'], ['Side 2', 'cB'], ['Side 3', 'cC'], ['Side 4', 'cD'], ['Pictures', 'cMark']],
         own: function (p, k) { var s = PALETTES[p.set]; return k === 'cBody' ? s[2] : k === 'cMark' ? C.snow : s[1]['ABCD'.indexOf(k[1])]; },
         react: { pics: ['swell', null, ['star', 'heart']], set: ['hop', /^t/, ['spark'], 0.05], size: ['swell'] },

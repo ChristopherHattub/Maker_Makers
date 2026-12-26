@@ -68,7 +68,7 @@
         modelTitle: 'Track options',
         openGroups: ['Road', 'Bridges and joints'],
         hidePresets: true,
-        minFrame: 200,
+        minFrame: 200, keepView: false,
         palette: [['Asphalt', '#3b4460'], ['Race Orange', '#ff6b2c'], ['Cream', '#fff4e2'], ['Teal', '#19a7c9'], ['Cherry Red', '#e23b3b'], ['Sunny Yellow', '#ffc53a'], ['Grass Green', '#3fae5a'], ['Midnight', '#23283a']].map(function (p) { return { name: p[0], color: p[1] }; }),
         partNames: ROLE_NAMES,
         parameters: [

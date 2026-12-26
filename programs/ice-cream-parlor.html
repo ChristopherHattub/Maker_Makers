@@ -391,7 +391,7 @@
       // Flat outlines use (u, v) seen from above: u is x, v is -z, counter-clockwise.
       // =======================================================================
       // The paint box. Looks and settings refer to these by index, -1 means "the style's own colour".
-      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon grey', '#8d94a3'],
+      var COLORS = [['Ivory', '#f4ead4'], ['Onyx', '#2f3340'], ['Walnut', '#8a5a3a'], ['Oak', '#c99559'], ['Gold', '#f0b93a'], ['Silver', '#c3cbd6'], ['Copper', '#c8764a'], ['Dungeon gray', '#8d94a3'],
         ['Dragon red', '#d8433f'], ['Ember', '#f5822f'], ['Sunny', '#ffd84d'], ['Moss', '#7fae4d'], ['Forest', '#2f7d4f'], ['Mint', '#8fdcc0'], ['Teal', '#1f9aa3'], ['Sky', '#7cc4f2'],
         ['Royal blue', '#3866d0'], ['Midnight', '#2c3a73'], ['Arcane violet', '#8a5be0'], ['Lilac', '#c5a8f2'], ['Rose', '#ff8fb0'], ['Wine', '#8c2f4b'], ['Sand', '#e6cc96'], ['Snow', '#ffffff']];
       var C = { ivory: 0, onyx: 1, walnut: 2, oak: 3, gold: 4, silver: 5, copper: 6, grey: 7, red: 8, ember: 9, sunny: 10, moss: 11, forest: 12, mint: 13, teal: 14, sky: 15, blue: 16, midnight: 17, violet: 18, lilac: 19, rose: 20, wine: 21, sand: 22, snow: 23 };
@@ -737,10 +737,11 @@
         var e = list, stop = list, pass = 0;
         while (e.p !== e.n) {
           var a = e.p, c = e.n;
-          if (isEar(e) || (pass === 1 && area(a, e, c) > 0 && !crosses(a, c)) || pass > 1) { out.push(a.i, e.i, c.i); drop(e); e = pass ? c : c.n; stop = e; pass = 0; continue; }
+          if (isEar(e) || (pass === 1 && (level(a, e, c) || (area(a, e, c) > 0 && !crosses(a, c)))) || pass > 1) { out.push(a.i, e.i, c.i); drop(e); e = pass ? c : c.n; stop = e; pass = 0; continue; }
           e = c;
           if (e === stop) pass++;
         }
+        function level(a, e, c) { return Math.abs(area(a, e, c)) < 1e-9 && (e.x - a.x) * (c.x - e.x) + (e.y - a.y) * (c.y - e.y) >= 0; } // a corner on a straight line: nothing to cut off
         function crosses(a, c) { for (var q = c.n; q.n !== a; q = q.n) if (area(a, c, q) * area(a, c, q.n) < 0 && area(q, q.n, a) * area(q, q.n, c) < 0) return true; return false; }
         return { pts: pts, tris: out };
       }
@@ -796,9 +797,10 @@
       function boxOf(x0, y0, z0, x1, y1, z1) { return prism([{ outer: [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]], holes: [] }], y0, y1); }
 
       // ---- Letters: Archivo Black (SIL OFL 1.1), the same outlines as the Text Generator ----
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
       function letters(text, size, width) { // [{ outer, holes }] with capitals `size` mm high, centred, shrunk to fit `width`
         var out = [], pen = 0, k;
-        String(text || '').slice(0, 24).split('').forEach(function (ch) {
+        plainLetters(text || '').slice(0, 24).split('').forEach(function (ch) {
           var g = FONT.g[ch] || FONT.g[ch.toUpperCase()];
           if (!g) { pen += FONT.cap * 0.4; return; }
           var loops = [], cur = null, x = 0, y = 0;
@@ -827,7 +829,7 @@
       // Play food pantry (source: tools/food-v2/pantry.js): what every food generator shares. Faces and icing that follow a surface,
       // hats, little arms and feet, sprinkles, drips, bites and plates. Shapes are distance functions f(x, y, z), y up, the face looks along +z.
       // =======================================================================
-      [['Cream', '#fff1d6'], ['Liquorice', '#3a2630'], ['Cocoa', '#7a472c'], ['Golden', '#e3a04e'], ['Custard', '#f9cc58'], ['Dough', '#f2c98c'], ['Toast', '#b86f36'], ['Nori', '#27382f'],
+      [['Cream', '#fff1d6'], ['Licorice', '#3a2630'], ['Cocoa', '#7a472c'], ['Golden', '#e3a04e'], ['Custard', '#f9cc58'], ['Dough', '#f2c98c'], ['Toast', '#b86f36'], ['Nori', '#27382f'],
         ['Berry red', '#ec4453'], ['Orange', '#ff9a3c'], ['Lemon', '#ffe15a'], ['Lime', '#a6d152'], ['Leaf', '#57ad4f'], ['Mint', '#a2e5c9'], ['Salmon', '#ff8c6b'], ['Sky', '#8fd2f7'],
         ['Blueberry', '#5670cf'], ['Grape', '#8357bd'], ['Lilac', '#ceb2f4'], ['Peach', '#ffc3a0'], ['Bubblegum', '#ff93b8'], ['Cherry', '#b41c3e'], ['Mushroom', '#d8bd9c'], ['Sugar', '#ffffff']].forEach(function (c, i) { COLORS[i] = c; });
       C = { cream: 0, ink: 1, cocoa: 2, golden: 3, custard: 4, dough: 5, toast: 6, nori: 7, red: 8, orange: 9, lemon: 10, lime: 11, leaf: 12, mint: 13, salmon: 14, sky: 15, blue: 16, grape: 17, lilac: 18, peach: 19, pink: 20, cherry: 21, tan: 22, sugar: 23 };
@@ -942,6 +944,7 @@
         return {};
       }
       // f: skin, F: decal frame, s: half the distance between the eyes in mm. o.deep: how far it goes in, o.light: pale eyes for dark food
+      function dim(c) { return parseInt(c.slice(1, 3), 16) * 0.3 + parseInt(c.slice(3, 5), 16) * 0.59 + parseInt(c.slice(5, 7), 16) * 0.11 < 92; } // too dark for a dark face
       Cook.prototype.face = function (bone, f, F, s, kind, key, o) {
         kind = Math.round(kind); o = o || {};
         if (!kind) return this;
@@ -1323,10 +1326,28 @@
         } });
         return e;
       }
+      // Which colour settings (q.probe: their keys) change anything on this model? First all at once in made-up colours, then the ones that did not show up one by one.
+      function coloursIn(build, q) {
+        var n = COLORS.length, found = [], plain;
+        function hues(v) { return build(Object.assign({}, q.p, v), true).entries.map(function (e) { return e.name + e.color; }).join(); }
+        try {
+          var all = {};
+          q.probe.forEach(function (k, i) { COLORS.push(['probe', '#' + (0x3a0b17 + i * 0x0b1d2f).toString(16)]); all[k] = n + i; });
+          var seen = hues(all);
+          q.probe.forEach(function (k, i) {
+            if (seen.indexOf(COLORS[n + i][1]) >= 0) { found.push(k); return; }
+            var one = {}; one[k] = n + i;
+            if (hues(one) !== (plain = plain || hues({}))) found.push(k);
+          });
+        } catch (e) { found = q.probe; }
+        COLORS.length = n;
+        return { used: found, key: q.key };
+      }
       // ---- in the worker ---- A mesh the page already has from the last answer is only named (`id`), not sent again.
       function serve(build) {
         var ids = new WeakMap(), count = 0, had = {};
         self.onmessage = function (ev) {
+          if (ev.data.probe) { self.postMessage(coloursIn(build, ev.data)); return; }
           var q = ev.data, r = pack(build(q.p, q.draft)), at = r.off.join(), now = {}, move = [];
           r.seq = q.seq; r.p = q.p; r.draft = q.draft;
           r.entries.forEach(function (e) {
@@ -1350,6 +1371,7 @@
         function send(q) { busy = true; w.postMessage(q); }
         w.onmessage = function (ev) {
           var r = ev.data, now = {};
+          if (r.used) { busy = false; if (next) { var w0 = next; next = null; send(w0); } got(r); return; }
           r.entries.forEach(function (e) { e.mesh = now[e.id] = e.mesh || now[e.id] || have[e.id]; });
           have = now; busy = false;
           if (next) { var q = next; next = null; send(q); }
@@ -1453,17 +1475,9 @@
           } catch (e) { sound = false; }
         }
         function picked(id) { var b = document.getElementById(id); return b && b.getAttribute('aria-selected') === 'true'; }
-        var framedSpan = 0; // the size the camera was last set for: several small steps in a row must add up to a refit
-        function refit(r) { // one die or a whole set: keep about the same amount of room around it
-          var k = r.span / (framedSpan || rig.span), c = env.camera.position, o = env.controls.target, m = [(r.all[0] + r.all[3]) / 2, (r.all[1] + r.all[4]) / 2, (r.all[2] + r.all[5]) / 2];
-          if ((k < 1.25 && k > 0.8) || picked('mm-tab-print')) { framedSpan = framedSpan || rig.span; return; }
-          framedSpan = r.span;
-          c.set(m[0] + (c.x - o.x) * k, m[1] + (c.y - o.y) * k, m[2] + (c.z - o.z) * k); o.set(m[0], m[1], m[2]); env.controls.update();
-        }
         function raise() { // flat things are better seen from above: the front view opens tilted by rig.tilt degrees
           var c = env.camera.position, o = env.controls.target, z = c.z - o.z, y = c.y - o.y;
           if (!rig.tilt || Math.abs(c.x - o.x) > 1e-6 || Math.abs(y - 0.2 * z) > z * 1e-5) return;
-          framedSpan = rig.span;
           var d = Math.hypot(y, z), a = rig.tilt / 360 * TAU;
           c.set(o.x, o.y + d * Math.sin(a), o.z + d * Math.cos(a)); env.controls.update();
         }
@@ -1532,7 +1546,7 @@
         }
         return {
           start: start, frame: frame, editing: editing, play: play, burst: burst, say: say, knock: knock, live: function () { return !!env && !!rig; }, ease: ease, back: back, bounce: bounce, turn: function (m, p, o) { return turn(m, p, Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 1, fat: 0 }, o), 1); },
-          setRig: function (r) { if (rig && env) refit(r); rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
+          setRig: function (r) { rig = r; }, onTick: function (f) { tick = f; }, env: function () { return env; },
           props: function () { if (!extras && env) { extras = new T.Group(); env.scene.add(extras); } return extras; }, // things that are only there for show
           lively: function (v) { if (v !== undefined) { lively = v; acts = []; } return lively; },
           sound: function (v) { if (v !== undefined) sound = v; return sound; }
@@ -1545,7 +1559,7 @@
       // o: { looks: [{ label, values }], cats: [{ key, label, items, show(params), only: RegExp of the pieces to draw, with: extra params, view }],
       //      paints: [[label, param key]], own(params, key): colour index of the style itself, base(): params, picture(params, got), sheet: url, surprise() }
       function styleTab(o) {
-        var api = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
+        var api = null, live = null, nodes = {}, pics = {}, queue = [], waiting = [], shooter = null;
         var SIDE = 176, COLS = 8, sheet = null, list = null; // sheet: null until asked for, then 'wait', an image, or false
         function el(tag, cls, text, on) {
           var n = document.createElement(tag);
@@ -1571,7 +1585,9 @@
             if (cat.only && !cat.only.test(e.name)) return;
             var g = new T.BufferGeometry(), p = e.mesh.position, i;
             g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(e.mesh.normal, 3)); g.setIndex(new T.BufferAttribute(e.mesh.index, 1));
-            s.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
+            var own = o.cardColors && o.cardColors(e, r); // a page may colour the dots of a piece itself, such as a lithophane lit from behind
+            if (own) g.setAttribute('color', new T.BufferAttribute(own, 3));
+            s.add(new T.Mesh(g, own ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.MeshStandardMaterial({ color: e.color, roughness: 0.8 })));
             for (i = 0; i < p.length; i += 9) { q.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(inv); lo[0] = Math.min(lo[0], q.x); hi[0] = Math.max(hi[0], q.x); lo[1] = Math.min(lo[1], q.y); hi[1] = Math.max(hi[1], q.y); }
           });
           var h = Math.max(hi[0] - lo[0], hi[1] - lo[1], 1) * 0.54, x = (lo[0] + hi[0]) / 2, y = (lo[1] + hi[1]) / 2;
@@ -1647,14 +1663,14 @@
           });
           o.cats.forEach(function (w) {
             var s = row(w.label, w);
-            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
+            w.items.forEach(function (it, i) { s.appendChild(card(it, w.key + i, function () { var n = {}; n[w.key] = i; if (w.key === 'scheme') o.paints.forEach(function (c) { n[c[1]] = -1; }); api.setParams(n); }, function () { return Math.round(api.params[w.key]) === i; })); });
           });
           if (o.paints && o.paints.length) { // pages without per-part colours (the holiday kit) have no Colours section
             var col = el('section', 'mm-dress-sec');
-            col.appendChild(el('span', 'mm-dress-label', 'Colours'));
-            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colours', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
+            col.appendChild(el('span', 'mm-dress-label', 'Colors'));
+            col.appendChild(el('button', 'mm-btn mm-btn--block', 'Use the style\'s own colors', function () { var v = {}; o.paints.forEach(function (c) { v[c[1]] = -1; }); api.setParams(v); }));
             var sp = el('div'); sp.style.height = '0.8rem'; col.appendChild(sp);
-            o.paints.forEach(function (c) { col.appendChild(dots(c[0], c[1])); });
+            nodes.paints = o.paints.map(function (c) { var d = dots(c[0], c[1]); d.key = c[1]; col.appendChild(d); return d; });
             box.appendChild(col);
           }
           sync();
@@ -1663,6 +1679,7 @@
           if (!nodes.box) return;
           (nodes.secs || []).forEach(function (s) { s.hidden = !!s.cat && !shown(s.cat); });
           each(nodes.box, function (b) { if (b.sync) b.sync(); });
+          (nodes.paints || []).forEach(function (d) { d.hidden = !!live && live.indexOf(d.key) < 0; });
         }
         return {
           tab: { id: 'styles', label: 'Styles', hint: o.hint || 'Tap the model to play with it',
@@ -1684,7 +1701,7 @@
               setTimeout(open1, 0); if (btn) btn.addEventListener('click', open1); // the first tab: drawn as the page opens
               sync();
             } },
-          sync: sync, cards: cards
+          sync: sync, used: function (keys) { live = keys; sync(); }, cards: cards, want: want // want(key, node): puts a picture of the sheet on a node of the page's own
         };
       }
       // =======================================================================
@@ -1696,7 +1713,7 @@
       function choice(group, key, label, options, value, extra) { return Object.assign({ group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: value || 0, options: options }, extra); }
       // o: { build, code, category, title, fileName, defaultColor, partNames, parameters, presets: extra ones, looks, cats, paints, own, view, hint, minFrame, openGroups,
       //   react: { setting: [move, bones (RegExp or function(params)), sprites, order] }, idle: moves, tap(bone, api, view), tick: Stage.onTick handler,
-      //   plate: true when the print layout differs (L.print from build), surprise(): values, table: size factor, tilt: degrees the front view looks down, extra: more config fields }
+      //   plate: true when the print layout differs (L.print from build), pieces: true to print check each of them on its own fine grid, surprise(): values, table: size factor, ownColours: true when the page shows its colours itself, styled(style tab): called once, tilt: degrees the front view looks down, extra: more config fields }
       function tabletopPage(o) {
         var state = null, pending = [], view = null, cache = null, defaults = {}, style, started = null, dragging = false;
         // Every option list gets picture cards in the Styles tab (the ones without a hand-made entry in o.cats are added here) and leaves the Parametric tab, which keeps only the sliders.
@@ -1704,7 +1721,7 @@
         cats.forEach(function (c) { carded[c.key] = true; });
         o.parameters.forEach(function (p) { if (p.options && !carded[p.key]) { carded[p.key] = true; cats.push({ key: p.key, label: p.label, items: p.options, show: p.showIf }); } });
         var shaped = o.parameters.map(function (p) { if (!carded[p.key]) return p; return Object.assign({}, p, { showIf: never }); });
-        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colours', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
+        var params = shaped.concat(o.paints.map(function (c) { return { group: 'Colors', tab: 'styles', key: c[1], label: c[0], unit: '', min: -1, max: COLORS.length - 1, step: 1, value: -1, showIf: never }; }));
         params.forEach(function (p) { defaults[p.key] = p.value; });
         function bonesOf(which) { var l = Object.keys(view.box); if (typeof which === 'function') which = which(state); return which ? l.filter(function (b) { return which.test(b); }) : l; }
         function react(p) { // edits never move the model: the reactions wait until the visitor has stopped editing
@@ -1745,11 +1762,20 @@
         }
         // In the browser two background builders do the work: one makes the finished model, the other quick rough ones while a slider is held.
         var asked0 = 0, slow = 0, fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true };
+        var asking = '', paintKeys = o.paints.map(function (c) { return c[1]; });
+        function probe(p) { // colour rows of pieces this model does not have are hidden
+          var v = Object.assign({}, p); paintKeys.forEach(function (k) { delete v[k]; });
+          var key = JSON.stringify(v);
+          if (!rough || !paintKeys.length || key === asking || dragging) return;
+          asking = key; rough.ask({ probe: paintKeys, key: key, p: p });
+        }
         function got(r) {
+          if (r.used) { if (r.key === asking) style.used(r.used); return; }
           if (!r.draft && r.seq === seq) slow = performance.now() - asked0; // models that take long show a rough one first
           if (r.seq < shown.seq || (r.seq === shown.seq && !shown.draft)) return; // something newer or better is on screen
           shown = { seq: r.seq, key: JSON.stringify(r.p), draft: r.draft };
           later(adopt(r), r.seq === seq && !r.draft);
+          if (r.seq === seq && !r.draft) probe(r.p);
         }
         function failed() { if (fine || rough) { fine = rough = null; shown.draft = true; started.rebuild(); } } // from now on it is built on the page
         function buildLater(p, api, done) {
@@ -1778,7 +1804,7 @@
         }
         var drawer = null, asked = null; // the builder for pictures that are not on the sheet
         style = styleTab({
-          looks: o.looks, cats: cats, paints: o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, sheet: '../assets/style-cards/' + PAGE + '.webp',
+          looks: o.looks, cats: cats, paints: o.ownColours ? [] : o.paints, own: o.own, hint: o.hint, view: o.view, lookOnly: o.lookOnly, cardColors: o.cardColors, sheet: '../assets/style-cards/' + PAGE + '.webp',
           base: function () { return Object.assign({}, defaults); },
           picture: function (p, got) { // without got: at once and in full detail, for the sheet
             var here = function (draft) { var r = pack(o.build(p, draft)); r.entries.forEach(function (e) { e.mesh = placedMesh(e.tris, r.off); }); return r; };
@@ -1801,7 +1827,9 @@
           Stage.play('hop', [b]); Stage.burst(['star'], b, 5); Stage.knock([520]);
         }
         style.tab.onPick = tap;
+        if (o.styled) o.styled(style);
         if (o.tick) Stage.onTick(o.tick);
+        if (o.hold) o.hold(function (on) { if (dragging === on) return; dragging = on; if (!on && started) started.rebuild(); }); // for a page with a drag of its own: rough models while it lasts
         window.MM_STYLE_CARDS = style.cards; // for tools/tabletop-v2/cards.mjs
         var cfg = {
           code: o.code, category: o.category, title: o.title, fileName: o.fileName, printerLink: '../index.html#map-screen', customStage: true, easyDraw: true, minFrame: o.minFrame || 90, coloredTabs: ['styles'], tabsFirst: true, modelSecond: true, hidePresets: true,
@@ -1819,7 +1847,7 @@
           return list.filter(function (e) { return to[e.bone] !== null; }).map(function (e) { // null: left out of this print
             var m = to[e.bone] || [[0, 0, 0]], t = e.positions.slice();
             for (var i = 0; i < t.length; i += 3) { t[i] -= off[0]; t[i + 1] -= off[1]; t[i + 2] -= off[2]; } // back to build() coordinates
-            return { name: e.name, positions: shift(t, m[0], m[1], m[2], m[3]) };
+            return Object.assign({ name: e.name, positions: shift(t, m[0], m[1], m[2], m[3]) }, o.pieces && { piece: e.bone });
           });
         };
         return Object.assign(cfg, o.extra);
@@ -1874,7 +1902,7 @@
       function scoops(p) { return Math.round(p.treat) === 0; }
       function chosen(k) { return function (p) { return p[k] > 0; }; }
       var PARAMS = [
-        choice('Ice cream', 'treat', 'Treat', TREATS), slider('Ice cream', 'scoops', 'Scoops', '', 1, 4, 1, 2, { slider: true, showIf: scoops }), choice('Ice cream', 'mix', 'Flavours', MIXES, 0, { showIf: function (p) { return [3, 5].indexOf(Math.round(p.treat)) < 0; } }), slider('Ice cream', 'size', 'Size', ' mm', 34, 76, 1, 50), slider('Ice cream', 'swirls', 'Swirls', '', 2, 6, 1, 4, { slider: true, showIf: function (p) { return Math.round(p.treat) === 1; } }), slider('Ice cream', 'swirlH', 'Swirl height', '×', 0.75, 1.2, 0.05, 0.95, { showIf: function (p) { return Math.round(p.treat) === 1; } }),
+        choice('Ice cream', 'treat', 'Treat', TREATS), slider('Ice cream', 'scoops', 'Scoops', '', 1, 4, 1, 2, { slider: true, showIf: scoops }), choice('Ice cream', 'mix', 'Flavors', MIXES, 0, { showIf: function (p) { return [3, 5].indexOf(Math.round(p.treat)) < 0; } }), slider('Ice cream', 'size', 'Size', ' mm', 34, 76, 1, 50), slider('Ice cream', 'swirls', 'Swirls', '', 2, 6, 1, 4, { slider: true, showIf: function (p) { return Math.round(p.treat) === 1; } }), slider('Ice cream', 'swirlH', 'Swirl height', '×', 0.75, 1.2, 0.05, 0.95, { showIf: function (p) { return Math.round(p.treat) === 1; } }),
         choice('Cone', 'hold', 'Cone or cup', HOLDERS, 0, { showIf: cone }), slider('Cone', 'tall', 'Cone or pop length', '×', 0.75, 1.25, 0.05, 1), choice('Cone', 'way', 'Put together', WAYS, 0, { showIf: cone }), choice('Ice cream', 'bitten', 'Bite', ['Whole', 'One bite'], 0, { showIf: function (p) { return [2, 3].indexOf(Math.round(p.treat)) >= 0; } }),
         choice('Ice cream', 'face', 'Face', FACES, 1), slider('Ice cream', 'faceSize', 'Face size', '×', 0.7, 1.2, 0.05, 1, { showIf: hasFace }), choice('Ice cream', 'who', 'Who has a face', WHO, 0, { showIf: function (p) { return scoops(p) && p.scoops > 1 && p.face > 0; } }), choice('Ice cream', 'hat', 'Hat', HATS, 0, { showIf: cone }), slider('Ice cream', 'hatSize', 'Hat size', '×', 0.7, 1.4, 0.05, 1, { showIf: function (p) { return cone(p) && p.hat > 0; } }), choice('Ice cream', 'limbs', 'Arms and feet', LIMBS, 0, { showIf: function (p) { return cone(p) && p.hold > 1; } }),
         choice('Toppings', 'sauce', 'Sauce', SAUCES, 0, { showIf: cone }), slider('Toppings', 'drips', 'Drip length', '×', 0, 1.4, 0.1, 1, { showIf: function (p) { return cone(p) && p.sauce > 0; } }), choice('Toppings', 'sprinkles', 'Sprinkles', SPRINKLES), slider('Toppings', 'count', 'Sprinkle count', '', 10, 120, 5, 50, { showIf: chosen('sprinkles') }), choice('Toppings', 'extra', 'On top', EXTRAS, 1, { showIf: cone }), choice('Toppings', 'bits', 'Bits in the ice cream', BITS, 0, { showIf: scoops }), choice('Ice cream', 'plate', 'Served on', PLATES, 0, { showIf: cone })
@@ -1884,7 +1912,7 @@
         partNames: { cone: 'Cone or cup', stripes: 'Cup stripes', stand: 'Cone stand', ice: 'Ice cream', bits: 'Bits', sauce: 'Sauce', cherry: 'Cherry', cherryStem: 'Cherry stem', stick: 'Stick', stickTwo: 'Wafer stripe', cookie: 'Cookie', cookieChips: 'Cookie chips', pick: 'Heart pick', pickHeart: 'Heart', peg: 'Peg', grooves: 'Pop pattern', shell: 'Chocolate coating', pads: 'Paw pads', white: 'White layer', green: 'Green layer', pips: 'Pips' }, parameters: PARAMS, paints: PAINTS,
         looks: looksOf(PARAMS, PAINTS, [['Double scoop', {}], ['Soft serve', { treat: 1, face: 3, extra: 0, hold: 2 }], ['Popsicle', { treat: 2, mix: 2, face: 1 }], ['Sundae', { hold: 4, scoops: 2, sauce: 1, sprinkles: 1, face: 2, extra: 2 }], ['Kitty cone', { scoops: 1, hat: 9, face: 5, mix: 3, extra: 0 }], ['Choc bar', { treat: 3, face: 4, bitten: 1 }], ['Paw pop', { treat: 4, face: 0, mix: 6 }], ['Melon pop', { treat: 5, face: 1 }],
           ['Tall tower', { scoops: 4, mix: 2, who: 1, face: 1, extra: 1 }], ['Mint chip cup', { hold: 3, mix: 1, bits: 1, face: 10, extra: 4 }], ['Unicorn swirl', { treat: 1, mix: 6, hat: 12, face: 3, sprinkles: 4, extra: 0, hold: 0 }], ['Strawberry drip', { scoops: 1, sauce: 2, mix: 7, face: 7, sprinkles: 3, extra: 0 }], ['Bunny cup', { hold: 3, scoops: 1, hat: 10, face: 1, mix: 7, extra: 0, limbs: 2 }], ['Holiday cone', { mix: 4, face: 12, extra: 5, sprinkles: 0 }], ['Cookies and cream', { mix: 7, bits: 2, extra: 4, face: 8, sauce: 1 }], ['Birthday cup', { hold: 3, hat: 5, sprinkles: 1, scoops: 1, mix: 6, face: 2, extra: 0, plate: 2 }]]),
-        cats: [{ key: 'treat', label: 'Treats', items: TREATS }, { key: 'hold', label: 'Cones and cups', items: HOLDERS, show: cone, with: { scoops: 1 } }, { key: 'mix', label: 'Flavours', items: MIXES, show: function (p) { return [3, 5].indexOf(Math.round(p.treat)) < 0; }, with: { scoops: 3, extra: 0 } }, { key: 'sauce', label: 'Sauce', items: SAUCES, show: cone, with: { scoops: 1, extra: 0 } }, { key: 'extra', label: 'On top', items: EXTRAS, show: cone, with: { scoops: 1 } }, { key: 'sprinkles', label: 'Sprinkles', items: SPRINKLES, with: { scoops: 1, extra: 0 }, view: [14, 30] }, { key: 'bits', label: 'Bits', items: BITS, show: scoops, with: { scoops: 1, extra: 0, mix: 7 } }],
+        cats: [{ key: 'treat', label: 'Treats', items: TREATS }, { key: 'hold', label: 'Cones and cups', items: HOLDERS, show: cone, with: { scoops: 1 } }, { key: 'mix', label: 'Flavors', items: MIXES, show: function (p) { return [3, 5].indexOf(Math.round(p.treat)) < 0; }, with: { scoops: 3, extra: 0 } }, { key: 'sauce', label: 'Sauce', items: SAUCES, show: cone, with: { scoops: 1, extra: 0 } }, { key: 'extra', label: 'On top', items: EXTRAS, show: cone, with: { scoops: 1 } }, { key: 'sprinkles', label: 'Sprinkles', items: SPRINKLES, with: { scoops: 1, extra: 0 }, view: [14, 30] }, { key: 'bits', label: 'Bits', items: BITS, show: scoops, with: { scoops: 1, extra: 0, mix: 7 } }],
         own: function (p, k) { var t = Math.round(p.treat); return { cScoop: t === 3 ? C.cream : t === 5 ? C.red : MIX_COLORS[Math.round(p.mix)][t === 1 || t === 4 ? 2 : 0], cCone: t > 1 ? C.dough : [C.golden, C.toast, C.dough, C.sky, C.sugar][Math.round(p.hold)], cSauce: t === 3 ? C.cocoa : SAUCE_OWN[Math.round(p.sauce)], cStand: C.pink }[k]; },
         idle: ['wobble', 'nod', 'hop'], react: { treat: ['drop', null, ['star', 'heart'], 0.06], scoops: ['drop', /^scoop/, ['star'], 0.12], hold: ['hop', /^(cone|stand)/, ['star']], mix: ['wobble', /^(scoop|pop)/, ['drop']], sauce: ['nod', /^scoop/, ['drop']], extra: ['nod', /^scoop/, ['heart', 'star']], sprinkles: ['spin', /^(scoop|pop)/, ['star', 'spark']], bits: ['spin', /^scoop/, ['spark']], way: ['drop', null, ['star'], 0.12], bitten: ['wobble', null, ['heart']], swirls: ['spin'], swirlH: ['swell'], tall: ['swell'], who: ['nod', null, ['heart']] },
         tap: function (b, api, view) { var l = Object.keys(view.box).filter(function (q) { return /^(cone|scoop|pop)/.test(q); }); Stage.play('wobble', l, 0.06); Stage.burst(['heart', 'star', 'drop'], b, 8); Stage.knock([660, 780, 880]); Stage.say(pickOne(['Brrr!', 'So cool!', 'Sweet!', 'Ice to meet you!']), l[l.length - 1]); return true; },

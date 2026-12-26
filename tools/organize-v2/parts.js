@@ -120,7 +120,8 @@
       // ---- Words ---- A name is kept in twelve hidden number settings (t0..t11), so looks, undo and the Workshop carry it like any other setting.
       var NAME_LEN = 12;
       function readName(p) { var s = ''; for (var i = 0; i < NAME_LEN; i++) { var c = Math.round(p['t' + i] || 0); if (!c) break; s += LETTER_CHARS[c - 1] || ' '; } return s.replace(/\s+$/, ''); }
-      function nameValues(s) { var v = {}; for (var i = 0; i < NAME_LEN; i++) { var c = i < s.length ? LETTER_CHARS.indexOf(s[i]) : -2; v['t' + i] = c >= 0 ? c + 1 : c === -1 ? LETTER_CHARS.length + 1 : 0; } return v; }
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
+      function nameValues(s) { s = plainLetters(s); var v = {}; for (var i = 0; i < NAME_LEN; i++) { var c = i < s.length ? LETTER_CHARS.indexOf(s[i]) : -2; v['t' + i] = c >= 0 ? c + 1 : c === -1 ? LETTER_CHARS.length + 1 : 0; } return v; }
       function words(text, font, h, maxW) { // { f, w, h } a flat outline centred on 0, cap height h or smaller to fit maxW
         var k = h / 100, x = 0, loops = [], lo = 1e9, hi = -1e9;
         text.split('').forEach(function (ch) {

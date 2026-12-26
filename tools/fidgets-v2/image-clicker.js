@@ -93,7 +93,7 @@
       var MINE = ART_NAMES.length - 1;
       window.MM_GENERATOR = tabletopPage({
         build: buildImage, code: 'MM-012', category: 'DESK // CLICKERS', title: 'Image Clicker', fileName: 'Image_Clicker', tilt: 50, minFrame: 70, view: [-12, 48], openGroups: ['Button'], hint: 'Tap the picture to click it', idle: ['swell'],
-        partNames: Object.assign({ body: 'Body', cap: 'Button', switch0: 'Switch (not printed)', stem0: 'Switch stem (not printed)' }, numbered2('layer', 'Picture colour', 6)),
+        partNames: Object.assign({ body: 'Body', cap: 'Button', switch0: 'Switch (not printed)', stem0: 'Switch stem (not printed)' }, numbered2('layer', 'Picture color', 6)),
         parameters: [
           choice('Button', 'art', 'Picture', ART_NAMES), choice('Button', 'frame', 'Button shape', ['Cut to the picture'].concat(HOUSINGS.slice(1))), slider('Button', 'size', 'Picture size (grows if the switch needs more room)', ' mm', 26, 70, 1, 34), slider('Button', 'height', 'Button height', ' mm', 11.4, 15, 0.2, 11.6),
           choice('Body', 'housing', 'Body', HOUSINGS), slider('Body', 'margin', 'Wall round the button', ' mm', 2, 8, 0.2, 3), choice('Body', 'loop', 'Keyring', LOOPS, 1), choice('Fit', 'fit', 'Switch stem fit', FIT_NAMES, 1)
@@ -147,10 +147,10 @@
           was(container, api);
           var box = document.createElement('section'), title = document.createElement('p'), file = document.createElement('input'), go = document.createElement('button'), row = document.createElement('div'), note = document.createElement('p');
           box.className = 'mm-dress-sec'; title.className = 'mm-dress-label'; title.textContent = 'Your own picture'; note.className = 'mm-note'; note.textContent = 'Logos, drawings and stickers work best. The picture stays on this device. You also need one MX-style keyboard switch.';
-          file.type = 'file'; file.accept = 'image/png,image/jpeg,image/svg+xml,image/webp,image/gif'; file.hidden = true; go.type = 'button'; go.className = 'mm-btn mm-btn--solid mm-btn--block'; go.textContent = 'Upload a picture'; row.className = 'mm-chips';
+          file.type = 'file'; file.accept = 'image/png,image/jpeg,image/svg+xml,image/webp,image/gif'; file.hidden = true; go.type = 'button'; go.className = 'mm-btn mm-btn--solid mm-btn--block'; go.textContent = 'Upload a picture'; row.className = 'mm-chips'; row.style.marginTop = '0.7rem';
           function use() { if (!picture) return; var s = readPicture(picture, tones); if (s) api.setParams({ mine: s, art: MINE }); else api.toast('There is nothing to print in that picture. Try one with a clear shape.'); }
           function open(f) { if (!f) return; var url = URL.createObjectURL(f), img = new Image(); img.onload = function () { if (!img.width) img.width = img.height = 512; picture = img; use(); URL.revokeObjectURL(url); }; img.onerror = function () { URL.revokeObjectURL(url); api.toast('Could not read that picture. Try a PNG, JPG or SVG.'); }; img.src = url; }
-          [1, 2, 3, 4].forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'mm-chip'; b.textContent = n === 1 ? '1 colour' : n + ' colours'; b.setAttribute('aria-pressed', String(n === tones)); b.addEventListener('click', function () { tones = n; Array.prototype.forEach.call(row.children, function (q) { q.setAttribute('aria-pressed', String(q === b)); }); use(); }); row.appendChild(b); });
+          [1, 2, 3, 4].forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'mm-chip'; b.textContent = n === 1 ? '1 color' : n + ' colors'; b.setAttribute('aria-pressed', String(n === tones)); b.addEventListener('click', function () { tones = n; Array.prototype.forEach.call(row.children, function (q) { q.setAttribute('aria-pressed', String(q === b)); }); use(); }); row.appendChild(b); });
           go.addEventListener('click', function () { file.click(); }); file.addEventListener('change', function () { open(file.files[0]); file.value = ''; });
           box.addEventListener('dragover', function (e) { e.preventDefault(); }); box.addEventListener('drop', function (e) { e.preventDefault(); open(e.dataTransfer.files[0]); });
           [title, go, file, row, note].forEach(function (e) { box.appendChild(e); });

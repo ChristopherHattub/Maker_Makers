@@ -2,7 +2,7 @@
       // Bear Builder: brown, polar, panda and koala bears
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, UP_BACK, RACK.paws, RACK.hold];
-      var PAINTS = { fur: ['Fur', ['Cocoa', 'Cream', 'Cream', 'Silver']], mark: ['Ears, arms and patches', ['Cocoa', 'Cream', 'Liquorice', 'Silver']], belly: ['Tummy and muzzle', ['Peach', 'Cream', 'Cream', 'Cream']], pads: ['Ear lining and pads', ['Peach', 'Blush', 'Silver', 'Blush']], nose: ['Nose', 'Liquorice'], iris: ['Eye rims', ['Cocoa', 'Cream', 'Liquorice', 'Silver']] };
+      var PAINTS = { fur: ['Fur', ['Cocoa', 'Cream', 'Cream', 'Silver']], mark: ['Ears, arms and patches', ['Cocoa', 'Cream', 'Licorice', 'Silver']], belly: ['Tummy and muzzle', ['Peach', 'Cream', 'Cream', 'Cream']], pads: ['Ear lining and pads', ['Peach', 'Blush', 'Silver', 'Blush']], nose: ['Nose', 'Licorice'], iris: ['Eye rims', ['Cocoa', 'Cream', 'Licorice', 'Silver']] };
       function buildBear(p, draft) {
         var kind = Math.round(p.species), pose = ['teddy', 'beg', 'teddy', 'stand', 'curl'][Math.round(p.pose)];
         return figure(p, draft, PAINTS, kind, WARDROBE, function (c) {

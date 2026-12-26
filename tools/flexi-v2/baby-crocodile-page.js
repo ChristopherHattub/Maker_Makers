@@ -24,7 +24,7 @@
       function dye(skin, tummy, spike, a, b, claw) { return { skin: hue(skin), tummy: hue(tummy), spike: hue(spike), gemA: hue(a), gemB: hue(b), scale: hue(skin), claw: hue(claw || 'Cream') }; }
       var DYES = [
         dye('Leaf', 'Gold', 'Carrot', 'Sky', 'Lime'), dye('Teal', 'Butter', 'Coral', 'Chick Yellow', 'Mint'), dye('Blueberry', 'Sky', 'Chick Yellow', 'Mint', 'Bubblegum'),
-        dye('Bubblegum', 'Cream', 'Violet', 'Sky', 'Butter'), dye('Lilac', 'Blush', 'Orchid', 'Mint', 'Butter'), dye('Lime', 'Butter', 'Grape', 'Orchid', 'Sky'), dye('Silver', 'Cream', 'Liquorice', 'Cherry', 'Gold'), dye('Cocoa', 'Peach', 'Leaf', 'Gold', 'Tangerine')
+        dye('Bubblegum', 'Cream', 'Violet', 'Sky', 'Butter'), dye('Lilac', 'Blush', 'Orchid', 'Mint', 'Butter'), dye('Lime', 'Butter', 'Grape', 'Orchid', 'Sky'), dye('Silver', 'Cream', 'Licorice', 'Cherry', 'Gold'), dye('Cocoa', 'Peach', 'Leaf', 'Gold', 'Tangerine')
       ];
       function croc(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
@@ -78,7 +78,7 @@
       }
       var page = petPage({
         pet: 'croc', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'tummy', 'spike', 'gemA', 'gemB', 'scale', 'claw'], chest: 'link1', build: buildCrocodile, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Jaw and belly', 'tummy'], ['Spikes', 'spike'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Scales', 'scale'], ['Claws', 'claw']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Skin', 'skin'], ['Jaw and belly', 'tummy'], ['Spikes', 'spike'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Scales', 'scale'], ['Claws', 'claw']] }],
         shot: function (s) { return { looks: [6, 10, 118, -38, [190, 110, 170]], hat: [0, 22, 62], eyewear: [0, 17, 52], neck: [0, 12, 54, -10, [190, 110, 150]], saddle: [0, 14, 74, -46, [180, 130, 150]], paws: [22, 8, 60, -26, [180, 110, 170]], tailwear: [22, 8, 88, -122, [120, 140, 190]], hold: [34, 18, 96, -128, [120, 110, 200]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { snout: pick([0, 0, 1, 2]), spikes: pick([1, 1, 2, 3, 4, 5]), rows: pick([0, 0, 1, 2]), side: pick([0, 1, 1, 2, 3]), tailTip: pick([0, 1, 2, 3]), mouth: pick([0, 0, 1, 2, 3]), blush: pick([0, 0, 1]), claws: pick([0, 0, 1]) });
@@ -94,7 +94,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Crocodile',
         fileName: 'flexi-crocodile',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 170,
         coloredTabs: ['dress'],
         defaultColor: '#4fb86a',
@@ -105,7 +105,7 @@
           select(FACE, 'Spikes and scales', 'spikes', 'Spikes', SPIKES), select(FACE, 'Spikes and scales', 'rows', 'Spike rows', ROWS, { showIf: function (p) { return p.spikes > 0; } }), dial(FACE, 'Spikes and scales', 'spikeSize', 'Spike size', 75, 125, { showIf: function (p) { return p.spikes > 0; } }), select(FACE, 'Spikes and scales', 'side', 'Side markings', SIDES), select(FACE, 'Spikes and scales', 'cheekGems', 'Cheek spots', ['Off', 'On']), select(FACE, 'Spikes and scales', 'scales', 'Scales and ridges', ['Off', 'On']),
           select(FACE, 'Face', 'snout', 'Snout', SNOUTS), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Teeth', MOUTHS), select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 115), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 90, 110), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 5, max: 12, step: 1, value: 9 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 90, 112), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'tailTip', 'Tail tip', TAILS),
-          dial(FACE, 'Feet', 'pawSize', 'Foot size', 85, 115), select(FACE, 'Feet', 'claws', 'Coloured claws', ['Off', 'On']),
+          dial(FACE, 'Feet', 'pawSize', 'Foot size', 85, 115), select(FACE, 'Feet', 'claws', 'Colored claws', ['Off', 'On']),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,

@@ -66,7 +66,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Chick',
         fileName: 'flexi-chick',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 172,
         coloredTabs: ['dress'],
         defaultColor: '#ffd84d',

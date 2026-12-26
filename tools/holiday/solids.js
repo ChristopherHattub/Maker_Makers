@@ -118,18 +118,18 @@
       var EYE_STYLES = ['Sparkly', 'Button', 'Sleepy', 'Happy', 'Wide awake', 'Grumpy'];
       Fig.prototype.eyes = function (style, x, y, r, o) {
         o = o || {};
-        var self = this, dark = o.color || '#20242e', fine = o.fine || 0.3, shut = style === 2 || style === 3;
+        var self = this, shut = style === 2 || style === 3, pale = !shut && o.color === '#ffffff', dark = pale ? '#20242e' : o.color || '#20242e', fine = o.fine || 0.3, round = style === 4 || pale; // open eyes on dark fur: a white eye with a dark pupil
         function pair(f, dx, dy, turn) { return any([self.lay(f, x + dx, y + dy, turn || 0), self.lay(function (a, b, c) { return f(-a, b, c); }, -x - (o.wink ? 0 : dx), y + dy, -(turn || 0))]); }
         if (shut) {
           var s = style === 3 ? 1 : -1, pts = [];
           for (var i = 0; i <= 8; i++) { var t = -1 + i / 4; pts.push([t * r * 0.95, s * (0.55 * r * (1 - t * t) - 0.2 * r), 0, Math.max(0.24 * r, 0.55)]); }
           return this.add('eyes', pair(path(pts), 0, 0), dark, { fine: fine });
         }
-        if (style === 4) this.add('eyeWhites', pair(ell([0, 0, 0], [r * 1.25, r * 1.35, r * 0.55]), 0, 0), '#ffffff', { fine: fine });
-        var up = style === 4 ? 0.25 * r : 0, k = style === 4 ? 0.72 : style === 1 ? 0.8 : 1;
+        if (round) this.add('eyeWhites', pair(ell([0, 0, 0], [r * 1.25, r * 1.35, r * 0.55]), 0, 0), '#ffffff', { fine: fine });
+        var up = round ? 0.25 * r : 0, k = round ? 0.72 : style === 1 ? 0.8 : 1;
         this.add('eyes', pair(ell([0, 0, up], [r * 0.84 * k, r * k, r * 0.5]), 0, 0), dark, { fine: fine });
         if (style !== 1) this.add('shine', any([this.lay(ball([0, 0, up + r * 0.3 * k], r * 0.32 * k), x - r * 0.24 * k, y + r * 0.36 * k), this.lay(ball([0, 0, up + r * 0.3 * k], r * 0.32 * k), -x - r * 0.24 * k, y + r * 0.36 * k)]), '#ffffff', { fine: fine });
-        if (style === 5) this.add('brows', pair(cap([-r * 1.1, -r * 0.45, r * 0.2], [r * 1.1, r * 0.45, r * 0.2], r * 0.3), 0, r * 1.25), dark, { fine: fine });
+        if (style === 5) this.add('brows', pair(cap([-r * 1.1, -r * 0.45, r * 0.2], [r * 1.1, r * 0.45, r * 0.2], r * 0.3), 0, r * (pale ? 1.6 : 1.25)), pale ? '#ffffff' : dark, { fine: fine });
         return this;
       };
       Fig.prototype.stroke = function (name, pts, r, color, lift) { // a line drawn on the front, through [x, y] points

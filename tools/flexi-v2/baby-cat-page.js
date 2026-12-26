@@ -23,8 +23,8 @@
       };
       function dye(fur, mark, nose, bib, tip, iris) { return { fur: hue(fur), mark: hue(mark), nose: hue(nose), bibColor: hue(bib), tipColor: hue(tip), iris: hue(iris) }; }
       var DYES = [
-        dye('Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Tangerine', 'Chick Yellow'), dye('Peach', 'Tangerine', 'Bubblegum', 'Cream', 'Cream', 'Mint'), dye('Silver', 'Liquorice', 'Bubblegum', 'Cream', 'Liquorice', 'Gold'),
-        dye('Cream', 'Cocoa', 'Blush', 'Cream', 'Cocoa', 'Sky'), dye('Liquorice', 'Cream', 'Blush', 'Cream', 'Cream', 'Gold'), dye('Lilac', 'Violet', 'Bubblegum', 'Cream', 'Violet', 'Mint'), dye('Bubblegum', 'Cherry', 'Cherry', 'Cream', 'Cream', 'Cream')
+        dye('Chick Yellow', 'Tangerine', 'Tangerine', 'Tangerine', 'Tangerine', 'Chick Yellow'), dye('Peach', 'Tangerine', 'Bubblegum', 'Cream', 'Cream', 'Mint'), dye('Silver', 'Licorice', 'Bubblegum', 'Cream', 'Licorice', 'Gold'),
+        dye('Cream', 'Cocoa', 'Blush', 'Cream', 'Cocoa', 'Sky'), dye('Licorice', 'Cream', 'Blush', 'Cream', 'Cream', 'Gold'), dye('Lilac', 'Violet', 'Bubblegum', 'Cream', 'Violet', 'Mint'), dye('Bubblegum', 'Cherry', 'Cherry', 'Cream', 'Cream', 'Cream')
       ];
       function kitty(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
@@ -33,7 +33,7 @@
         kitty('Silver tabby', 2, { coat: 1, bib: 0, ears: 3, tailTip: 1 }),
         kitty('Siamese', 3, { coat: 3, bib: 0, ruff: 0, chub: 92, mouth: 1, tailTip: 1 }),
         kitty('Tuxedo', 4, { coat: 4, bib: 3, mouth: 4, whiskers: 2, brows: 0 }),
-        kitty('Calico', 3, { mark: hue('Tangerine'), coat: 2, tipColor: hue('Liquorice'), ears: 1, bib: 0, blush: 1, mouth: 3 }),
+        kitty('Calico', 3, { mark: hue('Tangerine'), coat: 2, tipColor: hue('Licorice'), ears: 1, bib: 0, blush: 1, mouth: 3 }),
         kitty('Candy cat', 5, { coat: 5, ears: 4, tailTip: 4, bib: 2, blush: 1, mouth: 3 }),
         kitty('Pudgy fold', 6, { ears: 2, chub: 112, headSize: 110, cheeks: 100, tailTip: 3, links: 4, blush: 1, mouth: 1 })
       ].concat(LOOKS);
@@ -74,7 +74,7 @@
       }
       var page = petPage({
         pet: 'kitten', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['fur', 'mark', 'nose', 'bibColor', 'tipColor', 'iris', 'pin'], chest: 'chest', build: buildCat, slotOf: slotOf, inPlace: /^(chest|waist|rump|leg|link)/, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Fur', 'fur'], ['Markings', 'mark'], ['Nose, ears and toes', 'nose'], ['Bib', 'bibColor'], ['Tail tip', 'tipColor'], ['Eye rims', 'iris'], ['Joint pins', 'pin']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Fur', 'fur'], ['Markings', 'mark'], ['Nose, ears and toes', 'nose'], ['Bib', 'bibColor'], ['Tail tip', 'tipColor'], ['Eye rims', 'iris'], ['Joint pins', 'pin']] }],
         shot: function (s) { return { looks: [0, 46, 116], hat: [0, 86, 70], eyewear: [0, 62, 52], neck: [0, 42, 54], saddle: [0, 38, 80], paws: [18, 12, 44], tailwear: [0, 14, 90], hold: [0, 24, 100] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { coat: pick([0, 1, 1, 2, 3, 4, 5]), ears: pick([0, 0, 1, 2, 3, 4]), bib: pick([0, 1, 1, 2, 3]), tailTip: pick([0, 1, 2, 3, 4]), mouth: pick([1, 2, 2, 3, 4]), ruff: pick([0, 1, 1]), blush: pick([0, 0, 1]) });
@@ -91,7 +91,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Cat',
         fileName: 'flexi-cat',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 160,
         coloredTabs: ['dress'],
         defaultColor: '#ffd21f',
@@ -100,7 +100,7 @@
         parameters: [
           dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 118), dial(FACE, 'Body', 'chub', 'Chubbiness', 92, 116), select(FACE, 'Body', 'coat', 'Coat', COATS), select(FACE, 'Body', 'bib', 'Bib', BIBS), select(FACE, 'Body', 'pins', 'Joint pins', ['Off', 'On']),
           select(FACE, 'Ears and cheeks', 'ears', 'Ears', EARS), dial(FACE, 'Ears and cheeks', 'earSize', 'Ear size', 75, 125), select(FACE, 'Ears and cheeks', 'ruff', 'Cheek fluff', ['Off', 'On']), dial(FACE, 'Ears and cheeks', 'cheeks', 'Cheeks', 0, 100),
-          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 70, 120), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'brows', 'Brows', ['Off', 'On']), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'whiskers', 'Whiskers', ['None', 'Fur colour', 'White']), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
+          select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 70, 120), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 112), select(FACE, 'Face', 'brows', 'Brows', ['Off', 'On']), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'whiskers', 'Whiskers', ['None', 'Fur color', 'White']), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
           { group: 'Tail', key: 'links', label: 'Tail links', unit: '', min: 4, max: 9, step: 1, value: 7 }, dial(FACE, 'Tail', 'tailSize', 'Tail thickness', 88, 115), dial(FACE, 'Tail', 'curl', 'Tail curl', 0, 100), select(FACE, 'Tail', 'tailTip', 'Tail tip', TAILS),
           dial(FACE, 'Paws', 'pawSize', 'Paw size', 85, 115),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }

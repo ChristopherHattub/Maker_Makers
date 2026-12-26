@@ -26,6 +26,7 @@
         pieces.push({ id: 'tail', f: rope(pts), k: 3, color: fur });
         var tipF = [ell(e, [5 * tk, 4.7 * tk, 5.4 * tk]), any([ell(e, [7 * tk, 6.4 * tk, 7 * tk]), cap(e, [e[0] - 3, e[1] + 0.5, e[2] + 8 * tk], 5 * tk, 1.4)], 2), blob(ball([e[0], e[1] + 2, e[2]], 7.4 * tk), 0.5, 0.8), put(pillow(heart2(9), 1.6, 3), [e[0], e[1] + 1.4, e[2]], 0, tk, up ? 0 : -90)][tip];
         pieces.push({ id: 'tailTip', f: tipF, k: 1.2, color: paint('tipColor') });
+        if (p.clay) R.patches = [];
         R.fuse(pieces);
         // eyes, nose, mouth, whiskers
         var ey = Y + 15.6 * hk, f = face(p, R, { k: hk, ex: 9.6 * hk, ey: ey, my: my - 0.6 * hk, mw: 4.9, cat: true, nose: ['tri', my + 5 * hk, 1], noseColor: paint('nose'), dark: mix(fur, '#3a1c14', 0.6), brow: coat ? mark : mix(fur, '#ffffff', 0.3), iris: paint('iris'), blush: [13 * hk, ey - 6.6 * hk] });
@@ -60,5 +61,6 @@
         legs.forEach(function (n) { if (n.charAt(3) === 'F') L.turns[n] = { p: [n === 'legFL' ? -10 : 10, pose === 'sit' ? 24 : 8, 4], kind: 'foot', k: 0.5 }; });
         var neckF = any([q.body, headL[0]], 3);
         dressUp(p, R, L, WARDROBE, { neck: { y: q.neckY, z: Z - 1, at: neckF }, seat: q.seat, trunk: q.body, paws: q.paws, tail: pts.slice(3), hand: q.hand });
+        if (p.clay) L.clay = clayFigure(R, pieces, p.clay, function (id) { var t = L.turns[id]; return id === 'tailTip' ? 'tail' : t && t.kind === 'head' ? 'head' : 'body'; }, function (k) { return PAINTS[k] ? paint(k) : null; }, {});
         return { rig: R, L: L };
       }

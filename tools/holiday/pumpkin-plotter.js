@@ -56,7 +56,7 @@
           if (any && d < 3) { var q = hole(x, y, z); d = Math.max(d, p.inside ? -q : -Math.max(q, -solid(x, y, z) - p.deep)); }
           return d;
         }, C[0], { reach: p.inside ? 0.8 : 0.85, fine: any ? 0.5 : undefined });
-        if (any && !p.inside) F.add('glow', function (x, y, z) { var d = solid(x, y, z); return d > 1 || d < -p.deep - 4 ? Math.max(Math.abs(d), 3) : Math.max(hole(x, y, z) - 0.3, d + p.deep - 0.25, -d - p.deep - 1.4); }, p.scheme === 5 ? '#ffb52e' : p.scheme === 3 ? '#8fe06a' : '#ffd23f', { fine: 0.45 });
+        if (any && !p.inside) F.add('glow', function (x, y, z) { var d = solid(x, y, z); return d > 1 || d < -p.deep - 4 ? Math.max(Math.abs(d), 3) : Math.max(hole(x, y, z) - 0.3, d + p.deep - 0.25, -d - p.deep - 1.4); }, ['#ffd23f', '#e8731a', '#ffd23f', '#8fe06a', '#a3245c', '#ffb52e'][p.scheme], { fine: 0.45 });
         var ty = H * (1 - G[2]), stemUp = 0;
         F.on('lid');
         if (p.inside) { F.add('lid', function (x, y, z) { var d = body(x, y, z); return d > 6 ? d : Math.max(d, cone(x, y, z) + 0.35, lidY - 1.4 - y, Math.hypot(x, z) - lidR - 9); }, C[0], { free: true, drop: 0, box: [-30, 30, lidY - 3, H + 4, -30, 30] }); }
@@ -90,7 +90,7 @@
         code: 'MM-002', category: 'SPOOKY // HARVEST', title: 'Pumpkin Plotter', fileName: 'Pumpkin', minFrame: 100,
         partNames: { body: 'Pumpkin', glow: 'Carved glow', lid: 'Lid', stem: 'Stem', leaf: 'Leaf', vine: 'Vine', hat: 'Hat', hatBrim: 'Hat brim', hatBand: 'Hat band', bow: 'Bow', cat: 'Cat', catEyes: 'Cat eyes', small0: 'Small pumpkin', small1: 'Tiny pumpkin', smallStem0: 'Small stem', smallStem1: 'Tiny stem', ground: 'Grass' },
         styles: { view: [12, 12], cats: [{ key: 'face', label: 'Faces', view: [0, 8] }, { key: 'shape', label: 'Pumpkins' }, { key: 'inside', label: 'Inside', view: [0, 34], with: { hat: 0 } }, { key: 'stem', label: 'Stems' }, { key: 'leaf', label: 'Leaf and vine' }, { key: 'hat', label: 'Hats' }, { key: 'friend', label: 'Friends' }, { key: 'scheme', label: 'Colors' }] },
-        paints: [['Pumpkin', 'cSkin'], ['Stem', 'cStem'], ['Hat', 'cHat']],
+        steady: true, paints: [['Pumpkin', 'cSkin'], ['Stem', 'cStem'], ['Hat', 'cHat']],
         stickers: { id: 'carve', label: 'Carve', colors: false, on: /^(body|glow)$/, sizes: [6, 34, 14], title: 'Pick a shape, then tap the pumpkin to carve it', hint: 'Tap the pumpkin to carve it', shapes: [['eyeTri', 'Triangle eye'], ['eyeRound', 'Round eye'], ['eyeMean', 'Mean eye'], ['nose', 'Nose'], ['grin', 'Toothy grin'], ['smile', 'Smile'], ['star', 'Star'], ['moon', 'Moon'], ['bat', 'Bat'], ['heart', 'Heart'], ['bolt', 'Lightning'], ['dot', 'Dot']] },
         parameters: [
           opt('Style', 'face', 'Face', ['No face', 'Classic grin', 'Happy', 'Giggling', 'Wicked', 'Surprised', 'Winking', 'Love-struck', 'Kitty', 'Skeleton'], 1), opt('Style', 'shape', 'Pumpkin', ['Round', 'Squat', 'Tall', 'Swirly', 'Gourd'], 0), opt('Style', 'inside', 'Inside', ['Solid', 'Hollow with a lid'], 0), opt('Style', 'stem', 'Stem', ['Curly', 'Stump', 'Hook'], 0), opt('Style', 'leaf', 'Leaf and vine', ['Off', 'On'], 1),

@@ -10,7 +10,7 @@
         title: 'Trophy Maker',
         fileName: 'Trophy',
         sculpt: false,
-        minFrame: 140,
+        minFrame: 140, keepView: false,
         customStage: true,
         easyDraw: true,
         hideModelTab: true,
