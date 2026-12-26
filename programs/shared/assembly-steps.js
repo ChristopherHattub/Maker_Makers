@@ -724,6 +724,7 @@
     };
   };
   G['gravity-walker'] = function (p, h) {
+    if (p.part === 2) return null; // the ramp alone
     return {
       need: [p.part === 0 ? 'A smooth board, tilted about ' + p.slope + '° (3 cm higher at one end for every 20 cm)' : null, 'Fine sandpaper for the soles'], warn: [SAFE.snap, SAFE.small],
       steps: [
