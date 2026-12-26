@@ -13,7 +13,7 @@ The pages in `programs/` are generated. Don't edit them by hand.
 | `solids.js` | Shapes: `loft`, `lathe` and `ground` (rings), `sculpt` and `raised` (distance functions on a grid, marching cubes), outlines, colours `C`, the piece cache `keep(key, make)`, and `Model`. |
 | `mesher.js` | Packs the pieces and builds them in two background workers (the text between `//#shapes` and `//#end`; nothing in there may touch `document` or `window`). |
 | `stage.js` | The game table: camera, idle life, reactions, sprites, `Stage.say` labels, `Stage.props` for things that are only shown and never exported. |
-| `style-tab.js` | The Styles tab: picture cards, colour dots, Surprise me. |
+| `style-tab.js` | The Styles tab: picture cards, colour dots, Surprise me. A row of colour dots only shows while a piece of the model uses it (the background builder tries every paint once per model, `coloursIn` in `mesher.js`), and picking a card in a `scheme` list clears the visitor's own colours, so the card always shows. |
 | `page-kit.js` | `tabletopPage({...})`: parameters, looks, which reaction each setting plays, print layout. |
 | `emblems.js` | 18 emblems and 2D drawing helpers. |
 | `digits.js` | Numeral outlines, made by `make-digits.mjs`. |

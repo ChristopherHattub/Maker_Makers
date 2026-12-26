@@ -53,7 +53,7 @@
           b.put('plinth', { c: 2, w: S }); b.put('base', { c: 0, as: 'chair', w: S }); b.put('seat', { c: 1, as: 'cushions', w: S }); if (q.seat) b.put('stripes', { w: S }); b.put('arms@' + (q.arms ? 'square' : 'round'), { c: 0, as: 'chair', w: S });
           b.put('back@' + back, { c: 0, as: 'chair', w: q.back === 0 || q.back === 2 ? up.concat([['size', K, 1, 1]]) : up.concat(S) });
           if (q.back === 3) b.put('gold', { as: 'gold', w: [['zone', 1, 22, 40, 1 + h / 18]].concat(S) });
-          b.put('pad', { c: 1, as: 'cushions', w: up.concat(S) }); if (!q.badge || q.cushion) b.put('tufts', { c: 0, as: 'chair', w: up.concat([['size', K, 1, 1]]) }); else b.badge(q.badge, { k: 1.1, at: [0, 24 + h * 0.6, -5.7] });
+          b.put('pad', { c: 1, as: 'cushions', w: up.concat(S) }); if (!q.badge || q.cushion) b.put('tufts', { c: 0, as: 'chair', w: up.concat([['size', K, 1, 1]]) }); else b.badge(q.badge, { k: 1.1, at: [0, 24 + h * 0.6, q.badge === 8 ? -6.2 : -5.8] });
           if (q.cushion) b.put('cushion', { as: 'pillow', color: '#ffd84d' });
         } });
       item({ id: 'umbrella', name: 'Umbrella', set: 'Home and fun', words: 'rain parasol weather beach', lays: true, view: [16, 6], paints: ['Canopy', 'Stripes', 'Handle'],
@@ -95,7 +95,7 @@
       item({ id: 'vase', name: 'Flower vase', set: 'Home and fun', words: 'flowers bouquet plant tulip daisy rose', view: [22, 14], paints: ['Vase', 'Flowers', 'Leaves'],
         pick: { style: ['Vase', ['Round', 'Tall', 'Jug']], flower: ['Flowers', ['Tulips', 'Daisies', 'Roses', 'Sunflowers']], front: ['On the vase', ['Bands', 'Happy face', 'Emblem', 'Plain']], badge: ['Emblem', BADGE_NAMES.slice(1), 0, function (q) { return q.front === 2; }] },
         slide: { count: ['Flowers', '', 1, 7, 1, 5], long: ['Stem length', '%', 70, 140, 5, 100], big: ['Flower size', '%', 80, 125, 5, 100] },
-        looks: [['Spring tulips', {}], ['Daisy smile', { flower: 1, front: 1, cA: 13 }], ['Valentine', { flower: 2, front: 2, style: 1, cA: 0 }], ['Summer sun', { flower: 3, style: 2, count: 3 }]],
+        looks: [['Spring tulips', {}], ['Daisy smile', { flower: 1, front: 1, cA: 13, big: 85 }], ['Valentine', { flower: 2, front: 2, style: 1, cA: 0 }], ['Summer sun', { flower: 3, style: 2, count: 3 }]],
         cards: { badge: { front: 2 } },
         make: function (q, b) {
           var s = ['round', 'tall', 'jug'][q.style], top = b.note['top@' + s], wall = b.note['wall@' + s], f = ['tulip', 'daisy', 'rose', 'sunny'][q.flower], n = q.count, K = q.big / 100 * (q.flower === 3 ? 0.9 : 1), y0 = [10, 11, 10][q.style];
@@ -147,7 +147,7 @@
           // the glass is one shape, cut level where the sand ends
           var low = 7 + 15 * Math.pow(t, 0.8), high = 47 - 15 * Math.pow(t, 0.8);
           function piece(name, c, a, z) { b.solid(name, ['hourglass', a, z].join(), function () { var g = tris(G); if (z < 60) g = sliced(g, z)[0]; if (a > 0) g = sliced(g, a)[1]; return g; }, { c: c, color: c === 1 ? '#f0c25a' : G.c }); }
-          if (t > 0) piece('Sand', 1, 0, low); piece('Glass', undefined, t > 0 ? low : 0, 27); piece(t < 1 ? 'Sand' : 'Glass', t < 1 ? 1 : undefined, 27, t < 1 ? high : 99); if (t < 1) piece('Glass', undefined, high, 99);
+          if (t > 0) piece('Sand', 1, 0, low); piece('Glass', undefined, t > 0 ? low : 0, t < 1 ? 27 : 99); if (t < 1) { piece('Sand', 1, 27, high); piece('Glass', undefined, high, 99); }
           if (t > 0 && t < 1) b.put('stream', { c: 1, as: 'sand' }); if (q.shine) b.put('shine'); sticker(b, q.badge, { k: 0.34, at: [0, 2.6, 14.9], color: q.badge ? '#f0b93a' : undefined });
         } });
       item({ id: 'globe', name: 'Globe', set: 'Home and fun', words: 'earth world planet moon map school', lays: true, view: [18, 6], paints: ['Ball', 'Land', 'Stand'],

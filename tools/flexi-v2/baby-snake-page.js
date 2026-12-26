@@ -23,7 +23,7 @@
       function dye(skin, mark, tummy, a, b) { return { skin: hue(skin), mark: hue(mark), tummy: hue(tummy), gemA: hue(a), gemB: hue(b) }; }
       var DYES = [
         dye('Chick Yellow', 'Tangerine', 'Peach', 'Carrot', 'Teal'), dye('Leaf', 'Lime', 'Butter', 'Gold', 'Sky'), dye('Bubblegum', 'Cherry', 'Cream', 'Violet', 'Mint'), dye('Sky', 'Blueberry', 'Cream', 'Chick Yellow', 'Bubblegum'),
-        dye('Coral', 'Liquorice', 'Cream', 'Cream', 'Gold'), dye('Lilac', 'Violet', 'Blush', 'Bubblegum', 'Mint'), dye('Cream', 'Cocoa', 'Peach', 'Tangerine', 'Leaf'), dye('Mint', 'Orchid', 'Butter', 'Coral', 'Blueberry')
+        dye('Coral', 'Licorice', 'Cream', 'Cream', 'Gold'), dye('Lilac', 'Violet', 'Blush', 'Bubblegum', 'Mint'), dye('Cream', 'Cocoa', 'Peach', 'Tangerine', 'Leaf'), dye('Mint', 'Orchid', 'Butter', 'Coral', 'Blueberry')
       ];
       function noodle(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
@@ -76,7 +76,7 @@
       }
       var page = petPage({
         pet: 'noodle', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'tummy', 'gemA', 'gemB'], chest: 'link6', build: buildSnake, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Belly', 'tummy'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB']] }],
         shot: function (s) { return { looks: [-40, 4, 128, -42, [40, 170, 190]], hat: [0, 16, 56], eyewear: [0, 14, 46], neck: [0, 8, 50, -14, [150, 130, 110]], saddle: [-40, 4, 124, -46, [40, 170, 190]], tailwear: [-52, 4, 76, -50, [40, 170, 190]], hold: [-52, 14, 90, -50, [40, 120, 200]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([1, 1, 2, 3, 4, 5, 6]), crown: pick([1, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]) });
@@ -92,7 +92,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Snake',
         fileName: 'flexi-snake',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 150,
         coloredTabs: ['dress'],
         defaultColor: '#ffd84d',
@@ -102,7 +102,7 @@
           dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 120), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Links', unit: '', min: 18, max: 54, step: 2, value: 46 }, select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
           select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'crown', 'Head marking', CROWNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']), select(FACE, 'Markings', 'scales', 'Scales', ['Off', 'On']),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 115), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 106), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
-          dial(FACE, 'Pose on screen', 'coil', 'Coil', 30, 100), dial(FACE, 'Pose on screen', 'rear', 'Raised head', 0, 100),
+          dial(FACE, 'Pose on screen', 'coil', 'Coil (prints the same)', 30, 100), dial(FACE, 'Pose on screen', 'rear', 'Raised head (prints the same)', 0, 100),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,

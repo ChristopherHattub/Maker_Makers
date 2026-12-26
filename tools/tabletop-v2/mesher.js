@@ -64,10 +64,28 @@
         } });
         return e;
       }
+      // Which colour settings (q.probe: their keys) change anything on this model? First all at once in made-up colours, then the ones that did not show up one by one.
+      function coloursIn(build, q) {
+        var n = COLORS.length, found = [], plain;
+        function hues(v) { return build(Object.assign({}, q.p, v), true).entries.map(function (e) { return e.name + e.color; }).join(); }
+        try {
+          var all = {};
+          q.probe.forEach(function (k, i) { COLORS.push(['probe', '#' + (0x3a0b17 + i * 0x0b1d2f).toString(16)]); all[k] = n + i; });
+          var seen = hues(all);
+          q.probe.forEach(function (k, i) {
+            if (seen.indexOf(COLORS[n + i][1]) >= 0) { found.push(k); return; }
+            var one = {}; one[k] = n + i;
+            if (hues(one) !== (plain = plain || hues({}))) found.push(k);
+          });
+        } catch (e) { found = q.probe; }
+        COLORS.length = n;
+        return { used: found, key: q.key };
+      }
       // ---- in the worker ---- A mesh the page already has from the last answer is only named (`id`), not sent again.
       function serve(build) {
         var ids = new WeakMap(), count = 0, had = {};
         self.onmessage = function (ev) {
+          if (ev.data.probe) { self.postMessage(coloursIn(build, ev.data)); return; }
           var q = ev.data, r = pack(build(q.p, q.draft)), at = r.off.join(), now = {}, move = [];
           r.seq = q.seq; r.p = q.p; r.draft = q.draft;
           r.entries.forEach(function (e) {
@@ -91,6 +109,7 @@
         function send(q) { busy = true; w.postMessage(q); }
         w.onmessage = function (ev) {
           var r = ev.data, now = {};
+          if (r.used) { busy = false; if (next) { var w0 = next; next = null; send(w0); } got(r); return; }
           r.entries.forEach(function (e) { e.mesh = now[e.id] = e.mesh || now[e.id] || have[e.id]; });
           have = now; busy = false;
           if (next) { var q = next; next = null; send(q); }

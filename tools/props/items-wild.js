@@ -18,7 +18,7 @@
         make: function (q, b) {
           var T = q.tall / 100, W = q.wide / 100, S = [['size', W, T, W]], up = 22 * (T - 1), prof = b.note.wall.map(function (v) { return [v[0] * 0.985, v[1]]; }), f = ['', 'happy', 'scary', 'cat'][q.face];
           b.put('body@' + (q.style ? 'deep' : 'round'), { c: 0, as: 'pumpkin', w: S });
-          if (f) { var F = { w: [['wall', prof, 12.6, 0]].concat(S), color: q.glow ? '#ffd84d' : undefined }; b.put('eyes@' + f, Object.assign({ as: 'face' }, F)); b.put('mouth@' + f, Object.assign({ as: 'face' }, F)); if (f !== 'happy') b.put('tooth@' + f, Object.assign({ as: 'face' }, F)); }
+          if (f) { var F = { w: [['wall', prof, 12.6, 0]].concat(S), color: q.glow ? '#ffd84d' : undefined }; b.put('eyes@' + f, Object.assign({ as: 'face' }, F)); b.put('mouth@' + f, Object.assign({ as: 'face' }, F)); if (f === 'cat') b.put('whiskers', Object.assign({ as: 'face' }, F)); }
           var o = { at: [0, up, 0] }; if (q.top !== 2) b.put('stem', Object.assign({ c: 1 }, o)); if (q.top === 1) { b.put('leaf', Object.assign({ c: 1, as: 'stem', color: '#7cc05f' }, o)); b.put('vine', Object.assign({ c: 1, as: 'stem' }, o)); }
           if (q.top === 2) { var t = { at: [0, up + 1.3, 0] }; b.put('hat', Object.assign({ c: 2 }, t)); b.put('hatband', Object.assign({ as: 'hat band' }, t)); } if (q.top === 3) b.put('ears', { c: 0, as: 'pumpkin', at: [0, up, 0] });
         } });

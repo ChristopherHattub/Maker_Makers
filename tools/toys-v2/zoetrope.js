@@ -218,7 +218,7 @@
       function look(label, v) { return { label: label, values: Object.assign({}, BASE, v) }; }
       window.MM_GENERATOR = tabletopPage({
         build: buildZoetrope, code: 'MM-121', category: 'TOYS // OPTICAL', title: 'Zoetrope', fileName: 'Zoetrope', minFrame: 210, tilt: 26, view: [16, 34], table: 1.05, openGroups: ['Pictures', 'Drum'], hint: 'Tap the drum to play the film', idle: null, confetti: ['star', 'heart', 'spark'],
-        partNames: { base: 'Base plate', pin: 'Pin', drum: 'Drum', rims: 'Drum rings', pattern: 'Drum pattern', pattern2: 'Second pattern', strip: 'Picture strip', picture1: 'Pictures, colour 1', picture2: 'Pictures, colour 2', picture3: 'Pictures, colour 3', picture4: 'Pictures, colour 4' },
+        partNames: { base: 'Base plate', pin: 'Pin', drum: 'Drum', rims: 'Drum rings', pattern: 'Drum pattern', pattern2: 'Second pattern', strip: 'Picture strip', picture1: 'Pictures, color 1', picture2: 'Pictures, color 2', picture3: 'Pictures, color 3', picture4: 'Pictures, color 4' },
         parameters: [
           choice('Look', 'animation', 'Film', MOVIES, 4), choice('Look', 'theme', 'Drum', THEMES, 5), choice('Look', 'crown', 'Top edge', CROWNS, 1), choice('Look', 'friend', 'Friend beside the drum', FRIENDS, 4), choice('Look', 'hat', 'Hat', HATS, 0, { showIf: function (p) { return p.friend > 0; } }), choice('Look', 'strip', 'Printed picture strip', ['Off', 'On'], 1),
           slider('Pictures', 'frames', 'Pictures (one slot each)', '', 6, 16, 2, 12), slider('Pictures', 'pieces', 'Strip pieces (more = shorter pieces)', '', 1, 4, 1, 2, { showIf: function (p) { return p.strip >= 1; } }), slider('Pictures', 'pictureH', 'Picture height', ' mm', 16, 32, 1, 24),

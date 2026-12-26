@@ -272,7 +272,7 @@
         own: function (p, k) { var o = THEME_OWN[p.theme]; return { cCap: o[0], cFoot: o[5], cCrown: o[1], cRing: o[2] < 0 ? C.red : o[2], cRing2: o[3] < 0 ? C.ember : o[3], cLetters: o[4], cTrim: o[5], cPointer: o[4] }[k]; },
         react: { theme: ['swell', /ring|core/, ['star']], topper: ['swell', /core/, ['heart']], base: ['swell', /cap/, ['spark']] },
         tap: tapLock, tick: turnLock, surprise: function () { return { alpha: 0, start: 0 }; }, extra: { printCheckOptions: { bridgeGap: 0.8 }, geometry: { dims: dims, codes: codes, capMesh: capMesh, ringMesh: ringMesh, coreMesh: coreMesh } }
-      }), { key: 'word', label: 'Secret word', max: 7, placeholder: 'MAGIC', note: '3 to 7 letters or digits, one ring for each. On picture rings 0 to 9 are sun, star, heart, moon, bolt, paw, leaf, crown, diamond, clover.', clean: function (t) { return t.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'MAGIC'; } });
+      }), { key: 'word', label: 'Secret word', max: 7, placeholder: 'MAGIC', note: '3 to 7 letters or digits, one ring for each. On picture rings 0 to 9 are sun, star, heart, moon, bolt, paw, leaf, crown, diamond, clover.', clean: function (t) { return plainLetters(t).toUpperCase().replace(/[^A-Z0-9]/g, '') || 'MAGIC'; } });
       window.MM_GENERATOR.tabs.push({ id: 'play', label: 'Play', hint: 'Tap a ring to turn it, tap the top to open', onPick: window.MM_GENERATOR.onPick, mount: function (container) {
         function el(tag, cls, text) { var n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; container.appendChild(n); return n; }
         el('p', 'mm-note', 'Can a friend crack it? Tap the rings to turn them, or type a guess and watch them turn. The right word opens the box.');

@@ -131,6 +131,6 @@
               }
               setTimeout(sync, 0);
             } },
-          sync: sync, cards: cards, want: want, el: el
+          sync: sync, used: function () {}, cards: cards, want: want, el: el
         };
       }

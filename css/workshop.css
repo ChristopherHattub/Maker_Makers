@@ -157,6 +157,7 @@ body.on-workshop footer { display: none; }                      /* the disclaime
 .ws-lift { display: flex; align-items: center; justify-content: space-between; color: #9ec3e6; font-size: 0.75rem; }
 .ws-lift input { width: 84px; color: var(--bp-white); }
 .ws-range { display: grid; grid-template-columns: 1fr auto; font-size: 0.78rem; }
+.ws-range[hidden], .ws-pick[hidden] { display: none; }
 .ws-range output { color: #9ec3e6; }
 .ws-range input, .ws-draw-opts input[type=range] { grid-column: 1 / -1; width: 100%; height: 26px; margin: 0; accent-color: var(--bp-cyan); }
 .ws-pick { display: flex; align-items: center; gap: 0.6rem; font-size: 0.78rem; }

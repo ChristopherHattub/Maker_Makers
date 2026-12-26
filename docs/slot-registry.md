@@ -50,7 +50,7 @@ Snapshot of `GENERATORS` in [`js/programs.js`](../js/programs.js), the source of
 | 172 | Built: Articulated Cat (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 173 | Built: Articulated Crocodile (dress-up flexi, [flexi-v2.md](flexi-v2.md)). |
 | 200 | Built: Food Tower (stacking game, [food-tower.md](food-tower.md)). |
-| 203 | Built: Prop Maker (37 props, also the Items tab of the Workshop, [prop-maker.md](prop-maker.md)). |
+| 203 | Built: Prop Maker (87 props, also the Items tab of the Workshop, [prop-maker.md](prop-maker.md)). |
 | 202 | Built: Racetrack Builder ([racetrack-builder.md](racetrack-builder.md)). |
 | 201 | Built: Monster Mixer (catching game, [monster-mixer.md](monster-mixer.md)). |
 | 184 | Built: Articulated Whale (dress-up articulated with humpback, orca and beluga styles, [flexi-v2.md](flexi-v2.md)). |
@@ -214,7 +214,7 @@ Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`
 | 162 | Shoe Faceplate Maker | jewelry | `shoe-faceplate-maker.html` (21 faces with loose eyes, hats and a name ribbon, held on by two snap buttons; built from `tools/shoe-v2/`; unprinted) |
 | 163 | Item Clicker | fidgets | `item-clicker.html` (twelve clickers for an MX-style switch with drag-and-drop fidget pieces, built from `tools/item-clicker/`; unprinted) |
 | 200 | Food Tower | games | `food-tower.html` (stacking game with real physics; the finished tower is the printed model; built from `tools/food-tower/`; unprinted) |
-| 203 | Prop Maker | toys | `prop-maker.html` (37 Blender-made props with options and sliders, shared with the Items tab of the Workshop; built from `tools/props/`; unprinted) |
+| 203 | Prop Maker | toys | `prop-maker.html` (87 Blender-made props with options and sliders, shared with the Items tab of the Workshop; built from `tools/props/`; unprinted) |
 | 202 | Racetrack Builder | toys | `racetrack-builder.html` (modular track pieces, 1 to 4 lanes, up to six levels, props and a driving game on the built track; built from `tools/racetrack/`; unprinted) |
 | 201 | Monster Mixer | games | `monster-mixer.html` (catch falling parts to build a monster; the monster is the printed model; built from `tools/monster-mixer/`; unprinted) |
 | 161 | Hanukkah Infinity Cube | hanukkah | `infinity-cube.html` (eight cubes, print-in-place knuckle hinges; layout from `tools/infinity-cube`; unprinted) |
@@ -281,10 +281,10 @@ Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`
 | stpatricks | St. Patrick's Day | 4 |
 | july4 | Fourth of July | 2 |
 | fidgets | Fidgets & Clickers | 10 |
-| personal | Personalised | 2 |
+| personal | Personalized | 2 |
 | pottery | Pottery | 1 |
 | decor | Home & Decor | 7 |
-| organization | Organisation | 7 |
+| organization | Organization | 7 |
 | toys | Toys & Games | 1 |
 | garden | Garden | 1 |
 | toys | Toys & Games | 3 |
@@ -292,7 +292,7 @@ Total built: 171 generators in 23 groups (the `BUNDLES` list in `js/programs.js`
 | garden | Garden | planned (empty) |
 | flexi | Articulated Creatures | 23 |
 | animals | Animals & Creatures | 16 |
-| jewelry | Jewellery & Wearables | 3 |
+| jewelry | Jewelry & Wearables | 3 |
 | tabletop | Tabletop & Gaming | 10 |
 | food | Play Food | 10 |
 A generator in no group lands in an automatic "More" region, so a missing `bundle` is visible on the map.

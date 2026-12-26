@@ -27,7 +27,7 @@
         return named(it, v);
       }
       window.MM_GENERATOR = (function () {
-        var kinds = { Food: ['heart', 'star'], Hats: ['star', 'spark'], Adventure: ['spark', 'star'], Nature: ['leaf', 'spark'] };
+        var kinds = { Food: ['heart', 'star'], Hats: ['star', 'spark'], Adventure: ['spark', 'star'], Nature: ['leaf', 'spark'], Gadgets: ['spark', 'star'], Sports: ['star', 'spark'], Vehicles: ['spark', 'star'] };
         var cfg = tabletopPage({
           build: buildProp, code: 'MM-203', category: 'TOYS // PROPS', title: 'Prop Maker', fileName: 'prop', plate: true, minFrame: 60, table: 1.5, tilt: 24, far: 4.2, jump: 0.45, view: [26, 20],
           hint: 'Tap the item to play with it', parameters: PARAMS, looks: [], presets: PRESETS, cats: [], paints: [['Main', 'cA'], ['Second', 'cB'], ['Third', 'cC']], ownColours: true,

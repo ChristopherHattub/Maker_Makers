@@ -126,7 +126,7 @@ def packed(o, hole=0):
     for i in sorted(range(len(q)), key=lambda i: i not in nxt):
         for s in steps:
             t = (q[i][0] + s[0], q[i][1] + s[1], q[i][2] + s[2])
-            if t not in seen: break
+            if t not in seen and not (s[2] < 0 and q[i][2] == 0): break  # what lies on the bed of a prop that prints on its back stays there
         seen[t] = i; q[i] = t
     near = {}
     for a, t in enumerate(T):

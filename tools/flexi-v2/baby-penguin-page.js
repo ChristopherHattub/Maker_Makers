@@ -18,18 +18,18 @@
       ];
       var FACE = {
         size: 100, headSize: 100, chub: 110, cheeks: 50, marking: 0, crest: 0, crestSize: 100, eyes: 0, eyeSize: 100, eyeGap: 100, beak: 0, beakSize: 100, blush: 0, wingSize: 100, footSize: 100, gap: 0.4,
-        coat: hue('Liquorice'), belly: hue('Cream'), accent: hue('Chick Yellow'), beakColor: hue('Tangerine'), feetColor: hue('Tangerine')
+        coat: hue('Licorice'), belly: hue('Cream'), accent: hue('Chick Yellow'), beakColor: hue('Tangerine'), feetColor: hue('Tangerine')
       };
       function dye(coat, belly, accent, beak, feet) { return { coat: hue(coat), belly: hue(belly), accent: hue(accent), beakColor: hue(beak), feetColor: hue(feet || beak) }; }
       var DYES = [
-        dye('Liquorice', 'Cream', 'Chick Yellow', 'Tangerine'), dye('Blueberry', 'Cream', 'Butter', 'Tangerine'), dye('Silver', 'Cream', 'Butter', 'Liquorice', 'Liquorice'),
+        dye('Licorice', 'Cream', 'Chick Yellow', 'Tangerine'), dye('Blueberry', 'Cream', 'Butter', 'Tangerine'), dye('Silver', 'Cream', 'Butter', 'Licorice', 'Licorice'),
         dye('Bubblegum', 'Cream', 'Cherry', 'Chick Yellow'), dye('Teal', 'Cream', 'Peach', 'Coral'), dye('Violet', 'Lilac', 'Gold', 'Gold')
       ];
       var PRESETS = [
         { label: 'Default penguin', values: Object.assign({}, FACE, wear({})) },
         { label: 'Fluffy chick', values: Object.assign({}, FACE, DYES[2], { marking: 1, chub: 108, headSize: 108, cheeks: 100, crest: 1, blush: 1 }) },
         { label: 'Rockhopper', values: Object.assign({}, FACE, { marking: 3, crest: 3, beakColor: hue('Cherry') }) },
-        { label: 'Chinstrap', values: Object.assign({}, FACE, { marking: 2, beakColor: hue('Liquorice'), eyes: 1 }) },
+        { label: 'Chinstrap', values: Object.assign({}, FACE, { marking: 2, beakColor: hue('Licorice'), eyes: 1 }) },
         { label: 'Gentoo', values: Object.assign({}, FACE, { marking: 4, beakColor: hue('Coral'), beak: 1 }) },
         { label: 'Little blue', values: Object.assign({}, FACE, DYES[1], { chub: 92, crest: 2 }) }
       ].concat(LOOKS);
@@ -65,7 +65,7 @@
       }
       var page = petPage({
         pet: 'penguin', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['coat', 'belly', 'accent', 'beakColor', 'feetColor'], chest: 'middle', build: buildPenguin, slotOf: slotOf, inPlace: /^(chest|middle|rump|wing)/, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Feathers', 'coat'], ['Face and tummy', 'belly'], ['Gold patches', 'accent'], ['Beak', 'beakColor'], ['Feet', 'feetColor']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Feathers', 'coat'], ['Face and tummy', 'belly'], ['Gold patches', 'accent'], ['Beak', 'beakColor'], ['Feet', 'feetColor']] }],
         shot: function (s) { return { looks: [0, 49, 112], hat: [0, 82, 64], eyewear: [0, 65, 50], neck: [0, 46, 50], outfit: [0, 28, 66], hold: [30, 34, 70], shoes: [0, 9, 44] }[s]; }, // centre x, y and height
         surprise: function () { return Object.assign({}, pick([DYES[0], DYES[0]].concat(DYES)), { marking: pick([0, 0, 1, 2, 3, 4]), crest: pick([0, 0, 1, 2, 3]) }); },
         often: { hat: 0.9, eyewear: 0.4, neck: 0.75, outfit: 0.65, hold: 0.55, shoes: 0.55 },
@@ -76,7 +76,7 @@
         category: 'ARTICULATED // DRESS UP',
         title: 'Articulated Penguin',
         fileName: 'flexi-penguin',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 172,
         coloredTabs: ['dress'],
         defaultColor: '#2b2933',

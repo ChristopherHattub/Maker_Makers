@@ -23,7 +23,7 @@
       function dye(skin, mark, a, b) { return { skin: hue(skin), mark: hue(mark), gemA: hue(a), gemB: hue(b) }; }
       var DYES = [
         dye('Chick Yellow', 'Pumpkin', 'Carrot', 'Teal'), dye('Leaf', 'Lime', 'Gold', 'Sky'), dye('Bubblegum', 'Cherry', 'Violet', 'Mint'), dye('Sky', 'Blueberry', 'Chick Yellow', 'Bubblegum'),
-        dye('Coral', 'Liquorice', 'Cream', 'Gold'), dye('Lilac', 'Violet', 'Bubblegum', 'Mint'), dye('Cream', 'Cocoa', 'Tangerine', 'Leaf'), dye('Mint', 'Orchid', 'Coral', 'Blueberry')
+        dye('Coral', 'Licorice', 'Cream', 'Gold'), dye('Lilac', 'Violet', 'Bubblegum', 'Mint'), dye('Cream', 'Cocoa', 'Tangerine', 'Leaf'), dye('Mint', 'Orchid', 'Coral', 'Blueberry')
       ];
       function noodle(label, dyes, values) { return { label: label, values: Object.assign({}, FACE, DYES[dyes], values) }; }
       var PRESETS = [
@@ -74,7 +74,7 @@
       }
       var page = petPage({
         pet: 'caterpillar', wardrobe: WARDROBE, wearLook: wear, looks: LOOKS, face: FACE, paints: ['skin', 'mark', 'gemA', 'gemB', 'r0', 'r1', 'r2', 'r3', 'r4'], chest: 'link1', build: buildCaterpillar, slotOf: slotOf, inPlace: /./, skeleton: skeleton, react: REACT, wear: WEAR,
-        extras: [{ id: 'colors', label: 'Colours', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Rings 1 and 6', 'r0'], ['Rings 2 and 5', 'r1'], ['Rings 3 and 8', 'r2'], ['Rings 4 and 9', 'r3'], ['Rings 7 and 10', 'r4']] }],
+        extras: [{ id: 'colors', label: 'Colors', colors: [['Skin', 'skin'], ['Markings', 'mark'], ['Spots, upper', 'gemA'], ['Spots, lower', 'gemB'], ['Rings 1 and 6', 'r0'], ['Rings 2 and 5', 'r1'], ['Rings 3 and 8', 'r2'], ['Rings 4 and 9', 'r3'], ['Rings 7 and 10', 'r4']] }],
         shot: function (s) { return { looks: [0, 18, 176, -76, [150, 110, 130]], hat: [0, 50, 70], eyewear: [0, 38, 50], neck: [0, 16, 56, -24, [150, 60, 90]], saddle: [0, 16, 128, -80, [160, 110, 60]], tailwear: [0, 14, 84, -146, [140, 100, -40]], hold: [0, 24, 92, -156, [110, 80, -120]] }[s]; }, // centre x, y and height
         surprise: function () {
           return Object.assign({}, pick([DYES[0]].concat(DYES)), { pattern: pick([1, 1, 2, 3, 4, 5, 6]), crown: pick([1, 1, 2, 3, 4]), tailTip: pick([0, 0, 1, 2, 3, 4]), mouth: pick([0, 1, 2, 2, 3]), blush: pick([0, 0, 1]), gems: pick([0, 1, 1]) });
@@ -93,17 +93,17 @@
         title: 'Articulated Caterpillar',
         fileName: 'flexi-caterpillar',
         supportAdvice: 'The caterpillar prints in a straight line as shown, in one piece. Some outfits overhang a little: if you add supports, use tree supports set to "on build plate only", so that none end up inside the joints. Red dots in the Print tab show where.',
-        customStage: true,
+        customStage: true, viewPosed: true, viewDelay: 900,
         minFrame: 160,
         coloredTabs: ['dress'],
         defaultColor: '#ffd84d',
         palette: COLORS.map(function (c) { return { name: c[0], color: c[1] }; }),
         partNames: PARTS,
         parameters: [
-          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 120), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Rings and tail', unit: '', min: 6, max: 18, step: 1, value: 11 }, select(FACE, 'Body', 'rainbow', 'Ring colours', ['Rainbow', 'Two-tone', 'Plain']), select(FACE, 'Body', 'feelers', 'Antennae', FEELERS), select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
+          dial(FACE, 'Body', 'size', 'Size', 80, 180), dial(FACE, 'Body', 'headSize', 'Head size', 88, 120), dial(FACE, 'Body', 'chub', 'Chubbiness', 90, 115), { group: 'Body', key: 'links', label: 'Rings and tail', unit: '', min: 6, max: 18, step: 1, value: 11 }, select(FACE, 'Body', 'rainbow', 'Ring colors', ['Rainbow', 'Two-tone', 'Plain']), select(FACE, 'Body', 'feelers', 'Antennae', FEELERS), select(FACE, 'Body', 'tailTip', 'Tail tip', TAILS),
           select(FACE, 'Markings', 'pattern', 'Pattern', PATTERNS), select(FACE, 'Markings', 'crown', 'Head marking', CROWNS), select(FACE, 'Markings', 'gems', 'Side spots', ['Off', 'On']), select(FACE, 'Markings', 'scales', 'Scales', ['Off', 'On']),
           select(FACE, 'Face', 'eyes', 'Eyes', EYES), dial(FACE, 'Face', 'eyeSize', 'Eye size', 75, 115), dial(FACE, 'Face', 'eyeGap', 'Eye spacing', 88, 106), dial(FACE, 'Face', 'cheeks', 'Cheeks', 0, 100), select(FACE, 'Face', 'mouth', 'Mouth', MOUTHS), select(FACE, 'Face', 'blush', 'Blush', ['Off', 'On']),
-          dial(FACE, 'Pose on screen', 'coil', 'Curve', 0, 100),
+          dial(FACE, 'Pose on screen', 'coil', 'Curve (prints the same)', 0, 100),
           { group: 'Joints', key: 'gap', label: 'Joint clearance', unit: ' mm', min: 0.3, max: 0.5, step: 0.05, value: 0.4 }
         ].concat(page.fit, page.hidden),
         presets: PRESETS,

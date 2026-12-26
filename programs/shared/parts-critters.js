@@ -176,7 +176,7 @@
   // ---------------------------------------------------------------------------
   var EDGES = ['Soft', 'Raised rim', 'Beads', 'Stitches', 'Double line'], PATTERNS = ['Plain', 'Dots', 'Stripes', 'Rays', 'Stars', 'Hearts', 'Checks'], WORDS = ['No word', 'Middle', 'Banner', 'Top'];
   var FONTS = ['round', 'bubble', 'block', 'arcade', 'comic', 'script'], FONT_NAMES = ['Soft', 'Bubble', 'Block', 'Chunky', 'Comic', 'Script'];
-  var THEMES = [['Own colours'], ['Bubblegum', '#f9a8d4', '#db2777'], ['Sky', '#93c5fd', '#2563eb'], ['Mint', '#a7f3d0', '#0d9488'], ['Lemon', '#fde047', '#f97316'], ['Lilac', '#d8b4fe', '#7c3aed'], ['Peach', '#fdba74', '#ea580c'], ['Snow', '#f8fafc', '#94a3b8'], ['Night', '#334155', '#fde047']];
+  var THEMES = [['Own colors'], ['Bubblegum', '#f9a8d4', '#db2777'], ['Sky', '#93c5fd', '#2563eb'], ['Mint', '#a7f3d0', '#0d9488'], ['Lemon', '#fde047', '#f97316'], ['Lilac', '#d8b4fe', '#7c3aed'], ['Peach', '#fdba74', '#ea580c'], ['Snow', '#f8fafc', '#94a3b8'], ['Night', '#334155', '#fde047']];
   function ringAt(f, inset, gap, n) { // points along the outline, inset mm inside it and about gap apart
     var out = [];
     C.outline(C.grow(f, -inset), 0.6).forEach(function (l) {

@@ -45,7 +45,7 @@ function closed(t) { // open or shared edges after welding to 0.001 mm
     if (v[0] === v[1] || v[1] === v[2] || v[0] === v[2]) continue;
     for (let k = 0; k < 3; k++) { const a = v[k] * 4194304 + v[(k + 1) % 3]; edges.set(a, (edges.get(a) || 0) + 1); }
   }
-  for (const [e, n] of edges) if (n > 1 && edges.get((e % 4194304) * 4194304 + Math.floor(e / 4194304)) !== n || !edges.has((e % 4194304) * 4194304 + Math.floor(e / 4194304))) bad++;
+  for (const [e, n] of edges) if (n > 1 || !edges.has((e % 4194304) * 4194304 + Math.floor(e / 4194304))) bad++; // as strict as check-mesh.mjs
   return bad;
 }
 function volume(t) { let v = 0; for (let i = 0; i < t.length; i += 9) v += t[i] * (t[i + 4] * t[i + 8] - t[i + 5] * t[i + 7]) + t[i + 1] * (t[i + 5] * t[i + 6] - t[i + 3] * t[i + 8]) + t[i + 2] * (t[i + 3] * t[i + 7] - t[i + 4] * t[i + 6]); return v / 6; }

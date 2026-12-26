@@ -37,7 +37,7 @@
   // 'flat' = unlit vertex colours with crease outlines. The choice is remembered per browser.
   var LIGHT_MODES = [
     { id: 'soft', label: 'Soft light', hint: 'Shadowless, even light. Brightness does not change as you orbit' },
-    { id: 'flat', label: 'Flat + outlines', hint: 'Flat colours with outlines on creases. Best for reading the build and painting parts' }
+    { id: 'flat', label: 'Flat + outlines', hint: 'Flat colors with outlines on creases. Best for reading the build and painting parts' }
   ];
   var LIGHT_STORE = 'mm-lighting';
   var EDGE_CREASE_DEG = 30;            // Flat mode: outline edges where faces turn more than this
@@ -255,7 +255,13 @@
     handle.addEventListener('pointercancel', end);
   }
 
-  function openPrint() { confirmDownload('.OBJ', exportObj, true); }
+  function openPrint() { if (!nothingYet()) confirmDownload('.OBJ', exportObj, true); }
+  function empty() { return !modelData.some(function (e) { return e.positions ? e.positions.length : e.mesh; }); }
+  function nothingYet() { // an empty building table has no file to give
+    settleBuild();
+    if (empty()) toast('There is nothing to print yet. Add a part first.');
+    return empty();
+  }
 
   // Builds the whole page from the config so every generator looks the same.
   function buildShell() {
@@ -285,7 +291,7 @@
       el('div', { class: 'mm-stats', id: 'mm-stats', text: 'Geometry ready' }),
       el('label', { class: 'mm-file-field' }, [document.createTextNode('File name'), fileInput]),
       el('div', { class: 'mm-export-row' }, [
-        el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Download', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: function () { confirmDownload('.OBJ', exportObj); } })
+        el('button', { class: 'mm-btn mm-btn--solid', type: 'button', id: 'mm-export-obj', text: 'Download', title: 'Zip with .obj + .mtl. Keeps your Color-tab colors for Bambu Studio, OrcaSlicer and PrusaSlicer; no print settings', onclick: function () { if (!nothingYet()) confirmDownload('.OBJ', exportObj); } })
       ]),
       disclaimerBlock()
     ]);
@@ -742,7 +748,7 @@
           class: 'mm-part', type: 'button',
           onclick: function () { paintPart(part, selectedColor); }
         }, [
-          el('span', {}, [document.createTextNode(wholeMesh(part) ? (cfg.partNames && cfg.partNames[part.kind] ? cfg.partNames[part.kind] : part.kind) : part.label)]),
+          el('span', {}, [document.createTextNode(wholeMesh(part) ? partName(part.kind) : part.label)]),
           el('span', { class: 'mm-part-chip', style: 'background:' + (part.color || part.def || DEFAULT_COLOR) })
         ])
       ]));
@@ -790,7 +796,7 @@
   function paintPart(part, color) {
     if (wholeMesh(part)) {
       parts.forEach(function (p) { if (p.mesh === part.mesh) paintPartQuiet(p, color); });
-      refreshColors(); renderPartList(); toast('Painted ' + (cfg.partNames && cfg.partNames[part.kind] ? cfg.partNames[part.kind] : part.kind));
+      refreshColors(); renderPartList(); toast('Painted ' + partName(part.kind));
       return;
     }
     paints = paints.filter(function (p) {
@@ -871,7 +877,7 @@
     }
     key.castShadow = shadows;
     if (print) {
-      hemi.intensity = 0.5; key.intensity = 0.85; rim.intensity = 0.3; ambient.intensity = 0; fill.intensity = 0;
+      hemi.intensity = 0.34; key.intensity = 0.52; rim.intensity = 0.12; ambient.intensity = 0; fill.intensity = 0;
     } else if (lightMode === 'flat') {
       hemi.intensity = 0; key.intensity = 0; rim.intensity = 0; ambient.intensity = 0; fill.intensity = 0;   // unlit material
     } else {
@@ -892,7 +898,7 @@
   var grid = new T.GridHelper(1, 1, 0x6366f1, 0x334155);
   grid.position.y = -0.08;
   plate.add(grid);
-  var frontBar = new T.Mesh(new T.BoxGeometry(36, 0.6, 2.5), new T.MeshBasicMaterial({ color: 0x00e5ff }));
+  var frontBar = new T.Mesh(new T.BoxGeometry(24, 0.2, 1.4), new T.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.45 }));
   plate.add(frontBar);
   var plateSize = 0;
   setPlateSize(PLATE_SIZES[0]);
@@ -928,7 +934,7 @@
   var modelMaterial = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.03, vertexColors: true });
   // Print tab: a more realistic render driven by the Print settings (material) and the painted colors.
   var PRINT_LOOKS = {
-    PLA: { roughness: 0.5, clearcoat: 0.1, clearcoatRoughness: 0.55, env: 0.35 },
+    PLA: { roughness: 0.5, clearcoat: 0.1, clearcoatRoughness: 0.55, env: 0.16 },
     PETG: { roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.12, env: 0.55 },
     ABS: { roughness: 0.4, clearcoat: 0.06, clearcoatRoughness: 0.5, env: 0.3 },
     ASA: { roughness: 0.55, clearcoat: 0.0, clearcoatRoughness: 0.6, env: 0.25 },
@@ -1044,12 +1050,14 @@
     }
     pendingBuild = false;
     showModel(cfg.build(params, api) || []);
+    firstLook();
   }
+  function firstLook() { if (!framed) { framed = true; centerCamera(activeTab === 'print' ? 'iso' : 'front'); } } // however the first model came
   function buildArrived(entries, finished) {
     if (stageHeld && cfg.sculpt && SC.painting()) { heldBuild = [entries, finished]; return; } // not under a brush stroke
     pendingBuild = !finished;
     showModel(entries);
-    if (!framed) { framed = true; centerCamera(activeTab === 'print' ? 'iso' : 'front'); }
+    firstLook();
   }
   function settleBuild() { if (pendingBuild) { heldBuild = null; rebuild('now'); } }
   if (cfg.buildLater) {
@@ -1117,6 +1125,7 @@
     if (!sliding || paints.length) renderPartList();
     updateStats();
     rebuildWire();
+    lookAgain();
     if (activeTab === 'print') updatePrintLook();
     updateShowcase();
     postEmbedModel();
@@ -1223,7 +1232,7 @@
     var chip = $('mm-printchip'), list = $('mm-printlist'), box = $('mm-printcheck');
     printResult = res;
     wake();
-    if (!res || res.skipped) { box.hidden = true; return; }
+    if (!res || res.skipped || empty()) { box.hidden = true; return; }
     var errors = res.issues.filter(function (i) { return i.severity === 'error'; }).length;
     chip.className = 'mm-printchip ' + (errors ? 'is-bad' : res.issues.length ? 'is-warn' : 'is-ok');
     chip.textContent = errors ? 'Needs supports (' + res.issues.length + ')' : res.issues.length ? 'Print warning (' + res.issues.length + ')' : 'No supports needed';
@@ -1377,7 +1386,7 @@
       scene.add(printView);
       setPlateSize(plateFor(Math.max(-min[0], max[0], -min[2], max[2])));
       $('mm-stats').textContent = 'Geometry ready // ' + Math.round(printViewFor.reduce(function (n, e) { return n + e.positions.length / 9; }, 0)).toLocaleString() + ' triangles';
-      $('mm-dims').textContent = (max[0] - min[0]).toFixed(1) + ' x ' + (max[2] - min[2]).toFixed(1) + ' x ' + (max[1] - min[1]).toFixed(1) + ' MM // ' + plateSize + ' MM BED';
+      showSize((max[0] - min[0]), (max[2] - min[2]), (max[1] - min[1]));
     }
   }
 
@@ -1827,9 +1836,20 @@
 
 
   // Largest part of a mesh gets the mesh name; the rest are numbered.
+  // The name of a part for people: the generator's own (cfg.partNames), also for numbered pieces ("petal3"), else its code name in plain words.
+  function partName(kind) {
+    var names = cfg.partNames || {};
+    if (names[kind]) return names[kind];
+    var m = /^(.*?)#?([0-9a-f]{6})$/i.exec(kind), k = m && m[1] && (names[m[1]] || /\d|^(.)\1{5}$/.test(m[2])) ? m[1] : kind; // a colour code at the end
+    if (names[k]) return names[k];
+    var n = /^(.*?)[_\- ]?(\d+)$/.exec(k), base = n && n[1] ? n[1] : k, count = n && n[1] ? ' ' + (Number(n[2]) + 1) : '';
+    if (names[base]) return names[base] + count;
+    base = base.replace(/^[a-z]_/, '').replace(/([a-z])([A-Z\d])/g, '$1 $2').replace(/[_\-]+/g, ' ').trim().toLowerCase();
+    return (base.charAt(0).toUpperCase() + base.slice(1) + count) || 'Part';
+  }
   function labelFor(kind, index, triangleCount) {
-    var name = cfg.partNames && cfg.partNames[kind] ? cfg.partNames[kind] : kind;
-    var label = index === 0 ? name : 'Part ' + (index + 1);
+    var name = partName(kind);
+    var label = index === 0 ? name : name + ', piece ' + (index + 1);
     return label + ' · ' + triangleCount.toLocaleString() + ' tris';
   }
 
@@ -1886,6 +1906,11 @@
     return partBaseByMesh[meshIndex] + partIdsByMesh[meshIndex][triangle];
   }
 
+  function showSize(w, d, h) {
+    $('mm-dims').textContent = w.toFixed(1) + ' x ' + d.toFixed(1) + ' x ' + h.toFixed(1) + ' MM';
+    $('mm-dims').appendChild(el('span', { class: 'mm-bed', text: ' // ' + plateSize + ' MM BED' }));
+  }
+
   function updateStats() {
     var tris = 0;
     var min = [Infinity, Infinity, Infinity];
@@ -1908,7 +1933,7 @@
     var size = tris ? [max[0] - min[0], max[1] - min[1], max[2] - min[2]] : [0, 0, 0];
     if (tris) setPlateSize(plateFor(Math.max(-min[0], max[0], -min[2], max[2])));
     $('mm-stats').textContent = 'Geometry ready // ' + Math.round(tris).toLocaleString() + ' triangles';
-    $('mm-dims').textContent = size[0].toFixed(1) + ' x ' + size[2].toFixed(1) + ' x ' + size[1].toFixed(1) + ' MM // ' + plateSize + ' MM BED';
+    showSize(size[0], size[2], size[1]);
   }
 
   // Preview mesh for hover, for example a stamp under the cursor. Pass null to hide it.
@@ -1946,6 +1971,78 @@
     }
     camera.lookAt(center);
     controls.update();
+    framedBox = null;
+    lookAgain();
+  }
+
+  // Keeps the whole model in view. After every new model (and Front / Iso) the camera moves back when the model has outgrown the view and
+  // closer when it has become tiny. A visitor who zoomed in on a detail keeps that zoom. The direction of the view never changes.
+  // cfg.keepView: false turns it off after the first look (pages that are games or building tables), cfg.viewDelay (ms) waits for a figure to stand still.
+  var framedBox = null, viewDue = 0;
+  function lookAgain() { viewDue = performance.now() + (framedBox && cfg.viewDelay || 0) + 1; wake(); }
+  function viewLimits() { // the part of the view, from -1 to 1, that the labels leave free
+    var h = container.clientHeight || 480, w = container.clientWidth || 600, bar = $('mm-dims'), top = 0.96;
+    if (w < 520 && bar && bar.offsetHeight) top = 1 - 2 * (bar.offsetTop + bar.offsetHeight + 4) / h;
+    return { x: 0.96, top: Math.max(0.4, top), bottom: -0.96 };
+  }
+  function modelBox() { // where the model stands at rest: moves that are playing do not count, a pose (cfg.viewPosed) does
+    var box = new T.Box3(), one = new T.Box3();
+    if (cfg.viewPosed) return box.setFromObject(modelGroup);
+    modelMeshes.forEach(function (m) {
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      box.union(one.copy(m.geometry.boundingBox));
+    });
+    return box.isEmpty() ? box : box.translate(modelGroup.position);
+  }
+  function spread(box) { // how far the corners of a box reach in the view
+    var out = { x: 0, top: -9, bottom: 9 }, v = new T.Vector3();
+    camera.updateMatrixWorld();
+    for (var i = 0; i < 8; i++) {
+      v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+      if (v.clone().applyMatrix4(camera.matrixWorldInverse).z > -1) return { x: 9, top: 9, bottom: -9 };
+      v.project(camera);
+      out.x = Math.max(out.x, Math.abs(v.x)); out.top = Math.max(out.top, v.y); out.bottom = Math.min(out.bottom, v.y);
+    }
+    return out;
+  }
+  function filling(box) { // 1: the box just fits
+    var s = spread(box), l = viewLimits();
+    return Math.max(s.x / l.x, s.top / l.top, s.bottom / l.bottom);
+  }
+  function covering(box) { // how much of the view it takes, wherever it stands
+    var s = spread(box), l = viewLimits();
+    return Math.max(s.x / l.x, (s.top - s.bottom) / (l.top - l.bottom));
+  }
+  function keepInView() {
+    viewDue = 0;
+    if (activeTab === 'sculpt' || (activeTab === 'print' && printView && printView.visible)) return;
+    var box = modelBox();
+    if (box.isEmpty()) return;
+    var was = framedBox, now = filling(box);
+    if (was && cfg.keepView === false) return;
+    framedBox = box;
+    if (was) {
+      if (was.min.distanceTo(box.min) + was.max.distanceTo(box.max) < 0.02 * was.getSize(new T.Vector3()).length()) return; // the same size as before
+      var before = filling(was);
+      if (before > 1.02) return; // zoomed in on purpose
+      if (now <= 1 && (covering(box) > 0.45 || covering(was) < 0.45)) return;
+    } else if (now <= 1) return;
+    var l = viewLimits(), dir = camera.position.clone().sub(controls.target), up = new T.Vector3(), half = Math.tan(camera.fov * Math.PI / 360);
+    var target = box.getCenter(new T.Vector3()), dist = dir.length() || 200;
+    dir.normalize();
+    for (var i = 0; i < 9; i++) {
+      camera.position.copy(target).addScaledVector(dir, dist); camera.lookAt(target);
+      var s = spread(box);
+      if (s.x === 9) { dist *= 1.6; continue; }
+      up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      target.addScaledVector(up, ((s.top + s.bottom) / 2 - (l.top + l.bottom) / 2) * dist * half);
+      dist *= Math.max(s.x / l.x, (s.top - s.bottom) / (l.top - l.bottom)) / 0.88;
+      dist = Math.max(controls.minDistance, Math.min(controls.maxDistance, dist));
+    }
+    controls.target.copy(target);
+    camera.position.copy(target).addScaledVector(dir, dist);
+    controls.update();
+    wake();
   }
 
   // ---------------------------------------------------------------------------
@@ -2271,6 +2368,7 @@
     if (easy.step < easy.ratios.length - 1) { easy.before = mean; setRatio(easy.step + 1); } else easy.done = true;
   }
 
+  function pendingFirst() { return !framed; } // the first model is still being built
   function animate(now) {
     requestAnimationFrame(animate);
     if (easy) {
@@ -2282,6 +2380,7 @@
     }
     var moved = controls.update();
     var still = typeof cfg.onFrame === 'function' && cfg.onFrame() === false;
+    if (viewDue && performance.now() >= viewDue && !pendingFirst()) { keepInView(); moved = true; }
     if (easy && still && !moved && now > easy.until) return;
     renderer.render(scene, camera);
   }

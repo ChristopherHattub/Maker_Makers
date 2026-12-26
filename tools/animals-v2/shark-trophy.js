@@ -2,7 +2,7 @@
       // Shark Trophy: a shark leaping from the waves, peeking out of them, or swimming along
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, UP_BACK, RACK.hold];
-      var PAINTS = { fur: ['Skin', ['Sky', 'Silver', 'Teal', 'Blueberry']], belly: ['Tummy', 'Cream'], fin: ['Fins', ['Sky', 'Silver', 'Teal', 'Blueberry']], mark: ['Spots, stripes and gills', ['Blueberry', 'Liquorice', 'Mint', 'Sky']], sea: ['Waves', 'Teal'], foam: ['Foam', 'Cream'], base: ['Base', 'Gold'], iris: ['Eye rims', 'Cream'] };
+      var PAINTS = { fur: ['Skin', ['Sky', 'Silver', 'Teal', 'Blueberry']], belly: ['Tummy', 'Cream'], fin: ['Fins', ['Sky', 'Silver', 'Teal', 'Blueberry']], mark: ['Spots, stripes and gills', ['Blueberry', 'Licorice', 'Mint', 'Sky']], sea: ['Waves', 'Teal'], foam: ['Foam', 'Cream'], base: ['Base', 'Gold'], iris: ['Eye rims', 'Cream'] };
       function buildShark(p, draft) {
         return figure(p, draft, PAINTS, p.species, WARDROBE, function (c) {
           var k = c.k, w = c.w, kind = Math.round(p.species), mode = Math.round(p.scene), fk = p.finSize / 100, sweep = p.sweep / 100, thick = p.finThick / 2, wet = mode < 2, square = p.baseShape >= 1, B = p.baseWide / 100 * 34, ph = wet ? p.plinth : 0, wh = p.waves / 100 * 3, wn = Math.round(p.waveCount), top = ph + (wet ? 9 : 0), more = [], turns = {}, legs = {}, tail = null, Y, Z, body, q, i;

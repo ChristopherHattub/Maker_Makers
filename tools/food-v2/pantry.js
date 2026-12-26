@@ -2,7 +2,7 @@
       // Play food pantry (source: tools/food-v2/pantry.js): what every food generator shares. Faces and icing that follow a surface,
       // hats, little arms and feet, sprinkles, drips, bites and plates. Shapes are distance functions f(x, y, z), y up, the face looks along +z.
       // =======================================================================
-      [['Cream', '#fff1d6'], ['Liquorice', '#3a2630'], ['Cocoa', '#7a472c'], ['Golden', '#e3a04e'], ['Custard', '#f9cc58'], ['Dough', '#f2c98c'], ['Toast', '#b86f36'], ['Nori', '#27382f'],
+      [['Cream', '#fff1d6'], ['Licorice', '#3a2630'], ['Cocoa', '#7a472c'], ['Golden', '#e3a04e'], ['Custard', '#f9cc58'], ['Dough', '#f2c98c'], ['Toast', '#b86f36'], ['Nori', '#27382f'],
         ['Berry red', '#ec4453'], ['Orange', '#ff9a3c'], ['Lemon', '#ffe15a'], ['Lime', '#a6d152'], ['Leaf', '#57ad4f'], ['Mint', '#a2e5c9'], ['Salmon', '#ff8c6b'], ['Sky', '#8fd2f7'],
         ['Blueberry', '#5670cf'], ['Grape', '#8357bd'], ['Lilac', '#ceb2f4'], ['Peach', '#ffc3a0'], ['Bubblegum', '#ff93b8'], ['Cherry', '#b41c3e'], ['Mushroom', '#d8bd9c'], ['Sugar', '#ffffff']].forEach(function (c, i) { COLORS[i] = c; });
       C = { cream: 0, ink: 1, cocoa: 2, golden: 3, custard: 4, dough: 5, toast: 6, nori: 7, red: 8, orange: 9, lemon: 10, lime: 11, leaf: 12, mint: 13, salmon: 14, sky: 15, blue: 16, grape: 17, lilac: 18, peach: 19, pink: 20, cherry: 21, tan: 22, sugar: 23 };
@@ -117,6 +117,7 @@
         return {};
       }
       // f: skin, F: decal frame, s: half the distance between the eyes in mm. o.deep: how far it goes in, o.light: pale eyes for dark food
+      function dim(c) { return parseInt(c.slice(1, 3), 16) * 0.3 + parseInt(c.slice(3, 5), 16) * 0.59 + parseInt(c.slice(5, 7), 16) * 0.11 < 92; } // too dark for a dark face
       Cook.prototype.face = function (bone, f, F, s, kind, key, o) {
         kind = Math.round(kind); o = o || {};
         if (!kind) return this;

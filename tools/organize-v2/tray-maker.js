@@ -5,9 +5,9 @@
       // Cells as [x0, z0, x1, z1] in parts of the tray, z from the front. 'grid' and 'wheel' are worked out from the settings.
       var LAYOUTS = [['One open tray', [[0, 0, 1, 1]]], ['Two halves', [[0, 0, 0.5, 1], [0.5, 0, 1, 1]]], ['Three across', [[0, 0, 1 / 3, 1], [1 / 3, 0, 2 / 3, 1], [2 / 3, 0, 1, 1]]], ['Four squares', [[0, 0, 0.5, 0.5], [0.5, 0, 1, 0.5], [0, 0.5, 0.5, 1], [0.5, 0.5, 1, 1]]],
         ['Six squares', [[0, 0, 1 / 3, 0.5], [1 / 3, 0, 2 / 3, 0.5], [2 / 3, 0, 1, 0.5], [0, 0.5, 1 / 3, 1], [1 / 3, 0.5, 2 / 3, 1], [2 / 3, 0.5, 1, 1]]], ['Big and two', [[0, 0, 0.62, 1], [0.62, 0, 1, 0.5], [0.62, 0.5, 1, 1]]], ['Big and three', [[0, 0, 1, 0.58], [0, 0.58, 1 / 3, 1], [1 / 3, 0.58, 2 / 3, 1], [2 / 3, 0.58, 1, 1]]],
-        ['Desk drawer', [[0, 0, 1, 0.26], [0, 0.26, 1, 0.52], [0, 0.52, 0.3, 1], [0.3, 0.52, 0.6, 1], [0.6, 0.52, 1, 1]]], ['Cutlery', [[0, 0, 0.24, 0.74], [0.24, 0, 0.5, 0.74], [0.5, 0, 0.76, 0.74], [0.76, 0, 1, 1], [0, 0.74, 0.76, 1]]], ['Jewellery', [[0, 0, 0.25, 0.36], [0.25, 0, 0.5, 0.36], [0.5, 0, 0.75, 0.36], [0.75, 0, 1, 0.36], [0, 0.36, 0.42, 1], [0.42, 0.36, 1, 0.68], [0.42, 0.68, 1, 1]]],
+        ['Desk drawer', [[0, 0, 1, 0.26], [0, 0.26, 1, 0.52], [0, 0.52, 0.3, 1], [0.3, 0.52, 0.6, 1], [0.6, 0.52, 1, 1]]], ['Cutlery', [[0, 0, 0.24, 0.74], [0.24, 0, 0.5, 0.74], [0.5, 0, 0.76, 0.74], [0.76, 0, 1, 1], [0, 0.74, 0.76, 1]]], ['Jewelry', [[0, 0, 0.25, 0.36], [0.25, 0, 0.5, 0.36], [0.5, 0, 0.75, 0.36], [0.75, 0, 1, 0.36], [0, 0.36, 0.42, 1], [0.42, 0.36, 1, 0.68], [0.42, 0.68, 1, 1]]],
         ['Bedside', [[0, 0, 0.4, 0.5], [0, 0.5, 0.4, 1], [0.4, 0, 1, 1]]], ['Your own grid', 'grid'], ['Wheel', 'wheel']];
-      var TRAY_BASES = ['Flat', 'Coloured base', 'Stacking foot', '42 mm grid feet'], TRAY_GRIPS = ['None', 'Finger dips', 'Side grips'];
+      var TRAY_BASES = ['Flat', 'Colored base', 'Stacking foot', '42 mm grid feet'], TRAY_GRIPS = ['None', 'Finger dips', 'Side grips'];
 
       function traySize(p) { // the grid feet follow the common 42 mm bin standard, so the size snaps to whole units
         var g = p.base === 3, deep = p.skin ? p.deep : 0;

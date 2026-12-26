@@ -33,13 +33,13 @@
         ['stencil', 'Stencil (flat plate, text cut out)'],
         ['tracing', 'Tracing plate (letter-formation grooves for kids)']
       ];
-      var BRIDGES = [['on', 'On: bridges hold letter centres (o, e, A, B)'], ['off', 'Off: centres print as separate pieces']];
+      var BRIDGES = [['on', 'On: bridges hold letter centers (o, e, A, B)'], ['off', 'Off: centers print as separate pieces']];
       var BRIDGEDIRS = [['auto', 'Auto (shortest bridge)'], ['vertical', 'Up / down'], ['horizontal', 'Left / right']];
       var SHAPES = [['rounded', 'Rounded rectangle'], ['pill', 'Pill'], ['oval', 'Oval'], ['hex', 'Hexagon'], ['scallop', 'Scallop badge'], ['heart', 'Heart'], ['arch', 'Arch']];
       var HOLES = [['none', 'None'], ['left', 'Left'], ['right', 'Right'], ['top', 'Top']];
       var CASES = [['typed', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']];
       var ONOFF = [['on', 'On'], ['off', 'Off']];
-      var ALIGNS = [['center', 'Centre'], ['left', 'Left'], ['right', 'Right']];
+      var ALIGNS = [['center', 'Center'], ['left', 'Left'], ['right', 'Right']];
 
       var state = { text: 'Hello', font: 'block', mode: 'raised', shape: 'rounded', hole: 'left', caps: 'typed', align: 'center', bridges: 'on', bridgeDir: 'auto', traceGuide: 'on', traceNums: 'on', traceArrows: 'on' };
       var refreshUI = null;
@@ -1245,7 +1245,7 @@
         if (rim.length) meshes.splice(1, 0, { name: mode === 'engraved' ? 'surface' : 'rim', positions: new Float32Array(rim) });
         if (text.length) meshes.push({ name: 'text', positions: new Float32Array(text) });
         if (islandArr.length) meshes.push({ name: 'islands', positions: new Float32Array(islandArr) });
-        if (mode === 'stencil' && noteEl && stencilFailed) noteEl.textContent += ' ' + stencilFailed + ' letter centre(s) are too small for a bridge and print as separate pieces: make the letters taller or the bridge narrower.';
+        if (mode === 'stencil' && noteEl && stencilFailed) noteEl.textContent += ' ' + stencilFailed + ' letter center(s) are too small for a bridge and print as separate pieces: make the letters taller or the bridge narrower.';
         return paintDefaults(meshes, mode);
       }
 
@@ -1335,9 +1335,9 @@
           { title: 'Hanging hole', show: function () { return state.mode !== 'loose'; }, items: pickItems('hole', HOLES) },
           { title: 'Capitals', items: pickItems('caps', CASES) },
           { title: 'Alignment', items: pickItems('align', ALIGNS) },
-          { title: 'Letter-centre bridges', show: function () { return state.mode === 'stencil'; }, items: pickItems('bridges', BRIDGES, BRIDGE_SHORT) },
+          { title: 'Letter-center bridges', show: function () { return state.mode === 'stencil'; }, items: pickItems('bridges', BRIDGES, BRIDGE_SHORT) },
           { title: 'Bridge direction', show: function () { return state.mode === 'stencil' && state.bridges === 'on'; }, items: pickItems('bridgeDir', BRIDGEDIRS, DIR_SHORT) },
-          { title: 'Centre guide line', show: function () { return state.mode === 'tracing'; }, items: pickItems('traceGuide', ONOFF) },
+          { title: 'Center guide line', show: function () { return state.mode === 'tracing'; }, items: pickItems('traceGuide', ONOFF) },
           { title: 'Stroke-order numbers', show: function () { return state.mode === 'tracing'; }, items: pickItems('traceNums', ONOFF) },
           { title: 'Arrow tips on guide lines', show: function () { return state.mode === 'tracing'; }, items: pickItems('traceArrows', ONOFF) }
         ],
@@ -1357,7 +1357,7 @@
         tabsFirst: true,
         coloredTabs: ['styles'], // the Styles tab shows the part colours too, so lettering reads against the plate
         creaseShading: 35,
-        category: 'PERSONALISED // TEXT',
+        category: 'PERSONALIZED // TEXT',
         title: 'Text Generator',
         fileName: 'Text',
         palette: [
@@ -1367,7 +1367,7 @@
           { name: 'Shadow Black', color: '#334155' }, { name: 'Sunny Yellow', color: '#fde047' }
         ],
         partNames: {
-          floor: 'Groove floor', guide: 'Guide lines, numbers, arrows', base: 'Plate', islands: 'Free letter centres', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
+          floor: 'Groove floor', guide: 'Guide lines, numbers, arrows', base: 'Plate', islands: 'Free letter centers', rim: 'Border', surface: 'Plate top', text: 'Lettering', frame: 'Frame',
           layer1: 'Letter layer 1', layer2: 'Letter layer 2', layer3: 'Letter layer 3', layer4: 'Letter layer 4', layer5: 'Letter layer 5', layer6: 'Letter layer 6'
         },
         openGroups: ['Lettering'],
@@ -1376,7 +1376,7 @@
         parameters: [
           { group: 'Lettering', key: 'textHeight', label: 'Letter height (capitals)', unit: ' mm', min: 6, max: 60, step: 0.5, value: 16 },
           { group: 'Lettering', key: 'spacing', label: 'Letter spacing', unit: ' mm', min: -1, max: 10, step: 0.1, value: 0.5 },
-          { group: 'Lettering', key: 'lineSpacing', label: 'Line spacing', unit: '%', min: 100, max: 220, step: 5, value: 150 },
+          { group: 'Lettering', key: 'lineSpacing', label: 'Line spacing', unit: '%', min: 100, max: 220, step: 5, value: 150, showIf: function () { return /\n/.test(String(state.text).trim()); } },
           { group: 'Lettering', key: 'bold', label: 'Boldness (below 0 = thinner)', unit: ' mm', min: -0.6, max: 1.5, step: 0.05, value: 0 },
           { group: 'Plate', showIf: function () { return state.mode === 'raised' || state.mode === 'engraved' || state.mode === 'tracing'; }, key: 'plateThick', label: 'Plate thickness', unit: ' mm', min: 1.6, max: 8, step: 0.2, value: 3 },
           { group: 'Plate', showIf: function () { return state.mode !== 'loose'; }, key: 'pad', label: 'Space around the text', unit: ' mm', min: 2, max: 25, step: 0.5, value: 6 },

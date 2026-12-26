@@ -2,7 +2,7 @@
       // Penguin Pals: a penguin, with a chick beside it if you like
       // -----------------------------------------------------------------------
       var WARDROBE = [RACK.hat, RACK.eyewear, RACK.neck, UP_BACK, RACK.hold];
-      var PAINTS = { fur: ['Feathers', ['Blueberry', 'Liquorice', 'Liquorice', 'Sky']], belly: ['Tummy and face', 'Cream'], beak: ['Beak and feet', ['Tangerine', 'Tangerine', 'Carrot', 'Tangerine']], mark: ['Crest and cheek patches', ['Sky', 'Gold', 'Gold', 'Blueberry']], chick: ['Chick', 'Silver'], iris: ['Eye rims', ['Cream', 'Cream', 'Cherry', 'Cream']] };
+      var PAINTS = { fur: ['Feathers', ['Blueberry', 'Licorice', 'Licorice', 'Sky']], belly: ['Tummy and face', 'Cream'], beak: ['Beak and feet', ['Tangerine', 'Tangerine', 'Carrot', 'Tangerine']], mark: ['Crest and cheek patches', ['Sky', 'Gold', 'Gold', 'Blueberry']], chick: ['Chick', 'Silver'], iris: ['Eye rims', ['Cream', 'Cream', 'Cherry', 'Cream']] };
       function buildPenguin(p, draft) {
         return figure(p, draft, PAINTS, p.kind, WARDROBE, function (c) {
           var k = c.k, w = c.w, kind = Math.round(p.kind), Y = 35, ey = Y + 15 * k, fl = p.flipper / 100, fp = Math.round(p.flipperPose), pal = p.pal >= 1, tall = kind === 1 ? 4 : 0;

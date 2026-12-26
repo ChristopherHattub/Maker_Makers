@@ -92,7 +92,8 @@
         var a = rgb(c), best = 0, d0 = 1e9; COLORS.forEach(function (q, i) { var b = rgb(q[1]), d = (a[0] - b[0]) * (a[0] - b[0]) * 0.8 + (a[1] - b[1]) * (a[1] - b[1]) * 1.4 + (a[2] - b[2]) * (a[2] - b[2]); if (d < d0) { d0 = d; best = i; } }); return best;
       }
       function own(c, v) { return v === undefined || v < 0 ? c : COLORS[Math.round(v)][1]; }
-      function spell(v) { return String(v === undefined || v === null ? '' : v).toUpperCase().replace(/<3/g, '\u2665').replace(/\*/g, '\u2605').split('').filter(function (c) { return c === ' ' || MODELS.letter[c]; }).join(''); }
+      function plainLetters(s) { return String(s).replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } // é becomes e: these alphabets have no accents
+      function spell(v) { return plainLetters(v === undefined || v === null ? '' : v).toUpperCase().replace(/<3/g, '\u2665').replace(/\*/g, '\u2605').split('').filter(function (c) { return c === ' ' || MODELS.letter[c]; }).join(''); }
       // The fit test: a small flat puck with the socket of the real thing.
       function puck(fit) {
         var n = 64, ring = circle(7.6, n).map(function (q) { return [q[0], q[1], 0]; }), out = [], T = DEEP + 1.2, last = null;
