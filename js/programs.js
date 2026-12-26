@@ -473,7 +473,7 @@ const GENERATORS = [
     category: 'HOME // VASES',
     thumbnailUrl: 'assets/thumbnails/geo-vase.svg',
     programUrl: 'programs/geo-vase.html',
-    description: 'A hollow vase to dress up. Pick a finished look, then mix body shapes, surfaces, rims, feet and colors from picture cards, or press Surprise me. Fine tune height, widths, twist and wall thickness in the Parametric tab. The defaults and looks print with no supports. Unprinted so far.'
+    description: 'A hollow vase to dress up. Pick a finished look, then mix body shapes, surfaces, rims, feet and colors from picture cards, or press Surprise me. Fine tune height, widths, twist and wall thickness in the Parametric tab. The defaults and looks print with no supports.'
   },
   {
     slot: 58,
@@ -482,7 +482,7 @@ const GENERATORS = [
     category: 'HOME // LIGHTING',
     thumbnailUrl: 'assets/thumbnails/tealight-lantern.svg',
     programUrl: 'programs/tealight-lantern.html',
-    description: 'A lantern made for battery powered LED tea lights only, never a real flame. Pick a finished look or mix 18 cut-out patterns, body shapes, tops and colors from picture cards, and tap a wall to stamp words or symbols on it. Tap the lantern to light it on screen. The panel shows fire safety guidelines. The defaults and looks print with no supports. Unprinted so far.'
+    description: 'A lantern made for battery powered LED tea lights only, never a real flame. Pick a finished look or mix 18 cut-out patterns, body shapes, tops and colors from picture cards, and tap a wall to stamp words or symbols on it. Tap the lantern to light it on screen. The panel shows fire safety guidelines. The defaults and looks print with no supports.'
   },
   {
     slot: 59,
@@ -491,7 +491,7 @@ const GENERATORS = [
     category: 'HOME // TABLEWARE',
     thumbnailUrl: 'assets/thumbnails/coaster-set.svg',
     programUrl: 'programs/coaster-set.html',
-    description: 'Coasters with a matching holder. Choose from 12 outlines, 22 raised patterns, 18 emblems and your own words, make every coaster the same or give each its own color or pattern, and pick a cup, fence, posts or castle holder. Prints flat with no supports. Unprinted so far.'
+    description: 'Coasters with a matching holder. Choose from 12 outlines, 22 raised patterns, 18 emblems and your own words, make every coaster the same or give each its own color or pattern, and pick a cup, fence, posts or castle holder. Prints flat with no supports.'
   },
   {
     slot: 60,
@@ -500,7 +500,7 @@ const GENERATORS = [
     category: 'HOME // PICTURE FRAMES',
     thumbnailUrl: 'assets/thumbnails/photo-frame.svg',
     programUrl: 'programs/photo-frame.html',
-    description: 'A picture frame sized to your photo, with a pocket in the back. Mix 6 shapes, 15 mouldings, outer edges, line work, corner decorations and your own words from picture cards. Stands on a slot-in desk stand or hangs on a loop. The defaults and looks print with no supports. Unprinted so far.'
+    description: 'A picture frame sized to your photo, with a pocket in the back. Mix 6 shapes, 15 mouldings, outer edges, line work, corner decorations and your own words from picture cards. Stands on a slot-in desk stand or hangs on a loop. The defaults and looks print with no supports.'
   },
   {
     slot: 63,
@@ -509,7 +509,7 @@ const GENERATORS = [
     category: 'HOME // BOOKENDS',
     thumbnailUrl: 'assets/thumbnails/bookend-builder.svg',
     programUrl: 'programs/bookend-builder.html',
-    description: 'Bookends with a picture: 12 panel scenes, or a dachshund, cats, a long-neck dinosaur, a steam train or an elephant split around your books. Pick the panel top, border, initials and colors from picture cards, as a pair or a single. The defaults and looks print with no supports. Unprinted so far.'
+    description: 'Bookends with a picture: 12 panel scenes, or a dachshund, cats, a long-neck dinosaur, a steam train or an elephant split around your books. Pick the panel top, border, initials and colors from picture cards, as a pair or a single. The defaults and looks print with no supports.'
   },
   {
     slot: 64,
@@ -518,7 +518,7 @@ const GENERATORS = [
     category: 'HOME // DESK & COUCH',
     thumbnailUrl: 'assets/thumbnails/remote-caddy.svg',
     programUrl: 'programs/remote-caddy.html',
-    description: 'A caddy for remotes, phones, pens and glasses in twelve styles, with pockets sized to what you own, a front tray, a phone shelf, cable notches, 14 surfaces, rims and a name plate. Example remotes and phones show the fit on screen. Prints upright with no supports. Unprinted so far.'
+    description: 'A caddy for remotes, phones, pens and glasses in twelve styles, with pockets sized to what you own, a front tray, a phone shelf, cable notches, 14 surfaces, rims and a name plate. Example remotes and phones show the fit on screen. Prints upright with no supports.'
   },
   {
     slot: 117,
@@ -527,7 +527,7 @@ const GENERATORS = [
     category: 'HOME // CABLE MANAGEMENT',
     thumbnailUrl: 'assets/thumbnails/cable-organizer.svg',
     programUrl: 'programs/cable-organizer.html',
-    description: 'Six kinds of cable tidies in sixteen styles: a desk pal that holds plugs, a clamp for the desk edge, an under-desk tray, a clip strip, single clips and cable winders. Set the cable thickness and the desk edge; each snap slot was tested with a cable of that size. Prints with no supports. Unprinted so far.'
+    description: 'Six kinds of cable tidies in sixteen styles: a desk pal that holds plugs, a clamp for the desk edge, an under-desk tray, a clip strip, single clips and cable winders. Set the cable thickness and the desk edge; each snap slot was tested with a cable of that size. Prints with no supports.'
   },
   {
     slot: 65,
@@ -536,7 +536,7 @@ const GENERATORS = [
     category: 'HOME // TRAYS',
     thumbnailUrl: 'assets/thumbnails/tray-maker.svg',
     programUrl: 'programs/tray-maker.html',
-    description: 'Fourteen ready styles of trays and drawer bins: 13 cell layouts, 8 outlines, 14 surfaces, rims, handles, feet that stack and a name plate. Pick a look, then set the size to the drawer or desk. Every layout was tested by placing example items in it and lifting them out again. Prints flat with no supports. Unprinted so far.'
+    description: 'Fourteen ready styles of trays and drawer bins: 13 cell layouts, 8 outlines, 14 surfaces, rims, handles, feet that stack and a name plate. Pick a look, then set the size to the drawer or desk. Every layout was tested by placing example items in it and lifting them out again. Prints flat with no supports.'
   },
   {
     slot: 66,
@@ -671,7 +671,7 @@ const GENERATORS = [
     category: 'HOME // KITCHEN',
     thumbnailUrl: 'assets/thumbnails/paper-towel-holder.svg',
     programUrl: 'programs/paper-towel-holder.html',
-    description: 'A counter stand with a base you can fill with sand, a rod that screws together from short pieces so it fits a small printer, and twelve toppers from a cactus to a crown, or an arm for the wall or under a cabinet. Sixteen styles, and the roll is shown at its real size. Prints with no supports. Unprinted so far.'
+    description: 'A counter stand with a base you can fill with sand, a rod that screws together from short pieces so it fits a small printer, and twelve toppers from a cactus to a crown, or an arm for the wall or under a cabinet. Sixteen styles, and the roll is shown at its real size. Prints with no supports.'
   },
   {
     slot: 105,
@@ -680,7 +680,7 @@ const GENERATORS = [
     category: 'TOYS // VEHICLES',
     thumbnailUrl: 'assets/thumbnails/vehicle-maker.svg',
     programUrl: 'programs/vehicle-maker.html',
-    description: 'One generator for detailed rolling toy vehicles: sedan, sport sedan, hatchback, SUV, pickup and van, each modelled in Blender with panel lines, lamps and trim, plus four custom builds. Pick a ride in the Garage, then swap nine rims, five tires, bumpers, grille, fender flares, side steps, hood, spoilers and wings, roof gear, pickup bed, mirrors, exhaust and light shapes, tune the sizes with sliders, and tap the car to place any of 62 add-on parts. The four tires are fully round and print in place on hidden axle pins, so the car rolls. A thin gray shim holds the car at ride height; snap it off after printing. Wings and other fine details may need slicer supports, and the wheel tolerance is untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'One generator for detailed rolling toy vehicles: sedan, sport sedan, hatchback, SUV, pickup and van, each modelled in Blender with panel lines, lamps and trim, plus four custom builds. Pick a ride in the Garage, then swap nine rims, five tires, bumpers, grille, fender flares, side steps, hood, spoilers and wings, roof gear, pickup bed, mirrors, exhaust and light shapes, tune the sizes with sliders, and tap the car to place any of 62 add-on parts. The four tires are fully round and print in place on hidden axle pins, so the car rolls. A thin gray shim holds the car at ride height; snap it off after printing. Wings and other fine details may need slicer supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 202,
@@ -689,7 +689,7 @@ const GENERATORS = [
     category: 'TOYS // RACETRACKS',
     thumbnailUrl: 'assets/thumbnails/racetrack-builder.svg',
     programUrl: 'programs/racetrack-builder.html',
-    description: 'Build a racetrack for toy cars from pieces that click together: straights, curves, banked turns, crossings, hills, a loop, a jump and a shark pool. Drag pieces onto the table or tap them onto the glowing end, climb up to six levels on ramps and spirals with towers under every joint, and let Close the loop find the way back to the start. Ten ready-made circuits get you going. Choose 1 to 4 lanes, the rails, the lines and the bridge legs. Dress it up with ramps, boost pads, gates, grandstands and more, then press Try it out! and race your own track against rivals, on a computer or a phone. The Print tab lists every part, how many you need, and saves them one by one or as a kit in .STL or colored .OBJ. Parts print without supports, with 1 or 2 lanes on a 180 mm bed; the click fit and the slopes are untested on a real printer.'
+    description: 'Build a racetrack for toy cars from pieces that click together: straights, curves, banked turns, crossings, hills, a loop, a jump and a shark pool. Drag pieces onto the table or tap them onto the glowing end, climb up to six levels on ramps and spirals with towers under every joint, and let Close the loop find the way back to the start. Ten ready-made circuits get you going. Choose 1 to 4 lanes, the rails, the lines and the bridge legs. Dress it up with ramps, boost pads, gates, grandstands and more, then press Try it out! and race your own track against rivals, on a computer or a phone. The Print tab lists every part, how many you need, and saves them one by one or as a kit in .STL or colored .OBJ. Parts print without supports, with 1 or 2 lanes on a 180 mm bed.'
   },
   {
     slot: 119,
@@ -698,7 +698,7 @@ const GENERATORS = [
     category: 'GAMING // STANDS & MOUNTS',
     thumbnailUrl: 'assets/thumbnails/headphone-controller-stand.svg',
     programUrl: 'programs/headphone-controller-stand.html',
-    description: 'A stand for headphones, one or two controllers, or both, with twelve figures from an arch to a skull, plus hooks for the wall and under the desk. The figures print lying on their side, so the layers run along the load, and plug into a patterned base. Every style was tested with example headphones and controllers. Prints with no supports. Unprinted so far.'
+    description: 'A stand for headphones, one or two controllers, or both, with twelve figures from an arch to a skull, plus hooks for the wall and under the desk. The figures print lying on their side, so the layers run along the load, and plug into a patterned base. Every style was tested with example headphones and controllers. Prints with no supports.'
   },
   {
     slot: 114,
@@ -716,7 +716,7 @@ const GENERATORS = [
     category: 'TOYS // KINETIC',
     thumbnailUrl: 'assets/thumbnails/marble-run.svg',
     programUrl: 'programs/marble-run.html',
-    description: 'A zigzag marble tower in eight little worlds: treehouse, castle, candy land, outer space, ocean, circus, toy blocks and winter. Pick the rails, colors, pictures and an animal for the post, set the marble size, the number of tracks and the slope, then drop marbles in the Simulate tab. Every track has a 45 degree underside, so the tower prints standing with no supports; the rolling is only simulated. Export .STL or a colored .OBJ.'
+    description: 'A zigzag marble tower in eight little worlds: treehouse, castle, candy land, outer space, ocean, circus, toy blocks and winter. Pick the rails, colors, pictures and an animal for the post, set the marble size, the number of tracks and the slope, then drop marbles in the Simulate tab. Every track has a 45 degree underside, so the tower prints standing with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 200,
@@ -752,7 +752,7 @@ const GENERATORS = [
     category: 'TOYS // OPTICAL',
     thumbnailUrl: 'assets/thumbnails/zoetrope.svg',
     programUrl: 'programs/zoetrope.html',
-    description: 'A spinning slotted drum that makes pictures move. Choose one of 14 films, from a hopping bunny to a rocket launch, and one of ten drums such as a circus or a starry night. The drum prints already sitting on its pin and the picture strip prints flat beside it, all with no supports. Flick it and look through the slots. The gap under the drum is untested on a real printer. Export .STL or a colored .OBJ.'
+    description: 'A spinning slotted drum that makes pictures move. Choose one of 14 films, from a hopping bunny to a rocket launch, and one of ten drums such as a circus or a starry night. The drum prints already sitting on its pin and the picture strip prints flat beside it, all with no supports. Flick it and look through the slots. Export .STL or a colored .OBJ.'
   },
   {
     slot: 116,
@@ -761,7 +761,7 @@ const GENERATORS = [
     category: 'WALL // DECOR',
     thumbnailUrl: 'assets/thumbnails/wall-panel.svg',
     programUrl: 'programs/wall-panel.html',
-    description: 'A flat typography panel to hang on the wall, with real moving parts for to-do lists and progress tracking. Pick a finished look or layout from the picture cards, such as a week plan, shopping list, mood meter or welcome sign, then drag elements onto it from the Elements tab: text in seven fonts, sliding checkboxes, sliders, progress bars, turning dials, dividers and icons. The moving parts print in place, flat on the bed, with no supports; the clearances are untested on a real printer. Paint parts in the Color tool and export .STL.'
+    description: 'A flat typography panel to hang on the wall, with real moving parts for to-do lists and progress tracking. Pick a finished look or layout from the picture cards, such as a week plan, shopping list, mood meter or welcome sign, then drag elements onto it from the Elements tab: text in seven fonts, sliding checkboxes, sliders, progress bars, turning dials, dividers and icons. The moving parts print in place, flat on the bed, with no supports. Paint parts in the Color tool and export .STL.'
   },
   {
     slot: 115,
@@ -779,7 +779,7 @@ const GENERATORS = [
     category: 'HOME // ORGANISERS',
     thumbnailUrl: 'assets/thumbnails/battery-dispenser.svg',
     programUrl: 'programs/battery-dispenser.html',
-    description: 'One to four lanes for AA, AAA, C, D, CR123A or 18650 batteries. They roll down one at a time and wait in the pocket at the front. Twelve styles with crests from cat ears to a castle, lane labels, a name plate, and a foot or screw holes for the wall. The stack and the way each battery leaves are checked for every size. Prints in one piece with no supports. Unprinted so far.'
+    description: 'One to four lanes for AA, AAA, C, D, CR123A or 18650 batteries. They roll down one at a time and wait in the pocket at the front. Twelve styles with crests from cat ears to a castle, lane labels, a name plate, and a foot or screw holes for the wall. The stack and the way each battery leaves are checked for every size. Prints in one piece with no supports.'
   },
   {
     slot: 107,
@@ -797,7 +797,7 @@ const GENERATORS = [
     category: 'TOYS // COSPLAY',
     thumbnailUrl: 'assets/thumbnails/energy-saber.svg',
     programUrl: 'programs/energy-saber.html',
-    description: 'A toy saber that slides open like a telescope and prints collapsed in one go, with no supports. Mix the hilt shape, grip pattern, guard, charm, blade colors and tip: a unicorn wand, dragon fire or a classic. Set the number and length of the tubes, the grip width and the print fit, and tap it to slide it open. The clearances are untested on a real printer. Export .STL or a colored .OBJ.'
+    description: 'A toy saber that slides open like a telescope and prints collapsed in one go, with no supports. Mix the hilt shape, grip pattern, guard, charm, blade colors and tip: a unicorn wand, dragon fire or a classic. Set the number and length of the tubes, the grip width and the print fit, and tap it to slide it open. Export .STL or a colored .OBJ.'
   },
   {
     slot: 113,
@@ -815,7 +815,7 @@ const GENERATORS = [
     category: 'HOME // PET CARE',
     thumbnailUrl: 'assets/thumbnails/pet-bowl-housing.svg',
     programUrl: 'programs/pet-bowl-housing.html',
-    description: 'A holder for the bowl you already have, one or two of them: type in its size and it drops in. Choose a low holder or a raised stand that can lean towards the pet, in eleven shapes such as a cat head, a bone, a fish or a paw, with the name on the front, emblems and a rim that catches spills. Sixteen styles. Prints with no supports. Unprinted so far.'
+    description: 'A holder for the bowl you already have, one or two of them: type in its size and it drops in. Choose a low holder or a raised stand that can lean towards the pet, in eleven shapes such as a cat head, a bone, a fish or a paw, with the name on the front, emblems and a rim that catches spills. Sixteen styles. Prints with no supports.'
   },
   {
     slot: 76,
@@ -824,7 +824,7 @@ const GENERATORS = [
     category: 'ANIMALS // DINOSAURS',
     thumbnailUrl: 'assets/thumbnails/dino-builder.svg',
     programUrl: 'programs/dino-builder.html',
-    description: 'A baby T-rex, stegosaurus, triceratops or long-neck with big sparkly eyes. Set the snout, fangs, horns, frill, back plates, tail spikes and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A baby T-rex, stegosaurus, triceratops or long-neck with big sparkly eyes. Set the snout, fangs, horns, frill, back plates, tail spikes and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 77,
@@ -833,7 +833,7 @@ const GENERATORS = [
     category: 'ANIMALS // FANTASY',
     thumbnailUrl: 'assets/thumbnails/dragon-maker.svg',
     programUrl: 'programs/dragon-maker.html',
-    description: 'A chubby big-eyed dragon that sits, prowls, rears up or sleeps. Pick the wings, horns, back spikes, tail tip and tummy plates, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A chubby big-eyed dragon that sits, prowls, rears up or sleeps. Pick the wings, horns, back spikes, tail tip and tummy plates, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 78,
@@ -842,7 +842,7 @@ const GENERATORS = [
     category: 'ANIMALS // PETS',
     thumbnailUrl: 'assets/thumbnails/cat-sculptor.svg',
     programUrl: 'programs/cat-sculptor.html',
-    description: 'A big-eyed kitten that sits, stands, loafs, begs or curls up asleep. Choose the coat, from tuxedo to calico, ears, whiskers, cheeks and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eyed kitten that sits, stands, loafs, begs or curls up asleep. Choose the coat, from tuxedo to calico, ears, whiskers, cheeks and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 79,
@@ -851,7 +851,7 @@ const GENERATORS = [
     category: 'ANIMALS // PETS',
     thumbnailUrl: 'assets/thumbnails/dog-builder.svg',
     programUrl: 'programs/dog-builder.html',
-    description: 'A big-eyed puppy that sits, stands, lies down, begs or curls up. Choose floppy or pointy ears, the snout, coat markings and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eyed puppy that sits, stands, lies down, begs or curls up. Choose floppy or pointy ears, the snout, coat markings and tail, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 82,
@@ -860,7 +860,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/turtle-tortoise.svg',
     programUrl: 'programs/turtle-tortoise.html',
-    description: 'A smiling turtle, tortoise or sea turtle with a patterned shell in plates, dots, hearts or a swirl, or an open shell that holds trinkets. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A smiling turtle, tortoise or sea turtle with a patterned shell in plates, dots, hearts or a swirl, or an open shell that holds trinkets. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 83,
@@ -869,7 +869,7 @@ const GENERATORS = [
     category: 'ANIMALS // BIRDS',
     thumbnailUrl: 'assets/thumbnails/owl-stacker.svg',
     programUrl: 'programs/owl-stacker.html',
-    description: 'A round-eyed owl, or a totem of two or three. Choose the kind, ear tufts, wing pose and feather marks, then dress up the one on top with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A round-eyed owl, or a totem of two or three. Choose the kind, ear tufts, wing pose and feather marks, then dress up the one on top with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 84,
@@ -878,7 +878,7 @@ const GENERATORS = [
     category: 'ANIMALS // BIRDS',
     thumbnailUrl: 'assets/thumbnails/penguin-pals.svg',
     programUrl: 'programs/penguin-pals.html',
-    description: 'A round penguin with a fluffy chick by its side. Pick a little blue, emperor, rockhopper or sky fairy penguin and wave its flippers, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A round penguin with a fluffy chick by its side. Pick a little blue, emperor, rockhopper or sky fairy penguin and wave its flippers, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 85,
@@ -887,7 +887,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/octopus-squid.svg',
     programUrl: 'programs/octopus-squid.html',
-    description: 'A wide-eyed octopus, dumbo octopus or squid with 5 to 10 curling arms, suckers and skin markings. Dress it up with hats, glasses, scarves, arm warmers and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A wide-eyed octopus, dumbo octopus or squid with 5 to 10 curling arms, suckers and skin markings. Dress it up with hats, glasses, scarves, arm warmers and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 86,
@@ -896,7 +896,7 @@ const GENERATORS = [
     category: 'ANIMALS // WOODLAND',
     thumbnailUrl: 'assets/thumbnails/mushroom-critters.svg',
     programUrl: 'programs/mushroom-critters.html',
-    description: 'A mushroom gnome, a frog, a snail or a hedgehog. Change the spotted cap, the shell and the spines, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A mushroom gnome, a frog, a snail or a hedgehog. Change the spotted cap, the shell and the spines, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 87,
@@ -905,7 +905,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/shark-trophy.svg',
     programUrl: 'programs/shark-trophy.html',
-    description: 'A grinning reef shark, great white, hammerhead or whale shark leaping or peeking out of the waves on a trophy base, or swimming along without one. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A grinning reef shark, great white, hammerhead or whale shark leaping or peeking out of the waves on a trophy base, or swimming along without one. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 88,
@@ -914,7 +914,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/elephant-builder.svg',
     programUrl: 'programs/elephant-builder.html',
-    description: 'A big-eared baby elephant or woolly mammoth that stands, sits or lies down, with its trunk down, up or curled. Set the tusks and ears, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eared baby elephant or woolly mammoth that stands, sits or lies down, with its trunk down, up or curled. Set the tusks and ears, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 89,
@@ -923,7 +923,7 @@ const GENERATORS = [
     category: 'ANIMALS // CREATURES',
     thumbnailUrl: 'assets/thumbnails/monster-maker.svg',
     programUrl: 'programs/monster-maker.html',
-    description: 'Seven friendly monsters: gumdrop buddy, classic gray, saucer pilot, cyclops brute, slime blob, bug alien and yeti beast, with one to five eyes, horns, antennae, shaggy fur or tentacles. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'Seven friendly monsters: gumdrop buddy, classic gray, saucer pilot, cyclops brute, slime blob, bug alien and yeti beast, with one to five eyes, horns, antennae, shaggy fur or tentacles. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 90,
@@ -932,7 +932,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/horse-builder.svg',
     programUrl: 'programs/horse-builder.html',
-    description: 'A big-eyed horse, pony, unicorn or zebra that stands, lies down, rears or sits. Choose the mane, tail and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eyed horse, pony, unicorn or zebra that stands, lies down, rears or sits. Choose the mane, tail and markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 127,
@@ -941,7 +941,7 @@ const GENERATORS = [
     category: 'ANIMALS // WILDLIFE',
     thumbnailUrl: 'assets/thumbnails/fox-wolf.svg',
     programUrl: 'programs/fox-wolf.html',
-    description: 'A big-eyed fox or wolf that sits, howls with its head thrown back, stands, lies down, begs, sleeps in its own tail or looks out from a bust. Pick a red fox, gray wolf, arctic fox or fennec from picture cards, then the ears, cheek fluff, markings and tail, with a crescent moon behind it if you like. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eyed fox or wolf that sits, howls with its head thrown back, stands, lies down, begs, sleeps in its own tail or looks out from a bust. Pick a red fox, gray wolf, arctic fox or fennec from picture cards, then the ears, cheek fluff, markings and tail, with a crescent moon behind it if you like. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints.'
   },
   {
     slot: 133,
@@ -950,7 +950,7 @@ const GENERATORS = [
     category: 'ANIMALS // DISPLAY BIRDS',
     thumbnailUrl: 'assets/thumbnails/peacock-flamingo.svg',
     programUrl: 'programs/peacock-flamingo.html',
-    description: 'A peacock with a fan of eye-spotted feathers, half open or folded into a train, or a flamingo on two legs, on one leg or on its nest. Pick the bird from picture cards, set the feathers, neck, legs and crest, and stand it on a pond with reeds, a tuft of grass or a plinth. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints. Unprinted so far.'
+    description: 'A peacock with a fan of eye-spotted feathers, half open or folded into a train, or a flamingo on two legs, on one leg or on its nest. Pick the bird from picture cards, set the feathers, neck, legs and crest, and stand it on a pond with reeds, a tuft of grass or a plinth. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints.'
   },
   {
     slot: 108,
@@ -968,7 +968,7 @@ const GENERATORS = [
     category: 'MUSIC // INSTRUMENTS',
     thumbnailUrl: 'assets/thumbnails/kalimba-maker.svg',
     programUrl: 'programs/kalimba-maker.html',
-    description: 'A thumb piano that prints in one piece, with a bear, cat, frog, unicorn, strawberry or one of ten other bodies. Each tine is worked out from the beam formula so it rings at its note: pick the key, the scale and up to 21 tines, then tap them to play. The walls lean in and close into a roof with an open sound hole, so it prints with no supports. Unprinted: calibrate the pitch with the stiffness slider. Export .STL or a colored .OBJ.'
+    description: 'A thumb piano that prints in one piece, with a bear, cat, frog, unicorn, strawberry or one of ten other bodies. Each tine is worked out from the beam formula so it rings at its note: pick the key, the scale and up to 21 tines, then tap them to play. The walls lean in and close into a roof with an open sound hole, so it prints with no supports. Calibrate the pitch with the stiffness slider. Export .STL or a colored .OBJ.'
   },
   {
     slot: 118,
@@ -986,7 +986,7 @@ const GENERATORS = [
     category: 'GARDEN // BUILDER',
     thumbnailUrl: 'assets/thumbnails/bird-house.svg',
     programUrl: 'programs/bird-house.html',
-    description: 'A building game that ends in a real print. Drag rooms, towers, porches, gazebos and seed feeders onto a garden plot and stack them up to five floors high, hang balconies on the edges, pop on one of 14 roofs, cut bird doors, then stamp and drag 58 decorations: doors, windows, perches, plants, lanterns, signs, chimneys, flags and birds. Eight wall styles, six roof coverings, a paint bucket, undo, and a Surprise me button. Start from 11 houses (cottage, nest box, castle, toadstool, barn, hotel, feeder, pagoda, lighthouse, hobbit hole, tall street) or an empty garden. The house prints as flat-standing pieces that click together with no supports. Unprinted. Export .STL or a colored .OBJ.'
+    description: 'A building game that ends in a real print. Drag rooms, towers, porches, gazebos and seed feeders onto a garden plot and stack them up to five floors high, hang balconies on the edges, pop on one of 14 roofs, cut bird doors, then stamp and drag 58 decorations: doors, windows, perches, plants, lanterns, signs, chimneys, flags and birds. Eight wall styles, six roof coverings, a paint bucket, undo, and a Surprise me button. Start from 11 houses (cottage, nest box, castle, toadstool, barn, hotel, feeder, pagoda, lighthouse, hobbit hole, tall street) or an empty garden. The house prints as flat-standing pieces that click together with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 129,
@@ -995,7 +995,7 @@ const GENERATORS = [
     category: 'CRITTERS // BUGS',
     thumbnailUrl: 'assets/thumbnails/bee-beetle-bugs.svg',
     programUrl: 'programs/bee-beetle-bugs.html',
-    description: 'A chubby honey bee, ladybug, stag beetle, dragonfly, butterfly or caterpillar with feelers, stubby legs and raised wings. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A chubby honey bee, ladybug, stag beetle, dragonfly, butterfly or caterpillar with feelers, stubby legs and raised wings. Dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 132,
@@ -1004,7 +1004,7 @@ const GENERATORS = [
     category: 'ANIMALS // SEA LIFE',
     thumbnailUrl: 'assets/thumbnails/crab-lobster.svg',
     programUrl: 'programs/crab-lobster.html',
-    description: 'A stalk-eyed crab, lobster or hermit crab that guards, spreads, pinches or waves its claws. Set the claws, legs, feelers and shell markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A stalk-eyed crab, lobster or hermit crab that guards, spreads, pinches or waves its claws. Set the claws, legs, feelers and shell markings, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 124,
@@ -1013,7 +1013,7 @@ const GENERATORS = [
     category: 'ANIMALS // CUDDLY',
     thumbnailUrl: 'assets/thumbnails/bear-builder.svg',
     programUrl: 'programs/bear-builder.html',
-    description: 'A cuddly brown bear, polar bear, panda or koala that sits, stands, waves or walks. Choose the ears and tummy patch, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints. Unprinted so far.'
+    description: 'A cuddly brown bear, polar bear, panda or koala that sits, stands, waves or walks. Choose the ears and tummy patch, then dress it up with hats, glasses, scarves and more in the Dress Up tab, each with its own colors, or press Surprise me. It bounces and dances as you edit. Solid, with no joints.'
   },
   {
     slot: 139,
@@ -1103,7 +1103,7 @@ const GENERATORS = [
     category: 'DESK // FIDGETS',
     thumbnailUrl: 'assets/thumbnails/item-clicker.svg',
     programUrl: 'programs/item-clicker.html',
-    description: 'A pocket clicker built around a real keyboard switch. Pick one of twelve (avocado, burger, donut, cupcake, ice cream, soft serve, egg toast, maki roll, strawberry, pizza slice, mushroom or cat paw), choose a skin and a face, then drag fidget pieces onto it: dials, gears, spinners, a roller, a slider, a nut and bolt, a key loop and more. They snap into sockets in the body and stay clear of the button. Press it on screen to hear it click. Every starter set prints without supports. You add one MX-style switch. Unprinted: the switch and snap fits are checked in simulation only.'
+    description: 'A pocket clicker built around a real keyboard switch. Pick one of twelve (avocado, burger, donut, cupcake, ice cream, soft serve, egg toast, maki roll, strawberry, pizza slice, mushroom or cat paw), choose a skin and a face, then drag fidget pieces onto it: dials, gears, spinners, a roller, a slider, a nut and bolt, a key loop and more. They snap into sockets in the body and stay clear of the button. Press it on screen to hear it click. Every starter set prints without supports. You add one MX-style switch.'
   },
   {
     slot: 164,
@@ -1121,7 +1121,7 @@ const GENERATORS = [
     category: 'AWARDS // TROPHIES',
     thumbnailUrl: 'assets/thumbnails/trophy-maker.svg',
     programUrl: 'programs/trophy-maker.html',
-    description: 'Build a trophy piece by piece on a 3D table. Pick a base, then add columns, platforms, cups, figures, toppers, nameplates and badges from 65 detailed parts, and stack level on level. Drag a piece to move it, drag its edges to resize it, and tap a nameplate to type on it. A little helper warns when something would tip or snap. Start from one of twelve ready-made trophies or press Surprise. Platforms and cups need supports. Unprinted so far.'
+    description: 'Build a trophy piece by piece on a 3D table. Pick a base, then add columns, platforms, cups, figures, toppers, nameplates and badges from 65 detailed parts, and stack level on level. Drag a piece to move it, drag its edges to resize it, and tap a nameplate to type on it. A little helper warns when something would tip or snap. Start from one of twelve ready-made trophies or press Surprise. Platforms and cups need supports.'
   },
   {
     slot: 166,
@@ -1130,7 +1130,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-chick.svg',
     programUrl: 'programs/flexi-baby-chick.html',
-    description: 'A plump baby chick with a tilting head, a three-piece wiggly body, hinged wings and little three-toed feet, and a wardrobe to play with. Pick from 37 pieces in the Dress Up tab: hats, glasses, scarves and bow ties, outfits, things to hold and shoes, each with its own colors, or press Surprise me. The chick hops, twirls and flaps as you edit. The body and wings print in place; the head and legs click in afterwards. Unprinted so far.'
+    description: 'A plump baby chick with a tilting head, a three-piece wiggly body, hinged wings and little three-toed feet, and a wardrobe to play with. Pick from 37 pieces in the Dress Up tab: hats, glasses, scarves and bow ties, outfits, things to hold and shoes, each with its own colors, or press Surprise me. The chick hops, twirls and flaps as you edit. The body and wings print in place; the head and legs click in afterwards.'
   },
   {
     slot: 167,
@@ -1139,7 +1139,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-octopus.svg',
     programUrl: 'programs/flexi-baby-octopus.html',
-    description: 'A big-eyed baby octopus with a beaded topknot and eight bendy arms that prints in place in one go, and a wardrobe to play with. Pick from 35 pieces in the Dress Up tab: hats, glasses, scarves, a swim ring or a tutu, socks and rain boots for the arms and things to hold, each with its own colors, or press Surprise me. Choose the number of arms and links, the top of the head and the face. The octopus waves and twirls as you edit. Unprinted so far.'
+    description: 'A big-eyed baby octopus with a beaded topknot and eight bendy arms that prints in place in one go, and a wardrobe to play with. Pick from 35 pieces in the Dress Up tab: hats, glasses, scarves, a swim ring or a tutu, socks and rain boots for the arms and things to hold, each with its own colors, or press Surprise me. Choose the number of arms and links, the top of the head and the face. The octopus waves and twirls as you edit.'
   },
   {
     slot: 168,
@@ -1148,7 +1148,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-penguin.svg',
     programUrl: 'programs/flexi-baby-penguin.html',
-    description: 'A round-eyed baby penguin with a banded body that bends at the waist and flippers that flap, and a wardrobe to play with. Pick from 38 pieces in the Dress Up tab: hats, glasses, scarves, outfits from a striped sweater to a raincoat, shoes and things to hold, each with its own colors, or press Surprise me. Choose the face markings, from king to rockhopper, the crest and the beak. The body prints lying on its back with its joints in place; the head and feet click in afterwards. Unprinted so far.'
+    description: 'A round-eyed baby penguin with a banded body that bends at the waist and flippers that flap, and a wardrobe to play with. Pick from 38 pieces in the Dress Up tab: hats, glasses, scarves, outfits from a striped sweater to a raincoat, shoes and things to hold, each with its own colors, or press Surprise me. Choose the face markings, from king to rockhopper, the crest and the beak. The body prints lying on its back with its joints in place; the head and feet click in afterwards.'
   },
   {
     slot: 169,
@@ -1157,7 +1157,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-dragon.svg',
     programUrl: 'programs/flexi-baby-dragon.html',
-    description: 'A big-eyed baby dragon with turning legs, folding wings and a long jointed tail. Mix eight horns, six ears, crests, snouts, five kinds of wings, back spikes and tail tips, then dress it up with hats, glasses, a saddle or backpack, boots, tail bows and bells, each with its own colors, or press Surprise me. It flaps, waves and shimmies as you edit. The body prints in one go with its legs and tail in place; the head and wings click in afterwards. Unprinted so far.'
+    description: 'A big-eyed baby dragon with turning legs, folding wings and a long jointed tail. Mix eight horns, six ears, crests, snouts, five kinds of wings, back spikes and tail tips, then dress it up with hats, glasses, a saddle or backpack, boots, tail bows and bells, each with its own colors, or press Surprise me. It flaps, waves and shimmies as you edit. The body prints in one go with its legs and tail in place; the head and wings click in afterwards.'
   },
   {
     slot: 170,
@@ -1166,7 +1166,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-scorpion.svg',
     programUrl: 'programs/flexi-baby-scorpion.html',
-    description: 'A round-headed baby scorpion with big soft pincers, eight bendy legs and a beaded tail that curls over its back on screen. Pick hats, glasses, scarves, saddles, jumpers, wings, socks and things to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the pincers, tail tip, markings and number of links. It snaps, scuttles and wiggles as you edit. Prints flat in one go. Unprinted so far.'
+    description: 'A round-headed baby scorpion with big soft pincers, eight bendy legs and a beaded tail that curls over its back on screen. Pick hats, glasses, scarves, saddles, jumpers, wings, socks and things to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the pincers, tail tip, markings and number of links. It snaps, scuttles and wiggles as you edit. Prints flat in one go.'
   },
   {
     slot: 171,
@@ -1175,7 +1175,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-snake.svg',
     programUrl: 'programs/flexi-baby-snake.html',
-    description: 'A smiling baby snake with a long chain of rounded links that prints as a flat spiral in one go. Pick hats, glasses, scarves, a full-length striped jumper, party lights, garlands, tail bows and things for the tail to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the length from 18 to 54 links, the pattern, tail tip, tongue and face. It slithers and bobs as you edit. Unprinted so far.'
+    description: 'A smiling baby snake with a long chain of rounded links that prints as a flat spiral in one go. Pick hats, glasses, scarves, a full-length striped jumper, party lights, garlands, tail bows and things for the tail to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the length from 18 to 54 links, the pattern, tail tip, tongue and face. It slithers and bobs as you edit.'
   },
   {
     slot: 172,
@@ -1184,7 +1184,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-cat.svg',
     programUrl: 'programs/flexi-baby-cat.html',
-    description: 'A big-eyed sitting baby kitten with turning legs and a jointed tail. Choose the coat, from tuxedo to calico, ears, whiskers and tail tip, then dress it up with hats, glasses, collars, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colors, or press Surprise me. It purrs, nods and swishes as you edit. The body prints in one go; the head clicks on afterwards. Unprinted so far.'
+    description: 'A big-eyed sitting baby kitten with turning legs and a jointed tail. Choose the coat, from tuxedo to calico, ears, whiskers and tail tip, then dress it up with hats, glasses, collars, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colors, or press Surprise me. It purrs, nods and swishes as you edit. The body prints in one go; the head clicks on afterwards.'
   },
   {
     slot: 173,
@@ -1193,7 +1193,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-crocodile.svg',
     programUrl: 'programs/flexi-baby-crocodile.html',
-    description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go. Unprinted so far.'
+    description: 'A long-nosed baby crocodile with a jointed body, a bendy spiked tail, turning legs and a toothy smile. Pick hats, glasses, scarves, saddles, jumpers, wings, boots, tail bows and things for the tail to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the spikes, side spots, teeth and number of links. It snaps and wiggles as you edit. Prints in one go.'
   },
   {
     slot: 184,
@@ -1202,7 +1202,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-whale.svg',
     programUrl: 'programs/flexi-whale.html',
-    description: 'A big-eyed baby whale in three species: a blue humpback with head bumps, a pleated white throat and long knobbly flippers, a black and white orca with a tall fin and eye patches, or a white and aqua beluga with a round forehead and a smile. The body is a chain of jointed links with two turning flippers and a flat fluke, all printed in place in one go. Pick hats, glasses, scarves, jumpers, wings, tail bows and things to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the fin, markings, mouth, fluke shape and number of links. It nods and sways as you edit. Unprinted so far.'
+    description: 'A big-eyed baby whale in three species: a blue humpback with head bumps, a pleated white throat and long knobbly flippers, a black and white orca with a tall fin and eye patches, or a white and aqua beluga with a round forehead and a smile. The body is a chain of jointed links with two turning flippers and a flat fluke, all printed in place in one go. Pick hats, glasses, scarves, jumpers, wings, tail bows and things to hold in the Dress Up tab, each with its own colors, or press Surprise me. Choose the fin, markings, mouth, fluke shape and number of links. It nods and sways as you edit.'
   },
   {
     slot: 178,
@@ -1211,7 +1211,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-fish-v2.svg',
     programUrl: 'programs/flexi-fish-v2.html',
-    description: 'A big-eyed articulated fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body, ribbed fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side, and the manta flaps its jointed wings. Prints in one piece with the joints in place. Unprinted so far.'
+    description: 'A big-eyed articulated fish in nine species: clownfish, blue tang, betta, goldfish, angelfish, koi, manta ray, hammerhead and swordfish. Each has its own body, ribbed fins, tail and markings; mix them with the sliders, then dress it up with hats, glasses, scarves, body outfits and tail bows in the Dress Up tab, or press Surprise me. The body wiggles side to side, and the manta flaps its jointed wings. Prints in one piece with the joints in place.'
   },
   {
     slot: 177,
@@ -1220,7 +1220,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-seahorse.svg',
     programUrl: 'programs/flexi-baby-seahorse.html',
-    description: 'A big-eyed seahorse that stands up on a ringed body, with webbed crests, a flared snout, a head that turns and a jointed tail that coils. Prints standing in one piece, with a small support under the jaw. Pick the body style (smooth, ringed, spiny or knobbly), crest, dorsal fin, snout length, tail tip and markings, from the pygmy to the spiky seahorse. Dress it up with hats, glasses, scarves, body wear and things for the tail to hold in the Dress Up tab, each with its own colors, or press Surprise me. Unprinted so far.'
+    description: 'A big-eyed seahorse that stands up on a ringed body, with webbed crests, a flared snout, a head that turns and a jointed tail that coils. Prints standing in one piece, with a small support under the jaw. Pick the body style (smooth, ringed, spiny or knobbly), crest, dorsal fin, snout length, tail tip and markings, from the pygmy to the spiky seahorse. Dress it up with hats, glasses, scarves, body wear and things for the tail to hold in the Dress Up tab, each with its own colors, or press Surprise me.'
   },
   {
     slot: 185,
@@ -1229,7 +1229,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-grasshopper.svg',
     programUrl: 'programs/flexi-grasshopper.html',
-    description: 'A big-eyed grasshopper with ringed antennae, a neck shield, long veined wings, a striped abdomen and big hind legs. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colors, or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
+    description: 'A big-eyed grasshopper with ringed antennae, a neck shield, long veined wings, a striped abdomen and big hind legs. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Pick the wings, markings, antenna tips and abdomen tip, then dress it up with hats, glasses, scarves and things to hold, each with its own colors, or press Surprise me. Prints flat in one piece with the joints in place.'
   },
   {
     slot: 186,
@@ -1238,7 +1238,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-beetle.svg',
     programUrl: 'programs/flexi-beetle.html',
-    description: 'A chunky beetle with a painted dome of a shell in slices, standing antennae and six sturdy legs that swing at the hip and bend at the hip, knee and ankle, so it can stand up. Choose a rhino horn or stag jaws, shell markings and trim, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
+    description: 'A chunky beetle with a painted dome of a shell in slices, standing antennae and six sturdy legs that swing at the hip and bend at the hip, knee and ankle, so it can stand up. Choose a rhino horn or stag jaws, shell markings and trim, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place.'
   },
   {
     slot: 187,
@@ -1247,7 +1247,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-caterpillar.svg',
     programUrl: 'programs/flexi-caterpillar.html',
-    description: 'A plump rainbow caterpillar with a big smiling head, two little arms, fat round rings with a pair of hinged legs each, and a tail with a face of its own. Pick the ring colors, patterns, antennae and tail, then dress it up with hats, scarves, jumpers and things to hold, or press Surprise me. Prints in one piece with the joints in place. Unprinted so far.'
+    description: 'A plump rainbow caterpillar with a big smiling head, two little arms, fat round rings with a pair of hinged legs each, and a tail with a face of its own. Pick the ring colors, patterns, antennae and tail, then dress it up with hats, scarves, jumpers and things to hold, or press Surprise me. Prints in one piece with the joints in place.'
   },
   {
     slot: 188,
@@ -1256,7 +1256,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-ant.svg',
     programUrl: 'programs/flexi-ant.html',
-    description: 'A cute ant with a big round head, bent antennae, six long legs, a thin waist and a round striped abdomen that can hang down. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place. Unprinted so far.'
+    description: 'A cute ant with a big round head, bent antennae, six long legs, a thin waist and a round striped abdomen that can hang down. Every leg swings at the hip and bends at the hip, knee and ankle, so it can stand up. Choose markings, antenna tips and the abdomen tip, then dress it up in the Dress Up tab or press Surprise me. Prints flat in one piece with the joints in place.'
   },
   {
     slot: 179,
@@ -1265,7 +1265,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-crow.svg',
     programUrl: 'programs/flexi-crow.html',
-    description: 'A sleek crow with layered feathers and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (crow, raven, jackdaw, magpie or blue jay), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
+    description: 'A sleek crow with layered feathers and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (crow, raven, jackdaw, magpie or blue jay), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only.'
   },
   {
     slot: 180,
@@ -1274,7 +1274,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-seagull.svg',
     programUrl: 'programs/flexi-seagull.html',
-    description: 'A plump seagull with webbed feet, a big smiling bill and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (herring gull, black-headed gull, Arctic tern or puffin) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
+    description: 'A plump seagull with webbed feet, a big smiling bill and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (herring gull, black-headed gull, Arctic tern or puffin) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only.'
   },
   {
     slot: 181,
@@ -1283,7 +1283,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-chicken.svg',
     programUrl: 'programs/flexi-chicken.html',
-    description: 'A round hen with a comb, wattles and an upright tail, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (hen, rooster, silkie or speckled hen), a comb or crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
+    description: 'A round hen with a comb, wattles and an upright tail, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (hen, rooster, silkie or speckled hen), a comb or crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only.'
   },
   {
     slot: 182,
@@ -1292,7 +1292,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-falcon.svg',
     programUrl: 'programs/flexi-falcon.html',
-    description: 'A proud bird of prey with a hooked bill, a frown and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (falcon, kestrel, bald eagle or owl) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
+    description: 'A proud bird of prey with a hooked bill, a frown and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (falcon, kestrel, bald eagle or owl) and dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only.'
   },
   {
     slot: 183,
@@ -1301,7 +1301,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-pigeon.svg',
     programUrl: 'programs/flexi-pigeon.html',
-    description: 'A plump pigeon with a feathered collar and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (pigeon, street pigeon, white dove, fantail or pouter), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only. Unprinted so far.'
+    description: 'A plump pigeon with a feathered collar and long layered wings, and a jointed body: the head turns, the waist and tail wiggle, the wings swing out and the legs move. Pick a style (pigeon, street pigeon, white dove, fantail or pouter), a crest, then dress it up with hats, glasses, scarves, jumpers, boots and things to carry in the Dress Up tab, each with its own colors, or press Surprise me. Prints standing up in one piece with every joint in place; it needs small supports, on the build plate only.'
   },
   {
     slot: 176,
@@ -1310,7 +1310,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-monkey.svg',
     programUrl: 'programs/flexi-baby-monkey.html',
-    description: 'A big-eyed sitting baby monkey with round ears, a face patch, a curly tail and arms and legs that bend at the elbows, wrists, knees and ankles. Choose the fur, face patch, ears, hair tuft, belly patch and tail tip, from capuchin to snow monkey to sock monkey, then dress it up with hats, glasses, scarves, a backpack, socks, boots, tail bows and a banana to hold, each with its own colors, or press Surprise me. It nods, waves and swishes its tail as you edit. Prints sitting up in one piece with every joint in place, with little or no support. Unprinted so far.'
+    description: 'A big-eyed sitting baby monkey with round ears, a face patch, a curly tail and arms and legs that bend at the elbows, wrists, knees and ankles. Choose the fur, face patch, ears, hair tuft, belly patch and tail tip, from capuchin to snow monkey to sock monkey, then dress it up with hats, glasses, scarves, a backpack, socks, boots, tail bows and a banana to hold, each with its own colors, or press Surprise me. It nods, waves and swishes its tail as you edit. Prints sitting up in one piece with every joint in place, with little or no support.'
   },
   {
     slot: 174,
@@ -1319,7 +1319,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-dog.svg',
     programUrl: 'programs/flexi-baby-dog.html',
-    description: 'A big-eyed standing dog whose head turns, legs swing and body wiggles, with one to four bendy rings and a tail that can be a nub, a curl, a linked whip or a bushy linked plume. Pick a breed (French bulldog, corgi, dachshund, husky, pug, dalmatian and more) or build your own from five face shapes, five kinds of ears, cheek fur, folds and wrinkles, face masks, blazes, patches, spots, a fluffy chest, socks and painted nails, then dress it up with hats, glasses, collars, saddles, socks, boots and tail bows, each with its own colors, or press Surprise me. Prints standing in one piece with every joint in place; it needs small tree supports under the belly and chin. Unprinted so far.'
+    description: 'A big-eyed standing dog whose head turns, legs swing and body wiggles, with one to four bendy rings and a tail that can be a nub, a curl, a linked whip or a bushy linked plume. Pick a breed (French bulldog, corgi, dachshund, husky, pug, dalmatian and more) or build your own from five face shapes, five kinds of ears, cheek fur, folds and wrinkles, face masks, blazes, patches, spots, a fluffy chest, socks and painted nails, then dress it up with hats, glasses, collars, saddles, socks, boots and tail bows, each with its own colors, or press Surprise me. Prints standing in one piece with every joint in place; it needs small tree supports under the belly and chin.'
   },
   {
     slot: 175,
@@ -1328,7 +1328,7 @@ const GENERATORS = [
     category: 'ARTICULATED // DRESS UP',
     thumbnailUrl: 'assets/thumbnails/flexi-baby-lion.svg',
     programUrl: 'programs/flexi-baby-lion.html',
-    description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, legs that bend at the elbows, wrists and ankles, and a jointed tail with a tuft. Choose the mane style (layered locks, wild, cub fluff, mohawk, lioness, or a mane of jointed segments that move), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colors, or press Surprise me. It nods and swishes its tail as you edit. Prints in one piece with every joint in place, with a small support under the beard and chin. Unprinted so far.'
+    description: 'A big-eyed lion cub lying down with a shaggy mane, a chest beard, legs that bend at the elbows, wrists and ankles, and a jointed tail with a tuft. Choose the mane style (layered locks, wild, cub fluff, mohawk, lioness, or a mane of jointed segments that move), its size, the beard, ears, coat from cub spots to tiger stripes, and the tail end, then dress it up with hats, glasses, scarves, a saddle or backpack, socks, rain boots, tail bows and things to hold, each with its own colors, or press Surprise me. It nods and swishes its tail as you edit. Prints in one piece with every joint in place, with a small support under the beard and chin.'
   },
   {
     slot: 151,
@@ -1337,7 +1337,7 @@ const GENERATORS = [
     category: 'PUZZLES // SECRET BOXES',
     thumbnailUrl: 'assets/thumbnails/cryptex-puzzle-box.svg',
     programUrl: 'programs/cryptex-puzzle-box.html',
-    description: 'A secret box with 3 to 7 turning rings, printed in one piece with no supports. Type your secret word: only when the rings spell it does the cap slide out and open the hidden compartment. Pick one of 12 styles such as pirate, wizard or space, an animal for the top, a foot, and letters, digits or little pictures on the rings. Try the lock on screen first. The lock is checked in simulation only. Export .STL or a colored .OBJ.'
+    description: 'A secret box with 3 to 7 turning rings, printed in one piece with no supports. Type your secret word: only when the rings spell it does the cap slide out and open the hidden compartment. Pick one of 12 styles such as pirate, wizard or space, an animal for the top, a foot, and letters, digits or little pictures on the rings. Try the lock on screen first. Export .STL or a colored .OBJ.'
   },
   {
     slot: 152,
@@ -1373,7 +1373,7 @@ const GENERATORS = [
     category: 'TOYS // ANIMALS',
     thumbnailUrl: 'assets/thumbnails/giraffe-zebra-stacker.svg',
     programUrl: 'programs/giraffe-zebra-stacker.html',
-    description: 'A ring-stacker toy with a long neck: giraffe, zebra, llama, dinosaur, dragon, flamingo and 15 more animals. Slide 3 to 12 rings onto the rod and put the head on top. Pick the ring shape, the pattern, rainbow or animal colors, a mane or spikes, a collar and a hat. Tap it to watch it stack. The body, rings and head print side by side with no supports. The ring fit is untested on a real printer. Export .STL or a colored .OBJ.'
+    description: 'A ring-stacker toy with a long neck: giraffe, zebra, llama, dinosaur, dragon, flamingo and 15 more animals. Slide 3 to 12 rings onto the rod and put the head on top. Pick the ring shape, the pattern, rainbow or animal colors, a mane or spikes, a collar and a hat. Tap it to watch it stack. The body, rings and head print side by side with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 126,
@@ -1382,7 +1382,7 @@ const GENERATORS = [
     category: 'ANIMALS // BUNNIES',
     thumbnailUrl: 'assets/thumbnails/bunny-sitter.svg',
     programUrl: 'programs/bunny-sitter.html',
-    description: 'A big-eyed bunny that sits, loafs, stands tall, hops on all fours or sleeps. Pick a cottontail, lop, hare or fluffy-maned lionhead from picture cards, choose from five ear styles, Dutch or spotted coats and three tails, and give it a carrot, an egg basket or a clover. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eyed bunny that sits, loafs, stands tall, hops on all fours or sleeps. Pick a cottontail, lop, hare or fluffy-maned lionhead from picture cards, choose from five ear styles, Dutch or spotted coats and three tails, and give it a carrot, an egg basket or a clover. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints.'
   },
   {
     slot: 128,
@@ -1391,7 +1391,7 @@ const GENERATORS = [
     category: 'SPOOKY // CREATURES',
     thumbnailUrl: 'assets/thumbnails/bat-builder.svg',
     programUrl: 'programs/bat-builder.html',
-    description: 'A big-eyed bat with its wings spread, raised, waving, folded or wrapped round itself like a cloak. Pick a fruit bat, vampire, long-eared bat or white bat from picture cards, set the wingspan, wing bones and scallops, and choose its ears. Perch it on a branch with two string holes to hang it upside down, or in front of a crescent moon. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eyed bat with its wings spread, raised, waving, folded or wrapped round itself like a cloak. Pick a fruit bat, vampire, long-eared bat or white bat from picture cards, set the wingspan, wing bones and scallops, and choose its ears. Perch it on a branch with two string holes to hang it upside down, or in front of a crescent moon. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints.'
   },
   {
     slot: 134,
@@ -1409,7 +1409,7 @@ const GENERATORS = [
     category: 'ANIMALS // AMPHIBIANS',
     thumbnailUrl: 'assets/thumbnails/frog-toad.svg',
     programUrl: 'programs/frog-toad.html',
-    description: 'A big-eyed frog that sits, meditates, stands, waves or belly flops. Pick a tree frog, bullfrog, toad or dart frog from picture cards, put it on a lily pad, a lotus pad or a stone, puff up its throat, add warts, spots or stripes, and let a fly land on its nose or on the end of its long tongue. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints. Unprinted so far.'
+    description: 'A big-eyed frog that sits, meditates, stands, waves or belly flops. Pick a tree frog, bullfrog, toad or dart frog from picture cards, put it on a lily pad, a lotus pad or a stone, puff up its throat, add warts, spots or stripes, and let a fly land on its nose or on the end of its long tongue. Dress it up with hats, glasses, neckwear and more in the Dress Up tab, each with its own colors, or press Surprise me. Solid, with no joints.'
   },
   {
     slot: 137,
@@ -1418,7 +1418,7 @@ const GENERATORS = [
     category: 'TOYS // MECHANISMS',
     thumbnailUrl: 'assets/thumbnails/mangle-walker.svg',
     programUrl: 'programs/mangle-walker.html',
-    description: 'Turn the crank and an animal paddles back and forth in front of a little stage. One small gear that never changes direction drives a racetrack-shaped rack of teeth, a movement from the old mechanical-movements books. Pick the rider, its hat and the scene, and set the stroke, the tooth size and the fit gaps. It prints flat in one go with no supports; the gaps and the tooth play are untested on a real printer. Export .STL or a colored .OBJ.'
+    description: 'Turn the crank and an animal paddles back and forth in front of a little stage. One small gear that never changes direction drives a racetrack-shaped rack of teeth, a movement from the old mechanical-movements books. Pick the rider, its hat and the scene, and set the stroke, the tooth size and the fit gaps. It prints flat in one go with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 138,
@@ -1427,7 +1427,7 @@ const GENERATORS = [
     category: 'TABLETOP // MINIATURES',
     thumbnailUrl: 'assets/thumbnails/character-creator.svg',
     programUrl: 'programs/character-creator.html',
-    description: 'Build a big-headed tabletop hero piece by piece, like in a video game. Pick one of 11 races and 16 classes, then change the hair, headgear, outfit, both hands and what is on the back. Choose a pose, a companion from slime to baby dragon, a base and its ground, and roll a name. About 42 mm tall by default and scalable to 80 mm. Most heroes print without supports; a few outfits have small overhangs. Unprinted. Export .STL or a colored .OBJ.'
+    description: 'Build a big-headed tabletop hero piece by piece, like in a video game. Pick one of 11 races and 16 classes, then change the hair, headgear, outfit, both hands and what is on the back. Choose a pose, a companion from slime to baby dragon, a base and its ground, and roll a name. About 42 mm tall by default and scalable to 80 mm. Most heroes print without supports; a few outfits have small overhangs. Export .STL or a colored .OBJ.'
   },
   {
     slot: 141,
@@ -1436,7 +1436,7 @@ const GENERATORS = [
     category: 'FOOD // FRUIT',
     thumbnailUrl: 'assets/thumbnails/berry-patch.svg',
     programUrl: 'programs/berry-patch.html',
-    description: 'Six cute berries: strawberry, raspberry, blackberry, blueberries, cherries and grapes. Pick a face, a hat, arms and feet, leaves, a chocolate dip or a bite from picture cards, and serve it on a plate or a picnic napkin. Prints standing up with no supports. Paint parts in the Color tab and export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Six cute berries: strawberry, raspberry, blackberry, blueberries, cherries and grapes. Pick a face, a hat, arms and feet, leaves, a chocolate dip or a bite from picture cards, and serve it on a plate or a picnic napkin. Prints standing up with no supports. Paint parts in the Color tab and export .STL or a colored .OBJ.'
   },
   {
     slot: 142,
@@ -1445,7 +1445,7 @@ const GENERATORS = [
     category: 'FOOD // DONUTS',
     thumbnailUrl: 'assets/thumbnails/donut-shop.svg',
     programUrl: 'programs/donut-shop.html',
-    description: 'Seven donuts: ring, filled, cruller, long john, heart, flower and star. Pick a glaze flavor and drips, sprinkles, drizzle, a face and cat, bear, bunny, frog or unicorn ears from picture cards. Prints flat with no supports. Paint parts in the Color tab and export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Seven donuts: ring, filled, cruller, long john, heart, flower and star. Pick a glaze flavor and drips, sprinkles, drizzle, a face and cat, bear, bunny, frog or unicorn ears from picture cards. Prints flat with no supports. Paint parts in the Color tab and export .STL or a colored .OBJ.'
   },
   {
     slot: 143,
@@ -1454,7 +1454,7 @@ const GENERATORS = [
     category: 'FOOD // PIZZA',
     thumbnailUrl: 'assets/thumbnails/pizza-party.svg',
     programUrl: 'programs/pizza-party.html',
-    description: 'A whole pizza, a party of slices or one big happy slice. Pick the crust, sauce, cheese, toppings and a face from picture cards. Prints flat with no supports, in layers that change color cleanly. Export .STL or a colored .OBJ. Not printed yet.'
+    description: 'A whole pizza, a party of slices or one big happy slice. Pick the crust, sauce, cheese, toppings and a face from picture cards. Prints flat with no supports, in layers that change color cleanly. Export .STL or a colored .OBJ.'
   },
   {
     slot: 144,
@@ -1463,7 +1463,7 @@ const GENERATORS = [
     category: 'FOOD // SUSHI',
     thumbnailUrl: 'assets/thumbnails/sushi-bar.svg',
     programUrl: 'programs/sushi-bar.html',
-    description: 'Nigiri, maki, inside-out rolls and rice balls with faces, one at a time or as a set. Pick the fish, fillings, hats and little arms and feet from picture cards, and serve them on a plate or board. Prints with no supports. Export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Nigiri, maki, inside-out rolls and rice balls with faces, one at a time or as a set. Pick the fish, fillings, hats and little arms and feet from picture cards, and serve them on a plate or board. Prints with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 145,
@@ -1472,7 +1472,7 @@ const GENERATORS = [
     category: 'FOOD // BURGERS',
     thumbnailUrl: 'assets/thumbnails/burger-stacker.svg',
     programUrl: 'programs/burger-stacker.html',
-    description: 'Ten burgers from a plain one to a bacon tower, with seven buns, melted cheese, lettuce, a face and hats, plus fries and a drink on the side. Print it in one piece, or as a stacking toy whose layers slide over a peg. Export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Ten burgers from a plain one to a bacon tower, with seven buns, melted cheese, lettuce, a face and hats, plus fries and a drink on the side. Print it in one piece, or as a stacking toy whose layers slide over a peg. Export .STL or a colored .OBJ.'
   },
   {
     slot: 146,
@@ -1481,7 +1481,7 @@ const GENERATORS = [
     category: 'FOOD // ICE CREAM',
     thumbnailUrl: 'assets/thumbnails/ice-cream-parlor.svg',
     programUrl: 'programs/ice-cream-parlor.html',
-    description: 'Scoops, soft swirls and ice lollies in cones, cups and glasses. Pick flavors, sauce, sprinkles, extras, faces and hats from picture cards. Prints as flat pieces that plug together with small pegs, so you can swap the scoops, or in one piece. No supports needed. Export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Scoops, soft swirls and ice lollies in cones, cups and glasses. Pick flavors, sauce, sprinkles, extras, faces and hats from picture cards. Prints as flat pieces that plug together with small pegs, so you can swap the scoops, or in one piece. No supports needed. Export .STL or a colored .OBJ.'
   },
   {
     slot: 147,
@@ -1490,7 +1490,7 @@ const GENERATORS = [
     category: 'FOOD // TACOS',
     thumbnailUrl: 'assets/thumbnails/taco-builder.svg',
     programUrl: 'programs/taco-builder.html',
-    description: 'Crunchy, soft and puffy tacos that stand on their fold, burritos in foil and a quesadilla with a pot of salsa. Pick one of eight recipes, the shell, a face, hats, and a taco holder or paper boat from picture cards. Prints with no supports. Export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Crunchy, soft and puffy tacos that stand on their fold, burritos in foil and a quesadilla with a pot of salsa. Pick one of eight recipes, the shell, a face, hats, and a taco holder or paper boat from picture cards. Prints with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 148,
@@ -1499,7 +1499,7 @@ const GENERATORS = [
     category: 'FOOD // COOKIES',
     thumbnailUrl: 'assets/thumbnails/cookie-jar.svg',
     programUrl: 'programs/cookie-jar.html',
-    description: 'Macarons, choc chip cookies, sandwich cookies, iced cookies and jam biscuits in ten shapes, from hearts and stars to cats, bunnies and gingerbread friends. Stack up to five, add icing, sprinkles, a face or a bite, or a loop to hang one up. Prints flat with no supports. Export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Macarons, choc chip cookies, sandwich cookies, iced cookies and jam biscuits in ten shapes, from hearts and stars to cats, bunnies and gingerbread friends. Stack up to five, add icing, sprinkles, a face or a bite, or a loop to hang one up. Prints flat with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 149,
@@ -1508,7 +1508,7 @@ const GENERATORS = [
     category: 'FOOD // FRUIT',
     thumbnailUrl: 'assets/thumbnails/fruit-slices.svg',
     programUrl: 'programs/fruit-slices.html',
-    description: 'Twelve fruits as a slice, half slice, wedge, cut open or whole, with juicy flesh, seeds and a happy face. Add an ice lolly stick, a keyring loop or a slot for the rim of a glass. Prints with no supports. Paint parts in the Color tab and export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Twelve fruits as a slice, half slice, wedge, cut open or whole, with juicy flesh, seeds and a happy face. Add an ice lolly stick, a keyring loop or a slot for the rim of a glass. Prints with no supports. Paint parts in the Color tab and export .STL or a colored .OBJ.'
   },
   {
     slot: 150,
@@ -1517,7 +1517,7 @@ const GENERATORS = [
     category: 'FOOD // BAKERY',
     thumbnailUrl: 'assets/thumbnails/bakery-bread.svg',
     programUrl: 'programs/bakery-bread.html',
-    description: 'Ten breads: toast, croissant, pretzel, baguette, round loaf, cinnamon roll, bagel, melon bun, bear bun and milk loaf. Pick butter, jam, chocolate, icing, honey, avocado or a fried egg, then sprinkles, a face and a hat from picture cards. Prints with no supports. Export .STL or a colored .OBJ. Not printed yet.'
+    description: 'Ten breads: toast, croissant, pretzel, baguette, round loaf, cinnamon roll, bagel, melon bun, bear bun and milk loaf. Pick butter, jam, chocolate, icing, honey, avocado or a fried egg, then sprinkles, a face and a hat from picture cards. Prints with no supports. Export .STL or a colored .OBJ.'
   },
   {
     slot: 154,
