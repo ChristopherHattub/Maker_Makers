@@ -22,6 +22,7 @@ const real = cfg.parameters.filter((p) => !/^c[A-Z]/.test(p.key) && typeof p.min
 let jobs = Object.keys(fixed).length ? [['given', fixed]] : cfg.presets.map((p) => [p.label, p.values]);
 if (!Object.keys(fixed).length) {
   for (const p of real) for (const v of p.options ? p.options.map((_, i) => p.min + i) : [p.min, p.max]) if (v !== base[p.key]) jobs.push([p.key + '=' + v, { [p.key]: v }]);
+  if (win.MM_VARIANTS) jobs.push(...win.MM_VARIANTS(rnd)); // a page with designs that are not plain numbers adds its own
   for (let i = 0; i < +opt('random', 20); i++) jobs.push(['random ' + i, Object.fromEntries(real.map((p) => [p.key, +(p.min + Math.round(rnd() * (p.max - p.min) / p.step) * p.step).toFixed(4)]))]);
 }
 jobs = jobs.filter((j, i) => (!only || j[0].includes(only)) && i % shards === shard - 1);

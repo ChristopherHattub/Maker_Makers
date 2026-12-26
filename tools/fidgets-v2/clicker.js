@@ -14,11 +14,14 @@
       function crossLoop(l, w) { l /= 2; w /= 2; return [[l, -w], [l, w], [w, w], [w, l], [-w, l], [-w, w], [-l, w], [-l, -w], [-w, -w], [-w, -l], [w, -l], [w, -w]]; }
       function solidLoop(g, R, cell) { return cutout(g, [-R, -R], [R, R], cell, { tol: 0.03 }).map(function (s) { return s.outer; }).sort(function (a, b) { return area2(b) - area2(a); })[0]; }
       // A button over a switch whose middle is (0, 0): outline `loop`, h tall, standing on y = 0. A round post reaches down to the stem; the
-      // hollow closes at 45 degrees. Returns closed pieces.
-      function buttonOf(loop, h, fit, bevel) {
+      // hollow closes at 45 degrees. rings: [[loop, y], ...] for another top than a flat one with a bevel. Returns closed pieces.
+      function buttonOf(loop, h, fit, bevel, rings) {
         var S = new Sew(), n = 8, foot = inset(loop, 0.3), up = inset(loop, bevel), up1 = inset(loop, bevel * 0.3), a = squareLoop(HOLLOW * 2, 1.4, n), h0 = 4.5, h1 = h0 + 5.1, run = 5.75, h2 = h1 + 0.9;
         function closer(d) { return a.map(function (q) { var r = Math.hypot(q[0], q[1]), k = Math.max(2.5, r - d) / r; return [q[0] * k, q[1] * k]; }); }
-        S.floor(loop, [a], 0, true, [foot, a]).wall(foot, loop, 0, 0.3).wall(loop, loop, 0.3, h - bevel).wall(loop, up1, h - bevel, h - bevel * 0.3).wall(up1, up, h - bevel * 0.3, h).floor(loop, [], h, false, [up]).pocket([[a, 0], [a, h0], [closer(run), h1], [closer(run + 1), h2]]);
+        S.floor(loop, [a], 0, true, [foot, a]).wall(foot, loop, 0, 0.3);
+        if (rings) { [[loop, 0.3]].concat(rings).forEach(function (r, i, l) { if (i) S.wall(l[i - 1][0], r[0], l[i - 1][1], r[1]); }); var last = rings[rings.length - 1]; S.floor(last[0], [], last[1]); }
+        else S.wall(loop, loop, 0.3, h - bevel).wall(loop, up1, h - bevel, h - bevel * 0.3).wall(up1, up, h - bevel * 0.3, h).floor(loop, [], h, false, [up]);
+        S.pocket([[a, 0], [a, h0], [closer(run), h1], [closer(run + 1), h2]]);
         var P = new Sew(), c = ringPts(2.75, 40), c0 = ringPts(2.55, 40), x = crossLoop(FITS[Math.round(fit)][1], FITS[Math.round(fit)][2]);
         P.floor(c0, [x], 0, true).wall(c0, c, 0, 0.2).wall(c, c, 0.2, h2 + 0.3).floor(c, [], h2 + 0.3).pocket([[x, 0], [x, 4], [crossLoop(FITS[Math.round(fit)][1] - 1, 0.35), 4.6]]);
         return [S.done(), P.done()];
