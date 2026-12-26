@@ -19,3 +19,8 @@ Paths are all relative, so nothing in the site changes. `robots.txt` and `sitema
 - Terms: the footer "Full terms" holds the use rule (personal use, no reselling files). LICENSE matches it. Have a lawyer review before paid packs.
 - Branded designs (for example the Shoe Faceplate Maker, renamed from a brand-name title) say "not made or endorsed" and are excluded from any future sell-prints license.
 - Nothing has been physically printed yet; say so honestly in the launch post.
+
+## 404 page and social preview image
+
+- `404.html` is shown by GitHub Pages for any missing address. It is self-contained (no outside requests) and works out the site root itself (`/Maker_Makers/` on github.io, `/` on the custom domain).
+- `assets/og-image.png` (1200x630) is the picture shown when a link is shared. The tags in `index.html` name `https://makermakers.net/assets/og-image.png`, so the picture only appears in previews after the domain move. To remake it, edit and re-screenshot a 1200x630 page built from `assets/thumbnails/tiles/`.
