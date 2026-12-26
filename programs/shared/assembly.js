@@ -309,11 +309,12 @@
       var h = helper(), steps = guide.steps, root = new T.Group(), spin = new T.Group(), items = [], taken = new Set(), later = new Set(), gone = [];
       root.add(spin);
       var redo = listOf(steps[k].put, h).filter(function (d) { return d.again !== undefined; }); // parts this step puts in once more, in the pose an earlier step gave them
+      var leaving = listOf(steps[k].out, h).map(function (d) { return matcher(d.m); });
       steps.forEach(function (s, i) {
         if (steps[k].only && i < k) return;
         var puts = listOf(s.put, h).map(function (d) { return d instanceof RegExp || typeof d === 'string' ? { m: d } : d; });
         puts.forEach(function (d, n) {
-          var f = matcher(d.m), list = entries.filter(function (e, at) { return !taken.has(e) && f(e.name, e, at); });
+          var f = matcher(d.m), list = entries.filter(function (e, at) { return !taken.has(e) && f(e.name, e, at) && !(i < k && leaving.some(function (g) { return g(e.name, e); })); });
           if (!list.length || (i > k && d.again >= k)) return; // (again: in place until step number `again` takes it out)
           list.forEach(function (e) { taken.add(e); if (i > k) later.add(e); });
           if (i > k) return;
