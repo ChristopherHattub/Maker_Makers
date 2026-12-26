@@ -45,7 +45,7 @@ The viewer's top bar shows the code, category and title, plus three buttons. On 
 - **Send to Workshop** reads the model, settings and extras from the generator (`window.MM_STAGE.getEmbed()`, exposed by the engine), puts them in `window.MM_WORKSHOP_INBOX`, and opens `#/workshop` (`sendToWorkshop()`).
 - **Back to Generators.**
 
-The generator runs on the same origin, so the viewer can reach into the iframe. For a slot with a `programUrl` the old placeholder control panel (disabled Export buttons) is hidden by the `has-program` class and the iframe fills the screen.
+The generator runs on the same origin, so the viewer can reach into the iframe. For a slot with a `programUrl` the old placeholder control panel (disabled Export buttons) is hidden by the `has-program` class and the iframe fills the screen. A generator opens scrolled past the top bar, so that all of it is in view (`showGeneratorInView()` in `js/app.js`); scroll up for the top bar's buttons.
 
 ## Rendering model
 

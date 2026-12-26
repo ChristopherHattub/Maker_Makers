@@ -14,6 +14,9 @@ function hideAllScreens() {
   // A hidden generator frame would keep the focus, and with it every key press (Esc on the homepage map).
   const frame = document.getElementById('external-program-iframe');
   if (frame && document.activeElement === frame) { frame.blur(); window.focus(); }
+  // A generator opens scrolled down (showGeneratorInView); the next screen starts at the top again.
+  if (document.getElementById('viewer-screen').style.display === 'block') window.scrollTo(0, 0);
+  history.scrollRestoration = 'auto';
   document.body.classList.remove('on-splash');
   document.getElementById('splash-screen').style.display = 'none';
   document.getElementById('viewer-screen').style.display = 'none';
@@ -108,6 +111,17 @@ function renderWorkshop() {
   openWorkshop();
 }
 
+// Scrolls past the viewer's top bar so that the whole generator shows between the site header and the bottom of the window.
+// It sits up to 20 px below the header, less when the window is short.
+function showGeneratorInView() {
+  const header = document.querySelector('header').offsetHeight;
+  const frame = document.getElementById('external-program-iframe').getBoundingClientRect();
+  const spare = window.innerHeight - header - frame.height;
+  history.scrollRestoration = 'manual';   // a reload would bring back the old position
+  if (frame.bottom <= window.innerHeight) return;   // phones: the top bar fits too
+  window.scrollTo(0, window.scrollY + frame.top - header - Math.max(0, Math.min(20, spare / 2)));
+}
+
 function renderProgram(progId) {
   activeProgram = PROGRAMS.find(p => p.id === progId) || PROGRAMS[0];
 
@@ -135,7 +149,7 @@ function renderProgram(progId) {
     emptyMsg.style.display = 'block';
     saveBtns.forEach(b => { b.disabled = true; });
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (activeProgram.programUrl) showGeneratorInView();
 }
 
 initSplash();
