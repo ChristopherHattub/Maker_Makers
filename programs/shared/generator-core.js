@@ -121,7 +121,7 @@
   ];
 
   // Beta notice at the top of every Print tab, and in the PRINT popup of pages without that tab (cfg.printButton).
-  var BETA_NOTICE = 'Maker Makers and all of its generators are still in beta. Models, fits, moving parts, instructions and downloads are not promised to work as intended, and most designs have not been test printed yet. Check the model in your slicer and print a small test first.';
+  var BETA_NOTICE = 'Maker Makers and all of its generators are still in beta. Models, fits, moving parts, instructions and downloads are not promised to work as intended. Check the model in your slicer and print a small test first.';
   function betaNotice() {
     return el('p', { class: 'mm-beta', role: 'note' }, [el('strong', { text: 'Beta' }), document.createTextNode(BETA_NOTICE)]);
   }
