@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found // Maker Makers</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a2246">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { background: #06152d; color: #eef7ff; font-family: 'Courier New', monospace; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; box-sizing: border-box;
+      background-image: linear-gradient(rgba(0,229,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.12) 1px, transparent 1px); background-size: 32px 32px; }
+    .box { max-width: 28rem; background: #0d2b59; border: 1px solid #00e5ff; padding: 1.6rem; }
+    .code { color: #00e5ff; font-size: 0.8rem; letter-spacing: 2px; }
+    h1 { margin: 0.4rem 0 0.8rem; font-size: 1.3rem; letter-spacing: 1.5px; text-transform: uppercase; }
+    p { line-height: 1.5; font-size: 0.9rem; }
+    a { display: inline-block; margin-top: 0.6rem; padding: 0.6rem 1.1rem; border: 1px solid #00e5ff; color: #00e5ff; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; }
+    a:hover, a:focus { background: #00e5ff; color: #06152d; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="code">ERROR 404 // MM-0000</div>
+    <h1>This part is not on the plate</h1>
+    <p>We could not find that page. The link may be old, or the generator may have been renamed.</p>
+    <a id="home" href="/">Back to the generators</a>
+  </main>
+  <script>
+    // This page is served at any depth, so work out the site root: the project subpath on github.io, the domain root otherwise.
+    (function () {
+      var root = /github\.io$/.test(location.hostname) ? '/Maker_Makers/' : '/';
+      document.getElementById('home').setAttribute('href', root);
+    })();
+  </script>
+</body>
+</html>
