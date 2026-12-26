@@ -13,13 +13,18 @@ The page is generated. Edit `tools/monster-mixer/` and run `node tools/monster-m
 
 ## The game
 
-- The cart follows the mouse, a finger dragged anywhere, or the arrow keys (A and D). S or **Spit out** takes back the last catch, three times a game.
-- A part grows on the side it lands on: up to three heads (left, middle, right) and two arms a side. The first legs fill both sides, later ones replace one side, so odd pairs happen. A new part on a full spot replaces the old one. A pulsing ring and a line of text show where the lowest reachable part would go.
-- Also falling: extra eyes, new mouths, paint (another order of the same five colours) and bombs, which knock off a random part.
+- The cart follows the mouse or a finger dragged anywhere, or is pushed with the arrow keys (A and D). It slides (`slide`): it is pulled towards the pointer like a spring with little friction, so it overshoots, coasts after a key is let go, throws dust when it turns back and bounces off the ends. The monster leans against the push, hops and squashes.
+- Fast lasts 60 seconds, Frantic 50 (`SPEEDS`: fall speed, seconds between parts, share of bombs). Nobody can catch everything, on purpose. Parts speed up by 30 % towards the end (`pace`) and fall faster on narrow screens, where the way is shorter (`reach`).
+- 4 to 7 pipes are spread over the width of the screen. A pipe rattles for 0.3 seconds before it drops something, and a spot on the floor shows where it will land. Three in ten swing from side to side. A missed part bounces off the floor.
+- A part grows on the side it lands on: up to three heads (left, middle, right) and two arms a side. The first legs fill both sides, later ones replace one side. A new part on a full spot replaces the old one. A ring and a line of text show where the lowest reachable part would go.
+- Also falling: extra eyes, new mouths, paint (another order of the same five colours) and bombs, which knock off a random part and push the cart.
+- Score: 10 a catch, 50 in a golden bubble, 20 for a bomb that just misses. Catches less than 2.6 seconds apart make a combo, which multiplies by up to 5; every eighth one turns on a magnet for 3 seconds. A golden bubble also adds 3 seconds, five times a game at most.
+- `plan` sets the events: a part shower (no bombs), a bomb alert and the final rush over the last 10 seconds. The wall changes colour with them.
+- Every new part shows itself off for 1.25 seconds (`flaunt`): arms wave, legs kick, heads look around, hats are tossed up, tails wag, wings flap. For a tail or a back part the monster turns its back to the player (`spin`). It also faces the way it rolls and makes a full turn every 5 to 8 seconds while it moves.
+- **Spit out** (S) takes back the last catch, three times a game. **Keep mixing** on the result card adds 20 seconds to the same monster.
 - What is missing comes more often (`wants`), and the last few things do not repeat (`bag`).
-- Relaxed lasts 60 seconds, Frantic 45 with faster parts and more bombs (`SPEEDS`). **Keep mixing** on the result card adds 20 seconds to the same monster.
-- Weirdness (0 to 100 %) counts different parts, extra heads, arms and eyes, and odd pairs. The best one is kept in `localStorage` as `mm-monster-mixer-best`, mute as `mm-monster-mixer-mute`. Nothing is sent anywhere.
-- The number of lanes (3 to 9) and the height of the pipes follow the shape of the screen.
+- The final score adds five points for every percent of weirdness (different parts, extra heads, arms and eyes, odd pairs). The best score is kept in `localStorage` as `mm-monster-mixer-score`, mute as `mm-monster-mixer-mute`. Nothing is sent anywhere.
+- The big words and the ones over a catch are `.mm-game-shout` and `.mm-game-pop` in `programs/shared/generator.css`. With reduced motion set they only fade, and the camera does not shake.
 
 Without colours, seeds and mouths there are about 2 x 10^18 combinations: 14 bodies, one to three heads with or without a top, up to four arms, legs, tail and back.
 

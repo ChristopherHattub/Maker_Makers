@@ -3,8 +3,9 @@
       // under the ones they want; the side a part lands on is the side it grows on. The finished monster is the model of the other tab.
       // =======================================================================
       var EMBED = typeof location !== 'undefined' && /[?&]embed=workshop\b/.test(location.search);
-      var env = null, ui = null, G = { phase: 'idle', t: 0 }, BEST = 'mm-monster-mixer-best', MUTE = 'mm-monster-mixer-mute';
-      var SPEEDS = [{ name: 'Relaxed', time: 60, fall: 34, every: 1.45, bomb: 0.05 }, { name: 'Frantic', time: 45, fall: 58, every: 0.85, bomb: 0.16 }];
+      var env = null, ui = null, G = { phase: 'idle', t: 0 }, BEST = 'mm-monster-mixer-score', MUTE = 'mm-monster-mixer-mute';
+      var SPEEDS = [{ name: 'Fast', time: 60, fall: 74, every: 0.74, bomb: 0.08 }, { name: 'Frantic', time: 50, fall: 108, every: 0.48, bomb: 0.16 }]; // seconds, mm/s, seconds between parts, share of bombs
+      var LANES = 7, COMBO_TIME = 2.6, GOLD = 0.08, GOLD_TIME = 3, GOLD_MAX = 5, CALM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       var OPT = { speed: 0, pal: 0, sound: true }; // picked on the start screen
       var CART = 7, PIPE_Y = 168, SPITS = 3, MORE_TIME = 20; // height of the cart's plate, where parts drop from, take-backs per game, seconds that Keep mixing adds
       function h(tag, attrs, kids) {
@@ -41,7 +42,7 @@
         var cv = document.createElement('canvas'); cv.width = cv.height = 64; var c = cv.getContext('2d'); c.fillStyle = '#7a5bc0'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#6a4cb0'; c.fillRect(0, 0, 32, 32); c.fillRect(32, 32, 32, 32);
         var tex = new T.CanvasTexture(cv); tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(14, 15); tex.anisotropy = 4;
         var floor = put3(new T.PlaneGeometry(700, 750), std(0xffffff, { map: tex, roughness: 1 }), 0, -0.2, 225); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
-        put3(new T.PlaneGeometry(1400, 700), std(0x4b3391, { roughness: 1 }), 0, 300, -150);
+        env.wall = put3(new T.PlaneGeometry(1400, 700), std(0x4b3391, { roughness: 1 }), 0, 300, -150);
         put3(new T.BoxGeometry(1400, 10, 6), std(0x9a7be0), 0, 5, -147);
         // a round window with a moon, and gauges
         var win = new T.Group(); win.position.set(-58, 128, -146); env.world.add(win);
@@ -60,7 +61,7 @@
         });
         // pipes
         env.pipes = []; var pm = std(0x8f7bd8, { roughness: 0.4 }), rm = std(0xffc83d, { roughness: 0.4 });
-        for (i = 0; i < 9; i++) { var p = new T.Group(); env.world.add(p); put3(new T.CylinderGeometry(8, 8, 60, 24), pm, 0, 36, 0, p); put3(new T.CylinderGeometry(9.6, 11, 9, 24), rm, 0, 4, 0, p); put3(new T.CircleGeometry(9.4, 24), new T.MeshBasicMaterial({ color: 0x1d1440 }), 0, -0.6, 0, p).rotation.x = Math.PI / 2; env.pipes.push(p); }
+        for (i = 0; i < LANES; i++) { var p = new T.Group(); env.world.add(p); put3(new T.CylinderGeometry(8, 8, 60, 24), pm, 0, 36, 0, p); put3(new T.CylinderGeometry(9.6, 11, 9, 24), rm, 0, 4, 0, p); put3(new T.CircleGeometry(9.4, 24), new T.MeshBasicMaterial({ color: 0x1d1440 }), 0, -0.6, 0, p).rotation.x = Math.PI / 2; env.pipes.push(p); }
         // the cart
         env.cart = new T.Group(); env.world.add(env.cart);
         put3(new T.CylinderGeometry(25, 23, 3.4, 48), std(0xffc83d, { roughness: 0.5 }), 0, CART - 1.8, 0, env.cart); put3(new T.CylinderGeometry(20, 20, 1, 48), std(0xfff2c9), 0, CART - 0.4, 0, env.cart);
@@ -68,6 +69,8 @@
         env.pet = new T.Group(); env.pet.position.y = CART; env.cart.add(env.pet); env.cart.traverse(function (m) { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
         env.mats = {}; ['M', 'N', 'A', 'B', 'C', 'W', 'K', 'P'].forEach(function (k) { env.mats[k] = std(FIXED[k] || '#ffffff', { roughness: 0.55, side: T.DoubleSide }); });
         env.glass = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, roughness: 0.1, depthWrite: false }); env.ballGeo = new T.SphereGeometry(1, 32, 24);
+        env.goldGlass = new T.MeshStandardMaterial({ color: 0xffd23f, emissive: 0xffb300, emissiveIntensity: 0.7, transparent: true, opacity: 0.45, roughness: 0.1, depthWrite: false });
+        env.spotGeo = new T.CircleGeometry(1, 28); env.haloGeo = new T.RingGeometry(0.8, 1, 40); env.props = {}; env.pet.rotation.order = 'ZYX'; // turns first, then leans
         env.ring = new T.Mesh(new T.TorusGeometry(5, 0.9, 8, 28), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false })); env.ring.renderOrder = 6; env.ring.visible = false; env.world.add(env.ring);
         env.bits = []; env.nodes = new Map(); env.show = null;
         env.container.style.background = 'linear-gradient(#3a2578,#7a5bc0)';
@@ -91,24 +94,49 @@
           if (g) env.nodes.delete(o.id); else { g = { key: key, g: dress(new env.T.Group(), o.list, o.tint), pop: 0 }; env.pet.add(g.g); }
           if (!fresh || fresh === o.id) g.pop = 1; g.o = o; now.set(o.id, g);
         });
-        env.nodes.forEach(function (n) { env.pet.remove(n.g); }); env.nodes = now;
+        env.nodes.forEach(function (n) { env.pet.remove(n.g); var m = now.get(n.o.id); if (m && n.gain && !m.gain) m.gain = n.gain; }); env.nodes = now;
         var T = env.T, box = new T.Box3(), one = new T.Box3(); now.forEach(function (n) { placePart(n, 1); n.g.updateMatrix(); n.g.children.forEach(function (m) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); one.copy(m.geometry.boundingBox).applyMatrix4(n.g.matrix); box.union(one); }); });
         env.tall = box.max.y; env.wide = 2 * Math.max(box.max.x, -box.min.x, 26);
       }
       function placePart(n, b) { var o = n.o; n.g.position.set(o.p[0], o.p[1], o.p[2]); n.g.rotation.set(0, 0, o.rz * Math.PI / 180); n.g.scale.set((o.flip ? -1 : 1) * o.k * b, o.k * b, o.k * b); }
-      function animate(dt, lean, joy) { // breathing, waving and wobbling
+      function animate(dt, lean, joy) { // breathing, waving, wobbling, and a show-off move for a new part
         var t = G.t, sway = Math.sin(t * 2.6);
-        env.pet.position.y = CART + (joy ? Math.abs(Math.sin(t * 5)) * 5 * joy : 0); env.pet.rotation.z = lean * 0.5 + (joy ? Math.sin(t * 5) * 0.05 : 0);
+        env.pet.position.y = CART + (joy ? Math.abs(Math.sin(t * 5)) * 5 * joy : G.hop || 0); env.pet.rotation.z = lean + (joy ? Math.sin(t * 5) * 0.05 : 0); var q = joy ? 0 : G.squash || 0; env.pet.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5);
         env.nodes.forEach(function (n) {
           var o = n.o, g = n.g, s = o.flip ? -1 : 1, b = 1; n.pop = Math.max(0, n.pop - dt * 2.4); if (n.pop) b = 1 + Math.sin(n.pop * Math.PI * 2.4) * 0.45 * n.pop - 0.5 * Math.max(0, n.pop - 0.75) * 4 * 0.5;
           placePart(n, b);
           if (o.t === 'arm') g.rotation.z += s * (sway * 0.07 + (joy ? Math.sin(t * 9 + s) * 0.16 : 0)) + lean * 0.5; else if (o.t === 'head' || o.t === 'top') g.rotation.z += Math.sin(t * 2.1 + o.p[0]) * 0.035 + lean * 0.4;
           else if (o.t === 'tail') g.rotation.y = Math.sin(t * 3.4) * 0.2; else if (o.t === 'back') g.rotation.y = sway * 0.02; else if (o.t === 'body') { g.scale.set(b * (1 - sway * 0.008), b * (1 + sway * 0.012), b); }
+          if (n.gain) { n.gain.t += dt; if (n.gain.t >= SHOW) n.gain = null; else flaunt(g, o, n.gain, s); }
         });
       }
 
+      // What a new part does to show itself off. Everything fades in and out with `e`, so that the part ends where it belongs.
+      var SHOW = 1.25;
+      function flaunt(g, o, gain, s) {
+        var p = gain.t / SHOW, e = Math.sin(Math.PI * Math.min(1, p * 1.02)), w = Math.sin(gain.t * 19), kind = gain.kind, big = 1 + e * (o.t === 'body' ? 0.1 : 0.34);
+        g.scale.multiplyScalar(big);
+        if (kind === 'arm') { g.rotation.z += s * (e * 0.25 + w * 0.42 * e); g.position.z += e * 5; } // a big wave
+        else if (kind === 'leg') { g.rotation.x -= Math.max(0, w) * 0.75 * e; g.position.z += Math.max(0, w) * 7 * e; } // kicks
+        else if (kind === 'tail') { g.rotation.y += w * 0.55 * e; g.rotation.z += w * 0.2 * e; } // wags, while the monster turns its back
+        else if (kind === 'back') { g.scale.x *= 1 + w * 0.22 * e; g.position.y += e * 4; } // flaps
+        else if (kind === 'top') { g.position.y += Math.abs(Math.sin(gain.t * 5)) * 15 * (1 - p); g.rotation.y += TAU * ease(p); } // tossed up, comes down spinning
+        else if (kind === 'head') { g.rotation.y += Math.sin(gain.t * 10) * 0.75 * e; g.position.y += e * 5; } // looks left and right
+        else { g.position.z += e * 9; g.rotation.z += w * 0.13 * e; } // an eye or a mouth: the face comes closer
+      }
+      function ease(p) { p = clamp(p, 0, 1); return p * p * (3 - 2 * p); }
+      // Turning round: a full spin now and then while it rolls, and a look at its back when a tail or a back part arrives.
+      function spin(look, dir) { if (G.spin && G.spin.look && !look) return; G.spin = { t: 0, look: look, dur: look ? 1.5 : 0.95, dir: dir || 1 }; G.nextSpin = G.t + 4.5 + Math.random() * 3; }
+      function turning(dt) {
+        G.face = lerp(G.face || 0, clamp(G.v / 300, -1, 1) * 0.7, Math.min(1, dt * 6));
+        var q = G.spin, a = 0, p; if (!q && Math.abs(G.v) > 80 && G.t > G.nextSpin) { spin(false, G.v > 0 ? 1 : -1); q = G.spin; }
+        if (q) { q.t += dt; p = q.t / q.dur; if (p >= 1) G.spin = null; else a = !q.look ? ease(p) * TAU : p < 0.24 ? ease(p / 0.24) * Math.PI : p < 0.74 ? Math.PI + Math.sin((p - 0.24) * 25) * 0.28 : Math.PI + ease((p - 0.74) / 0.26) * Math.PI; a *= q.dir; }
+        env.pet.rotation.y = a + G.face * (q ? 0.3 : 1);
+      }
+
       // ---- things that fall ----
-      function fallShape(it) { // the shells of a falling thing in its own axes; parts share their meshes with the monster that catches them
+      function fallShape(it) { return it.t === 'bomb' || it.t === 'paint' || it.t === 'eye' || it.t === 'mouth' ? env.props[it.t + it.k] || (env.props[it.t + it.k] = makeShape(it)) : makeShape(it); }
+      function makeShape(it) { // the shells of a falling thing in its own axes; parts share their meshes with the monster that catches them
         var key = it.t + it.k + it.s + (it.t === 'head' ? 'e0' : ''), m = layout.memo[key], S, b;
         if (it.t === 'bomb') return { list: [{ f: ball([0, 0, 0], 9), c: 'K' }, { f: rope([[0, 8, 0, 3.4], [0, 11, 0, 3]]), c: 'N' }, { f: rope(curve([[0, 11, 0, 1], [2, 15, 0, 1], [5, 16, 0, 1]], 4)), c: 'W' }, { f: ball([6, 16.4, 0], 2.4), c: 'P' }].concat(faceOn(S = skinOf(ball([0, 0, 0], 9)), { y: 1.6, k: 0.7, gap: 0.6, my: -3.4, mw: 3.6, n: 2, style: 'angry', lid: 'K', mouth: 'zigzag' }).map(function (s) { return { f: s.f, c: s.c === 'K' ? 'W' : s.c, d: 1 }; })) };
         if (it.t === 'paint') return { list: [{ f: rope([[0, -4, 0, 8.4], [0, 6, 0, 3.6], [0, 13, 0, 0.8]]), c: 'A' }, { f: skinOf(ball([0, -4, 0], 8.4)).onFront('head', ell([0, 0, 0], [2, 3.2, 0.8]), -3.6, -2, 0), c: 'W', d: 1 }] };
@@ -118,47 +146,73 @@
         return m;
       }
       // Items are drawn one shell a frame while they wait, so that no frame is held up.
-      function queueUp() { var r = G.rnd, it = r() < SPEEDS[G.speed].bomb && G.count > 5 ? { t: 'bomb', k: '', s: 1 } : nextItem(G.M, r, G.bag); G.count++; if (it.t !== 'bomb') { G.bag.push(it); if (G.bag.length > 6) G.bag.shift(); } it.list = fallShape(it).list; it.ready = 0; G.queue.push(it); }
+      function queueUp() { var it = nextItem(G.M, G.rnd, G.bag); G.count++; G.bag.push(it); if (G.bag.length > 6) G.bag.shift(); it.list = fallShape(it).list; it.ready = 0; G.queue.push(it); }
+      function bombItem() { var it = { t: 'bomb', k: '', s: 1 }; it.list = fallShape(it).list; it.ready = it.list.length; return it; }
       function prepare(q) { var it = q.filter(function (i) { return i.ready < i.list.length; })[0]; if (it) { shellGeo(it.list[it.ready++]); return true; } return false; }
-      function release(it) {
-        var T = env.T, g = new T.Group(), body = new T.Group(), n = env.lanes, last = G.lane === undefined ? Math.floor(n / 2) : G.lane, lane; do { lane = Math.floor(G.rnd() * n); } while (n > 2 && lane === last); G.lane = lane;
-        dress(body, it.list, it.t === 'eye' || it.t === 'mouth' ? { 1: 'N' } : it.t === 'bomb' || it.t === 'paint' ? {} : tints(it.s));
-        var box = new T.Box3().setFromObject(body), m = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2, k = Math.min(1, 19 / r); body.position.copy(m).multiplyScalar(-1);
-        var spin = new T.Group(); spin.add(body); spin.scale.setScalar(k); g.add(spin);
-        if (it.t !== 'bomb') { var s = new T.Mesh(env.ballGeo, env.glass); s.scale.setScalar(Math.max(13, r * k * 1.04)); s.renderOrder = 3; g.add(s); }
-        g.position.set(laneX(lane), env.pipeY - 6, 0); env.world.add(g); it.g = g; it.spin = spin; it.r = Math.max(11, r * k); it.v = SPEEDS[G.speed].fall * env.pipeY / PIPE_Y * (0.86 + G.rnd() * 0.3); it.t0 = G.t; G.items.push(it); env.pipes[lane].pop = 1; blip(300, 190, 0.09, 0.04, 'triangle');
+      function release(it) { // picks a pipe, which rattles for a moment before the part drops
+        var n = env.lanes, lane, tries = 0; do { lane = Math.floor(G.rnd() * n); } while ((lane === G.lane || G.coming.some(function (c) { return c.lane === lane; })) && ++tries < 9);
+        G.lane = lane; G.coming.push({ it: it, lane: lane, wait: 0.3 });
       }
-      function laneX(i) { return (i - (env.lanes - 1) / 2) * 21; }
+      function drop(it, lane) {
+        var T = env.T, g = new T.Group(), body = new T.Group(), L = SPEEDS[G.speed], bomb = it.t === 'bomb';
+        dress(body, it.list, it.t === 'eye' || it.t === 'mouth' ? { 1: 'N' } : bomb || it.t === 'paint' ? {} : tints(it.s));
+        var box = new T.Box3().setFromObject(body), m = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2, k = Math.min(1, 19 / r); body.position.copy(m).multiplyScalar(-1);
+        var spin = new T.Group(); spin.add(body); spin.scale.setScalar(k); g.add(spin); it.gold = !bomb && G.golds < GOLD_MAX && G.rnd() < GOLD;
+        if (!bomb) { var s = new T.Mesh(env.ballGeo, it.gold ? env.goldGlass : env.glass); s.scale.setScalar(Math.max(13, r * k * 1.04)); s.renderOrder = 3; g.add(s); }
+        it.x0 = laneX(lane); g.position.set(it.x0, env.pipeY - 6, 0); env.world.add(g); it.g = g; it.spin = spin; it.r = Math.max(11, r * k); it.drift = G.rnd() < 0.3 ? (G.rnd() < 0.5 ? -1 : 1) * Math.min(13, env.gap * 0.35) : 0;
+        it.v = L.fall * env.pipeY / PIPE_Y * (0.85 + G.rnd() * 0.35) * pace() * reach(); it.t0 = G.t; G.items.push(it);
+        // a spot on the floor shows where it comes down
+        it.spot = new T.Mesh(env.spotGeo, new T.MeshBasicMaterial({ color: bomb ? 0xff3b30 : it.gold ? 0xffd23f : 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); it.spot.rotation.x = -Math.PI / 2; it.spot.position.set(it.x0, 0.3, 0); env.world.add(it.spot);
+        env.pipes[lane].pop = 1; blip(bomb ? 150 : it.gold ? 900 : 300, bomb ? 90 : it.gold ? 1500 : 190, 0.09, it.gold ? 0.08 : 0.04, 'triangle');
+      }
+      function pace() { return 1 + 0.3 * clamp(1 - G.left / G.total, 0, 1) + (G.event === 'rush' ? 0.12 : 0); }
+      function reach() { return 1 + (LANES - env.lanes) * 0.22; } // a narrow screen has less way to go, so parts fall faster there // it gets faster towards the end
+      function take(it) { G.items.splice(G.items.indexOf(it), 1); env.world.remove(it.g); env.world.remove(it.spot); it.spot.material.dispose(); }
+      function laneX(i) { return (i - (env.lanes - 1) / 2) * (env.gap || 40); }
       function sideOf(it) { var d = it.g.position.x - G.x; return it.t === 'arm' || it.t === 'leg' ? (d < 0 ? -1 : 1) : d < -7 ? -1 : d > 7 ? 1 : 0; }
       function goal(it) { // the height at which it is caught
         var A = env.shape; if (it.t === 'leg' || it.t === 'tail') return CART + A.by + A.h * 0.45; if (it.t === 'arm' || it.t === 'back') return CART + A.by + A.h * 0.8; return CART + A.by + A.h + (G.M.heads.length ? 22 : 6);
       }
       function caught(it) {
-        var side = sideOf(it), before = copy(G.M), id; G.items.splice(G.items.indexOf(it), 1); env.world.remove(it.g);
+        var side = sideOf(it), before = copy(G.M), at = it.g.position.clone(), id, n; take(it);
         if (it.t === 'bomb') {
-          id = losePart(G.M, G.rnd); burst(it.g.position, 26, [0x24222c, 0xff7a3d, 0xffd23f]); blip(190, 40, 0.5, 0.25, 'sawtooth'); G.shake = 1;
-          if (id) { var n = env.nodes.get(id); if (n) throwOff(n); G.undo = before; say('Boom! It lost its ' + (n ? partName(n.o) : 'part').toLowerCase()); showMonster(G.M, 'none'); } else say('Boom! Nothing to lose');
-          G.streak = 0; return stats();
+          id = losePart(G.M, G.rnd); burst(at, 34, [0x24222c, 0xff7a3d, 0xffd23f]); halo(at, 0xff7a3d); blip(190, 40, 0.5, 0.25, 'sawtooth'); G.shake = CALM ? 0 : 1; G.v += (at.x > G.x ? -1 : 1) * 260; G.hopV = 60;
+          n = id && env.nodes.get(id); if (id) { if (n) throwOff(n); G.undo = before; showMonster(G.M, 'none'); } pop(at, n ? 'Lost: ' + partName(n.o).toLowerCase() : 'Boom!', 'bad'); say('Boom!');
+          G.combo = 0; G.comboLeft = 0; return stats();
         }
-        id = addPart(G.M, it, side); G.undo = before; G.caught++; G.streak++;
-        showMonster(G.M, id || 'body'); burst(it.g.position, 12, [0xffffff, 0xd9c8ff, 0xffe27a]); blip(420 + Math.min(G.streak, 12) * 45, 900 + Math.min(G.streak, 12) * 60, 0.16, 0.13);
-        if (it.t === 'leg' && env.nodes.get('legL')) { env.nodes.get('legL').pop = 1; if (JSON.stringify(G.M.legs.L) === JSON.stringify(G.M.legs.R)) env.nodes.get('legR').pop = 1; }
-        say(it.t === 'paint' ? 'New colors!' : it.t === 'eye' ? 'One more eye!' : it.t === 'mouth' ? MOUTHS[it.k] + '!' : SETS[it.t][it.k].name + '!'); stats();
+        id = addPart(G.M, it, side); G.undo = before; G.caught++; G.combo++; G.comboLeft = COMBO_TIME; showMonster(G.M, id || 'body');
+        var name = it.t === 'paint' ? 'New colors' : it.t === 'eye' ? 'One more eye' : it.t === 'mouth' ? MOUTHS[it.k] : SETS[it.t][it.k].name, mult = Math.min(5, 1 + Math.floor(G.combo / 3)), pts = (it.gold ? 50 : 10) * mult; G.score += pts;
+        // the new part shows itself off
+        (it.t === 'leg' && JSON.stringify(G.M.legs.L) === JSON.stringify(G.M.legs.R) ? ['legL', 'legR'] : [id || 'body']).forEach(function (q, i) { var m = env.nodes.get(q); if (m) { m.pop = 1; m.gain = { t: -i * 0.16, kind: it.t }; } });
+        if (it.t === 'tail' || it.t === 'back') spin(true, G.x > 0 ? -1 : 1); else if (it.t === 'paint') spin(false, 1);
+        if (G.hop < 6) G.hopV = it.t === 'leg' ? 95 : 62; G.punch = CALM ? 0 : 1;
+        burst(at, it.gold ? 30 : 14, it.gold ? [0xffd23f, 0xfff2b0, 0xffa800] : [0xffffff, 0xd9c8ff, 0xffe27a]); halo(at, it.gold ? 0xffd23f : 0xffffff); blip(420 + Math.min(G.combo, 14) * 45, 900 + Math.min(G.combo, 14) * 60, 0.16, 0.13);
+        if (it.gold) { G.left += GOLD_TIME; G.golds++; [880, 1175, 1568].forEach(function (f, i) { blip(f, f, 0.14, 0.09, 'triangle', i * 0.07); }); }
+        pop(at, name + '! +' + pts, it.gold ? 'gold' : ''); say(it.gold ? 'Golden bubble: ' + GOLD_TIME + ' more seconds' : name + '!');
+        if (G.combo % 8 === 0) { G.magnet = 3; shout('Magnet!'); blip(300, 1400, 0.4, 0.12, 'sawtooth'); } else if (G.combo % 3 === 0 && mult <= 5 && G.combo <= 12) shout('Combo x' + mult);
+        stats();
       }
+      function missed(it) { // it bounces off the floor once and is gone
+        var p = it.g.position.clone(), dx = Math.abs(p.x - G.x), bomb = it.t === 'bomb'; take(it);
+        if (bomb) { burst(p, 16, [0x24222c, 0xff7a3d, 0xffd23f]); blip(120, 50, 0.2, 0.08, 'sawtooth'); if (dx < 48) { G.score += 20; pop(p, 'Dodged! +20', 'gold'); stats(); } return; }
+        it.spin.position.copy(p); env.world.add(it.spin); env.bits.push({ m: it.spin, v: [(p.x < G.x ? -1 : 1) * (30 + Math.random() * 40), 85, 30], t: 0, part: true });
+        burst(p, 7, [0xffffff, 0xd9c8ff]); blip(210, 120, 0.1, 0.05); if (dx < 44) { pop(p, 'So close!', 'bad'); }
+      }
+      function halo(p, color) { var m = new env.T.Mesh(env.haloGeo, new env.T.MeshBasicMaterial({ color: color, transparent: true, depthTest: false, side: env.T.DoubleSide })); m.position.copy(p); m.renderOrder = 7; env.world.add(m); env.bits.push({ m: m, t: 0, halo: true }); }
       function partName(o) { return o.t === 'neck' ? 'neck' : SETS[o.t][o.kind].name; }
       function throwOff(n) { env.pet.remove(n.g); n.g.position.set(G.x + n.o.p[0], CART + n.o.p[1], n.o.p[2]); env.world.add(n.g); env.bits.push({ m: n.g, v: [(n.o.p[0] >= 0 ? 1 : -1) * 70, 120, 40], t: 0, part: true }); env.nodes.delete(n.o.id); }
       function burst(p, n, colors) {
         for (var i = 0; i < n; i++) { var m = new env.T.Mesh(env.ballGeo, new env.T.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true })), a = Math.random() * TAU, s = 25 + Math.random() * 50; m.scale.setScalar(1 + Math.random() * 1.4); m.position.copy(p); env.world.add(m); env.bits.push({ m: m, v: [Math.cos(a) * s, 20 + Math.sin(a) * s, Math.random() * 40], t: 0, k: m.scale.x }); }
       }
       function flyBits(dt) {
-        for (var i = env.bits.length - 1; i >= 0; i--) { var b = env.bits[i]; b.t += dt; b.v[1] -= 190 * dt; b.m.position.x += b.v[0] * dt; b.m.position.y += b.v[1] * dt; b.m.position.z += b.v[2] * dt; if (b.part) b.m.rotation.z += dt * 7; else { b.m.material.opacity = Math.max(0, 1 - b.t * 1.4); } if (b.t > (b.part ? 1.6 : 0.8)) { env.world.remove(b.m); if (!b.part) b.m.material.dispose(); env.bits.splice(i, 1); } }
+        for (var i = env.bits.length - 1; i >= 0; i--) { var b = env.bits[i]; b.t += dt; if (b.halo) { b.m.scale.setScalar(12 + b.t * 95); b.m.material.opacity = Math.max(0, 0.9 - b.t * 2.2); if (b.t > 0.42) { env.world.remove(b.m); b.m.material.dispose(); env.bits.splice(i, 1); } continue; } b.v[1] -= 190 * dt; b.m.position.x += b.v[0] * dt; b.m.position.y += b.v[1] * dt; b.m.position.z += b.v[2] * dt; if (b.part) b.m.rotation.z += dt * 7; else { b.m.material.opacity = Math.max(0, 1 - b.t * 1.4); } if (b.t > (b.part ? 1.6 : 0.8)) { env.world.remove(b.m); if (!b.part) b.m.material.dispose(); env.bits.splice(i, 1); } }
       }
 
       // ---- heads-up display ----
       function hud() {
         var S = {}, b = function (id, label, cls, fn, title) { return (S[id] = h('button', { type: 'button', class: 'mm-btn ' + (cls || ''), title: title || label, onclick: function (e) { e.stopPropagation(); fn(); S[id].blur(); } }, label)); };
         var stat = function (id, label) { S[id] = h('strong', {}, ''); return h('span', { class: 'mm-game-stat mm-game-stat--' + id }, [label + ' ', S[id]]); };
-        S.stats = h('div', { class: 'mm-game-stats', 'aria-live': 'off' }, [stat('time', 'Time'), stat('parts', 'Parts'), stat('weird', 'Weird'), stat('best', 'Best')]);
+        S.stats = h('div', { class: 'mm-game-stats', 'aria-live': 'off' }, [stat('time', 'Time'), stat('score', 'Score'), stat('weird', 'Weird'), stat('best', 'Best')]);
         S.name = h('span', { 'aria-live': 'polite' }, ''); S.fuse = h('i', {}); S.next = h('div', { class: 'mm-game-next' }, [S.name, h('div', { class: 'mm-game-fuse' }, S.fuse)]);
         S.bar = h('div', { class: 'mm-game-bar' }, [b('spit', 'Spit out', '', spit, 'Take back the last catch (S)'), b('stop', 'Finish', 'mm-btn--green', finish, 'Stop here and keep this monster')]);
         S.title = h('h2', { class: 'mm-game-title' }, ''); S.text = h('p', { class: 'mm-game-text' }, ''); S.acts = h('div', { class: 'mm-game-acts' });
@@ -167,6 +221,10 @@
         S.root = h('div', { class: 'mm-game', 'data-phase': 'idle' }, [S.stats, S.next, S.bar, S.card]);
         env.container.parentNode.appendChild(S.root); env.container.parentNode.appendChild(soundButton()); env.hud = S;
       }
+      // Words that fly: over the catch, and big ones across the screen.
+      function word(cls, text) { var d = h('div', { class: cls, 'aria-hidden': 'true' }, text); d.addEventListener('animationend', function () { d.remove(); }); env.hud.root.appendChild(d); return d; }
+      function shout(text) { [].forEach.call(env.hud.root.querySelectorAll('.mm-game-shout'), function (d) { d.remove(); }); word('mm-game-shout', text); }
+      function pop(p, text, kind) { var old = env.hud.root.querySelectorAll('.mm-game-pop'); if (old.length > 2) old[0].remove(); var v = new env.T.Vector3(p.x, p.y + 12, 0).project(env.camera), d = word('mm-game-pop' + (kind ? ' is-' + kind : ''), text); d.style.left = clamp((v.x + 1) * 50, 18, 82) + '%'; d.style.top = clamp((1 - v.y) * 50, 16, 80) + '%'; }
       function soundButton() {
         var b = h('button', { type: 'button', class: 'mm-game-sound', 'aria-label': 'Sound', onclick: function (e) { e.stopPropagation(); OPT.sound = !OPT.sound; save(MUTE, OPT.sound ? '0' : '1'); show(); blip(520, 780, 0.12, 0.1); b.blur(); } });
         function show() {
@@ -198,26 +256,37 @@
       function say(s) { G.said = s; G.saidAt = G.t; }
       function countParts(M) { return 1 + M.heads.length + M.heads.filter(function (q) { return q.top; }).length + (M.top ? 1 : 0) + M.arms.L.length + M.arms.R.length + (M.legs.L ? 2 : 0) + (M.tail ? 1 : 0) + (M.back ? 1 : 0); }
       function stats() {
-        var S = env.hud, w = weirdness(G.M); S.parts.textContent = String(countParts(G.M)); S.weird.textContent = w + '%'; S.best.textContent = Math.max(+read(BEST) || 0, 0) + '%';
+        var S = env.hud, w = weirdness(G.M); S.score.textContent = String(G.score); S.weird.textContent = w + '%'; S.best.textContent = String(+read(BEST) || 0);
         S.spit.textContent = 'Spit out (' + G.spits + ')'; S.spit.disabled = !G.undo || !G.spits;
       }
 
       // ---- round ----
-      function idle() { phase('idle'); clear(); G.x = 0; G.idleNext = 0; card('Monster Mixer', 'Slide under the parts you want and dodge the rest. A part grows on the side it lands on, so three heads or four arms are fine. Watch out for bombs.', [['Start mixing', start, 'mm-btn--solid']], true); }
-      function clear() { (G.items || []).forEach(function (i) { env.world.remove(i.g); }); G.items = []; G.queue = []; }
+      function idle() { phase('idle'); clear(); G.x = 0; G.idleNext = 0; card('Monster Mixer', 'Skid under the parts you want before they hit the floor. They grow on the side they land on. Quick catches build a combo, golden bubbles add time, bombs knock a part off.', [['Start mixing', start, 'mm-btn--solid']], true); }
+      function clear() { (G.items || []).slice().forEach(take); G.items = []; G.queue = []; G.coming = []; G.spin = null; G.magnet = 0; G.event = ''; G.hop = G.hopV = G.squash = G.squashV = G.tilt = G.tiltV = G.punch = 0; G.v = G.face = 0; G.nextSpin = G.t + 3; env.pet.scale.set(1, 1, 1); wall(); }
       function start() {
-        clear(); G.speed = OPT.speed; G.rnd = rng(seedNow()); G.M = newMonster(G.rnd, OPT.pal); G.x = G.want = G.v = 0; G.bag = []; G.count = 0; G.caught = 0; G.streak = 0; G.spits = SPITS; G.undo = null; G.left = G.total = SPEEDS[G.speed].time; G.wait = 0.4; G.saved = '';
-        env.pet.rotation.y = 0; showMonster(G.M); phase('play'); env.hud.card.hidden = true; say('Your body: ' + BODIES[G.M.body.k].name); stats(); blip(420, 840, 0.18, 0.12);
+        clear(); G.speed = OPT.speed; G.rnd = rng(seedNow()); G.M = newMonster(G.rnd, OPT.pal); G.x = G.want = 0; G.bag = []; G.count = 0; G.caught = 0; G.score = 0; G.golds = 0; G.combo = 0; G.comboLeft = 0; G.beat = 0; G.beatAt = 0; G.spits = SPITS; G.undo = null; G.left = G.total = SPEEDS[G.speed].time; G.wait = 0.3; G.saved = ''; G.plan = plan(G.total); shellsOf(bombItem());
+        env.pet.rotation.y = 0; showMonster(G.M); phase('play'); env.hud.card.hidden = true; shout('Catch!'); say('Your body: ' + BODIES[G.M.body.k].name); stats(); blip(420, 840, 0.18, 0.12);
       }
-      function more() { clear(); G.left = G.total = MORE_TIME; G.wait = 0.3; env.pet.rotation.y = 0; phase('play'); env.hud.card.hidden = true; say('Twenty more seconds'); stats(); }
-      function spit() { if (G.phase !== 'play' || !G.undo || !G.spits) return; G.M = G.undo; G.undo = null; G.spits--; G.streak = 0; showMonster(G.M, 'body'); burst(env.cart.position.clone().setY(60), 10, [0xb7f34a, 0x6dbb3c]); blip(300, 90, 0.25, 0.14, 'square'); say('Ptooey!'); stats(); }
+      function more() { clear(); G.left = G.total = MORE_TIME; G.wait = 0.3; G.combo = 0; G.plan = plan(MORE_TIME); env.pet.rotation.y = 0; phase('play'); env.hud.card.hidden = true; shout('Go!'); say('Twenty more seconds'); stats(); }
+      // Things happen at set times: a shower of parts, a round of bombs, and a rush at the end.
+      function plan(total) { return [{ at: total * 0.74, kind: 'shower', len: 5, text: 'Part shower!' }, { at: total * 0.45, kind: 'bombs', len: 4.5, text: 'Bomb alert!' }, { at: 10, kind: 'rush', len: 99, text: 'Final rush!' }].filter(function (e) { return total > 30 || e.kind !== 'bombs'; }); }
+      function shellsOf(it) { it.list.forEach(shellGeo); }
+      function wall() { if (env.wall) env.wall.material.color.set({ shower: '#2b6fb0', bombs: '#8f2350', rush: '#a8472a' }[G.event] || '#4b3391'); }
+      function events(dt) {
+        var e = G.plan[0]; if (e && G.left <= e.at) { G.plan.shift(); G.event = e.kind; G.eventLeft = e.len; shout(e.text); wall(); blip(e.kind === 'bombs' ? 220 : 440, e.kind === 'bombs' ? 160 : 880, 0.35, 0.12, 'square'); }
+        if (G.event && (G.eventLeft -= dt) <= 0) { G.event = ''; wall(); }
+      }
+      function beat() { // a quiet bass line that speeds up
+        if (G.t < G.beatAt) return; G.beatAt = G.t + 0.23 / pace(); var n = [98, 0, 98, 117, 0, 98, 147, 131][G.beat++ % 8] * (Math.floor(G.beat / 32) % 2 ? 1.122 : 1); if (n) blip(n, n * 0.98, 0.13, 0.05, 'triangle'); if (G.beat % 4 === 1) blip(110, 45, 0.09, 0.07);
+      }
+      function spit() { if (G.phase !== 'play' || !G.undo || !G.spits) return; G.M = G.undo; G.undo = null; G.spits--; G.combo = 0; showMonster(G.M, 'body'); burst(env.cart.position.clone().setY(60), 10, [0xb7f34a, 0x6dbb3c]); blip(300, 90, 0.25, 0.14, 'square'); say('Ptooey!'); stats(); }
       function finish() {
-        if (G.phase !== 'play') return; clear(); env.ring.visible = false; phase('result'); G.partyAt = G.t;
-        var w = weirdness(G.M), old = +read(BEST) || 0; if (w > old) save(BEST, w);
+        if (G.phase !== 'play') return; clear(); env.ring.visible = false; phase('result'); env.pet.rotation.y = 0;
+        var w = weirdness(G.M), old = +read(BEST) || 0, total = G.score + w * 5; if (total > old) save(BEST, total);
         var M = copy(G.M), key = JSON.stringify(M), name = monsterName(M);
         if (key !== G.saved) { G.saved = key; shuffles = 0; myMonster = M; plaqueName = cleanName(name); if (ui.nameInput) ui.nameInput.value = plaqueName; fileName(name); ui.api.lockModel(false); ui.api.rebuild(); }
         [523, 659, 784, 1046].forEach(function (f, i) { blip(f, f * 1.01, 0.22, 0.12, 'triangle', i * 0.11); });
-        card(name + ' ' + monsterTitle(M), (w > old && old ? 'Your weirdest yet: ' : 'Weirdness: ') + w + '%, made of ' + countParts(M) + ' parts. Nobody else has this one. Print it now, or pick its base, colors and name first.',
+        card(name + ' ' + monsterTitle(M), (total > old && old ? 'New best score: ' : 'Score: ') + total + '. Weirdness ' + w + '%, ' + countParts(M) + ' parts, one of a kind. Print it now, or pick its base, colors and name first.',
           [['Print', ui.api.print, 'mm-print-btn'], ['Edit monster', function () { document.getElementById('mm-tab-model').click(); }], ['Keep mixing', more], ['New monster', idle]]);
       }
 
@@ -228,18 +297,18 @@
       function bindInput() {
         var el = env.renderer.domElement, last = null;
         function playing() { return G.phase === 'play' && onPlayTab(); }
-        el.addEventListener('pointerdown', function (e) { if (playing()) { last = e.clientX; if (e.pointerType === 'mouse') follow(e); } });
+        el.addEventListener('pointerdown', function (e) { if (playing()) { last = e.clientX; if (e.pointerType === 'mouse') follow(e); else { G.keys = false; G.want = G.x; } } });
         window.addEventListener('pointermove', function (e) {
           if (!playing()) return;
-          if (e.pointerType === 'mouse') { if (e.target === el || last !== null) follow(e); } else if (last !== null) { G.want = clamp(G.want + (e.clientX - last) / env.pxPerMm * 1.25, -env.half, env.half); last = e.clientX; }
+          if (e.pointerType === 'mouse') { if (e.target === el || last !== null) follow(e); } else if (last !== null) { G.want = clamp(G.want + (e.clientX - last) / env.pxPerMm * 1.5, -env.half, env.half); last = e.clientX; }
         });
         ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { last = null; }); });
-        function follow(e) { var b = el.getBoundingClientRect(); G.want = clamp((e.clientX - b.left - b.width / 2) / env.pxPerMm, -env.half, env.half); }
+        function follow(e) { var b = el.getBoundingClientRect(); G.keys = false; G.want = clamp((e.clientX - b.left - b.width / 2) / env.pxPerMm, -env.half, env.half); }
         function key(down) {
           return function (e) {
             var k = e.key.toLowerCase(), left = k === 'arrowleft' || k === 'a', right = k === 'arrowright' || k === 'd'; if (!down) { if (left) KEY.left = false; if (right) KEY.right = false; return; }
             if (!playing() || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '') || document.getElementById('mm-consent')) return;
-            if (left) KEY.left = true; else if (right) KEY.right = true; else if (k === 's') { if (!e.repeat) spit(); } else return; e.preventDefault();
+            if (left) KEY.left = true; else if (right) KEY.right = true; else if (k === 's') { if (!e.repeat) spit(); } else return; if (left || right) G.keys = true; e.preventDefault();
           };
         }
         window.addEventListener('keydown', key(true)); window.addEventListener('keyup', key(false)); window.addEventListener('blur', function () { KEY.left = KEY.right = false; });
@@ -251,12 +320,12 @@
         var c = env.camera, w = env.container.clientWidth || 600, hh = env.container.clientHeight || 450, k = 2 * Math.tan(c.fov * Math.PI / 360), S = env.hud, d, y, x;
         if (G.phase === 'play') {
           if (c.view && c.view.enabled) c.clearViewOffset();
-          var low = Math.min(0.2, 70 / hh), top = Math.min(0.2, 84 / hh), fit = 1 - low - top * 0.75, span = Math.max((PIPE_Y + 8) / fit, 126 / (w / hh)); d = span / k; env.pipeY = span * fit - 8; y = span * (0.5 - low);
-          env.pxPerMm = hh / span; var wide = w / env.pxPerMm; env.lanes = clamp(Math.floor((wide - 14) / 21), 3, 9); env.half = Math.min((env.lanes - 1) / 2 * 21 + 10, wide / 2 - 14);
+          var low = Math.min(0.2, 70 / hh), top = Math.min(0.2, 84 / hh), fit = 1 - low - top * 0.75, span = Math.max((PIPE_Y + 8) / fit, 158 / (w / hh)); d = span / k; env.pipeY = span * fit - 8; y = span * (0.5 - low);
+          env.pxPerMm = hh / span; var wide = w / env.pxPerMm; env.lanes = clamp(Math.floor((wide - 8) / 30), 4, LANES); env.gap = Math.min(46, (wide - 8) / env.lanes); env.half = Math.min((env.lanes - 1) / 2 * env.gap + 8, wide / 2 - 22); d *= 1 - 0.035 * G.punch;
           c.position.set(0, y + d * 0.1, d); c.lookAt(0, y, 0); x = G.shake > 0 ? Math.sin(G.t * 70) * G.shake * 2.4 : 0; c.position.x += x;
         } else {
           var h0 = Math.max(70, env.tall || 80), cardH = S.card.hidden ? 0 : (S.card.offsetHeight + 18) / hh, free = Math.max(0.22, 1 - cardH - 0.03); d = Math.max((h0 + 26) / (free * k), (env.wide + 16) / (w / hh * k)); y = (CART + h0) / 2; env.pipeY = Math.max(PIPE_Y, h0 + 60);
-          c.position.set(0, y + d * 0.13, d); c.lookAt(0, y, 0); c.setViewOffset(w, hh, 0, hh * cardH / 2, w, hh); env.lanes = 9;
+          c.position.set(0, y + d * 0.13, d); c.lookAt(0, y, 0); c.setViewOffset(w, hh, 0, hh * cardH / 2, w, hh); env.lanes = LANES; env.gap = 46;
         }
         env.pipes.forEach(function (p, i) { p.visible = i < env.lanes; p.position.set(laneX(i), env.pipeY, 0); });
         env.controls.target.set(0, y, 0);
@@ -289,35 +358,54 @@
         env.wasOn = true; G.t += dt; if (G.shake) G.shake = Math.max(0, G.shake - dt * 2.5);
         flyBits(dt);
         env.bubbles.forEach(function (b, i) { b.position.y += dt * (6 + i % 5); if (b.position.y > 50) b.position.y = 9; }); env.needles.forEach(function (n, i) { n.rotation.z = Math.sin(G.t * (2 + i)) * 0.9; });
-        env.pipes.forEach(function (p) { p.pop = Math.max(0, (p.pop || 0) - dt * 4); p.scale.set(1 + p.pop * 0.18, 1 - p.pop * 0.06, 1 + p.pop * 0.18); });
+        env.pipes.forEach(function (p) { p.pop = Math.max(0, (p.pop || 0) - dt * 4); p.scale.set(1 + p.pop * 0.22, 1 - p.pop * 0.06, 1 + p.pop * 0.18); });
         if (play) playFrame(dt); else restFrame(dt);
         frameGame();
       }
       function restFrame(dt) { // start screen: a new random monster every few seconds. Result: the finished one dances and turns
-        env.cart.position.x = 0; env.pet.rotation.y += dt * (G.phase === 'idle' ? 0.5 : 0.75);
+        env.cart.position.x = 0; env.cart.rotation.z = 0; env.pet.rotation.y += dt * (G.phase === 'idle' ? 0.5 : 0.75);
         if (G.phase === 'idle' && G.t > G.idleNext) {
           if (!G.soon) { var r = rng(seedNow()), M = randomMonster(seedNow(), 9 + Math.floor(r() * 9), OPT.pal), A = layout(M); G.soon = { M: M, q: [{ ready: 0, list: [].concat.apply([], A.nodes.map(function (n) { return n.list; })) }] }; }
           if (!prepare(G.soon.q)) { G.soon.M.pal = OPT.pal; showMonster(G.soon.M); G.soon = null; G.idleNext = G.t + 4; env.pet.rotation.y = -0.6; }
         }
         animate(dt, 0, G.phase === 'result' ? 1 : 0.25);
       }
+      // The cart skids: it is pulled towards the pointer like on ice and overshoots, the arrow keys only push, and it bounces off the ends.
+      function slide(dt) {
+        var half = env.half || 80, push = clamp(half * 11.5, 700, 1700), dir = (KEY.right ? 1 : 0) - (KEY.left ? 1 : 0), a = G.keys ? dir * 950 - G.v * (dir ? 2 : 2.4) : clamp((G.want - G.x) * 46, -push, push) - G.v * 6.4, x0 = G.x;
+        G.v = clamp(G.v + a * dt, -420, 420); G.x += G.v * dt; if (G.keys) G.want = G.x;
+        if (Math.abs(G.x) > half) { var side = G.x > 0 ? 1 : -1; G.x = side * half; if (G.v * side > 60) { blip(130, 70, 0.12, 0.12, 'square'); burst(new env.T.Vector3(G.x + side * 24, 6, 6), 8, [0xffd23f, 0xffffff]); G.hopV = Math.max(G.hopV, 40); } G.v *= -0.5; }
+        if (Math.abs(G.v) > 130 && a * G.v < 0 && G.t > (G.dustAt || 0)) { G.dustAt = G.t + 0.07; burst(new env.T.Vector3(G.x + (G.v > 0 ? 18 : -18), 3, 14), 2, [0xe8dcff, 0xffe27a]); }
+        if (G.magnet > 0 && G.t > (G.starAt || 0)) { G.starAt = G.t + 0.06; burst(new env.T.Vector3(G.x + Math.random() * 40 - 20, 12 + Math.random() * 70, 10), 1, [0xffd23f, 0xff7eb6, 0x59d8ff]); }
+        // the monster is loose on it: it leans against the push, hops and squashes when it lands
+        var real = dt ? clamp((G.v - (G.v1 || 0)) / dt, -2600, 2600) : 0; G.v1 = G.v; G.tiltV += (real * 0.016 - G.tilt * 95 - G.tiltV * 6.5) * dt; G.tilt = clamp(G.tilt + G.tiltV * dt, -0.4, 0.4);
+        if (G.hopV || G.hop > 0) { G.hop += G.hopV * dt; G.hopV -= 420 * dt; if (G.hop <= 0) { G.squashV += Math.min(4, -G.hopV * 0.035); G.hop = G.hopV = 0; } }
+        G.squashV += (-G.squash * 240 - G.squashV * 13) * dt; G.squash = clamp(G.squash + G.squashV * dt, -0.16, 0.24);
+        env.cart.position.x = G.x; env.cart.rotation.z = -G.tilt * 0.16; env.wheels.forEach(function (w) { w.rotation.y -= (G.x - x0) / 3; });
+      }
       function playFrame(dt) {
-        var S = env.hud, L = SPEEDS[G.speed], i, it;
-        G.left -= dt; if (KEY.left) G.want -= dt * 150; if (KEY.right) G.want += dt * 150; G.want = clamp(G.want, -env.half || -80, env.half || 80);
-        var x0 = G.x; G.x += (G.want - G.x) * Math.min(1, dt * 11); var v = dt ? (G.x - x0) / dt : 0; G.v = lerp(G.v || 0, v, Math.min(1, dt * 9)); env.cart.position.x = G.x; env.wheels.forEach(function (w) { w.rotation.y -= (G.x - x0) / 3; });
-        animate(dt, clamp(-G.v / 700, -0.22, 0.22), 0);
-        if (G.queue.length < 3) queueUp(); prepare(G.queue);
-        if ((G.wait -= dt) <= 0 && G.left > 1.5 && G.queue[0].ready >= G.queue[0].list.length && env.lanes) { release(G.queue.shift()); G.wait = L.every * (0.85 + G.rnd() * 0.3); }
+        var S = env.hud, L = SPEEDS[G.speed], i, it, c;
+        G.left -= dt; G.punch = Math.max(0, G.punch - dt * 5); G.magnet = Math.max(0, G.magnet - dt); if (G.combo && (G.comboLeft -= dt) <= 0) G.combo = 0;
+        slide(dt); turning(dt); animate(dt, G.tilt, 0); events(dt); beat();
+        if (G.queue.length < 4) queueUp(); prepare(G.queue);
+        if ((G.wait -= dt) <= 0 && G.left > 1 && env.lanes) {
+          c = G.event === 'shower' ? 0 : G.event === 'bombs' ? 0.5 : G.count > 7 ? L.bomb : 0;
+          if (G.rnd() < c) release(bombItem()); else if (G.queue[0].ready >= G.queue[0].list.length) release(G.queue.shift()); else G.wait = 0;
+          if (G.wait <= 0 && G.coming.length && G.coming[G.coming.length - 1].wait === 0.3) G.wait = L.every * (0.75 + G.rnd() * 0.5) / pace() * (G.event === 'shower' ? 0.55 : G.event === 'bombs' ? 0.75 : 1);
+        }
+        for (i = G.coming.length - 1; i >= 0; i--) { c = G.coming[i]; c.wait -= dt; env.pipes[c.lane].position.x += Math.sin(G.t * 75) * 1.3; if (c.wait <= 0) { G.coming.splice(i, 1); drop(c.it, Math.min(c.lane, env.lanes - 1)); } }
         var aim = null;
         for (i = G.items.length - 1; i >= 0; i--) {
-          it = G.items[i]; var p = it.g.position, y0 = goal(it); p.y -= it.v * dt; it.spin.rotation.y = Math.sin((G.t - it.t0) * 1.7) * 0.55; it.spin.rotation.z = Math.sin((G.t - it.t0) * 2.3) * 0.12;
+          it = G.items[i]; var p = it.g.position, y0 = goal(it), age = G.t - it.t0, bomb = it.t === 'bomb'; it.v *= 1 + 0.22 * dt; p.y -= it.v * dt; if (it.drift) p.x = it.x0 + Math.sin(age * 3.4) * it.drift;
+          if (G.magnet > 0 && !bomb && Math.abs(p.x - G.x) < 75) it.x0 += clamp(G.x - it.x0, -95 * dt, 95 * dt); if (!it.drift) p.x = it.x0;
+          it.spin.rotation.y = age * (bomb ? 3 : 1.8); it.spin.rotation.z = Math.sin(age * 4) * 0.22; it.spot.position.x = p.x; it.spot.scale.setScalar(5 + 11 * clamp(1 - p.y / env.pipeY, 0, 1)); it.spot.material.opacity = 0.12 + 0.4 * clamp(1 - p.y / env.pipeY, 0, 1);
           var dx = Math.abs(p.x - G.x), low = p.y - it.r * 0.5;
-          if (dx < 27 && low < y0 && low > y0 - 24) { caught(it); if (G.phase !== 'play') return; continue; }
-          if (it.t !== 'bomb' && dx < 27 && low > y0 && (!aim || p.y < aim.g.position.y)) aim = it;
-          if (p.y < it.r * 0.6) { G.items.splice(i, 1); env.world.remove(it.g); burst(p, 6, it.t === 'bomb' ? [0x24222c] : [0xffffff, 0xd9c8ff]); if (it.t !== 'bomb') G.streak = 0; }
+          if (dx < (bomb ? 17 : 14 + env.lanes) && low < y0 && low > y0 - 26) { caught(it); continue; }
+          if (!bomb && dx < 34 && low > y0 && (!aim || p.y < aim.g.position.y)) aim = it;
+          if (p.y < it.r * 0.6) missed(it);
         }
-        env.ring.visible = !!aim; if (aim) { ringAt(aim); }
-        var left = Math.max(0, G.left); S.time.textContent = Math.ceil(left) + ' s'; S.fuse.style.transform = 'scaleX(' + (left / G.total).toFixed(3) + ')'; S.next.classList.toggle('is-late', left < 8); S.name.textContent = G.t - G.saidAt < 1.6 ? G.said : aim ? KIND_NAME[aim.t] + (aim.t === 'arm' || aim.t === 'head' || aim.t === 'leg' ? [' on the left', ' in the middle', ' on the right'][sideOf(aim) + 1] : '') : 'Slide to catch';
+        env.ring.visible = !!aim; if (aim) ringAt(aim);
+        var left = Math.max(0, G.left); S.time.textContent = Math.ceil(left) + ' s'; S.fuse.style.transform = 'scaleX(' + Math.min(1, left / G.total).toFixed(3) + ')'; S.next.classList.toggle('is-late', left < 10); S.name.textContent = G.t - G.saidAt < 1 ? G.said : aim ? KIND_NAME[aim.t] + (aim.t === 'arm' || aim.t === 'head' || aim.t === 'leg' ? [' on the left', ' in the middle', ' on the right'][sideOf(aim) + 1] : '') : G.combo > 1 ? G.combo + ' in a row' : 'Slide to catch';
         if (left < 5.5 && Math.ceil(left) !== G.tick) { G.tick = Math.ceil(left); blip(880, 860, 0.06, 0.08, 'square'); }
         if (G.left <= 0) finish();
       }
