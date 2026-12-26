@@ -1,24 +1,28 @@
       // =======================================================================
       // The monster (source: tools/monster-mixer/monster.js): what it is made of, where each part sits, its colours, its name, and the
       // one-piece figure that is printed. A monster is plain data, so it can be kept, sent to the background builder and drawn again:
-      // { pal, mix, body: { k, s }, heads: [{ k, s, at, top, eyes, mouth }], arms: { L: [], R: [] }, legs: { L, R }, tail, back, seed }
+      // { mix, body: { k, s }, heads: [{ k, s, at, top, eyes, mouth }], arms: { L: [], R: [] }, legs: { L, R }, tail, back, seed }
       // k is the kind (a key of SETS), s the seed that sets its size, colours, face and markings.
       // =======================================================================
-      var PALETTES = [
-        { name: 'Candy', c: ['#ff7eb6', '#6fdcc6', '#ffd84d', '#9b7bff', '#4fb2ff'] }, { name: 'Swamp', c: ['#6dbb3c', '#d9e86a', '#8a5a3b', '#f39a2e', '#2f8f88'] },
-        { name: 'Space', c: ['#6a5cff', '#25cfe6', '#ff5fd2', '#b7f34a', '#a9b4d0'] }, { name: 'Lava', c: ['#ff6a2b', '#ffc22e', '#8e2f5c', '#5c5470', '#ffa98c'] }
-      ];
+      var COLORS = ['#ff7eb6', '#6fdcc6', '#ffd84d', '#9b7bff', '#4fb2ff', '#6dbb3c', '#d9e86a', '#8a5a3b', '#f39a2e', '#2f8f88', '#6a5cff', '#25cfe6', '#ff5fd2', '#b7f34a', '#a9b4d0', '#ff6a2b', '#ffc22e', '#8e2f5c', '#5c5470', '#ffa98c'];
       var FIXED = { W: '#ffffff', K: '#24222c', P: '#e8403f' }, KEYS = ['M', 'N', 'A', 'B', 'C'];
-      function colorsOf(M) { // the five colours in an order set by `mix`: skin, tummy and three accents
-        var l = PALETTES[M.pal % PALETTES.length].c.slice(), out = Object.assign({}, FIXED), n = M.mix % 120;
-        KEYS.forEach(function (k, i) { var q = l.length; out[k] = l.splice(n % q, 1)[0]; n = Math.floor(n / q); });
-        return out;
+      function unlike(a, b) { // how different two colours look, 0 to about 765
+        var q = [1, 3, 5].map(function (i) { return parseInt(a.substr(i, 2), 16) - parseInt(b.substr(i, 2), 16); }), r = (parseInt(a.substr(1, 2), 16) + parseInt(b.substr(1, 2), 16)) / 2;
+        return Math.sqrt((2 + r / 256) * q[0] * q[0] + 4 * q[1] * q[1] + (3 - r / 256) * q[2] * q[2]);
+      }
+      // The five colours of a monster: skin, tummy and three accents. `mix` picks them out of all twenty, never two that look alike.
+      function colorsOf(M) {
+        var out = Object.assign({}, FIXED), l, n, r;
+        if (isFinite(M.pal)) { // saved while there were four colour sets of five
+          l = COLORS.slice(M.pal % 4 * 5, M.pal % 4 * 5 + 5); n = M.mix % 120; KEYS.forEach(function (k) { var q = l.length; out[k] = l.splice(n % q, 1)[0]; n = Math.floor(n / q); }); return out;
+        }
+        r = rng(M.mix * 31 + 11); l = COLORS.slice(); KEYS.forEach(function (k) { var c = out[k] = oneOf(r, l); l = l.filter(function (q) { return unlike(q, c) > 150; }); }); return out;
       }
       function tints(s) { var r = rng(s + 7777), a = oneOf(r, ['M', 'M', 'N', 'A', 'B', 'C']), b = oneOf(r, ['N', 'A', 'B', 'C', 'M'].filter(function (c) { return c !== a; })); return { 1: a, 2: b }; }
 
       // ---- Catching: what a part does to a monster. side: -1 left, 0 middle, 1 right. Returns the ids of the parts that are new ----
       var KIND_NAME = { head: 'Head', arm: 'Arm', leg: 'Legs', tail: 'Tail', back: 'Back', top: 'Headgear', eye: 'Extra eye', mouth: 'New mouth', paint: 'Paint', body: 'Body' };
-      function newMonster(r, pal) { return { pal: pal || 0, mix: Math.floor(r() * 120), body: { k: oneOf(r, Object.keys(BODIES)), s: 1 + Math.floor(r() * 1e6) }, heads: [], arms: { L: [], R: [] }, legs: {}, seed: 1 + Math.floor(r() * 1e6) }; }
+      function newMonster(r) { return { mix: Math.floor(r() * 1e6), body: { k: oneOf(r, Object.keys(BODIES)), s: 1 + Math.floor(r() * 1e6) }, heads: [], arms: { L: [], R: [] }, legs: {}, seed: 1 + Math.floor(r() * 1e6) }; }
       function headAt(M, at) { return M.heads.filter(function (h) { return h.at === at; })[0]; }
       function nearestHead(M, side) { return M.heads.slice().sort(function (a, b) { return Math.abs(a.at - side) - Math.abs(b.at - side); })[0]; }
       function addPart(M, it, side) {
@@ -30,7 +34,7 @@
         if (t === 'arm') { var l = M.arms[S]; if (l.length > 1) l.shift(); l.push(p); return 'arm' + S + (l.length - 1); }
         if (t === 'leg') { if (!M.legs.L) M.legs.L = M.legs.R = p; else M.legs[S] = p; return 'leg' + S; }
         if (t === 'tail' || t === 'back') { M[t] = p; return t; }
-        if (t === 'paint') { M.mix = it.s % 120; return ''; }
+        if (t === 'paint') { M.mix = it.s; delete M.pal; return ''; }
         h = nearestHead(M, side) || M;
         if (t === 'top') h.top = p; else if (t === 'eye') h.eyes = Math.min((h.eyes || 0) + 1, 4); else if (t === 'mouth') h.mouth = it.k;
         return (t === 'top' ? 'top' : 'head') + (h === M ? '' : h.at);
@@ -246,8 +250,8 @@
         do { k = t === 'paint' || t === 'eye' ? t : oneOf(r, Object.keys(t === 'mouth' ? MOUTHS : SETS[t])); } while (++tries < 12 && bag.some(function (b) { return b.k === k && b.t === t; }) && t !== 'paint' && t !== 'eye');
         return { t: t, k: k, s: 1 + Math.floor(r() * 1e6) };
       }
-      // A monster made by a player who catches `n` things at random: for tests and the start screen.
-      function randomMonster(seed, n, pal) { var r = rng(seed), M = newMonster(r, pal === undefined ? Math.floor(r() * 4) : pal), bag = []; for (var i = 0; i < (n || 14); i++) { var it = nextItem(M, r, bag); bag.push(it); if (bag.length > 6) bag.shift(); addPart(M, it, oneOf(r, [-1, 0, 1])); } return M; }
+      // A monster made by a player who catches `n` things at random: for tests and the picture of the Edit tab.
+      function randomMonster(seed, n) { var r = rng(seed), M = newMonster(r), bag = []; for (var i = 0; i < (n || 14); i++) { var it = nextItem(M, r, bag); bag.push(it); if (bag.length > 6) bag.shift(); addPart(M, it, oneOf(r, [-1, 0, 1])); } return M; }
       function validMonster(m) { // something that came back from the Workshop
         function part(t, q) { return q && SETS[t][q.k] && isFinite(q.s) ? q : undefined; }
         if (!m || !part('body', m.body) || !Array.isArray(m.heads) || !m.arms || !m.legs) return null;

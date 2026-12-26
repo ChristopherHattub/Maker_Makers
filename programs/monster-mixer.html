@@ -1559,24 +1559,28 @@
       // =======================================================================
       // The monster (source: tools/monster-mixer/monster.js): what it is made of, where each part sits, its colours, its name, and the
       // one-piece figure that is printed. A monster is plain data, so it can be kept, sent to the background builder and drawn again:
-      // { pal, mix, body: { k, s }, heads: [{ k, s, at, top, eyes, mouth }], arms: { L: [], R: [] }, legs: { L, R }, tail, back, seed }
+      // { mix, body: { k, s }, heads: [{ k, s, at, top, eyes, mouth }], arms: { L: [], R: [] }, legs: { L, R }, tail, back, seed }
       // k is the kind (a key of SETS), s the seed that sets its size, colours, face and markings.
       // =======================================================================
-      var PALETTES = [
-        { name: 'Candy', c: ['#ff7eb6', '#6fdcc6', '#ffd84d', '#9b7bff', '#4fb2ff'] }, { name: 'Swamp', c: ['#6dbb3c', '#d9e86a', '#8a5a3b', '#f39a2e', '#2f8f88'] },
-        { name: 'Space', c: ['#6a5cff', '#25cfe6', '#ff5fd2', '#b7f34a', '#a9b4d0'] }, { name: 'Lava', c: ['#ff6a2b', '#ffc22e', '#8e2f5c', '#5c5470', '#ffa98c'] }
-      ];
+      var COLORS = ['#ff7eb6', '#6fdcc6', '#ffd84d', '#9b7bff', '#4fb2ff', '#6dbb3c', '#d9e86a', '#8a5a3b', '#f39a2e', '#2f8f88', '#6a5cff', '#25cfe6', '#ff5fd2', '#b7f34a', '#a9b4d0', '#ff6a2b', '#ffc22e', '#8e2f5c', '#5c5470', '#ffa98c'];
       var FIXED = { W: '#ffffff', K: '#24222c', P: '#e8403f' }, KEYS = ['M', 'N', 'A', 'B', 'C'];
-      function colorsOf(M) { // the five colours in an order set by `mix`: skin, tummy and three accents
-        var l = PALETTES[M.pal % PALETTES.length].c.slice(), out = Object.assign({}, FIXED), n = M.mix % 120;
-        KEYS.forEach(function (k, i) { var q = l.length; out[k] = l.splice(n % q, 1)[0]; n = Math.floor(n / q); });
-        return out;
+      function unlike(a, b) { // how different two colours look, 0 to about 765
+        var q = [1, 3, 5].map(function (i) { return parseInt(a.substr(i, 2), 16) - parseInt(b.substr(i, 2), 16); }), r = (parseInt(a.substr(1, 2), 16) + parseInt(b.substr(1, 2), 16)) / 2;
+        return Math.sqrt((2 + r / 256) * q[0] * q[0] + 4 * q[1] * q[1] + (3 - r / 256) * q[2] * q[2]);
+      }
+      // The five colours of a monster: skin, tummy and three accents. `mix` picks them out of all twenty, never two that look alike.
+      function colorsOf(M) {
+        var out = Object.assign({}, FIXED), l, n, r;
+        if (isFinite(M.pal)) { // saved while there were four colour sets of five
+          l = COLORS.slice(M.pal % 4 * 5, M.pal % 4 * 5 + 5); n = M.mix % 120; KEYS.forEach(function (k) { var q = l.length; out[k] = l.splice(n % q, 1)[0]; n = Math.floor(n / q); }); return out;
+        }
+        r = rng(M.mix * 31 + 11); l = COLORS.slice(); KEYS.forEach(function (k) { var c = out[k] = oneOf(r, l); l = l.filter(function (q) { return unlike(q, c) > 150; }); }); return out;
       }
       function tints(s) { var r = rng(s + 7777), a = oneOf(r, ['M', 'M', 'N', 'A', 'B', 'C']), b = oneOf(r, ['N', 'A', 'B', 'C', 'M'].filter(function (c) { return c !== a; })); return { 1: a, 2: b }; }
 
       // ---- Catching: what a part does to a monster. side: -1 left, 0 middle, 1 right. Returns the ids of the parts that are new ----
       var KIND_NAME = { head: 'Head', arm: 'Arm', leg: 'Legs', tail: 'Tail', back: 'Back', top: 'Headgear', eye: 'Extra eye', mouth: 'New mouth', paint: 'Paint', body: 'Body' };
-      function newMonster(r, pal) { return { pal: pal || 0, mix: Math.floor(r() * 120), body: { k: oneOf(r, Object.keys(BODIES)), s: 1 + Math.floor(r() * 1e6) }, heads: [], arms: { L: [], R: [] }, legs: {}, seed: 1 + Math.floor(r() * 1e6) }; }
+      function newMonster(r) { return { mix: Math.floor(r() * 1e6), body: { k: oneOf(r, Object.keys(BODIES)), s: 1 + Math.floor(r() * 1e6) }, heads: [], arms: { L: [], R: [] }, legs: {}, seed: 1 + Math.floor(r() * 1e6) }; }
       function headAt(M, at) { return M.heads.filter(function (h) { return h.at === at; })[0]; }
       function nearestHead(M, side) { return M.heads.slice().sort(function (a, b) { return Math.abs(a.at - side) - Math.abs(b.at - side); })[0]; }
       function addPart(M, it, side) {
@@ -1588,7 +1592,7 @@
         if (t === 'arm') { var l = M.arms[S]; if (l.length > 1) l.shift(); l.push(p); return 'arm' + S + (l.length - 1); }
         if (t === 'leg') { if (!M.legs.L) M.legs.L = M.legs.R = p; else M.legs[S] = p; return 'leg' + S; }
         if (t === 'tail' || t === 'back') { M[t] = p; return t; }
-        if (t === 'paint') { M.mix = it.s % 120; return ''; }
+        if (t === 'paint') { M.mix = it.s; delete M.pal; return ''; }
         h = nearestHead(M, side) || M;
         if (t === 'top') h.top = p; else if (t === 'eye') h.eyes = Math.min((h.eyes || 0) + 1, 4); else if (t === 'mouth') h.mouth = it.k;
         return (t === 'top' ? 'top' : 'head') + (h === M ? '' : h.at);
@@ -1804,8 +1808,8 @@
         do { k = t === 'paint' || t === 'eye' ? t : oneOf(r, Object.keys(t === 'mouth' ? MOUTHS : SETS[t])); } while (++tries < 12 && bag.some(function (b) { return b.k === k && b.t === t; }) && t !== 'paint' && t !== 'eye');
         return { t: t, k: k, s: 1 + Math.floor(r() * 1e6) };
       }
-      // A monster made by a player who catches `n` things at random: for tests and the start screen.
-      function randomMonster(seed, n, pal) { var r = rng(seed), M = newMonster(r, pal === undefined ? Math.floor(r() * 4) : pal), bag = []; for (var i = 0; i < (n || 14); i++) { var it = nextItem(M, r, bag); bag.push(it); if (bag.length > 6) bag.shift(); addPart(M, it, oneOf(r, [-1, 0, 1])); } return M; }
+      // A monster made by a player who catches `n` things at random: for tests and the picture of the Edit tab.
+      function randomMonster(seed, n) { var r = rng(seed), M = newMonster(r), bag = []; for (var i = 0; i < (n || 14); i++) { var it = nextItem(M, r, bag); bag.push(it); if (bag.length > 6) bag.shift(); addPart(M, it, oneOf(r, [-1, 0, 1])); } return M; }
       function validMonster(m) { // something that came back from the Workshop
         function part(t, q) { return q && SETS[t][q.k] && isFinite(q.s) ? q : undefined; }
         if (!m || !part('body', m.body) || !Array.isArray(m.heads) || !m.arms || !m.legs) return null;
@@ -1976,7 +1980,7 @@
         env.bubbles = []; env.floats = [];
         [[-86, '#5ef2a0', 1, 'item.eye', 0.86], [-124, '#ff8ad0', 0.86, 'head.brain', 0.52], [90, '#59d8ff', 0.95, 'arm.tentacle', 0.6], [128, '#ffd257', 0.8, 'head.skull', 0.5]].forEach(function (q, n) {
           var g = new T.Group(), col = linear(T, q[1]); g.position.set(q[0], 0, -66); g.scale.setScalar(q[2]); env.world.add(g); setPiece('set.jar', g);
-          var pet = new T.Group(), P = PALETTES[n].c, key = { 1: P[3], 2: P[1], M: P[3], A: P[4], B: P[2], C: P[0], N: P[1], I: P[4], W: '#ffffff', K: '#24222c', P: '#e8403f' }; model(q[3]).forEach(function (s) { pet.add(new T.Mesh(s.geo || (s.geo = meshGeo(T, s.m)), vinyl(T, env.room, linear(T, key[s.c] || '#ffffff')))); });
+          var pet = new T.Group(), P = COLORS.slice(n * 5, n * 5 + 5), key = { 1: P[3], 2: P[1], M: P[3], A: P[4], B: P[2], C: P[0], N: P[1], I: P[4], W: '#ffffff', K: '#24222c', P: '#e8403f' }; model(q[3]).forEach(function (s) { pet.add(new T.Mesh(s.geo || (s.geo = meshGeo(T, s.m)), vinyl(T, env.room, linear(T, key[s.c] || '#ffffff')))); });
           var b = new T.Box3().setFromObject(pet), m = b.getCenter(new T.Vector3()), v = b.getSize(new T.Vector3()), k = 19 / Math.max(v.x, v.z, v.y * 0.62); pet.children.forEach(function (o) { o.position.sub(m); }); pet.scale.setScalar(k); pet.position.y = 33; g.add(pet); env.floats.push(pet);
           var fluid = new T.Mesh(new T.CylinderGeometry(12.6, 12.6, 43, 32), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.3, roughness: 0.2, transparent: true, opacity: 0.4, depthWrite: false })); fluid.position.y = 31; fluid.renderOrder = 1; g.add(fluid);
           var glass = new T.Mesh(new T.CylinderGeometry(13.4, 13.4, 48, 40, 1, true), glassMat('#ffffff', 0.04, 0.5)); glass.position.y = 33; glass.renderOrder = 2; g.add(glass);
@@ -2003,7 +2007,7 @@
       var env = null, ui = null, G = { phase: 'idle', t: 0 }, BEST = 'mm-monster-mixer-score', MUTE = 'mm-monster-mixer-mute';
       var SPEEDS = [{ name: 'Fast', time: 60, fall: 74, every: 0.74, bomb: 0.08 }, { name: 'Frantic', time: 50, fall: 108, every: 0.48, bomb: 0.16 }]; // seconds, mm/s, seconds between parts, share of bombs
       var LANES = 7, COMBO_TIME = 2.6, GOLD = 0.08, GOLD_TIME = 3, GOLD_MAX = 5, CALM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var OPT = { speed: 0, pal: 0, sound: true }; // picked on the start screen
+      var OPT = { speed: 0, sound: true }; // picked on the start screen
       var CART = 7, PIPE_Y = 168, SPITS = 3, MORE_TIME = 20; // height of the cart's plate, where parts drop from, take-backs per game, seconds that Keep mixing adds
       function h(tag, attrs, kids) {
         var n = document.createElement(tag);
@@ -2038,9 +2042,9 @@
         env.pet = new T.Group(); env.pet.position.y = CART; env.cart.add(env.pet);
         env.mats = {}; ['M', 'N', 'A', 'B', 'C', 'W', 'K', 'P'].forEach(function (k) { env.mats[k] = vinyl(T, env.room, linear(T, FIXED[k] || '#ffffff'), k === 'K' ? { roughness: 0.22 } : {}); });
         env.glass = glassMat('#e6dcff', 0.07, 0.8); env.goldGlass = glassMat('#ffcf33', 0.34, 0.9);
-        env.spotGeo = new T.CircleGeometry(1, 28); env.haloGeo = new T.RingGeometry(0.8, 1, 40); env.props = {}; env.pet.rotation.order = 'ZYX'; // turns first, then leans
+        env.props = {}; env.pet.rotation.order = 'ZYX'; // turns first, then leans
         env.ring = new T.Mesh(new T.TorusGeometry(5, 0.9, 8, 28), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false })); env.ring.renderOrder = 6; env.ring.visible = false; env.world.add(env.ring);
-        env.bits = []; env.nodes = new Map(); env.show = null;
+        env.bits = []; env.nodes = new Map(); env.show = null; pools(); watchSize();
         env.container.style.background = '#4b3598';
         OPT.sound = read(MUTE) !== '1';
         if (!EMBED) { hud(); idle(); }
@@ -2048,19 +2052,27 @@
       }
 
       // ---- the monster on the cart: one group per part, so that each can move ----
-      function shellGeo(s) { return s.geo || (s.geo = meshGeo(env.T, s.m)); }
-      function dress(group, list, tint) { list.forEach(function (s) { var g = shellGeo(s); if (!g.index || !g.index.count) return; var m = new env.T.Mesh(g, env.mats[tint[s.c] || s.c] || labMat(s.c)); m.castShadow = m.receiveShadow = true; group.add(m); }); return group; }
+      function shellGeo(s) { if (s.geo) return s.geo; s.geo = meshGeo(env.T, s.m); s.geo.computeBoundingBox(); s.geo.computeBoundingSphere(); return s.geo; }
+      // Only shells of some size throw a shadow: nobody misses the one of a tooth, and the shadow picture is drawn anew every frame.
+      function dress(group, list, tint) { list.forEach(function (s) { var g = shellGeo(s); if (!g.index || !g.index.count) return; var m = new env.T.Mesh(g, env.mats[tint[s.c] || s.c] || labMat(s.c)); m.castShadow = !env.noShade && !s.face && g.boundingSphere.radius > 4; m.receiveShadow = true; group.add(m); }); return group; }
       function paint(M) { var C = colorsOf(M); Object.keys(env.mats).forEach(function (k) { env.mats[k].color.copy(linear(env.T, C[k])); }); }
-      function showMonster(M, fresh) { // fresh: ids that pop up
-        var A = layout(M), now = new Map(); env.show = M; env.shape = A; paint(M);
-        A.nodes.forEach(function (o) {
+      // Shows a monster. fresh: ids that pop up. With `after`, meshes that are still missing are made over the next frames, and the new look
+      // appears (and `after` runs) once all are there, so that a catch never holds up a frame.
+      function showMonster(M, fresh, after) {
+        growNow(); var A = layout(M), l = []; env.show = M; env.shape = A; A.nodes.forEach(function (o) { o.list.forEach(function (s) { if (!s.geo) l.push(s); }); });
+        env.pending = { A: A, M: M, fresh: fresh, after: after, list: l }; if (!after || !l.length) growNow();
+      }
+      function makeReady() { var q = env.pending, t = performance.now(); if (!q) return false; do { if (!q.list.length) { growNow(); return true; } load(shellGeo(q.list.shift())); } while (performance.now() - t < 2); return true; }
+      function growNow() {
+        var q = env.pending, now = new Map(); if (!q) return; env.pending = null; paint(q.M);
+        q.A.nodes.forEach(function (o) {
           var key = o.id + '|' + o.key + '|' + o.tint[1] + o.tint[2], was = env.nodes.get(o.id), g = was && was.key === key ? was : null;
           if (g) env.nodes.delete(o.id); else { g = { key: key, g: dress(new env.T.Group(), o.list, o.tint), pop: 0 }; env.pet.add(g.g); }
-          if (!fresh || fresh === o.id) g.pop = 1; g.o = o; now.set(o.id, g);
+          if (!q.fresh || q.fresh === o.id) g.pop = 1; g.o = o; now.set(o.id, g);
         });
         env.nodes.forEach(function (n) { env.pet.remove(n.g); var m = now.get(n.o.id); if (m && n.gain && !m.gain) m.gain = n.gain; }); env.nodes = now;
-        var T = env.T, box = new T.Box3(), one = new T.Box3(); now.forEach(function (n) { placePart(n, 1); n.g.updateMatrix(); n.g.children.forEach(function (m) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); one.copy(m.geometry.boundingBox).applyMatrix4(n.g.matrix); box.union(one); }); });
-        env.tall = box.max.y; env.wide = 2 * Math.max(box.max.x, -box.min.x, 26);
+        var T = env.T, box = new T.Box3(), one = new T.Box3(); now.forEach(function (n) { placePart(n, 1); n.g.updateMatrix(); n.g.children.forEach(function (m) { one.copy(m.geometry.boundingBox).applyMatrix4(n.g.matrix); box.union(one); }); });
+        env.tall = box.max.y; env.wide = 2 * Math.max(box.max.x, -box.min.x, 26); if (q.after) q.after();
       }
       function placePart(n, b) { var o = n.o; n.g.position.set(o.p[0], o.p[1], o.p[2]); n.g.rotation.set(0, 0, o.rz * Math.PI / 180); n.g.scale.set((o.flip ? -1 : 1) * o.k * b, o.k * b, o.k * b); }
       function animate(dt, lean, joy) { // breathing, waving, wobbling, and a show-off move for a new part
@@ -2111,7 +2123,7 @@
       // Items are drawn one shell a frame while they wait, so that no frame is held up.
       function queueUp() { var it = nextItem(G.M, G.rnd, G.bag); G.count++; G.bag.push(it); if (G.bag.length > 6) G.bag.shift(); it.list = fallShape(it).list; it.ready = 0; G.queue.push(it); }
       function bombItem() { var it = { t: 'bomb', k: '', s: 1 }; it.list = fallShape(it).list; it.ready = it.list.length; return it; }
-      function prepare(q) { var it = q.filter(function (i) { return i.ready < i.list.length; })[0]; if (it) { shellGeo(it.list[it.ready++]); return true; } return false; }
+      function prepare(q) { var it = q.filter(function (i) { return i.ready < i.list.length; })[0]; if (it) { load(shellGeo(it.list[it.ready++])); return true; } return false; }
       function release(it) { // picks a pipe, which rattles for a moment before the part drops
         var n = env.lanes, lane, tries = 0; do { lane = Math.floor(G.rnd() * n); } while ((lane === G.lane || G.coming.some(function (c) { return c.lane === lane; })) && ++tries < 9);
         G.lane = lane; G.coming.push({ it: it, lane: lane, wait: 0.3 });
@@ -2125,12 +2137,12 @@
         it.x0 = laneX(lane); g.position.set(it.x0, env.pipeY - 6, 0); env.world.add(g); it.g = g; it.spin = spin; it.r = Math.max(11, r * k); it.drift = G.rnd() < 0.3 ? (G.rnd() < 0.5 ? -1 : 1) * Math.min(13, env.gap * 0.35) : 0;
         it.v = L.fall * env.pipeY / PIPE_Y * (0.85 + G.rnd() * 0.35) * pace() * reach(); it.t0 = G.t; G.items.push(it);
         // a spot on the floor shows where it comes down
-        it.spot = new T.Mesh(env.spotGeo, new T.MeshBasicMaterial({ color: bomb ? 0xff3b30 : it.gold ? 0xffd23f : 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); it.spot.rotation.x = -Math.PI / 2; it.spot.position.set(it.x0, 1.4, 0); env.world.add(it.spot);
+        it.spot = env.spots.filter(function (s) { return !s.visible; })[0] || spotMesh(); it.spot.visible = true; it.spot.material.color.set(bomb ? 0xff3b30 : it.gold ? 0xffd23f : 0xffffff); it.spot.position.set(it.x0, 1.4, 0);
         env.pipes[lane].pop = 1; blip(bomb ? 150 : it.gold ? 900 : 300, bomb ? 90 : it.gold ? 1500 : 190, 0.09, it.gold ? 0.08 : 0.04, 'triangle');
       }
       function pace() { return 1 + 0.3 * clamp(1 - G.left / G.total, 0, 1) + (G.event === 'rush' ? 0.12 : 0); }
       function reach() { return 1 + (LANES - env.lanes) * 0.22; } // a narrow screen has less way to go, so parts fall faster there // it gets faster towards the end
-      function take(it) { G.items.splice(G.items.indexOf(it), 1); env.world.remove(it.g); env.world.remove(it.spot); it.spot.material.dispose(); }
+      function take(it) { G.items.splice(G.items.indexOf(it), 1); env.world.remove(it.g); it.spot.visible = false; }
       function laneX(i) { return (i - (env.lanes - 1) / 2) * (env.gap || 40); }
       function sideOf(it) { var d = it.g.position.x - G.x; return it.t === 'arm' || it.t === 'leg' ? (d < 0 ? -1 : 1) : d < -7 ? -1 : d > 7 ? 1 : 0; }
       function goal(it) { // the height at which it is caught
@@ -2140,13 +2152,14 @@
         var side = sideOf(it), before = copy(G.M), at = it.g.position.clone(), id, n; take(it);
         if (it.t === 'bomb') {
           id = losePart(G.M, G.rnd); burst(at, 34, [0x24222c, 0xff7a3d, 0xffd23f]); halo(at, 0xff7a3d); blip(190, 40, 0.5, 0.25, 'sawtooth'); G.shake = CALM ? 0 : 1; G.v += (at.x > G.x ? -1 : 1) * 260; G.hopV = 60;
-          n = id && env.nodes.get(id); if (id) { if (n) throwOff(n); G.undo = before; showMonster(G.M, 'none'); } pop(at, n ? 'Lost: ' + partName(n.o).toLowerCase() : 'Boom!', 'bad'); say('Boom!');
+          n = id && env.nodes.get(id); if (id) { if (n) throwOff(n); G.undo = before; showMonster(G.M, 'none', function () { }); } pop(at, n ? 'Lost: ' + partName(n.o).toLowerCase() : 'Boom!', 'bad'); say('Boom!');
           G.combo = 0; G.comboLeft = 0; return stats();
         }
-        id = addPart(G.M, it, side); G.undo = before; G.caught++; G.combo++; G.comboLeft = COMBO_TIME; showMonster(G.M, id || 'body');
+        id = addPart(G.M, it, side); G.undo = before; G.caught++; G.combo++; G.comboLeft = COMBO_TIME;
+        showMonster(G.M, id || 'body', function () { // the new part shows itself off
+          (it.t === 'leg' && JSON.stringify(G.M.legs.L) === JSON.stringify(G.M.legs.R) ? ['legL', 'legR'] : [id || 'body']).forEach(function (q, i) { var m = env.nodes.get(q); if (m) { m.pop = 1; m.gain = { t: -i * 0.16, kind: it.t }; } });
+        });
         var name = it.t === 'paint' ? 'New colors' : it.t === 'eye' ? 'One more eye' : it.t === 'mouth' ? MOUTHS[it.k] : SETS[it.t][it.k].name, mult = Math.min(5, 1 + Math.floor(G.combo / 3)), pts = (it.gold ? 50 : 10) * mult; G.score += pts;
-        // the new part shows itself off
-        (it.t === 'leg' && JSON.stringify(G.M.legs.L) === JSON.stringify(G.M.legs.R) ? ['legL', 'legR'] : [id || 'body']).forEach(function (q, i) { var m = env.nodes.get(q); if (m) { m.pop = 1; m.gain = { t: -i * 0.16, kind: it.t }; } });
         if (it.t === 'tail' || it.t === 'back') spin(true, G.x > 0 ? -1 : 1); else if (it.t === 'paint') spin(false, 1);
         if (G.hop < 6) G.hopV = it.t === 'leg' ? 95 : 62; G.punch = CALM ? 0 : 1;
         burst(at, it.gold ? 30 : 14, it.gold ? [0xffd23f, 0xfff2b0, 0xffa800] : [0xffffff, 0xd9c8ff, 0xffe27a]); halo(at, it.gold ? 0xffd23f : 0xffffff); blip(420 + Math.min(G.combo, 14) * 45, 900 + Math.min(G.combo, 14) * 60, 0.16, 0.13);
@@ -2161,15 +2174,45 @@
         it.spin.position.copy(p); env.world.add(it.spin); env.bits.push({ m: it.spin, v: [(p.x < G.x ? -1 : 1) * (30 + Math.random() * 40), 85, 30], t: 0, part: true });
         burst(p, 7, [0xffffff, 0xd9c8ff]); blip(210, 120, 0.1, 0.05); if (dx < 44) { pop(p, 'So close!', 'bad'); }
       }
-      function halo(p, color) { var m = new env.T.Mesh(env.haloGeo, new env.T.MeshBasicMaterial({ color: color, transparent: true, depthTest: false, side: env.T.DoubleSide })); m.position.copy(p); m.renderOrder = 7; env.world.add(m); env.bits.push({ m: m, t: 0, halo: true }); }
+      function halo(p, color) { var m = env.halos[env.haloAt = ((env.haloAt || 0) + 1) % env.halos.length]; m.material.color.set(color); m.position.copy(p); m.visible = true; m.userData.t = 0; }
       function partName(o) { return o.t === 'neck' ? 'neck' : SETS[o.t][o.kind].name; }
       function throwOff(n) { env.pet.remove(n.g); n.g.position.set(G.x + n.o.p[0], CART + n.o.p[1], n.o.p[2]); env.world.add(n.g); env.bits.push({ m: n.g, v: [(n.o.p[0] >= 0 ? 1 : -1) * 70, 120, 40], t: 0, part: true }); env.nodes.delete(n.o.id); }
       function burst(p, n, colors) {
-        for (var i = 0; i < n; i++) { var m = new env.T.Mesh(env.ballGeo, new env.T.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true })), a = Math.random() * TAU, s = 25 + Math.random() * 50; m.scale.setScalar(1 + Math.random() * 1.4); m.position.copy(p); env.world.add(m); env.bits.push({ m: m, v: [Math.cos(a) * s, 20 + Math.sin(a) * s, Math.random() * 40], t: 0, k: m.scale.x }); }
+        for (var i = 0; i < n && env.dots.length < DOTS; i++) { var a = Math.random() * TAU, s = 25 + Math.random() * 50; env.dots.push({ p: [p.x, p.y, p.z], v: [Math.cos(a) * s, 20 + Math.sin(a) * s, Math.random() * 40], t: 0, k: 1 + Math.random() * 1.4, c: colors[i % colors.length] }); }
       }
       function flyBits(dt) {
-        for (var i = env.bits.length - 1; i >= 0; i--) { var b = env.bits[i]; b.t += dt; if (b.halo) { b.m.scale.setScalar(12 + b.t * 95); b.m.material.opacity = Math.max(0, 0.9 - b.t * 2.2); if (b.t > 0.42) { env.world.remove(b.m); b.m.material.dispose(); env.bits.splice(i, 1); } continue; } b.v[1] -= 190 * dt; b.m.position.x += b.v[0] * dt; b.m.position.y += b.v[1] * dt; b.m.position.z += b.v[2] * dt; if (b.part) b.m.rotation.z += dt * 7; else { b.m.material.opacity = Math.max(0, 1 - b.t * 1.4); } if (b.t > (b.part ? 1.6 : 0.8)) { env.world.remove(b.m); if (!b.part) b.m.material.dispose(); env.bits.splice(i, 1); } }
+        var i, j, b, D = env.sparks, m = D.instanceMatrix.array, c = D.instanceColor.array, l = env.dots, k;
+        for (i = env.bits.length - 1; i >= 0; i--) { b = env.bits[i]; b.t += dt; b.v[1] -= 190 * dt; b.m.position.x += b.v[0] * dt; b.m.position.y += b.v[1] * dt; b.m.position.z += b.v[2] * dt; b.m.rotation.z += dt * 7; if (b.t > 1.6) { env.world.remove(b.m); env.bits.splice(i, 1); } }
+        env.halos.forEach(function (o) { if (!o.visible) return; var t = o.userData.t += dt; o.scale.setScalar(12 + t * 95); o.material.opacity = Math.max(0, 0.9 - t * 2.2); if (t > 0.42) o.visible = false; });
+        for (i = j = 0; i < l.length; i++) { b = l[i]; b.t += dt; if (b.t > 0.75) continue; b.v[1] -= 190 * dt; l[j] = b; k = b.k * Math.min(1, 2.2 - b.t * 2.9); for (var e = 0; e < 3; e++) { b.p[e] += b.v[e] * dt; m[j * 16 + e * 5] = k; m[j * 16 + 12 + e] = b.p[e]; c[j * 3 + e] = (b.c >> (16 - e * 8) & 255) / 255; } j++; }
+        l.length = j; D.count = j; D.visible = j > 0 || env.warming > 0; if (j) D.instanceMatrix.needsUpdate = D.instanceColor.needsUpdate = true;
       }
+
+      // ---- no hitches: everything that flashes up is made once and kept. A material that is thrown away takes its shader with it, and the
+      // next one has to be compiled again in the middle of the game ----
+      var DOTS = 140;
+      function pools() {
+        var T = env.T, i, m, M = new T.Matrix4(); env.dots = []; env.spots = []; env.halos = []; env.loads = []; env.loadAt = 0;
+        m = env.sparks = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xffffff }), DOTS); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(DOTS * 3), 3); for (i = 0; i < DOTS; i++) m.setMatrixAt(i, M); m.frustumCulled = false; m.count = 0; env.world.add(m);
+        env.spotGeo = new T.CircleGeometry(1, 28); for (i = 0; i < 12; i++) spotMesh();
+        var ring = new T.RingGeometry(0.8, 1, 40); for (i = 0; i < 4; i++) { m = new T.Mesh(ring, new T.MeshBasicMaterial({ transparent: true, depthTest: false, side: T.DoubleSide })); m.renderOrder = 7; m.visible = false; env.world.add(m); env.halos.push(m); }
+        // Meshes that will be needed soon are sent to the graphics card one at a time, by drawing them too small to see.
+        var tiny = new T.MeshBasicMaterial(); for (i = 0; i < 8; i++) { m = new T.Mesh(env.ballGeo, tiny); m.frustumCulled = false; m.scale.setScalar(1e-5); m.visible = false; env.world.add(m); env.loads.push(m); }
+        // the first frames draw one of everything, so that every shader is there before the game starts
+        env.warming = 3; env.warm = new T.Group(); [env.glass, env.goldGlass].concat(['V', 'D', 'Y', 'R', 'S'].map(labMat)).forEach(function (q) { var o = new T.Mesh(env.ballGeo, q); o.frustumCulled = false; o.receiveShadow = !q.isShaderMaterial; env.warm.add(o); }); env.warm.scale.setScalar(1e-4); env.world.add(env.warm);
+        var names = Object.keys(MODEL_DATA); env.chores = names.filter(function (n) { return /^(body|head)\./.test(n) || n === 'item.mouth'; }).map(function (n) { return function () { skinOf(n, 1, 1, 1); }; }).concat(names.filter(function (n) { return !/^set\./.test(n); }).map(function (n) { return function () { model(n); }; })); // the slow ones first
+      }
+      function spotMesh() { var m = new env.T.Mesh(env.spotGeo, new env.T.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; env.world.add(m); env.spots.push(m); return m; }
+      function load(geo) { var m = env.loads[env.loadAt++ % env.loads.length]; m.geometry = geo; m.visible = true; }
+      function warmUp() { // the first frames
+        if (env.warming < 0) return; env.warming--; var on = env.warming > 0; env.warm.visible = on; env.ring.visible = on; env.halos.concat(env.spots.slice(0, 1)).forEach(function (m) { m.visible = on; });
+      }
+      // The start screen reads the models and works out where their skin is, bit by bit, before a game needs them.
+      function chores() { var t = performance.now(); while (env.chores.length && performance.now() - t < 3) env.chores.shift()(); }
+      function watchSize() { // reading the size of the page every frame would make the browser lay it out again each time
+        function read() { env.w = env.container.clientWidth || 600; env.hh = env.container.clientHeight || 450; } read(); if (window.ResizeObserver) new ResizeObserver(read).observe(env.container); window.addEventListener('resize', read);
+      }
+      function setText(n, text) { if (n.mmText !== text) n.textContent = n.mmText = text; }
 
       // ---- heads-up display ----
       function hud() {
@@ -2179,7 +2222,7 @@
         S.name = h('span', { 'aria-live': 'polite' }, ''); S.fuse = h('i', {}); S.next = h('div', { class: 'mm-game-next' }, [S.name, h('div', { class: 'mm-game-fuse' }, S.fuse)]);
         S.bar = h('div', { class: 'mm-game-bar' }, [b('spit', 'Spit out', '', spit, 'Take back the last catch (S)'), b('stop', 'Finish', 'mm-btn--green', finish, 'Stop here and keep this monster')]);
         S.title = h('h2', { class: 'mm-game-title' }, ''); S.text = h('p', { class: 'mm-game-text' }, ''); S.acts = h('div', { class: 'mm-game-acts' });
-        S.picks = h('div', { class: 'mm-game-picks' }, [picker('Speed', 'speed', SPEEDS.map(function (l) { return l.name; })), picker('Colors', 'pal', PALETTES.map(function (l) { return l.name; }))]);
+        S.picks = h('div', { class: 'mm-game-picks' }, [picker('Speed', 'speed', SPEEDS.map(function (l) { return l.name; })), basePicker(S)]);
         S.card = h('div', { class: 'mm-game-card', role: 'dialog', 'aria-label': 'Monster Mixer' }, [S.title, S.text, S.picks, S.acts]);
         S.root = h('div', { class: 'mm-game', 'data-phase': 'idle' }, [S.stats, S.next, S.bar, S.card]);
         env.container.parentNode.appendChild(S.root); env.container.parentNode.appendChild(soundButton()); env.hud = S;
@@ -2201,15 +2244,18 @@
         P.forEach(function (p, i) { s += '<path d="M' + p[0] + ' ' + (p[1] - p[2] - 1) + 'v-' + (n ? 5 : 3) + '" stroke="#b79cf5" stroke-width="1.6" stroke-linecap="round"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + ['#ff7eb6', '#6fdcc6', '#ffd84d', '#4fb2ff', '#9b7bff'][i] + '"/>'; });
         return s + '<rect x="11" y="34" width="18" height="3.4" rx="1.7" fill="#ffc83d"/></svg>';
       }
-      function palettePic(l) { // a little one-eyed monster in the set's colours
-        var c = l.c; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M12 13L8 4M28 13l4-9" stroke="' + c[2] + '" stroke-width="3.4" stroke-linecap="round"/><path d="M8 26l-5-7M32 26l5-7" stroke="' + c[3] + '" stroke-width="4" stroke-linecap="round"/><ellipse cx="14" cy="36" rx="5" ry="3" fill="' + c[4] + '"/><ellipse cx="26" cy="36" rx="5" ry="3" fill="' + c[4] + '"/><rect x="7" y="9" width="26" height="27" rx="12" fill="' + c[0] + '"/><ellipse cx="20" cy="29" rx="7" ry="5.4" fill="' + c[1] + '"/><circle cx="20" cy="17" r="5.4" fill="#fff"/><circle cx="20.6" cy="17.4" r="2.6" fill="#24222c"/></svg>';
-      }
       function picker(title, key, names) {
         var btns = names.map(function (n, i) {
-          var pic = h('span', { class: 'mm-pick-pic', style: 'background-image:url("data:image/svg+xml,' + encodeURIComponent(key === 'speed' ? speedPic(i) : palettePic(PALETTES[i])) + '")' });
-          return h('button', { type: 'button', class: 'mm-pick', 'aria-pressed': String(OPT[key] === i), onclick: function (e) { e.stopPropagation(); OPT[key] = i; btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); }); blip(500, 640, 0.07, 0.06); if (key === 'pal' && G.phase === 'idle' && env.show) { env.show.pal = i; paint(env.show); } } }, [pic, h('span', {}, n), h('i', {})]);
+          var pic = h('span', { class: 'mm-pick-pic', style: 'background-image:url("data:image/svg+xml,' + encodeURIComponent(speedPic(i)) + '")' });
+          return h('button', { type: 'button', class: 'mm-pick', 'aria-pressed': String(OPT[key] === i), onclick: function (e) { e.stopPropagation(); OPT[key] = i; btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); }); blip(500, 640, 0.07, 0.06); } }, [pic, h('span', {}, n), h('i', {})]);
         });
         return h('div', { class: 'mm-pick-group', role: 'group', 'aria-label': title }, [h('strong', {}, title), h('div', { class: 'mm-pick-row' }, btns)]);
+      }
+      function basePicker(S) { // the body of the next game stands on the cart; this names it and rolls another one
+        S.base = h('span', { class: 'mm-roll-name', 'aria-live': 'polite' }, '');
+        var b = h('button', { type: 'button', class: 'mm-btn mm-roll', onclick: function (e) { e.stopPropagation(); reroll(); } }, []);
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.4" cy="8.4" r="1.5"/><circle cx="15.6" cy="8.4" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.4" cy="15.6" r="1.5"/><circle cx="15.6" cy="15.6" r="1.5"/></svg><span>Reroll</span>';
+        return h('div', { class: 'mm-pick-group mm-roll-group', role: 'group', 'aria-label': 'Base monster' }, [h('strong', {}, 'Base monster'), h('div', { class: 'mm-roll-box' }, [S.base, b])]);
       }
       function card(title, text, acts, picks) {
         var S = env.hud; S.picks.hidden = !picks; S.title.textContent = title; S.text.textContent = text; S.acts.innerHTML = '';
@@ -2224,10 +2270,15 @@
       }
 
       // ---- round ----
-      function idle() { phase('idle'); clear(); G.x = 0; G.idleNext = 0; card('Monster Mixer', 'Skid under the parts you want before they hit the floor. They grow on the side they land on. Quick catches build a combo, golden bubbles add time, bombs knock a part off.', [['Start mixing', start, 'mm-btn--solid']], true); }
-      function clear() { (G.items || []).slice().forEach(take); G.items = []; G.queue = []; G.coming = []; G.spin = null; G.magnet = 0; G.event = ''; G.hop = G.hopV = G.squash = G.squashV = G.tilt = G.tiltV = G.punch = 0; G.v = G.face = 0; G.nextSpin = G.t + 3; env.pet.scale.set(1, 1, 1); wall(); }
+      function idle() { phase('idle'); clear(); G.x = 0; card('Monster Mixer', 'Skid under the parts you want before they hit the floor. They grow on the side they land on. Quick catches build a combo, golden bubbles add time, bombs knock a part off.', [['Start mixing', start, 'mm-btn--solid']], true); G.base = null; newBase(); }
+      function newBase() { // the bare body that the next game starts with, never the same kind twice in a row
+        var was = G.base && G.base.body.k, M; do M = newMonster(rng(seedNow())); while (M.body.k === was); G.base = M;
+        showMonster(M, null, function () { env.pet.rotation.y = -0.5; }); setText(env.hud.base, BODIES[M.body.k].name);
+      }
+      function reroll() { if (G.phase !== 'idle') return; newBase(); if (G.hop < 6) G.hopV = 70; burst(new env.T.Vector3(0, CART + 22, 16), 16, [0xffffff, 0xd9c8ff, 0xffe27a]); halo(new env.T.Vector3(0, CART + 20, 0), 0xffffff); blip(340, 900, 0.16, 0.12); }
+      function clear() { growNow(); (G.items || []).slice().forEach(take); G.items = []; G.queue = []; G.coming = []; G.spin = null; G.magnet = 0; G.event = ''; G.hop = G.hopV = G.squash = G.squashV = G.tilt = G.tiltV = G.punch = 0; G.v = G.face = 0; G.nextSpin = G.t + 3; env.pet.scale.set(1, 1, 1); wall(); }
       function start() {
-        clear(); G.speed = OPT.speed; G.rnd = rng(seedNow()); G.M = newMonster(G.rnd, OPT.pal); G.x = G.want = 0; G.bag = []; G.count = 0; G.caught = 0; G.score = 0; G.golds = 0; G.combo = 0; G.comboLeft = 0; G.beat = 0; G.beatAt = 0; G.spits = SPITS; G.undo = null; G.left = G.total = SPEEDS[G.speed].time; G.wait = 0.3; G.saved = ''; G.plan = plan(G.total); shellsOf(bombItem());
+        clear(); G.speed = OPT.speed; G.rnd = rng(seedNow()); G.M = copy(G.base); G.x = G.want = 0; G.bag = []; G.count = 0; G.caught = 0; G.score = 0; G.golds = 0; G.combo = 0; G.comboLeft = 0; G.beat = 0; G.beatAt = 0; G.spits = SPITS; G.undo = null; G.left = G.total = SPEEDS[G.speed].time; G.wait = 0.3; G.saved = ''; G.plan = plan(G.total); shellsOf(bombItem());
         env.pet.rotation.y = 0; showMonster(G.M); phase('play'); env.hud.card.hidden = true; shout('Catch!'); say('Your body: ' + BODIES[G.M.body.k].name); stats(); blip(420, 840, 0.18, 0.12);
       }
       function more() { clear(); G.left = G.total = MORE_TIME; G.wait = 0.3; G.combo = 0; G.plan = plan(MORE_TIME); env.pet.rotation.y = 0; phase('play'); env.hud.card.hidden = true; shout('Go!'); say('Twenty more seconds'); stats(); }
@@ -2280,14 +2331,14 @@
 
       // ---- camera and light ----
       function frameGame() {
-        var c = env.camera, w = env.container.clientWidth || 600, hh = env.container.clientHeight || 450, k = 2 * Math.tan(c.fov * Math.PI / 360), S = env.hud, d, y, x;
+        var c = env.camera, w = env.w, hh = env.hh, k = 2 * Math.tan(c.fov * Math.PI / 360), S = env.hud, d, y, x;
         if (G.phase === 'play') {
           if (c.view && c.view.enabled) c.clearViewOffset();
           var low = Math.min(0.2, 70 / hh), top = Math.min(0.2, 84 / hh), fit = 1 - low - top * 0.75, span = Math.max((PIPE_Y + 8) / fit, 158 / (w / hh)); d = span / k; env.pipeY = span * fit - 8; y = span * (0.5 - low);
           env.pxPerMm = hh / span; var wide = w / env.pxPerMm; env.lanes = clamp(Math.floor((wide - 8) / 30), 4, LANES); env.gap = Math.min(46, (wide - 8) / env.lanes); env.half = Math.min((env.lanes - 1) / 2 * env.gap + 8, wide / 2 - 22); d *= 1 - 0.035 * G.punch;
           c.position.set(0, y + d * 0.1, d); c.lookAt(0, y, 0); x = G.shake > 0 ? Math.sin(G.t * 70) * G.shake * 2.4 : 0; c.position.x += x;
         } else {
-          var h0 = Math.max(70, env.tall || 80), cardH = S.card.hidden ? 0 : (S.card.offsetHeight + 18) / hh, free = Math.max(0.22, 1 - cardH - 0.03); d = Math.max((h0 + 26) / (free * k), (env.wide + 16) / (w / hh * k)); y = (CART + h0) / 2; env.pipeY = Math.max(PIPE_Y, h0 + 60);
+          var h0 = Math.max(G.phase === 'idle' ? 48 : 70, env.tall || 80), cardH = S.card.hidden ? 0 : (S.card.offsetHeight + 18) / hh, free = Math.max(0.22, 1 - cardH - 0.03); d = Math.max((h0 + 26) / (free * k), (env.wide + 16) / (w / hh * k)); y = (CART + h0) / 2; env.pipeY = Math.max(PIPE_Y, h0 + 60);
           c.position.set(0, y + d * 0.13, d); c.lookAt(0, y, 0); c.setViewOffset(w, hh, 0, hh * cardH / 2, w, hh); env.lanes = LANES; env.gap = 46;
         }
         env.pipes.forEach(function (p, i) { p.visible = i < env.lanes; p.position.set(laneX(i), env.pipeY, 0); });
@@ -2301,8 +2352,8 @@
         var e = env; if (on === env.lit && !on) return;
         if (on) {
           if (!e.renderer.shadowMap.enabled) { e.renderer.shadowMap.enabled = true; e.scene.traverse(function (o) { if (o.material) [].concat(o.material).forEach(function (m) { m.needsUpdate = true; }); }); }
-          e.renderer.outputEncoding = e.T.sRGBEncoding; e.key.castShadow = !(e.saving > 1); e.key.intensity = 0.85; e.hemi.intensity = 0.24; e.key.position.set(60, 190, 130); e.key.target.position.set(0, 40, 0); e.key.target.updateMatrixWorld();
-        } else { e.renderer.outputEncoding = e.T.LinearEncoding; e.key.position.set(85, 165, 125); e.key.target.position.set(0, 0, 0); e.key.target.updateMatrixWorld(); e.key.castShadow = false; e.key.intensity = 0; e.hemi.intensity = 0.65; }
+          e.renderer.outputEncoding = e.T.sRGBEncoding; e.key.castShadow = true; dots(sharp()); e.key.intensity = 0.85; e.hemi.intensity = 0.24; e.key.position.set(60, 190, 130); e.key.target.position.set(0, 40, 0); e.key.target.updateMatrixWorld();
+        } else { dots(Math.min(window.devicePixelRatio || 1, 2)); e.renderer.outputEncoding = e.T.LinearEncoding; e.key.position.set(85, 165, 125); e.key.target.position.set(0, 0, 0); e.key.target.updateMatrixWorld(); e.key.castShadow = false; e.key.intensity = 0; e.hemi.intensity = 0.65; }
         env.lit = on;
       }
 
@@ -2311,10 +2362,13 @@
         if (!env || EMBED) { if (env) env.world.visible = false; return true; }
         var now = performance.now(), dt = env.last ? Math.min(0.05, (now - env.last) / 1000) : 0; env.last = now; spare(dt); step(dt); return true;
       }
-      // A slow device first gets a coarser picture, then no shadows.
+      // The game is drawn with at most 1.5 dots per pixel; a slow device gets fewer, then no shadows. (The light keeps its shadow map, left
+      // empty: switching it off would compile every shader again.)
+      function dots(n) { if (env.renderer.getPixelRatio() !== n) env.renderer.setPixelRatio(n); }
+      function sharp() { return Math.min(window.devicePixelRatio || 1, [1.5, 1.2, 1, 1][env.saving || 0]); }
       function spare(dt) {
-        if (!dt || !onPlayTab() || env.saving > 1) return; env.slow = lerp(env.slow || 0.016, dt, 0.03); env.frames = (env.frames || 0) + 1; if (env.frames < 90 || env.slow < 0.034) return;
-        env.saving = (env.saving || 0) + 1; env.frames = 0; env.slow = 0.016; if (env.saving === 1) env.renderer.setPixelRatio(Math.min(1, env.renderer.getPixelRatio())); else env.key.castShadow = false;
+        if (!dt || !onPlayTab() || env.saving > 2) return; env.slow = lerp(env.slow || 0.016, dt, 0.04); env.frames = (env.frames || 0) + 1; if (env.frames < 60 || env.slow < (env.saving > 1 ? 0.034 : 0.021)) return;
+        env.saving = (env.saving || 0) + 1; env.frames = 0; env.slow = 0.016; if (env.saving < 3) dots(sharp()); else { env.noShade = true; env.world.traverse(function (o) { o.castShadow = false; }); }
       }
       function step(dt) {
         var on = onPlayTab(), play = G.phase === 'play' && on;
@@ -2324,19 +2378,16 @@
         if (on || env.lit) light(on);
         if (!on) { if (env.wasOn !== false || env.unframed) env.unframed = !frameModel(); env.wasOn = false; return; }
         env.wasOn = true; G.t += dt; if (G.shake) G.shake = Math.max(0, G.shake - dt * 2.5);
-        flyBits(dt);
+        env.loads.forEach(function (m) { m.visible = false; }); warmUp(); var busy = makeReady(); flyBits(dt);
         env.bubbles.forEach(function (b, i) { b.position.y += dt * (6 + i % 5); if (b.position.y > 50) b.position.y = 9; }); env.needles.forEach(function (n, i) { n.rotation.z = Math.sin(G.t * (2 + i)) * 0.9; }); env.floats.forEach(function (f, i) { f.rotation.y = Math.sin(G.t * 0.4 + i * 2) * 0.9; f.position.y = 33 + Math.sin(G.t * 0.9 + i) * 2.4; });
         env.pipes.forEach(function (p) { p.pop = Math.max(0, (p.pop || 0) - dt * 4); p.scale.set(1 + p.pop * 0.22, 1 - p.pop * 0.06, 1 + p.pop * 0.18); });
-        if (play) playFrame(dt); else restFrame(dt);
+        if (play) playFrame(dt, busy); else { restFrame(dt); if (!busy) chores(); }
         frameGame();
       }
-      function restFrame(dt) { // start screen: a new random monster every few seconds. Result: the finished one dances and turns
+      function restFrame(dt) { // start screen: the body of the next game turns on the cart. Result: the finished one dances and turns
         env.cart.position.x = 0; env.cart.rotation.z = 0; env.pet.rotation.y += dt * (G.phase === 'idle' ? 0.5 : 0.75);
-        if (G.phase === 'idle' && G.t > G.idleNext) {
-          if (!G.soon) { var r = rng(seedNow()), M = randomMonster(seedNow(), 9 + Math.floor(r() * 9), OPT.pal), A = layout(M); G.soon = { M: M, q: [{ ready: 0, list: [].concat.apply([], A.nodes.map(function (n) { return n.list; })) }] }; }
-          if (!prepare(G.soon.q)) { G.soon.M.pal = OPT.pal; showMonster(G.soon.M); G.soon = null; G.idleNext = G.t + 4; env.pet.rotation.y = -0.6; }
-        }
-        animate(dt, 0, G.phase === 'result' ? 1 : 0.25);
+        if (G.hopV || G.hop > 0) { G.hop += G.hopV * dt; G.hopV -= 420 * dt; if (G.hop <= 0) G.hop = G.hopV = 0; }
+        animate(dt, 0, G.phase === 'result' ? 1 : G.hop ? 0 : 0.12);
       }
       // The cart skids: it is pulled towards the pointer like on ice and overshoots, the arrow keys only push, and it bounces off the ends.
       function slide(dt) {
@@ -2351,14 +2402,14 @@
         G.squashV += (-G.squash * 240 - G.squashV * 13) * dt; G.squash = clamp(G.squash + G.squashV * dt, -0.16, 0.24);
         env.cart.position.x = G.x; env.cart.rotation.z = -G.tilt * 0.16; env.wheels.forEach(function (w) { w.rotation.z -= (G.x - x0) / 2.8; });
       }
-      function playFrame(dt) {
+      function playFrame(dt, busy) {
         var S = env.hud, L = SPEEDS[G.speed], i, it, c;
         G.left -= dt; G.punch = Math.max(0, G.punch - dt * 5); G.magnet = Math.max(0, G.magnet - dt); if (G.combo && (G.comboLeft -= dt) <= 0) G.combo = 0;
         slide(dt); turning(dt); animate(dt, G.tilt, 0); events(dt); beat();
-        if (G.queue.length < 4) queueUp(); prepare(G.queue);
+        if (!busy && !prepare(G.queue) && G.queue.length < 4) queueUp();
         if ((G.wait -= dt) <= 0 && G.left > 1 && env.lanes) {
           c = G.event === 'shower' ? 0 : G.event === 'bombs' ? 0.5 : G.count > 7 ? L.bomb : 0;
-          if (G.rnd() < c) release(bombItem()); else if (G.queue[0].ready >= G.queue[0].list.length) release(G.queue.shift()); else G.wait = 0;
+          if (G.rnd() < c) release(bombItem()); else if (G.queue[0] && G.queue[0].ready >= G.queue[0].list.length) release(G.queue.shift()); else G.wait = 0;
           if (G.wait <= 0 && G.coming.length && G.coming[G.coming.length - 1].wait === 0.3) G.wait = L.every * (0.75 + G.rnd() * 0.5) / pace() * (G.event === 'shower' ? 0.55 : G.event === 'bombs' ? 0.75 : 1);
         }
         for (i = G.coming.length - 1; i >= 0; i--) { c = G.coming[i]; c.wait -= dt; env.pipes[c.lane].position.x += Math.sin(G.t * 75) * 1.3; if (c.wait <= 0) { G.coming.splice(i, 1); drop(c.it, Math.min(c.lane, env.lanes - 1)); } }
@@ -2373,7 +2424,7 @@
           if (p.y < it.r * 0.6) missed(it);
         }
         env.ring.visible = !!aim; if (aim) ringAt(aim);
-        var left = Math.max(0, G.left); S.time.textContent = Math.ceil(left) + ' s'; S.fuse.style.transform = 'scaleX(' + Math.min(1, left / G.total).toFixed(3) + ')'; S.next.classList.toggle('is-late', left < 10); S.name.textContent = G.t - G.saidAt < 1 ? G.said : aim ? KIND_NAME[aim.t] + (aim.t === 'arm' || aim.t === 'head' || aim.t === 'leg' ? [' on the left', ' in the middle', ' on the right'][sideOf(aim) + 1] : '') : G.combo > 1 ? G.combo + ' in a row' : 'Slide to catch';
+        var left = Math.max(0, G.left); setText(S.time, Math.ceil(left) + ' s'); S.fuse.style.transform = 'scaleX(' + Math.min(1, left / G.total).toFixed(3) + ')'; S.next.classList.toggle('is-late', left < 10); setText(S.name, G.t - G.saidAt < 1 ? G.said : aim ? KIND_NAME[aim.t] + (aim.t === 'arm' || aim.t === 'head' || aim.t === 'leg' ? [' on the left', ' in the middle', ' on the right'][sideOf(aim) + 1] : '') : G.combo > 1 ? G.combo + ' in a row' : 'Slide to catch');
         if (left < 5.5 && Math.ceil(left) !== G.tick) { G.tick = Math.ceil(left); blip(880, 860, 0.06, 0.08, 'square'); }
         if (G.left <= 0) finish();
       }
@@ -2383,8 +2434,8 @@
       }
 
       // ---- the finished model, built in the background ----
-      var SAMPLE = randomMonster(25, 13, 2), myMonster = null, plaqueName = 'GLORP', partNames = {}, fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true }, cache = null, shuffles = 0;
-      function wanted(p) { var M = copy(myMonster || SAMPLE); if (p.colors) M.pal = p.colors - 1; M.mix = (M.mix + shuffles * 37) % 120; return { size: p.size, base: p.base, plaque: p.base ? p.plaque : 0, name: plaqueName, monster: M }; }
+      var SAMPLE = randomMonster(25, 13), myMonster = null, plaqueName = 'GLORP', partNames = {}, fine = null, rough = null, later = null, seq = 0, shown = { seq: 0, key: '', draft: true }, cache = null, shuffles = 0;
+      function wanted(p) { var M = copy(myMonster || SAMPLE); if (shuffles) { M.mix += shuffles * 7919; delete M.pal; } return { size: p.size, base: p.base, plaque: p.base ? p.plaque : 0, name: plaqueName, monster: M }; }
       function adopt(r) {
         cache = r.entries.map(function (e) {
           var id = e.name.split('_'), t = id[0].replace(/[LR]?-?\d*$/, '').replace(/[LR]$/, ''), side = /^(arm|leg)L/.test(id[0]) ? 'Left ' : /^(arm|leg)R/.test(id[0]) ? 'Right ' : '', n = { name: e.name, color: e.color };
@@ -2417,21 +2468,20 @@
         box.appendChild(h('label', { class: 'mm-file-field' }, ['Name on the plaque, up to 10 letters', inp]));
         box.appendChild(h('button', { type: 'button', class: 'mm-btn', onclick: function () { shuffles++; api.rebuild(); } }, 'Shuffle colors'));
       }
-      var SVG = { none: '<path d="M10 30h20" stroke-dasharray="2 4"/>', round: '<ellipse cx="20" cy="24" rx="15" ry="6"/><path d="M5 24v4c0 3 7 6 15 6s15-3 15-6v-4"/>', stone: '<path d="M12 18h16l7 6-7 6H12l-7-6zM5 24v4l7 6h16l7-6v-4"/>', gear: '<path d="M17 8h6l1 4 4 2 4-2 3 5-3 3v4l3 3-3 5-4-2-4 2-1 4h-6l-1-4-4-2-4 2-3-5 3-3v-4l-3-3 3-5 4 2 4-2z"/><circle cx="20" cy="22" r="4"/>', plaque: '<rect x="4" y="13" width="32" height="15" rx="3"/><path d="M10 24v-7l5 7v-7M20 24l2.5-7 2.5 7M31 17v7"/>', asis: '<path d="M20 8c5 7 8 11 8 16a8 8 0 0 1-16 0c0-5 3-9 8-16z"/>' };
-      function dotsOf(l) { return l.map(function (c, i) { return '<circle cx="' + [12, 28, 20, 11, 29][i] + '" cy="' + [13, 13, 21, 29, 29][i] + '" r="5.6" fill="' + c + '" stroke="none"/>'; }).join(''); }
+      var SVG = { none: '<path d="M10 30h20" stroke-dasharray="2 4"/>', round: '<ellipse cx="20" cy="24" rx="15" ry="6"/><path d="M5 24v4c0 3 7 6 15 6s15-3 15-6v-4"/>', stone: '<path d="M12 18h16l7 6-7 6H12l-7-6zM5 24v4l7 6h16l7-6v-4"/>', gear: '<path d="M17 8h6l1 4 4 2 4-2 3 5-3 3v4l3 3-3 5-4-2-4 2-1 4h-6l-1-4-4-2-4 2-3-5 3-3v-4l-3-3 3-5 4 2 4-2z"/><circle cx="20" cy="22" r="4"/>', plaque: '<rect x="4" y="13" width="32" height="15" rx="3"/><path d="M10 24v-7l5 7v-7M20 24l2.5-7 2.5 7M31 17v7"/>' };
       window.MM_GENERATOR = {
         code: 'MM-201',
         category: 'GAMES // CREATURES',
         title: 'Monster Mixer',
         fileName: 'Monster',
-        defaultColor: PALETTES[2].c[0],
-        palette: PALETTES[0].c.concat(PALETTES[1].c.slice(0, 1), '#ffffff', '#24222c').map(function (c, i) { return { name: ['Bubblegum', 'Mint', 'Lemon', 'Grape', 'Sky', 'Slime', 'White', 'Ink'][i], color: c }; }),
+        defaultColor: COLORS[10],
+        palette: COLORS.slice(0, 6).concat('#ffffff', '#24222c').map(function (c, i) { return { name: ['Bubblegum', 'Mint', 'Lemon', 'Grape', 'Sky', 'Slime', 'White', 'Ink'][i], color: c }; }),
         partNames: partNames,
         creaseShading: 40,
         sculpt: false,
         customStage: true,
         minFrame: 90,
-        openGroups: ['Size', 'Colors', 'Base', 'Name'],
+        openGroups: ['Size', 'Base', 'Name'],
         extrasTitle: 'Name',
         modelTabLabel: 'Edit monster',
         modelTitle: 'Your monster',
@@ -2440,7 +2490,6 @@
         printButton: true,
         parameters: [
           { group: 'Size', key: 'size', label: 'Print size', unit: '%', min: 70, max: 200, step: 5, value: 100 },
-          { group: 'Colors', key: 'colors', label: 'Color set', unit: '', min: 0, max: 4, step: 1, value: 0, dots: true, choices: [{ label: 'As caught', svg: SVG.asis }].concat(PALETTES.map(function (l) { return { label: l.name, svg: dotsOf(l.c) }; })) },
           { group: 'Base', key: 'base', label: 'Base', unit: '', min: 0, max: 3, step: 1, value: 1, dots: true, choices: [{ label: 'None', svg: SVG.none }, { label: 'Round', svg: SVG.round }, { label: 'Stone', svg: SVG.stone }, { label: 'Gear', svg: SVG.gear }] },
           { group: 'Base', key: 'plaque', label: 'Name plaque', unit: '', min: 0, max: 1, step: 1, value: 1, dots: true, showIf: function (p) { return p.base > 0; }, choices: [{ label: 'None', svg: SVG.round }, { label: 'Name', svg: SVG.plaque }] }
         ],

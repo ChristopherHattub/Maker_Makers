@@ -23,7 +23,7 @@ if (process.argv[1] && process.argv[1].endsWith('check.mjs')) {
     let i = 0;
     for (const t of Object.keys(kit.SETS)) for (const k of Object.keys(kit.SETS[t])) {
       if (i++ % n !== from) continue; // `parts`: run number `from` of `n`
-      const q = { k, s: 40 + i }, M = { pal: i % 4, mix: i, body: { k: 'blob', s: 3 }, heads: [{ k: 'round', s: 4, at: 0 }], arms: { L: [], R: [] }, legs: {}, seed: i };
+      const q = { k, s: 40 + i }, M = { mix: i, body: { k: 'blob', s: 3 }, heads: [{ k: 'round', s: 4, at: 0 }], arms: { L: [], R: [] }, legs: {}, seed: i };
       if (t === 'body') M.body = q; else if (t === 'head') M.heads = [Object.assign(q, { at: 0 })]; else if (t === 'arm') { M.arms.L = [q]; M.arms.R = [q]; } else if (t === 'leg') M.legs = { L: q, R: q }; else if (t === 'top') M.heads[0].top = q; else M[t] = q;
       jobs.push([t + ' ' + k, M]);
     }

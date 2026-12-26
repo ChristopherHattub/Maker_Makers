@@ -2,6 +2,10 @@
 // Builds programs/monster-mixer.html from the sources in this folder and the shape kits. Usage: node tools/monster-mixer/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('../../', import.meta.url), read = (f) => readFileSync(new URL('tools/' + f, root), 'utf8');
+// All files share one scope, so a second function of the same name silently replaces the first, for the print as well. Only these mean to.
+const own = ['flexi-v2/kit.js', 'animals-v2/figure.js', 'monster-mixer/models.js', 'monster-mixer/parts.js', 'monster-mixer/monster.js', 'flexi-v2/mesher.js', 'monster-mixer/light.js', 'monster-mixer/lab.js', 'monster-mixer/game.js'].flatMap((f) => [...read(f).matchAll(/^ {6}(?:function|var) (\w+)/gm)].map((m) => m[1]));
+const twice = own.filter((n, i) => own.indexOf(n) !== i && !['MOUTHS', 'curve', 'facing'].includes(n));
+if (twice.length) { console.error('Declared twice: ' + twice.join(', ')); process.exit(1); }
 writeFileSync(new URL('programs/monster-mixer.html', root), `<!doctype html>
 <html lang="en">
 <head>

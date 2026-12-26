@@ -976,6 +976,12 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-pick[aria-pressed="true"] .mm-pick-pic { border-color: var(--bp-green); }
 .mm-pick[aria-pressed="true"] i { border-color: var(--bp-green); background: var(--bp-green); }
 .mm-pick:focus-visible { outline: 2px solid var(--bp-cyan); outline-offset: 3px; border-radius: 12px; }
+/* the base of the next game: its name and a button that rolls another one */
+.mm-roll-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem; min-width: 9rem; min-height: 5.4rem; padding: 0.5rem 0.7rem; border: 3px solid var(--bp-cyan-dim); border-radius: 16px; background: var(--s-card, rgba(6, 21, 45, 0.45)); }
+.mm-roll-name { color: var(--bp-white); font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+.mm-game .mm-roll { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; }
+.mm-roll svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.mm-roll svg circle { fill: currentColor; stroke: none; }
 /* sound button, top right of the view on every tab */
 .mm-game-sound { position: absolute; z-index: 5; top: 0.75rem; right: 0.75rem; width: 44px; height: 44px; padding: 9px; border: 2px solid var(--bp-cyan); border-radius: 12px; background: var(--s-card-a, rgba(6, 21, 45, 0.85)); color: var(--bp-cyan); cursor: pointer; }
 .mm-game-sound svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
