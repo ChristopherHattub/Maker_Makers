@@ -78,15 +78,6 @@ function generatorStage() {
   try { return frame.contentWindow.MM_STAGE || null; } catch (e) { return null; }
 }
 
-// Same as the generator's own "Export .STL" button, including its consent prompt.
-function saveGeneratorStl() {
-  try {
-    const btn = document.getElementById('external-program-iframe').contentDocument.getElementById('mm-export-stl');
-    if (btn) { btn.click(); return; }
-  } catch (e) { /* fall through */ }
-  alert('The generator is still loading. Try again in a moment.');
-}
-
 // Hands the built model (plus its settings and extras such as stamps) to the Workshop and opens it.
 function sendToWorkshop() {
   const stage = generatorStage();
@@ -119,7 +110,7 @@ function renderProgram(progId) {
 
   const iframe = document.getElementById('external-program-iframe');
   const emptyMsg = document.getElementById('empty-stage-message');
-  const saveBtns = ['btn-save-stl', 'btn-to-workshop'].map(id => document.getElementById(id));
+  const saveBtns = ['btn-to-workshop'].map(id => document.getElementById(id));
 
   if (activeProgram.programUrl) {
     emptyMsg.style.display = 'none';
