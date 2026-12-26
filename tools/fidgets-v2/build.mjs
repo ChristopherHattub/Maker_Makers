@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), tools = join(here, '..');
-const PAGES = [ // page, code, title, extra shape files
+const PAGES = [ // page, code, title, extra shape files. <page>.css, when there is one, follows theme.css
   ['gear-train', 'MM-044', 'Gear Train Spinner'],
   ['fidget-slider', 'MM-045', 'Fidget Slider'],
   ['spinner-ring', 'MM-046', 'Spinner Ring', ['ring-fonts']],
@@ -15,7 +15,7 @@ const PAGES = [ // page, code, title, extra shape files
   ['chain', 'MM-049', 'Chain-Link Fidget Chain'],
   ['flipper', 'MM-050', 'Flip-Flop Flipper'],
   ['fidget-spinner', 'MM-114', 'Fidget Spinner'],
-  ['key-clicker', 'MM-010', 'Key Clicker', ['clicker.js']],
+  ['key-clicker', 'MM-010', 'Key Clicker', ['clicker.js', 'key-tops.js']],
   ['image-clicker', 'MM-012', 'Image Clicker', ['clicker.js']]
 ];
 const read = (f) => readFileSync(join(tools, f), 'utf8').trimEnd();
@@ -41,7 +41,7 @@ for (const [name, code, title, libs = []] of PAGES) {
   <script src="../vendor/three/three.min.js"></script>
   <script src="../vendor/three/OrbitControls.js"></script>
   <style>
-${read('fidgets-v2/theme.css').replace(/^(?=.)/gm, '    ')}
+${(read('fidgets-v2/theme.css') + (existsSync(join(here, name + '.css')) ? '\n' + read('fidgets-v2/' + name + '.css') : '')).replace(/^(?=.)/gm, '    ')}
   </style>
 </head>
 <body class="mm-gen mm-soft playroom">

@@ -72,7 +72,7 @@ const GENERATORS = [
     category: 'DESK // CLICKERS',
     thumbnailUrl: 'assets/thumbnails/key-clicker.svg',
     programUrl: 'programs/key-clicker.html',
-    description: 'One to twelve real keyboard switches in a cute body that you click just for fun. Pick the button shape (heart, star, paw, kitty and more), a letter, face or picture for every button, the arrangement and a body such as a kitty, bunny, game pad or caterpillar. The buttons print flat beside the body with no supports. Needs MX-style switches, one per button. Paint every part in the Color tool and export .STL or a colour .OBJ.'
+    description: 'One to twelve real keyboard switches in a cute body that you click just for fun. Click any keycap to edit it: its shape (heart, star, paw, kitty and more), top style, size and colours, and a word, face, symbol or little figure on top. Mix and match them, then pick the arrangement and a body such as a kitty, bunny, game pad or caterpillar. The buttons print flat beside the body with no supports. Needs MX-style switches, one per button. Paint every part in the Color tool and download a colour .OBJ.'
   },
   {
     slot: 11,
