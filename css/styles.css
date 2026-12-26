@@ -1085,3 +1085,14 @@ body.on-splash header { backdrop-filter: none; }
   .guides-list { grid-template-columns: 1fr; }
   .guide-card { padding: 0.9rem; }
 }
+
+/* Feedback dialog (js/feedback.js) */
+.feedback-dialog { margin: auto; background: var(--bp-bg-panel); color: var(--bp-white); border: 1px solid var(--bp-cyan); padding: 1.1rem; width: min(92vw, 30rem); }
+.feedback-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.feedback-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.feedback-form h2 { margin: 0 0 0.3rem; font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
+.feedback-form label { font-size: 0.78rem; color: var(--bp-cyan); }
+.feedback-form textarea { resize: vertical; font: inherit; }
+.feedback-count { font-size: 0.72rem; text-align: right; opacity: 0.8; }
+.feedback-note { font-size: 0.72rem; margin: 0; opacity: 0.85; }
+.feedback-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }

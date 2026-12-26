@@ -102,3 +102,7 @@ These are current behaviors to know about. None are blocking for the static, tru
 
 - **Viewer buttons.** The viewer header has Save STL (clicks the generator's own export button, consent modal included) and Send to Workshop. Exporting itself happens inside the generator (STL, and OBJ + MTL zip; there is no 3MF).
 - **No generator download.** The site no longer offers a standalone .html download of a generator (removed 19 Nov 2026, ahead of a paid tier); only .STL and .OBJ exports remain, inside the generator.
+
+## Feedback button
+
+`js/feedback.js` adds a Feedback button to the top bar: a dialog with a picker (general, Workshop, printer map, every generator) and a 500-character box. Send opens the visitor's own email app through a `mailto:` link to `FEEDBACK_EMAIL` (top of the file). The site makes no request and stores nothing, so the privacy rule holds.
