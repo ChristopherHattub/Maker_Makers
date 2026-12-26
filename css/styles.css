@@ -1158,6 +1158,8 @@ body.on-splash header { backdrop-filter: none; }
 .guides-table th, .guides-table td { padding: 0.45rem 0.7rem; border: 1px solid var(--bp-cyan-dim); }
 .guides-table thead th { background: var(--bp-bg-panel); color: var(--bp-cyan); }
 .guide-printer { display: inline-block; margin-left: 0.4rem; padding: 0 0.35rem; border: 1px solid var(--bp-cyan-dim); font-size: 0.64rem; color: #a5c8ec; white-space: nowrap; }
+.guides-section-search { display: block; width: 100%; max-width: 480px; margin-bottom: 0.75rem; }
+.guides-none { color: #8ab4e1; font-size: 0.85rem; }
 .guides-filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .guides-chip { padding: 0.4rem 0.7rem; font-size: 0.72rem; }
 .guides-chip[aria-pressed="true"] { background: var(--bp-cyan); color: #06152d; }
@@ -1176,6 +1178,7 @@ body.on-splash header { backdrop-filter: none; }
 .guides-empty { color: #8ab4e1; font-size: 0.85rem; padding: 1rem 0; }
 @media (max-width: 600px) {
   .guides-bar .bp-input { flex-basis: 100%; min-width: 0; font-size: 16px; }
+  .guides-section-search { max-width: none; font-size: 16px; }
   .guides-list { grid-template-columns: 1fr; }
   /* Tips: one row to swipe through, with the next one peeking in */
   .guides-tips { display: flex; margin-right: -1rem; padding-right: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }

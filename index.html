@@ -215,7 +215,7 @@
         <span class="meta-tag" id="guides-count" aria-live="polite"></span>
       </div>
       <div class="guides-bar">
-        <input type="search" id="guides-search" class="bp-input" placeholder="Search every guide (e.g. stringing, AMS, supports)..." aria-label="Search printing guides" autocomplete="off">
+        <input type="search" id="guides-search" class="bp-input" placeholder="Search both guide sections (e.g. stringing, AMS, supports)..." aria-label="Search printing guides" autocomplete="off">
         <button class="btn" type="button" id="guides-clear" hidden>Clear</button>
         <button class="btn" type="button" onclick="showSplashScreen()">&#10006; Back to Generators</button>
       </div>
@@ -237,25 +237,29 @@
           <h3 id="guides-filament-title">Filament cheat sheet</h3>
           <div class="guides-table-wrap" tabindex="0" role="region" aria-label="Filament settings table">
             <table class="guides-table">
-              <thead><tr><th scope="col">Filament</th><th scope="col">Good for</th><th scope="col">Nozzle</th><th scope="col">Textured PEI bed</th><th scope="col">Drying</th><th scope="col">Enclosure</th><th scope="col">AMS</th></tr></thead>
+              <thead><tr><th scope="col">Filament</th><th scope="col">Good for</th><th scope="col">Nozzle</th><th scope="col">Textured PEI bed</th><th scope="col">Enclosure</th><th scope="col">AMS</th><th scope="col">Drying</th></tr></thead>
               <tbody id="guides-filament-rows"></tbody>
             </table>
           </div>
-          <p class="guides-note">Ranges from <a href="https://wiki.bambulab.com/en/general/filament-guide-material-table" target="_blank" rel="noopener noreferrer">Bambu Lab's filament guide &#8599;</a>. The numbers on your spool come first.</p>
+          <p class="guides-note">Ranges from <a href="https://wiki.bambulab.com/en/general/filament-guide-material-table" target="_blank" rel="noopener noreferrer">Bambu Lab's filament guide &#8599;</a>. Drying is for a filament dryer or oven, from <a href="https://wiki.bambulab.com/en/filament-acc/filament/dry-filament" target="_blank" rel="noopener noreferrer">Bambu Lab &#8599;</a> and <a href="https://help.prusa3d.com/article/drying-filament_332086" target="_blank" rel="noopener noreferrer">Prusa &#8599;</a>. The numbers on your spool come first.</p>
         </section>
       </div>
 
       <section class="guides-section guides-bambu" id="guides-bambu" aria-labelledby="guides-bambu-title">
         <h3 id="guides-bambu-title">Bambu Lab guides <span class="guides-n" id="guides-bambu-count"></span></h3>
         <p class="guides-note">Straight to the useful pages of the official Bambu Lab wiki. Pick your printer to hide guides for the others.</p>
+        <input type="search" id="guides-bambu-search" class="bp-input guides-section-search" placeholder="Search Bambu Lab guides (e.g. AMS, nozzle clog)..." aria-label="Search Bambu Lab guides" autocomplete="off">
         <div class="guides-filters" id="guides-printers" role="group" aria-label="Filter by Bambu Lab printer"></div>
         <div id="guides-bambu-list"></div>
+        <p class="guides-none" id="guides-bambu-none" hidden>No Bambu Lab guides match.</p>
       </section>
 
       <section class="guides-section" id="guides-other" aria-labelledby="guides-other-title">
         <h3 id="guides-other-title">Guides for any printer <span class="guides-n" id="guides-other-count"></span></h3>
+        <input type="search" id="guides-other-search" class="bp-input guides-section-search" placeholder="Search guides for any printer (e.g. warping, Klipper)..." aria-label="Search guides for any printer" autocomplete="off">
         <div class="guides-filters" id="guides-filters" role="group" aria-label="Filter by topic"></div>
         <div class="guides-list" id="guides-list"></div>
+        <p class="guides-none" id="guides-other-none" hidden>No guides match.</p>
       </section>
       <div class="guides-empty" id="guides-empty" hidden>No guides match. Try fewer words, or press Clear.</div>
       <p class="guides-note">All links go to other sites and open in a new tab. We collect nothing about what you click.</p>

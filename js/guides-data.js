@@ -22,14 +22,17 @@ var GUIDE_TIPS = [
 ];
 
 // Ranges from Bambu Lab's filament guide (wiki.bambulab.com/en/general/filament-guide-material-table), read 26 Dec 2026.
-// name, good for, nozzle, textured PEI bed, drying, enclosure, AMS
+// Drying covers dryers and ovens (not the heatbed method): the lowest and highest values of Bambu Lab's drying table
+// (wiki.bambulab.com/en/filament-acc/filament/dry-filament, without its "may not fully dry" entries) and Prusa's
+// (help.prusa3d.com/article/drying-filament_332086; no ABS there, PC is its PC Blend).
+// name, good for, nozzle, textured PEI bed, enclosure, AMS, drying
 var GUIDE_FILAMENTS = [
-  ['PLA', 'Toys, decor, first prints', '190-240 °C', '45-65 °C', '55 °C, 8 h', 'Not needed', 'Yes'],
-  ['PETG', 'Tougher parts, outdoor pots', '240-270 °C', '60-80 °C', '70 °C, 8 h', 'Helps', 'Yes'],
-  ['TPU', 'Bendy, rubbery parts', '200-250 °C', '35-45 °C', '70 °C, 8 h', 'Not needed', 'No'],
-  ['ABS', 'Heat and knocks', '240-280 °C', '90-100 °C', '80 °C, 8 h', 'Recommended', 'Yes'],
-  ['ASA', 'Sun and weather', '240-280 °C', '90-100 °C', '80 °C, 8 h', 'Recommended', 'Yes'],
-  ['PC', 'Very strong parts', '260-290 °C', '100-120 °C', '80 °C, 8 h', 'Recommended', 'Yes']
+  ['PLA', 'Toys, decor, first prints', '190-240 °C', '45-65 °C', 'Not needed', 'Yes', '45-55 °C, 6-12 h'],
+  ['PETG', 'Tougher parts, outdoor pots', '240-270 °C', '60-80 °C', 'Helps', 'Yes', '55-65 °C, 6-12 h'],
+  ['TPU', 'Bendy, rubbery parts', '200-250 °C', '35-45 °C', 'Not needed', 'No', '60-75 °C, 4-18 h'],
+  ['ABS', 'Heat and knocks', '240-280 °C', '90-100 °C', 'Recommended', 'Yes', '75-85 °C, 8-12 h'],
+  ['ASA', 'Sun and weather', '240-280 °C', '90-100 °C', 'Recommended', 'Yes', '75-85 °C, 4-12 h'],
+  ['PC', 'Very strong parts', '260-290 °C', '100-120 °C', 'Recommended', 'Yes', '75-85 °C, 5-12 h']
 ];
 
 // Printer families for the filter. A guide with no `for` suits every printer.

@@ -73,13 +73,13 @@ All persisted state is in `localStorage`, plus IndexedDB for the Workshop. Every
 
 ## Printing guides
 
-The header button opens `#/guides`. `js/guides.js` draws the page and `js/guides-data.js` holds all of its data; adding an entry there is the only change needed.
+The header button opens `#/guides`. `js/guides.js` draws the page and `js/guides-data.js` holds all of its data; adding an entry there is the only change needed. The search at the top looks through both guide sections; each section also has its own search box, which a new search at the top clears.
 
 - `BAMBU_GUIDES`: links into the Bambu Lab wiki by topic, each `[title, path, extra search words, printers]`. No printers means it suits all of them. `BAMBU_PRINTERS` are the filter buttons.
 - `GUIDES`: guides on other sites, `{ title, url, topic, source, desc, tags }`.
 - `GUIDE_PROBLEMS`: the "What went wrong?" buttons; each puts its words in the search box, so a guide is found by adding that word to it.
 - `GUIDE_TIPS`: the picture tips. The pictures (`assets/guides/tips/`, 640 x 480) are Blender scenes in the homepage tile style, made with `python3 tools/tile-art/tips.py assets/guides/tips [id]`.
-- `GUIDE_FILAMENTS`: the filament table, from Bambu Lab's own.
+- `GUIDE_FILAMENTS`: the filament table. Ranges are Bambu Lab's; drying spans Bambu Lab's and Prusa's tables for dryers and ovens.
 
 One search covers both lists: every typed word has to appear. Text is escaped, links open in a new tab with `noopener noreferrer`, and nothing is stored or sent. Only add links you have opened and confirmed load.
 

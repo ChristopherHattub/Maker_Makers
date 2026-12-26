@@ -1,9 +1,10 @@
 // 3D Printing Guides: links to guides on other sites, with one search over all of them.
 // The links, the filament table and the problem buttons are data in js/guides-data.js; adding an entry there is all it takes.
-var guidesState = { q: '', topic: '', printer: '' };
+// q searches both guide sections; bambuQ and otherQ are the search boxes inside each section.
+var guidesState = { q: '', bambuQ: '', otherQ: '', topic: '', printer: '' };
 
 function guidesEl(id) { return document.getElementById(id); }
-function guidesWords() { return guidesState.q.toLowerCase().split(/\s+/).filter(Boolean); }
+function guidesWords(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
 function guidesMatch(words, text) {
   text = text.toLowerCase();
   return words.every(function (w) { return text.indexOf(w) >= 0; });
@@ -26,7 +27,7 @@ function guidesPressed(box, value) {
 }
 
 function initGuides() {
-  var search = guidesEl('guides-search'), topics = [];
+  var search = guidesEl('guides-search'), bambuSearch = guidesEl('guides-bambu-search'), otherSearch = guidesEl('guides-other-search'), topics = [];
   GUIDES.forEach(function (g) { if (topics.indexOf(g.topic) < 0) topics.push(g.topic); });
   guidesChips(guidesEl('guides-filters'), [['', 'All']].concat(topics.map(function (t) { return [t, t]; })), 'topic');
   guidesChips(guidesEl('guides-printers'), [['', 'All printers']].concat(BAMBU_PRINTERS), 'printer');
@@ -46,10 +47,13 @@ function initGuides() {
   // A search looks through everything, so it drops the topic filter. The printer stays: it is about the visitor, not the question.
   function searchFor(q) {
     search.value = guidesState.q = q;
-    guidesState.topic = '';
+    guidesState.topic = guidesState.bambuQ = guidesState.otherQ = '';
+    bambuSearch.value = otherSearch.value = '';
     renderGuidesList();
   }
   search.addEventListener('input', function () { searchFor(search.value); });
+  bambuSearch.addEventListener('input', function () { guidesState.bambuQ = bambuSearch.value; renderGuidesList(); });
+  otherSearch.addEventListener('input', function () { guidesState.otherQ = otherSearch.value; guidesState.topic = ''; renderGuidesList(); });
   guidesEl('guides-clear').addEventListener('click', function () { searchFor(''); search.focus(); });
   guidesEl('guides-problems').addEventListener('click', function (e) {
     var b = e.target.closest('.guides-problem');
@@ -92,12 +96,13 @@ function renderBambuGuides(words) {
 }
 
 function renderGuidesList() {
-  var words = guidesWords(), searching = words.length > 0;
+  var words = guidesWords(guidesState.q), searching = words.length > 0;
+  var bambuWords = guidesWords(guidesState.bambuQ), otherWords = guidesWords(guidesState.otherQ);
   var others = GUIDES.filter(function (g) {
     return (!guidesState.topic || g.topic === guidesState.topic) &&
-      guidesMatch(words, g.title + ' ' + g.desc + ' ' + g.topic + ' ' + g.source + ' ' + (g.tags || ''));
+      guidesMatch(words.concat(otherWords), g.title + ' ' + g.desc + ' ' + g.topic + ' ' + g.source + ' ' + (g.tags || ''));
   });
-  var bambu = renderBambuGuides(words);
+  var bambu = renderBambuGuides(words.concat(bambuWords));
   var bambuTotal = BAMBU_GUIDES.reduce(function (n, t) { return n + t.guides.length; }, 0);
   guidesEl('guides-list').innerHTML = others.map(guideCard).join('');
 
@@ -107,10 +112,14 @@ function renderGuidesList() {
   guidesEl('guides-clear').hidden = !searching;
   guidesEl('guides-extras').hidden = searching;
   document.querySelector('.guides-jump').hidden = searching;
-  // With a printer picked the Bambu section stays, so the printer can be changed even when nothing matches.
-  guidesEl('guides-bambu').hidden = !bambu && !guidesState.printer;
-  guidesEl('guides-other').hidden = !others.length;
-  guidesEl('guides-empty').hidden = bambu + others.length > 0;
+  // A section with its own search or filter in use stays, so that can be changed even when nothing matches.
+  var showBambu = bambu > 0 || !!guidesState.printer || bambuWords.length > 0;
+  var showOther = others.length > 0 || otherWords.length > 0;
+  guidesEl('guides-bambu').hidden = !showBambu;
+  guidesEl('guides-other').hidden = !showOther;
+  guidesEl('guides-bambu-none').hidden = bambu > 0;
+  guidesEl('guides-other-none').hidden = others.length > 0;
+  guidesEl('guides-empty').hidden = showBambu || showOther;
   guidesEl('guides-bambu-count').textContent = bambu;
   guidesEl('guides-other-count').textContent = others.length;
   guidesEl('guides-count').textContent = (bambu + others.length) + ' OF ' + (bambuTotal + GUIDES.length) + ' GUIDES';
