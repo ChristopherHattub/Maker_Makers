@@ -1521,8 +1521,9 @@ const GENERATORS = [
   }
 ];
 
-// The seven generators in the Featured bar at the top of the homepage, left to right.
-const FEATURED = ['SLOT-200', 'SLOT-66', 'SLOT-105', 'SLOT-165', 'SLOT-169', 'SLOT-123', 'SLOT-103'];
+// The generators in the Featured bar at the top of the homepage, left to right. The bar scrolls, so any number fits.
+// Key Clicker, Gift Box, Dice Tower, Vehicle Generator, Modular Wall Shelf, Trophy Maker, Party Hat Maker, Bird House, Pin Maker
+const FEATURED = ['SLOT-10', 'SLOT-16', 'SLOT-66', 'SLOT-105', 'SLOT-164', 'SLOT-165', 'SLOT-26', 'SLOT-123', 'SLOT-103'];
 
 // Group registry. A group (BUNDLES) is a coloured region of the homepage world map.
 // Add a group by appending an entry and naming its id in WORLD_PLAN (js/worldmap.js), which says where it sits; add a

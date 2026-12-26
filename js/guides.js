@@ -1,85 +1,114 @@
-// 3D Printing Guides: a searchable list of links to guides on other sites.
-// Every URL here was opened and loaded when this list was written (8 Nov 2026).
-// Add an entry to GUIDES; no other code needs to change. Plain text only (it is escaped on render).
-var GUIDES = [
-  { title: 'Bambu Lab Wiki', url: 'https://wiki.bambulab.com/en/home', topic: 'Printer manuals', source: 'Bambu Lab',
-    desc: 'Official wiki: printer manuals, AMS, Bambu Studio, filament, maintenance and troubleshooting.', tags: 'bambu x1 p1 a1 h2d ams bambu studio maintenance troubleshooting official' },
-  { title: 'Prusa Knowledge Base', url: 'https://help.prusa3d.com/', topic: 'Printer manuals', source: 'Prusa Research',
-    desc: 'Official guides for Prusa printers, PrusaSlicer, materials, assembly and print problems.', tags: 'prusa mk4 mk3 mini core one prusaslicer troubleshooting official' },
-  { title: 'Creality Wiki', url: 'https://wiki.creality.com/', topic: 'Printer manuals', source: 'Creality',
-    desc: 'Official Creality wiki: manuals and setup for Ender, K1 and other Creality printers.', tags: 'creality ender k1 cr-10 official manual' },
-  { title: 'ELEGOO Wiki', url: 'https://wiki.elegoo.com/', topic: 'Printer manuals', source: 'ELEGOO',
-    desc: 'Official ELEGOO wiki: manuals and setup for Neptune, Centauri and resin printers.', tags: 'elegoo neptune centauri saturn mars resin official manual' },
-  { title: 'OrcaSlicer Wiki', url: 'https://www.orcaslicer.com/wiki/', topic: 'Slicers', source: 'OrcaSlicer',
-    desc: 'Official OrcaSlicer wiki: print settings explained, calibration tools and release notes.', tags: 'orca orcaslicer slicer settings calibration bambu' },
-  { title: 'OrcaSlicer Wiki (GitHub)', url: 'https://github.com/SoftFever/OrcaSlicer/wiki', topic: 'Slicers', source: 'GitHub',
-    desc: 'The same wiki on GitHub, handy if the main site is slow.', tags: 'orca orcaslicer slicer github' },
-  { title: 'Ellis\' Print Tuning Guide', url: 'https://ellis3dp.com/Print-Tuning-Guide/', topic: 'Calibration', source: 'Ellis',
-    desc: 'Step-by-step tuning: extruder calibration, pressure advance, retraction, first layer and print defects.', tags: 'calibration tuning pressure advance retraction flow extruder troubleshooting klipper' },
-  { title: 'Teaching Tech Calibration Guide', url: 'https://teachingtechyt.github.io/calibration.html', topic: 'Calibration', source: 'Teaching Tech',
-    desc: 'A browser calibration tool and guide: frame check, e-steps, flow, temperature, retraction, speed and acceleration.', tags: 'calibration temperature tower e-steps flow retraction acceleration beginner' },
-  { title: 'Simplify3D Print Quality Guide', url: 'https://www.simplify3d.com/resources/print-quality-troubleshooting/', topic: 'Troubleshooting', source: 'Simplify3D',
-    desc: 'Photos of about 30 common print defects (stringing, warping, under-extrusion, layer shifts) with fixes.', tags: 'troubleshooting stringing warping under-extrusion layer shift defects quality any printer' },
-  { title: 'Klipper Documentation', url: 'https://www.klipper3d.org/', topic: 'Firmware & control', source: 'Klipper',
-    desc: 'Install, configure and tune Klipper: bed leveling, pressure advance, resonance compensation.', tags: 'klipper firmware config pressure advance input shaper bed leveling' },
-  { title: 'Mainsail Docs', url: 'https://docs.mainsail.xyz/', topic: 'Firmware & control', source: 'Mainsail',
-    desc: 'Set up and use the Mainsail web interface for Klipper printers.', tags: 'mainsail klipper web interface setup' },
-  { title: 'OctoPrint Documentation', url: 'https://docs.octoprint.org/', topic: 'Firmware & control', source: 'OctoPrint',
-    desc: 'Docs for the OctoPrint web interface: features, plugins and events.', tags: 'octoprint raspberry pi remote monitoring plugins' },
-  { title: 'Voron Documentation', url: 'https://docs.vorondesign.com/', topic: 'Build your own', source: 'Voron Design',
-    desc: 'Build, wiring, software and tuning docs for Voron printers, plus community guides.', tags: 'voron diy build corexy enclosed wiring' }
-];
+// 3D Printing Guides: links to guides on other sites, with one search over all of them.
+// The links, the filament table and the problem buttons are data in js/guides-data.js; adding an entry there is all it takes.
+var guidesState = { q: '', topic: '', printer: '' };
 
-var guidesState = { q: '', topic: '' };
-
-function guidesTopics() {
-  var seen = [];
-  GUIDES.forEach(function (g) { if (seen.indexOf(g.topic) < 0) seen.push(g.topic); });
-  return seen;
+function guidesEl(id) { return document.getElementById(id); }
+function guidesWords() { return guidesState.q.toLowerCase().split(/\s+/).filter(Boolean); }
+function guidesMatch(words, text) {
+  text = text.toLowerCase();
+  return words.every(function (w) { return text.indexOf(w) >= 0; });
 }
 
-function initGuides() {
-  var box = document.getElementById('guides-filters');
-  var search = document.getElementById('guides-search');
-  if (!box || !search) return;
-  var topics = [''].concat(guidesTopics());
-  box.innerHTML = topics.map(function (t) {
-    return '<button type="button" class="btn guides-chip" data-topic="' + escapeHTML(t) + '" aria-pressed="' + (t === '' ? 'true' : 'false') + '">' + escapeHTML(t || 'All') + '</button>';
+function guidesChips(box, options, key) {
+  box.innerHTML = options.map(function (o) {
+    return '<button type="button" class="btn guides-chip" data-value="' + escapeHTML(o[0]) + '">' + escapeHTML(o[1]) + '</button>';
   }).join('');
   box.addEventListener('click', function (e) {
     var b = e.target.closest('.guides-chip');
     if (!b) return;
-    guidesState.topic = b.dataset.topic;
+    guidesState[key] = b.dataset.value;
     renderGuidesList();
   });
-  search.addEventListener('input', function () { guidesState.q = search.value; renderGuidesList(); });
+}
+
+function guidesPressed(box, value) {
+  box.querySelectorAll('.guides-chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.value === value)); });
+}
+
+function initGuides() {
+  var search = guidesEl('guides-search'), topics = [];
+  GUIDES.forEach(function (g) { if (topics.indexOf(g.topic) < 0) topics.push(g.topic); });
+  guidesChips(guidesEl('guides-filters'), [['', 'All']].concat(topics.map(function (t) { return [t, t]; })), 'topic');
+  guidesChips(guidesEl('guides-printers'), [['', 'All printers']].concat(BAMBU_PRINTERS), 'printer');
+
+  guidesEl('guides-problems').insertAdjacentHTML('beforeend', GUIDE_PROBLEMS.map(function (p) {
+    return '<button type="button" class="btn guides-problem" data-q="' + escapeHTML(p[1]) + '">' + escapeHTML(p[0]) + '</button>';
+  }).join(''));
+  guidesEl('guides-filament-rows').innerHTML = GUIDE_FILAMENTS.map(function (row) {
+    return '<tr>' + row.map(function (cell, i) { return i ? '<td>' + escapeHTML(cell) + '</td>' : '<th scope="row">' + escapeHTML(cell) + '</th>'; }).join('') + '</tr>';
+  }).join('');
+
+  // A search looks through everything, so it drops the topic filter. The printer stays: it is about the visitor, not the question.
+  function searchFor(q) {
+    search.value = guidesState.q = q;
+    guidesState.topic = '';
+    renderGuidesList();
+  }
+  search.addEventListener('input', function () { searchFor(search.value); });
+  guidesEl('guides-clear').addEventListener('click', function () { searchFor(''); search.focus(); });
+  guidesEl('guides-problems').addEventListener('click', function (e) {
+    var b = e.target.closest('.guides-problem');
+    if (b) searchFor(b.dataset.q === guidesState.q ? '' : b.dataset.q);
+  });
+  document.querySelector('.guides-jump').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-jump]');
+    if (b) guidesEl(b.dataset.jump).scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
   renderGuidesList();
 }
 
-function renderGuidesList() {
-  var list = document.getElementById('guides-list');
-  if (!list) return;
-  var words = guidesState.q.toLowerCase().split(/\s+/).filter(Boolean);
-  var shown = GUIDES.filter(function (g) {
-    if (guidesState.topic && g.topic !== guidesState.topic) return false;
-    var hay = (g.title + ' ' + g.desc + ' ' + g.topic + ' ' + g.source + ' ' + (g.tags || '')).toLowerCase();
-    return words.every(function (w) { return hay.indexOf(w) >= 0; });
-  });
-  document.querySelectorAll('.guides-chip').forEach(function (b) {
-    b.setAttribute('aria-pressed', b.dataset.topic === guidesState.topic ? 'true' : 'false');
-  });
-  document.getElementById('guides-count').textContent = shown.length + ' OF ' + GUIDES.length + ' GUIDES';
-  if (!shown.length) {
-    list.innerHTML = '<div class="guides-empty">No guides match. Try fewer words or pick All.</div>';
-    return;
-  }
-  list.innerHTML = shown.map(function (g) {
-    return '<a class="guide-card" href="' + escapeHTML(g.url) + '" target="_blank" rel="noopener noreferrer">' +
-      '<span class="guide-kicker">' + escapeHTML(g.topic) + ' // ' + escapeHTML(g.source) + '</span>' +
-      '<strong>' + escapeHTML(g.title) + ' <span aria-hidden="true">&#8599;</span></strong>' +
-      '<span class="guide-desc">' + escapeHTML(g.desc) + '</span>' +
-      '<span class="guide-host">' + escapeHTML(g.url.replace(/^https:\/\//, '').replace(/\/$/, '')) + '</span></a>';
+function guideCard(g) {
+  return '<a class="guide-card" href="' + escapeHTML(g.url) + '" target="_blank" rel="noopener noreferrer">' +
+    '<span class="guide-kicker">' + escapeHTML(g.topic) + ' // ' + escapeHTML(g.source) + '</span>' +
+    '<strong>' + escapeHTML(g.title) + ' <span aria-hidden="true">&#8599;</span></strong>' +
+    '<span class="guide-desc">' + escapeHTML(g.desc) + '</span>' +
+    '<span class="guide-host">' + escapeHTML(g.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/.*$/, '')) + '</span></a>';
+}
+
+function bambuLink(g) {
+  var names = (g[3] || []).map(function (id) { return BAMBU_PRINTERS.find(function (p) { return p[0] === id; })[1]; });
+  return '<li><a href="' + escapeHTML(BAMBU_WIKI + g[1]) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(g[0]) + '</a>' +
+    names.map(function (n) { return '<span class="guide-printer">' + escapeHTML(n) + '</span>'; }).join('') + '</li>';
+}
+
+// The first topic starts open. While searching, or with a printer picked, every topic with a match is open.
+function renderBambuGuides(words) {
+  var printer = guidesState.printer, count = 0;
+  guidesEl('guides-bambu-list').innerHTML = BAMBU_GUIDES.map(function (t, i) {
+    var hits = t.guides.filter(function (g) {
+      if (printer && g[3] && g[3].indexOf(printer) < 0) return false;
+      return guidesMatch(words, 'bambu lab wiki ' + g[0] + ' ' + g[2] + ' ' + (t.words || '') + ' ' + (g[3] || []).join(' '));
+    });
+    count += hits.length;
+    return hits.length ? '<details class="fold"' + (i === 0 || words.length || printer ? ' open' : '') + '><summary><span>' + escapeHTML(t.topic) +
+      '</span><span class="fold-n">' + hits.length + '</span></summary><ul>' + hits.map(bambuLink).join('') + '</ul></details>' : '';
   }).join('');
+  return count;
+}
+
+function renderGuidesList() {
+  var words = guidesWords(), searching = words.length > 0;
+  var others = GUIDES.filter(function (g) {
+    return (!guidesState.topic || g.topic === guidesState.topic) &&
+      guidesMatch(words, g.title + ' ' + g.desc + ' ' + g.topic + ' ' + g.source + ' ' + (g.tags || ''));
+  });
+  var bambu = renderBambuGuides(words);
+  var bambuTotal = BAMBU_GUIDES.reduce(function (n, t) { return n + t.guides.length; }, 0);
+  guidesEl('guides-list').innerHTML = others.map(guideCard).join('');
+
+  guidesPressed(guidesEl('guides-filters'), guidesState.topic);
+  guidesPressed(guidesEl('guides-printers'), guidesState.printer);
+  guidesEl('guides-problems').querySelectorAll('.guides-problem').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.q === guidesState.q)); });
+  guidesEl('guides-clear').hidden = !searching;
+  guidesEl('guides-extras').hidden = searching;
+  document.querySelector('.guides-jump').hidden = searching;
+  // With a printer picked the Bambu section stays, so the printer can be changed even when nothing matches.
+  guidesEl('guides-bambu').hidden = !bambu && !guidesState.printer;
+  guidesEl('guides-other').hidden = !others.length;
+  guidesEl('guides-empty').hidden = bambu + others.length > 0;
+  guidesEl('guides-bambu-count').textContent = bambu;
+  guidesEl('guides-other-count').textContent = others.length;
+  guidesEl('guides-count').textContent = (bambu + others.length) + ' OF ' + (bambuTotal + GUIDES.length) + ' GUIDES';
 }
 
 function renderGuides() {

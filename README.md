@@ -14,7 +14,9 @@ No build step and no dependencies: it is plain HTML, CSS and JavaScript, so it r
 │   ├── programs.js       # Slot registry: GENERATORS and BUNDLES (map regions)
 │   ├── worldmap.js       # Homepage world map
 │   ├── workshop*.js      # Workshop 3D editor
-│   ├── guides.js         # Printing guides page: link list and search
+│   ├── generator-list.js # Homepage List button: all generators in collapsible groups
+│   ├── guides-data.js    # Printing guides: links and tables
+│   ├── guides.js         # Printing guides page and search
 │   └── app.js            # Router (#/generator, #/workshop, #/map, #/guides) and viewer
 ├── data/                 # Printer listings, US libraries, US towns and ZIP codes
 ├── assets/thumbnails/    # Slot thumbnails; tiles/ holds the homepage tiles

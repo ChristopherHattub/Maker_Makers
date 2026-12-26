@@ -5,13 +5,14 @@ The home screen is one map. Every group of generators is a coloured **region**, 
 ## Using it
 
 - **Overview** (what you see on entry): every group is under a translucent cover in its own colour, with its name across it in big letters. Hovering a group clears its cover a little and describes it in the bar.
-- **Featured Generators:** the strip of blueprint paper above the map holds seven tiles that open with one click. It slides away while a group is open. On a phone the row scrolls sideways.
+- **Featured Generators:** the strip of blueprint paper above the map holds tiles that open with one click. The row scrolls sideways when they do not all fit: by wheel, swipe or the arrows at its ends (no arrows on a phone). It slides away while a group is open.
 - **Zoom in:** click or tap a group, scroll in on it, or pinch it. Its tiles rearrange to fill the window, all of them in view. Any group still showing at the edge stays covered; clicking it goes straight there.
 - **Open a generator:** one click on its tile, once its group is zoomed in. Hovering a tile shows its description in the bar.
 - **Zoom back out:** the All groups button, scrolling out, pinching, Esc, a click on the empty space round the map, or the browser's Back button.
 - **Coming back from a generator** (browser Back or "Back to Generators") returns to the group it was opened from. Every group has its own address, `#/group/<id>`.
 - **Search** lights up the matching tiles under the covers; Enter zooms to the group with the best match.
-- **Keyboard:** Tab moves between groups (or between the tiles of the open group), Enter opens, Esc goes back out.
+- **List:** the button next to Rearrange opens every generator as plain links, in one collapsible section per group, with a name filter (`js/generator-list.js`, built from `BUNDLES`).
+- **Keyboard:** Tab moves between groups (or between the tiles of the open group), Enter opens, Esc goes back out wherever the focus is (first it closes the List, or clears a typed search).
 - The large tile in the middle opens the Workshop ([workshop.md](workshop.md)).
 
 How the tile pictures are made: [homepage-tiles.md](homepage-tiles.md).
@@ -26,7 +27,7 @@ How the tile pictures are made: [homepage-tiles.md](homepage-tiles.md).
 
 ## Changing the featured generators
 
-`FEATURED` in `js/programs.js` lists the seven slot ids, left to right. An id that is not on the site is left out.
+`FEATURED` in `js/programs.js` lists the slot ids, left to right. Any number fits, because the row scrolls. An id that is not on the site is left out.
 
 ## Adding to the map
 

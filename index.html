@@ -23,10 +23,10 @@
 
   <!-- TOP BLUEPRINT BAR -->
   <header>
-    <div class="brand-block" role="button" tabindex="0" aria-label="Maker Makers, go to the generators home" onclick="showSplashScreen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showSplashScreen();}">
+    <div class="brand-block" role="button" tabindex="0" aria-label="Maker Makers beta, go to the generators home" onclick="showSplashScreen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showSplashScreen();}">
       <div class="brand-logo"><span>MM</span></div>
       <div class="brand-title">
-        <h1>Maker Makers</h1>
+        <h1>Maker Makers<span class="beta-tag">Beta</span></h1>
         <p>DWG NO. MM-4010 // PARAMETRIC STL & .OBJ FOUNDRY</p>
       </div>
     </div>
@@ -55,7 +55,9 @@
 
         <section class="world-featured" id="world-featured" aria-label="Featured generators">
           <h2 class="featured-title"><span>Featured</span> <span>Generators</span></h2>
+          <button class="featured-nav featured-prev" type="button" aria-label="Scroll featured generators left" hidden>&#8249;</button>
           <div class="featured-row"></div>
+          <button class="featured-nav featured-next" type="button" aria-label="Scroll featured generators right" hidden>&#8250;</button>
         </section>
         <div class="world-bar" id="world-bar">
           <button class="btn world-back" type="button" id="world-back" hidden><span aria-hidden="true">&#8592;</span> All groups</button>
@@ -68,11 +70,23 @@
             <input type="search" id="world-search" class="bp-input" placeholder="Search generators..." aria-label="Search generators" autocomplete="off">
             <select id="world-sort" class="bp-input" aria-label="Sort generators"></select>
             <button class="btn" type="button" id="world-arrange" aria-pressed="false">Rearrange</button>
+            <button class="btn" type="button" id="world-list" aria-haspopup="dialog" title="Every generator as a plain list">List</button>
             <button class="btn" type="button" id="world-reset" hidden title="Forget my arrangement">Reset</button>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Every generator as a list of collapsible groups (js/generator-list.js) -->
+    <dialog class="gen-list" id="gen-list" aria-labelledby="gen-list-title">
+      <div class="gen-list-head">
+        <h2 id="gen-list-title">All generators</h2>
+        <button class="btn" type="button" id="gen-list-close" aria-label="Close the list">&#10006;</button>
+        <input type="search" id="gen-list-search" class="bp-input" placeholder="Filter by name..." aria-label="Filter the list by name" autocomplete="off">
+        <button class="btn" type="button" id="gen-list-all">Expand all</button>
+      </div>
+      <div class="gen-list-body" id="gen-list-body"></div>
+    </dialog>
 
     <!-- ==================== 2. PROGRAM VIEWER WORKSPACE (BLANK SHELL) ==================== -->
     <section id="viewer-screen">
@@ -198,15 +212,59 @@
     <section id="guides-screen">
       <div class="section-banner">
         <h2><span>[04]</span> 3D Printing Guides</h2>
-        <span class="meta-tag" id="guides-count"></span>
+        <span class="meta-tag" id="guides-count" aria-live="polite"></span>
       </div>
-      <p class="meta-tag guides-note">Links to guides on other sites. They open in a new tab and we collect nothing about what you click.</p>
       <div class="guides-bar">
-        <input type="search" id="guides-search" class="bp-input" placeholder="Search guides (e.g. bambu, calibration, klipper)..." aria-label="Search printing guides" autocomplete="off">
+        <input type="search" id="guides-search" class="bp-input" placeholder="Search every guide (e.g. stringing, AMS, supports)..." aria-label="Search printing guides" autocomplete="off">
+        <button class="btn" type="button" id="guides-clear" hidden>Clear</button>
         <button class="btn" type="button" onclick="showSplashScreen()">&#10006; Back to Generators</button>
       </div>
-      <div class="guides-filters" id="guides-filters" role="group" aria-label="Filter by topic"></div>
-      <div class="guides-list" id="guides-list" aria-live="polite"></div>
+      <div class="guides-problems" id="guides-problems" role="group" aria-label="Find a fix by problem"><strong>What went wrong?</strong></div>
+      <nav class="guides-jump" aria-label="On this page">
+        <button type="button" data-jump="guides-download">Print your download</button>
+        <button type="button" data-jump="guides-filament">Filament cheat sheet</button>
+        <button type="button" data-jump="guides-bambu">Bambu Lab guides</button>
+        <button type="button" data-jump="guides-other">Guides for any printer</button>
+      </nav>
+
+      <div id="guides-extras">
+        <section class="guides-section" id="guides-download" aria-labelledby="guides-download-title">
+          <h3 id="guides-download-title">Print your Maker Makers download</h3>
+          <ol class="guides-steps">
+            <li><strong>Unzip it.</strong> The download holds an .obj (the shape) and an .mtl (its colors). Keep both in the same folder.</li>
+            <li><strong>Open the .obj in your slicer.</strong> In Bambu Studio, drag it onto the plate. A window matches the colors to your filaments; change any you like, then press OK. <a href="https://wiki.bambulab.com/en/software/bambu-studio/import_obj" target="_blank" rel="noopener noreferrer">Bambu's guide &#8599;</a></li>
+            <li><strong>Pick your printer and filament.</strong> The slicer's own preset is a good start: 0.4 mm nozzle, 0.2 mm layers, PLA.</li>
+            <li><strong>Slice and look at the preview.</strong> Drag the layer slider and check that nothing starts in mid-air. Turn on supports if something does.</li>
+            <li><strong>Watch the first layer.</strong> If it does not stick evenly, stop, wash the plate with dish soap, and start again.</li>
+          </ol>
+        </section>
+
+        <section class="guides-section" id="guides-filament" aria-labelledby="guides-filament-title">
+          <h3 id="guides-filament-title">Filament cheat sheet</h3>
+          <div class="guides-table-wrap" tabindex="0" role="region" aria-label="Filament settings table">
+            <table class="guides-table">
+              <thead><tr><th scope="col">Filament</th><th scope="col">Good for</th><th scope="col">Nozzle</th><th scope="col">Textured PEI bed</th><th scope="col">Drying</th><th scope="col">Enclosure</th><th scope="col">AMS</th></tr></thead>
+              <tbody id="guides-filament-rows"></tbody>
+            </table>
+          </div>
+          <p class="guides-note">Ranges from <a href="https://wiki.bambulab.com/en/general/filament-guide-material-table" target="_blank" rel="noopener noreferrer">Bambu Lab's filament guide &#8599;</a>. The numbers on your spool come first.</p>
+        </section>
+      </div>
+
+      <section class="guides-section guides-bambu" id="guides-bambu" aria-labelledby="guides-bambu-title">
+        <h3 id="guides-bambu-title">Bambu Lab guides <span class="guides-n" id="guides-bambu-count"></span></h3>
+        <p class="guides-note">Straight to the useful pages of the official Bambu Lab wiki. Pick your printer to hide guides for the others.</p>
+        <div class="guides-filters" id="guides-printers" role="group" aria-label="Filter by Bambu Lab printer"></div>
+        <div id="guides-bambu-list"></div>
+      </section>
+
+      <section class="guides-section" id="guides-other" aria-labelledby="guides-other-title">
+        <h3 id="guides-other-title">Guides for any printer <span class="guides-n" id="guides-other-count"></span></h3>
+        <div class="guides-filters" id="guides-filters" role="group" aria-label="Filter by topic"></div>
+        <div class="guides-list" id="guides-list"></div>
+      </section>
+      <div class="guides-empty" id="guides-empty" hidden>No guides match. Try fewer words, or press Clear.</div>
+      <p class="guides-note">All links go to other sites and open in a new tab. We collect nothing about what you click.</p>
     </section>
 
   </main>
@@ -236,7 +294,9 @@
   <script src="js/programs.js"></script>
   <script src="js/tile-colors.js"></script>
   <script src="js/worldmap.js"></script>
+  <script src="js/generator-list.js"></script>
   <script src="js/workshop.js"></script>
+  <script src="js/guides-data.js"></script>
   <script src="js/guides.js"></script>
   <script src="js/printer-map.js"></script>
   <script src="js/app.js"></script>
