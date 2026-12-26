@@ -6,7 +6,7 @@ The site is a single HTML page (`index.html`) with five screens that share one p
 
 ```
 index.html
- ├── Header (brand, screen buttons, "Printing Guides")
+ ├── Header (brand with the live generator count, screen buttons, "Printing Guides")
  ├── <main>
  │    ├── #splash-screen    generator map (covered groups that zoom in, js/worldmap.js)
  │    ├── #viewer-screen    generator viewer (iframe + top bar)

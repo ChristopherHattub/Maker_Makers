@@ -3,6 +3,7 @@ function escapeHTML(str) {
 }
 
 function initSplash() {
+  document.getElementById('brand-count').textContent = GENERATORS.length + ' GENERATORS // ';
   initWorldMap();
   initGuides();
 }
