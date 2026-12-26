@@ -34,6 +34,11 @@ function initGuides() {
   guidesEl('guides-problems').insertAdjacentHTML('beforeend', GUIDE_PROBLEMS.map(function (p) {
     return '<button type="button" class="btn guides-problem" data-q="' + escapeHTML(p[1]) + '">' + escapeHTML(p[0]) + '</button>';
   }).join(''));
+  guidesEl('guides-tips-list').innerHTML = GUIDE_TIPS.map(function (t) {
+    return '<li class="guide-tip"><img src="assets/guides/tips/' + t[0] + '.webp" alt="" width="640" height="480" loading="lazy" decoding="async">' +
+      '<div><strong>' + escapeHTML(t[1]) + '</strong><p>' + escapeHTML(t[2]) + '</p>' +
+      '<a href="' + escapeHTML(BAMBU_WIKI + t[3]) + '" target="_blank" rel="noopener noreferrer" aria-label="How to: ' + escapeHTML(t[1]) + '">Show me how <span aria-hidden="true">&#8599;</span></a></div></li>';
+  }).join('');
   guidesEl('guides-filament-rows').innerHTML = GUIDE_FILAMENTS.map(function (row) {
     return '<tr>' + row.map(function (cell, i) { return i ? '<td>' + escapeHTML(cell) + '</td>' : '<th scope="row">' + escapeHTML(cell) + '</th>'; }).join('') + '</tr>';
   }).join('');

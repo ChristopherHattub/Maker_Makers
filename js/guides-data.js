@@ -8,6 +8,19 @@ var GUIDE_PROBLEMS = [
   ['AMS jam', 'ams jam'], ['Blob on the nozzle', 'blob'], ['Parts don\'t fit', 'fit']
 ];
 
+// The picture tips, in the order of a print: [picture in assets/guides/tips/, title, text, guide (path after BAMBU_WIKI)].
+// The pictures are Blender scenes: tools/tile-art/tips.py.
+var GUIDE_TIPS = [
+  ['wash', 'Wash the plate', 'Use dish soap, warm water and a sponge. Grease from your fingers keeps prints from sticking, so hold the plate by its edges.', 'filament-acc/acc/pei-plate-clean-guide'],
+  ['dry', 'Keep filament dry', 'Damp filament leaves strings and rough surfaces. Store spools in a sealed box with drying beads, and dry them if they pop or hiss.', 'filament/beginner'],
+  ['preset', 'Match the settings to the spool', 'In your slicer, pick the filament and the plate that are really in your printer. That sets the right heat for both.', 'general/filament-guide-material-table'],
+  ['flat', 'Put the flat side down', 'A big flat bottom holds on to the plate and needs fewer supports. Turn the model until it sits like that.', 'software/bambu-studio/auto-orientation'],
+  ['supports', 'Hold up what hangs in the air', 'Plastic cannot print on nothing. Turn on supports for arms, ledges and anything else that starts in mid-air.', 'software/bambu-studio/support'],
+  ['brim', 'Give tall, thin prints a brim', 'A brim is a flat rim round the bottom that keeps a print from tipping or curling up. It peels off afterwards.', 'software/bambu-studio/auto-brim'],
+  ['first-layer', 'Watch the first layer', 'Stay for the first few minutes. The lines should lie flat and touch each other. If they do not, stop and wash the plate.', 'knowledge-sharing/identify-and-fix-first-layer-issues-with-a-test-print'],
+  ['cool', 'Let it cool, then bend the plate', 'Wait until the plate is at room temperature. Then take it out and flex it, and the print lets go.', 'filament-acc/acc/print-finish-adv']
+];
+
 // Ranges from Bambu Lab's filament guide (wiki.bambulab.com/en/general/filament-guide-material-table), read 26 Dec 2026.
 // name, good for, nozzle, textured PEI bed, drying, enclosure, AMS
 var GUIDE_FILAMENTS = [
