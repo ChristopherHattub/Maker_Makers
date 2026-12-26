@@ -31,8 +31,12 @@ Keys: Shift smooths, Alt turns the brush round, `[` and `]` change its size, Ctr
 
 After changing `clay.js`, `figure.js` or `tools/flexi-v2/` rebuild both `tools/animals-v2/` and `tools/flexi-v2/`.
 
+## In the Workshop
+
+Send to Workshop takes the sculpting along, and the Workshop's mini editor has the Sculpt tab too. It has no 3D view of its own, so there you tap a piece on the model in the Workshop (or in the list) and change it with sliders, including three for moving it. Adding shapes works by tapping the model. Brushes are left out; strokes made on the generator's own page are kept. The edits travel in the shape's `state` as `{ own, sculpt, place }`: the generator's own `embedState`, `SC.save()`, and where the model stood on the plate.
+
 ## Limits
 
-- Edits are not saved on reload, and the Workshop embed does not offer the tab.
+- Edits are not saved on reload, except in the Workshop.
 - After an edit every tab shows "Sculpted Models may have print errors": strong brushes can fold the surface into itself, and added wings and horns usually need supports.
 - Nothing sculpted has been printed.
