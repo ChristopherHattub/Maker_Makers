@@ -6,10 +6,22 @@ The page is generated. Edit `tools/monster-mixer/` and run `node tools/monster-m
 
 | File | What it holds |
 | --- | --- |
-| `parts.js` | The 106 parts as distance fields, in `SETS`: 14 bodies, 16 heads, 18 arms, 14 leg pairs, 12 tails, 12 backs, 20 tops. Plus 10 mouths, the eye styles and the body markings. |
+| `blender/` | The sculpts, as Python for Blender: `m_bodies.py`, `m_heads.py`, `m_faces.py` (10 eye styles, 10 mouths), `m_limbs.py`, `m_extras.py` (backs and tops), `m_lab.py` (the stage and the bomb, paint, eye and mouth that fall). `mkit.py` is the kit, `bake.py` writes `programs/shared/models-monster.js`. |
+| `models.js` | Reads the baked meshes, moves, mirrors and bends them, and turns them into distances for the print (`meshField`). |
+| `parts.js` | The 106 parts, in `SETS`: 14 bodies, 16 heads, 18 arms, 14 leg pairs, 12 tails, 12 backs, 20 tops. Which model each one uses, how the seed varies it, and where eyes, mouths, hats and wings go. |
 | `monster.js` | The monster as plain data, what a catch does to it (`addPart`, `losePart`), where parts sit (`layout`), the printed model (`buildMonster`), names, weirdness, colour sets and the choice of the next thing to fall (`nextItem`). |
-| `game.js` | The lab, input, score, cards, the background builders and the generator config. |
+| `light.js`, `lab.js` | Glossy vinyl materials with a small mirror image of a room, the glass, and the lab put together from the `set.*` models. |
+| `game.js` | Input, score, cards, the background builders and the generator config. |
 | `check.mjs` | Print check without a browser: `node tools/monster-mixer/check.mjs [first seed] [count]` for random monsters, `check.mjs <shard> <shards> parts` for every part once. |
+
+## The models
+
+All 170 models are sculpted in Blender: `python3 tools/monster-mixer/blender/bake.py [name or start* ...]` (needs `pip install bpy numpy`; all of them take about half a minute on four cores), then `build.mjs`. **Never edit `programs/shared/models-monster.js` by hand.** Without names the script bakes everything; with names it reuses the rest from `/tmp/monster-bake`, so bake everything once first.
+
+- A model is a list of pieces, `P(colour key, objects, v=voxel size, s=smoothing, t=triangles, d=1 for a small detail)`. The pieces are fused, sculpted (grooves, fur, decals) and thinned. The stored normals come from the full-size sculpt, and every point carries how much light reaches it, so a few thousand triangles still look smooth.
+- The file is 6.5 MB (about 4 MB compressed on the way). Points are 1/25 mm steps. No two points of a mesh share a place, or the print check would see torn edges; `bake.py` prints a line with `!!` when a part's mesh is not closed.
+- The game draws these meshes as they are. The page switches the renderer to sRGB while the game is on and back for the Edit tab.
+- A slow device first gets fewer pixels, then no shadows (`spare`).
 
 ## The game
 
@@ -34,18 +46,18 @@ Without colours, seeds and mouths there are about 2 x 10^18 combinations: 14 bod
 
 ## Speed
 
-A part is meshed one shell per frame while it waits in the pipe, and `layout.memo` hands the same mesh to the monster that catches it, so a catch costs almost nothing (under 1 ms a frame on average, about 60 ms at worst in a headless browser). Paint only changes material colours. The printed model is built in two background workers, a quick draft and the fine one; without workers the page builds it itself.
+A part is made ready one shell per frame while it waits in the pipe, and `layout.memo` hands the same mesh to the monster that catches it, so a catch costs little (the worst frame took 20 to 60 ms of script in a headless browser). A finished monster has 70,000 triangles on average, the whole scene 180,000 on a phone and up to 350,000 on a wide screen, in 110 to 210 draw calls. Not measured on a real phone. Paint only changes material colours. The printed model is built in two background workers, a quick draft and the fine one; without workers the page builds it itself.
 
 ## The printed model
 
-- `melt` joins all big shells into one figure with small fillets, props it from the bed up (`Grid.prop`), and shares the skin out again so that every part keeps its colour. A hidden `core` 0.3 mm under the skin closes the seams. Small details (eyes, teeth, spots) are meshed finer on their own (`stick`).
+- `melt` joins all big shells into one figure with small fillets, props it from the bed up (`Grid.prop`), and shares the skin out again so that every part keeps its colour. A hidden `core` 0.2 mm under the skin closes the seams. Small details (eyes, teeth, spots) keep their exact Blender mesh (`stick`); the figure fills them from inside and grows a prop under them, but never over a face.
 - Bodies on tall legs get a mound under the tummy. Bases: none, round, stone, gear. The plaque has a pixel font, up to 10 letters.
-- Every part alone passes the print check except three with 2 to 10 mm² of overhang (butterfly wings, antlers, shark head).
-- Of 100 random monsters, all were watertight with nothing floating. 41 showed a red chip for scattered small overhangs, 5 to 22 mm² in total, mostly under hands, chins and tail tips. A steeper prop (0.68) barely helped and thickened the parts.
+- Of 42 random monsters (seeds 101-114, 201-214, 301-314), all were watertight with nothing floating. 26 showed a red chip for scattered small overhangs, mostly 8 to 28 mm² in total and 45 at worst, under hands, chins, feather tips and wing edges. A few thin tips can still read as floating (2 of about 150 seeds, 3 to 4 mm²). The simpler shapes of the first version had 41 of 100, 5 to 22 mm².
+- The default model is seed 25, which passes the CI check.
 
 ## Adding a part
 
-Add an entry to its set in `parts.js`: a name and a `make(r)` that returns shells `{ f, c, d }` (distance function, colour key, `d: 1` for a small detail). The first shell is the skin that carries markings. Run the build, then `check.mjs 0 1 parts`.
+Sculpt it in the right `blender/m_*.py` with `@model('arm.name')`, bake it, and add an entry to its set in `parts.js`. The first piece is the skin that carries markings. Arms, legs and tails start at the joint and only rise, or they hang in the air. Run the build, then `check.mjs 0 1 parts`.
 
 ## Not tried yet
 

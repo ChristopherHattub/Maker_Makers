@@ -3,8 +3,9 @@
 //   node tools/monster-mixer/check.mjs [first seed] [count] [parts]    parts: instead, one monster per part, so that every part is tried
 import { readFileSync } from 'node:fs';
 const root = new URL('../../', import.meta.url), read = (f) => readFileSync(new URL(f, root), 'utf8');
-export const FILES = ['tools/flexi-v2/kit.js', 'tools/animals-v2/figure.js', 'tools/monster-mixer/parts.js', 'tools/monster-mixer/monster.js', 'tools/flexi-v2/mesher.js'];
-export const kit = new Function(FILES.map(read).join('\n') + '\nreturn { SETS, MOUTHS, randomMonster, buildMonster, monsterName, monsterTitle, weirdness, layout, pack, colorsOf };')();
+export const FILES = ['tools/flexi-v2/kit.js', 'tools/animals-v2/figure.js', 'tools/monster-mixer/models.js', 'tools/monster-mixer/parts.js', 'tools/monster-mixer/monster.js', 'tools/flexi-v2/mesher.js'];
+const store = {}; new Function('window', read('programs/shared/models-monster.js'))(store);
+export const kit = new Function('MODEL_DATA', FILES.map(read).join('\n') + '\nreturn { SETS, MOUTHS, randomMonster, buildMonster, monsterName, monsterTitle, weirdness, layout, pack, colorsOf };')(store.MM_MONSTER_MODELS);
 const win = {}; new Function('window', read('programs/shared/print-check.js'))(win);
 export function closedMesh(p) { // every edge is used as often one way as the other
   const e = new Map(), key = (i) => Math.round(p[i] * 1e4) + ',' + Math.round(p[i + 1] * 1e4) + ',' + Math.round(p[i + 2] * 1e4);
