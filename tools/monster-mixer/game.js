@@ -128,7 +128,7 @@
         it.x0 = laneX(lane); g.position.set(it.x0, env.pipeY - 6, 0); env.world.add(g); it.g = g; it.spin = spin; it.r = Math.max(11, r * k); it.drift = G.rnd() < 0.3 ? (G.rnd() < 0.5 ? -1 : 1) * Math.min(13, env.gap * 0.35) : 0;
         it.v = L.fall * env.pipeY / PIPE_Y * (0.85 + G.rnd() * 0.35) * pace() * reach(); it.t0 = G.t; G.items.push(it);
         // a spot on the floor shows where it comes down
-        it.spot = new T.Mesh(env.spotGeo, new T.MeshBasicMaterial({ color: bomb ? 0xff3b30 : it.gold ? 0xffd23f : 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); it.spot.rotation.x = -Math.PI / 2; it.spot.position.set(it.x0, 0.3, 0); env.world.add(it.spot);
+        it.spot = new T.Mesh(env.spotGeo, new T.MeshBasicMaterial({ color: bomb ? 0xff3b30 : it.gold ? 0xffd23f : 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); it.spot.rotation.x = -Math.PI / 2; it.spot.position.set(it.x0, 1.4, 0); env.world.add(it.spot);
         env.pipes[lane].pop = 1; blip(bomb ? 150 : it.gold ? 900 : 300, bomb ? 90 : it.gold ? 1500 : 190, 0.09, it.gold ? 0.08 : 0.04, 'triangle');
       }
       function pace() { return 1 + 0.3 * clamp(1 - G.left / G.total, 0, 1) + (G.event === 'rush' ? 0.12 : 0); }
