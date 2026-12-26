@@ -46,7 +46,7 @@ A generator is a page in `programs/` that loads the shared engine. The page hold
 - Put the page in `programs/` (for example `programs/ghost-builder.html`) and load `programs/shared/generator.css` and `programs/shared/generator-core.js`.
 - It is loaded in an `<iframe>` in the viewer. Its sliders, Color tool and export buttons appear inside that frame.
 - It must work with no server and no build step. It loads three.js from the self-hosted `vendor/three/` copy (relative path `../vendor/three/...`) and contacts nothing else; the site uses no CDN.
-- Exporting happens inside the generator. The viewer's **Save STL** just presses the generator's Export .STL button, and **Send to Workshop** hands the model to the Workshop (see [workshop.md](workshop.md)).
+- Exporting happens inside the generator. The viewer's **Download** calls the generator's own download (`MM_STAGE.download`), and **Send to Workshop** hands the model to the Workshop (see [workshop.md](workshop.md)).
 
 Use relative paths only, such as `programs/ghost-builder.html`, never a path starting with `/`. Relative paths work locally and under a GitHub Pages project URL.
 
@@ -71,7 +71,7 @@ Use relative paths only, such as `programs/ghost-builder.html`, never a path sta
    Fields you leave out stay blank.
 
 4. Make its homepage tile (see [homepage-tiles.md](homepage-tiles.md)).
-5. Run `npm run dev` and open the tile to check the tile, the viewer, Save STL and Send to Workshop. See [development.md](development.md).
+5. Run `npm run dev` and open the tile to check the tile, the viewer, Download and Send to Workshop. See [development.md](development.md).
 
 The full step-by-step (printability checks, palette, thumbnail style) is in the generator skill, `.claude/skills/makermakers-generator/SKILL.md`.
 

@@ -16,10 +16,11 @@ Sources of truth (read them before changing anything, they may have moved on sin
 2. **Config**: set `code` (`MM-` plus the slot number in three digits, e.g. `MM-066`), `category` (`UPPER // CASE` label, e.g. `SPOOKY // FIGURES`), `title`, `fileName` (no extension), `palette`, `partNames`, `parameters`, `presets`.
 3. **Write `build(params, api)`** (contract below). Aim for one closed, watertight surface per printable solid.
 4. **Check printability** with the script: `node .claude/skills/makermakers-generator/check-mesh.mjs programs/<name>.html ["Preset label"]`. Run it for the defaults and for every preset, plus slider extremes (temporarily edit values).
-5. **Register the slot and thumbnail** (below).
-6. **Verify live** with the checklist at the end. Do not report done without opening it in the preview.
-7. **Homepage tile**: write its Blender scene and render it per `docs/homepage-tiles.md` and `docs/tile-style-guide.md`.
-8. **Docs**: update `docs/slot-registry.md` (and `docs/file-structure.md` if needed). Commit only your own files (other work may be in the tree: stage by path, never `git add -A`).
+5. **Assembly steps**: if it needs parts that are not printed (magnets, LEDs, screws) or goes together from pieces, add its steps and safety notes to `programs/shared/assembly-steps.js` (`docs/assembly-steps.md`).
+6. **Register the slot and thumbnail** (below).
+7. **Verify live** with the checklist at the end. Do not report done without opening it in the preview.
+8. **Homepage tile**: write its Blender scene and render it per `docs/homepage-tiles.md` and `docs/tile-style-guide.md`.
+9. **Docs**: update `docs/slot-registry.md` (and `docs/file-structure.md` if needed). Commit only your own files (other work may be in the tree: stage by path, never `git add -A`).
 
 ## Mobile layout is mandatory and engine-owned
 
@@ -177,7 +178,7 @@ A bundle groups generators under a theme (Halloween, Christmas...) and is one ti
 Every generator shows the engine's disclaimer at the bottom of the Print tab (as-is, print at your own risk, not legal advice). It comes from `generator-core.js` automatically; do not add your own or hide it. Wording is edited in `generator-core.js`, `index.html` and `DISCLAIMER.md` together. The engine also shows a consent modal (`confirmDownload`, must tick the checkbox) before every .STL/.OBJ export; it is automatic, so never add a download button that bypasses it, never call export functions directly from generator code, and a new download type must go through `confirmDownload` too.
 
 
-Blueprint look: deep navy, cyan lines/active states, green ("Find local printer") secondary action, monospace throughout. Panel 380 px left on desktop, tabs Parametric / Color tool / Print; no footer: the Print tab's Export block holds triangle count, file name, Export .STL, standalone download and the disclaimer, so other tabs show more settings. Viewport right with orbit, size readout, Front/Iso buttons, a build plate sized to fit the model (184 / 256 / 350 mm). Slider groups, Presets, `mount()` extras and View are accordion sections (first group open; optional `openGroups` and `extrasTitle` config fields; put the most-used group first). Optional generator tabs (`tabs`, see Config) sit after Parametric. Below 860 px the layout is a pinned viewport (top 40%) over a resizable bottom sheet with sticky tabs, big touch sliders; the page never scrolls. Inside the site viewer (iframe) the engine adds `mm-framed` and hides its own header; the viewer's top bar has Save STL, Send to Workshop and Back to Generators instead. Slider labels: short, plain, optional parenthetical hint like `Eye slant (cute ↔ fierce)`.
+Blueprint look: deep navy, cyan lines/active states, green ("Find local printer") secondary action, monospace throughout. Panel 380 px left on desktop, tabs Parametric / Color tool / Print; no footer: the Print tab's Export block holds triangle count, file name, Export .STL, standalone download and the disclaimer, so other tabs show more settings. Viewport right with orbit, size readout, Front/Iso buttons, a build plate sized to fit the model (184 / 256 / 350 mm). Slider groups, Presets, `mount()` extras and View are accordion sections (first group open; optional `openGroups` and `extrasTitle` config fields; put the most-used group first). Optional generator tabs (`tabs`, see Config) sit after Parametric. Below 860 px the layout is a pinned viewport (top 40%) over a resizable bottom sheet with sticky tabs, big touch sliders; the page never scrolls. Inside the site viewer (iframe) the engine adds `mm-framed` and hides its own header; the viewer's top bar has Download, Send to Workshop and Back to Generators instead. Slider labels: short, plain, optional parenthetical hint like `Eye slant (cute ↔ fierce)`.
 
 ## Verification checklist (live preview)
 

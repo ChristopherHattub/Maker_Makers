@@ -19,6 +19,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [generator-registry.md](generator-registry.md) | The `PROGRAMS` slot registry, the generator contract, and how to add a generator |
 | [slot-registry.md](slot-registry.md) | Every built slot, reserved ranges and groups |
 | [generator-styling.md](generator-styling.md) | The shared generator engine: layout, config fields, build() output, Parametric / Sculpt / Color / Print tabs, print check, exports, and the visual rules |
+| [assembly-steps.md](assembly-steps.md) | The "Additional Materials and Assembly" section on the Print tab: step cards, their animations and safety notes, and how to add them |
 | [sculpt-mode.md](sculpt-mode.md) | The Sculpt tab: moving, turning, deleting and adding pieces, the brushes, and how the animals become one clay skin |
 | [animals-v2.md](animals-v2.md) | The sixteen solid dress-up animals (slots 76-79, 82-90, 124, 129, 132): kit, build script, checks, pictures |
 | [animals.md](animals.md) | The first animal kit, now only behind the archived Articulated Snake (80) and Articulated Fish (81) |

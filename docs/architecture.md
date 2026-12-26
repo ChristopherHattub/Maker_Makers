@@ -108,5 +108,5 @@ If a service is unreachable, the verified listings and US search keep working an
 
 These are current behaviors to know about. None are blocking for the static, trusted-data use the site has today.
 
-- **Viewer buttons.** The viewer header has Save STL (clicks the generator's own export button, consent modal included) and Send to Workshop. Exporting itself happens inside the generator (STL, and OBJ + MTL zip; there is no 3MF).
+- **Viewer buttons.** The viewer header has Download (`MM_STAGE.download()`, the generator's own export, consent modal included) and Send to Workshop. Exporting itself happens inside the generator (STL, and OBJ + MTL zip; there is no 3MF).
 - **No generator download.** The site no longer offers a standalone .html download of a generator (removed 19 Nov 2026, ahead of a paid tier); only .STL and .OBJ exports remain, inside the generator.
