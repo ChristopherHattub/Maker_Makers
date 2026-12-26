@@ -299,6 +299,23 @@ function bindFeatured() {
   wEl.featured.addEventListener('mouseover', e => worldCaption(e.target));
   wEl.featured.addEventListener('mouseleave', () => worldCaption(null));
   wEl.featured.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) worldCaption(e.target); });
+
+  // The row scrolls sideways: by swipe, wheel, or the arrows, which show only while there is more on their side.
+  const row = wEl.featured.querySelector('.featured-row'), [prev, next] = wEl.featured.querySelectorAll('.featured-nav');
+  const update = () => {
+    prev.hidden = row.scrollLeft < 2;
+    next.hidden = row.scrollLeft > row.scrollWidth - row.clientWidth - 2;
+  };
+  const step = dir => row.scrollBy({ left: dir * row.clientWidth * 0.7, behavior: worldReducedMotion() ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  row.addEventListener('scroll', update, { passive: true });
+  row.addEventListener('wheel', e => {
+    if (row.scrollWidth <= row.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    row.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  }, { passive: false });
+  new ResizeObserver(update).observe(row);
 }
 
 function regionHTML(r) {
@@ -697,8 +714,10 @@ function bindWorldInput() {
   vp.addEventListener('mouseleave', () => worldCaption(null));
   vp.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) worldCaption(e.target); });
 
-  wEl.root.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !worldState.view || (e.target === wEl.search && wEl.search.value)) return;
+  // On the document, because after a mouse click nothing in the map has the focus.
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || !worldState.view || !document.body.classList.contains('on-splash')) return;
+    if ((e.target === wEl.search && wEl.search.value) || document.querySelector('dialog[open], .site-modal')) return;
     e.preventDefault();
     worldGo(null);
   });

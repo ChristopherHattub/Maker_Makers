@@ -37,7 +37,7 @@ let seed = 1;
 const seededMath = Object.assign(Object.create(Math), {
   random() { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 });
-const win = {};
+const win = { MM_READ: (f) => readFileSync(new URL(f, 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8') }; // MM_READ: pages that load their models one file at a time (Prop Maker)
 // Pages may load shared font outlines or ready-made models (shared/fonts-*.js, shared/parts-*.js, shared/models-*.js, shared/style-cards.js) in a plain <script src> before the config script.
 const pre = [...html.matchAll(/<script src="(shared\/(?:(?:fonts|parts|models)-[\w-]+|style-cards)\.js)"><\/script>/g)].map((x) => readFileSync(new URL(x[1], 'file://' + file.replace(/[^/]*$/, '').replace(/^(?!\/)/, process.cwd() + '/')), 'utf8')).join('\n');
 // A plain function with these names as arguments: a new vm context looks every `Math` up through its sandbox, which is about ten times slower.
@@ -140,7 +140,8 @@ function runVariant(presetLabel, out) {
   if (!pcCheck) { out('PRINT CHECK skipped: could not load print-check.js'); return res; }
   try {
     // A generator shown in one pose and printed in another (cfg.printMeshes) is checked as it is really printed.
-    // With cfg.printActive (an optional print variant, e.g. a rod split in two) both the shown model and the variant are checked.
+    // With cfg.printActive (an optional print variant, e.g. a rod split in two) both the shown model and the variant are checked,
+    // unless cfg.printPose says that the shown pose is only for show.
     const variants = [['', meshes]];
     if (typeof cfg.printMeshes === 'function') {
       const printed = cfg.printMeshes(meshes.params || {}, { THREE, rebuild() {}, centerCamera() {} }, meshes);
@@ -153,7 +154,7 @@ function runVariant(presetLabel, out) {
         if (closed(r) || list.every((e) => closed(analyse([e])))) continue;      // closed as one surface, or each mesh closed on its own
         res.meshOk = false; out('PRINT MESH ' + g + ': open ' + r.open + ', non-manifold ' + r.nonManifold + ', volume ' + r.volume.toFixed(0));
       }
-      if (typeof cfg.printActive === 'function') variants.push([' (print variant)', printed]); else variants[0] = ['', printed];
+      if (typeof cfg.printActive === 'function' && !cfg.printPose) variants.push([' (print variant)', printed]); else variants[0] = ['', printed];
     }
     variants.forEach(([tag, list]) => {
       const pc = pcCheck(list, cfg.printCheckOptions || {});

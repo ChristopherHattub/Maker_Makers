@@ -95,7 +95,7 @@
         function raise() { // flat things are better seen from above: the front view opens tilted by rig.tilt degrees
           var c = env.camera.position, o = env.controls.target, z = c.z - o.z, y = c.y - o.y;
           if (!rig.tilt || Math.abs(c.x - o.x) > 1e-6 || Math.abs(y - 0.2 * z) > z * 1e-5) return;
-          var d = Math.hypot(y, z), a = rig.tilt / 360 * TAU;
+          var d = Math.max(Math.hypot(y, z), (rig.far || 0) * rig.span), a = rig.tilt / 360 * TAU;
           c.set(o.x, o.y + d * Math.sin(a), o.z + d * Math.cos(a)); env.controls.update();
         }
         function frame() { // false when nothing moves, so the engine can skip drawing

@@ -51,6 +51,7 @@ There is no build step and no dependencies. The site is plain HTML, CSS and Java
 | [mangle-walker.md](mangle-walker.md) | The Mangle Rack Walker (slot 137): racetrack rack and crank gear, guide grooves, tooth geometry, mesh simulation, print notes. |
 | [marble-run.md](marble-run.md) | The Marble Run (slot 109): zigzag tower layout, support-free track profile, the ball simulation |
 | [food-tower.md](food-tower.md) | The Food Tower (slot 200): stacking game, Rapier physics, the foods, how undersides slope to print without supports |
+| [prop-maker.md](prop-maker.md) | The Prop Maker (slot 203): 87 props from Blender parts, how to add one, and the Items tab of the Workshop |
 | [racetrack-builder.md](racetrack-builder.md) | The Racetrack Builder (slot 202): track pieces, loop closer, driving game, parts list, Blender models |
 | [monster-mixer.md](monster-mixer.md) | The Monster Mixer (slot 201): catching game, the 106 monster parts, how a monster is stored and melted into one printable figure |
 | [nutcracker.md](nutcracker.md) | The Nutcracker (slot 108): print-in-place jaw (quarter disc in a concentric bowl on diamond pins), hats, tolerance, how it was checked. |

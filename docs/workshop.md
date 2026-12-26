@@ -6,7 +6,7 @@ Layout: **Add a shape** on the left, the 3D view in the middle, the **edit panel
 
 ## Using it
 
-- **Add:** sets are Basic, Useful ([18 working parts](#useful-shapes)), Text and signs, Items and Generators, with a search box across all of them. Most shapes have sliders (teeth, corners, wall, screw size) in the edit panel.
+- **Add:** sets are Basic, Useful ([18 working parts](#useful-shapes)), Text and signs, Items (the props of the Prop Maker, with only that prop's controls, [prop-maker.md](prop-maker.md)) and Generators, with a search box across all of them. Most shapes have sliders (teeth, corners, wall, screw size) in the edit panel.
 - **Move, Turn, Size:** drag a shape over the bed, use the coloured handles, or use the big buttons. Holding a button repeats it, and the whole hold is one undo step. The Move / Turn / Size switch stays pinned to the edge of the panel.
 - **Exact sizes:** type into Wide, Deep and Tall. Plain numbers are mm; `2.5cm` and `1/2in` also work. The link button keeps the proportions. In Size mode the 3D view shows measuring lines; tap a number to type it.
 - **Holes:** Hole turns a shape into a hole that cuts every solid it touches. It stays movable, and pressing Hole again makes it solid. A hole inside a group cuts only that group.

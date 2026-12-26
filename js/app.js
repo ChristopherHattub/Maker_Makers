@@ -10,6 +10,9 @@ function initSplash() {
 let activeProgram = PROGRAMS[0];
 
 function hideAllScreens() {
+  // A hidden generator frame would keep the focus, and with it every key press (Esc on the homepage map).
+  const frame = document.getElementById('external-program-iframe');
+  if (frame && document.activeElement === frame) { frame.blur(); window.focus(); }
   document.body.classList.remove('on-splash');
   document.getElementById('splash-screen').style.display = 'none';
   document.getElementById('viewer-screen').style.display = 'none';

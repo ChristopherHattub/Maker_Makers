@@ -15,7 +15,9 @@
 │   ├── workshop-draw.js     Workshop drawing board and picture tracing
 │   ├── workshop-files.js    Workshop import, export, autosave, projects
 │   ├── workshop-worker.js   Workshop background work (solids, print check)
-│   ├── guides.js            Printing guides: GUIDES link list and search
+│   ├── generator-list.js    Homepage List button: all generators in collapsible groups
+│   ├── guides-data.js       Printing guides: links, filament table, problem buttons
+│   ├── guides.js            Printing guides: page and search
 │   ├── printer-map.js       Printer map: search, filters, directory, Leaflet layers
 │   └── app.js               Router, viewer
 ├── data/

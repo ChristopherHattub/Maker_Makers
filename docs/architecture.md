@@ -21,7 +21,7 @@ Script load order at the bottom of `index.html`:
 1. `js/programs.js` defines `GENERATORS`, `BUNDLES` and the `PROGRAMS` array built from them (the slot registry).
 2. `js/worldmap.js` holds the homepage world map (layout, group covers, zooming, tiles, sort and rearrange).
 3. `js/workshop.js` holds the Workshop editor. It loads three.js and the other `js/workshop-*.js` files itself the first time the Workshop opens ([workshop.md](workshop.md)).
-4. `js/guides.js` holds the printing guides list (`GUIDES`) and its search. `js/printer-map.js` holds the printer map, which loads its data when the screen is first opened. `js/app.js` holds the router and viewer. At the end of the file it runs `initSplash()`, then renders the current route.
+4. `js/guides.js` is the printing guides page and its search, with its links in `js/guides-data.js`. `js/generator-list.js` is the homepage's List window. `js/printer-map.js` holds the printer map, which loads its data when the screen is first opened. `js/app.js` holds the router and viewer. At the end of the file it runs `initSplash()`, then renders the current route.
 
 Leaflet 1.9.4 and its marker clustering plugin are served from `vendor/leaflet/` and `vendor/leaflet.markercluster/` (CSS in the `<head>`, JS before the local scripts).
 
@@ -73,7 +73,15 @@ All persisted state is in `localStorage`, plus IndexedDB for the Workshop. Every
 
 ## Printing guides
 
-The header button opens `#/guides`. `js/guides.js` holds a `GUIDES` array of `{ title, url, topic, source, desc, tags }`; adding an entry is the only change needed. Search matches every typed word against title, description, topic, source and tags, and the chips filter by topic. Text is escaped, links open in a new tab with `noopener noreferrer`, and nothing is stored or sent. Only add links you have opened and confirmed load.
+The header button opens `#/guides`. `js/guides.js` draws the page and `js/guides-data.js` holds all of its data; adding an entry there is the only change needed.
+
+- `BAMBU_GUIDES`: links into the Bambu Lab wiki by topic, each `[title, path, extra search words, printers]`. No printers means it suits all of them. `BAMBU_PRINTERS` are the filter buttons.
+- `GUIDES`: guides on other sites, `{ title, url, topic, source, desc, tags }`.
+- `GUIDE_PROBLEMS`: the "What went wrong?" buttons; each puts its words in the search box, so a guide is found by adding that word to it.
+- `GUIDE_TIPS`: the picture tips. The pictures (`assets/guides/tips/`, 640 x 480) are Blender scenes in the homepage tile style, made with `python3 tools/tile-art/tips.py assets/guides/tips [id]`.
+- `GUIDE_FILAMENTS`: the filament table, from Bambu Lab's own.
+
+One search covers both lists: every typed word has to appear. Text is escaped, links open in a new tab with `noopener noreferrer`, and nothing is stored or sent. Only add links you have opened and confirmed load.
 
 ## Vendored libraries
 

@@ -78,6 +78,7 @@ body.on-workshop footer { display: none; }                      /* the disclaime
 .ws-card:hover { border-color: var(--bp-cyan); }
 .ws-card:active { background: rgba(0, 229, 255, 0.25); }
 .ws-card img, .ws-card .ws-emoji { display: block; width: 100%; height: 62px; object-fit: contain; font-size: 1.8rem; line-height: 62px; }
+.ws-card .ws-prop { display: block; width: 62px; height: 62px; margin: 0 auto; background: url(../assets/prop-cards/items.webp) 0 0 / 800% auto; }
 .ws-card span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 0.2rem; font-size: 0.72rem; line-height: 1.2; }
 
 /* 3D view */

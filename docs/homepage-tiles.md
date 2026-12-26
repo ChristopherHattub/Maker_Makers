@@ -12,6 +12,7 @@ How a tile should look is in the [style guide](tile-style-guide.md). Read it bef
 | `tools/tile-art/picks.json` | Which looks (preset labels) to capture besides the default. `k=1` in a scene is the first one listed, `k=0` the default |
 | `tools/tile-art/capture.mjs` | Opens the generator pages and saves their painted models |
 | `tools/tile-art/render.py` | Renders scenes to PNG |
+| `tools/tile-art/tips.py` | Not a tile: the tip pictures of the printing guides page, on the same stage |
 | `scripts/build-tiles.py` | PNG to `assets/thumbnails/tiles/<id>.webp` (256 px) and `tiles/large/<id>.webp` (512 px, Workshop 1024 px), and `js/tile-colors.js` |
 
 `<id>` is the basename of the generator's `thumbnailUrl`.
