@@ -159,9 +159,10 @@ function worldArrangeRegion(r, open, animate) {
   Object.assign(slots.style, { left: `${ox}px`, top: `${oy}px`, transform: `scale(${s})` });
   Object.assign(back.style, { left: `${boxTo.x}px`, top: `${boxTo.y}px`, width: `${boxTo.w}px`, height: `${boxTo.h}px` });
   const glide = { duration: VIEW_MS, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' };
+  // Cancel the running glides first, in one call: asking each tile in turn would flush style once per tile.
+  r.el.getAnimations({ subtree: true }).forEach(an => { if (!(an instanceof CSSTransition) && an.effect && an.effect.target && an.effect.target.closest('.region-slots, .region-back')) an.cancel(); });
   const move = (el, a, b, u) => {
-    el.getAnimations().forEach(an => { if (!(an instanceof CSSTransition)) an.cancel(); });
-    if (animate) el.animate([{ transformOrigin: '0 0', transform: `translate(${(a.x - b.x) / u}px, ${(a.y - b.y) / u}px) scale(${a.w / b.w}, ${a.h / b.h})` }, { transformOrigin: '0 0', transform: 'none' }], glide);
+    if (animate) el.animate([{ transform: `translate(${(a.x - b.x) / u}px, ${(a.y - b.y) / u}px) scale(${a.w / b.w}, ${a.h / b.h})` }, { transform: 'none' }], glide);
   };
   move(back, boxFrom, boxTo, 1);
   r.group.members.forEach((p, i) => {
@@ -256,17 +257,22 @@ function tileId(url) { return url.replace(/^.*\/([^/]+)\.\w+$/, '$1'); }
 // Zoomed in (or on a sharp screen), the tiles in view swap to the large picture once it is decoded, so nothing flashes.
 function worldSharpen() {
   const { x, y, k } = worldState.cam, { w, h } = worldState.size;
+  const queue = [];
   worldState.regions.forEach(r => r.group.members.forEach((p, i) => {
     const c = cellRect(r, i);
     if (c.w * k * (window.devicePixelRatio || 1) < 300) return;
     if (c.x * k + x > w || (c.x + c.w) * k + x < 0 || c.y * k + y > h || (c.y + c.h) * k + y < 0) return;
     const img = wEl.tileById.get(p.id)?.querySelector('.tile-art[data-large]');
     if (!img) return;
-    const src = img.dataset.large, big = new Image();
     img.removeAttribute('data-large');
-    big.src = src;
-    big.decode().then(() => { img.src = src; }, () => {});
+    queue.push([img, img.dataset.large]);
   }));
+  // A few pictures per frame: decoding every visible one at once stalls the frame that follows a zoom.
+  const next = () => {
+    queue.splice(0, 4).forEach(([img, src]) => { const big = new Image(); big.src = src; big.decode().then(() => { img.src = src; }, () => {}); });
+    if (queue.length) setTimeout(next, 50);
+  };
+  next();
 }
 
 // ---------- render ----------
