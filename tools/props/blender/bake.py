@@ -3,7 +3,7 @@ import json, os, sys, time, traceback
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import propkit
-import emblems, food, hats, quest, nature, home  # noqa: F401
+import emblems, food, hats, quest, nature, home, tech, house, snack, sport, ride, wild  # noqa: F401
 OUT = os.path.join(HERE, '../../../programs/shared/props')
 
 

@@ -9,7 +9,7 @@ const tools = join(dirname(fileURLToPath(import.meta.url)), '..'), root = join(t
 const read = (f) => readFileSync(join(tools, f), 'utf8').trimEnd();
 const swap = (text, a, b) => { if (!text.includes(a)) throw new Error('not found: ' + a); return text.replace(a, () => b); };
 const kit = (() => { const t = read('flexi-v2/kit.js'), end = t.indexOf('      // ---- Print-in-place ball joint'); if (end < 0) throw new Error('tools/flexi-v2/kit.js changed'); return t.slice(0, end).trimEnd(); })();
-const items = ['food', 'hats', 'quest', 'nature', 'home'].map((n) => read('props/items-' + n + '.js')).join('\n');
+const items = ['food', 'hats', 'quest', 'nature', 'home', 'tech', 'house', 'snack', 'sport', 'ride', 'wild'].map((n) => read('props/items-' + n + '.js')).join('\n');
 // The background builders run from a blob, so they are told where the models are.
 const mesher = swap(read('tabletop-v2/mesher.js'), `new Blob(["'use strict';\\n" + `, `new Blob(["'use strict';\\nvar PROP_BASE = " + JSON.stringify(PROP_BASE) + ";\\n" + `);
 const html = `<!doctype html>

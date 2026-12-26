@@ -176,7 +176,7 @@ def rect(w, h, x=0, y=0, r=0, n=4):
     p = [(x - w / 2, y - h / 2), (x + w / 2, y - h / 2), (x + w / 2, y + h / 2), (x - w / 2, y + h / 2)]; return round_(p, r, n) if r else p
 def spun(o, n, a0=0):  # n copies round the y axis
     return [turn(copy(o), a0 + 360 * i / n, 'Y') for i in range(n)]
-def both(o): return [o, mirrored(o)]
+def both(o): return [q for p in flatlist([o]) for q in (p, mirrored(p))]
 def ringof(R, r, y=0, seg=64, m=12, sy=1.0, wave=None):  # a ring lying flat
     v, f = [], []
     for i in range(seg):
