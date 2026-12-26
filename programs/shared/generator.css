@@ -976,6 +976,12 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-pick[aria-pressed="true"] .mm-pick-pic { border-color: var(--bp-green); }
 .mm-pick[aria-pressed="true"] i { border-color: var(--bp-green); background: var(--bp-green); }
 .mm-pick:focus-visible { outline: 2px solid var(--bp-cyan); outline-offset: 3px; border-radius: 12px; }
+/* the base of the next game: its name and a button that rolls another one */
+.mm-roll-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem; min-width: 9rem; min-height: 5.4rem; padding: 0.5rem 0.7rem; border: 3px solid var(--bp-cyan-dim); border-radius: 16px; background: var(--s-card, rgba(6, 21, 45, 0.45)); }
+.mm-roll-name { color: var(--bp-white); font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+.mm-game .mm-roll { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; }
+.mm-roll svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.mm-roll svg circle { fill: currentColor; stroke: none; }
 /* sound button, top right of the view on every tab */
 .mm-game-sound { position: absolute; z-index: 5; top: 0.75rem; right: 0.75rem; width: 44px; height: 44px; padding: 9px; border: 2px solid var(--bp-cyan); border-radius: 12px; background: var(--s-card-a, rgba(6, 21, 45, 0.85)); color: var(--bp-cyan); cursor: pointer; }
 .mm-game-sound svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -990,6 +996,15 @@ body.mm-gen.mm-embed .mm-panel { height: 100vh; width: 100%; max-width: none; bo
 .mm-game-bar .mm-btn { min-height: 44px; background: rgba(6, 21, 45, 0.85); }
 .mm-game-bar .mm-game-drop { min-width: 7.5rem; background: var(--bp-cyan); font-size: 1rem; }
 .mm-game-card { position: absolute; left: 50%; bottom: 0.9rem; transform: translateX(-50%); width: min(42rem, calc(100% - 1.5rem)); padding: 0.9rem 1.1rem 1rem; border: 2px solid var(--bp-cyan); background: rgba(6, 21, 45, 0.93); text-align: center; }
+.mm-game-shout, .mm-game-pop { position: absolute; left: 50%; color: #fff; font-weight: 700; line-height: 1.1; text-align: center; white-space: nowrap; pointer-events: none; text-shadow: 0 2px 0 rgba(20, 8, 50, 0.75), 0 0 12px rgba(20, 8, 50, 0.75); }
+.mm-game-shout { top: 30%; font-size: clamp(1.9rem, 9vmin, 3.6rem); animation: mm-game-shout 1.15s ease-out both; }
+.mm-game-pop { font-size: clamp(0.95rem, 3.6vmin, 1.35rem); animation: mm-game-pop 0.95s ease-out both; }
+.mm-game-pop.is-gold { color: #ffe169; }
+.mm-game-pop.is-bad { color: #ffb0a3; }
+@keyframes mm-game-shout { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 30%, 70% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0; } }
+@keyframes mm-game-pop { 0% { transform: translate(-50%, -30%) scale(0.6); opacity: 0; } 15% { transform: translate(-50%, -60%) scale(1.1); opacity: 1; } 65% { opacity: 1; } 100% { transform: translate(-50%, -190%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mm-game-shout, .mm-game-pop { animation-name: mm-game-fade; transform: translate(-50%, -50%); } }
+@keyframes mm-game-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .mm-game-title { margin: 0 0 0.3rem; color: var(--bp-white); font-size: 1.25rem; }
 .mm-game-text { margin: 0 0 0.75rem; color: var(--bp-muted); font-size: 0.86rem; line-height: 1.45; }
 .mm-game-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
