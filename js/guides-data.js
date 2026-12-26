@@ -196,8 +196,6 @@ var BAMBU_GUIDES = [
 var GUIDES = [
   { title: 'Safe 3D printing (NIOSH)', url: 'https://www.cdc.gov/niosh/bulletin/2024/safe-3d-printing.html', topic: 'Safety', source: 'CDC / NIOSH',
     desc: 'Fumes, ventilation and safer habits for makerspaces, schools, libraries and small shops.', tags: 'safety ventilation fumes particles enclosure health kids' },
-  { title: '3D Printing for Beginners', url: 'https://all3dp.com/2/3d-printing-for-beginners/', topic: 'Beginners', source: 'All3DP',
-    desc: 'How to get started with a filament (FDM) printer.', tags: 'beginner start fdm basics' },
   { title: 'Prusa Knowledge Base', url: 'https://help.prusa3d.com/', topic: 'Printer manuals', source: 'Prusa Research',
     desc: 'Official guides for Prusa printers, PrusaSlicer, materials, assembly and print problems.', tags: 'prusa mk4 mk3 mini core one prusaslicer troubleshooting official' },
   { title: 'Creality Wiki', url: 'https://wiki.creality.com/', topic: 'Printer manuals', source: 'Creality',
@@ -210,8 +208,6 @@ var GUIDES = [
     desc: 'The same wiki on GitHub, handy if the main site is slow.', tags: 'orca orcaslicer slicer github' },
   { title: 'Ellis\' Print Tuning Guide', url: 'https://ellis3dp.com/Print-Tuning-Guide/', topic: 'Calibration', source: 'Ellis',
     desc: 'Step-by-step tuning: extruder calibration, pressure advance, retraction, first layer and print defects.', tags: 'calibration tuning pressure advance retraction flow extruder troubleshooting klipper' },
-  { title: 'OrcaSlicer calibration guide', url: 'https://github.com/OrcaSlicer/OrcaSlicer/wiki/Calibration', topic: 'Calibration', source: 'OrcaSlicer',
-    desc: 'The tests built into OrcaSlicer and how to read them.', tags: 'calibration orca flow pressure advance temperature tolerance fit' },
   { title: 'Teaching Tech Calibration Guide', url: 'https://teachingtechyt.github.io/calibration.html', topic: 'Calibration', source: 'Teaching Tech',
     desc: 'A browser calibration tool and guide: frame check, e-steps, flow, temperature, retraction, speed and acceleration.', tags: 'calibration temperature tower e-steps flow retraction acceleration beginner' },
   { title: 'Simplify3D Print Quality Guide', url: 'https://www.simplify3d.com/resources/print-quality-troubleshooting/', topic: 'Troubleshooting', source: 'Simplify3D',
