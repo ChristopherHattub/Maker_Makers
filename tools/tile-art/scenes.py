@@ -216,6 +216,8 @@ T('food-tower', '#5a1a24', ('#4fc4e8', '#fff0c8', 'rays', '#66cdec'), ('#ff7f5b'
   lambda: (donut(-1.5, .3, .02, .42), motion(-1.4, 0, 2.6), chef_hat(1.45, .5), motion(1.3, 0, 2.4, -1), citrus(1.35, -.4, .1, .3, rx=80)))
 T('monster-mixer', '#3a1470', ('#3b1f8f', '#c77dff', 'halo', '#ffd23f'), ('#ffb02e', 'checker', '#ffc65c'), dict(yaw=14, fit=(3.0, 2.9), hide=['base', 'plaque', 'letters']),
   lambda: (potion(-1.5, .5, 0, .75, '#5ef2a0'), potion(1.55, .7, 0, .9, '#ff5ac8'), bolt(-1.45, 2.2, 2.6, .5), bolt(1.5, 2.2, 2.7, .45, rot=-15), gear(-1.75, 3, 1.7, .5, '#ff7fd0', 10), bubbles(8, '#d8c8ff')))
+T('prop-maker', '#5a1238', ('#ff8f6b', '#ffe3b0', 'rays', '#ff9f7c'), ('#2f8f8a', 'checker', '#3a9f98'), dict(k=1, yaw=18, fit=(2.1, 1.9), pos=(0, .5, 0)),
+  lambda: (model('prop-maker', 2, -1.25, 1.9, .95, 1.5, 12), box(-1.25, 1.9, .475, 1.1, 1, .95, '#ffc845', b=.08, rz=12), model('prop-maker', 3, 1.45, 1.6, 0, 2.7, 10, roll=-10), model('prop-maker', 4, 1.35, -.25, 0, .95, 0), model('prop-maker', 6, -1.35, -.25, 0, .95, 20), stars(6)))
 T('console-faceplate', '#1a1f5a', ('#ff5a7f', '#ffb06b', 'halftone', '#ff6f8f'), ('#2a2f7a',), dict(k=1, yaw=10, pitch=0, roll=-8, fit=(3.2, 2.2), pos=(0, 0, .5)),
   lambda: (dpad(-1.4, .9, .35), buttons(1.45, .9, .4), planet(1.4, 1.6, 2.9, .3), rocket(-1.5, 1.4, 2.2, .5)))
 T('zoetrope', '#6b1420', ('#2f2a7a', '#ff9f6b', 'rays', '#3c368c'), ('#ffe0a3',), dict(k=1, yaw=16, fit=(3.2, 2.3)),

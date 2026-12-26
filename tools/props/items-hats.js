@@ -36,7 +36,7 @@
           var k = 1 + (q.tall / 100 - 1) * 1.56; b.over = [['zone', 1, 9, 43, k]];
           b.put('hat@' + s, { c: 0, hollow: q.inside ? [30, 2] : 0 }); b.put('brim', { c: 0, w: [['brimto', 14.6, 24 * (q.wide / 100 - 1)]] });
           if (q.deco === 1) b.put('stars@' + s, { c: 2 }); if (q.deco === 2) b.put('moons@' + s, { as: 'moons and stars', c: 2 }); if (q.deco === 3) { b.put('patch@' + s, { c: 2 }); b.put('stitches@' + s, {}); }
-          if (q.band) b.put('band', { c: 1 }); if (q.band === 2) b.put('buckle', { w: [['wall', [[14.6, 0], [14.6, 9]], 4.6, 0]] });
+          if (q.band) b.put('band', { c: 1 }); if (q.band === 2) b.put('buckle', { w: [['wall', [[14.6, 0], [14.6, 9]], 4.6, -0.5]] });
         } });
       item({ id: 'crown', name: 'Crown', set: 'Hats', words: 'king queen royal tiara', view: [14, 20], paints: ['Crown', 'Gems', 'Lining'],
         pick: { point: ['Points', ['Spikes', 'Lilies', 'Leaves', 'Castle']], gem: ['Gems', ['None', 'Round', 'Cut', 'Heart', 'Star'], 1], lining: ['Lining', ['Open', 'Velvet cap'], 1], fur: ['Rim', ['Metal', 'Fur'], 0], inside: ['Inside', ['Solid', 'Hollow'], 1, function (q) { return q.lining === 1; }] },

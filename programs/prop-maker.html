@@ -869,7 +869,7 @@
           P(f, { as: 'Frosting', c: 0 });
           if (q.bits) { P('sprinkles@' + f, { as: 'Sprinkles' }); P('sprinkles2@' + f, { as: 'Blue sprinkles' }); }
           var y = 18 + ({ swirl: 40, dome: 32, roses: 31.4 }[f] - 18) * T + lift;
-          if (q.top === 1) { b.put('cherry', { c: 2, at: [0, y - 0.8, 0] }); b.put('cstem', { as: 'stem', at: [0, y - 0.8, 0] }); }
+          if (q.top === 1) { b.put('cherry', { c: 2, at: [0, y - 1.6, 0] }); b.put('cstem', { as: 'stem', at: [0, y - 1.6, 0] }); }
           if (q.top === 2) { b.put('candle', { c: 2, at: [0, y - 1, 0] }); b.put('candlestripe', { as: 'candle stripe', at: [0, y - 1, 0] }); b.put('flame', { at: [0, y - 1, 0] }); }
           if (q.top === 3) b.put('star', { c: 2, at: [0, y - 2.2, 0] }); if (q.top === 4) b.put('heart', { c: 2, at: [0, y - 2.2, 0] });
           if (q.top === 5) b.put('straw', { c: 2, at: [3, y - 6, 0] });
@@ -942,7 +942,7 @@
           var k = 1 + (q.tall / 100 - 1) * 1.56; b.over = [['zone', 1, 9, 43, k]];
           b.put('hat@' + s, { c: 0, hollow: q.inside ? [30, 2] : 0 }); b.put('brim', { c: 0, w: [['brimto', 14.6, 24 * (q.wide / 100 - 1)]] });
           if (q.deco === 1) b.put('stars@' + s, { c: 2 }); if (q.deco === 2) b.put('moons@' + s, { as: 'moons and stars', c: 2 }); if (q.deco === 3) { b.put('patch@' + s, { c: 2 }); b.put('stitches@' + s, {}); }
-          if (q.band) b.put('band', { c: 1 }); if (q.band === 2) b.put('buckle', { w: [['wall', [[14.6, 0], [14.6, 9]], 4.6, 0]] });
+          if (q.band) b.put('band', { c: 1 }); if (q.band === 2) b.put('buckle', { w: [['wall', [[14.6, 0], [14.6, 9]], 4.6, -0.5]] });
         } });
       item({ id: 'crown', name: 'Crown', set: 'Hats', words: 'king queen royal tiara', view: [14, 20], paints: ['Crown', 'Gems', 'Lining'],
         pick: { point: ['Points', ['Spikes', 'Lilies', 'Leaves', 'Castle']], gem: ['Gems', ['None', 'Round', 'Cut', 'Heart', 'Star'], 1], lining: ['Lining', ['Open', 'Velvet cap'], 1], fur: ['Rim', ['Metal', 'Fur'], 0], inside: ['Inside', ['Solid', 'Hollow'], 1, function (q) { return q.lining === 1; }] },
@@ -1269,7 +1269,7 @@
           }
           if (q.open) { var m = Math.min(W, D), o = { k: m, at: [0, h - 18 * m, 0] }; ['bear', 'muzzle', 'bearface'].forEach(function (e) { b.put(e, Object.assign({ as: { bear: 'teddy', muzzle: 'muzzle', bearface: 'teddy face' }[e] }, o)); }); if (q.shape < 2) b.put('paper', { as: 'tissue paper', w: [['size', W, 1, D], ['move', 0, h - 18, 0]] }); return; }
           var z = q.shape === 2 ? -1 : 0; k = 1 - 0.24 * (n - 1);
-          if (q.bow) b.put('bow@' + [0, 'loops', 'rosette', 'flower'][q.bow], { as: 'bow', c: 1, color: R[n - 1], k: Math.max(0.7, k), at: [0, y + 0.5, z] });
+          if (q.bow) b.put('bow@' + [0, 'loops', 'rosette', 'flower'][q.bow], { as: 'bow', c: 1, color: R[n - 1], k: Math.max(0.7, k), at: [0, y - 0.3, z] });
           if (q.tag) b.put('tag', { at: [(q.shape ? 6 : 8) * k * W, y - 0.1, (q.shape === 2 ? 1 : q.shape ? 7 : 9.4) * k * D], ry: 38, k: 0.85 * Math.max(0.7, k) });
         } });
       item({ id: 'guitar', name: 'Guitar', set: 'Home and fun', words: 'music rock band ukulele instrument', lays: true, view: [14, 6], paints: ['Body', 'Neck', 'Trim'],
@@ -1543,7 +1543,7 @@
           var c = env.camera.position, o = env.controls.target, z = c.z - o.z, y = c.y - o.y;
           if (!rig.tilt || Math.abs(c.x - o.x) > 1e-6 || Math.abs(y - 0.2 * z) > z * 1e-5) return;
           framedSpan = rig.span;
-          var d = Math.hypot(y, z), a = rig.tilt / 360 * TAU;
+          var d = Math.max(Math.hypot(y, z), (rig.far || 0) * rig.span), a = rig.tilt / 360 * TAU;
           c.set(o.x, o.y + d * Math.sin(a), o.z + d * Math.cos(a)); env.controls.update();
         }
         function frame() { // false when nothing moves, so the engine can skip drawing
@@ -1731,7 +1731,7 @@
           Array.prototype.forEach.call(nodes.all.querySelectorAll('button'), function (b) { if (b.sync) b.sync(); });
         }
         return {
-          tab: { id: 'styles', label: 'Items', hint: o.hint || 'Tap the model to play with it',
+          tab: { id: 'styles', label: PROP_LOCK ? 'Options' : 'Items', hint: o.hint || 'Tap the model to play with it',
             mount: function (container, a) {
               api = a; nodes.all = container; nodes.lock = !!PROP_LOCK;
               if (!nodes.lock) {
@@ -1762,7 +1762,7 @@
       function choice(group, key, label, options, value, extra) { return Object.assign({ group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: value || 0, options: options }, extra); }
       // o: { build, code, category, title, fileName, defaultColor, partNames, parameters, presets: extra ones, looks, cats, paints, own, view, hint, minFrame, openGroups,
       //   react: { setting: [move, bones (RegExp or function(params)), sprites, order] }, idle: moves, tap(bone, api, view), tick: Stage.onTick handler,
-      //   plate: true when the print layout differs (L.print from build), pieces: true to print check each of them on its own fine grid, surprise(): values, table: size factor, ownColours: true when the page shows its colours itself, styled(style tab): called once, tilt: degrees the front view looks down, extra: more config fields }
+      //   plate: true when the print layout differs (L.print from build), pieces: true to print check each of them on its own fine grid, surprise(): values, table: size factor, ownColours: true when the page shows its colours itself, styled(style tab): called once, tilt: degrees the front view looks down, far: how far away it then starts at least, in largest sizes of the model, extra: more config fields }
       function tabletopPage(o) {
         var state = null, pending = [], view = null, cache = null, defaults = {}, style, started = null, dragging = false;
         // Every option list gets picture cards in the Styles tab (the ones without a hand-made entry in o.cats are added here) and leaves the Parametric tab, which keeps only the sliders.
@@ -1804,7 +1804,7 @@
           });
           out.standing = true;
           var reach = Math.hypot(Math.max(-all[0], all[3]), Math.max(-all[2], all[5]));
-          view = { box: box, bone: bone, all: all, off: r.off, L: r.L, p: r.p, span: Math.max(all[3] - all[0], all[4] - all[1], all[5] - all[2]) * (o.jump || 0.6), table: Math.max(reach * (o.table || 1.25), 24), idle: o.idle, tilt: o.tilt };
+          view = { box: box, bone: bone, all: all, off: r.off, L: r.L, p: r.p, span: Math.max(all[3] - all[0], all[4] - all[1], all[5] - all[2]) * (o.jump || 0.6), table: Math.max(reach * (o.table || 1.25), 24), idle: o.idle, tilt: o.tilt, far: o.far };
           Stage.setRig(view);
           react(r.p);
           return cache = out;
@@ -1923,11 +1923,11 @@
       window.MM_GENERATOR = (function () {
         var kinds = { Food: ['heart', 'star'], Hats: ['star', 'spark'], Adventure: ['spark', 'star'], Nature: ['leaf', 'spark'] };
         var cfg = tabletopPage({
-          build: buildProp, code: 'MM-203', category: 'TOYS // PROPS', title: 'Prop Maker', fileName: 'prop', plate: true, minFrame: 60, table: 1.5, tilt: 14, jump: 0.45, view: [26, 20],
+          build: buildProp, code: 'MM-203', category: 'TOYS // PROPS', title: 'Prop Maker', fileName: 'prop', plate: true, minFrame: 60, table: 1.5, tilt: 24, far: 4.2, jump: 0.45, view: [26, 20],
           hint: 'Tap the item to play with it', parameters: PARAMS, looks: [], presets: PRESETS, cats: [], paints: [['Main', 'cA'], ['Second', 'cB'], ['Third', 'cC']], ownColours: true,
           own: function () { return -1; }, react: { item: ['pop', null, ['star', 'spark']] }, idle: ['wobble', 'swell'], openGroups: ['Size', 'Shape'],
           tap: function (b) { var it = itemOf(window.MM_PROP.params); Stage.play(pickOne(['wobble', 'spin', 'hop', 'swell']), [b]); Stage.burst(kinds[it.set] || ['star'], b, 6); Stage.knock([520, 660]); return true; },
-          extra: { embedPrint: true, partNames: {}, printActive: function (p) { return !!itemOf(p).lays; } },
+          extra: { embedPrint: true, printPose: true, partNames: {}, printActive: function (p) { return !!itemOf(p).lays; } },
           tick: function (B, t, dt, rig) { window.MM_PROP = { params: rig.p }; }
         });
         window.MM_PROP = { params: { item: PARAMS[0].value } };

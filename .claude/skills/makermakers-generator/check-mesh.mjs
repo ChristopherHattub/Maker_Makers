@@ -140,7 +140,8 @@ function runVariant(presetLabel, out) {
   if (!pcCheck) { out('PRINT CHECK skipped: could not load print-check.js'); return res; }
   try {
     // A generator shown in one pose and printed in another (cfg.printMeshes) is checked as it is really printed.
-    // With cfg.printActive (an optional print variant, e.g. a rod split in two) both the shown model and the variant are checked.
+    // With cfg.printActive (an optional print variant, e.g. a rod split in two) both the shown model and the variant are checked,
+    // unless cfg.printPose says that the shown pose is only for show.
     const variants = [['', meshes]];
     if (typeof cfg.printMeshes === 'function') {
       const printed = cfg.printMeshes(meshes.params || {}, { THREE, rebuild() {}, centerCamera() {} }, meshes);
@@ -153,7 +154,7 @@ function runVariant(presetLabel, out) {
         if (closed(r) || list.every((e) => closed(analyse([e])))) continue;      // closed as one surface, or each mesh closed on its own
         res.meshOk = false; out('PRINT MESH ' + g + ': open ' + r.open + ', non-manifold ' + r.nonManifold + ', volume ' + r.volume.toFixed(0));
       }
-      if (typeof cfg.printActive === 'function') variants.push([' (print variant)', printed]); else variants[0] = ['', printed];
+      if (typeof cfg.printActive === 'function' && !cfg.printPose) variants.push([' (print variant)', printed]); else variants[0] = ['', printed];
     }
     variants.forEach(([tag, list]) => {
       const pc = pcCheck(list, cfg.printCheckOptions || {});

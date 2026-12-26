@@ -50,7 +50,7 @@
           }
           if (q.open) { var m = Math.min(W, D), o = { k: m, at: [0, h - 18 * m, 0] }; ['bear', 'muzzle', 'bearface'].forEach(function (e) { b.put(e, Object.assign({ as: { bear: 'teddy', muzzle: 'muzzle', bearface: 'teddy face' }[e] }, o)); }); if (q.shape < 2) b.put('paper', { as: 'tissue paper', w: [['size', W, 1, D], ['move', 0, h - 18, 0]] }); return; }
           var z = q.shape === 2 ? -1 : 0; k = 1 - 0.24 * (n - 1);
-          if (q.bow) b.put('bow@' + [0, 'loops', 'rosette', 'flower'][q.bow], { as: 'bow', c: 1, color: R[n - 1], k: Math.max(0.7, k), at: [0, y + 0.5, z] });
+          if (q.bow) b.put('bow@' + [0, 'loops', 'rosette', 'flower'][q.bow], { as: 'bow', c: 1, color: R[n - 1], k: Math.max(0.7, k), at: [0, y - 0.3, z] });
           if (q.tag) b.put('tag', { at: [(q.shape ? 6 : 8) * k * W, y - 0.1, (q.shape === 2 ? 1 : q.shape ? 7 : 9.4) * k * D], ry: 38, k: 0.85 * Math.max(0.7, k) });
         } });
       item({ id: 'guitar', name: 'Guitar', set: 'Home and fun', words: 'music rock band ukulele instrument', lays: true, view: [14, 6], paints: ['Body', 'Neck', 'Trim'],

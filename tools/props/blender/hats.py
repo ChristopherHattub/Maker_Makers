@@ -84,7 +84,7 @@ def wizard():
         part('patch@' + k, '#8a5a3a', pt); part('stitches@' + k, '#f4ead4', [q for q in st if q])
     w = lambda a, y, r: r + (1.0 * math.sin(5 * a) + .7 * math.sin(3 * a + 1)) * max(0, (r - 18) / 8)
     part('brim', '#4a3fa8', lathe_ring([(HEAD + .4, 0), (25.4, 0), (26.2, .5), (26.3, 1.4), (25.6, 2.3), (24, 2.3), (15.4, 1.9), (13.4, 3.4), (HEAD + .4, 4)], 120, w), keep=2400)
-    part('band', '#ffb02e', lathe_ring([(12.4, 1.6), (14.9, 2), (15, 2.9), (14.4, 6.6), (13.6, 7.4), (12.2, 8.2)], 96)); part('buckle', '#f4ead4', minus(prism(rect(7.6, 6.6, 0, 0, .8), 0, 1.5, .35), prism(rect(4.4, 3.4, 0, 0, .3), -1, 4, 0)), move(prism(rect(4, 1), 0, 1.3, .2), 1, 0))
+    part('band', '#ffb02e', lathe_ring([(12.4, 1.6), (14.9, 2), (15, 2.9), (14.4, 6.6), (13.6, 7.4), (12.2, 8.2)], 96)); part('buckle', '#f4ead4', minus(prism(rect(7.6, 6.6, 0, 0, .8), 0, 1.2, .3), prism([(-2.2, -1.7), (2.2, -1.7), (2.2, .6), (1.1, 1.7), (-1.1, 1.7), (-2.2, .6)], -1, 4, 0)), move(prism(rect(4, 1), 0, 1.3, .2), 1, 0))
 
 
 @prop

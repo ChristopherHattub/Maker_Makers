@@ -112,7 +112,7 @@
           Array.prototype.forEach.call(nodes.all.querySelectorAll('button'), function (b) { if (b.sync) b.sync(); });
         }
         return {
-          tab: { id: 'styles', label: 'Items', hint: o.hint || 'Tap the model to play with it',
+          tab: { id: 'styles', label: PROP_LOCK ? 'Options' : 'Items', hint: o.hint || 'Tap the model to play with it',
             mount: function (container, a) {
               api = a; nodes.all = container; nodes.lock = !!PROP_LOCK;
               if (!nodes.lock) {

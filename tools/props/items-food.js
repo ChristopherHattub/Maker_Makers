@@ -99,7 +99,7 @@
           P(f, { as: 'Frosting', c: 0 });
           if (q.bits) { P('sprinkles@' + f, { as: 'Sprinkles' }); P('sprinkles2@' + f, { as: 'Blue sprinkles' }); }
           var y = 18 + ({ swirl: 40, dome: 32, roses: 31.4 }[f] - 18) * T + lift;
-          if (q.top === 1) { b.put('cherry', { c: 2, at: [0, y - 0.8, 0] }); b.put('cstem', { as: 'stem', at: [0, y - 0.8, 0] }); }
+          if (q.top === 1) { b.put('cherry', { c: 2, at: [0, y - 1.6, 0] }); b.put('cstem', { as: 'stem', at: [0, y - 1.6, 0] }); }
           if (q.top === 2) { b.put('candle', { c: 2, at: [0, y - 1, 0] }); b.put('candlestripe', { as: 'candle stripe', at: [0, y - 1, 0] }); b.put('flame', { at: [0, y - 1, 0] }); }
           if (q.top === 3) b.put('star', { c: 2, at: [0, y - 2.2, 0] }); if (q.top === 4) b.put('heart', { c: 2, at: [0, y - 2.2, 0] });
           if (q.top === 5) b.put('straw', { c: 2, at: [3, y - 6, 0] });

@@ -29,11 +29,11 @@
       window.MM_GENERATOR = (function () {
         var kinds = { Food: ['heart', 'star'], Hats: ['star', 'spark'], Adventure: ['spark', 'star'], Nature: ['leaf', 'spark'] };
         var cfg = tabletopPage({
-          build: buildProp, code: 'MM-203', category: 'TOYS // PROPS', title: 'Prop Maker', fileName: 'prop', plate: true, minFrame: 60, table: 1.5, tilt: 14, jump: 0.45, view: [26, 20],
+          build: buildProp, code: 'MM-203', category: 'TOYS // PROPS', title: 'Prop Maker', fileName: 'prop', plate: true, minFrame: 60, table: 1.5, tilt: 24, far: 4.2, jump: 0.45, view: [26, 20],
           hint: 'Tap the item to play with it', parameters: PARAMS, looks: [], presets: PRESETS, cats: [], paints: [['Main', 'cA'], ['Second', 'cB'], ['Third', 'cC']], ownColours: true,
           own: function () { return -1; }, react: { item: ['pop', null, ['star', 'spark']] }, idle: ['wobble', 'swell'], openGroups: ['Size', 'Shape'],
           tap: function (b) { var it = itemOf(window.MM_PROP.params); Stage.play(pickOne(['wobble', 'spin', 'hop', 'swell']), [b]); Stage.burst(kinds[it.set] || ['star'], b, 6); Stage.knock([520, 660]); return true; },
-          extra: { embedPrint: true, partNames: {}, printActive: function (p) { return !!itemOf(p).lays; } },
+          extra: { embedPrint: true, printPose: true, partNames: {}, printActive: function (p) { return !!itemOf(p).lays; } },
           tick: function (B, t, dt, rig) { window.MM_PROP = { params: rig.p }; }
         });
         window.MM_PROP = { params: { item: PARAMS[0].value } };

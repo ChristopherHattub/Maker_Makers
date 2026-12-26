@@ -111,7 +111,7 @@ def chest():
     for i, (x, z, c) in enumerate(((-11, 5.6, 0), (3, 7.6, 1), (11, 4.4, 2), (-4, 3.4, 1), (8, 8.4, 0), (-15, 1.6, 2), (15, 2, 1), (-7, 8.6, 2))): q = heap.on(turn(gem(2.3, 2.6, 6), -90, 'X'), x, z, .2, .8, 0); J.append((c, q))
     for c, n, h in ((0, 'ruby', '#d8232f'), (1, 'emerald', '#2fae6a'), (2, 'sapphire', '#4d7df0')): part(n, h, [q for k, q in J if k == c and q])
     pearls = [heap.on(ball(0, 0, 0, 1.2, seg=12), 13 * math.cos(a) - 2, 6.4 * math.sin(a) + 3.4, .2) for a in [TAU * i / 26 for i in range(26)]]; part('pearls', '#fff6ea', [q for q in pearls if q])
-    part('handles', '#c3cbd6', both(move(turn(ringof(3.8, 1.15, 0, 36, 10), 90, 'Z'), W / 2 + .7, 9, 0)))
+    part('handles', '#c3cbd6', both(move(turn(ringof(3.8, 1.15, 0, 36, 10), 90, 'Z'), W / 2 - .1, 9, 0)))
 
 
 def badge_skull():
@@ -224,4 +224,4 @@ def lantern():
     # round lantern with ribs like paper
     part('glass@paper', '#ff6b4d', lathe([(7, 5), (8.4, 6), (13.6, 12), (15.6, 20), (13.6, 28), (8.4, 34), (7, 35)], 96, soft=6, wave=lambda a, y, r: r + .5 * abs(math.sin(y * .92))), keep=3200); part('foot@paper', '#f0b93a', lathe([(0, 0), (7.4, 0), (8, .6), (8, 5), (8.6, 6), (6, 7)], 64)); part('roof@paper', '#f0b93a', lathe([(6, 32.6), (8.6, 34), (8.4, 38), (7.6, 39), (5, 41), (0, 43)], 64)); part('cage@paper', '#f0b93a', [turn(rod([(0, 6, 8, .9), (0, 12, 13.8, .9), (0, 20, 15.9, .9), (0, 28, 13.8, .9), (0, 34, 8, .9)], 8, 5), 60 * i + 30, 'Y') for i in range(6)])
     hd = [rod([(-3.4, 41, 0, 1.4), (-5.6, 46, 0, 1.4), (-3.6, 51.4, 0, 1.5), (0, 55, 0, 1.5), (3.6, 51.4, 0, 1.5), (5.6, 46, 0, 1.4), (3.4, 41, 0, 1.4)], 14, 6)]; part('handle', '#8d94a3', hd); part('knob', '#8d94a3', ball(0, 44, 0, 3, seg=24))
-    note('wall@camp', [[9.6, 10], [11.2, 16], [11.2, 21], [9.4, 28]]); note('wall@street', [[10, 7], [10, 29]]); note('wall@paper', [[8.4, 6], [13.6, 12], [16, 20], [13.6, 28], [8.4, 34]]); part('flame', '#ff8a2e', puff(smooth([(0, -6), (4, -3.6), (4.2, 0), (2.4, 3.4), (.4, 7.6), (-1.6, 3.6), (-3.8, .4), (-3.8, -3.6)], 5), 1.3, .4, back=1.4))
+    note('wall@camp', [[9.6, 10], [11.2, 16], [11.2, 21], [9.4, 28]]); note('wall@street', [[10, 7], [10, 29]]); note('wall@paper', [[8.4, 6], [13.6, 12], [16, 20], [13.6, 28], [8.4, 34]]); part('flame', '#ff8a2e', puff(smooth([(0, -7.6), (3.6, -3.4), (4.2, 0), (2.4, 3.4), (.4, 7.6), (-1.6, 3.6), (-3.8, .4), (-3.8, -3.6)], 5), 1.3, .4, back=1.4))

@@ -737,6 +737,15 @@ const GENERATORS = [
     description: 'A catching game that ends in a 3D print. Heads, arms, legs, tails, wings, hats and extra eyes fall out of the pipes of a monster lab; slide your body under the ones you want and dodge the bombs. A part grows on the side it lands on, so three heads and four arms are fine. With 106 parts, new mouths and four color sets, there are more than a billion billion different monsters. When time is up, pick a base, change the colors, put its name on a plaque and press Print to download your own monster as a colored .OBJ. It prints standing in one piece; small spots under some parts may need a little support.'
   },
   {
+    slot: 203,
+    title: 'Prop Maker',
+    bundle: 'toys',
+    category: 'TOYS // PROPS',
+    thumbnailUrl: 'assets/thumbnails/prop-maker.svg',
+    programUrl: 'programs/prop-maker.html',
+    description: 'A prop shop with 37 things to shape and print: food, hats, adventure gear, plants and things for the home. Each prop has its own choices and sliders: give the mug a cat handle and marshmallows, top the cupcake with a cherry, turn the top hat into a tall one with a feather, or pick the blade, guard and pommel of the sword. Change the colors, pick a ready look or press Surprise me. The same props are in the Items tab of the Workshop, to combine with your own shapes. Most print in one piece without supports.'
+  },
+  {
     slot: 121,
     title: 'Zoetrope',
     bundle: 'toys',

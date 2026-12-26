@@ -7,7 +7,7 @@
       function choice(group, key, label, options, value, extra) { return Object.assign({ group: group, key: key, label: label, unit: '', min: 0, max: options.length - 1, step: 1, value: value || 0, options: options }, extra); }
       // o: { build, code, category, title, fileName, defaultColor, partNames, parameters, presets: extra ones, looks, cats, paints, own, view, hint, minFrame, openGroups,
       //   react: { setting: [move, bones (RegExp or function(params)), sprites, order] }, idle: moves, tap(bone, api, view), tick: Stage.onTick handler,
-      //   plate: true when the print layout differs (L.print from build), pieces: true to print check each of them on its own fine grid, surprise(): values, table: size factor, ownColours: true when the page shows its colours itself, styled(style tab): called once, tilt: degrees the front view looks down, extra: more config fields }
+      //   plate: true when the print layout differs (L.print from build), pieces: true to print check each of them on its own fine grid, surprise(): values, table: size factor, ownColours: true when the page shows its colours itself, styled(style tab): called once, tilt: degrees the front view looks down, far: how far away it then starts at least, in largest sizes of the model, extra: more config fields }
       function tabletopPage(o) {
         var state = null, pending = [], view = null, cache = null, defaults = {}, style, started = null, dragging = false;
         // Every option list gets picture cards in the Styles tab (the ones without a hand-made entry in o.cats are added here) and leaves the Parametric tab, which keeps only the sliders.
@@ -49,7 +49,7 @@
           });
           out.standing = true;
           var reach = Math.hypot(Math.max(-all[0], all[3]), Math.max(-all[2], all[5]));
-          view = { box: box, bone: bone, all: all, off: r.off, L: r.L, p: r.p, span: Math.max(all[3] - all[0], all[4] - all[1], all[5] - all[2]) * (o.jump || 0.6), table: Math.max(reach * (o.table || 1.25), 24), idle: o.idle, tilt: o.tilt };
+          view = { box: box, bone: bone, all: all, off: r.off, L: r.L, p: r.p, span: Math.max(all[3] - all[0], all[4] - all[1], all[5] - all[2]) * (o.jump || 0.6), table: Math.max(reach * (o.table || 1.25), 24), idle: o.idle, tilt: o.tilt, far: o.far };
           Stage.setRig(view);
           react(r.p);
           return cache = out;
